@@ -76,7 +76,8 @@ func _commandes() -> void:
 
 func _demarrer_vr() -> bool:
 	print("Version VR : %s, OpenXR dans les réglages : %s" % [OS.has_feature("vr"), ProjectSettings.get_setting("xr/openxr/enabled")])
-	if not OS.has_feature("vr"):
+	# Version VR exportée, ou lancement de test avec « --xr-mode on -- --vr ».
+	if not OS.has_feature("vr") and not OS.get_cmdline_user_args().has("--vr"):
 		return false
 	var xr := XRServer.find_interface("OpenXR")
 	if xr and xr.is_initialized():
