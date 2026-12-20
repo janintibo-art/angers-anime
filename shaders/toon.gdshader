@@ -118,6 +118,16 @@ void fragment() {
 			if (famille == 3) { cellule = 1.6; h_etage = 3.4; }
 			if (famille == 4) { cellule = 3.6; h_etage = 4.3; cintre = true; avec_volets = false; }
 			if (famille == 6) { largeur_f = min(largeur_f, 0.38); }
+			// Caractère propre à chaque immeuble : type de fenêtre, décor et appareil de pierre.
+			float type_f = floor(hash1(graine * 24.7) * 4.0);
+			float decor = floor(hash1(graine * 25.9) * 4.0);
+			float appareil = floor(hash1(graine * 26.3) * 4.0);
+			if (famille == 1 || famille == 3 || famille == 4) {
+				type_f = 0.0;
+			}
+			if (type_f == 3.0) { largeur_f = min(largeur_f * 1.4, 0.6); cellule *= 1.2; avec_volets = false; }
+			if (type_f == 2.0) { cintre = false; }
+			if (type_f == 1.0) { largeur_f *= 0.9; h_etage += 0.2; }
 			float n = max(floor(longueur / cellule), 1.0);
 			cellule = longueur / n;
 			float cu = u / cellule;
@@ -165,6 +175,18 @@ void fragment() {
 			} else if (famille == 4 && etage < 1.0) {
 				// Rez-de-chaussée à refends.
 				detail = c * (1.0 - 0.12 * step(fract(y / 0.45), 0.08));
+			} else if (famille == 0 && appareil == 1.0) {
+				// Refends horizontaux sur toute la hauteur.
+				detail = c * (1.0 - 0.10 * step(fract(y / 0.5), 0.07));
+			} else if ((famille == 0 || famille == 4) && appareil == 2.0) {
+				// Pierre de taille : assises et joints visibles.
+				vec2 b = vec2(u / 0.9, y / 0.42);
+				b.x += step(0.5, fract(b.y * 0.5)) * 0.5;
+				vec2 f = fract(b);
+				detail = c * (0.96 + 0.07 * hash2(floor(b) + graine)) * (1.0 - 0.09 * clamp(step(f.x, 0.03) + step(f.y, 0.06), 0.0, 1.0));
+			} else if (famille == 5 && appareil >= 2.0 && etage < 1.0) {
+				// Rez-de-chaussée peint d'une autre teinte.
+				detail = mix(c, appareil == 2.0 ? vec3(0.62, 0.66, 0.70) : vec3(0.80, 0.70, 0.58), 0.55);
 			}
 			if (famille == 4 && (fx < 0.07 || fx > 0.93)) {
 				// Pilastres.
@@ -184,7 +206,7 @@ void fragment() {
 			}
 			if (y > y_haut - 0.55 && y < y_haut - 0.2) {
 				detail = ((famille == 2 || famille == 6) ? vec3(0.88, 0.84, 0.76) : c * 0.82);
-			} else if (fy < 0.05 && etage >= 1.0 && famille != 1 && famille != 2 && famille != 6) {
+			} else if (fy < (appareil == 3.0 ? 0.11 : 0.05) && etage >= 1.0 && famille != 1 && famille != 2 && famille != 6) {
 				detail = c * 0.9;
 			}
 
@@ -222,10 +244,23 @@ void fragment() {
 					float k = hash1(graine + idx * 0.37);
 					vec3 store = k < 0.25 ? vec3(0.80, 0.26, 0.30) : (k < 0.5 ? vec3(0.22, 0.45, 0.66) : (k < 0.75 ? vec3(0.25, 0.55, 0.35) : vec3(0.95, 0.70, 0.25)));
 					bool devanture = hash1(graine * 3.3 + idx) > 0.55;
+					float type_v = floor(hash1(graine * 5.9 + idx * 2.3) * 4.0);
+					float k2 = hash1(graine * 6.7 + idx * 1.3);
+					float pa = 0.42;
+					float pb = 0.58;
+					float base = 0.04;
+					if (type_v == 1.0) { pa = 0.08; pb = 0.27; base = 0.14; }
+					else if (type_v == 2.0) { pa = 0.49; pb = 0.51; base = 0.12; }
+					else if (type_v == 3.0) { pa = 0.35; pb = 0.65; }
 					if (boite(vec2(fx, fy), vec2(0.06, 0.04), vec2(0.94, 0.74)) > 0.5) {
 						detail = vitre(vec2((fx - 0.06) / 0.88, (fy - 0.04) / 0.7), g);
-						if (boite(vec2(fx, fy), vec2(0.42, 0.04), vec2(0.58, 0.6)) > 0.5) {
+						if (boite(vec2(fx, fy), vec2(pa, 0.04), vec2(pb, type_v == 2.0 ? 0.74 : 0.6)) > 0.5) {
 							detail = devanture ? store * 0.6 : vec3(0.30, 0.22, 0.20);
+							if (type_v == 3.0 && fy > 0.16 && abs(abs(fx - 0.5) - 0.07) < 0.055) {
+								detail = vitre(vec2(fx, fy), g) * 0.75;
+							}
+						} else if (fy < base) {
+							detail = devanture ? store * 0.6 : c * 0.74;
 						}
 					} else if (devanture && (fx < 0.06 || fx > 0.94 || fy < 0.04 || fy > 0.74) && fy < 0.96) {
 						detail = store * 0.75;
@@ -235,7 +270,12 @@ void fragment() {
 						}
 					} else if (fy > 0.78 && fy < 0.95) {
 						float raye = step(0.5, fract(fx * 6.0));
-						detail = mix(store, vec3(0.96, 0.94, 0.90), raye * 0.85);
+						detail = mix(store, vec3(0.96, 0.94, 0.90), raye * (k2 < 0.35 ? 0.0 : 0.85));
+						if (k2 > 0.7) {
+							// Bandeau d'enseigne sombre avec lettrage clair.
+							float lettre = step(0.4, fract(fx * 11.0)) * step(0.82, fy) * step(fy, 0.9) * step(0.2, fx) * step(fx, 0.8);
+							detail = mix(store * 0.32, vec3(0.98, 0.94, 0.80), lettre);
+						}
 					}
 				} else if (etage < 1.0 && idx == porte_idx) {
 					// Porte d'entrée ou porte cochère, avec son seuil.
@@ -279,7 +319,7 @@ void fragment() {
 					}
 				} else {
 					float haut_f = famille == 4 ? 0.9 : 0.84;
-					float bas_f = famille == 4 ? 0.14 : 0.24;
+					float bas_f = famille == 4 ? 0.14 : (type_f == 1.0 ? 0.07 : 0.24);
 					float yf = (fy - bas_f) / (haut_f - bas_f);
 					float dx = abs(fx - 0.5) / (largeur_f * 0.5);
 					float arc = cintre ? step(yf, 0.86 + 0.14 * sqrt(max(1.0 - dx * dx, 0.0))) : 1.0;
@@ -297,12 +337,19 @@ void fragment() {
 						}
 					} else if (cadre > 0.5) {
 						detail = mix(bois, vitre(vec2((fx - x0) / largeur_f, yf), g), verre);
-						float petits_bois = famille == 1 ? 6.0 : 2.0;
-						if (verre > 0.5 && (abs(fract((fx - x0) / largeur_f * petits_bois) - 0.5) > 0.47 || abs(fract(yf * (famille == 1 ? 4.0 : 2.0)) - 0.5) > 0.47)) {
+						float petits_bois = famille == 1 ? 6.0 : (type_f == 3.0 ? 3.0 : 2.0);
+						float pb_y = famille == 1 ? 4.0 : (type_f == 1.0 ? 3.0 : (type_f == 2.0 ? 1.0 : 2.0));
+						if (verre > 0.5 && (abs(fract((fx - x0) / largeur_f * petits_bois) - 0.5) > 0.47 || abs(fract(yf * pb_y) - 0.5) > 0.47)) {
 							detail = bois;
 						}
 					} else if ((famille == 2 || famille == 6) && boite(vec2(fx, fy), vec2(x0 - 0.05, bas_f - 0.04), vec2(x1 + 0.05, haut_f + 0.07)) > 0.5) {
 						detail = vec3(0.90, 0.86, 0.78);
+					} else if ((famille == 0 || famille == 5) && decor == 1.0 && boite(vec2(fx, fy), vec2(x0 - 0.045, bas_f - 0.035), vec2(x1 + 0.045, haut_f + 0.05)) > 0.5) {
+						detail = mix(c, vec3(0.98, 0.96, 0.91), 0.65);
+					} else if ((famille == 0 || famille == 5) && decor == 2.0 && !cintre && fy > haut_f + 0.015 && fy < haut_f + 0.11 && abs(fx - 0.5) < (largeur_f * 0.62) * (1.0 - (fy - haut_f - 0.015) / 0.095)) {
+						detail = c * 0.8;
+					} else if ((famille == 0 || famille == 5) && decor == 3.0 && abs(fx - 0.5) < 0.028 && fy >= haut_f && fy < haut_f + 0.1) {
+						detail = c * 0.76;
 					} else if (famille != 1 && boite(vec2(fx, fy), vec2(x0 - 0.03, haut_f), vec2(x1 + 0.03, haut_f + 0.06)) > 0.5) {
 						detail = c * 0.86;
 					} else if (avec_volets && ((fx > x0 - largeur_f * 0.45 && fx < x0 - 0.01) || (fx > x1 + 0.01 && fx < x1 + largeur_f * 0.45)) && fy > bas_f && fy < haut_f && !cintre && !ferme) {
@@ -312,6 +359,9 @@ void fragment() {
 					}
 					// Balcon en fer forgé au premier étage (et parfois au deuxième).
 					bool a_balcon = balcons && cote == 0 && famille != 1 && hash1(graine * 2.7) > 0.4 && (etage > 0.5 && etage < 1.5 || (etage > 1.5 && etage < 2.5 && hash1(graine * 3.9) > 0.6));
+					if (type_f == 1.0 && etage >= 1.0) {
+						a_balcon = true;
+					}
 					if (a_balcon && fx > x0 - 0.06 && fx < x1 + 0.06 && fy > bas_f - 0.02 && fy < bas_f + 0.16) {
 						float barreau = step(0.7, fract(fx * 30.0));
 						float lisse = step(bas_f + 0.13, fy) + step(fy, bas_f);
@@ -379,7 +429,7 @@ void fragment() {
 		}
 		if (vertical > 0.5 && (style & 16) != 0 && longueur > 2.5) {
 			// Lucarnes dans le comble en ardoise.
-			float cellule = 3.4;
+			float cellule = mix(2.8, 4.6, hash1(graine * 28.3));
 			float n = floor(longueur / cellule);
 			float decal = (longueur - n * cellule) * 0.5;
 			float cu = (u - decal) / cellule;
@@ -388,7 +438,13 @@ void fragment() {
 			float fy = (y - (y_haut - 2.6)) / 2.0;
 			if (idx >= 0.0 && idx < n && fy > 0.0 && fy < 1.0) {
 				float dx = abs(fx - 0.5);
+				float kl = hash1(graine * 27.1);
 				float fronton = fy < 0.72 ? 1.0 : step(dx, 0.2 * (1.0 - (fy - 0.72) / 0.28));
+				if (kl < 0.33) {
+					fronton = fy < 0.72 ? 1.0 : step(dx, 0.2 * sqrt(max(1.0 - pow((fy - 0.72) / 0.28, 2.0), 0.0)));
+				} else if (kl < 0.55) {
+					fronton = step(fy, 0.8);
+				}
 				if (dx < 0.2 && fronton > 0.5) {
 					detail = vec3(0.95, 0.94, 0.92);
 					if (dx < 0.13 && fy > 0.12 && fy < 0.66) {

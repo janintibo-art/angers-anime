@@ -176,6 +176,8 @@ func _prisme(p: Array) -> void:
 				m.bati.triangle(ba, bb, hb, normale, col, oa_bas, ob_bas, ob_haut, ua, ub, ub, u2)
 				m.bati.triangle(ba, hb, ha, normale, col, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
 				haut_contour[a] = oa_haut
+				if (style & 2) != 0 and cote == 0 and longueur >= 4.0 and y1 - y0 >= 5.5 and y0 < 0.5:
+					_devantures(m.bati, a, b, nn, longueur, graine * 31 + no_mur * 7)
 			no_mur += 1
 	var code_toit := Vector2(float(STYLE_ARDOISE + 8192 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2.ZERO
 	for i in range(0, tris.size(), 3):
@@ -190,6 +192,53 @@ func _prisme(p: Array) -> void:
 			m.bati.triangle(pa, pb, pc, Vector3.UP, col, haut_contour.get(a, Vector3.UP),
 					haut_contour.get(b, Vector3.UP), haut_contour.get(c, Vector3.UP),
 					Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, code_toit)
+
+
+const TEINTES_STORE: Array[Color] = [Color(0.80, 0.26, 0.30), Color(0.22, 0.45, 0.66), Color(0.25, 0.55, 0.35),
+		Color(0.95, 0.70, 0.25), Color(0.93, 0.90, 0.84), Color(0.20, 0.22, 0.28), Color(0.55, 0.30, 0.50)]
+
+
+## Stores bannes et enseignes en drapeau, en vrai relief devant les commerces.
+## Posés au-dessus des têtes (2,5 m et plus), sans collision.
+func _devantures(tas: Tas, a: Vector2, b: Vector2, nn: Vector2, longueur: float, graine: int) -> void:
+	var n_bout := int(longueur / 4.6)
+	if n_bout < 1:
+		return
+	var pas := longueur / n_bout
+	var dir := (b - a) / longueur
+	var dehors := Vector3(nn.x, 0, nn.y)
+	var zero := Vector3.ZERO
+	for i in n_bout:
+		var h := absi(graine * 2654435 + i * 40503 + 977) % 1000
+		var col: Color = TEINTES_STORE[h % TEINTES_STORE.size()]
+		var d0 := a + dir * (pas * i + 0.45)
+		var d1 := a + dir * (pas * (i + 1) - 0.45)
+		if h < 480:
+			var portee := 1.0 + float(h % 5) * 0.12
+			var haut := 3.05
+			var w0 := Vector3(d0.x, haut, d0.y) + dehors * 0.04
+			var w1 := Vector3(d1.x, haut, d1.y) + dehors * 0.04
+			var f0 := Vector3(d0.x, haut - 0.5, d0.y) + dehors * portee
+			var f1 := Vector3(d1.x, haut - 0.5, d1.y) + dehors * portee
+			var dessus := (dehors * 0.45 + Vector3.UP).normalized()
+			tas.triangle(w0, w1, f1, dessus, col, zero, zero, zero)
+			tas.triangle(w0, f1, f0, dessus, col, zero, zero, zero)
+			tas.triangle(w0, w1, f1, -dessus, col.darkened(0.25), zero, zero, zero)
+			tas.triangle(w0, f1, f0, -dessus, col.darkened(0.25), zero, zero, zero)
+			var bas := Vector3(0, -0.22, 0)
+			var lambrequin := col.lightened(0.25) if (h % 3) == 0 else col
+			tas.triangle(f0, f1, f1 + bas, dehors, lambrequin, zero, zero, zero)
+			tas.triangle(f0, f1 + bas, f0 + bas, dehors, lambrequin, zero, zero, zero)
+			tas.triangle(f0, f1, f1 + bas, -dehors, lambrequin.darkened(0.3), zero, zero, zero)
+			tas.triangle(f0, f1 + bas, f0 + bas, -dehors, lambrequin.darkened(0.3), zero, zero, zero)
+		elif h < 760:
+			# Enseigne en drapeau, perpendiculaire à la façade.
+			var p := a + dir * (pas * i + 0.5 + float(h % 7) * 0.1)
+			var ronde := (h % 4) == 0
+			var taille := Vector3(0.75, 0.75, 0.08) if ronde else Vector3(0.8, 0.5 + float(h % 3) * 0.25, 0.08)
+			var centre := Vector3(p.x, 3.5 + float(h % 5) * 0.12, p.y) + dehors * (0.15 + taille.x * 0.5)
+			tas.boite(centre, taille, col, atan2(-nn.y, nn.x))
+			tas.boite(Vector3(p.x, centre.y + taille.y * 0.5 + 0.04, p.y) + dehors * 0.45, Vector3(0.9, 0.04, 0.04), Color(0.12, 0.12, 0.16), atan2(-nn.y, nn.x))
 
 
 static func _contour(n1: Vector2, n2: Vector2) -> Vector2:

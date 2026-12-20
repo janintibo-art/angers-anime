@@ -33,7 +33,7 @@ Y_PIETON = 0.16
 Y_TRAM = 0.20
 Y_PONT = 0.22
 
-TUFFEAU = [0xEFE6D2, 0xE8DCC3, 0xF3ECDC, 0xE2D6C0, 0xECE0CC, 0xF1E9D8]
+TUFFEAU = [0xEFE6D2, 0xE8DCC3, 0xF3ECDC, 0xE2D6C0, 0xECE0CC, 0xF1E9D8, 0xE9DDBE, 0xDCD3C2, 0xF5F0E6, 0xE6D4B4, 0xD9CDB8, 0xEDE3DA]
 PASTEL = [0xF2DAD2, 0xF2E6BF, 0xDDE4EA, 0xE6EDD8, 0xEADCEA]
 ARDOISE = [0x4A5670, 0x3F4A63, 0x566380, 0x48536B]
 PIERRE_EGLISE = 0xE9E1CF
@@ -113,6 +113,17 @@ def polygones(geom):
             res += polygones(g)
         return res
     return []
+
+
+def nuance(couleur, graine):
+    """Décale légèrement la teinte et la clarté pour que deux voisins ne soient jamais identiques."""
+    r, g, b = (couleur >> 16) & 255, (couleur >> 8) & 255, couleur & 255
+    k = 0.93 + ((graine >> 4) % 13) / 100.0
+    chaud = ((graine >> 9) % 9) - 4
+    r = max(0, min(255, int(r * k + chaud * 1.5)))
+    g = max(0, min(255, int(g * k)))
+    b = max(0, min(255, int(b * k - chaud * 2.0)))
+    return (r << 16) | (g << 8) | b
 
 
 def r2(v):
@@ -456,12 +467,15 @@ def construire(dossier):
             famille = MOELLON
         else:
             famille = TUFFEAU_CLASSIQUE
+        if h < 5 and famille == BRIQUE:
+            famille = CREPI
         couleur = {
             COLOMBAGES: choix(TORCHIS, graine >> 3), BRIQUE: choix(BRIQUES, graine >> 3),
             MODERNE: choix(MODERNES, graine >> 3), MONUMENTAL: choix([0xEDE4D0, 0xF2EBDD, 0xE6DCC6], graine >> 3),
             CREPI: choix(CREPIS, graine >> 3), MOELLON: choix(MOELLONS, graine >> 3),
         }.get(famille, choix(TUFFEAU, graine >> 3))
-        style = STYLE_FENETRES if h >= 5 else 0
+        couleur = nuance(couleur, graine)
+        style = STYLE_FENETRES if h >= 3.4 else 0
         if style and len(index_commerces.query(poly.buffer(4.0), predicate="intersects")) and (graine % 10) < 7:
             style |= STYLE_COMMERCE
             if len(index_pietons.query(poly.buffer(5.0), predicate="intersects")):
@@ -498,11 +512,27 @@ def construire(dossier):
             cheminee(poly, h + 0.5, graine)
             return
         if h > 6 and aire > 40:
-            murs = max(h - 2.8, y0 + 2.5)
+            # Le couronnement change d'un immeuble à l'autre.
+            sorte = (graine >> 10) % 10
+            h_comble = 2.2 + ((graine >> 14) % 9) * 0.2
+            retrait = 0.7 + ((graine >> 17) % 4) * 0.25
+            style_comble = STYLE_LUCARNES | STYLE_ARDOISE
+            if sorte in (6, 7):
+                h_comble, style_comble = 1.7, STYLE_ARDOISE
+            elif sorte == 8:
+                ardoise = choix(ZINC, graine)
+            murs = max(h - h_comble, y0 + 2.5)
             s.prisme("b", couleur, y0, murs, poly, style=style, famille=famille)
-            comble = poly.buffer(-1.1, join_style="mitre").simplify(0.2)
+            if sorte == 9 and aire > 80:
+                # Étage en attique, en retrait derrière une terrasse, sous un toit de zinc.
+                attique = poly.buffer(-1.7, join_style="mitre").simplify(0.2)
+                if not attique.is_empty and attique.area > aire * 0.25:
+                    s.prisme("b", nuance(couleur, graine >> 2), murs, murs + 2.9, attique, style=STYLE_FENETRES, famille=famille)
+                    s.prisme("b", choix(ZINC, graine), murs + 2.9, murs + 3.3, attique.buffer(0.3, join_style="mitre"), style=0)
+                return
+            comble = poly.buffer(-retrait, join_style="mitre").simplify(0.2)
             if not comble.is_empty and comble.area > aire * 0.25:
-                s.prisme("b", ardoise, murs, h, comble, style=STYLE_LUCARNES | STYLE_ARDOISE)
+                s.prisme("b", ardoise, murs, h, comble, style=style_comble)
                 cheminee(comble, h, graine)
             return
         s.prisme("b", couleur, y0, h, poly, style=style, famille=famille)
