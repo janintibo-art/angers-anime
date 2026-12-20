@@ -102,6 +102,44 @@ func _modeles() -> Dictionary:
 	t.boule(Vector3.ZERO, Vector3(0.06, 0.9, 0.06), c(0x5B5E66), 6, 1, true)
 	t.boite(Vector3(0, 1.15, 0), Vector3(0.5, 0.5, 0.35), c(0xF2C930))
 	m["boite_lettres"] = [t, _boite(Vector3(0.5, 1.4, 0.4)), 0.7]
+	# Terrasse de café : table ronde, chaises et parasol.
+	t = Tas.new()
+	var nappe := c(0xF4F1EA)
+	var parasol := c(0xD94F4F)
+	for k in 2:
+		var cx := -0.9 + k * 1.8
+		t.boule(Vector3(cx, 0, 0), Vector3(0.05, 0.72, 0.05), fer, 6, 1, true)
+		t.boule(Vector3(cx, 0.72, 0), Vector3(0.42, 0.04, 0.42), nappe, 10, 1, true)
+		for s2 in [-1.0, 1.0]:
+			t.boite(Vector3(cx + s2 * 0.62, 0.45, 0), Vector3(0.4, 0.05, 0.4), c(0x3A6B8C))
+			t.boite(Vector3(cx + s2 * 0.8, 0.7, 0), Vector3(0.05, 0.5, 0.4), c(0x3A6B8C))
+			t.boite(Vector3(cx + s2 * 0.62, 0.22, 0), Vector3(0.36, 0.44, 0.04), fer)
+	t.boule(Vector3(0, 0, 0), Vector3(0.04, 2.3, 0.04), c(0xEDE6D8), 6, 1, true)
+	for k in 8:
+		var a0 := TAU * k / 8.0
+		var a1 := TAU * (k + 1) / 8.0
+		var sommet := Vector3(0, 2.6, 0)
+		var pa := Vector3(cos(a0) * 1.6, 2.1, sin(a0) * 1.6)
+		var pb := Vector3(cos(a1) * 1.6, 2.1, sin(a1) * 1.6)
+		var couleur_pan := parasol if k % 2 == 0 else nappe
+		var nrm := (pb - pa).cross(sommet - pa).normalized()
+		if nrm.y < 0:
+			nrm = -nrm
+		var z0 := Vector3.ZERO
+		t.triangle(pa, pb, sommet, nrm, couleur_pan, z0, z0, z0)
+		t.triangle(pa + Vector3(0, -0.02, 0), sommet + Vector3(0, -0.02, 0), pb + Vector3(0, -0.02, 0), -nrm, couleur_pan * 0.85, z0, z0, z0)
+	m["terrasse"] = [t, _boite(Vector3(3.2, 1.0, 1.0)), 0.5]
+	# Voiture garée (la couleur vient de chaque instance).
+	t = Tas.new()
+	var blanc := Color(1, 1, 1)
+	t.boite(Vector3(0, 0.62, 0), Vector3(4.0, 0.65, 1.72), blanc)
+	t.boite(Vector3(-0.2, 1.15, 0), Vector3(2.1, 0.48, 1.52), blanc)
+	t.boite(Vector3(-0.2, 1.15, 0), Vector3(1.98, 0.34, 1.55), c(0x34465E))
+	t.boite(Vector3(2.01, 0.66, 0), Vector3(0.04, 0.14, 1.35), c(0xFFF4C8))
+	for x in [-1.3, 1.3]:
+		for z in [-0.72, 0.72]:
+			t.boule(Vector3(x, 0.32, z), Vector3(0.32, 0.32, 0.12), c(0x23242A), 8, 5)
+	m["voiture_garee"] = [t, _boite(Vector3(4.1, 1.45, 1.8)), 0.72]
 	return m
 
 
@@ -133,7 +171,11 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 		var maillage: Mesh = (modele[0] as Tas).maillage(true)
 		var liste: Array = objets[type_]
 		var transfos: Array[Transform3D] = []
+		var teintes: Array[Color] = []
+		var couleurs_voitures := [c(0xE45B5B), c(0x5B8FE4), c(0xF2F2F2), c(0xF2C94C), c(0x4FB389), c(0x2D2F38), c(0xF29BC0), c(0x9AA3B5), c(0xF08A4B)]
 		for o in liste:
+			if type_ == "voiture_garee":
+				teintes.append(couleurs_voitures[absi(int(o[0] * 7.0 + o[1] * 3.0)) % couleurs_voitures.size()])
 			var angle: float = o[2]
 			# Bancs et abribus tournés vers la rue ; le reste parallèle à la rue.
 			var b := Basis(Vector3.UP, -angle)
@@ -144,7 +186,7 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 				cs.shape = modele[1]
 				cs.transform = Transform3D(b, Vector3(o[0], modele[2], o[1]))
 				corps.add_child(cs)
-		_multimesh_par_morceau(racine, "Mobilier_" + type_, maillage, transfos, [], mat, distance)
+		_multimesh_par_morceau(racine, "Mobilier_" + type_, maillage, transfos, teintes, mat, distance)
 	if reglages.get("cheminees", true):
 		_cheminees(racine, donnees.get("cheminees", []), distance)
 	_vegetation(racine, corps, donnees.get("vegetation", []), distance)

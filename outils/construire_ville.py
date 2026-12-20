@@ -56,6 +56,22 @@ STYLE_ARDOISE = 32
 STYLE_ROUTE = 64
 STYLE_PAVES = 128
 
+# Familles de bâtiments (dessin des façades dans le shader).
+TUFFEAU_CLASSIQUE = 0
+COLOMBAGES = 1
+BRIQUE = 2
+MODERNE = 3
+MONUMENTAL = 4
+CREPI = 5
+
+BRIQUES = [0xB5523B, 0xC7694A, 0xA84A36, 0xBF6B4F]
+TORCHIS = [0xF0E2C0, 0xEAD7A8, 0xF2E8D2, 0xE9CFA0]
+MODERNES = [0xE9EBEE, 0xD9DDE3, 0xF0EDE6, 0xC9D2DC, 0xE6E1D6]
+CREPIS = [0xF2DAD2, 0xF2E6BF, 0xDDE4EA, 0xE6EDD8, 0xEADCEA, 0xF3D6B8, 0xD8E6E4, 0xF5EBC9]
+TUILES = [0xB4553F, 0xA94A35, 0xC0664A]
+ZINC = [0x8C96A3, 0x7F8996]
+TERRASSE = 0xA7ADB5
+
 PIETONS = {"pedestrian", "footway", "path", "steps", "bridleway", "cycleway", "living_street"}
 
 
@@ -145,7 +161,7 @@ class Sortie:
     def objet(self, type_, x, z, angle=0.0):
         self.objets.setdefault(type_, []).append([r2(x), r2(z), round(float(angle), 2)])
 
-    def prisme(self, type_, couleur, y0, y1, poly, simplifier=0.15, style=0):
+    def prisme(self, type_, couleur, y0, y1, poly, simplifier=0.15, style=0, famille=0):
         for p in polygones(poly):
             if simplifier:
                 p = p.simplify(simplifier, preserve_topology=True)
@@ -153,7 +169,7 @@ class Sortie:
                 continue
             res = anneaux_et_triangles(p)
             if res:
-                self.prismes.append([type_, couleur, r2(y0), r2(y1), res[0], res[1], style])
+                self.prismes.append([type_, couleur, r2(y0), r2(y1), res[0], res[1], style, famille])
 
 
 def lire(dossier, nom):
@@ -373,6 +389,17 @@ def construire(dossier):
         if poly.buffer(-0.6).contains(Point(x, z)):
             s.cheminees.append([r2(x), r2(z), r2(y), round(((graine >> 12) % 628) / 100, 2)])
 
+    vieux_centres = []
+    for b in batiments:
+        n = nom_de(b)
+        if b.get("class") == "cathedral":
+            vieux_centres.append((vers_local(swkt.loads(b["wkt"])).centroid, 230.0))
+        elif n.startswith("Église de la Trinité"):
+            vieux_centres.append((vers_local(swkt.loads(b["wkt"])).centroid, 200.0))
+    pietonnes = [l.buffer(LARGEURS.get(c, 4) / 2) for l, w, c in toutes_routes if c in ("pedestrian", "living_street")]
+    index_pietons = _Arbre(pietonnes if pietonnes else [Point(1e9, 1e9)])
+    terrasses = []
+
     def ajouter_batiment(b, poly, est_partie=False):
         graine = h32(b["id"])
         nom = nom_de(b)
@@ -408,30 +435,73 @@ def construire(dossier):
             s.prisme("b", PIERRE_EGLISE, 0, h, poly, simplifier=0.1, style=STYLE_EGLISE)
             toit_a_quatre_pans(s, poly, h, choix(ARDOISE, graine))
             return
-        couleur = choix(PASTEL, graine >> 4) if (graine % 100) < 14 else choix(TUFFEAU, graine >> 3)
+        c = poly.centroid
+        vieille_ville = any(c.distance(v) < r for v, r in vieux_centres)
+        tirage = (graine >> 7) % 100
+        civique = cls in ("civic", "public", "government", "entertainment", "townhall", "museum", "university") or (nom and aire > 400)
+        moderne = cls in ("commercial", "office", "retail", "parking", "school", "college", "hospital", "industrial", "supermarket") or (aire > 900 and not civique)
+        if civique and h >= 8:
+            famille = MONUMENTAL
+        elif moderne and not vieille_ville:
+            famille = MODERNE
+        elif vieille_ville and aire < 260 and h < 15 and tirage < 45:
+            famille = COLOMBAGES
+        elif not vieille_ville and tirage < 14:
+            famille = BRIQUE
+        elif tirage > 80:
+            famille = CREPI
+        else:
+            famille = TUFFEAU_CLASSIQUE
+        couleur = {
+            COLOMBAGES: choix(TORCHIS, graine >> 3), BRIQUE: choix(BRIQUES, graine >> 3),
+            MODERNE: choix(MODERNES, graine >> 3), MONUMENTAL: choix([0xEDE4D0, 0xF2EBDD, 0xE6DCC6], graine >> 3),
+            CREPI: choix(CREPIS, graine >> 3),
+        }.get(famille, choix(TUFFEAU, graine >> 3))
         style = STYLE_FENETRES if h >= 5 else 0
         if style and len(index_commerces.query(poly.buffer(4.0), predicate="intersects")) and (graine % 10) < 7:
             style |= STYLE_COMMERCE
+            if len(index_pietons.query(poly.buffer(5.0), predicate="intersects")):
+                terrasses.append(poly)
         ardoise = choix(ARDOISE, graine >> 5)
+        if famille == BRIQUE and (graine % 2) == 0:
+            ardoise = choix(TUILES, graine >> 5)
+        if famille == MODERNE:
+            # Toit plat : terrasse grise avec un édicule technique.
+            s.prisme("b", couleur, y0, h, poly, style=style, famille=famille)
+            s.prisme("b", TERRASSE, h, h + 0.5, poly.buffer(-0.4, join_style="mitre"), style=0)
+            ed = poly.buffer(-max(2.0, math.sqrt(aire) * 0.3), join_style="mitre")
+            if not ed.is_empty and ed.area > 8:
+                p0 = ed.representative_point()
+                s.prisme("b", choix(ZINC, graine), h + 0.5, h + 2.6, Point(p0.x, p0.y).buffer(1.6, cap_style="square"), style=0)
+            return
+        if famille == MONUMENTAL and aire > 150:
+            murs = h - 2.0
+            s.prisme("b", couleur, y0, murs, poly, style=style, famille=famille)
+            corniche = poly.buffer(0.35, join_style="mitre")
+            s.prisme("b", 0xDDD2BC, murs, murs + 0.6, corniche, simplifier=0.1)
+            comble = poly.buffer(-1.2, join_style="mitre").simplify(0.2)
+            if not comble.is_empty and comble.area > aire * 0.25:
+                s.prisme("b", choix(ZINC + ARDOISE, graine), murs + 0.6, h + 1.0, comble, style=STYLE_LUCARNES | STYLE_ARDOISE)
+            return
         if cls in ("shed", "garage", "garages", "roof", "carport", "hut") or aire < 20:
             s.prisme("b", couleur, y0, h, poly)
             return
         rect = poly.minimum_rotated_rectangle
         rectangularite = aire / rect.area if rect.area > 0 else 0
         if not poly.interiors and rectangularite > 0.9 and aire < 450:
-            s.prisme("b", couleur, y0, h, poly, style=style)
+            s.prisme("b", couleur, y0, h, poly, style=style, famille=famille)
             toit_a_quatre_pans(s, poly, h, ardoise)
             cheminee(poly, h + 0.5, graine)
             return
         if h > 6 and aire > 40:
             murs = max(h - 2.8, y0 + 2.5)
-            s.prisme("b", couleur, y0, murs, poly, style=style)
+            s.prisme("b", couleur, y0, murs, poly, style=style, famille=famille)
             comble = poly.buffer(-1.1, join_style="mitre").simplify(0.2)
             if not comble.is_empty and comble.area > aire * 0.25:
                 s.prisme("b", ardoise, murs, h, comble, style=STYLE_LUCARNES | STYLE_ARDOISE)
                 cheminee(comble, h, graine)
             return
-        s.prisme("b", couleur, y0, h, poly, style=style)
+        s.prisme("b", couleur, y0, h, poly, style=style, famille=famille)
 
     for b in batiments:
         if b.get("is_underground"):
@@ -589,6 +659,46 @@ def construire(dossier):
             s.objet(TYPES[cle], g.x, g.y, angle)
     if zebras:
         s.prisme("s", 0xF4F1E8, Y_ROUTE + 0.02, Y_ROUTE + 0.02, unary_union(zebras).intersection(ZONE), simplifier=0.0)
+
+    # --- Terrasses de café devant les commerces des rues piétonnes ----------
+    pietons_lignes = [l for l, w, c in toutes_routes if c in ("pedestrian", "living_street")]
+    vus = []
+    for poly in terrasses:
+        if len(s.objets.get("terrasse", [])) >= 140:
+            break
+        bord = poly.exterior
+        for l in pietons_lignes:
+            if l.distance(poly) > 9:
+                continue
+            p_rue = l.interpolate(l.project(poly.centroid))
+            p_mur = bord.interpolate(bord.project(p_rue))
+            dx, dz = p_rue.x - p_mur.x, p_rue.y - p_mur.y
+            d = math.hypot(dx, dz)
+            if d < 2.5:
+                continue
+            x, z = p_mur.x + dx / d * 2.4, p_mur.y + dz / d * 2.4
+            pt = Point(x, z)
+            if occupe_u.contains(pt) or any(pt.distance(v) < 9 for v in vus):
+                continue
+            vus.append(pt)
+            s.objet("terrasse", x, z, math.atan2(dz, dx))
+            break
+
+    # --- Voitures garées sur les places de stationnement OSM ----------------
+    for i in infra:
+        if (i["subtype"], i["class"]) != ("transit", "parking_space"):
+            continue
+        g = vers_local(swkt.loads(i["wkt"]))
+        if g.geom_type != "Polygon" or not ZONE.contains(g.centroid) or occupe_u.contains(g.centroid):
+            continue
+        if g.area < 8 or g.area > 40 or (h32(i["id"]) % 100) < 25:
+            continue
+        rect = g.minimum_rotated_rectangle
+        pts = list(rect.exterior.coords)
+        a, b = pts[0], pts[1]
+        if math.dist(pts[1], pts[2]) > math.dist(a, b):
+            a, b = pts[1], pts[2]
+        s.objet("voiture_garee", g.centroid.x, g.centroid.y, math.atan2(b[1] - a[1], b[0] - a[0]))
 
     # --- Buissons et fleurs dans les parcs ----------------------------------
     import random

@@ -3,7 +3,8 @@ render_mode cull_back, specular_disabled;
 
 // Ombrage toon (aplats) + détails dessinés des façades.
 // UV  : x = position le long du mur (m), y = hauteur du haut du mur (m)
-// UV2 : x = style + 256 * graine, y = longueur du mur (m)
+// UV2 : x = style + 256 * (famille + 8 * graine), y = longueur du mur (m)
+// Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi.
 // Styles : 1 fenêtres, 2 commerce, 4 église, 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
 
 uniform vec3 couleur_ombre : source_color = vec3(0.66, 0.68, 0.90);
@@ -63,7 +64,8 @@ void fragment() {
 	}
 	int code = int(UV2.x + 0.5);
 	int style = code % 256;
-	float graine = float(code / 256);
+	int famille = (code / 256) % 8;
+	float graine = float(code / 2048);
 	float proche = 1.0 - smoothstep(distance_details * 0.7, distance_details, distance_vue);
 
 	if (style != 0 && proche > 0.0) {
@@ -74,57 +76,141 @@ void fragment() {
 		float u = UV.x;
 
 		if (vertical > 0.5 && (style & 1) != 0 && longueur > 2.0) {
-			float cellule = 2.9;
-			float n = floor(longueur / cellule);
-			float decal = (longueur - n * cellule) * 0.5;
-			float cu = (u - decal) / cellule;
+			// Paramètres propres à chaque bâtiment, tirés de sa graine.
+			float cellule = mix(2.4, 3.4, hash1(graine * 1.1));
+			float h_etage = mix(3.0, 3.6, hash1(graine * 2.3));
+			float largeur_f = mix(0.34, 0.46, hash1(graine * 3.7));
+			bool cintre = hash1(graine * 4.1) > 0.7;
+			bool avec_volets = volets && hash1(graine * 5.3) > 0.35;
+			bool chaines = hash1(graine * 6.1) > 0.5;
+			if (famille == 1) { cellule = 2.2; h_etage = 2.9; largeur_f = 0.3; avec_volets = false; }
+			if (famille == 3) { cellule = 1.6; h_etage = 3.4; }
+			if (famille == 4) { cellule = 3.6; h_etage = 4.3; cintre = true; avec_volets = false; }
+			float n = max(floor(longueur / cellule), 1.0);
+			cellule = longueur / n;
+			float cu = u / cellule;
 			float idx = floor(cu);
 			float fx = fract(cu);
-			float etage = floor(y / 3.2);
-			float fy = fract(y / 3.2);
-			bool dans = idx >= 0.0 && idx < n && y < y_haut - 1.0;
+			float etage = floor(y / h_etage);
+			float fy = fract(y / h_etage);
+			bool dans = y < y_haut - 1.0;
 			float g = hash1(graine * 7.13 + idx * 1.7 + etage * 3.1);
-			// Corniche en haut du mur et bandeau entre les étages.
+			float x0 = 0.5 - largeur_f * 0.5;
+			float x1 = 0.5 + largeur_f * 0.5;
+
+			// Fond du mur selon la famille.
+			if (famille == 2) {
+				// Brique : rangs décalés et joints clairs.
+				vec2 b = vec2(u / 0.25, y / 0.075);
+				b.x += step(0.5, fract(b.y * 0.5)) * 0.5;
+				vec2 f = fract(b);
+				float joint = step(f.y, 0.16) + step(f.x, 0.05);
+				detail = mix(c * (0.92 + 0.12 * hash2(floor(b))), vec3(0.86, 0.82, 0.76), clamp(joint, 0.0, 1.0) * 0.8);
+			} else if (famille == 1 && etage >= 1.0) {
+				// Colombages : poteaux, sablières et croix de Saint-André.
+				float fxp = fract(u / (cellule * 0.5));
+				float poteau = step(fxp, 0.09 / (cellule * 0.5) * 1.8);
+				float sabliere = step(fy, 0.07) + step(0.93, fy) + step(abs(fy - 0.33), 0.03);
+				float diag = 0.0;
+				if (hash1(graine + idx * 2.1 + etage) > 0.5 && (fx < x0 - 0.06 || fx > x1 + 0.06)) {
+					float lx = fx < 0.5 ? fx / (x0 - 0.06) : (fx - x1 - 0.06) / (0.94 - x1);
+					diag = step(abs(lx - fy), 0.09) + step(abs(1.0 - lx - fy), 0.09);
+				}
+				if (poteau + sabliere + diag > 0.5) {
+					detail = vec3(0.30, 0.20, 0.15);
+				}
+			} else if (famille == 4 && etage < 1.0) {
+				// Rez-de-chaussée à refends.
+				detail = c * (1.0 - 0.12 * step(fract(y / 0.45), 0.08));
+			}
+			if (famille == 4 && (fx < 0.07 || fx > 0.93)) {
+				// Pilastres.
+				detail = c * 1.04 + vec3(0.02);
+			}
+			// Chaînes d'angle en pierre.
+			if (chaines && (famille == 0 || famille == 2 || famille == 5) && (u < 0.55 || u > longueur - 0.55)) {
+				float bloc = step(0.5, fract(y / 1.0));
+				float large = u < 0.55 ? step(u, 0.3 + 0.25 * bloc) : step(longueur - u, 0.3 + 0.25 * bloc);
+				if (large > 0.5) {
+					detail = famille == 2 ? vec3(0.90, 0.86, 0.78) : c * 0.9 + vec3(0.03);
+				}
+			}
+			// Soubassement et corniche.
+			if (famille != 3 && y < 0.8) {
+				detail = c * 0.8;
+			}
 			if (y > y_haut - 0.55 && y < y_haut - 0.2) {
-				detail = c * 0.82;
-			} else if (fy < 0.05 && etage >= 1.0) {
+				detail = (famille == 2 ? vec3(0.88, 0.84, 0.76) : c * 0.82);
+			} else if (fy < 0.05 && etage >= 1.0 && famille != 1 && famille != 2) {
 				detail = c * 0.9;
 			}
-			if (dans) {
+
+			if (dans && famille == 3) {
+				// Moderne : bandeaux vitrés et allèges colorées.
+				vec3 allege = mix(vec3(0.85, 0.88, 0.92), mix(vec3(0.30, 0.62, 0.66), vec3(0.93, 0.56, 0.30), step(0.5, hash1(graine * 8.3))), step(0.55, hash1(graine * 9.1)));
+				if (etage < 1.0) {
+					if (fy > 0.04 && fy < 0.86) {
+						detail = vitre(vec2(fx, fy), g);
+						if (fx < 0.04 || fx > 0.96) { detail = vec3(0.35, 0.38, 0.44); }
+					}
+				} else if (fy > 0.32 && fy < 0.9) {
+					detail = vitre(vec2(fx, (fy - 0.32) / 0.58), hash1(graine + etage));
+					if (fx < 0.035 || fx > 0.965) { detail = vec3(0.35, 0.38, 0.44); }
+				} else {
+					detail = allege;
+				}
+			} else if (dans) {
 				if (etage < 1.0 && (style & 2) != 0) {
-					// Vitrine de commerce et store rayé.
-					vec3 store = mix(vec3(0.80, 0.26, 0.30), vec3(0.22, 0.45, 0.66), step(0.5, hash1(graine + idx * 0.37)));
-					store = mix(store, vec3(0.25, 0.55, 0.35), step(0.8, hash1(graine * 3.3 + idx)));
+					// Vitrine, store rayé ou enseigne.
+					float k = hash1(graine + idx * 0.37);
+					vec3 store = k < 0.25 ? vec3(0.80, 0.26, 0.30) : (k < 0.5 ? vec3(0.22, 0.45, 0.66) : (k < 0.75 ? vec3(0.25, 0.55, 0.35) : vec3(0.95, 0.70, 0.25)));
+					bool devanture = hash1(graine * 3.3 + idx) > 0.55;
 					if (boite(vec2(fx, fy), vec2(0.06, 0.04), vec2(0.94, 0.74)) > 0.5) {
 						detail = vitre(vec2((fx - 0.06) / 0.88, (fy - 0.04) / 0.7), g);
 						if (boite(vec2(fx, fy), vec2(0.42, 0.04), vec2(0.58, 0.6)) > 0.5) {
-							detail = vec3(0.30, 0.22, 0.20);
+							detail = devanture ? store * 0.6 : vec3(0.30, 0.22, 0.20);
+						}
+					} else if (devanture && (fx < 0.06 || fx > 0.94 || fy < 0.04 || fy > 0.74) && fy < 0.96) {
+						detail = store * 0.75;
+						if (fy > 0.78 && fy < 0.93 && fx > 0.15 && fx < 0.85) {
+							float lettre = step(0.45, fract(fx * 14.0)) * step(0.82, fy) * step(fy, 0.89);
+							detail = mix(store * 0.45, vec3(0.98, 0.94, 0.80), lettre);
 						}
 					} else if (fy > 0.78 && fy < 0.95) {
 						float raye = step(0.5, fract(fx * 6.0));
 						detail = mix(store, vec3(0.96, 0.94, 0.90), raye * 0.85);
 					}
 				} else {
-					float cadre = boite(vec2(fx, fy), vec2(0.30, 0.24), vec2(0.70, 0.84));
-					float verre = boite(vec2(fx, fy), vec2(0.335, 0.28), vec2(0.665, 0.80));
+					float haut_f = famille == 4 ? 0.9 : 0.84;
+					float bas_f = famille == 4 ? 0.14 : 0.24;
+					float yf = (fy - bas_f) / (haut_f - bas_f);
+					float dx = abs(fx - 0.5) / (largeur_f * 0.5);
+					float arc = cintre ? step(yf, 0.86 + 0.14 * sqrt(max(1.0 - dx * dx, 0.0))) : 1.0;
+					float cadre = boite(vec2(fx, fy), vec2(x0, bas_f), vec2(x1, haut_f)) * arc;
+					float m = 0.035;
+					float verre = boite(vec2(fx, fy), vec2(x0 + m, bas_f + m), vec2(x1 - m, haut_f - m)) * (cintre ? step(yf, 0.83 + 0.14 * sqrt(max(1.0 - dx * dx * 1.2, 0.0))) : 1.0);
+					vec3 bois = famille == 1 ? vec3(0.30, 0.20, 0.15) : vec3(0.95, 0.94, 0.92);
 					if (cadre > 0.5) {
-						detail = mix(vec3(0.95, 0.94, 0.92), vitre(vec2((fx - 0.335) / 0.33, (fy - 0.28) / 0.52), g), verre);
-						if (verre > 0.5 && (abs(fx - 0.5) < 0.012 || abs(fy - 0.55) < 0.012)) {
-							detail = vec3(0.95, 0.94, 0.92);
+						detail = mix(bois, vitre(vec2((fx - x0) / largeur_f, yf), g), verre);
+						float petits_bois = famille == 1 ? 6.0 : 2.0;
+						if (verre > 0.5 && (abs(fract((fx - x0) / largeur_f * petits_bois) - 0.5) > 0.47 || abs(fract(yf * (famille == 1 ? 4.0 : 2.0)) - 0.5) > 0.47)) {
+							detail = bois;
 						}
-					} else if (boite(vec2(fx, fy), vec2(0.27, 0.84), vec2(0.73, 0.9)) > 0.5) {
-						// Linteau en pierre au-dessus de la fenêtre.
+					} else if (famille == 2 && boite(vec2(fx, fy), vec2(x0 - 0.05, bas_f - 0.04), vec2(x1 + 0.05, haut_f + 0.07)) > 0.5) {
+						detail = vec3(0.90, 0.86, 0.78);
+					} else if (famille != 1 && boite(vec2(fx, fy), vec2(x0 - 0.03, haut_f), vec2(x1 + 0.03, haut_f + 0.06)) > 0.5) {
 						detail = c * 0.86;
-					} else if (volets && ((fx > 0.15 && fx < 0.29) || (fx > 0.71 && fx < 0.85)) && fy > 0.24 && fy < 0.84) {
-						vec3 v = mix(vec3(0.42, 0.55, 0.62), vec3(0.45, 0.60, 0.42), step(0.55, hash1(graine * 1.9)));
-						v = mix(v, vec3(0.92, 0.90, 0.86), step(0.8, hash1(graine * 5.1)));
+					} else if (avec_volets && ((fx > x0 - largeur_f * 0.45 && fx < x0 - 0.01) || (fx > x1 + 0.01 && fx < x1 + largeur_f * 0.45)) && fy > bas_f && fy < haut_f && !cintre) {
+						float kv = hash1(graine * 1.9);
+						vec3 v = kv < 0.3 ? vec3(0.42, 0.55, 0.62) : (kv < 0.55 ? vec3(0.45, 0.60, 0.42) : (kv < 0.75 ? vec3(0.92, 0.90, 0.86) : (kv < 0.9 ? vec3(0.62, 0.30, 0.28) : vec3(0.55, 0.52, 0.70))));
 						float lame = step(0.5, fract(fy * 28.0));
 						detail = v * (0.9 + 0.1 * lame);
 					}
-					// Balcon en fer forgé au premier étage.
-					if (balcons && etage > 0.5 && etage < 1.5 && hash1(graine * 2.7) > 0.45 && fx > 0.24 && fx < 0.76 && fy > 0.22 && fy < 0.40) {
+					// Balcon en fer forgé au premier étage (et parfois au deuxième).
+					bool a_balcon = balcons && famille != 1 && hash1(graine * 2.7) > 0.4 && (etage > 0.5 && etage < 1.5 || (etage > 1.5 && etage < 2.5 && hash1(graine * 3.9) > 0.6));
+					if (a_balcon && fx > x0 - 0.06 && fx < x1 + 0.06 && fy > bas_f - 0.02 && fy < bas_f + 0.16) {
 						float barreau = step(0.7, fract(fx * 30.0));
-						float lisse = step(0.36, fy) + step(fy, 0.235);
+						float lisse = step(bas_f + 0.13, fy) + step(fy, bas_f);
 						if (barreau + lisse > 0.5) {
 							detail = vec3(0.12, 0.12, 0.16);
 						}

@@ -114,11 +114,12 @@ func _prisme(p: Array) -> void:
 	var anneaux: Array = p[4]
 	var tris: Array = p[5]
 	var style: int = int(p[6]) if p.size() > 6 else 0
+	var famille: int = int(p[7]) if p.size() > 7 else 0
 	var premier: Array = anneaux[0]
 	var m := _morceau(premier[0], premier[1])
 	var col := couleur(int(p[1]), int(p[1]) == 0x6B5D63)
-	var graine := absi(int(premier[0] * 7.0 + premier[1] * 13.0)) % 4000
-	var code := float(style + 256 * graine) if style != 0 else 0.0
+	var graine := absi(int(premier[0] * 7.0 + premier[1] * 13.0)) % 2000
+	var code := float(style + 256 * (famille + 8 * graine)) if style != 0 else 0.0
 	var points: Array[Vector2] = []
 	for anneau in anneaux:
 		for i in range(0, anneau.size(), 2):
@@ -172,7 +173,7 @@ func _prisme(p: Array) -> void:
 				m.bati.triangle(ba, bb, hb, normale, col, oa_bas, ob_bas, ob_haut, ua, ub, ub, u2)
 				m.bati.triangle(ba, hb, ha, normale, col, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
 				haut_contour[a] = oa_haut
-	var code_toit := Vector2(float(STYLE_ARDOISE + 256 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2.ZERO
+	var code_toit := Vector2(float(STYLE_ARDOISE + 2048 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2.ZERO
 	for i in range(0, tris.size(), 3):
 		var a: Vector2 = points[tris[i]]
 		var b: Vector2 = points[tris[i + 1]]
@@ -231,7 +232,7 @@ func _toit(t: Array) -> void:
 		sommets.append(Vector3(cc.x, y, cc.y))
 	var F1 := Vector3(f1.x, y + h, f1.y)
 	var F2 := Vector3(f2.x, y + h, f2.y)
-	var u2 := Vector2(float(STYLE_ARDOISE + 256 * (absi(int(centre.x * 3.0)) % 4000)), 0)
+	var u2 := Vector2(float(STYLE_ARDOISE + 2048 * (absi(int(centre.x * 3.0)) % 2000)), 0)
 	var z := Vector2.ZERO
 	for i in 4:
 		var a := sommets[i]
@@ -372,39 +373,66 @@ func _sol(racine: Node3D, limites: Array) -> void:
 func _arbres(racine: Node3D, arbres: Array) -> void:
 	if arbres.is_empty():
 		return
-	var tas := Tas.new()
-	tas.boule(Vector3(0, 0.0, 0), Vector3(0.22, 2.6, 0.22), couleur(0x8A6A4E), 6, 2, true)
-	tas.boule(Vector3(0, 3.6, 0), Vector3(1.9, 1.7, 1.9), couleur(0xFFFFFF), 10, 7)
-	tas.boule(Vector3(0.9, 3.0, 0.5), Vector3(1.3, 1.2, 1.3), couleur(0xFFFFFF), 8, 6)
-	tas.boule(Vector3(-0.8, 3.1, -0.6), Vector3(1.3, 1.25, 1.3), couleur(0xFFFFFF), 8, 6)
-	tas.boule(Vector3(0.1, 4.7, 0.1), Vector3(1.1, 1.0, 1.1), couleur(0xFFFFFF), 8, 6)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = tas.maillage(true)
-	mm.instance_count = arbres.size()
+	# Trois espèces : tilleul rond, platane haut à l'écorce claire, conifère.
+	var rond := Tas.new()
+	rond.boule(Vector3(0, 0.0, 0), Vector3(0.22, 2.6, 0.22), couleur(0x8A6A4E), 6, 2, true)
+	rond.boule(Vector3(0, 3.6, 0), Vector3(1.9, 1.7, 1.9), couleur(0xFFFFFF), 10, 7)
+	rond.boule(Vector3(0.9, 3.0, 0.5), Vector3(1.3, 1.2, 1.3), couleur(0xFFFFFF), 8, 6)
+	rond.boule(Vector3(-0.8, 3.1, -0.6), Vector3(1.3, 1.25, 1.3), couleur(0xFFFFFF), 8, 6)
+	rond.boule(Vector3(0.1, 4.7, 0.1), Vector3(1.1, 1.0, 1.1), couleur(0xFFFFFF), 8, 6)
+	var platane := Tas.new()
+	platane.boule(Vector3(0, 0.0, 0), Vector3(0.3, 5.2, 0.3), couleur(0xC9BFA0), 7, 3, true)
+	platane.boule(Vector3(0.0, 4.6, 0.0), Vector3(0.12, 1.6, 0.12), couleur(0xC9BFA0), 6, 1, true)
+	platane.boule(Vector3(0, 7.2, 0), Vector3(2.8, 1.9, 2.8), couleur(0xF4FFF0), 12, 7)
+	platane.boule(Vector3(1.6, 6.4, 0.8), Vector3(1.8, 1.4, 1.8), couleur(0xFFFFFF), 9, 6)
+	platane.boule(Vector3(-1.5, 6.6, -1.0), Vector3(1.9, 1.5, 1.9), couleur(0xFFFFFF), 9, 6)
+	platane.boule(Vector3(-0.3, 8.5, 0.6), Vector3(1.6, 1.2, 1.6), couleur(0xF0FFE8), 9, 6)
+	var conifere := Tas.new()
+	conifere.boule(Vector3(0, 0.0, 0), Vector3(0.18, 1.2, 0.18), couleur(0x7A5A40), 6, 1, true)
+	for k in 4:
+		var yk := 1.4 + k * 1.35
+		var rk := 1.7 - k * 0.38
+		conifere.boule(Vector3(0, yk, 0), Vector3(rk, 1.0, rk), couleur(0xD8F0D0), 9, 4)
+	var especes := [rond, platane, conifere]
 	var verts := [couleur(0x6DB84E), couleur(0x5AA845), couleur(0x7CC75A), couleur(0x8BCB4F)]
+	var vert_conifere := [couleur(0x3E8A55), couleur(0x2F7A4A)]
+	var par_espece := [[], [], []]
+	for i in arbres.size():
+		var g := absi(int(arbres[i][0] * 3.0) + int(arbres[i][1] * 5.0)) % 100
+		var sp := 0 if g < 55 else (1 if g < 85 else 2)
+		par_espece[sp].append(i)
 	var corps := StaticBody3D.new()
 	corps.name = "ArbresCollision"
 	corps.collision_layer = COUCHE_DECOR
 	var tronc := CylinderShape3D.new()
 	tronc.radius = 0.35
 	tronc.height = 4.0
-	for i in arbres.size():
-		var a: Array = arbres[i]
-		var e: float = a[2]
-		var t := Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], 0, a[1]))
-		mm.set_instance_transform(i, t)
-		mm.set_instance_color(i, verts[int(a[3]) % verts.size()])
-		var cs := CollisionShape3D.new()
-		cs.shape = tronc
-		cs.position = Vector3(a[0], 2.0, a[1])
-		corps.add_child(cs)
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "Arbres"
-	mmi.multimesh = mm
-	mmi.material_override = mat_arbre
-	racine.add_child(mmi)
+	for sp in 3:
+		var liste: Array = par_espece[sp]
+		if liste.is_empty():
+			continue
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = true
+		mm.mesh = (especes[sp] as Tas).maillage(true)
+		mm.instance_count = liste.size()
+		for k in liste.size():
+			var i: int = liste[k]
+			var a: Array = arbres[i]
+			var e: float = a[2]
+			var t := Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], 0, a[1]))
+			mm.set_instance_transform(k, t)
+			var teinte: Color = vert_conifere[i % 2] if sp == 2 else verts[int(a[3]) % verts.size()]
+			mm.set_instance_color(k, teinte)
+			var cs := CollisionShape3D.new()
+			cs.shape = tronc
+			cs.position = Vector3(a[0], 2.0, a[1])
+			corps.add_child(cs)
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Arbres_%d" % sp
+		mmi.multimesh = mm
+		mmi.material_override = mat_arbre
+		racine.add_child(mmi)
 	racine.add_child(corps)
 
 

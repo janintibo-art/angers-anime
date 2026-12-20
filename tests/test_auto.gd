@@ -102,6 +102,13 @@ func _captures() -> void:
 			var c := Vector3(r[1], 0, r[2])
 			var haut := 45.0 if String(r[0]).begins_with("Cathédrale") else 30.0
 			plans.append([c + Vector3(-70, haut, 55), c + Vector3(0, haut * 0.35, 0)])
+	var lieux := {}
+	for r in reperes:
+		lieux[String(r[0]).get_slice(" ", 0)] = Vector3(r[1], 0, r[2])
+	if lieux.has("Place") and lieux.has("Cathédrale"):
+		var ra: Vector3 = lieux["Place"]
+		var ca: Vector3 = lieux["Cathédrale"]
+		plans.append([ra + Vector3(0, 9, 0), ca + Vector3(0, 6, 0)])
 	for j in plans.size():
 		cam.global_position = plans[j][0]
 		cam.look_at(plans[j][1])
