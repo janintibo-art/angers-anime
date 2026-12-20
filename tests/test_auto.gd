@@ -1,0 +1,113 @@
+extends Node
+## Test automatique : vérifie les collisions (le joueur ne traverse pas les
+## murs) puis, si un écran existe, enregistre des captures dans user://captures.
+## Lancer : godot --path . res://tests/test_auto.tscn
+
+var principal: Node3D
+var joueur: CharacterBody3D
+var echecs := 0
+
+
+func _ready() -> void:
+	principal = load("res://scenes/principal.tscn").instantiate()
+	add_child(principal)
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	joueur = principal.get_node("Joueur")
+	var args := OS.get_cmdline_user_args()
+	if not args.has("--captures-seules"):
+		await _test_murs()
+	if DisplayServer.get_name() != "headless":
+		await _captures()
+	print("TESTS TERMINES, echecs = %d" % echecs)
+	get_tree().quit(1 if echecs > 0 else 0)
+
+
+## Pour chaque lieu : on fonce dans 8 directions pendant 4 s, puis on vérifie
+## avec un rayon vertical qu'on n'est pas à l'intérieur d'un bâtiment.
+func _test_murs() -> void:
+	var reperes: Array = joueur.reperes
+	var espace := joueur.get_world_3d().direct_space_state
+	for i in reperes.size():
+		for k in 8:
+			joueur.aller_au_lieu(i)
+			await get_tree().physics_frame
+			var depart := joueur.global_position
+			var angle := TAU * k / 8.0
+			joueur.lacet = angle
+			Input.action_press(&"avant")
+			Input.action_press(&"courir")
+			for f in 150:
+				await get_tree().physics_frame
+			Input.action_release(&"avant")
+			Input.action_release(&"courir")
+			var p := joueur.global_position
+			var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 120, 0), p + Vector3(0, 1.0, 0), 1)
+			var touche := espace.intersect_ray(rayon)
+			var dedans := false
+			if not touche.is_empty():
+				# Un toit au-dessus : on vérifie qu'on n'est pas sous un porche ouvert.
+				var q := PhysicsShapeQueryParameters3D.new()
+				var s := SphereShape3D.new()
+				s.radius = 0.2
+				q.shape = s
+				q.transform = Transform3D(Basis(), p + Vector3(0, 1.0, 0))
+				q.collision_mask = 1
+				dedans = not espace.intersect_shape(q, 1).is_empty()
+			var limites: Array = principal.ville.get_meta("limites")
+			var hors: bool = p.x < limites[0] - 1 or p.x > limites[2] + 1 or p.z < limites[1] - 1 or p.z > limites[3] + 1
+			var dans_eau: bool = _sur_eau(p)
+			if dedans or hors or p.y < -0.5 or dans_eau:
+				echecs += 1
+				print("ECHEC lieu %s dir %d : %s dedans=%s hors=%s eau=%s" % [reperes[i][0], k, p, dedans, hors, dans_eau])
+		print("lieu teste : %s" % reperes[i][0])
+
+
+func _sur_eau(p: Vector3) -> bool:
+	# L'eau est la seule surface du sol à la hauteur 0.10 sous un bloqueur invisible :
+	# on vérifie simplement qu'on ne se trouve pas dans un volume bloquant.
+	# Les bloqueurs d'eau ont leur dessus à 3 m : un rayon court le détecte.
+	var espace := joueur.get_world_3d().direct_space_state
+	var r := PhysicsRayQueryParameters3D.create(p + Vector3(0, 3.4, 0), p + Vector3(0, 2.6, 0), 1)
+	var t := espace.intersect_ray(r)
+	return not t.is_empty() and absf(t.position.y - 3.0) < 0.05
+
+
+func _captures() -> void:
+	DirAccess.make_dir_recursive_absolute("user://captures")
+	var vues := [
+		["ralliement", 5, Vector3(0, 0, 0), 0.0],
+		["chateau", 0, Vector3(0, 0, 0), 0.0],
+		["cathedrale", 2, Vector3(0, 0, 0), 0.0],
+	]
+	var reperes: Array = joueur.reperes
+	for i in reperes.size():
+		joueur.aller_au_lieu(i)
+		joueur.lacet = atan2(joueur.global_position.x - reperes[i][1], joueur.global_position.z - reperes[i][2])
+		joueur.tangage = -0.12
+		for f in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://captures/sol_%02d.png" % i)
+		print("capture sol ", i, " ", Time.get_ticks_msec())
+	joueur.basculer_camera_libre()
+	var cam: Camera3D = joueur.cam_libre
+	var plans := [
+		[Vector3(-160, 140, 120), Vector3(-260, 0, -40)],
+		[Vector3(250, 180, 300), Vector3(0, 0, 0)],
+		[Vector3(-600, 450, 500), Vector3(-100, 0, 0)],
+	]
+	for r in reperes:
+		if String(r[0]).begins_with("Cathédrale") or String(r[0]).begins_with("Place du Ralliement") or String(r[0]).begins_with("Château"):
+			var c := Vector3(r[1], 0, r[2])
+			var haut := 45.0 if String(r[0]).begins_with("Cathédrale") else 30.0
+			plans.append([c + Vector3(-70, haut, 55), c + Vector3(0, haut * 0.35, 0)])
+	for j in plans.size():
+		cam.global_position = plans[j][0]
+		cam.look_at(plans[j][1])
+		joueur.camera_libre = false
+		for f in 3:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://captures/air_%02d.png" % j)
+	print("Captures : ", ProjectSettings.globalize_path("user://captures"))

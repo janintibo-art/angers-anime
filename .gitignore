@@ -1,0 +1,6 @@
+.godot/
+build/
+brut/
+addons/godotopenxrvendors/
+android/
+*.tmp

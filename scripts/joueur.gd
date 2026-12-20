@@ -1,0 +1,251 @@
+extends CharacterBody3D
+## Personnage de test (PC et Android) : marche, course, saut, caméra à la
+## troisième personne qui ne traverse pas les murs, et caméra libre.
+##
+## Clavier (AZERTY ou QWERTY) : ZQSD/WASD bouger, Maj courir, Espace sauter,
+## souris regarder, F caméra libre, 1 à 9 lieux, Échap libérer la souris.
+## Manette : stick gauche bouger, stick droit regarder, A sauter, Y caméra libre.
+
+const VITESSE_MARCHE := 4.2
+const VITESSE_COURSE := 8.5
+const VITESSE_LIBRE := 25.0
+const SAUT := 4.6
+const SENSIBILITE := 0.0025
+
+var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
+var lacet := 0.0
+var tangage := -0.25
+var camera_libre := false
+var reperes: Array = []
+var tactile: Node = null
+
+var pivot: Node3D
+var bras: SpringArm3D
+var camera: Camera3D
+var corps_visuel: Node3D
+var cam_libre: Camera3D
+
+
+func _ready() -> void:
+	collision_layer = 2
+	collision_mask = 1
+	floor_max_angle = deg_to_rad(46)
+	floor_snap_length = 0.4
+	safe_margin = 0.02
+	var forme := CapsuleShape3D.new()
+	forme.radius = 0.35
+	forme.height = 1.75
+	var cs := CollisionShape3D.new()
+	cs.shape = forme
+	cs.position.y = 0.875
+	add_child(cs)
+	corps_visuel = _creer_personnage()
+	add_child(corps_visuel)
+	pivot = Node3D.new()
+	pivot.position.y = 1.55
+	add_child(pivot)
+	bras = SpringArm3D.new()
+	bras.spring_length = 4.5
+	bras.collision_mask = 1
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.25
+	bras.shape = sphere
+	bras.add_excluded_object(get_rid())
+	pivot.add_child(bras)
+	camera = Camera3D.new()
+	camera.near = 0.1
+	camera.far = 2500.0
+	camera.fov = 70.0
+	bras.add_child(camera)
+	camera.current = true
+	cam_libre = Camera3D.new()
+	cam_libre.near = 0.1
+	cam_libre.far = 2500.0
+	cam_libre.fov = 70.0
+	get_parent().add_child.call_deferred(cam_libre)
+
+
+func _creer_personnage() -> Node3D:
+	var n := Node3D.new()
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/toon.gdshader")
+	var contour := ShaderMaterial.new()
+	contour.shader = preload("res://shaders/contour.gdshader")
+	contour.set_shader_parameter("normales_lissees", false)
+	mat.next_pass = contour
+	var pieces := [
+		[CapsuleMesh.new(), Vector3(0, 0.62, 0), Vector3(0.62, 0.95, 0.5), Color(0.24, 0.32, 0.62)],
+		[SphereMesh.new(), Vector3(0, 1.45, 0), Vector3(0.48, 0.5, 0.46), Color(1.0, 0.87, 0.76)],
+		[SphereMesh.new(), Vector3(0, 1.56, 0.04), Vector3(0.54, 0.44, 0.54), Color(0.35, 0.22, 0.42)],
+		[SphereMesh.new(), Vector3(0.11, 1.45, -0.21), Vector3(0.09, 0.13, 0.06), Color(0.1, 0.1, 0.2)],
+		[SphereMesh.new(), Vector3(-0.11, 1.45, -0.21), Vector3(0.09, 0.13, 0.06), Color(0.1, 0.1, 0.2)],
+	]
+	for p in pieces:
+		var mesh: PrimitiveMesh = p[0]
+		if mesh is CapsuleMesh:
+			mesh.radius = 0.5
+			mesh.height = 1.3
+		else:
+			mesh.radius = 0.5
+			mesh.height = 1.0
+		var arrays := mesh.get_mesh_arrays()
+		var nb: int = arrays[Mesh.ARRAY_VERTEX].size()
+		var couleurs := PackedColorArray()
+		couleurs.resize(nb)
+		couleurs.fill((p[3] as Color).srgb_to_linear())
+		arrays[Mesh.ARRAY_COLOR] = couleurs
+		var am := ArrayMesh.new()
+		am.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		var mi := MeshInstance3D.new()
+		mi.mesh = am
+		mi.material_override = mat
+		mi.position = p[1]
+		mi.scale = p[2]
+		n.add_child(mi)
+	return n
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and not _est_mobile():
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		tourner(event.relative * SENSIBILITE)
+	if event is InputEventKey and event.pressed and not event.echo:
+		match event.physical_keycode:
+			KEY_ESCAPE:
+				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+			KEY_F:
+				basculer_camera_libre()
+			_:
+				var k: int = event.physical_keycode - KEY_1
+				if k >= 0 and k < 9:
+					aller_au_lieu(k)
+	if event is InputEventJoypadButton and event.pressed:
+		if event.button_index == JOY_BUTTON_Y:
+			basculer_camera_libre()
+		elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
+			lieu_suivant()
+
+
+func _est_mobile() -> bool:
+	return OS.has_feature("mobile")
+
+
+func tourner(delta_vue: Vector2) -> void:
+	lacet -= delta_vue.x
+	tangage = clampf(tangage - delta_vue.y, -1.35, 1.2)
+
+
+func basculer_camera_libre() -> void:
+	camera_libre = not camera_libre
+	if camera_libre:
+		cam_libre.global_transform = camera.global_transform
+		cam_libre.current = true
+	else:
+		camera.current = true
+
+
+var _lieu := -1
+
+
+func lieu_suivant() -> void:
+	if reperes.is_empty():
+		return
+	_lieu = (_lieu + 1) % reperes.size()
+	aller_au_lieu(_lieu)
+
+
+func aller_au_lieu(i: int) -> void:
+	if i < 0 or i >= reperes.size():
+		return
+	_lieu = i
+	var r: Array = reperes[i]
+	var cible := Vector3(r[1], 0, r[2])
+	if camera_libre:
+		cam_libre.global_position = cible + Vector3(0, 60, 90)
+		cam_libre.look_at(cible + Vector3(0, r[3] * 0.4, 0))
+		return
+	# On cherche un point libre au sol autour du lieu (pas dans un mur).
+	for rayon in [0.0, 12.0, 20.0, 30.0, 45.0, 60.0]:
+		for k in 12:
+			var a := TAU * k / 12.0
+			var p: Vector3 = cible + Vector3(cos(a), 0, sin(a)) * rayon
+			if _place_libre(p):
+				global_position = p + Vector3(0, 0.1, 0)
+				velocity = Vector3.ZERO
+				lacet = atan2(p.x - cible.x, p.z - cible.z)
+				return
+			if rayon == 0.0:
+				break
+
+
+func _place_libre(p: Vector3) -> bool:
+	var espace := get_world_3d().direct_space_state
+	var q := PhysicsShapeQueryParameters3D.new()
+	var forme := CapsuleShape3D.new()
+	forme.radius = 0.45
+	forme.height = 1.9
+	q.shape = forme
+	q.transform = Transform3D(Basis(), p + Vector3(0, 1.05, 0))
+	q.collision_mask = 1
+	if not espace.intersect_shape(q, 1).is_empty():
+		return false
+	# Il doit y avoir du sol dessous et rien au-dessus (pas dans un bâtiment).
+	var haut := PhysicsRayQueryParameters3D.create(p + Vector3(0, 80, 0), p + Vector3(0, 2.5, 0), 1)
+	return espace.intersect_ray(haut).is_empty()
+
+
+func _entree() -> Vector2:
+	var v := Input.get_vector(&"gauche", &"droite", &"avant", &"arriere")
+	if tactile and tactile.has_method("direction"):
+		var t: Vector2 = tactile.direction()
+		if t.length() > v.length():
+			v = t
+	return v
+
+
+func _process(delta: float) -> void:
+	var regard := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
+	if regard.length() > 0.1:
+		tourner(regard * delta * 2.6)
+	if tactile and tactile.has_method("prendre_regard"):
+		tourner(tactile.prendre_regard() * 0.005)
+	pivot.rotation = Vector3(tangage, lacet, 0)
+	if camera_libre:
+		cam_libre.rotation = Vector3(tangage, lacet, 0)
+		var e := _entree()
+		var vitesse := VITESSE_LIBRE * (3.0 if Input.is_action_pressed(&"courir") else 1.0)
+		var dir := cam_libre.global_basis * Vector3(e.x, 0, e.y)
+		if Input.is_action_pressed(&"sauter"):
+			dir.y += 1.0
+		if Input.is_action_pressed(&"descendre"):
+			dir.y -= 1.0
+		cam_libre.global_position += dir * vitesse * delta
+
+
+func _physics_process(delta: float) -> void:
+	if not is_on_floor():
+		velocity.y -= gravite * delta
+	if camera_libre:
+		velocity.x = 0
+		velocity.z = 0
+		move_and_slide()
+		return
+	var e := _entree()
+	var courir: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
+	var vitesse := VITESSE_COURSE if courir else VITESSE_MARCHE
+	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
+	if dir.length() > 1.0:
+		dir = dir.normalized()
+	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
+	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
+	if is_on_floor() and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
+		velocity.y = SAUT
+	move_and_slide()
+	if dir.length() > 0.05:
+		var cible := atan2(-dir.x, -dir.z)
+		corps_visuel.rotation.y = lerp_angle(corps_visuel.rotation.y, cible, 12.0 * delta)
+	# Filet de sécurité : si on passe sous le sol, on remonte.
+	if global_position.y < -5.0:
+		global_position.y = 2.0
+		velocity = Vector3.ZERO
