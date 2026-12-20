@@ -63,6 +63,7 @@ BRIQUE = 2
 MODERNE = 3
 MONUMENTAL = 4
 CREPI = 5
+MOELLON = 6
 
 BRIQUES = [0xB5523B, 0xC7694A, 0xA84A36, 0xBF6B4F]
 TORCHIS = [0xF0E2C0, 0xEAD7A8, 0xF2E8D2, 0xE9CFA0]
@@ -71,6 +72,7 @@ CREPIS = [0xF2DAD2, 0xF2E6BF, 0xDDE4EA, 0xE6EDD8, 0xEADCEA, 0xF3D6B8, 0xD8E6E4, 
 TUILES = [0xB4553F, 0xA94A35, 0xC0664A]
 ZINC = [0x8C96A3, 0x7F8996]
 TERRASSE = 0xA7ADB5
+MOELLONS = [0x8A7F7A, 0x7C7478, 0x968B80, 0x857A6E, 0x9A9088]
 
 PIETONS = {"pedestrian", "footway", "path", "steps", "bridleway", "cycleway", "living_street"}
 
@@ -450,12 +452,14 @@ def construire(dossier):
             famille = BRIQUE
         elif tirage > 80:
             famille = CREPI
+        elif tirage > (58 if vieille_ville else 70) and h < 16 and aire < 500:
+            famille = MOELLON
         else:
             famille = TUFFEAU_CLASSIQUE
         couleur = {
             COLOMBAGES: choix(TORCHIS, graine >> 3), BRIQUE: choix(BRIQUES, graine >> 3),
             MODERNE: choix(MODERNES, graine >> 3), MONUMENTAL: choix([0xEDE4D0, 0xF2EBDD, 0xE6DCC6], graine >> 3),
-            CREPI: choix(CREPIS, graine >> 3),
+            CREPI: choix(CREPIS, graine >> 3), MOELLON: choix(MOELLONS, graine >> 3),
         }.get(famille, choix(TUFFEAU, graine >> 3))
         style = STYLE_FENETRES if h >= 5 else 0
         if style and len(index_commerces.query(poly.buffer(4.0), predicate="intersects")) and (graine % 10) < 7:
@@ -524,6 +528,43 @@ def construire(dossier):
         occupe.append(poly)
 
     occupe_u = unary_union([o.buffer(0) for o in occupe])
+
+    # --- Côté de chaque mur : 0 rue, 1 pignon (contre un voisin), 2 cour -------
+    from shapely import STRtree as _ArbreC
+    emprises = [g for o in occupe for g in polygones(o.buffer(0))]
+    index_emprises = _ArbreC(emprises)
+    lignes_cotes = [l for l, w, c in toutes_routes]
+    index_cotes = _ArbreC(lignes_cotes)
+    for pr in s.prismes:
+        if pr[0] != "b" or not (pr[6] & STYLE_FENETRES):
+            continue
+        propre = Polygon([(pr[4][0][i], pr[4][0][i + 1]) for i in range(0, len(pr[4][0]), 2)]).buffer(0)
+        cotes = []
+        for anneau in pr[4]:
+            n = len(anneau) // 2
+            for i in range(n):
+                ax, az = anneau[2 * i], anneau[2 * i + 1]
+                bx, bz = anneau[2 * ((i + 1) % n)], anneau[2 * ((i + 1) % n) + 1]
+                dx, dz = bx - ax, bz - az
+                L = math.hypot(dx, dz)
+                if L < 0.5:
+                    cotes.append(1)
+                    continue
+                nx, nz = dz / L, -dx / L
+                contre = 0
+                for t in (0.25, 0.5, 0.75):
+                    q = Point(ax + dx * t + nx * 1.3, az + dz * t + nz * 1.3)
+                    for k in index_emprises.query(q, predicate="intersects"):
+                        if emprises[k].intersection(propre).area < 0.5 * min(emprises[k].area, propre.area):
+                            contre += 1
+                            break
+                if contre >= 2:
+                    cotes.append(1)
+                    continue
+                q = Point(ax + dx * 0.5 + nx * 2.0, az + dz * 0.5 + nz * 2.0)
+                k = index_cotes.nearest(q)
+                cotes.append(0 if lignes_cotes[k].distance(q) < 20.0 else 2)
+        pr.append(cotes)
 
     # --- Murs, haies, grilles ------------------------------------------------
     for i in infra:

@@ -118,8 +118,10 @@ func _prisme(p: Array) -> void:
 	var premier: Array = anneaux[0]
 	var m := _morceau(premier[0], premier[1])
 	var col := couleur(int(p[1]), int(p[1]) == 0x6B5D63)
-	var graine := absi(int(premier[0] * 7.0 + premier[1] * 13.0)) % 2000
-	var code := float(style + 256 * (famille + 8 * graine)) if style != 0 else 0.0
+	var cotes: Array = p[8] if p.size() > 8 else []
+	var graine := absi(int(premier[0] * 7.0 + premier[1] * 13.0)) % 500
+	var code := float(style + 256 * (famille + 32 * graine)) if style != 0 else 0.0
+	var no_mur := 0
 	var points: Array[Vector2] = []
 	for anneau in anneaux:
 		for i in range(0, anneau.size(), 2):
@@ -167,13 +169,15 @@ func _prisme(p: Array) -> void:
 				var ob_bas := Vector3(ob.x, 0, ob.y)
 				var oa_haut := Vector3(oa.x, 0.6, oa.y)
 				var ob_haut := Vector3(ob.x, 0.6, ob.y)
-				var u2 := Vector2(code, longueur)
+				var cote: int = int(cotes[no_mur]) if no_mur < cotes.size() else 0
+				var u2 := Vector2(code + 2048.0 * cote if style != 0 else 0.0, longueur)
 				var ua := Vector2(0, y1)
 				var ub := Vector2(longueur, y1)
 				m.bati.triangle(ba, bb, hb, normale, col, oa_bas, ob_bas, ob_haut, ua, ub, ub, u2)
 				m.bati.triangle(ba, hb, ha, normale, col, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
 				haut_contour[a] = oa_haut
-	var code_toit := Vector2(float(STYLE_ARDOISE + 2048 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2.ZERO
+			no_mur += 1
+	var code_toit := Vector2(float(STYLE_ARDOISE + 8192 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2.ZERO
 	for i in range(0, tris.size(), 3):
 		var a: Vector2 = points[tris[i]]
 		var b: Vector2 = points[tris[i + 1]]
@@ -232,7 +236,7 @@ func _toit(t: Array) -> void:
 		sommets.append(Vector3(cc.x, y, cc.y))
 	var F1 := Vector3(f1.x, y + h, f1.y)
 	var F2 := Vector3(f2.x, y + h, f2.y)
-	var u2 := Vector2(float(STYLE_ARDOISE + 2048 * (absi(int(centre.x * 3.0)) % 2000)), 0)
+	var u2 := Vector2(float(STYLE_ARDOISE + 8192 * (absi(int(centre.x * 3.0)) % 500)), 0)
 	var z := Vector2.ZERO
 	for i in 4:
 		var a := sommets[i]

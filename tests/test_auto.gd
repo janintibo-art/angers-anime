@@ -109,6 +109,11 @@ func _captures() -> void:
 		var ra: Vector3 = lieux["Place"]
 		var ca: Vector3 = lieux["Cathédrale"]
 		plans.append([ra + Vector3(0, 9, 0), ca + Vector3(0, 6, 0)])
+	# Points de vue au niveau de la rue, aux mêmes endroits que le relevé Street View.
+	for v in [[500.0, 161.0, 200.0], [451.0, 0.0, 250.0], [-188.0, -399.0, 310.0], [-286.0, -466.0, 300.0], [500.0, 161.0, 20.0]]:
+		var cap := deg_to_rad(v[2])
+		var ici := Vector3(v[0], 2.4, v[1])
+		plans.append([ici, ici + Vector3(sin(cap), 0.22, -cos(cap)) * 30.0])
 	for j in plans.size():
 		cam.global_position = plans[j][0]
 		cam.look_at(plans[j][1])
