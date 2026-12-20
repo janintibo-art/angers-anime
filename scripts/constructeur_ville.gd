@@ -2,91 +2,65 @@ extends RefCounted
 ## Construit la ville en 3D à partir de donnees/angers_centre.json
 ## (données OpenStreetMap converties par outils/construire_ville.py).
 ## Chaque morceau de 160 m reçoit ses maillages et ses collisions.
+## Le niveau de qualité (scripts/qualite.gd) règle la quantité de détails.
 
 const TAILLE_MORCEAU := 160.0
 const COUCHE_DECOR := 1
+const STYLE_ARDOISE := 32
 
+const Tas := preload("res://scripts/maillage.gd")
+const Mobilier := preload("res://scripts/mobilier.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 const SHADER_EAU := preload("res://shaders/eau.gdshader")
 
+var reglages: Dictionary
 var mat_bati: ShaderMaterial
 var mat_sol: ShaderMaterial
 var mat_eau: ShaderMaterial
 var mat_arbre: ShaderMaterial
+var mat_objet: ShaderMaterial
 var morceaux := {}
 
 
 class Morceau:
-	var bati := Tas.new()
-	var sol := Tas.new()
-	var eau := Tas.new()
+	var bati := preload("res://scripts/maillage.gd").new()
+	var sol := preload("res://scripts/maillage.gd").new()
+	var eau := preload("res://scripts/maillage.gd").new()
 	var collisions := PackedVector3Array()
 
 
-class Tas:
-	var v := PackedVector3Array()
-	var n := PackedVector3Array()
-	var c := PackedColorArray()
-	var o := PackedFloat32Array()
-
-	func point(p: Vector3, normale: Vector3, couleur: Color, contour: Vector3) -> void:
-		v.append(p)
-		n.append(normale)
-		c.append(couleur)
-		o.append(contour.x)
-		o.append(contour.y)
-		o.append(contour.z)
-
-	## Ajoute un triangle en garantissant que sa face avant regarde vers `normale`
-	## (Godot affiche les faces dont les sommets tournent dans le sens horaire).
-	func triangle(a: Vector3, b: Vector3, c2: Vector3, normale: Vector3, couleur: Color,
-			oa: Vector3, ob: Vector3, oc: Vector3) -> void:
-		if (b - a).cross(c2 - a).dot(normale) > 0.0:
-			point(a, normale, couleur, oa)
-			point(c2, normale, couleur, oc)
-			point(b, normale, couleur, ob)
-		else:
-			point(a, normale, couleur, oa)
-			point(b, normale, couleur, ob)
-			point(c2, normale, couleur, oc)
-
-	func vide() -> bool:
-		return v.is_empty()
-
-	func maillage(avec_contour: bool) -> ArrayMesh:
-		var arrays := []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = v
-		arrays[Mesh.ARRAY_NORMAL] = n
-		arrays[Mesh.ARRAY_COLOR] = c
-		var drapeaux := 0
-		if avec_contour:
-			arrays[Mesh.ARRAY_CUSTOM0] = o
-			drapeaux = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
-		var m := ArrayMesh.new()
-		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, drapeaux)
-		return m
-
-
-func _init() -> void:
+func _init(p_reglages: Dictionary = {}) -> void:
+	reglages = p_reglages
+	var distance: float = reglages.get("distance_details", 300.0)
 	var contour := ShaderMaterial.new()
 	contour.shader = SHADER_CONTOUR
 	mat_bati = ShaderMaterial.new()
 	mat_bati.shader = SHADER_TOON
 	mat_bati.next_pass = contour
+	mat_bati.set_shader_parameter("distance_details", distance)
+	mat_bati.set_shader_parameter("volets", reglages.get("volets", true))
+	mat_bati.set_shader_parameter("balcons", reglages.get("balcons", true))
 	mat_sol = ShaderMaterial.new()
 	mat_sol.shader = SHADER_TOON
 	mat_sol.set_shader_parameter("lueur_bord", 0.0)
+	mat_sol.set_shader_parameter("distance_details", distance * 0.6)
 	mat_eau = ShaderMaterial.new()
 	mat_eau.shader = SHADER_EAU
 	var contour_arbre := ShaderMaterial.new()
 	contour_arbre.shader = SHADER_CONTOUR
-	contour_arbre.set_shader_parameter("normales_lissees", false)
 	contour_arbre.set_shader_parameter("couleur_contour", Color(0.12, 0.22, 0.12))
+	contour_arbre.set_shader_parameter("vent", 1.0)
 	mat_arbre = ShaderMaterial.new()
 	mat_arbre.shader = SHADER_TOON
+	mat_arbre.set_shader_parameter("vent", 1.0)
 	mat_arbre.next_pass = contour_arbre
+	var contour_objet := ShaderMaterial.new()
+	contour_objet.shader = SHADER_CONTOUR
+	contour_objet.set_shader_parameter("epaisseur_min", 0.012)
+	mat_objet = ShaderMaterial.new()
+	mat_objet.shader = SHADER_TOON
+	mat_objet.next_pass = contour_objet
 
 
 static func lire_donnees(chemin: String) -> Dictionary:
@@ -99,9 +73,7 @@ static func lire_donnees(chemin: String) -> Dictionary:
 
 
 static func couleur(hex: int, bandes := false) -> Color:
-	var c := Color8((hex >> 16) & 255, (hex >> 8) & 255, hex & 255).srgb_to_linear()
-	c.a = 0.0 if bandes else 1.0
-	return c
+	return Tas.couleur(hex, bandes)
 
 
 func _morceau(x: float, z: float) -> Morceau:
@@ -123,14 +95,17 @@ func construire(donnees: Dictionary) -> Node3D:
 	_poser_morceaux(racine)
 	_sol(racine, donnees.get("limites", [-800, -600, 800, 600]))
 	_arbres(racine, donnees.get("arbres", []))
+	var mobilier := Mobilier.new(mat_objet, reglages)
+	mobilier.poser(racine, donnees)
 	_reperes(racine, donnees.get("reperes", []))
 	racine.set_meta("reperes", donnees.get("reperes", []))
 	racine.set_meta("depart", donnees.get("depart", [0, 0]))
 	racine.set_meta("limites", donnees.get("limites", [-800, -600, 800, 600]))
+	racine.set_meta("lignes", donnees.get("lignes", {}))
 	return racine
 
 
-## Prisme : [type, couleur, y0, y1, anneaux, triangles]
+## Prisme : [type, couleur, y0, y1, anneaux, triangles, style]
 ## b = bâtiment/mur visible avec collision, s = sol, e = eau, x = bloqueur invisible.
 func _prisme(p: Array) -> void:
 	var type_: String = p[0]
@@ -138,9 +113,12 @@ func _prisme(p: Array) -> void:
 	var y1: float = p[3]
 	var anneaux: Array = p[4]
 	var tris: Array = p[5]
+	var style: int = int(p[6]) if p.size() > 6 else 0
 	var premier: Array = anneaux[0]
 	var m := _morceau(premier[0], premier[1])
 	var col := couleur(int(p[1]), int(p[1]) == 0x6B5D63)
+	var graine := absi(int(premier[0] * 7.0 + premier[1] * 13.0)) % 4000
+	var code := float(style + 256 * graine) if style != 0 else 0.0
 	var points: Array[Vector2] = []
 	for anneau in anneaux:
 		for i in range(0, anneau.size(), 2):
@@ -148,12 +126,14 @@ func _prisme(p: Array) -> void:
 
 	if type_ == "s" or type_ == "e":
 		var tas: Tas = m.eau if type_ == "e" else m.sol
+		var u2 := Vector2(code, 0)
 		for i in range(0, tris.size(), 3):
 			var a: Vector2 = points[tris[i]]
 			var b: Vector2 = points[tris[i + 1]]
 			var c: Vector2 = points[tris[i + 2]]
 			tas.triangle(Vector3(a.x, y1, a.y), Vector3(b.x, y1, b.y), Vector3(c.x, y1, c.y),
-					Vector3.UP, col, Vector3.UP, Vector3.UP, Vector3.UP)
+					Vector3.UP, col, Vector3.UP, Vector3.UP, Vector3.UP,
+					Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, u2)
 		return
 
 	var visible := type_ != "x"
@@ -179,15 +159,20 @@ func _prisme(p: Array) -> void:
 			var hb := Vector3(b.x, y1, b.y)
 			m.collisions.append_array([ba, hb, bb, ba, ha, hb])
 			if visible:
+				var longueur := a.distance_to(b)
 				var oa := _contour(normales[(i - 1 + n_pts) % n_pts], nn)
 				var ob := _contour(nn, normales[j])
 				var oa_bas := Vector3(oa.x, 0, oa.y)
 				var ob_bas := Vector3(ob.x, 0, ob.y)
 				var oa_haut := Vector3(oa.x, 0.6, oa.y)
 				var ob_haut := Vector3(ob.x, 0.6, ob.y)
-				m.bati.triangle(ba, bb, hb, normale, col, oa_bas, ob_bas, ob_haut)
-				m.bati.triangle(ba, hb, ha, normale, col, oa_bas, ob_haut, oa_haut)
+				var u2 := Vector2(code, longueur)
+				var ua := Vector2(0, y1)
+				var ub := Vector2(longueur, y1)
+				m.bati.triangle(ba, bb, hb, normale, col, oa_bas, ob_bas, ob_haut, ua, ub, ub, u2)
+				m.bati.triangle(ba, hb, ha, normale, col, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
 				haut_contour[a] = oa_haut
+	var code_toit := Vector2(float(STYLE_ARDOISE + 256 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2.ZERO
 	for i in range(0, tris.size(), 3):
 		var a: Vector2 = points[tris[i]]
 		var b: Vector2 = points[tris[i + 1]]
@@ -198,7 +183,8 @@ func _prisme(p: Array) -> void:
 		m.collisions.append_array([pa, pb, pc])
 		if visible:
 			m.bati.triangle(pa, pb, pc, Vector3.UP, col, haut_contour.get(a, Vector3.UP),
-					haut_contour.get(b, Vector3.UP), haut_contour.get(c, Vector3.UP))
+					haut_contour.get(b, Vector3.UP), haut_contour.get(c, Vector3.UP),
+					Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, code_toit)
 
 
 static func _contour(n1: Vector2, n2: Vector2) -> Vector2:
@@ -220,7 +206,6 @@ func _toit(t: Array) -> void:
 	for i in 4:
 		coins.append(Vector2(q[i * 2], q[i * 2 + 1]))
 	var centre := (coins[0] + coins[1] + coins[2] + coins[3]) / 4.0
-	# Petit débord du toit.
 	for i in 4:
 		coins[i] = centre + (coins[i] - centre) * 1.04 + (coins[i] - centre).normalized() * 0.25
 	var l01 := coins[0].distance_to(coins[1])
@@ -246,10 +231,11 @@ func _toit(t: Array) -> void:
 		sommets.append(Vector3(cc.x, y, cc.y))
 	var F1 := Vector3(f1.x, y + h, f1.y)
 	var F2 := Vector3(f2.x, y + h, f2.y)
+	var u2 := Vector2(float(STYLE_ARDOISE + 256 * (absi(int(centre.x * 3.0)) % 4000)), 0)
+	var z := Vector2.ZERO
 	for i in 4:
 		var a := sommets[i]
 		var b := sommets[(i + 1) % 4]
-		# Chaque bord rejoint le point de faîte le plus proche (ou les deux pour un long pan).
 		var milieu := (a + b) * 0.5
 		var da := Vector2(a.x, a.z)
 		var db := Vector2(b.x, b.z)
@@ -262,16 +248,15 @@ func _toit(t: Array) -> void:
 			var nrm := (b - a).cross(g1 - a).normalized()
 			if nrm.dot(milieu - c3) < 0:
 				nrm = -nrm
-			m.bati.triangle(a, b, g1, nrm, col, oa, ob, o_faite)
+			m.bati.triangle(a, b, g1, nrm, col, oa, ob, o_faite, z, z, z, u2)
 			m.collisions.append_array([a, b, g1])
 		else:
 			var nrm2 := (b - a).cross(g2 - a).normalized()
 			if nrm2.dot(milieu - c3) < 0:
 				nrm2 = -nrm2
-			m.bati.triangle(a, b, g2, nrm2, col, oa, ob, o_faite)
-			m.bati.triangle(a, g2, g1, nrm2, col, oa, o_faite, o_faite)
+			m.bati.triangle(a, b, g2, nrm2, col, oa, ob, o_faite, z, z, z, u2)
+			m.bati.triangle(a, g2, g1, nrm2, col, oa, o_faite, o_faite, z, z, z, u2)
 			m.collisions.append_array([a, b, g2, a, g2, g1])
-	# Dessous du débord, pour ne pas voir à travers depuis la rue.
 	m.bati.triangle(sommets[0], sommets[1], sommets[2], Vector3.DOWN, col, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN)
 	m.bati.triangle(sommets[0], sommets[2], sommets[3], Vector3.DOWN, col, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN)
 
@@ -293,6 +278,8 @@ func _fleche(f: Array) -> void:
 	var m := _morceau(x, z)
 	var pointe := Vector3(x, y1, z)
 	var base := Vector3(x, y0, z)
+	var u2 := Vector2(float(STYLE_ARDOISE), 0)
+	var zz := Vector2.ZERO
 	for i in cotes:
 		var a0 := TAU * i / cotes + PI / cotes
 		var a1 := TAU * (i + 1) / cotes + PI / cotes
@@ -304,8 +291,11 @@ func _fleche(f: Array) -> void:
 			nrm = -nrm
 		var oa := Vector3(cos(a0), 0.3, sin(a0))
 		var ob := Vector3(cos(a1), 0.3, sin(a1))
-		m.bati.triangle(pa, pb, pointe, nrm, col, oa, ob, Vector3.UP)
+		m.bati.triangle(pa, pb, pointe, nrm, col, oa, ob, Vector3.UP, zz, zz, zz, u2)
 		m.collisions.append_array([pa, pb, pointe])
+	# Petite croix dorée au sommet.
+	m.bati.boite(pointe + Vector3(0, 1.2, 0), Vector3(0.18, 2.4, 0.18), couleur(0xE2B84A))
+	m.bati.boite(pointe + Vector3(0, 1.7, 0), Vector3(1.1, 0.18, 0.18), couleur(0xE2B84A))
 
 
 func _poser_morceaux(racine: Node3D) -> void:
@@ -333,13 +323,14 @@ func _poser_morceaux(racine: Node3D) -> void:
 			noeud.add_child(corps)
 
 
-func _instance(parent: Node3D, nom: String, mesh: Mesh, mat: Material, ombre: bool) -> void:
+func _instance(parent: Node3D, nom: String, mesh: Mesh, mat: Material, ombre: bool) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = nom
 	mi.mesh = mesh
 	mi.material_override = mat
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	parent.add_child(mi)
+	return mi
 
 
 func _sol(racine: Node3D, limites: Array) -> void:
@@ -355,9 +346,10 @@ func _sol(racine: Node3D, limites: Array) -> void:
 	var col_loin := couleur(0xA9C08C)
 	var coins := [
 		Vector3(minx, 0, minz), Vector3(maxx, 0, minz), Vector3(maxx, 0, maxz), Vector3(minx, 0, maxz)]
-	tas.triangle(coins[0], coins[1], coins[2], Vector3.UP, col_ville, Vector3.UP, Vector3.UP, Vector3.UP)
-	tas.triangle(coins[0], coins[2], coins[3], Vector3.UP, col_ville, Vector3.UP, Vector3.UP, Vector3.UP)
-	# Campagne autour de la zone construite, un peu plus basse.
+	var paves := Vector2(128.0, 0)
+	var zz := Vector2.ZERO
+	tas.triangle(coins[0], coins[1], coins[2], Vector3.UP, col_ville, Vector3.UP, Vector3.UP, Vector3.UP, zz, zz, zz, paves)
+	tas.triangle(coins[0], coins[2], coins[3], Vector3.UP, col_ville, Vector3.UP, Vector3.UP, Vector3.UP, zz, zz, zz, paves)
 	var a := Vector3(minx - marge, -0.05, minz - marge)
 	var b := Vector3(maxx + marge, -0.05, minz - marge)
 	var c := Vector3(maxx + marge, -0.05, maxz + marge)
@@ -381,15 +373,15 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 	if arbres.is_empty():
 		return
 	var tas := Tas.new()
-	_boule(tas, Vector3(0, 0.0, 0), Vector3(0.22, 2.6, 0.22), couleur(0x8A6A4E), 6, 2, true)
-	_boule(tas, Vector3(0, 3.6, 0), Vector3(1.9, 1.7, 1.9), couleur(0xFFFFFF), 10, 7, false)
-	_boule(tas, Vector3(0.9, 3.0, 0.5), Vector3(1.3, 1.2, 1.3), couleur(0xFFFFFF), 8, 6, false)
-	_boule(tas, Vector3(-0.8, 3.1, -0.6), Vector3(1.3, 1.25, 1.3), couleur(0xFFFFFF), 8, 6, false)
-	_boule(tas, Vector3(0.1, 4.7, 0.1), Vector3(1.1, 1.0, 1.1), couleur(0xFFFFFF), 8, 6, false)
+	tas.boule(Vector3(0, 0.0, 0), Vector3(0.22, 2.6, 0.22), couleur(0x8A6A4E), 6, 2, true)
+	tas.boule(Vector3(0, 3.6, 0), Vector3(1.9, 1.7, 1.9), couleur(0xFFFFFF), 10, 7)
+	tas.boule(Vector3(0.9, 3.0, 0.5), Vector3(1.3, 1.2, 1.3), couleur(0xFFFFFF), 8, 6)
+	tas.boule(Vector3(-0.8, 3.1, -0.6), Vector3(1.3, 1.25, 1.3), couleur(0xFFFFFF), 8, 6)
+	tas.boule(Vector3(0.1, 4.7, 0.1), Vector3(1.1, 1.0, 1.1), couleur(0xFFFFFF), 8, 6)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
-	mm.mesh = tas.maillage(false)
+	mm.mesh = tas.maillage(true)
 	mm.instance_count = arbres.size()
 	var verts := [couleur(0x6DB84E), couleur(0x5AA845), couleur(0x7CC75A), couleur(0x8BCB4F)]
 	var corps := StaticBody3D.new()
@@ -414,56 +406,6 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 	mmi.material_override = mat_arbre
 	racine.add_child(mmi)
 	racine.add_child(corps)
-
-
-## Ellipsoïde ou cylindre à facettes, en couleur de sommet.
-func _boule(tas: Tas, centre: Vector3, rayon: Vector3, col: Color, segs: int, anneaux: int, cylindre: bool) -> void:
-	var grille := []
-	for j in anneaux + 1:
-		var ligne := []
-		var v := float(j) / anneaux
-		for i in segs:
-			var u := TAU * i / segs
-			var p: Vector3
-			var nrm: Vector3
-			if cylindre:
-				p = Vector3(cos(u), v, sin(u))
-				nrm = Vector3(cos(u), 0, sin(u))
-				p = centre + Vector3(p.x * rayon.x, p.y * rayon.y, p.z * rayon.z)
-			else:
-				var phi := PI * v
-				nrm = Vector3(sin(phi) * cos(u), -cos(phi), sin(phi) * sin(u))
-				p = centre + Vector3(nrm.x * rayon.x, nrm.y * rayon.y, nrm.z * rayon.z)
-			ligne.append([p, nrm])
-		grille.append(ligne)
-	for j in anneaux:
-		for i in segs:
-			var a: Array = grille[j][i]
-			var b: Array = grille[j][(i + 1) % segs]
-			var c: Array = grille[j + 1][(i + 1) % segs]
-			var d: Array = grille[j + 1][i]
-			var n1: Vector3 = (a[1] + b[1] + c[1]).normalized()
-			var n2: Vector3 = (a[1] + c[1] + d[1]).normalized()
-			_tri_lisse(tas, a, b, c, n1, col)
-			_tri_lisse(tas, a, c, d, n2, col)
-
-
-func _tri_lisse(tas: Tas, a: Array, b: Array, c: Array, face: Vector3, col: Color) -> void:
-	var pa: Vector3 = a[0]
-	var pb: Vector3 = b[0]
-	var pc: Vector3 = c[0]
-	if (pb - pa).cross(pc - pa).dot(face) > 0.0:
-		var t := pb
-		pb = pc
-		pc = t
-		var tb: Array = b
-		b = c
-		c = tb
-	tas.v.append_array([pa, pb, pc])
-	tas.n.append_array([a[1], b[1], c[1]])
-	tas.c.append_array([col, col, col])
-	for k in 9:
-		tas.o.append(0.0)
 
 
 func _reperes(racine: Node3D, reperes: Array) -> void:

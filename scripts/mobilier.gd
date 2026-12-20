@@ -1,0 +1,237 @@
+extends RefCounted
+## Mobilier urbain placé aux vrais emplacements OpenStreetMap (lampadaires,
+## bancs, poubelles, bornes, feux, abribus, poteaux du tram, statues...),
+## cheminées sur les toits, buissons et fleurs dans les parcs.
+## Tout est en MultiMesh par morceau de ville, avec une distance d'affichage
+## qui dépend du niveau de qualité. Les objets solides ont une collision.
+
+const Tas := preload("res://scripts/maillage.gd")
+const TAILLE_MORCEAU := 160.0
+
+var mat: ShaderMaterial
+var mat_vegetation: ShaderMaterial
+var reglages: Dictionary
+
+
+func _init(p_mat: ShaderMaterial, p_reglages: Dictionary) -> void:
+	mat = p_mat
+	reglages = p_reglages
+	mat_vegetation = p_mat.duplicate(true)
+	mat_vegetation.set_shader_parameter("vent", 0.0)
+
+
+static func c(hex: int) -> Color:
+	return Tas.couleur(hex)
+
+
+## Chaque modèle : maillage + forme de collision (ou null) + hauteur du centre de la forme.
+func _modeles() -> Dictionary:
+	var m := {}
+	var vert_fonce := c(0x2F4A3F)
+	var t := Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.09, 3.9, 0.09), vert_fonce, 8, 1, true)
+	t.boule(Vector3(0, 0, 0), Vector3(0.16, 0.5, 0.16), vert_fonce, 8, 1, true)
+	t.boite(Vector3(0.35, 3.85, 0), Vector3(0.8, 0.07, 0.07), vert_fonce)
+	t.boite(Vector3(0.7, 3.62, 0), Vector3(0.34, 0.42, 0.34), c(0xFFF1BE))
+	t.boite(Vector3(0.7, 3.86, 0), Vector3(0.46, 0.08, 0.46), vert_fonce)
+	m["lampadaire"] = [t, _cylindre(0.15, 4.0), 2.0]
+	t = Tas.new()
+	var bois := c(0xB07A4E)
+	var fer := c(0x2E2F38)
+	t.boite(Vector3(0, 0.45, 0), Vector3(1.7, 0.07, 0.48), bois)
+	t.boite(Vector3(0, 0.78, -0.22), Vector3(1.7, 0.3, 0.06), bois)
+	for x in [-0.7, 0.7]:
+		t.boite(Vector3(x, 0.22, 0), Vector3(0.07, 0.45, 0.45), fer)
+		t.boite(Vector3(x, 0.62, -0.22), Vector3(0.06, 0.45, 0.06), fer)
+	m["banc"] = [t, _boite(Vector3(1.7, 0.9, 0.5)), 0.45]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.24, 0.9, 0.24), c(0x2F5A47), 10, 1, true)
+	t.boule(Vector3(0, 0.9, 0), Vector3(0.27, 0.06, 0.27), c(0x23443A), 10, 1, true)
+	m["poubelle"] = [t, _cylindre(0.27, 1.0), 0.5]
+	t = Tas.new()
+	var gris := c(0x8B909C)
+	t.boite(Vector3(-0.35, 0.4, 0), Vector3(0.06, 0.8, 0.06), gris)
+	t.boite(Vector3(0.35, 0.4, 0), Vector3(0.06, 0.8, 0.06), gris)
+	t.boite(Vector3(0, 0.8, 0), Vector3(0.76, 0.06, 0.06), gris)
+	m["arceau"] = [t, _boite(Vector3(0.8, 0.85, 0.1)), 0.42]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.14, 0.65, 0.14), c(0xD8342E), 10, 1, true)
+	t.boule(Vector3(0, 0.65, 0), Vector3(0.17, 0.12, 0.17), c(0xB52A25), 10, 4)
+	t.boite(Vector3(0, 0.45, 0), Vector3(0.4, 0.08, 0.08), c(0xB52A25))
+	m["borne_incendie"] = [t, _cylindre(0.2, 0.8), 0.4]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.08, 0.9, 0.08), c(0x4A3A35), 8, 1, true)
+	t.boule(Vector3(0, 0.75, 0), Vector3(0.09, 0.05, 0.09), c(0xD9B45A), 8, 1, true)
+	m["potelet"] = [t, _cylindre(0.1, 0.95), 0.47]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.07, 3.0, 0.07), c(0x3A3D46), 8, 1, true)
+	t.boite(Vector3(0, 2.8, 0.1), Vector3(0.32, 0.9, 0.22), c(0x2A2C33))
+	t.boite(Vector3(0, 3.1, 0.22), Vector3(0.16, 0.16, 0.04), c(0xE2423C))
+	t.boite(Vector3(0, 2.84, 0.22), Vector3(0.16, 0.16, 0.04), c(0xF2B436))
+	t.boite(Vector3(0, 2.58, 0.22), Vector3(0.16, 0.16, 0.04), c(0x4CC46A))
+	m["feu"] = [t, _cylindre(0.12, 3.0), 1.5]
+	t = Tas.new()
+	var cadre := c(0x3C4F6B)
+	t.boite(Vector3(0, 2.5, 0), Vector3(3.4, 0.12, 1.6), cadre)
+	t.boite(Vector3(0, 1.3, -0.7), Vector3(3.2, 2.2, 0.05), c(0xBFDDF0))
+	t.boite(Vector3(-1.62, 1.25, 0), Vector3(0.05, 2.5, 1.4), c(0xBFDDF0))
+	for x in [-1.65, 1.65]:
+		t.boite(Vector3(x, 1.25, -0.72), Vector3(0.09, 2.5, 0.09), cadre)
+	t.boite(Vector3(0, 0.45, -0.5), Vector3(2.4, 0.08, 0.35), c(0xB07A4E))
+	t.boite(Vector3(1.2, 1.6, 0.6), Vector3(0.6, 0.6, 0.05), c(0xF2C14E))
+	m["abribus"] = [t, _boite(Vector3(3.4, 2.6, 1.6)), 1.3]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.13, 7.2, 0.13), c(0x9AA0AB), 8, 1, true)
+	t.boite(Vector3(1.4, 6.6, 0), Vector3(2.8, 0.08, 0.08), c(0x9AA0AB))
+	m["poteau_tram"] = [t, _cylindre(0.2, 7.2), 3.6]
+	t = Tas.new()
+	var pierre := c(0xE3DACA)
+	var bronze := c(0x6E8466)
+	t.boite(Vector3(0, 0.8, 0), Vector3(1.3, 1.6, 1.3), pierre)
+	t.boite(Vector3(0, 1.65, 0), Vector3(1.5, 0.12, 1.5), pierre)
+	t.boule(Vector3(0, 1.72, 0), Vector3(0.3, 1.1, 0.3), bronze, 8, 1, true)
+	t.boule(Vector3(0, 2.75, 0), Vector3(0.36, 0.42, 0.3), bronze, 8, 5)
+	t.boule(Vector3(0, 3.35, 0), Vector3(0.2, 0.22, 0.2), bronze, 8, 5)
+	t.boite(Vector3(0.38, 2.9, 0.1), Vector3(0.12, 0.8, 0.12), bronze, 0.4)
+	m["statue"] = [t, _boite(Vector3(1.5, 3.6, 1.5)), 1.8]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.18, 1.1, 0.18), c(0x2F4A3F), 10, 1, true)
+	t.boule(Vector3(0, 1.1, 0), Vector3(0.22, 0.2, 0.22), c(0x2F4A3F), 10, 4)
+	m["fontaine"] = [t, _cylindre(0.22, 1.3), 0.65]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.06, 0.9, 0.06), c(0x5B5E66), 6, 1, true)
+	t.boite(Vector3(0, 1.15, 0), Vector3(0.5, 0.5, 0.35), c(0xF2C930))
+	m["boite_lettres"] = [t, _boite(Vector3(0.5, 1.4, 0.4)), 0.7]
+	return m
+
+
+static func _cylindre(r: float, h: float) -> Shape3D:
+	var s := CylinderShape3D.new()
+	s.radius = r
+	s.height = h
+	return s
+
+
+static func _boite(taille: Vector3) -> Shape3D:
+	var s := BoxShape3D.new()
+	s.size = taille
+	return s
+
+
+func poser(racine: Node3D, donnees: Dictionary) -> void:
+	var distance: float = reglages.get("distance_objets", 300.0)
+	var modeles := _modeles()
+	var objets: Dictionary = donnees.get("objets", {})
+	var corps := StaticBody3D.new()
+	corps.name = "MobilierCollision"
+	corps.collision_layer = 1
+	racine.add_child(corps)
+	for type_ in objets:
+		if not modeles.has(type_):
+			continue
+		var modele: Array = modeles[type_]
+		var maillage: Mesh = (modele[0] as Tas).maillage(true)
+		var liste: Array = objets[type_]
+		var transfos: Array[Transform3D] = []
+		for o in liste:
+			var angle: float = o[2]
+			# Bancs et abribus tournés vers la rue ; le reste parallèle à la rue.
+			var b := Basis(Vector3.UP, -angle)
+			var t := Transform3D(b, Vector3(o[0], 0.16, o[1]))
+			transfos.append(t)
+			if modele[1] != null:
+				var cs := CollisionShape3D.new()
+				cs.shape = modele[1]
+				cs.transform = Transform3D(b, Vector3(o[0], modele[2], o[1]))
+				corps.add_child(cs)
+		_multimesh_par_morceau(racine, "Mobilier_" + type_, maillage, transfos, [], mat, distance)
+	if reglages.get("cheminees", true):
+		_cheminees(racine, donnees.get("cheminees", []), distance)
+	_vegetation(racine, corps, donnees.get("vegetation", []), distance)
+
+
+func _cheminees(racine: Node3D, liste: Array, distance: float) -> void:
+	if liste.is_empty():
+		return
+	var t := Tas.new()
+	t.boite(Vector3(0, 0.75, 0), Vector3(0.8, 1.5, 0.55), Color(1, 1, 1))
+	t.boite(Vector3(0, 1.55, 0), Vector3(0.95, 0.12, 0.7), Color(0.85, 0.85, 0.85))
+	t.boule(Vector3(-0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
+	t.boule(Vector3(0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
+	var couleurs := [c(0xE8DCC3), c(0xC97A55), c(0xD9CDB5)]
+	var transfos: Array[Transform3D] = []
+	var teintes: Array[Color] = []
+	for i in liste.size():
+		var ch: Array = liste[i]
+		transfos.append(Transform3D(Basis(Vector3.UP, ch[3]), Vector3(ch[0], ch[2] - 0.6, ch[1])))
+		teintes.append(couleurs[i % couleurs.size()])
+	_multimesh_par_morceau(racine, "Cheminees", t.maillage(true), transfos, teintes, mat, distance)
+
+
+func _vegetation(racine: Node3D, corps: StaticBody3D, liste: Array, distance: float) -> void:
+	var part: float = reglages.get("vegetation", 1.0)
+	if liste.is_empty() or part <= 0.0:
+		return
+	var buisson := Tas.new()
+	buisson.boule(Vector3(0, 0.45, 0), Vector3(0.7, 0.55, 0.7), Color(1, 1, 1), 8, 5)
+	buisson.boule(Vector3(0.4, 0.35, 0.2), Vector3(0.45, 0.4, 0.45), Color(0.9, 0.95, 0.9), 7, 4)
+	var fleurs := Tas.new()
+	fleurs.boule(Vector3(0, 0.12, 0), Vector3(0.55, 0.16, 0.55), c(0x5FA845), 8, 3)
+	for k in 7:
+		var a := TAU * k / 7.0
+		fleurs.boule(Vector3(cos(a) * 0.32, 0.28, sin(a) * 0.32), Vector3(0.11, 0.09, 0.11), Color(1, 1, 1), 6, 3)
+	fleurs.boule(Vector3(0, 0.3, 0), Vector3(0.12, 0.1, 0.12), Color(1, 1, 1), 6, 3)
+	var verts := [c(0x5E9E45), c(0x6FB14F), c(0x4F8F3E)]
+	var couleurs_fleurs := [c(0xF28BB0), c(0xF5D547), c(0xFFFFFF), c(0xE6534B), c(0xB88AE6)]
+	var tb: Array[Transform3D] = []
+	var cb: Array[Color] = []
+	var tf: Array[Transform3D] = []
+	var cf: Array[Color] = []
+	var pas := maxi(1, int(round(1.0 / part)))
+	var forme := _cylindre(0.55, 1.0)
+	for i in range(0, liste.size(), pas):
+		var v: Array = liste[i]
+		var e: float = v[2]
+		var t := Transform3D(Basis(Vector3.UP, float(i) * 2.3).scaled(Vector3(e, e, e)), Vector3(v[0], 0.04, v[1]))
+		if int(v[3]) < 3:
+			tb.append(t)
+			cb.append(verts[int(v[3]) % 3])
+			var cs := CollisionShape3D.new()
+			cs.shape = forme
+			cs.position = Vector3(v[0], 0.5, v[1])
+			corps.add_child(cs)
+		else:
+			tf.append(t)
+			cf.append(couleurs_fleurs[i % couleurs_fleurs.size()])
+	_multimesh_par_morceau(racine, "Buissons", buisson.maillage(true), tb, cb, mat_vegetation, distance)
+	_multimesh_par_morceau(racine, "Fleurs", fleurs.maillage(false), tf, cf, mat_vegetation, distance * 0.6, false)
+
+
+func _multimesh_par_morceau(racine: Node3D, nom: String, maillage: Mesh, transfos: Array[Transform3D],
+		teintes: Array[Color], materiau: Material, distance: float, ombre := true) -> void:
+	var groupes := {}
+	for i in transfos.size():
+		var p := transfos[i].origin
+		var cle := Vector2i(floori(p.x / TAILLE_MORCEAU), floori(p.z / TAILLE_MORCEAU))
+		if not groupes.has(cle):
+			groupes[cle] = []
+		groupes[cle].append(i)
+	for cle in groupes:
+		var indices: Array = groupes[cle]
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.use_colors = not teintes.is_empty()
+		mm.mesh = maillage
+		mm.instance_count = indices.size()
+		for k in indices.size():
+			mm.set_instance_transform(k, transfos[indices[k]])
+			if not teintes.is_empty():
+				mm.set_instance_color(k, teintes[indices[k]])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "%s_%d_%d" % [nom, cle.x, cle.y]
+		mmi.multimesh = mm
+		mmi.material_override = materiau
+		mmi.visibility_range_end = distance
+		mmi.visibility_range_end_margin = 20.0
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		racine.add_child(mmi)

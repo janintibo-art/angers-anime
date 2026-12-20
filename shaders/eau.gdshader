@@ -3,7 +3,7 @@ render_mode cull_back, specular_disabled;
 
 uniform vec3 couleur_eau : source_color = vec3(0.30, 0.62, 0.86);
 uniform vec3 couleur_reflet : source_color = vec3(0.86, 0.95, 1.0);
-uniform vec3 couleur_ombre : source_color = vec3(0.60, 0.62, 0.88);
+uniform vec3 couleur_ombre : source_color = vec3(0.66, 0.68, 0.90);
 uniform float vitesse = 0.35;
 
 varying vec3 pos_monde;

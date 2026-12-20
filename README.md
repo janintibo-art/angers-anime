@@ -21,6 +21,32 @@ Le centre-ville d'Angers (49000) en 3D, style anime japonais, sous Godot 4.8.
 - `shaders/eau.gdshader` : la Maine avec des reflets dessinés.
 - `shaders/ciel.gdshader` : ciel bleu avec nuages façon dessin animé.
 
+## Les niveaux de qualité
+
+| Version | Niveau | Ce qui change |
+|---|---|---|
+| Quest 3 | Basse | rendu Compatibility, pas d'ombres, détails proches (70 m), 18 passants |
+| Android | Moyenne | ombres simples, détails à 140 m, 40 passants |
+| PCVR | Haute | rendu Forward+, ombres 4K, lueur, détails à 260 m, 90 passants |
+| PC | Ultra | ombres 8K en 4 zones, occlusion ambiante, brume volumétrique, détails à 450 m, 160 passants, 36 voitures |
+
+Sur PC, F2 passe au niveau suivant (retenu pour la prochaine fois).
+Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra).
+
+## Les détails de la ville
+
+- Façades dessinées par le shader : fenêtres à petits bois, volets, linteaux, corniches,
+  balcons en fer forgé, vitrines avec stores rayés dans les rues commerçantes,
+  lucarnes dans les combles en ardoise, vitraux des églises, rangs d'ardoises, pavés, asphalte.
+- Mobilier aux vrais emplacements OpenStreetMap : lampadaires, bancs, poubelles,
+  arceaux vélo, bornes incendie, potelets, feux, abribus, poteaux du tram, statues,
+  fontaines, boîtes aux lettres, passages piétons, marquages au sol.
+- Cheminées sur les toits, buissons et massifs de fleurs dans les parcs.
+- La vie : le tram roule sur ses vraies voies et s'arrête aux terminus, des voitures
+  circulent, des passants marchent sur les trottoirs et les places, les arbres bougent
+  dans le vent, des pigeons tournent au-dessus du château, de la cathédrale et du Ralliement.
+  Le tram, les voitures et les passants sont solides.
+
 ## Les collisions
 
 - Chaque bâtiment, mur, haie, grille et tronc d'arbre est solide.
@@ -84,11 +110,15 @@ python3 outils/construire_ville.py brut donnees/angers_centre.json
 ## Organisation
 
 ```
-project.godot          réglages (renderer Compatibility, Jolt, OpenXR)
+project.godot          réglages (Forward+ sur PC, Compatibility sur Android et Quest, Jolt, OpenXR)
 export_presets.cfg     les 4 préréglages d'export
 scenes/principal.tscn  scène de départ
 scripts/principal.gd   ciel, soleil, choix VR ou écran, commandes
 scripts/constructeur_ville.gd  fabrique la ville et ses collisions
+scripts/maillage.gd    outils de fabrication des formes (boîtes, boules, cylindres)
+scripts/mobilier.gd    mobilier urbain, cheminées, buissons, fleurs
+scripts/vie.gd         tram, voitures, passants, pigeons
+scripts/qualite.gd     les 4 niveaux de qualité
 scripts/joueur.gd      personnage de test + caméra libre (PC, Android)
 scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
 scripts/commandes_tactiles.gd  joystick et boutons Android

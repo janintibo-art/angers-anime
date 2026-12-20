@@ -6,9 +6,17 @@ uniform float epaisseur = 0.0022;
 uniform float epaisseur_min = 0.025;
 uniform float epaisseur_max = 0.45;
 uniform bool normales_lissees = true;
+uniform float vent = 0.0;
 
 void vertex() {
 	vec3 n = normales_lissees ? CUSTOM0.xyz : NORMAL;
+	if (vent > 0.0 && VERTEX.y > 2.2) {
+		vec3 base = MODEL_MATRIX[3].xyz;
+		float t = TIME * 1.4 + base.x * 0.13 + base.z * 0.11;
+		float force = (VERTEX.y - 2.2) * vent;
+		VERTEX.x += sin(t) * 0.05 * force;
+		VERTEX.z += cos(t * 0.8) * 0.04 * force;
+	}
 	vec3 vue = (MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	float d = clamp(length(vue) * epaisseur, epaisseur_min, epaisseur_max);
 	VERTEX += n * d;

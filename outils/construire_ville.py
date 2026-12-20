@@ -47,6 +47,15 @@ LARGEURS = {
     "pedestrian": 5, "footway": 2.4, "cycleway": 2.2, "path": 1.6, "steps": 2.6,
     "track": 3, "bridleway": 2, "unknown": 4,
 }
+# Styles de façade (bits), lus par le shader toon.
+STYLE_FENETRES = 1
+STYLE_COMMERCE = 2
+STYLE_EGLISE = 4
+STYLE_LUCARNES = 16
+STYLE_ARDOISE = 32
+STYLE_ROUTE = 64
+STYLE_PAVES = 128
+
 PIETONS = {"pedestrian", "footway", "path", "steps", "bridleway", "cycleway", "living_street"}
 
 
@@ -128,8 +137,15 @@ class Sortie:
         self.fleches = []
         self.arbres = []
         self.reperes = []
+        self.objets = {}
+        self.cheminees = []
+        self.vegetation = []
+        self.lignes = {"tram": [], "pieton": [], "route": []}
 
-    def prisme(self, type_, couleur, y0, y1, poly, simplifier=0.15):
+    def objet(self, type_, x, z, angle=0.0):
+        self.objets.setdefault(type_, []).append([r2(x), r2(z), round(float(angle), 2)])
+
+    def prisme(self, type_, couleur, y0, y1, poly, simplifier=0.15, style=0):
         for p in polygones(poly):
             if simplifier:
                 p = p.simplify(simplifier, preserve_topology=True)
@@ -137,7 +153,7 @@ class Sortie:
                 continue
             res = anneaux_et_triangles(p)
             if res:
-                self.prismes.append([type_, couleur, r2(y0), r2(y1), res[0], res[1]])
+                self.prismes.append([type_, couleur, r2(y0), r2(y1), res[0], res[1], style])
 
 
 def lire(dossier, nom):
@@ -226,6 +242,9 @@ def construire(dossier):
 
     # --- Routes --------------------------------------------------------------
     routes, pietons, trams = [], [], []
+    lignes_brutes = {"tram": [], "pieton": [], "route": []}
+    axes_routes = []
+    toutes_routes = []
     for r in lire(dossier, "segments"):
         ligne = vers_local(swkt.loads(r["wkt"]))
         if ligne.geom_type != "LineString" or not ligne.intersects(ZONE):
@@ -262,6 +281,17 @@ def construire(dossier):
                 pieces = nouvelles
         for p in pieces:
             zone = p.buffer(largeur / 2, cap_style="round", quad_segs=3)
+            cls_r = r.get("class") or ""
+            if r["subtype"] == "rail":
+                lignes_brutes["tram"].append(p)
+            elif cls_r in ("footway", "pedestrian", "path", "living_street"):
+                lignes_brutes["pieton"].append(p)
+            elif cls_r in ("primary", "secondary", "tertiary", "residential", "unclassified", "trunk"):
+                lignes_brutes["route"].append(p)
+                if largeur >= 8:
+                    axes_routes.append((p, largeur))
+            if r["subtype"] != "rail":
+                toutes_routes.append((p, largeur, cls_r))
             if r["subtype"] == "rail":
                 trams.append(zone)
             elif (r.get("class") or "") in PIETONS:
@@ -285,20 +315,29 @@ def construire(dossier):
         if g.geom_type in ("Polygon", "MultiPolygon") and l["subtype"] in ("grass", "forest", "shrub"):
             pelouses.append(g)
 
-    def sol(liste, couleur, y, type_="s"):
+    def sol(liste, couleur, y, type_="s", style=0):
         if not liste:
             return None
         u = unary_union([g.buffer(0) for g in liste]).intersection(ZONE)
-        s.prisme(type_, couleur, y, y, u, simplifier=0.3)
+        s.prisme(type_, couleur, y, y, u, simplifier=0.3, style=style)
         return u
 
-    sol(pelouses, 0x86C95E, Y_PELOUSE)
-    place_u = sol(places, 0xE4D9C6, Y_PLACE)
+    pelouse_u = sol(pelouses, 0x86C95E, Y_PELOUSE)
+    place_u = sol(places, 0xE4D9C6, Y_PLACE, style=STYLE_PAVES)
     eau_u = unary_union(eau_total) if eau_total else None
     if eau_u is not None:
         s.prisme("e", 0x4FA6DC, Y_EAU, Y_EAU, eau_u, simplifier=0.3)
-    sol(routes, 0x707688, Y_ROUTE)
-    sol(pietons, 0xD9CDB8, Y_PIETON)
+    routes_u = sol(routes, 0x707688, Y_ROUTE, style=STYLE_ROUTE)
+    sol(pietons, 0xD9CDB8, Y_PIETON, style=STYLE_PAVES)
+    # Marquages au sol : pointillés au milieu des grandes rues.
+    tirets = []
+    for ligne, largeur in axes_routes:
+        d = 0.0
+        while d + 3.0 < ligne.length:
+            tirets.append(substring(ligne, d, d + 3.0).buffer(0.08, cap_style="flat"))
+            d += 7.0
+    if tirets:
+        s.prisme("s", 0xF4F1E8, Y_ROUTE + 0.015, Y_ROUTE + 0.015, unary_union(tirets).intersection(ZONE), simplifier=0.02)
     sol(trams, 0x8A8F9C, Y_TRAM)
     ponts_u = unary_union([p for p in ponts if not p.is_empty]).intersection(ZONE) if ponts else None
     if ponts_u is not None and eau_u is not None:
@@ -317,6 +356,22 @@ def construire(dossier):
     parties_par_bat = {}
     for p in parties:
         parties_par_bat.setdefault(p["building_id"], []).append(p)
+
+    from shapely import STRtree as _Arbre
+
+    commerces = [l.buffer(LARGEURS.get(c, 4) / 2) for l, w, c in toutes_routes
+                 if c in ("pedestrian", "primary", "secondary", "tertiary", "living_street")]
+    index_commerces = _Arbre(commerces if commerces else [Point(1e9, 1e9)])
+
+    def cheminee(poly, y, graine):
+        if (graine % 3) == 0 or poly.area < 30:
+            return
+        p = poly.representative_point()
+        c = poly.centroid
+        x = c.x + (p.x - c.x) * 0.5 + ((graine >> 6) % 5 - 2) * 0.6
+        z = c.y + (p.y - c.y) * 0.5 + ((graine >> 9) % 5 - 2) * 0.6
+        if poly.buffer(-0.6).contains(Point(x, z)):
+            s.cheminees.append([r2(x), r2(z), r2(y), round(((graine >> 12) % 628) / 100, 2)])
 
     def ajouter_batiment(b, poly, est_partie=False):
         graine = h32(b["id"])
@@ -343,17 +398,20 @@ def construire(dossier):
             if h > 30:
                 cathedrale = cls == "cathedral"
                 corps = 26.0 if cathedrale else min(h * 0.45, 20.0)
-                s.prisme("b", PIERRE_EGLISE, 0, corps, poly, simplifier=0.1)
+                s.prisme("b", PIERRE_EGLISE, 0, corps, poly, simplifier=0.1, style=STYLE_EGLISE)
                 toit_a_quatre_pans(s, poly, corps, choix(ARDOISE, graine))
                 tours_eglise(s, poly, corps, h * 0.66 if cathedrale else h * 0.62, h, cathedrale, graine)
                 if nom:
                     c = poly.centroid
                     s.reperes.append([nom, r2(c.x), r2(c.y), r2(h + 6)])
                 return
-            s.prisme("b", PIERRE_EGLISE, 0, h, poly, simplifier=0.1)
+            s.prisme("b", PIERRE_EGLISE, 0, h, poly, simplifier=0.1, style=STYLE_EGLISE)
             toit_a_quatre_pans(s, poly, h, choix(ARDOISE, graine))
             return
         couleur = choix(PASTEL, graine >> 4) if (graine % 100) < 14 else choix(TUFFEAU, graine >> 3)
+        style = STYLE_FENETRES if h >= 5 else 0
+        if style and len(index_commerces.query(poly.buffer(4.0), predicate="intersects")) and (graine % 10) < 7:
+            style |= STYLE_COMMERCE
         ardoise = choix(ARDOISE, graine >> 5)
         if cls in ("shed", "garage", "garages", "roof", "carport", "hut") or aire < 20:
             s.prisme("b", couleur, y0, h, poly)
@@ -361,17 +419,19 @@ def construire(dossier):
         rect = poly.minimum_rotated_rectangle
         rectangularite = aire / rect.area if rect.area > 0 else 0
         if not poly.interiors and rectangularite > 0.9 and aire < 450:
-            s.prisme("b", couleur, y0, h, poly)
+            s.prisme("b", couleur, y0, h, poly, style=style)
             toit_a_quatre_pans(s, poly, h, ardoise)
+            cheminee(poly, h + 0.5, graine)
             return
         if h > 6 and aire > 40:
             murs = max(h - 2.8, y0 + 2.5)
-            s.prisme("b", couleur, y0, murs, poly)
+            s.prisme("b", couleur, y0, murs, poly, style=style)
             comble = poly.buffer(-1.1, join_style="mitre").simplify(0.2)
             if not comble.is_empty and comble.area > aire * 0.25:
-                s.prisme("b", ardoise, murs, h, comble)
+                s.prisme("b", ardoise, murs, h, comble, style=STYLE_LUCARNES | STYLE_ARDOISE)
+                cheminee(comble, h, graine)
             return
-        s.prisme("b", couleur, y0, h, poly)
+        s.prisme("b", couleur, y0, h, poly, style=style)
 
     for b in batiments:
         if b.get("is_underground"):
@@ -476,6 +536,90 @@ def construire(dossier):
         c = riviere.representative_point()
         s.reperes.append(["La Maine", r2(c.x), r2(c.y), 4.0])
 
+    # --- Mobilier urbain (points OpenStreetMap) ----------------------------
+    from shapely import STRtree as _Arbre2
+    lignes_routes = [l for l, w, c in toutes_routes]
+    index_routes = _Arbre2(lignes_routes) if lignes_routes else None
+
+    def orientation(pt):
+        if index_routes is None:
+            return 0.0, None
+        i = index_routes.nearest(pt)
+        ligne = lignes_routes[i]
+        d = ligne.project(pt)
+        a = ligne.interpolate(max(d - 1, 0))
+        b = ligne.interpolate(min(d + 1, ligne.length))
+        return math.atan2(b.y - a.y, b.x - a.x), i
+
+    TYPES = {
+        ("transportation", "street_lamp"): "lampadaire", ("pedestrian", "bench"): "banc",
+        ("waste_management", "waste_basket"): "poubelle", ("transit", "bicycle_parking"): "arceau",
+        ("emergency", "fire_hydrant"): "borne_incendie", ("barrier", "bollard"): "potelet",
+        ("transportation", "traffic_signals"): "feu", ("transit", "bus_stop"): "abribus",
+        ("power", "catenary_mast"): "poteau_tram", ("pedestrian", "artwork"): "statue",
+        ("water", "drinking_water"): "fontaine", ("pedestrian", "post_box"): "boite_lettres",
+    }
+    zebras = []
+    for i in infra:
+        g = vers_local(swkt.loads(i["wkt"]))
+        if g.geom_type != "Point" or not ZONE.contains(g):
+            continue
+        cle = (i["subtype"], i["class"])
+        if cle == ("transportation", "crossing"):
+            angle, k = orientation(g)
+            if k is None:
+                continue
+            ligne, largeur, cls = toutes_routes[k]
+            if cls in PIETONS or largeur < 5 or ligne.distance(g) > 2:
+                continue
+            ca, sa = math.cos(angle), math.sin(angle)
+            for n in range(int(largeur / 1.0)):
+                off = -largeur / 2 + 0.5 + n * 1.0
+                cx, cz = g.x - sa * off, g.y + ca * off
+                zebras.append(Polygon([
+                    (cx + ca * 1.3 - sa * 0.25, cz + sa * 1.3 + ca * 0.25),
+                    (cx - ca * 1.3 - sa * 0.25, cz - sa * 1.3 + ca * 0.25),
+                    (cx - ca * 1.3 + sa * 0.25, cz - sa * 1.3 - ca * 0.25),
+                    (cx + ca * 1.3 + sa * 0.25, cz + sa * 1.3 - ca * 0.25)]))
+            continue
+        if cle in TYPES:
+            if occupe_u.contains(g):
+                continue
+            angle, _ = orientation(g)
+            s.objet(TYPES[cle], g.x, g.y, angle)
+    if zebras:
+        s.prisme("s", 0xF4F1E8, Y_ROUTE + 0.02, Y_ROUTE + 0.02, unary_union(zebras).intersection(ZONE), simplifier=0.0)
+
+    # --- Buissons et fleurs dans les parcs ----------------------------------
+    import random
+    alea = random.Random(49000)
+    if pelouse_u is not None:
+        libre = pelouse_u.difference(occupe_u)
+        minx2, minz2, maxx2, maxz2 = libre.bounds
+        essais = 0
+        index_libre = _Arbre2(polygones(libre))
+        while len(s.vegetation) < 5000 and essais < 120000:
+            essais += 1
+            x = alea.uniform(minx2, maxx2)
+            z = alea.uniform(minz2, maxz2)
+            pt = Point(x, z)
+            if len(index_libre.query(pt, predicate="within")) == 0:
+                continue
+            s.vegetation.append([r2(x), r2(z), round(alea.uniform(0.6, 1.4), 2), alea.randrange(6)])
+
+    # --- Lignes pour le tram, les voitures et les passants -------------------
+    from shapely.ops import linemerge
+    for cle, lignes in lignes_brutes.items():
+        if not lignes:
+            continue
+        fusion = linemerge(unary_union(lignes))
+        for l in getattr(fusion, "geoms", [fusion]):
+            l = l.intersection(ZONE)
+            for m in getattr(l, "geoms", [l]):
+                if m.geom_type == "LineString" and m.length > (60 if cle != "pieton" else 40):
+                    m = m.simplify(0.4)
+                    s.lignes[cle].append([r2(c) for pt in m.coords for c in pt])
+
     minx, minz, maxx, maxz = ZONE.bounds
     return {
         "version": 1,
@@ -488,6 +632,10 @@ def construire(dossier):
         "fleches": s.fleches,
         "arbres": s.arbres,
         "reperes": s.reperes,
+        "objets": s.objets,
+        "cheminees": s.cheminees,
+        "vegetation": s.vegetation,
+        "lignes": s.lignes,
     }
 
 
@@ -497,6 +645,8 @@ def main():
     data = construire(dossier)
     with open(sortie, "w") as f:
         json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    print({k: len(v) for k, v in data["objets"].items()}, "cheminees", len(data["cheminees"]),
+          "vegetation", len(data["vegetation"]), {k: len(v) for k, v in data["lignes"].items()})
     print("prismes", len(data["prismes"]), "toits", len(data["toits"]), "fleches", len(data["fleches"]),
           "arbres", len(data["arbres"]), "reperes", [r[0] for r in data["reperes"]])
 

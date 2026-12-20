@@ -8,22 +8,36 @@ const Constructeur := preload("res://scripts/constructeur_ville.gd")
 const Joueur := preload("res://scripts/joueur.gd")
 const JoueurVR := preload("res://scripts/joueur_vr.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Qualite := preload("res://scripts/qualite.gd")
+const Vie := preload("res://scripts/vie.gd")
 
 var en_vr := false
 var ville: Node3D
 var soleil: DirectionalLight3D
+var reglages: Dictionary
 
 
 func _ready() -> void:
 	_commandes()
 	en_vr = _demarrer_vr()
+	reglages = Qualite.reglages()
+	print("Qualité : %s (rendu %s)" % [Qualite.NOMS[Qualite.actuel()], RenderingServer.get_current_rendering_method()])
 	_environnement()
 	var debut := Time.get_ticks_msec()
 	var donnees := Constructeur.lire_donnees(DONNEES)
-	ville = Constructeur.new().construire(donnees)
+	ville = Constructeur.new(reglages).construire(donnees)
 	add_child(ville)
+	var vie := Vie.new(reglages)
+	add_child(vie)
+	vie.peupler(ville.get_meta("lignes", {}), ville.get_meta("reperes", []))
 	print("Ville construite en %d ms" % (Time.get_ticks_msec() - debut))
 	_placer_joueur()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2 and not en_vr:
+		Qualite.changer()
+		get_tree().reload_current_scene()
 
 
 ## Touches définies par position physique : ZQSD sur AZERTY = WASD sur QWERTY.
@@ -83,23 +97,53 @@ func _environnement() -> void:
 	env.sky = ciel
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = Color(0.78, 0.82, 0.95)
-	env.ambient_light_energy = 0.2
+	env.ambient_light_energy = 0.3 if RenderingServer.get_current_rendering_method() == "forward_plus" else 0.2
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.76, 0.86, 0.97)
-	env.fog_density = 0.0011
+	env.fog_density = 0.0007
 	env.fog_sky_affect = 0.0
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
+	if reglages.get("lueur", false):
+		env.glow_enabled = true
+		env.glow_intensity = 0.35
+		env.glow_bloom = 0.04
+		env.glow_hdr_threshold = 1.05
+	if forward_plus and reglages.get("ssao", false):
+		env.ssao_enabled = true
+		env.ssao_radius = 1.6
+		env.ssao_intensity = 1.6
+		env.ssao_light_affect = 0.15
+	if forward_plus and reglages.get("brume_volumetrique", false):
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = 0.0006
+		env.volumetric_fog_albedo = Color(0.85, 0.9, 1.0)
+		env.volumetric_fog_length = 400.0
+		env.volumetric_fog_sky_affect = 0.0
+	env.adjustment_enabled = true
+	env.adjustment_saturation = 1.12
+	env.adjustment_contrast = 1.04
+	get_viewport().msaa_3d = reglages.get("msaa", Viewport.MSAA_2X)
+	RenderingServer.directional_shadow_atlas_set_size(int(reglages.get("taille_ombres", 2048)), true)
 	var we := WorldEnvironment.new()
 	we.environment = env
 	add_child(we)
 	soleil = DirectionalLight3D.new()
 	soleil.rotation_degrees = Vector3(-48, -35, 0)
 	soleil.light_color = Color(1.0, 0.97, 0.9)
-	soleil.light_energy = 0.72
-	var ombres := not (en_vr and OS.has_feature("android"))
-	soleil.shadow_enabled = ombres
-	soleil.directional_shadow_max_distance = 220.0
-	soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL if OS.has_feature("mobile") else DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	soleil.light_energy = 0.95 if RenderingServer.get_current_rendering_method() == "forward_plus" else 0.72
+	soleil.shadow_enabled = reglages.get("ombres", true)
+	match Qualite.actuel():
+		Qualite.ULTRA:
+			soleil.directional_shadow_max_distance = 450.0
+			soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+			soleil.shadow_blur = 1.5
+		Qualite.HAUTE:
+			soleil.directional_shadow_max_distance = 260.0
+			soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		_:
+			soleil.directional_shadow_max_distance = 140.0
+			soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	add_child(soleil)
 
 
@@ -139,7 +183,7 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville\nZQSD : marcher   Maj : courir   Espace : sauter\nSouris : regarder   F : caméra libre   Échap : souris" + lieux
+		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nSouris : regarder   F : caméra libre   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
 	c.add_child(l)
 	add_child(c)
 	var credits := Label.new()
