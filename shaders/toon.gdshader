@@ -21,6 +21,7 @@ uniform float vent = 0.0;
 varying vec3 pos_monde;
 varying float vertical;
 varying float distance_vue;
+varying flat float code_plat;
 
 float hash1(float n) {
 	return fract(sin(n * 12.9898) * 43758.5453);
@@ -59,6 +60,9 @@ vec3 moellon(vec2 p, float graine) {
 }
 
 void vertex() {
+	// Le code du mur est transmis sans interpolation : interpolé, il perdait en
+	// précision sur les murs vus de biais et les détails se mélangeaient.
+	code_plat = UV2.x;
 	pos_monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	if (vent > 0.0 && VERTEX.y > 2.2) {
 		vec3 base = MODEL_MATRIX[3].xyz;
@@ -77,7 +81,7 @@ void fragment() {
 		float b = step(0.70, fract(pos_monde.y / hauteur_bande));
 		c = mix(c, couleur_bande, b);
 	}
-	int code = int(UV2.x + 0.5);
+	int code = int(code_plat + 0.5);
 	int style = code % 256;
 	int famille = (code / 256) % 8;
 	int cote = (code / 2048) % 4;

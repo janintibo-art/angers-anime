@@ -507,12 +507,40 @@ def construire(dossier):
             return
         s.prisme("b", couleur, y0, h, poly, style=style, famille=famille)
 
-    for b in batiments:
+    # Les données contiennent des bâtiments en double (plusieurs sources) qui se
+    # chevauchent : on garde d'abord ceux d'OpenStreetMap, puis on rogne ou on
+    # écarte les suivants pour que deux murs ne soient jamais superposés.
+    def priorite(b):
+        jeu = ((b.get("sources") or [{}])[0].get("dataset") or "")
+        return 0 if "OpenStreetMap" in jeu else 1
+
+    candidats = []
+    for b in sorted(batiments, key=priorite):
         if b.get("is_underground"):
             continue
-        poly = vers_local(swkt.loads(b["wkt"])).intersection(ZONE)
-        if poly.is_empty:
-            continue
+        g = vers_local(swkt.loads(b["wkt"])).intersection(ZONE).buffer(0)
+        if not g.is_empty:
+            candidats.append((b, g))
+    index_candidats = _Arbre([g for b, g in candidats])
+    retenus = {}
+    doublons = 0
+    for no, (b, poly) in enumerate(candidats):
+        gene = [retenus[k] for k in index_candidats.query(poly, predicate="intersects") if k in retenus and retenus[k].area < 4000]
+        if gene:
+            deja = unary_union(gene)
+            commun = poly.intersection(deja).area
+            if commun > 0.5 * poly.area:
+                doublons += 1
+                continue
+            if commun > 0.5:
+                poly = poly.difference(deja.buffer(0.05)).buffer(0)
+                if poly.is_empty or poly.area < 8:
+                    doublons += 1
+                    continue
+        retenus[no] = poly
+    print("doublons écartés", doublons)
+    for no, poly in retenus.items():
+        b = candidats[no][0]
         mes_parties = parties_par_bat.get(b["id"], [])
         if mes_parties:
             union = unary_union([vers_local(swkt.loads(p["wkt"])).buffer(0) for p in mes_parties])
