@@ -11,12 +11,23 @@ var echecs := 0
 func _ready() -> void:
 	var Interieurs := load("res://scripts/interieurs.gd")
 	Interieurs.desactive = true
+	load("res://scripts/cinematique.gd").desactive = true
+	# L'histoire n'est active que pour son propre test, avec une sauvegarde à part.
+	var Histoire := load("res://scripts/histoire.gd")
+	Histoire.desactive = not OS.get_cmdline_user_args().has("--histoire-seule")
+	Histoire.fichier = "user://sauvegarde_test.json"
+	Histoire.effacer_sauvegarde()
 	principal = load("res://scenes/principal.tscn").instantiate()
 	add_child(principal)
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	joueur = principal.get_node("Joueur")
 	var args := OS.get_cmdline_user_args()
+	if args.has("--histoire-seule"):
+		await _test_histoire()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
 	if args.has("--interieurs-seuls"):
 		await _test_interieurs()
 	elif not args.has("--captures-seules"):
@@ -320,3 +331,146 @@ func _captures() -> void:
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("user://captures/air_%02d.png" % j)
 	print("Captures : ", ProjectSettings.globalize_path("user://captures"))
+
+
+# --- Histoire : quête Q01 du début à la fin, sauvegarde et reprise ---------------
+
+func _verifier(vrai: bool, message: String) -> void:
+	if not vrai:
+		echecs += 1
+		print("ECHEC histoire : ", message)
+
+
+func _image(nom: String) -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	DirAccess.make_dir_recursive_absolute("user://captures")
+	for f in 6:
+		await get_tree().process_frame
+	await RenderingServer.frame_post_draw
+	get_viewport().get_texture().get_image().save_png("user://captures/histoire_%s.png" % nom)
+
+
+func _attendre_histoire() -> Node:
+	var h := principal.get_node_or_null("Histoire")
+	for f in 240:
+		if h and h.pret:
+			break
+		await get_tree().physics_frame
+	return h
+
+
+## Va se placer près d'un point, tourné vers lui, et laisse le joueur retomber au sol.
+func _aller(p: Vector3, recul := 0.0, images := 40) -> void:
+	var d := Vector3(1, 0, 0.4).normalized() * recul
+	joueur.global_position = p + d + Vector3(0, 0.3, 0)
+	joueur.velocity = Vector3.ZERO
+	joueur.lacet = atan2(d.x, d.z) if recul > 0.0 else joueur.lacet
+	joueur.tangage = -0.12
+	for f in images:
+		await get_tree().physics_frame
+
+
+## Déroule le dialogue ouvert en prenant la réponse n° `reponse` à chaque choix.
+func _derouler(h: Node, reponse: int, image := "") -> void:
+	var garde := 0
+	var prise := false
+	while h.dialogue.ouvert and garde < 60:
+		garde += 1
+		if h.dialogue.a_des_choix():
+			if image != "" and not prise:
+				prise = true
+				h.dialogue.avancer()
+				await _image(image)
+			h.dialogue.choisir(reponse)
+		else:
+			h.dialogue.avancer(true)
+		await get_tree().process_frame
+	_verifier(not h.dialogue.ouvert, "un dialogue ne se termine pas")
+
+
+func _test_histoire() -> void:
+	# 1. Les textes : chaque suite et chaque réponse mène à une réplique qui existe.
+	var textes: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://donnees/histoire.json"))
+	for id in textes["dialogues"]:
+		var noeuds: Dictionary = textes["dialogues"][id]["noeuds"]
+		_verifier(noeuds.has(textes["dialogues"][id]["debut"]), "début absent dans %s" % id)
+		for cle in noeuds:
+			var n: Dictionary = noeuds[cle]
+			if n.has("suite"):
+				_verifier(noeuds.has(n["suite"]), "%s.%s : suite inconnue" % [id, cle])
+			for c in n.get("choix", []):
+				_verifier(noeuds.has(c["vers"]), "%s.%s : réponse sans suite" % [id, cle])
+	var h: Node = await _attendre_histoire()
+	_verifier(h != null and h.pret, "l'histoire ne démarre pas")
+	if h == null or not h.pret:
+		return
+	for cle in ["reveil", "pixel", "statue", "carrosses", "porte", "agent", "bap"]:
+		_verifier(h.lieux.has(cle), "lieu absent : %s" % cle)
+	_verifier(h.pnj.has("pixel") and h.pnj.has("agent"), "personnages absents")
+	_verifier(h.quete_active() == "Q01" and h.objectif_courant("Q01").get("id", "") == "parler_pixel", "Q01 ne commence pas par Pixel")
+	await _image("1_reveil")
+	# 2. Tricher ne marche pas : aller à un repère avant d'avoir parlé à Pixel ne compte pas.
+	await _aller(h.lieux["statue"])
+	_verifier(h.objectif_courant("Q01").get("id", "") == "parler_pixel", "un repère a compté avant Pixel")
+	_verifier(not h.parler("agent") or h.objectif_courant("Q01").get("id", "") == "parler_pixel", "l'agent a validé trop tôt")
+	await _derouler(h, 0)
+	_verifier(h.quetes.get("Q01", "") == "active", "Q01 finie trop tôt")
+	# 3. Pixel.
+	await _aller(h.lieux["pixel"], 2.0)
+	_verifier(h.proche == "pixel", "Pixel n'est pas à portée de voix")
+	_verifier(h.parler(), "impossible de parler à Pixel")
+	_verifier(joueur.bloque, "le joueur n'est pas arrêté pendant le dialogue")
+	await _derouler(h, 1, "2_pixel")
+	_verifier(not joueur.bloque, "le joueur reste bloqué après le dialogue")
+	_verifier(h.objectif_courant("Q01").get("id", "") == "reperes", "après Pixel, l'objectif n'est pas les repères")
+	await _aller(h.lieux["reveil"], 0.0, 20)
+	await _image("3_losanges")
+	# 4. Les trois repères, à pied.
+	for cle in ["statue", "carrosses", "porte"]:
+		await _aller(h.lieux[cle], 0.0, 50)
+		if cle == "carrosses":
+			await _image("4_boulevard")
+	_verifier(h.objectif_courant("Q01").get("id", "") == "parler_accueil", "les trois repères ne valident pas l'objectif")
+	# 5. L'agent d'accueil.
+	await _aller(h.lieux["agent"], 2.0)
+	_verifier(h.parler(), "impossible de parler à l'agent")
+	await _derouler(h, 2, "5_agent")
+	_verifier(h.quetes.get("Q01", "") == "finie", "Q01 n'est pas finie")
+	_verifier(h.quetes.get("Q02", "") == "active", "Q02 ne s'ouvre pas")
+	_verifier(h.objets.has("journal") and h.objets.has("depliant"), "journal ou dépliant non reçus")
+	_verifier(h.drapeaux.has("accueil_depliant"), "le choix fait devant l'agent n'est pas retenu")
+	h.basculer_journal()
+	await _image("6_journal")
+	h.basculer_journal()
+	# 6. Reparler ne redonne rien.
+	var nombre: int = h.faits.size()
+	_verifier(h.parler("agent"), "l'agent ne répond plus")
+	await _derouler(h, 0)
+	_verifier(h.faits.size() == nombre and h.quetes.get("Q01", "") == "finie", "reparler à l'agent change la quête")
+	# 7. Sauvegarde et reprise : on recharge toute la scène.
+	h.sauvegarder()
+	var ou := joueur.global_position
+	principal.queue_free()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	principal = load("res://scenes/principal.tscn").instantiate()
+	add_child(principal)
+	await get_tree().process_frame
+	await get_tree().physics_frame
+	joueur = principal.get_node("Joueur")
+	h = await _attendre_histoire()
+	_verifier(h != null and h.pret, "l'histoire ne redémarre pas après rechargement")
+	if h == null or not h.pret:
+		return
+	_verifier(principal.get_node_or_null("Cinematique") == null, "la cinématique rejoue après rechargement")
+	_verifier(h.quetes.get("Q01", "") == "finie" and h.quetes.get("Q02", "") == "active", "les quêtes ne sont pas reprises")
+	_verifier(h.objets.has("journal"), "les objets ne sont pas repris")
+	_verifier(joueur.global_position.distance_to(ou) < 3.0, "la position n'est pas reprise")
+	# 8. Le BAP : la suite n'existe pas encore, la quête reste ouverte sans bloquer.
+	await _aller(h.lieux["bap"], 0.0, 50)
+	_verifier(h.faits.has("Q02.aller_bap"), "l'arrivée au BAP n'est pas notée")
+	_verifier(h.quetes.get("Q02", "") == "active", "Q02 ne doit pas se fermer avant d'être écrite")
+	await _image("7_bap")
+	print("histoire testee")
+	load("res://scripts/histoire.gd").effacer_sauvegarde()

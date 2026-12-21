@@ -11,6 +11,8 @@ const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Vie := preload("res://scripts/vie.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
+const Cinematique := preload("res://scripts/cinematique.gd")
+const Histoire := preload("res://scripts/histoire.gd")
 
 var en_vr := false
 var ville: Node3D
@@ -19,6 +21,12 @@ var reglages: Dictionary
 var env: Environment
 var mat_ciel: ShaderMaterial
 var halos: Node3D
+var aide: CanvasLayer
+var tactile: CanvasLayer
+var statues: Array = []
+var voitures_garees: Array = []
+var porte_chateau: Array = []
+var histoire: Node3D
 
 ## Ambiances : 0 jour, 1 heure dorée, 2 nuit. F3 pour changer,
 ## ou lancer avec `-- --ambiance=doree` (jour, doree, nuit).
@@ -42,6 +50,9 @@ func _ready() -> void:
 	vie.peupler(ville.get_meta("lignes", {}), ville.get_meta("reperes", []))
 	print("Ville construite en %d ms" % (Time.get_ticks_msec() - debut))
 	_halos(donnees.get("objets", {}).get("lampadaire", []))
+	statues = donnees.get("objets", {}).get("statue", [])
+	voitures_garees = donnees.get("objets", {}).get("voiture_garee", [])
+	porte_chateau = donnees.get("porte_chateau", [])
 	if ambiance < 0:
 		ambiance = 0
 		for a in OS.get_cmdline_user_args():
@@ -53,7 +64,27 @@ func _ready() -> void:
 	interieurs.name = "Interieurs"
 	add_child(interieurs)
 	interieurs.preparer(self, get_node("Joueur"), donnees.get("interieurs", []))
+	# L'histoire (quêtes, dialogues, journal) et sa cinématique d'ouverture. Pas encore en VR :
+	# les dialogues s'affichent sur l'écran, que le casque ne montre pas.
+	if en_vr or Histoire.desactive:
+		if not en_vr and Cinematique.voulue():
+			_cinematique(interieurs)
+		return
+	if OS.get_cmdline_user_args().has("--nouvelle-partie"):
+		Histoire.effacer_sauvegarde()
+	if Cinematique.voulue() and not Histoire.sauvegarde_a("intro_vue"):
+		_cinematique(interieurs)
+	histoire = Histoire.new()
+	histoire.name = "Histoire"
+	add_child(histoire)
+	histoire.preparer(self, get_node("Joueur"), interieurs)
 
+
+func _cinematique(interieurs: Node3D) -> void:
+	var cine := Cinematique.new()
+	cine.name = "Cinematique"
+	add_child(cine)
+	cine.lancer(self, get_node("Joueur"), interieurs)
 
 func ambiance_suivante() -> void:
 	ambiance = (ambiance + 1) % AMBIANCES.size()
@@ -165,6 +196,7 @@ func _commandes() -> void:
 		&"avant": [KEY_W, KEY_UP], &"arriere": [KEY_S, KEY_DOWN],
 		&"gauche": [KEY_A, KEY_LEFT], &"droite": [KEY_D, KEY_RIGHT],
 		&"sauter": [KEY_SPACE], &"courir": [KEY_SHIFT], &"descendre": [KEY_C, KEY_CTRL],
+		&"interagir": [KEY_E], &"journal": [KEY_J],
 	}
 	for action in touches:
 		if not InputMap.has_action(action):
@@ -186,7 +218,8 @@ func _commandes() -> void:
 		m.axis = axes[action][0]
 		m.axis_value = axes[action][1]
 		InputMap.action_add_event(action, m)
-	var boutons := {&"sauter": JOY_BUTTON_A, &"courir": JOY_BUTTON_LEFT_STICK, &"descendre": JOY_BUTTON_B}
+	var boutons := {&"sauter": JOY_BUTTON_A, &"courir": JOY_BUTTON_LEFT_STICK, &"descendre": JOY_BUTTON_B,
+		&"interagir": JOY_BUTTON_X, &"journal": JOY_BUTTON_BACK}
 	for action in boutons:
 		var b := InputEventJoypadButton.new()
 		b.button_index = boutons[action]
@@ -282,6 +315,7 @@ func _placer_joueur() -> void:
 	if not en_vr and (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
 		var t := Tactile.new()
 		add_child(t)
+		tactile = t
 		j.tactile = t
 		t.camera_libre_demandee.connect(j.basculer_camera_libre)
 		t.lieu_suivant_demande.connect(j.lieu_suivant)
@@ -304,9 +338,10 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nSouris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
+		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
 	c.add_child(l)
 	add_child(c)
+	aide = c
 	var credits := Label.new()
 	credits.text = "Données © contributeurs OpenStreetMap (ODbL)"
 	credits.add_theme_font_size_override("font_size", 14)

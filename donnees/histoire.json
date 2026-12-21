@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "titre": "René, ça déraille !",
+  "quetes": {
+    "Q01": {
+      "titre": "Ceci n'est pas mon château",
+      "resume": "Réveillé en 2026 au pied de sa propre statue, René cherche à comprendre où il est tombé.",
+      "objectifs": [
+        {"id": "parler_pixel", "texte": "Parler au pigeon qui vous dévisage", "cible": "pixel"},
+        {"id": "reperes", "texte": "Retrouver trois repères autour du château", "compte": 3},
+        {"id": "parler_accueil", "texte": "Parler à l'agent d'accueil, devant la porte du château", "cible": "agent"}
+      ],
+      "objets": ["journal"],
+      "suite": "Q02"
+    },
+    "Q02": {
+      "titre": "Le roi n'existe pas dans la base de données",
+      "resume": "L'agent d'accueil envoie René au Bureau des Anomalies Personnelles (BAP), près de la place du Ralliement.",
+      "objectifs": [
+        {"id": "aller_bap", "texte": "Se rendre au BAP, près de la place du Ralliement", "cible": "bap"}
+      ],
+      "a_suivre": true
+    }
+  },
+  "reperes": {
+    "statue": {"nom": "La statue", "texte": "René : « Une statue… à mon effigie ? Le sculpteur m'a fait plus grand. J'approuve. »"},
+    "carrosses": {"nom": "Le boulevard", "texte": "René : « Des carrosses endiablés, sans chevaux ni cochers visibles. Quelle sorcellerie ! »"},
+    "porte": {"nom": "La porte du château", "texte": "René : « Mes murailles ! Dix-sept tours, je les reconnaîtrais entre mille. Ceci est mon château. »"},
+    "bap": {"nom": "Le BAP", "texte": "Le guichet du BAP est encore fermé. La suite de l'histoire arrive dans une prochaine version."}
+  },
+  "pnj": {
+    "pixel": {
+      "nom": "Pixel",
+      "modele": "pixel",
+      "echelle": 1.7,
+      "hauteur": 0.75,
+      "dialogues": [
+        {"si": "objectif:Q01.parler_pixel", "dialogue": "pixel_rencontre"},
+        {"si": "objectif:Q01.reperes", "dialogue": "pixel_rappel"},
+        {"si": "objectif:Q01.parler_accueil", "dialogue": "pixel_accueil"},
+        {"si": "", "dialogue": "pixel_apres"}
+      ]
+    },
+    "agent": {
+      "nom": "Agent d'accueil",
+      "modele": "agent",
+      "hauteur": 1.6,
+      "dialogues": [
+        {"si": "objectif:Q01.parler_accueil", "dialogue": "agent_accueil"},
+        {"si": "quete_finie:Q01", "dialogue": "agent_apres"},
+        {"si": "", "dialogue": "agent_avant"}
+      ]
+    }
+  },
+  "dialogues": {
+    "pixel_rencontre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {"qui": "Pixel", "texte": "Hé, le chevalier en boîte de conserve ! C'est pour quelle pub ? La moutarde ? Les assurances ?", "suite": "b"},
+        "b": {"qui": "René", "texte": "…", "choix": [
+          {"texte": "« Je suis René, duc d'Anjou, roi de Naples et de Jérusalem. »", "vers": "c1"},
+          {"texte": "« Un pigeon qui parle. Le breuvage de Gaspard était donc bien maudit. »", "vers": "c2"},
+          {"texte": "« Hors de mon chemin, volatile. »", "vers": "c3"}
+        ]},
+        "c1": {"qui": "Pixel", "texte": "Et moi je suis P-49, ancien stagiaire de la mairie. Appelle-moi Pixel. Ton costume est mal rendu, mon gars : t'as même pas de contour.", "suite": "d"},
+        "c2": {"qui": "Pixel", "texte": "Tous les pigeons parlent, ici. C'est toi qui es bizarre : t'as trop de détails. On dirait une photo.", "suite": "d"},
+        "c3": {"qui": "Pixel", "texte": "Oh là, doucement, Majesté en plastique. Sans moi, tu te perds en dix mètres.", "suite": "d"},
+        "d": {"qui": "René", "texte": "Où suis-je ? Ces carrosses endiablés roulent sans chevaux, et ce château ressemble fort au mien.", "suite": "e"},
+        "e": {"qui": "Pixel", "texte": "T'es à Angers, en 2026. Fais un tour pour te remettre les idées en place : la statue, le boulevard, la porte du château.", "suite": "f"},
+        "f": {"qui": "Pixel", "texte": "Les losanges dorés te montrent le chemin. Et si tu trouves des croissants, pense à moi.", "effets": ["objectif:Q01.parler_pixel"]}
+      }
+    },
+    "pixel_rappel": {
+      "debut": "a",
+      "noeuds": {
+        "a": {"qui": "Pixel", "texte": "Trois repères, Majesté : la statue, le boulevard, la porte du château. Suis les losanges dorés."}
+      }
+    },
+    "pixel_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {"qui": "Pixel", "texte": "Le type à casquette devant la porte, c'est l'accueil. Bon courage : il est plus coriace que la muraille."}
+      }
+    },
+    "pixel_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {"qui": "Pixel", "texte": "Le BAP, c'est le Bureau des Anomalies Personnelles, près du Ralliement. Demande Madame Tampon. Et ne dis pas que tu viens de ma part."}
+      }
+    },
+    "agent_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {"qui": "Agent d'accueil", "texte": "Bonjour monsieur ! Joli costume. La visite commence à la porte, juste derrière moi."}
+      }
+    },
+    "agent_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {"qui": "Agent d'accueil", "texte": "C'est toujours quinze euros, monsieur. Le BAP est près de la place du Ralliement."}
+      }
+    },
+    "agent_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {"qui": "Agent d'accueil", "texte": "Bonjour monsieur ! Bienvenue au château d'Angers. Votre billet, s'il vous plaît.", "suite": "b"},
+        "b": {"qui": "René", "texte": "Un billet ? Je suis le propriétaire des lieux.", "suite": "c"},
+        "c": {"qui": "Agent d'accueil", "texte": "Bien sûr. C'est quinze euros, ou alors un justificatif.", "suite": "d"},
+        "d": {"qui": "René", "texte": "Comment ça, quinze euros ? Je vous ai déjà payé les murailles !", "suite": "e"},
+        "e": {"qui": "René", "texte": "…", "choix": [
+          {"texte": "Présenter sa couronne", "vers": "f1"},
+          {"texte": "Réciter son titre", "vers": "f2"},
+          {"texte": "Accepter le dépliant qu'il vous tend", "vers": "f3"}
+        ]},
+        "f1": {"qui": "Agent d'accueil", "texte": "Très jolie. La boutique vend les mêmes, en mousse, à neuf euros quatre-vingt-dix.", "effets": ["drapeau:accueil_couronne"], "suite": "g"},
+        "f2": {"qui": "René", "texte": "René, par la grâce de Dieu roi de Jérusalem et de Sicile, duc d'Anjou, de Bar et de Lorraine, comte de Provence.", "effets": ["drapeau:accueil_titre"], "suite": "f2b"},
+        "f2b": {"qui": "Agent d'accueil", "texte": "C'est noté. Il me manque juste un justificatif de domicile de moins de trois mois.", "suite": "g"},
+        "f3": {"qui": "René", "texte": "Ce portrait sur votre dépliant… c'est moi ! Avec de bien grands yeux.", "effets": ["drapeau:accueil_depliant"], "suite": "g"},
+        "g": {"qui": "Agent d'accueil", "texte": "Écoutez, sans papiers je ne peux rien pour vous. Gardez le dépliant, et allez voir le BAP, le Bureau des Anomalies Personnelles, près du Ralliement.", "effets": ["objet:depliant"], "suite": "h"},
+        "h": {"qui": "Agent d'accueil", "texte": "Ils adorent les cas comme le vôtre.", "suite": "i"},
+        "i": {"qui": "René", "texte": "Je consignerai tout cela dans un journal. Je l'appellerai : « Les Emmerdes Royales ».", "effets": ["objectif:Q01.parler_accueil"]}
+      }
+    }
+  }
+}

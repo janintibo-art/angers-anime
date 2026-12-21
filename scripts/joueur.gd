@@ -19,6 +19,8 @@ var tangage := -0.25
 var camera_libre := false
 var reperes: Array = []
 var tactile: Node = null
+## Vrai pendant un dialogue ou quand le journal est ouvert : le roi ne bouge plus.
+var bloque := false
 
 var pivot: Node3D
 var bras: SpringArm3D
@@ -67,9 +69,11 @@ func _ready() -> void:
 
 
 func _creer_personnage() -> Node3D:
-	var modele := Perso.creer("personnage")
-	if modele:
-		return modele
+	# Le roi René est le personnage principal ; l'ancien personnage sert de repli.
+	for nom in ["roi_rene", "personnage"]:
+		var modele := Perso.creer(nom)
+		if modele:
+			return modele
 	var n := Node3D.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/toon.gdshader")
@@ -110,6 +114,8 @@ func _creer_personnage() -> Node3D:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if bloque:
+		return
 	if event is InputEventMouseButton and event.pressed and not _est_mobile():
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -235,7 +241,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z = 0
 		move_and_slide()
 		return
-	var e := _entree()
+	var e := Vector2.ZERO if bloque else _entree()
 	var courir: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
 	var vitesse := VITESSE_COURSE if courir else VITESSE_MARCHE
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
@@ -243,7 +249,7 @@ func _physics_process(delta: float) -> void:
 		dir = dir.normalized()
 	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
 	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
-	if is_on_floor() and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
+	if is_on_floor() and not bloque and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
 		velocity.y = SAUT
 	move_and_slide()
 	if dir.length() > 0.05:

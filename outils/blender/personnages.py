@@ -171,6 +171,26 @@ def construire_maillage(p):
         m.boule((0, -0.012, 1.63), (0.175, 0.182, 0.13), p.get("accent", 0xE45B5B), "tete", 14, 8, garder=lambda co: co.z > 1.62)
         m.tube((0, -0.012, 1.615), (0, -0.012, 1.655), 0.182, 0.18, p.get("accent2", 0xF2F2F2), "tete", 14)
         m.boule((0, -0.012, 1.775), (0.04, 0.04, 0.04), p.get("accent2", 0xF2F2F2), "tete", 8, 6)
+    elif coiffure == "casquette":
+        # Casquette d'agent d'accueil : calotte, bandeau et visière vers l'avant.
+        m.boule((0, -0.012, 1.635), (0.172, 0.178, 0.10), p.get("accent", 0x26303F), "tete", 14, 8, garder=lambda co: co.z > 1.625)
+        m.tube((0, -0.012, 1.615), (0, -0.012, 1.65), 0.178, 0.176, p.get("accent2", 0xF2C94C), "tete", 14)
+        m.boule((0, 0.15, 1.628), (0.12, 0.10, 0.012), p.get("accent", 0x26303F), "tete", 12, 4)
+        for k in range(5):
+            x = -0.11 + k * 0.055
+            m.tube((x, -0.13, 1.52), (x * 1.2, -0.19, 1.43), 0.045, 0.0, cheveux, "tete", 6)
+    elif coiffure == "bouffon":
+        # Bonnet de fou à deux cornes, un grelot au bout de chacune, et collerette à pointes.
+        m.boule((0, -0.012, 1.63), (0.175, 0.182, 0.13), p.get("accent", 0xE45B5B), "tete", 14, 8, garder=lambda co: co.z > 1.62)
+        m.tube((0, -0.012, 1.615), (0, -0.012, 1.655), 0.182, 0.18, p.get("accent2", 0xF2F2F2), "tete", 14)
+        for sx, teinte in ((1, p.get("accent", 0xE45B5B)), (-1, p.get("accent2", 0xF2F2F2))):
+            m.tube((sx * 0.08, -0.01, 1.72), (sx * 0.24, -0.01, 1.80), 0.075, 0.04, teinte, "tete", 8)
+            m.tube((sx * 0.24, -0.01, 1.80), (sx * 0.32, -0.01, 1.66), 0.04, 0.012, teinte, "tete", 8)
+            m.boule((sx * 0.325, -0.01, 1.645), (0.028, 0.028, 0.028), 0xF2C94C, "tete", 8, 6)
+        for k in range(8):
+            a = math.tau * k / 8
+            m.tube((0.07 * math.cos(a), 0.07 * math.sin(a), 1.37), (0.19 * math.cos(a), 0.17 * math.sin(a), 1.31), 0.05, 0.0,
+                   p.get("accent2", 0xF2F2F2) if k % 2 else p.get("accent", 0xE45B5B), "torse", 6, 0.5)
     # Style anime : la tête est agrandie autour de la base du cou.
     i_tete = m.noms_os.index("tete")
     pivot = Vector((0, 0, 1.43))
@@ -300,6 +320,12 @@ PERSONNAGES = {
     "passant_4": dict(peau=0x8E5E3E, haut=0x9B7BD8, bas=0xD9CDB5, cheveux=0x1E1A22, coiffure="bonnet", accent=0xF08A4B, echarpe=True),
     "passant_5": dict(peau=0xF2C9A5, haut=0xF29BC0, bas=0x2D3550, cheveux=0x8A3B2E, coiffure="couettes", accent=0xF2F2F2, jupe=True, iris=0x8A5A2A),
     "passant_6": dict(peau=0xFFE0C8, haut=0x5B8FE4, bas=0x4A4E58, cheveux=0x8E8E96, coiffure="court", sac=True, accent=0x6B4F3A, iris=0x4A4A52),
+    # Gaspard le Pas-Net, bouffon du roi René (cinématique d'ouverture).
+    "gaspard": dict(peau=0xF2C9A5, haut=0xC8322E, bas=0xE8B830, cheveux=0x6B4F3A, coiffure="bouffon", accent=0xC8322E, accent2=0xE8B830,
+                    chaussure=0x2E7A4A, col=0xE8B830, iris=0x3A6A4A),
+    # Agent d'accueil (fictif) devant le château, quête Q01.
+    "agent": dict(peau=0xE8B890, haut=0x2D4A7A, bas=0x26303F, cheveux=0x3A2A22, coiffure="casquette", accent=0x26303F, accent2=0xF2C94C,
+                  col=0xF2F2F2, chaussure=0x1E1F26, iris=0x3A2A22),
     "passant_7": dict(peau=0xC99773, haut=0xF08A4B, bas=0x26303F, cheveux=0x3A4E9A, coiffure="carre", manches_courtes=True, short=True),
 }
 
@@ -307,4 +333,6 @@ if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     dossier = args[0] if args else "modeles"
     for nom, p in PERSONNAGES.items():
+        if len(args) > 1 and nom not in args[1:]:
+            continue
         print(nom, fabriquer(nom, p, dossier), "faces")
