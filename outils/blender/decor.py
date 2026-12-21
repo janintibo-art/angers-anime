@@ -272,10 +272,11 @@ def tram(genre):
     return m
 
 
-def exporter(m, nom, dossier):
+def exporter(m, nom, dossier, souder=True):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     maillage = bpy.data.meshes.new(nom)
-    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=0.00001)
+    if souder:
+        bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=0.00001)
     bmesh.ops.triangulate(m.bm, faces=m.bm.faces)
     m.bm.to_mesh(maillage)
     m.bm.free()

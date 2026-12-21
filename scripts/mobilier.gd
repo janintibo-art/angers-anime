@@ -181,7 +181,10 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 		if not modeles.has(type_):
 			continue
 		var modele: Array = modeles[type_]
-		var maillage: Mesh = (modele[0] as Tas).maillage(true)
+		# Le modèle Blender (modeles/mobilier_<type>.glb) remplace la forme simple quand il existe.
+		var maillage: Mesh = Modeles.maillage("mobilier_" + type_) if reglages.get("modeles_blender", true) else null
+		if maillage == null:
+			maillage = (modele[0] as Tas).maillage(true)
 		var liste: Array = objets[type_]
 		var transfos: Array[Transform3D] = []
 		var teintes: Array[Color] = []

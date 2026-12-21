@@ -112,7 +112,7 @@ func _test_interieurs() -> void:
 func _captures() -> void:
 	DirAccess.make_dir_recursive_absolute("user://captures")
 	# Portraits du personnage modelé dans Blender : de face au repos, de trois quarts en course.
-	if joueur.corps_visuel.has_meta("anim") and not OS.get_cmdline_user_args().has("--decor-seul"):
+	if joueur.corps_visuel.has_meta("anim") and not OS.get_cmdline_user_args().has("--decor-seul") and not OS.get_cmdline_user_args().has("--mobilier-seul"):
 		joueur.aller_au_lieu(5)
 		var anim_j: AnimationPlayer = joueur.corps_visuel.get_meta("anim")
 		var longueur_bras: float = joueur.bras.spring_length
@@ -169,11 +169,25 @@ func _captures() -> void:
 	for n_v in principal.ville.find_children("Mobilier_voiture_*", "MultiMeshInstance3D", true, false):
 		if cibles.size() < 6:
 			cibles.append(["garee_%d" % cibles.size(), (n_v as MultiMeshInstance3D).multimesh.get_instance_transform(0).origin + Vector3(0, 0.6, 0), 6.5])
+	if OS.get_cmdline_user_args().has("--mobilier-seul"):
+		cibles.clear()
+		for type_m in ["lampadaire", "banc", "poubelle", "arceau", "borne_incendie", "potelet", "feu", "abribus", "poteau_tram", "statue", "fontaine", "boite_lettres", "terrasse"]:
+			var trouves: Array = principal.ville.find_children("Mobilier_%s_*" % type_m, "MultiMeshInstance3D", true, false)
+			var pres := Vector3.ZERO
+			for n_m in trouves:
+				var o_m := (n_m as MultiMeshInstance3D).multimesh.get_instance_transform(0).origin
+				if pres == Vector3.ZERO or o_m.distance_to(Vector3(315, 0, -75)) < pres.distance_to(Vector3(315, 0, -75)):
+					pres = o_m
+			if pres != Vector3.ZERO:
+				var grand: bool = type_m in ["lampadaire", "abribus", "poteau_tram", "statue", "feu", "terrasse"]
+				cibles.append([type_m, pres + Vector3(0, 1.8 if grand else 0.7, 0), 6.5 if grand else 3.2])
 	var vie_d := principal.get_node_or_null("Vie")
 	if vie_d:
 		var tram_vu := false
 		var auto_vue := false
 		for mob in vie_d.mobiles:
+			if OS.get_cmdline_user_args().has("--mobilier-seul"):
+				break
 			if not mob.wagons.is_empty() and not tram_vu:
 				tram_vu = true
 				cibles.append(["tram", (mob.wagons[0][0] as Node3D).global_position + Vector3(0, 1.6, 0), 13.0])
@@ -210,7 +224,7 @@ func _captures() -> void:
 	joueur.set_physics_process(true)
 	if vie_d:
 		vie_d.process_mode = Node.PROCESS_MODE_INHERIT
-	if OS.get_cmdline_user_args().has("--decor-seul"):
+	if OS.get_cmdline_user_args().has("--decor-seul") or OS.get_cmdline_user_args().has("--mobilier-seul"):
 		return
 	var inter_c: Node3D = principal.get_node("Interieurs")
 	for id in inter_c.portes:
