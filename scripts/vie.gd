@@ -180,17 +180,27 @@ func _voiture(chemin: Chemin) -> void:
 	m.d = alea.randf_range(5.0, chemin.longueur - 5.0)
 	m.sens = 1.0 if alea.randf() < 0.5 else -1.0
 	m.decalage = 1.7
-	var couleurs := [0xE45B5B, 0x5B8FE4, 0xF2F2F2, 0xF2C94C, 0x4FB389, 0x2D2F38, 0xF29BC0, 0x9AA3B5]
+	var couleurs := [0xF4F4F2, 0xC9CED6, 0x6E7480, 0x3A3D48, 0x2F4A78, 0xB8443E, 0xE8E0CC, 0x9FB7CC, 0x3F6B58, 0xD9A441]
 	var t := Tas.new()
 	var carrosserie := c(couleurs[alea.randi() % couleurs.size()])
-	t.boite(Vector3(0, 0.62, 0), Vector3(1.75, 0.65, 4.1), carrosserie)
-	t.boite(Vector3(0, 1.17, 0.25), Vector3(1.55, 0.5, 2.2), carrosserie)
-	t.boite(Vector3(0, 1.17, 0.25), Vector3(1.58, 0.36, 2.05), c(0x34465E))
-	t.boite(Vector3(0, 0.66, -2.06), Vector3(1.4, 0.16, 0.04), c(0xFFF4C8))
-	t.boite(Vector3(0, 0.66, 2.06), Vector3(1.4, 0.14, 0.04), c(0xD8423C))
-	for x in [-0.82, 0.82]:
+	var vitre := c(0x2B3A52)
+	var noir := c(0x1E1F26)
+	t.boite(Vector3(0, 0.30, 0), Vector3(1.66, 0.22, 3.9), noir)
+	t.boite(Vector3(0, 0.66, 0), Vector3(1.74, 0.52, 4.05), carrosserie)
+	t.boite(Vector3(0, 0.95, -1.35), Vector3(1.6, 0.1, 1.2), carrosserie)
+	t.boite(Vector3(0, 1.17, 0.25), Vector3(1.5, 0.5, 2.15), vitre)
+	t.boite(Vector3(0, 1.44, 0.25), Vector3(1.46, 0.07, 1.95), carrosserie)
+	for z in [-0.8, 0.3, 1.3]:
+		t.boite(Vector3(0, 1.17, z), Vector3(1.54, 0.5, 0.09), carrosserie)
+	for x in [-0.55, 0.55]:
+		t.boite(Vector3(x, 0.74, -2.04), Vector3(0.36, 0.14, 0.05), c(0xFFF8DC))
+		t.boite(Vector3(x * 1.1, 0.76, 2.04), Vector3(0.3, 0.14, 0.05), c(0xC8302C))
+	t.boite(Vector3(0, 0.46, -2.05), Vector3(1.7, 0.16, 0.08), noir)
+	t.boite(Vector3(0, 0.46, 2.05), Vector3(1.7, 0.16, 0.08), noir)
+	for x in [-0.78, 0.78]:
 		for z in [-1.3, 1.3]:
-			t.boule(Vector3(x - 0.12 * signf(x), 0.33, z), Vector3(0.12, 0.33, 0.33), c(0x23242A), 8, 5)
+			t.boule(Vector3(x, 0.33, z), Vector3(0.13, 0.34, 0.34), noir, 10, 5)
+			t.boule(Vector3(x + 0.05 * signf(x), 0.33, z), Vector3(0.1, 0.18, 0.18), c(0xB8BCC6), 8, 4)
 	m.noeud = Node3D.new()
 	add_child(m.noeud)
 	_instance(t.maillage(true), m.noeud)

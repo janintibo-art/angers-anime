@@ -85,8 +85,31 @@ void fragment() {
 	vec3 c = COLOR.rgb;
 	float lum = 0.0;
 	if (COLOR.a < 0.5 && vertical > 0.5) {
-		float b = step(0.70, fract(pos_monde.y / hauteur_bande));
-		c = mix(c, couleur_bande, b);
+		// Château : moellons de schiste sombre, assises de tuffeau clair, meurtrières.
+		float pres = 1.0 - smoothstep(180.0, 320.0, distance_vue);
+		float uc = dot(pos_monde.xz, vec2(-normale_monde.z, normale_monde.x));
+		float yc = pos_monde.y;
+		vec3 schiste = moellon(vec2(uc, yc), 3.0) * vec3(0.72, 0.70, 0.78);
+		c = mix(c, schiste, pres);
+		float rang = fract(yc / 2.6);
+		if (rang > 0.80) {
+			vec2 bl = vec2(uc / 0.8, yc / 0.26);
+			bl.x += step(0.5, fract(bl.y * 0.5)) * 0.5;
+			vec2 fb = fract(bl);
+			float joint = clamp(step(fb.x, 0.04) + step(fb.y, 0.1), 0.0, 1.0);
+			c = couleur_bande * (0.95 + 0.06 * hash2(floor(bl))) * (1.0 - 0.12 * joint * pres);
+		}
+		float cm = uc / 6.5;
+		float ym = (yc - 5.2) / 1.7;
+		if (ym > 0.0 && ym < 1.0 && hash1(floor(cm) * 1.37) > 0.45) {
+			float dxm = abs(fract(cm) - 0.5) * 6.5;
+			if (dxm < 0.09) {
+				c = vec3(0.07, 0.07, 0.10);
+			} else if (dxm < 0.26) {
+				c = couleur_bande * 0.92;
+			}
+		}
+		c *= mix(0.86, 1.03, smoothstep(0.0, 14.0, yc));
 	}
 	if (feuillage > 0.5) {
 		// Feuillage façon anime : dessous sombre, dessus clair, touffes éclairées.
@@ -456,29 +479,84 @@ void fragment() {
 				detail *= mix(0.80, 1.0, (etage_filant * h_etage - 0.14 - y) / 0.61);
 			}
 		} else if (vertical > 0.5 && (style & 4) != 0 && longueur > 3.0) {
-			// Grandes baies d'église, vitraux colorés.
+			// Cathédrale et églises : pierre de taille, contreforts, baies en ogive à vitraux, portail.
 			float cellule = 4.6;
 			float n = floor(longueur / cellule);
 			float decal = (longueur - n * cellule) * 0.5;
 			float cu = (u - decal) / cellule;
 			float idx = floor(cu);
 			float fx = fract(cu);
+			float dx = abs(fx - 0.5);
 			float bas = 3.5;
 			float haut = y_haut - 3.0;
-			if (idx >= 0.0 && idx < n && y > bas && y < haut) {
+			// Appareil de pierre de taille.
+			vec2 bl = vec2(u / 1.1, y / 0.5);
+			bl.x += step(0.5, fract(bl.y * 0.5)) * 0.5;
+			vec2 fb = fract(bl);
+			detail = c * (0.95 + 0.07 * hash2(floor(bl) + graine)) * (1.0 - 0.09 * clamp(step(fb.x, 0.025) + step(fb.y, 0.05), 0.0, 1.0));
+			bool dans_travee = idx >= 0.0 && idx < n;
+			bool portail = dans_travee && idx == floor(n * 0.5) && hash1(graine * 3.1 + longueur) > 0.35 && longueur > 9.0;
+			// Contreforts entre les travées, avec leur ombre et leurs ressauts.
+			if (dans_travee && (fx < 0.085 || fx > 0.915) && y < y_haut - 2.0) {
+				float ressaut = step(fract(y / 6.0), 0.04);
+				detail = c * (fx < 0.085 ? 1.05 : 0.9) * (1.0 - 0.2 * ressaut);
+			} else if (dans_travee && (fx < 0.11 || fx > 0.89) && y < y_haut - 2.0) {
+				detail *= 0.84;
+			}
+			// Soubassement, bandeau et corniche à modillons.
+			if (y < 1.1) {
+				detail *= 0.84;
+			} else if (abs(y - 3.0) < 0.12) {
+				detail = c * 0.86;
+			}
+			if (y > y_haut - 1.0) {
+				detail = c * (y > y_haut - 0.45 ? 0.82 : (fract(u / 0.7) < 0.45 ? 0.72 : 0.95));
+			}
+			if (portail && y < 7.6) {
+				// Portail : voussures, tympan et vantaux de bois ferrés.
+				float yp = y / 6.4;
+				float dp = dx / 0.3;
+				float arc = yp < 0.6 ? 1.0 : step(dp, sqrt(max(1.0 - pow((yp - 0.6) / 0.4, 2.0), 0.0)));
+				float arc_ext = yp < 0.6 ? step(dp, 1.22) : step(dp, 1.22 * sqrt(max(1.0 - pow((yp - 0.6) / 0.46, 2.0), 0.0)));
+				if (dp < 1.0 && arc > 0.5 && yp < 1.0) {
+					if (yp > 0.62) {
+						detail = c * (0.78 + 0.1 * step(0.5, fract(dp * 3.0 + yp * 6.0)));
+					} else {
+						vec3 bois = vec3(0.40, 0.24, 0.16);
+						detail = bois * (0.9 + 0.1 * step(0.5, fract(dx * cellule / 0.22)));
+						if (dx < 0.006 * 4.6 / cellule + 0.004 || abs(fract(yp * 5.0) - 0.5) < 0.03) {
+							detail = vec3(0.14, 0.12, 0.14);
+						}
+					}
+				} else if (arc_ext > 0.5 && yp < 1.12) {
+					detail = c * (0.74 + 0.16 * step(0.5, fract(dp * 9.0)));
+				}
+			} else if (dans_travee && y > bas && y < haut) {
 				float fy = (y - bas) / (haut - bas);
-				float dx = abs(fx - 0.5);
-				float ogive = fy < 0.82 ? 1.0 : step(dx, 0.14 * (1.0 - (fy - 0.82) / 0.18));
-				if (dx < 0.14 && ogive > 0.5) {
-					vec2 cel = floor(vec2(u, y) * 2.2);
-					float h = hash2(cel + graine);
-					vec3 vit = h < 0.33 ? vec3(0.25, 0.35, 0.75) : (h < 0.66 ? vec3(0.75, 0.22, 0.28) : vec3(0.92, 0.75, 0.30));
-					float plomb = step(0.88, fract(u * 2.2)) + step(0.88, fract(y * 2.2));
-					detail = mix(vit, vec3(0.15, 0.14, 0.18), clamp(plomb, 0.0, 1.0));
-				} else if (dx < 0.17 && ogive > 0.5) {
-					detail = c * 0.8;
+				float ogive = fy < 0.8 ? 1.0 : step(dx, 0.15 * sqrt(max(1.0 - pow((fy - 0.8) / 0.2, 2.0), 0.0)));
+				if (dx < 0.15 && ogive > 0.5) {
+					// Vitrail : petits verres colorés sertis de plomb, meneau central et rosace.
+					vec2 cel = floor(vec2(u * 3.4, y * 3.4 + step(0.5, fract(u * 1.7)) * 0.5));
+					float hv = hash2(cel + graine);
+					vec3 vit = hv < 0.3 ? vec3(0.16, 0.28, 0.72) : (hv < 0.55 ? vec3(0.70, 0.16, 0.22) : (hv < 0.72 ? vec3(0.93, 0.74, 0.26) : (hv < 0.87 ? vec3(0.20, 0.55, 0.40) : vec3(0.50, 0.28, 0.66))));
+					float plomb = step(0.86, fract(u * 3.4)) + step(0.86, fract(y * 3.4));
+					detail = mix(vit, vec3(0.10, 0.10, 0.14), clamp(plomb, 0.0, 1.0));
+					detail = mix(detail, detail * 1.5 + vec3(0.2, 0.16, 0.08), nuit * 0.5);
+					lum = 0.8;
+					vec2 rose = vec2(dx * cellule, (fy - 0.74) * (haut - bas));
+					float rr = length(rose);
+					if (dx < 0.012 && fy < 0.7) {
+						detail = c * 0.8;
+						lum = 0.0;
+					} else if (abs(rr - 0.42) < 0.06 || (rr < 0.42 && abs(fract(atan(rose.y, rose.x) / 1.0472) - 0.5) > 0.44)) {
+						detail = c * 0.8;
+						lum = 0.0;
+					}
+				} else if (dx < 0.185 && (fy < 0.8 ? 1.0 : step(dx, 0.185 * sqrt(max(1.0 - pow((fy - 0.8) / 0.24, 2.0), 0.0)))) > 0.5) {
+					detail = c * (dx < 0.165 ? 0.78 : 0.9);
 				}
 			}
+			detail *= mix(0.88, 1.04, smoothstep(0.0, 16.0, y));
 		}
 
 		if ((style & 32) != 0) {

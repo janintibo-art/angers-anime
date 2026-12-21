@@ -132,13 +132,25 @@ func _modeles() -> Dictionary:
 	# Voiture garée (la couleur vient de chaque instance).
 	t = Tas.new()
 	var blanc := Color(1, 1, 1)
-	t.boite(Vector3(0, 0.62, 0), Vector3(4.0, 0.65, 1.72), blanc)
-	t.boite(Vector3(-0.2, 1.15, 0), Vector3(2.1, 0.48, 1.52), blanc)
-	t.boite(Vector3(-0.2, 1.15, 0), Vector3(1.98, 0.34, 1.55), c(0x34465E))
-	t.boite(Vector3(2.01, 0.66, 0), Vector3(0.04, 0.14, 1.35), c(0xFFF4C8))
+	var vitre := c(0x2B3A52)
+	var noir := c(0x1E1F26)
+	t.boite(Vector3(0, 0.30, 0), Vector3(3.9, 0.22, 1.66), noir)
+	t.boite(Vector3(0, 0.66, 0), Vector3(4.05, 0.52, 1.74), blanc)
+	t.boite(Vector3(1.35, 0.95, 0), Vector3(1.2, 0.1, 1.6), blanc)
+	t.boite(Vector3(-0.25, 1.17, 0), Vector3(2.15, 0.5, 1.5), vitre)
+	t.boite(Vector3(-0.25, 1.44, 0), Vector3(1.95, 0.07, 1.46), blanc)
+	for x in [-1.3, -0.3, 0.8]:
+		t.boite(Vector3(x, 1.17, 0), Vector3(0.09, 0.5, 1.54), blanc)
+	t.boite(Vector3(2.04, 0.74, 0.55), Vector3(0.05, 0.14, 0.36), c(0xFFF8DC))
+	t.boite(Vector3(2.04, 0.74, -0.55), Vector3(0.05, 0.14, 0.36), c(0xFFF8DC))
+	t.boite(Vector3(-2.04, 0.76, 0.6), Vector3(0.05, 0.14, 0.3), c(0xC8302C))
+	t.boite(Vector3(-2.04, 0.76, -0.6), Vector3(0.05, 0.14, 0.3), c(0xC8302C))
+	t.boite(Vector3(2.05, 0.46, 0), Vector3(0.08, 0.16, 1.7), noir)
+	t.boite(Vector3(-2.05, 0.46, 0), Vector3(0.08, 0.16, 1.7), noir)
 	for x in [-1.3, 1.3]:
-		for z in [-0.72, 0.72]:
-			t.boule(Vector3(x, 0.32, z), Vector3(0.32, 0.32, 0.12), c(0x23242A), 8, 5)
+		for z in [-0.78, 0.78]:
+			t.boule(Vector3(x, 0.33, z), Vector3(0.34, 0.34, 0.13), noir, 10, 5)
+			t.boule(Vector3(x, 0.33, z + 0.05 * signf(z)), Vector3(0.18, 0.18, 0.1), c(0xB8BCC6), 8, 4)
 	m["voiture_garee"] = [t, _boite(Vector3(4.1, 1.45, 1.8)), 0.72]
 	return m
 
@@ -172,7 +184,7 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 		var liste: Array = objets[type_]
 		var transfos: Array[Transform3D] = []
 		var teintes: Array[Color] = []
-		var couleurs_voitures := [c(0xE45B5B), c(0x5B8FE4), c(0xF2F2F2), c(0xF2C94C), c(0x4FB389), c(0x2D2F38), c(0xF29BC0), c(0x9AA3B5), c(0xF08A4B)]
+		var couleurs_voitures := [c(0xF4F4F2), c(0xC9CED6), c(0x6E7480), c(0x3A3D48), c(0x2F4A78), c(0xB8443E), c(0xE8E0CC), c(0x9FB7CC), c(0x3F6B58), c(0xF4F4F2), c(0xA8ADB8), c(0xD9A441)]
 		for o in liste:
 			if type_ == "voiture_garee":
 				teintes.append(couleurs_voitures[absi(int(o[0] * 7.0 + o[1] * 3.0)) % couleurs_voitures.size()])
