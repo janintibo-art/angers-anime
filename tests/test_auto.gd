@@ -9,14 +9,19 @@ var echecs := 0
 
 
 func _ready() -> void:
+	var Interieurs := load("res://scripts/interieurs.gd")
+	Interieurs.desactive = true
 	principal = load("res://scenes/principal.tscn").instantiate()
 	add_child(principal)
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	joueur = principal.get_node("Joueur")
 	var args := OS.get_cmdline_user_args()
-	if not args.has("--captures-seules"):
+	if args.has("--interieurs-seuls"):
+		await _test_interieurs()
+	elif not args.has("--captures-seules"):
 		await _test_murs()
+		await _test_interieurs()
 	if DisplayServer.get_name() != "headless":
 		await _captures()
 	print("TESTS TERMINES, echecs = %d" % echecs)
@@ -73,8 +78,49 @@ func _sur_eau(p: Vector3) -> bool:
 	return not t.is_empty() and absf(t.position.y - 3.0) < 0.05
 
 
+## Entre dans chaque intérieur, y court dans 8 directions et vérifie que le joueur
+## reste dans la pièce (ni chute, ni traversée de mur), puis ressort dans la ville.
+func _test_interieurs() -> void:
+	var inter: Node3D = principal.get_node("Interieurs")
+	for id in inter.portes:
+		inter.entrer_direct(id)
+		var depart: Vector3 = joueur.global_position
+		for d in 8:
+			joueur.global_position = depart
+			joueur.velocity = Vector3.ZERO
+			joueur.lacet = TAU * d / 8.0
+			Input.action_press(&"avant")
+			Input.action_press(&"courir")
+			for f in 150:
+				await get_tree().physics_frame
+			Input.action_release(&"avant")
+			Input.action_release(&"courir")
+			var p: Vector3 = joueur.global_position
+			var local: Vector3 = p - (inter.pieces[id] as Node3D).position
+			if local.y < -0.5 or local.y > 3.0 or local.x < -0.5 or local.x > 71.0 or local.z < -0.5 or local.z > 49.0:
+				echecs += 1
+				print("ECHEC interieur ", id, " direction ", d, " ", local)
+		print("interieur teste : ", id)
+		inter.sortir_direct(true)
+		if not principal.ville.visible:
+			echecs += 1
+			print("ECHEC : la ville n'est pas revenue apres ", id)
+
+
 func _captures() -> void:
 	DirAccess.make_dir_recursive_absolute("user://captures")
+	var inter_c: Node3D = principal.get_node("Interieurs")
+	for id in inter_c.portes:
+		inter_c.entrer_direct(id)
+		joueur.lacet = -PI * 0.5
+		joueur.tangage = -0.05
+		for f in 4:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://captures/interieur_%s.png" % id)
+		inter_c.sortir_direct(true)
+	for f in 2:
+		await get_tree().process_frame
 	var vues := [
 		["ralliement", 5, Vector3(0, 0, 0), 0.0],
 		["chateau", 0, Vector3(0, 0, 0), 0.0],

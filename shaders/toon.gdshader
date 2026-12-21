@@ -6,7 +6,7 @@ render_mode cull_back, specular_disabled;
 // UV2 : x = style + 256 * (famille + 8 * (cote + 4 * graine)), y = longueur du mur (m)
 // Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi, 6 moellon.
 // Côtés : 0 rue, 1 pignon aveugle, 2 cour.
-// Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 12 face de lucarne (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
+// Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 12 face de lucarne (seul), 20 tenture d'intérieur (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
 
 uniform vec3 couleur_ombre : source_color = vec3(0.66, 0.68, 0.90);
 uniform float douceur : hint_range(0.001, 0.3) = 0.04;
@@ -17,6 +17,8 @@ uniform float distance_details = 300.0;
 uniform bool volets = true;
 uniform bool balcons = true;
 uniform float vent = 0.0;
+// Hauteur du sol de l'objet : 0 pour la ville, l'altitude de la pièce pour un intérieur.
+uniform float niveau_sol = 0.0;
 // 0 le jour, 1 la nuit : allume les fenêtres et les vitrines.
 global uniform float nuit;
 
@@ -133,6 +135,47 @@ void fragment() {
 	int famille = (code / 256) % 8;
 	int cote = (code / 2048) % 4;
 	float graine = float(code / 8192);
+	if (style == 20) {
+		// Tenture médiévale : scènes sur fonds rouges et bleus alternés, bordure dorée.
+		// (évocation dessinée, pas une reproduction de l'œuvre)
+		float idx = floor(UV.x);
+		vec2 q = vec2(fract(UV.x), UV.y);
+		bool rouge = mod(idx + graine, 2.0) < 0.5;
+		vec3 fond = rouge ? vec3(0.62, 0.17, 0.15) : vec3(0.15, 0.23, 0.48);
+		c = fond * (0.88 + 0.16 * hash2(floor(q * vec2(70.0, 46.0)) + idx));
+		if (q.x < 0.03 || q.x > 0.97 || q.y < 0.05 || q.y > 0.95) {
+			c = vec3(0.78, 0.66, 0.42) * (0.9 + 0.15 * step(0.5, fract((q.x + q.y) * 30.0)));
+		} else {
+			if (q.y < 0.2) {
+				c = vec3(0.30, 0.42, 0.27) * (0.9 + 0.2 * hash2(floor(q * 40.0)));
+			}
+			float ex = 0.10 + 0.08 * hash1(idx * 3.7 + graine * 11.0);
+			bool colonnes = (abs(q.x - ex) < 0.012 || abs(q.x - ex - 0.15) < 0.012) && q.y < 0.78;
+			bool dais = q.y > 0.72 && q.y < 0.8 && q.x > ex - 0.025 && q.x < ex + 0.175;
+			bool toit = q.y >= 0.8 && q.y < 0.9 && abs(q.x - ex - 0.075) < 0.1 * (0.9 - q.y) / 0.1;
+			if (colonnes || dais || toit) {
+				c = vec3(0.86, 0.79, 0.62);
+			}
+			for (int k = 0; k < 4; k++) {
+				float fk = float(k);
+				if (hash1(idx + fk * 2.3 + graine * 5.0) > 0.3) {
+					float px = 0.38 + 0.15 * fk + 0.05 * hash1(idx * 1.3 + fk * 7.1 + graine);
+					vec2 robe_p = (q - vec2(px, 0.42)) / vec2(0.045 * (1.3 - q.y), 0.24);
+					vec2 tete_p = (q - vec2(px, 0.71)) / vec2(0.028, 0.05);
+					vec3 robe = hash1(idx * 5.1 + fk) > 0.5 ? vec3(0.86, 0.80, 0.66) : (rouge ? vec3(0.22, 0.32, 0.58) : vec3(0.72, 0.26, 0.20));
+					if (dot(robe_p, robe_p) < 1.0) {
+						c = robe * (0.9 + 0.1 * step(0.5, fract(q.x * 90.0)));
+					}
+					if (dot(tete_p, tete_p) < 1.0) {
+						c = vec3(0.91, 0.79, 0.67);
+					}
+				}
+			}
+			if (q.y > 0.84 && hash2(floor(q * vec2(34.0, 22.0)) + idx) > 0.9) {
+				c = vec3(0.92, 0.82, 0.5);
+			}
+		}
+	}
 	if (style == 12) {
 		// Face avant d'une lucarne en volume : cadre clair et vitre à petits bois.
 		c = vec3(0.95, 0.94, 0.92);
@@ -147,7 +190,7 @@ void fragment() {
 
 	if (style != 0 && proche > 0.0) {
 		vec3 detail = c;
-		float y = pos_monde.y;
+		float y = pos_monde.y - niveau_sol;
 		float y_haut = UV.y;
 		float longueur = UV2.y;
 		float u = UV.x;
@@ -614,8 +657,15 @@ void fragment() {
 
 void light() {
 	float ndl = dot(NORMAL, LIGHT);
-	float eclaire = smoothstep(0.0, douceur, ndl) * smoothstep(0.35, 0.65, ATTENUATION);
-	vec3 teinte = mix(couleur_ombre, vec3(1.0), eclaire);
-	float bord = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * eclaire * lueur_bord;
-	DIFFUSE_LIGHT += (teinte + bord) * LIGHT_COLOR / PI;
+	if (!LIGHT_IS_DIRECTIONAL) {
+		// Lampes d'intérieur : la lumière s'éteint avec la distance, en deux aplats doux.
+		float face = mix(0.45, 1.0, smoothstep(0.0, douceur, ndl));
+		float portee = smoothstep(0.0, 0.5, ATTENUATION) * 0.6 + smoothstep(0.5, 0.9, ATTENUATION) * 0.4;
+		DIFFUSE_LIGHT += face * portee * LIGHT_COLOR / PI;
+	} else {
+		float eclaire = smoothstep(0.0, douceur, ndl) * smoothstep(0.35, 0.65, ATTENUATION);
+		vec3 teinte = mix(couleur_ombre, vec3(1.0), eclaire);
+		float bord = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * eclaire * lueur_bord;
+		DIFFUSE_LIGHT += (teinte + bord) * LIGHT_COLOR / PI;
+	}
 }

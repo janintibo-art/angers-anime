@@ -10,6 +10,7 @@ const JoueurVR := preload("res://scripts/joueur_vr.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Vie := preload("res://scripts/vie.gd")
+const Interieurs := preload("res://scripts/interieurs.gd")
 
 var en_vr := false
 var ville: Node3D
@@ -36,6 +37,7 @@ func _ready() -> void:
 	ville = Constructeur.new(reglages).construire(donnees)
 	add_child(ville)
 	var vie := Vie.new(reglages)
+	vie.name = "Vie"
 	add_child(vie)
 	vie.peupler(ville.get_meta("lignes", {}), ville.get_meta("reperes", []))
 	print("Ville construite en %d ms" % (Time.get_ticks_msec() - debut))
@@ -47,6 +49,10 @@ func _ready() -> void:
 				ambiance = maxi(["jour", "doree", "nuit"].find(a.trim_prefix("--ambiance=").to_lower()), 0)
 	_appliquer_ambiance()
 	_placer_joueur()
+	var interieurs := Interieurs.new()
+	interieurs.name = "Interieurs"
+	add_child(interieurs)
+	interieurs.preparer(self, get_node("Joueur"), donnees.get("interieurs", []))
 
 
 func ambiance_suivante() -> void:

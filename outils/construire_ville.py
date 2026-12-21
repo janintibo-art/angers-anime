@@ -170,6 +170,10 @@ class Sortie:
         self.cheminees = []
         self.vegetation = []
         self.lignes = {"tram": [], "pieton": [], "route": []}
+        self.interieurs = []
+        self.chateau = None
+        self.portes_chateau = None
+        self.dans_chateau = []
 
     def objet(self, type_, x, z, angle=0.0):
         self.objets.setdefault(type_, []).append([r2(x), r2(z), round(float(angle), 2)])
@@ -274,6 +278,7 @@ def construire(dossier):
     lignes_brutes = {"tram": [], "pieton": [], "route": []}
     axes_routes = []
     toutes_routes = []
+    tunnels = []
     for r in lire(dossier, "segments"):
         ligne = vers_local(swkt.loads(r["wkt"]))
         if ligne.geom_type != "LineString" or not ligne.intersects(ZONE):
@@ -303,6 +308,7 @@ def construire(dossier):
             if type_ == "pont" and morceau.length > 0:
                 ponts.append(morceau.buffer(largeur / 2 + 0.6, cap_style="flat"))
             if type_ == "tunnel":
+                tunnels.append(morceau)
                 nouvelles = []
                 for p in pieces:
                     reste = p.difference(morceau.buffer(0.05))
@@ -425,8 +431,21 @@ def construire(dossier):
         rid = ((b.get("sources") or [{}])[0].get("record_id") or "") if not est_partie else ""
         if rid.startswith("r6370230"):
             # Murailles et tours du château d'Angers : schiste et tuffeau en bandes.
-            s.prisme("b", SCHISTE, 0, h, poly, simplifier=0.1)
+            # La porte du château : on perce la muraille là où la voie d'accès la traverse,
+            # en gardant le mur au-dessus du passage.
+            passages = []
+            for ligne in tunnels:
+                if ligne.length > 0 and ligne.intersects(poly) and ligne.intersection(poly).length > 4:
+                    passages.append(ligne.buffer(2.3, cap_style="square"))
+            if passages:
+                trou = unary_union(passages)
+                s.prisme("b", SCHISTE, 0, h, poly.difference(trou), simplifier=0.1)
+                s.prisme("b", SCHISTE, 5.2, h, poly.intersection(trou.buffer(0.02)), simplifier=0.1)
+                s.portes_chateau = [r2(trou.centroid.x), r2(trou.centroid.y)]
+            else:
+                s.prisme("b", SCHISTE, 0, h, poly, simplifier=0.1)
             s.reperes.append(["Château d'Angers", r2(poly.centroid.x), r2(poly.centroid.y), r2(h + 6)])
+            s.chateau = poly
             return
         if cls in ("cathedral", "church", "chapel") or nom.startswith("Église") or nom.startswith("Cathédrale") or nom.startswith("Tour Saint"):
             if nom.startswith("Tour Saint"):
@@ -571,6 +590,8 @@ def construire(dossier):
     print("doublons écartés", doublons)
     for no, poly in retenus.items():
         b = candidats[no][0]
+        for morceau_b in polygones(poly):
+            s.dans_chateau.append((nom_de(b), morceau_b))
         mes_parties = parties_par_bat.get(b["id"], [])
         if mes_parties:
             union = unary_union([vers_local(swkt.loads(p["wkt"])).buffer(0) for p in mes_parties])
@@ -586,6 +607,39 @@ def construire(dossier):
         occupe.append(poly)
 
     occupe_u = unary_union([o.buffer(0) for o in occupe])
+
+    # --- Intérieurs visitables : portes posées sur les bâtiments de la cour du château ---
+    if s.chateau is not None:
+        cour = s.chateau.convex_hull
+        centre = cour.centroid
+        choisis = []
+        for nom, poly in s.dans_chateau:
+            if poly.equals(s.chateau) or not cour.contains(poly.centroid) or poly.intersection(s.chateau).area > 0.3 * poly.area:
+                continue
+            if nom.startswith("Galerie de l'Apocalypse"):
+                choisis.append(("apocalypse", "Galerie de l'Apocalypse", poly))
+            elif poly.area > 800 and not nom:
+                choisis.append(("chapelle", "Chapelle Sainte-Geneviève", poly))
+        libre = occupe_u.buffer(0.3)
+        for ident, nom, poly in choisis:
+            # La porte est sur le mur le plus proche du centre de la cour, côté dégagé.
+            meilleur = None
+            bord = poly.exterior
+            for k in range(0, int(bord.length), 2):
+                p = bord.interpolate(k)
+                q = bord.interpolate(k + 0.5)
+                tx, tz = q.x - p.x, q.y - p.y
+                norme = math.hypot(tx, tz) or 1.0
+                for sens in (1, -1):
+                    nx, nz = sens * tz / norme, -sens * tx / norme
+                    dehors = Point(p.x + nx * 2.5, p.y + nz * 2.5)
+                    if libre.contains(dehors) or not cour.contains(dehors) or poly.contains(Point(p.x + nx * 0.5, p.y + nz * 0.5)):
+                        continue
+                    d = dehors.distance(centre)
+                    if meilleur is None or d < meilleur[0]:
+                        meilleur = (d, p.x, p.y, nx, nz)
+            if meilleur:
+                s.interieurs.append({"id": ident, "nom": nom, "x": r2(meilleur[1]), "z": r2(meilleur[2]), "nx": r2(meilleur[3]), "nz": r2(meilleur[4])})
 
     # --- Trottoirs dallés et bordures le long des chaussées --------------------
     if routes_u is not None:
@@ -858,6 +912,8 @@ def construire(dossier):
         "cheminees": s.cheminees,
         "vegetation": s.vegetation,
         "lignes": s.lignes,
+        "interieurs": s.interieurs,
+        "porte_chateau": s.portes_chateau,
     }
 
 
