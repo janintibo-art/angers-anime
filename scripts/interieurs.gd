@@ -67,6 +67,20 @@ func _porte_exterieure(d: Dictionary) -> void:
 	t.boite(base + Vector3(0, 1.45, 0) + n * 0.24, Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16), angle)
 	t.boite(base + Vector3(0, 1.45, 0) + n * 0.32, Vector3(0.04, 2.9, 0.06), Color(0.16, 0.12, 0.12), angle)
 	t.boite(base + Vector3(0, 0.08, 0) + n * 0.7, Vector3(1.2, 0.16, 2.6), Color(0.80, 0.76, 0.68), angle)
+	if d.has("grand"):
+		# Grand portail : ébrasement de pierre, deux vantaux, tympan en arc brisé.
+		var le_long := Vector3(-n.z, 0, n.x)
+		var pierre := Color(0.93, 0.89, 0.78)
+		for cote in [-1.0, 1.0]:
+			t.boite(base + le_long * (cote * 2.5) + Vector3(0, 3.0, 0) + n * 0.3, Vector3(0.9, 6.0, 0.9), pierre, angle)
+			t.boite(base + le_long * (cote * 1.05) + Vector3(0, 2.2, 0) + n * 0.26, Vector3(0.16, 4.4, 1.9), Color(0.42, 0.25, 0.16), angle)
+			for k in 5:
+				var f := (k + 0.5) / 5.0
+				t.boite(base + le_long * (cote * 2.4 * (1.0 - f * f)) + Vector3(0, 6.0 + 2.6 * f, 0) + n * 0.3,
+						Vector3(0.8, 0.6, 1.2 + 1.0 * f), pierre.darkened(0.04 * (k % 2)), angle)
+		t.boite(base + Vector3(0, 5.2, 0) + n * 0.2, Vector3(0.3, 1.6, 4.2), Color(0.80, 0.70, 0.52), angle)
+		t.boite(base + Vector3(0, 4.3, 0) + n * 0.32, Vector3(0.5, 0.3, 4.4), pierre.darkened(0.08), angle)
+		t.boite(base + Vector3(0, 2.2, 0) + n * 0.3, Vector3(0.3, 4.4, 0.3), pierre, angle)
 	var mi := MeshInstance3D.new()
 	mi.mesh = t.maillage(false)
 	mi.material_override = mat_exterieur()
@@ -79,7 +93,7 @@ func _porte_exterieure(d: Dictionary) -> void:
 	panneau.pixel_size = 0.006
 	panneau.modulate = Color(1.0, 0.95, 0.8)
 	panneau.outline_modulate = Color(0.15, 0.1, 0.25)
-	panneau.position = base + Vector3(0, 4.1, 0) + n * 0.5
+	panneau.position = base + Vector3(0, 4.1, 0) + n * (1.4 if d.has("grand") else 0.5)
 	principal.ville.add_child(panneau)
 	var zone := Area3D.new()
 	zone.collision_layer = 0
@@ -270,11 +284,17 @@ func _construire(id: String) -> Node3D:
 	elif id == "logis":
 		milieu = 4.5
 		_logis_royal(t, lampes)
+	elif id == "cathedrale":
+		milieu = 20.0
+		_cathedrale(t, lampes)
 	else:
 		milieu = 5.5
 		_chapelle(t, lampes)
 	piece.set_meta("milieu", milieu)
 	piece.set_meta("clarte", 0.30 if id == "apocalypse" else (0.42 if id == "logis" else 0.55))
+	var grande := id == "cathedrale"
+	if grande:
+		piece.set_meta("clarte", 0.28)
 	# Porte de sortie sur le mur du fond, derrière le point d'arrivée.
 	t.boite(Vector3(0.12, 1.45, milieu), Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16))
 	t.boite(Vector3(0.06, 1.6, milieu), Vector3(0.1, 3.3, 2.4), Color(0.93, 0.89, 0.78))
@@ -294,8 +314,8 @@ func _construire(id: String) -> Node3D:
 	for p in lampes:
 		var l := OmniLight3D.new()
 		l.position = p
-		l.omni_range = 17.0
-		l.light_energy = 2.2
+		l.omni_range = 34.0 if grande else 17.0
+		l.light_energy = 1.5 if grande else 2.2
 		l.omni_attenuation = 1.0
 		l.light_color = Color(1.0, 0.86, 0.66)
 		l.shadow_enabled = false
@@ -516,3 +536,175 @@ func _logis_royal(t: Tas, lampes: Array[Vector3]) -> void:
 	lampes.append(Vector3(12.5, 4.2, 4.5))
 	lampes.append(Vector3(17.5, 1.6, 7.2))
 	lampes.append(Vector3(27.0, 4.0, 4.0))
+
+
+## Arc brisé entre deux appuis a et b (même hauteur), en ruban épais : sert aux
+## arcs doubleaux et aux ogives des voûtes.
+func _arc(t: Tas, a: Vector3, b: Vector3, sommet: float, largeur: float, couleur: Color) -> void:
+	var portee := Vector2(b.x - a.x, b.z - a.z).length()
+	var axe := Vector3(b.x - a.x, 0, b.z - a.z) / portee
+	var travers := Vector3(-axe.z, 0, axe.x) * (largeur * 0.5)
+	var k := (sommet - a.y) / (0.866 * portee)
+	var pts: Array[Vector3] = []
+	var nb := 7
+	for i in nb + 1:
+		var ang := deg_to_rad(60.0) * i / nb
+		pts.append(a + axe * (portee - portee * cos(ang)) + Vector3(0, k * portee * sin(ang), 0))
+	for i in range(nb - 1, -1, -1):
+		var ang := deg_to_rad(60.0) * i / nb
+		pts.append(a + axe * (portee * cos(ang)) + Vector3(0, k * portee * sin(ang), 0))
+	var ep := Vector3(0, 0.55, 0)
+	for i in pts.size() - 1:
+		var p := pts[i]
+		var q := pts[i + 1]
+		var bas := Vector3.DOWN
+		t.triangle(p - travers, q - travers, q + travers, bas, couleur, bas, bas, bas)
+		t.triangle(p - travers, q + travers, p + travers, bas, couleur, bas, bas, bas)
+		for sens in [-1.0, 1.0]:
+			var nrm: Vector3 = travers.normalized() * sens
+			var d: Vector3 = travers * sens
+			var teinte := couleur.darkened(0.08)
+			t.triangle(p + d, q + d, q + d + ep, nrm, teinte, nrm, nrm, nrm)
+			t.triangle(p + d, q + d + ep, p + d + ep, nrm, teinte, nrm, nrm, nrm)
+
+
+## Colonne engagée avec base et chapiteau.
+func _colonne(t: Tas, x: float, z: float, h: float, rayon: float, couleur: Color) -> void:
+	t.boite(Vector3(x, 0.3, z), Vector3(rayon * 2.8, 0.6, rayon * 2.8), couleur.darkened(0.1))
+	t.boule(Vector3(x, h * 0.5, z), Vector3(rayon, h * 0.5, rayon), couleur, 8, 1, true)
+	t.boite(Vector3(x, h - 0.25, z), Vector3(rayon * 2.9, 0.5, rayon * 2.9), couleur.lightened(0.06))
+
+
+## Cathédrale Saint-Maurice : grande nef unique à voûtes bombées (gothique angevin),
+## transept, chœur à abside, orgue en tribune, baldaquin du maître-autel.
+## Reconstitution d'après la disposition connue de l'édifice, pas un relevé mesuré.
+func _cathedrale(t: Tas, lampes: Array[Vector3]) -> void:
+	var h := 25.0
+	var contour := PackedVector2Array([Vector2(0, 12), Vector2(48, 12), Vector2(48, 2), Vector2(62, 2), Vector2(62, 12),
+			Vector2(78, 12), Vector2(83, 14.5), Vector2(86, 20), Vector2(83, 25.5), Vector2(78, 28), Vector2(62, 28),
+			Vector2(62, 38), Vector2(48, 38), Vector2(48, 28), Vector2(0, 28)])
+	_salle(t, contour, h, Color(0.84, 0.79, 0.70), Color(0.60, 0.55, 0.50), Color(0.72, 0.68, 0.62), 4, 3)
+	var pierre := Color(0.88, 0.85, 0.78)
+	var nervure := Color(0.80, 0.76, 0.68)
+	var bois := Color(0.36, 0.24, 0.17)
+	var bois_clair := Color(0.52, 0.36, 0.24)
+	var or_ := Color(0.90, 0.74, 0.32)
+	var appui := 11.0
+	# Colonnes engagées et arcs doubleaux de la nef, de la croisée et du chœur.
+	var travees := [0.7, 16.0, 32.0, 48.0, 62.0, 78.0]
+	for x in travees:
+		for z in [12.6, 27.4]:
+			_colonne(t, x, z, appui, 0.6, pierre)
+		if x > 1.0:
+			_arc(t, Vector3(x, appui, 12.6), Vector3(x, appui, 27.4), 22.6, 0.9, nervure)
+	# Ogives : deux nervures croisées par travée, plus hautes au centre (voûte bombée).
+	for i in travees.size() - 1:
+		var x0: float = travees[i]
+		var x1: float = travees[i + 1]
+		_arc(t, Vector3(x0, appui, 12.6), Vector3(x1, appui, 27.4), 24.5, 0.45, nervure)
+		_arc(t, Vector3(x0, appui, 27.4), Vector3(x1, appui, 12.6), 24.5, 0.45, nervure)
+		t.boule(Vector3((x0 + x1) * 0.5, 24.45, 20), Vector3(0.6, 0.3, 0.6), or_, 8, 3)
+	# Bras du transept : arcs d'entrée et ogives.
+	for z in [12.0, 28.0]:
+		_arc(t, Vector3(48.0, appui, z), Vector3(62.0, appui, z), 22.0, 0.9, nervure)
+	for bras in [[2.4, 12.0], [28.0, 37.6]]:
+		_arc(t, Vector3(48.4, appui, bras[0]), Vector3(61.6, appui, bras[1]), 24.0, 0.45, nervure)
+		_arc(t, Vector3(48.4, appui, bras[1]), Vector3(61.6, appui, bras[0]), 24.0, 0.45, nervure)
+	for z in [2.5, 37.5]:
+		for x in [48.6, 61.4]:
+			_colonne(t, x, z, appui, 0.5, pierre)
+	# Nervures de l'abside, rayonnant depuis la clé.
+	for p in [Vector2(83, 14.5), Vector2(86, 20), Vector2(83, 25.5)]:
+		_arc(t, Vector3(78.0, appui, 40.0 - p.y), Vector3(p.x - 0.3, appui, p.y), 23.5, 0.4, nervure)
+	# Coursière à mi-hauteur le long de la nef.
+	for z in [12.25, 27.75]:
+		t.boite(Vector3(24.0, appui + 0.2, z), Vector3(48.0, 0.3, 0.5), pierre.darkened(0.06))
+		t.boite(Vector3(70.0, appui + 0.2, z), Vector3(16.0, 0.3, 0.5), pierre.darkened(0.06))
+	# Tribune et grand orgue au-dessus de l'entrée.
+	t.boite(Vector3(2.6, 8.6, 20), Vector3(5.2, 0.5, 15.0), bois)
+	t.boite(Vector3(5.1, 9.4, 20), Vector3(0.2, 1.2, 15.0), bois_clair)
+	for z in [14.5, 17.2, 22.8, 25.5]:
+		_colonne(t, 4.6, z, 8.4, 0.38, pierre.darkened(0.05))
+	t.boite(Vector3(1.6, 13.2, 20), Vector3(2.4, 8.6, 9.0), bois)
+	t.boite(Vector3(1.6, 17.8, 20), Vector3(2.8, 0.5, 9.6), bois_clair)
+	for cote in [-1.0, 1.0]:
+		t.boite(Vector3(1.6, 15.0, 20 + cote * 5.6), Vector3(2.2, 12.0, 2.0), bois)
+		t.boite(Vector3(1.6, 21.2, 20 + cote * 5.6), Vector3(2.6, 0.5, 2.4), bois_clair)
+		t.boule(Vector3(1.6, 22.0, 20 + cote * 5.6), Vector3(0.5, 0.7, 0.5), or_, 6, 3)
+	for k in 17:
+		var z := 16.0 + k * 0.5
+		var haut := 4.0 + 2.6 * (1.0 - absf(k - 8.0) / 8.0)
+		t.boule(Vector3(2.95, 10.2 + haut * 0.5, z), Vector3(0.17, haut * 0.5, 0.17), Color(0.80, 0.80, 0.78), 6, 1, true)
+	for cote in [-1.0, 1.0]:
+		for k in 3:
+			var z2: float = 20 + cote * (5.0 + k * 0.6)
+			t.boule(Vector3(2.85, 13.2, z2), Vector3(0.22, 4.0, 0.22), Color(0.80, 0.80, 0.78), 6, 1, true)
+	# Bénitiers près de l'entrée.
+	for z in [16.2, 23.8]:
+		t.boule(Vector3(7.5, 0.5, z), Vector3(0.22, 0.5, 0.22), pierre, 8, 1, true)
+		t.boule(Vector3(7.5, 1.05, z), Vector3(0.55, 0.2, 0.55), pierre.lightened(0.05), 8, 3)
+	# Rangées de bancs de part et d'autre de l'allée centrale.
+	for rang in 20:
+		var x := 11.0 + rang * 1.7
+		for zc in [16.0, 24.0]:
+			t.boite(Vector3(x, 0.45, zc), Vector3(0.5, 0.08, 4.6), bois_clair)
+			t.boite(Vector3(x - 0.26, 0.72, zc), Vector3(0.07, 0.8, 4.6), bois)
+			t.boite(Vector3(x, 0.22, zc - 2.25), Vector3(0.5, 0.44, 0.08), bois)
+			t.boite(Vector3(x, 0.22, zc + 2.25), Vector3(0.5, 0.44, 0.08), bois)
+	# Chaire contre le mur nord de la nef.
+	t.boule(Vector3(40.0, 1.0, 13.3), Vector3(0.3, 1.0, 0.3), bois, 6, 1, true)
+	t.boite(Vector3(40.0, 2.5, 13.3), Vector3(1.7, 1.1, 1.7), bois)
+	t.boite(Vector3(40.0, 3.1, 13.3), Vector3(1.9, 0.12, 1.9), or_)
+	t.boite(Vector3(40.0, 5.6, 12.9), Vector3(2.1, 0.2, 1.6), bois)
+	t.boite(Vector3(40.0, 4.2, 12.2), Vector3(1.6, 3.0, 0.15), bois)
+	# Croisée : estrade et autel de célébration.
+	t.boite(Vector3(55.0, 0.12, 20), Vector3(9.0, 0.24, 10.0), pierre)
+	t.boite(Vector3(55.5, 0.36, 20), Vector3(6.5, 0.24, 7.6), pierre.lightened(0.04))
+	t.boite(Vector3(56.0, 1.0, 20), Vector3(1.3, 1.05, 3.0), Color(0.95, 0.93, 0.88))
+	t.boite(Vector3(56.0, 1.56, 20), Vector3(1.5, 0.08, 3.3), Color(0.98, 0.97, 0.94))
+	for z in [17.6, 22.4]:
+		t.boule(Vector3(57.4, 1.0, z), Vector3(0.07, 0.55, 0.07), or_, 6, 1, true)
+		t.boite(Vector3(57.4, 1.65, z), Vector3(0.1, 0.22, 0.1), Color(1.0, 0.93, 0.75))
+	t.boite(Vector3(52.6, 1.1, 24.0), Vector3(0.6, 1.3, 0.7), bois_clair)
+	# Chœur : stalles le long des murs.
+	for z in [13.5, 26.5]:
+		var vers := 1.0 if z < 20.0 else -1.0
+		t.boite(Vector3(69.5, 0.5, z), Vector3(11.0, 1.0, 1.1), bois)
+		t.boite(Vector3(69.5, 1.9, z - vers * 0.45), Vector3(11.0, 2.8, 0.2), bois)
+		t.boite(Vector3(69.5, 3.4, z - vers * 0.2), Vector3(11.2, 0.15, 0.8), bois_clair)
+		for k in 8:
+			t.boite(Vector3(64.6 + k * 1.4, 1.25, z), Vector3(0.1, 0.6, 1.0), bois_clair)
+	# Maître-autel sous son baldaquin : six colonnes de marbre rouge et couronne dorée.
+	var bx := 76.0
+	t.boite(Vector3(bx, 0.15, 20), Vector3(7.0, 0.3, 8.0), pierre)
+	t.boite(Vector3(bx, 0.45, 20), Vector3(5.6, 0.3, 6.6), Color(0.72, 0.60, 0.56))
+	t.boite(Vector3(bx + 0.4, 1.2, 20), Vector3(1.4, 1.2, 3.4), Color(0.93, 0.90, 0.84))
+	t.boite(Vector3(bx + 0.4, 1.86, 20), Vector3(1.6, 0.1, 3.7), or_)
+	t.boite(Vector3(bx + 0.8, 2.7, 20), Vector3(0.1, 1.5, 0.14), or_)
+	t.boite(Vector3(bx + 0.8, 3.0, 20), Vector3(0.1, 0.14, 0.8), or_)
+	for k in 6:
+		var ang := TAU * (k + 0.5) / 6.0
+		var px := bx + cos(ang) * 2.3
+		var pz := 20.0 + sin(ang) * 2.7
+		t.boite(Vector3(px, 1.0, pz), Vector3(0.7, 0.8, 0.7), Color(0.90, 0.88, 0.84))
+		t.boule(Vector3(px, 4.4, pz), Vector3(0.24, 3.0, 0.24), Color(0.60, 0.22, 0.20), 8, 1, true)
+		t.boite(Vector3(px, 7.55, pz), Vector3(0.62, 0.3, 0.62), or_)
+		t.boite(Vector3(bx + cos(ang) * 1.5, 8.7 + 0.25, 20.0 + sin(ang) * 1.8), Vector3(0.22, 2.0, 0.22), or_, -ang)
+	t.boule(Vector3(bx, 7.9, 20), Vector3(2.9, 0.3, 3.3), or_.darkened(0.08), 12, 2, true)
+	t.boule(Vector3(bx, 10.1, 20), Vector3(1.1, 0.5, 1.1), or_, 8, 3)
+	t.boite(Vector3(bx, 11.1, 20), Vector3(0.12, 1.3, 0.12), or_)
+	t.boite(Vector3(bx, 11.3, 20), Vector3(0.12, 0.12, 0.7), or_)
+	# Autels secondaires au fond des bras du transept.
+	for z in [3.0, 37.0]:
+		t.boite(Vector3(55.0, 0.15, z), Vector3(5.0, 0.3, 2.4), pierre)
+		t.boite(Vector3(55.0, 0.9, z + (-0.3 if z < 20.0 else 0.3)), Vector3(2.6, 1.1, 1.0), Color(0.93, 0.90, 0.84))
+		t.boite(Vector3(55.0, 3.2, z + (-0.75 if z < 20.0 else 0.75)), Vector3(2.2, 3.2, 0.12), Color(0.24, 0.30, 0.52))
+		t.boite(Vector3(55.0, 3.2, z + (-0.66 if z < 20.0 else 0.66)), Vector3(2.5, 3.5, 0.06), or_)
+	lampes.append(Vector3(10.0, 14.0, 20))
+	lampes.append(Vector3(26.0, 14.0, 20))
+	lampes.append(Vector3(42.0, 14.0, 20))
+	lampes.append(Vector3(55.0, 15.0, 20))
+	lampes.append(Vector3(55.0, 12.0, 8))
+	lampes.append(Vector3(55.0, 12.0, 32))
+	lampes.append(Vector3(70.0, 13.0, 20))
+	lampes.append(Vector3(80.0, 9.0, 20))

@@ -171,6 +171,7 @@ class Sortie:
         self.vegetation = []
         self.lignes = {"tram": [], "pieton": [], "route": []}
         self.interieurs = []
+        self.cathedrale = None
         self.chateau = None
         self.portes_chateau = None
         self.dans_chateau = []
@@ -241,6 +242,8 @@ def tours_eglise(sortie, poly, corps, h_tour, h_fleche, deux_tours, graine):
     cote = max(5.0, min(9.0, largeur * 0.32))
     centre = ouest + axe * (cote * 0.6)
     positions = [centre + lat * (largeur / 2 - cote * 0.55), centre - lat * (largeur / 2 - cote * 0.55)] if deux_tours else [centre]
+    if deux_tours:
+        sortie.facade = (float(ouest[0]), float(ouest[1]), float(-axe[0]), float(-axe[1]))
     for p in positions:
         carre = Polygon([
             p + axe * cote / 2 + lat * cote / 2, p + axe * cote / 2 - lat * cote / 2,
@@ -461,6 +464,8 @@ def construire(dossier):
                 return
             if h > 30:
                 cathedrale = cls == "cathedral"
+                if cathedrale:
+                    s.cathedrale = poly
                 corps = 26.0 if cathedrale else min(h * 0.45, 20.0)
                 s.prisme("b", PIERRE_EGLISE, 0, corps, poly, simplifier=0.1, style=STYLE_EGLISE)
                 toit_a_quatre_pans(s, poly, corps, choix(ARDOISE, graine))
@@ -680,6 +685,31 @@ def construire(dossier):
                     s.interieurs.append({"id": "ronde", "nom": "Chemin de ronde", "x": r2(pied.x), "z": r2(pied.y), "nx": r2(dx), "nz": r2(dz),
                                          "haut": [r2(haut.x), r2(s.hauteur_chateau), r2(haut.y)], "descente": [r2(d0.x), r2(d0.y)]})
                     break
+
+    # --- Cathédrale : porte au milieu de la façade ouest, sur le parvis ---
+    if s.cathedrale is not None:
+        poly = s.cathedrale
+        libre_c = occupe_u.buffer(0.3)
+        meilleur = None
+        if getattr(s, "facade", None):
+            fx, fz, nx, nz = s.facade
+            p = poly.exterior.interpolate(poly.exterior.project(Point(fx, fz)))
+            # Une galerie d'entrée précède la façade : on avance jusqu'au premier endroit dégagé.
+            for k in range(0, 300):
+                qx, qz = p.x + nx * k * 0.05, p.y + nz * k * 0.05
+                if not occupe_u.contains(Point(qx - nx * 0.04, qz - nz * 0.04)) and not libre_c.contains(Point(qx + nx * 0.8, qz + nz * 0.8)) and not libre_c.contains(Point(qx + nx * 3.0, qz + nz * 3.0)):
+                    meilleur = (0, qx, qz, nx, nz)
+                    # La galerie d'entrée prend la pierre et le décor de la cathédrale.
+                    derriere = Point(qx - nx * 1.0, qz - nz * 1.0)
+                    for pr in s.prismes:
+                        if pr[0] == "b" and pr[6] == 0 and len(pr[4][0]) >= 6:
+                            if Polygon(list(zip(pr[4][0][0::2], pr[4][0][1::2]))).contains(derriere):
+                                pr[1] = PIERRE_EGLISE
+                                pr[6] = STYLE_EGLISE
+                    break
+        if meilleur:
+            s.interieurs.append({"id": "cathedrale", "nom": "Cathédrale Saint-Maurice", "x": r2(meilleur[1]), "z": r2(meilleur[2]),
+                                 "nx": r2(meilleur[3]), "nz": r2(meilleur[4]), "grand": 1})
 
     # --- Trottoirs dallés et bordures le long des chaussées --------------------
     if routes_u is not None:

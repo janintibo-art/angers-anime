@@ -99,7 +99,7 @@ func _test_interieurs() -> void:
 			Input.action_release(&"courir")
 			var p: Vector3 = joueur.global_position
 			var local: Vector3 = p - (inter.pieces[id] as Node3D).position
-			if local.y < -0.5 or local.y > 3.0 or local.x < -0.5 or local.x > 71.0 or local.z < -0.5 or local.z > 49.0:
+			if local.y < -0.5 or local.y > 3.0 or local.x < -0.5 or local.x > 90.0 or local.z < -0.5 or local.z > 49.0:
 				echecs += 1
 				print("ECHEC interieur ", id, " direction ", d, " ", local)
 		print("interieur teste : ", id)
@@ -131,7 +131,28 @@ func _captures() -> void:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("user://captures/interieur_%s.png" % id)
+		if id == "cathedrale":
+			var vues_c := [["orgue", Vector3(30, 0.3, 20), PI * 0.5, 0.3], ["choeur", Vector3(60, 0.3, 20), -PI * 0.5, 0.12], ["transept", Vector3(55, 0.3, 26), 0.0, 0.3]]
+			for vc in vues_c:
+				joueur.global_position = (inter_c.pieces[id] as Node3D).position + vc[1]
+				joueur.lacet = vc[2]
+				joueur.tangage = vc[3]
+				for f in 4:
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("user://captures/interieur_cathedrale_%s.png" % vc[0])
 		inter_c.sortir_direct(true)
+	if inter_c.portes.has("cathedrale"):
+		var dc: Dictionary = inter_c.portes["cathedrale"]
+		var nc := Vector3(dc["nx"], 0, dc["nz"]).normalized()
+		joueur.velocity = Vector3.ZERO
+		joueur.global_position = Vector3(dc["x"], 0.3, dc["z"]) + nc * 13.0
+		joueur.lacet = atan2(nc.x, nc.z)
+		joueur.tangage = 0.12
+		for f in 6:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://captures/porte_cathedrale.png")
 	for f in 2:
 		await get_tree().process_frame
 	var vues := [
