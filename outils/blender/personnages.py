@@ -179,6 +179,20 @@ def construire_maillage(p):
         for k in range(5):
             x = -0.11 + k * 0.055
             m.tube((x, -0.13, 1.52), (x * 1.2, -0.19, 1.43), 0.045, 0.0, cheveux, "tete", 6)
+    elif coiffure == "trombone":
+        # Madame Tampon : cheveux tirés, et un chignon en forme de trombone géant dressé sur la tête.
+        m.boule((0, -0.03, 1.52), (0.170, 0.165, 0.13), cheveux, "tete", 14, 8, garder=lambda co: co.y < 0.06)
+        acier = p.get("accent2", 0xC8CCD8)
+        boucle = [(-0.07, 1.70), (-0.07, 1.98), (-0.02, 2.04), (0.05, 2.04), (0.10, 1.98), (0.10, 1.78),
+                  (0.06, 1.73), (0.015, 1.78), (0.015, 1.93)]
+        for k in range(len(boucle) - 1):
+            (x0, z0), (x1, z1) = boucle[k], boucle[k + 1]
+            m.tube((x0, -0.03, z0), (x1, -0.03, z1), 0.02, 0.02, acier, "tete", 6)
+            m.boule((x1, -0.03, z1), (0.02, 0.02, 0.02), acier, "tete", 6, 4)
+        # Lunettes rondes.
+        for sx in (1, -1):
+            m.tube((sx * 0.062, 0.148, 1.545), (sx * 0.062, 0.156, 1.545), 0.047, 0.047, p.get("accent", 0x7A2E8A), "tete", 12)
+        m.tube((-0.02, 0.152, 1.545), (0.02, 0.152, 1.545), 0.008, 0.008, p.get("accent", 0x7A2E8A), "tete", 5)
     elif coiffure == "bouffon":
         # Bonnet de fou à deux cornes, un grelot au bout de chacune, et collerette à pointes.
         m.boule((0, -0.012, 1.63), (0.175, 0.182, 0.13), p.get("accent", 0xE45B5B), "tete", 14, 8, garder=lambda co: co.z > 1.62)
@@ -191,6 +205,13 @@ def construire_maillage(p):
             a = math.tau * k / 8
             m.tube((0.07 * math.cos(a), 0.07 * math.sin(a), 1.37), (0.19 * math.cos(a), 0.17 * math.sin(a), 1.31), 0.05, 0.0,
                    p.get("accent2", 0xF2F2F2) if k % 2 else p.get("accent", 0xE45B5B), "torse", 6, 0.5)
+    if p.get("tampons"):
+        # Deux tampons à la ceinture, portés comme des revolvers.
+        for sx in (1, -1):
+            m.tube((sx * 0.20, 0.02, 0.86), (sx * 0.20, 0.02, 0.97), 0.022, 0.022, 0x6B4F3A, "bassin", 8)
+            m.boule((sx * 0.20, 0.02, 0.985), (0.03, 0.03, 0.025), 0x6B4F3A, "bassin", 8, 6)
+            m.tube((sx * 0.20, 0.02, 0.80), (sx * 0.20, 0.02, 0.86), 0.04, 0.04, 0xC8322E, "bassin", 8)
+        m.tube((0, 0, 0.955), (0, 0, 0.985), 0.165, 0.165, 0x2A2A30, "bassin", 12, 0.72)
     # Style anime : la tête est agrandie autour de la base du cou.
     i_tete = m.noms_os.index("tete")
     pivot = Vector((0, 0, 1.43))
@@ -323,6 +344,9 @@ PERSONNAGES = {
     # Gaspard le Pas-Net, bouffon du roi René (cinématique d'ouverture).
     "gaspard": dict(peau=0xF2C9A5, haut=0xC8322E, bas=0xE8B830, cheveux=0x6B4F3A, coiffure="bouffon", accent=0xC8322E, accent2=0xE8B830,
                     chaussure=0x2E7A4A, col=0xE8B830, iris=0x3A6A4A),
+    # Madame Tampon, cheffe du Bureau des Anomalies Personnelles (fictif), quête Q02.
+    "tampon": dict(peau=0xF2D2B8, haut=0x7A2E8A, bas=0x4A2058, cheveux=0x8A8E9E, coiffure="trombone", accent=0x7A2E8A, accent2=0xC8CCD8,
+                   col=0xF2F2F2, chaussure=0x2A2A30, iris=0x5A7A9A, jupe=True, chaussette=0x4A2058, tampons=True),
     # Agent d'accueil (fictif) devant le château, quête Q01.
     "agent": dict(peau=0xE8B890, haut=0x2D4A7A, bas=0x26303F, cheveux=0x3A2A22, coiffure="casquette", accent=0x26303F, accent2=0xF2C94C,
                   col=0xF2F2F2, chaussure=0x1E1F26, iris=0x3A2A22),

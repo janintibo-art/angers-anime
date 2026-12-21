@@ -13,6 +13,8 @@ const DONNEES := "res://donnees/histoire.json"
 const Perso := preload("res://scripts/personnage.gd")
 const Dialogue := preload("res://scripts/dialogue.gd")
 const Cinematique := preload("res://scripts/cinematique.gd")
+const Epreuve := preload("res://scripts/epreuve.gd")
+const Tas := preload("res://scripts/maillage.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
@@ -27,6 +29,7 @@ var joueur: CharacterBody3D
 var interieurs: Node3D
 var donnees := {}
 var dialogue: Dialogue
+var epreuve: Epreuve
 var pret := false
 
 # État sauvegardé.
@@ -34,11 +37,18 @@ var quetes := {}      # id -> "active" ou "finie"
 var faits := {}       # "Q01.parler_pixel" -> vrai, "Q01.reperes.statue" -> vrai
 var drapeaux := {}
 var objets := {}
+var vus := {}        # sortes de curiosités déjà examinées
 
 var pnj := {}         # id -> Node3D
 var lieux := {}       # id -> Vector3 (repères et cibles des objectifs)
 var balises := {}     # id -> MeshInstance3D
 var proche := ""
+var orientations := {}  # id -> angle (personnages qui ne se tournent pas vers le joueur)
+var grille := {}      # case de 8 m -> liste de [sorte, position]
+var curiosite := []   # [sorte, position, passant ou null] à portée, ou vide
+var _tour := {}       # sorte -> numéro de la prochaine réplique
+var papiers: CPUParticles3D
+var _epreuve_voulue := ""
 var _temps := 0.0
 var _derniere_sauvegarde := 0.0
 
@@ -90,6 +100,9 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	add_child(dialogue)
 	dialogue.effet.connect(_effet)
 	dialogue.termine.connect(_fin_dialogue)
+	epreuve = Epreuve.new()
+	add_child(epreuve)
+	epreuve.finie.connect(_fin_epreuve)
 	_interface()
 	couche.visible = false
 	_demarrer()
@@ -107,6 +120,8 @@ func _demarrer() -> void:
 	faits = s.get("faits", {})
 	drapeaux = s.get("drapeaux", {})
 	objets = s.get("objets", {})
+	vus = s.get("curiosites", {})
+	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
 	if cine == null:
 		var pos: Array = s.get("position", [])
@@ -180,9 +195,172 @@ func _placer_lieux() -> void:
 		dehors = dehors.normalized()
 		lieux["porte"] = _libre(c + dehors * 9.0, [0.0, 2.0, 4.0, 6.0], c)
 		lieux["agent"] = _libre(c + dehors * 6.0 + dehors.cross(Vector3.UP) * 2.5, [0.0, 1.5, 3.0, 5.0], c)
-	# Le BAP (fictif), près de la place du Ralliement : le point de départ d'origine de la ville.
+	_construire_guichet()
+
+
+# --- Le guichet du BAP ---------------------------------------------------------------
+
+## Distance d'un point aux lignes d'une sorte (« tram », « route », « pieton ») de la carte.
+func _distance_lignes(p: Vector2, sorte: String) -> float:
+	var mieux := INF
+	for ligne in ((principal.get("ville") as Node3D).get_meta("lignes", {}) as Dictionary).get(sorte, []):
+		var l: Array = ligne
+		for k in range(0, l.size() - 3, 2):
+			var a := Vector2(float(l[k]), float(l[k + 1]))
+			var b := Vector2(float(l[k + 2]), float(l[k + 3]))
+			if minf(a.x, b.x) - 40.0 > p.x or maxf(a.x, b.x) + 40.0 < p.x or minf(a.y, b.y) - 40.0 > p.y or maxf(a.y, b.y) + 40.0 < p.y:
+				continue
+			mieux = minf(mieux, Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p))
+	return mieux
+
+
+## Cherche sur la place du Ralliement un emplacement dégagé, loin des rails et des rues,
+## puis y bâtit le guichet (fictif) du Bureau des Anomalies Personnelles.
+func _construire_guichet() -> void:
 	var depart: Array = (principal.get("ville") as Node3D).get_meta("depart", [0, 0])
-	lieux["bap"] = _libre(Vector3(float(depart[0]) - 14.0, 0, float(depart[1]) + 10.0), [0.0, 3.0, 6.0, 10.0], Vector3(float(depart[0]), 0, float(depart[1])))
+	var centre := Vector3(float(depart[0]), 0, float(depart[1]))
+	var site := Vector3.ZERO
+	var angle := 0.0
+	var trouve := false
+	for rayon in [10.0, 14.0, 18.0, 23.0, 28.0, 34.0, 40.0, 48.0]:
+		for k in 16:
+			var a := TAU * k / 16.0 + 0.2
+			var p: Vector3 = centre + Vector3(cos(a), 0, sin(a)) * float(rayon)
+			var p2 := Vector2(p.x, p.z)
+			if _distance_lignes(p2, "tram") < 9.0 or _distance_lignes(p2, "route") < 9.0 or _distance_lignes(p2, "pieton") < 4.5:
+				continue
+			# Le guichet regarde vers le milieu de la place.
+			var face := atan2(centre.x - p.x, centre.z - p.z)
+			var base := Basis(Vector3.UP, face)
+			var libre := true
+			for coin in [Vector3.ZERO, Vector3(4.2, 0, -2.0), Vector3(-4.2, 0, -2.0), Vector3(4.2, 0, 3.5), Vector3(-4.2, 0, 3.5), Vector3(0, 0, 3.5)]:
+				if not joueur.call("_place_libre", p + base * coin):
+					libre = false
+					break
+			# Ni arbre ni massif dans l'emprise du guichet et de ses abords.
+			if libre:
+				var envers := base.inverse()
+				for liste in [principal.get("arbres") as Array, principal.get("vegetation") as Array]:
+					for v in liste:
+						var q := Vector3(float(v[0]) - p.x, 0, float(v[1]) - p.z)
+						if absf(q.x) > 9.0 or absf(q.z) > 9.0:
+							continue
+						var local := envers * q
+						if absf(local.x) < 6.0 and local.z > -4.0 and local.z < 5.5:
+							libre = false
+							break
+					if not libre:
+						break
+			if libre:
+				site = p
+				angle = face
+				trouve = true
+				break
+		if trouve:
+			break
+	if not trouve:
+		# À défaut, seul l'objectif garde un lieu : la quête restera « à suivre » sans guichet.
+		lieux["bap"] = _libre(centre + Vector3(-14, 0, 10), [0.0, 3.0, 6.0, 10.0], centre)
+		return
+	var base := Basis(Vector3.UP, angle)
+	var guichet := Node3D.new()
+	guichet.name = "Guichet_BAP"
+	add_child(guichet)
+	guichet.position = site
+	guichet.rotation.y = angle
+	var t := Tas.new()
+	var mur := Color(0.95, 0.91, 0.82)
+	var violet := Color(0.48, 0.18, 0.54)
+	var gris := Color(0.62, 0.64, 0.70)
+	var papier := Color(0.96, 0.95, 0.90)
+	# La guérite : dalle, trois murs, comptoir, bandeau et toit qui avance.
+	t.boite(Vector3(0, 0.05, -0.9), Vector3(4.4, 0.1, 2.9), Color(0.55, 0.52, 0.56))
+	t.boite(Vector3(0, 1.45, -2.2), Vector3(4.2, 2.9, 0.14), mur)
+	t.boite(Vector3(-2.03, 1.45, -1.1), Vector3(0.14, 2.9, 2.2), mur)
+	t.boite(Vector3(2.03, 1.45, -1.1), Vector3(0.14, 2.9, 2.2), mur)
+	t.boite(Vector3(0, 0.52, -0.05), Vector3(4.2, 1.04, 0.5), violet.darkened(0.15))
+	t.boite(Vector3(0, 1.07, 0.0), Vector3(4.3, 0.07, 0.7), gris.lightened(0.2))
+	t.boite(Vector3(0, 2.62, 0.02), Vector3(4.3, 0.62, 0.16), violet)
+	t.boite(Vector3(0, 2.98, -0.75), Vector3(4.8, 0.14, 3.6), violet.darkened(0.25))
+	t.boite(Vector3(0, 1.6, -2.12), Vector3(3.2, 1.3, 0.04), Color(0.80, 0.84, 0.90))
+	for k in 6:
+		t.boite(Vector3(-1.3 + k * 0.52, 1.55 + 0.12 * (k % 3), -2.09), Vector3(0.4, 0.55, 0.03), papier.darkened(0.04 * (k % 2)))
+	# Sur le comptoir : piles de papiers, sonnette, panneau « Prenez un ticket ».
+	for k in 3:
+		t.boite(Vector3(-1.5 + k * 0.5, 1.14 + 0.03 * k, 0.05), Vector3(0.3, 0.06 + 0.06 * k, 0.4), papier, 0.15 * k)
+	t.boule(Vector3(1.2, 1.10, 0.1), Vector3(0.09, 0.07, 0.09), Color(0.86, 0.70, 0.28), 8, 4)
+	t.boite(Vector3(1.7, 1.32, 0.05), Vector3(0.4, 0.45, 0.04), Color(0.98, 0.88, 0.35))
+	# L'imprimante, à droite du guichet : grosse boîte grise, bac à papier, deux voyants en colère.
+	var imp := Vector3(3.3, 0, 0.5)
+	t.boite(imp + Vector3(0, 0.35, 0), Vector3(0.8, 0.7, 0.6), Color(0.36, 0.37, 0.42))
+	t.boite(imp + Vector3(0, 0.95, 0), Vector3(1.0, 0.5, 0.75), gris)
+	t.boite(imp + Vector3(0, 1.24, -0.05), Vector3(0.9, 0.08, 0.6), gris.darkened(0.3))
+	t.boite(imp + Vector3(0, 0.84, 0.5), Vector3(0.7, 0.04, 0.4), gris.darkened(0.15))
+	t.boite(imp + Vector3(0, 0.87, 0.5), Vector3(0.5, 0.02, 0.34), papier)
+	for sx in [-1.0, 1.0]:
+		t.boite(imp + Vector3(0.2 * sx, 1.06, 0.38), Vector3(0.14, 0.07, 0.02), Color(0.95, 0.20, 0.18), 0.0)
+	for k in 3:
+		t.boite(imp + Vector3(-0.36, 0.62 + 0.2 * k, 0.385), Vector3(0.2, 0.12, 0.02), [Color(0.95, 0.45, 0.40), Color(0.98, 0.82, 0.35), Color(0.45, 0.75, 0.95)][k])
+	# Trois piles de formulaires autour du guichet.
+	var piles := [Vector3(-3.3, 0, 0.7), Vector3(-3.1, 0, -1.5), Vector3(3.6, 0, -1.6)]
+	for k in piles.size():
+		var etages: int = [7, 10, 5][k]
+		for e in etages:
+			t.boite((piles[k] as Vector3) + Vector3(0.02 * sin(e * 2.1), 0.065 + e * 0.13, 0.02 * cos(e * 1.7)), Vector3(0.62, 0.13, 0.46), papier.darkened(0.05 * (e % 3)), 0.12 * sin(e * 1.3 + k))
+	var mi := MeshInstance3D.new()
+	mi.mesh = t.maillage(true)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/toon.gdshader")
+	mi.material_override = mat
+	guichet.add_child(mi)
+	var corps := StaticBody3D.new()
+	corps.collision_layer = 1
+	var forme := CollisionShape3D.new()
+	var maille := ConcavePolygonShape3D.new()
+	maille.backface_collision = true
+	maille.set_faces(t.v)
+	forme.shape = maille
+	corps.add_child(forme)
+	guichet.add_child(corps)
+	for ligne in [["BAP", 60, 2.70], ["Bureau des Anomalies Personnelles", 26, 2.44]]:
+		var e := Label3D.new()
+		e.text = String(ligne[0])
+		e.font_size = int(ligne[1])
+		e.outline_size = 8
+		e.pixel_size = 0.005
+		e.modulate = Color(1.0, 0.92, 0.6)
+		e.outline_modulate = Color(0.2, 0.08, 0.25)
+		e.position = Vector3(0, float(ligne[2]), 0.12)
+		guichet.add_child(e)
+	# Feuilles qui volent quand l'imprimante s'emballe.
+	papiers = CPUParticles3D.new()
+	var feuille := QuadMesh.new()
+	feuille.size = Vector2(0.21, 0.30)
+	var mat_feuille := StandardMaterial3D.new()
+	mat_feuille.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat_feuille.albedo_color = Color(0.98, 0.97, 0.93)
+	mat_feuille.cull_mode = BaseMaterial3D.CULL_DISABLED
+	feuille.material = mat_feuille
+	papiers.mesh = feuille
+	papiers.amount = 28
+	papiers.lifetime = 2.6
+	papiers.direction = Vector3(0, 1, 0.5)
+	papiers.spread = 35.0
+	papiers.initial_velocity_min = 3.0
+	papiers.initial_velocity_max = 5.5
+	papiers.gravity = Vector3(0, -4.0, 0)
+	papiers.angular_velocity_min = -220.0
+	papiers.angular_velocity_max = 220.0
+	papiers.angle_max = 360.0
+	papiers.position = imp + Vector3(0, 0.95, 0.5)
+	papiers.emitting = false
+	guichet.add_child(papiers)
+	lieux["bap"] = site + base * Vector3(0, 0, 4.0)
+	lieux["tampon"] = site + base * Vector3(0, 0.1, -0.85)
+	lieux["imprimante"] = site + base * (imp + Vector3(0, 0, 0.9))
+	for k in piles.size():
+		lieux["pile_%d" % (k + 1)] = site + base * ((piles[k] as Vector3) + Vector3(0, 0, 0.55))
+	orientations["tampon"] = angle + PI
 
 
 ## Point libre le plus proche de `centre` (le joueur peut s'y tenir), sinon `repli`.
@@ -208,13 +386,14 @@ func _creer_pnj() -> void:
 		n.name = "Pnj_%s" % id
 		add_child(n)
 		n.position = lieux[id]
-		var modele := Perso.creer(String(fiche.get("modele", "")))
+		var modele: Node3D = null if fiche.get("objet", false) else Perso.creer(String(fiche.get("modele", "")))
 		if modele:
 			modele.scale *= float(fiche.get("echelle", 1.0))
 			n.add_child(modele)
 			n.set_meta("modele", modele)
 		var nom := Label3D.new()
 		nom.text = String(fiche.get("nom", id))
+		nom.visible = not fiche.get("objet", false)
 		nom.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		nom.font_size = 40
 		nom.outline_size = 10
@@ -225,7 +404,10 @@ func _creer_pnj() -> void:
 		nom.visibility_range_end = 25.0
 		n.add_child(nom)
 		pnj[id] = n
-		_tourner_vers(n, joueur.global_position)
+		if orientations.has(id):
+			n.rotation.y = orientations[id]
+		else:
+			_tourner_vers(n, joueur.global_position)
 
 
 ## Caméra de dialogue : par-dessus l'épaule du roi, le personnage dans la moitié haute de
@@ -347,7 +529,8 @@ func _finir_quete(id: String) -> void:
 		quetes[suite] = "active"
 
 
-## Effets permis dans les dialogues : objectif:Q01.nom, drapeau:nom, objet:nom. Rien d'autre.
+## Effets permis dans les dialogues : objectif:Q01.nom, drapeau:nom, objet:nom, epreuve:nom.
+## Rien d'autre : le fichier de textes ne peut pas lancer de code.
 func _effet(e: String) -> void:
 	var morceaux := e.split(":", true, 1)
 	if morceaux.size() < 2:
@@ -361,6 +544,9 @@ func _effet(e: String) -> void:
 			drapeaux[morceaux[1]] = true
 		"objet":
 			objets[morceaux[1]] = true
+		"epreuve":
+			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
+				_epreuve_voulue = morceaux[1]
 
 
 var _en_attente: Array = []
@@ -376,12 +562,48 @@ func _fin_dialogue() -> void:
 		accomplir(String(cible[0]), String(cible[1]))
 	_en_attente.clear()
 	sauvegarder()
+	if _epreuve_voulue != "":
+		var nom := _epreuve_voulue
+		_epreuve_voulue = ""
+		joueur.set("bloque", true)
+		_alleger(true)
+		epreuve.ouvrir(nom, (donnees.get("epreuves", {}) as Dictionary).get(nom, {}))
 
 
-func _condition(si: String) -> bool:
-	if si == "":
+## Fin d'une épreuve : réussie, elle laisse un drapeau, valide son objectif et rend la parole
+## au personnage qui l'avait proposée. Remise à plus tard, elle ne change rien.
+func _fin_epreuve(nom: String, reussie: bool) -> void:
+	joueur.set("bloque", false)
+	_alleger(false)
+	if not reussie:
+		return
+	var fiche: Dictionary = (donnees.get("epreuves", {}) as Dictionary).get(nom, {})
+	drapeaux["epreuve_" + nom] = true
+	var cible := String(fiche.get("objectif", "")).split(".", true, 1)
+	if cible.size() == 2:
+		accomplir(cible[0], cible[1])
+	sauvegarder()
+	var suite := String(fiche.get("ensuite", ""))
+	if suite != "" and pnj.has(suite):
+		parler.call_deferred(suite)
+
+
+## Vrai quand un dialogue, une épreuve ou le journal occupe l'écran.
+func occupe() -> bool:
+	return dialogue.ouvert or epreuve.ouverte or journal.visible
+
+
+## Condition d'un dialogue : une règle, ou une liste de règles qui doivent toutes être vraies.
+func _condition(si: Variant) -> bool:
+	if si is Array:
+		for regle in si:
+			if not _condition(regle):
+				return false
 		return true
-	var m := si.split(":", true, 1)
+	var texte := String(si)
+	if texte == "":
+		return true
+	var m := texte.split(":", true, 1)
 	if m.size() < 2:
 		return false
 	match m[0]:
@@ -394,12 +616,14 @@ func _condition(si: String) -> bool:
 			return String(quetes.get(m[1], "")) == "finie"
 		"drapeau":
 			return drapeaux.has(m[1])
+		"pas_drapeau":
+			return not drapeaux.has(m[1])
 	return false
 
 
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide).
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert:
+	if not pret or dialogue.ouvert or epreuve.ouverte:
 		return false
 	if id == "":
 		id = proche
@@ -407,11 +631,12 @@ func parler(id := "") -> bool:
 		return false
 	var fiche: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(id, {})
 	for d in fiche.get("dialogues", []):
-		if _condition(String(d.get("si", ""))):
+		if _condition(d.get("si", "")):
 			var contenu: Dictionary = (donnees.get("dialogues", {}) as Dictionary).get(String(d.get("dialogue", "")), {})
 			if contenu.is_empty():
 				return false
-			_tourner_vers(pnj[id], joueur.global_position)
+			if not orientations.has(id) and not fiche.get("objet", false):
+				_tourner_vers(pnj[id], joueur.global_position)
 			joueur.set("bloque", true)
 			joueur.velocity = Vector3.ZERO
 			invite.visible = false
@@ -421,6 +646,94 @@ func parler(id := "") -> bool:
 			dialogue.ouvrir(contenu)
 			return true
 	return false
+
+
+# --- Curiosités : tout ce qu'on peut examiner dans la ville --------------------------
+
+## Range les objets de la carte dans une grille de cases de 8 m, pour trouver vite le plus proche.
+func _ranger_curiosites() -> void:
+	var sortes: Dictionary = donnees.get("curiosites", {})
+	var objets_ville: Dictionary = principal.get("objets_ville") as Dictionary
+	for sorte in objets_ville:
+		if not sortes.has(sorte):
+			continue
+		for o in objets_ville[sorte]:
+			_noter(String(sorte), Vector3(float(o[0]), 0, float(o[1])))
+	if sortes.has("massif"):
+		for v in principal.get("vegetation") as Array:
+			_noter("massif", Vector3(float(v[0]), 0, float(v[1])))
+	if sortes.has("arbre"):
+		for a in principal.get("arbres") as Array:
+			_noter("arbre", Vector3(float(a[0]), 0, float(a[1])))
+
+
+func _noter(sorte: String, p: Vector3) -> void:
+	var case := Vector2i(floori(p.x / 8.0), floori(p.z / 8.0))
+	if not grille.has(case):
+		grille[case] = []
+	(grille[case] as Array).append([sorte, p])
+
+
+## La curiosité à portée la plus proche : [sorte, position, passant ou null], ou un tableau vide.
+func _curiosite_proche() -> Array:
+	var sortes: Dictionary = donnees.get("curiosites", {})
+	var ici := joueur.global_position
+	var choix := []
+	var mieux := INF
+	var case := Vector2i(floori(ici.x / 8.0), floori(ici.z / 8.0))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for c in grille.get(case + Vector2i(dx, dz), []):
+				var d := Vector2(c[1].x - ici.x, c[1].z - ici.z).length()
+				# On compare la distance rapportée au rayon : un petit objet tout proche passe avant un grand.
+				var note := d / float((sortes[c[0]] as Dictionary).get("rayon", 2.2))
+				if note < 1.0 and note < mieux:
+					mieux = note
+					choix = [c[0], c[1], null]
+	if sortes.has("passant"):
+		var vie := principal.get_node_or_null("Vie")
+		var rayon := float((sortes["passant"] as Dictionary).get("rayon", 2.4))
+		if vie:
+			for m in vie.get("mobiles"):
+				if m.modele == null or m.rame_blender:
+					continue
+				var d := (m.noeud as Node3D).global_position.distance_to(ici) / rayon
+				if d < 1.0 and d < mieux:
+					mieux = d
+					choix = ["passant", (m.noeud as Node3D).global_position, m]
+	return choix
+
+
+## Touche E : parler au personnage proche, sinon examiner la curiosité proche.
+func agir() -> bool:
+	if not pret or occupe():
+		return false
+	if proche != "":
+		return parler()
+	if curiosite.is_empty():
+		return false
+	var sorte := String(curiosite[0])
+	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(sorte, {})
+	var repliques: Array = fiche.get("repliques", [])
+	if repliques.is_empty():
+		return false
+	var n := int(_tour.get(sorte, 0))
+	_tour[sorte] = n + 1
+	annoncer(String(repliques[n % repliques.size()]), 5.5)
+	if curiosite[2] != null:
+		# Le passant s'arrête un instant pour répondre.
+		curiosite[2].pause = maxf(curiosite[2].pause, 5.0)
+	var cible: Vector3 = curiosite[1]
+	var d := cible - joueur.global_position
+	if Vector2(d.x, d.z).length() > 0.3:
+		(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-d.x, -d.z)
+	if fiche.has("geste"):
+		joueur.call("geste", String(fiche["geste"]))
+	if not vus.has(sorte):
+		vus[sorte] = true
+		_rafraichir()
+		sauvegarder()
+	return true
 
 
 # --- Balises, repères à l'écran, déroulement ---------------------------------------
@@ -471,9 +784,11 @@ func _process(delta: float) -> void:
 		return
 	_temps += delta
 	var dehors := String(interieurs.get("dedans")) == ""
-	var libre := dehors and not dialogue.ouvert and principal.get_node_or_null("Cinematique") == null
+	var libre := dehors and not dialogue.ouvert and not epreuve.ouverte and principal.get_node_or_null("Cinematique") == null
 	visible = dehors
-	bandeau.visible = not dialogue.ouvert and not journal.visible
+	bandeau.visible = not occupe()
+	if papiers:
+		papiers.emitting = String(objectif_courant("Q02").get("id", "")) == "imprimante"
 	# Personnage le plus proche, à portée de voix.
 	proche = ""
 	var mieux := PORTEE
@@ -483,13 +798,21 @@ func _process(delta: float) -> void:
 			if d < mieux:
 				mieux = d
 				proche = id
+	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
+	curiosite = _curiosite_proche() if libre and proche == "" and not joueur.get("camera_libre") else []
 	var tactile := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
-	invite.visible = proche != "" and not journal.visible and not tactile
-	bouton_parler.visible = proche != "" and not journal.visible and tactile
+	var action := ""
 	if proche != "":
-		var nom := String(((donnees.get("pnj", {}) as Dictionary).get(proche, {}) as Dictionary).get("nom", proche))
-		invite.text = "E : parler à %s" % nom
-		bouton_parler.text = "Parler à %s" % nom
+		var fiche_p: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(proche, {})
+		action = "%s %s" % [String(fiche_p.get("verbe", "parler à")), String(fiche_p.get("nom", proche))]
+	elif not curiosite.is_empty():
+		var fiche_c: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(curiosite[0], {})
+		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
+	invite.visible = action != "" and not journal.visible and not tactile
+	bouton_parler.visible = action != "" and not journal.visible and tactile
+	if action != "":
+		invite.text = "E : %s" % action
+		bouton_parler.text = action.capitalize() if action.length() < 2 else action[0].to_upper() + action.substr(1)
 	# Pixel sautille sur place.
 	if pnj.has("pixel") and (pnj["pixel"] as Node3D).has_meta("modele"):
 		((pnj["pixel"] as Node3D).get_meta("modele") as Node3D).position.y = absf(sin(_temps * 5.0)) * 0.04 if fmod(_temps, 3.0) < 1.2 else 0.0
@@ -512,7 +835,7 @@ func _process(delta: float) -> void:
 	for id in losanges:
 		(losanges[id] as Label).visible = false
 	var camera := get_viewport().get_camera_3d()
-	if camera == null or not dehors or journal.visible or dialogue.ouvert:
+	if camera == null or not dehors or occupe():
 		return
 	var ecran := get_viewport().get_visible_rect().size
 	for cle in actives:
@@ -547,7 +870,7 @@ func _losange(id: String) -> Label:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not pret or dialogue.ouvert:
+	if not pret or dialogue.ouvert or epreuve.ouverte:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
 		# L'aide de la visite libre (touches, lieux 1 à 9) est repliée pendant l'histoire.
@@ -557,9 +880,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		basculer_journal()
 	elif journal.visible and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
 		basculer_journal()
-	elif event.is_action_pressed(&"interagir") and proche != "" and not journal.visible:
+	elif event.is_action_pressed(&"interagir") and not journal.visible:
 		get_viewport().set_input_as_handled()
-		parler()
+		agir()
 
 
 # --- Interface --------------------------------------------------------------------
@@ -618,7 +941,7 @@ func _interface() -> void:
 	bouton_parler.add_theme_font_size_override("font_size", 30)
 	bouton_parler.visible = false
 	bouton_parler.focus_mode = Control.FOCUS_NONE
-	bouton_parler.pressed.connect(func() -> void: parler())
+	bouton_parler.pressed.connect(agir)
 	couche.add_child(bouton_parler)
 	if tactile:
 		var bj := Button.new()
@@ -698,6 +1021,8 @@ func _texte_journal() -> String:
 		var q := _quete(id)
 		var finie := String(quetes[id]) == "finie"
 		t += "\n%s  %s\n" % ["✔" if finie else "▸", String(q.get("titre", id))]
+		if finie:
+			continue
 		t += "%s\n" % String(q.get("resume", ""))
 		var courant := objectif_courant(id)
 		for o in q.get("objectifs", []):
@@ -710,13 +1035,24 @@ func _texte_journal() -> String:
 			t += "    %s %s\n" % ["☑" if fait else "☐", ligne]
 		if q.get("a_suivre", false) and courant.is_empty():
 			t += "    À suivre dans une prochaine version.\n"
-	if objets.has("depliant"):
-		t += "\nObjets : un dépliant touristique à votre effigie."
+	var sceaux := 0
+	for cle in donnees.get("sceaux", []):
+		if objets.has(cle):
+			sceaux += 1
+	t += "\nSceaux temporels : %d sur %d\n" % [sceaux, (donnees.get("sceaux", []) as Array).size()]
+	var noms: Dictionary = donnees.get("objets", {})
+	var liste := PackedStringArray()
+	for cle in noms:
+		if objets.has(cle):
+			liste.append(String(noms[cle]))
+	if not liste.is_empty():
+		t += "Objets : %s.\n" % ", ".join(liste)
+	t += "Curiosités de ce siècle examinées : %d sur %d" % [vus.size(), (donnees.get("curiosites", {}) as Dictionary).size()]
 	return t
 
 
 func basculer_journal() -> void:
-	if not pret or dialogue.ouvert:
+	if not pret or dialogue.ouvert or epreuve.ouverte:
 		return
 	journal.visible = not journal.visible
 	bouton_nouvelle.text = "Recommencer l'histoire"
@@ -755,7 +1091,7 @@ func sauvegarder() -> void:
 	if not pret:
 		return
 	_derniere_sauvegarde = _temps
-	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets}
+	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and joueur.global_position.y < 60.0:

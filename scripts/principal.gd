@@ -25,6 +25,9 @@ var aide: CanvasLayer
 var tactile: CanvasLayer
 var statues: Array = []
 var voitures_garees: Array = []
+var objets_ville: Dictionary = {}
+var arbres: Array = []
+var vegetation: Array = []
 var porte_chateau: Array = []
 var histoire: Node3D
 
@@ -52,6 +55,9 @@ func _ready() -> void:
 	_halos(donnees.get("objets", {}).get("lampadaire", []))
 	statues = donnees.get("objets", {}).get("statue", [])
 	voitures_garees = donnees.get("objets", {}).get("voiture_garee", [])
+	objets_ville = donnees.get("objets", {})
+	arbres = donnees.get("arbres", [])
+	vegetation = donnees.get("vegetation", [])
 	porte_chateau = donnees.get("porte_chateau", [])
 	if ambiance < 0:
 		ambiance = 0
@@ -338,7 +344,7 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
+		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
 	c.add_child(l)
 	add_child(c)
 	aide = c

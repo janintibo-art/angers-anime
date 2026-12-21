@@ -21,6 +21,7 @@ var reperes: Array = []
 var tactile: Node = null
 ## Vrai pendant un dialogue ou quand le journal est ouvert : le roi ne bouge plus.
 var bloque := false
+var _geste := 0.0
 
 var pivot: Node3D
 var bras: SpringArm3D
@@ -135,6 +136,15 @@ func _unhandled_input(event: InputEvent) -> void:
 			basculer_camera_libre()
 		elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
 			lieu_suivant()
+
+
+## Joue une fois une animation du personnage (« boire », « regarder »), s'il la possède.
+func geste(nom: String) -> void:
+	var anim := corps_visuel.get_meta("anim", null) as AnimationPlayer
+	if anim and anim.has_animation(nom):
+		anim.speed_scale = 1.0
+		anim.play(nom, 0.2)
+		_geste = anim.get_animation(nom).length
 
 
 func _est_mobile() -> bool:
@@ -255,7 +265,13 @@ func _physics_process(delta: float) -> void:
 	if dir.length() > 0.05:
 		var cible := atan2(-dir.x, -dir.z)
 		corps_visuel.rotation.y = lerp_angle(corps_visuel.rotation.y, cible, 12.0 * delta)
-	Perso.animer(corps_visuel, Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0)
+	# Un geste (boire, regarder autour de soi) se joue jusqu'au bout, sauf si l'on repart.
+	var allure := Vector2(velocity.x, velocity.z).length()
+	if _geste > 0.0 and allure < 0.5:
+		_geste -= delta
+	else:
+		_geste = 0.0
+		Perso.animer(corps_visuel, allure if is_on_floor() else 0.0)
 	# Filet de sécurité : si on passe sous le sol, on remonte.
 	if global_position.y < -5.0:
 		global_position.y = 2.0

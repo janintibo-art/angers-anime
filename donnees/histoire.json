@@ -6,27 +6,84 @@
       "titre": "Ceci n'est pas mon château",
       "resume": "Réveillé en 2026 au pied de sa propre statue, René cherche à comprendre où il est tombé.",
       "objectifs": [
-        {"id": "parler_pixel", "texte": "Parler au pigeon qui vous dévisage", "cible": "pixel"},
-        {"id": "reperes", "texte": "Retrouver trois repères autour du château", "compte": 3},
-        {"id": "parler_accueil", "texte": "Parler à l'agent d'accueil, devant la porte du château", "cible": "agent"}
+        {
+          "id": "parler_pixel",
+          "texte": "Parler au pigeon qui vous dévisage",
+          "cible": "pixel"
+        },
+        {
+          "id": "reperes",
+          "texte": "Retrouver trois repères autour du château",
+          "compte": 3
+        },
+        {
+          "id": "parler_accueil",
+          "texte": "Parler à l'agent d'accueil, devant la porte du château",
+          "cible": "agent"
+        }
       ],
-      "objets": ["journal"],
+      "objets": [
+        "journal"
+      ],
       "suite": "Q02"
     },
     "Q02": {
       "titre": "Le roi n'existe pas dans la base de données",
-      "resume": "L'agent d'accueil envoie René au Bureau des Anomalies Personnelles (BAP), près de la place du Ralliement.",
+      "resume": "L'agent d'accueil envoie René au Bureau des Anomalies Personnelles (BAP), dont le guichet se tient près de la place du Ralliement.",
       "objectifs": [
-        {"id": "aller_bap", "texte": "Se rendre au BAP, près de la place du Ralliement", "cible": "bap"}
+        {
+          "id": "aller_bap",
+          "texte": "Se rendre au guichet du BAP, près de la place du Ralliement",
+          "cible": "bap"
+        },
+        {
+          "id": "parler_tampon",
+          "texte": "Parler à Madame Tampon, au guichet",
+          "cible": "tampon"
+        },
+        {
+          "id": "dossier",
+          "texte": "Faire valider le dossier : classer les quatre pièces, ou retrouver le tampon « Exception »",
+          "cible": "tampon"
+        },
+        {
+          "id": "imprimante",
+          "texte": "Calmer l'imprimante du BAP",
+          "cible": "imprimante"
+        },
+        {
+          "id": "recevoir_carte",
+          "texte": "Récupérer la carte d'identité auprès de Madame Tampon",
+          "cible": "tampon"
+        }
       ],
+      "objets": [],
+      "suite": "Q03"
+    },
+    "Q03": {
+      "titre": "Roi des réseaux, zéro royaume",
+      "resume": "Un influenceur au sourire fluorescent, Clovis Click, cherche René sur la place du Ralliement.",
+      "objectifs": [],
       "a_suivre": true
     }
   },
   "reperes": {
-    "statue": {"nom": "La statue", "texte": "René : « Une statue… à mon effigie ? Le sculpteur m'a fait plus grand. J'approuve. »"},
-    "carrosses": {"nom": "Le boulevard", "texte": "René : « Des carrosses endiablés, sans chevaux ni cochers visibles. Quelle sorcellerie ! »"},
-    "porte": {"nom": "La porte du château", "texte": "René : « Mes murailles ! Dix-sept tours, je les reconnaîtrais entre mille. Ceci est mon château. »"},
-    "bap": {"nom": "Le BAP", "texte": "Le guichet du BAP est encore fermé. La suite de l'histoire arrive dans une prochaine version."}
+    "statue": {
+      "nom": "La statue",
+      "texte": "René : « Une statue… à mon effigie ? Le sculpteur m'a fait plus grand. J'approuve. »"
+    },
+    "carrosses": {
+      "nom": "Le boulevard",
+      "texte": "René : « Des carrosses endiablés, sans chevaux ni cochers visibles. Quelle sorcellerie ! »"
+    },
+    "porte": {
+      "nom": "La porte du château",
+      "texte": "René : « Mes murailles ! Dix-sept tours, je les reconnaîtrais entre mille. Ceci est mon château. »"
+    },
+    "bap": {
+      "nom": "Le BAP",
+      "texte": "René : « Bureau des Anomalies Personnelles… Une échoppe violette, et une file d'attente sans personne dedans. »"
+    }
   },
   "pnj": {
     "pixel": {
@@ -35,10 +92,26 @@
       "echelle": 1.7,
       "hauteur": 0.75,
       "dialogues": [
-        {"si": "objectif:Q01.parler_pixel", "dialogue": "pixel_rencontre"},
-        {"si": "objectif:Q01.reperes", "dialogue": "pixel_rappel"},
-        {"si": "objectif:Q01.parler_accueil", "dialogue": "pixel_accueil"},
-        {"si": "", "dialogue": "pixel_apres"}
+        {
+          "si": "objectif:Q01.parler_pixel",
+          "dialogue": "pixel_rencontre"
+        },
+        {
+          "si": "objectif:Q01.reperes",
+          "dialogue": "pixel_rappel"
+        },
+        {
+          "si": "objectif:Q01.parler_accueil",
+          "dialogue": "pixel_accueil"
+        },
+        {
+          "si": "quete_active:Q02",
+          "dialogue": "pixel_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_q03"
+        }
       ]
     },
     "agent": {
@@ -46,9 +119,140 @@
       "modele": "agent",
       "hauteur": 1.6,
       "dialogues": [
-        {"si": "objectif:Q01.parler_accueil", "dialogue": "agent_accueil"},
-        {"si": "quete_finie:Q01", "dialogue": "agent_apres"},
-        {"si": "", "dialogue": "agent_avant"}
+        {
+          "si": "objectif:Q01.parler_accueil",
+          "dialogue": "agent_accueil"
+        },
+        {
+          "si": "quete_finie:Q01",
+          "dialogue": "agent_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "agent_avant"
+        }
+      ]
+    },
+    "tampon": {
+      "nom": "Madame Tampon",
+      "modele": "tampon",
+      "hauteur": 1.75,
+      "dialogues": [
+        {
+          "si": "objectif:Q02.parler_tampon",
+          "dialogue": "tampon_accueil"
+        },
+        {
+          "si": [
+            "objectif:Q02.dossier",
+            "drapeau:tampon_trouve"
+          ],
+          "dialogue": "tampon_exception"
+        },
+        {
+          "si": [
+            "objectif:Q02.dossier",
+            "drapeau:epreuve_classement_bap"
+          ],
+          "dialogue": "tampon_contradiction"
+        },
+        {
+          "si": "objectif:Q02.dossier",
+          "dialogue": "tampon_dossier"
+        },
+        {
+          "si": "objectif:Q02.imprimante",
+          "dialogue": "tampon_imprimante"
+        },
+        {
+          "si": "objectif:Q02.recevoir_carte",
+          "dialogue": "tampon_fin"
+        },
+        {
+          "si": "quete_finie:Q02",
+          "dialogue": "tampon_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "tampon_avant"
+        }
+      ]
+    },
+    "imprimante": {
+      "nom": "l'imprimante",
+      "verbe": "examiner",
+      "objet": true,
+      "hauteur": 1.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q02.imprimante",
+          "dialogue": "imprimante_boss"
+        },
+        {
+          "si": "quete_finie:Q02",
+          "dialogue": "imprimante_calme"
+        },
+        {
+          "si": "",
+          "dialogue": "imprimante_repos"
+        }
+      ]
+    },
+    "pile_1": {
+      "nom": "la pile de formulaires",
+      "verbe": "fouiller",
+      "objet": true,
+      "hauteur": 1.0,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q02.dossier",
+            "pas_drapeau:tampon_trouve"
+          ],
+          "dialogue": "pile_sandwich"
+        },
+        {
+          "si": "",
+          "dialogue": "pile_rien"
+        }
+      ]
+    },
+    "pile_2": {
+      "nom": "la pile de formulaires",
+      "verbe": "fouiller",
+      "objet": true,
+      "hauteur": 1.0,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q02.dossier",
+            "pas_drapeau:tampon_trouve"
+          ],
+          "dialogue": "pile_pigeons"
+        },
+        {
+          "si": "",
+          "dialogue": "pile_rien"
+        }
+      ]
+    },
+    "pile_3": {
+      "nom": "la pile de formulaires",
+      "verbe": "fouiller",
+      "objet": true,
+      "hauteur": 1.0,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q02.dossier",
+            "pas_drapeau:tampon_trouve"
+          ],
+          "dialogue": "pile_tampon"
+        },
+        {
+          "si": "",
+          "dialogue": "pile_rien"
+        }
       ]
     }
   },
@@ -56,70 +260,719 @@
     "pixel_rencontre": {
       "debut": "a",
       "noeuds": {
-        "a": {"qui": "Pixel", "texte": "Hé, le chevalier en boîte de conserve ! C'est pour quelle pub ? La moutarde ? Les assurances ?", "suite": "b"},
-        "b": {"qui": "René", "texte": "…", "choix": [
-          {"texte": "« Je suis René, duc d'Anjou, roi de Naples et de Jérusalem. »", "vers": "c1"},
-          {"texte": "« Un pigeon qui parle. Le breuvage de Gaspard était donc bien maudit. »", "vers": "c2"},
-          {"texte": "« Hors de mon chemin, volatile. »", "vers": "c3"}
-        ]},
-        "c1": {"qui": "Pixel", "texte": "Et moi je suis P-49, ancien stagiaire de la mairie. Appelle-moi Pixel. Ton costume est mal rendu, mon gars : t'as même pas de contour.", "suite": "d"},
-        "c2": {"qui": "Pixel", "texte": "Tous les pigeons parlent, ici. C'est toi qui es bizarre : t'as trop de détails. On dirait une photo.", "suite": "d"},
-        "c3": {"qui": "Pixel", "texte": "Oh là, doucement, Majesté en plastique. Sans moi, tu te perds en dix mètres.", "suite": "d"},
-        "d": {"qui": "René", "texte": "Où suis-je ? Ces carrosses endiablés roulent sans chevaux, et ce château ressemble fort au mien.", "suite": "e"},
-        "e": {"qui": "Pixel", "texte": "T'es à Angers, en 2026. Fais un tour pour te remettre les idées en place : la statue, le boulevard, la porte du château.", "suite": "f"},
-        "f": {"qui": "Pixel", "texte": "Les losanges dorés te montrent le chemin. Et si tu trouves des croissants, pense à moi.", "effets": ["objectif:Q01.parler_pixel"]}
+        "a": {
+          "qui": "Pixel",
+          "texte": "Hé, le chevalier en boîte de conserve ! C'est pour quelle pub ? La moutarde ? Les assurances ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je suis René, duc d'Anjou, roi de Naples et de Jérusalem. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Un pigeon qui parle. Le breuvage de Gaspard était donc bien maudit. »",
+              "vers": "c2"
+            },
+            {
+              "texte": "« Hors de mon chemin, volatile. »",
+              "vers": "c3"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Pixel",
+          "texte": "Et moi je suis P-49, ancien stagiaire de la mairie. Appelle-moi Pixel. Ton costume est mal rendu, mon gars : t'as même pas de contour.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Pixel",
+          "texte": "Tous les pigeons parlent, ici. C'est toi qui es bizarre : t'as trop de détails. On dirait une photo.",
+          "suite": "d"
+        },
+        "c3": {
+          "qui": "Pixel",
+          "texte": "Oh là, doucement, Majesté en plastique. Sans moi, tu te perds en dix mètres.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Où suis-je ? Ces carrosses endiablés roulent sans chevaux, et ce château ressemble fort au mien.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Pixel",
+          "texte": "T'es à Angers, en 2026. Fais un tour pour te remettre les idées en place : la statue, le boulevard, la porte du château.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Pixel",
+          "texte": "Les losanges dorés te montrent le chemin. Et si tu trouves des croissants, pense à moi.",
+          "effets": [
+            "objectif:Q01.parler_pixel"
+          ]
+        }
       }
     },
     "pixel_rappel": {
       "debut": "a",
       "noeuds": {
-        "a": {"qui": "Pixel", "texte": "Trois repères, Majesté : la statue, le boulevard, la porte du château. Suis les losanges dorés."}
+        "a": {
+          "qui": "Pixel",
+          "texte": "Trois repères, Majesté : la statue, le boulevard, la porte du château. Suis les losanges dorés."
+        }
       }
     },
     "pixel_accueil": {
       "debut": "a",
       "noeuds": {
-        "a": {"qui": "Pixel", "texte": "Le type à casquette devant la porte, c'est l'accueil. Bon courage : il est plus coriace que la muraille."}
+        "a": {
+          "qui": "Pixel",
+          "texte": "Le type à casquette devant la porte, c'est l'accueil. Bon courage : il est plus coriace que la muraille."
+        }
       }
     },
     "pixel_apres": {
       "debut": "a",
       "noeuds": {
-        "a": {"qui": "Pixel", "texte": "Le BAP, c'est le Bureau des Anomalies Personnelles, près du Ralliement. Demande Madame Tampon. Et ne dis pas que tu viens de ma part."}
+        "a": {
+          "qui": "Pixel",
+          "texte": "Le BAP, c'est le Bureau des Anomalies Personnelles, près du Ralliement. Demande Madame Tampon. Et ne dis pas que tu viens de ma part."
+        }
       }
     },
     "agent_avant": {
       "debut": "a",
       "noeuds": {
-        "a": {"qui": "Agent d'accueil", "texte": "Bonjour monsieur ! Joli costume. La visite commence à la porte, juste derrière moi."}
+        "a": {
+          "qui": "Agent d'accueil",
+          "texte": "Bonjour monsieur ! Joli costume. La visite commence à la porte, juste derrière moi."
+        }
       }
     },
     "agent_apres": {
       "debut": "a",
       "noeuds": {
-        "a": {"qui": "Agent d'accueil", "texte": "C'est toujours quinze euros, monsieur. Le BAP est près de la place du Ralliement."}
+        "a": {
+          "qui": "Agent d'accueil",
+          "texte": "C'est toujours quinze euros, monsieur. Le BAP est près de la place du Ralliement."
+        }
       }
     },
     "agent_accueil": {
       "debut": "a",
       "noeuds": {
-        "a": {"qui": "Agent d'accueil", "texte": "Bonjour monsieur ! Bienvenue au château d'Angers. Votre billet, s'il vous plaît.", "suite": "b"},
-        "b": {"qui": "René", "texte": "Un billet ? Je suis le propriétaire des lieux.", "suite": "c"},
-        "c": {"qui": "Agent d'accueil", "texte": "Bien sûr. C'est quinze euros, ou alors un justificatif.", "suite": "d"},
-        "d": {"qui": "René", "texte": "Comment ça, quinze euros ? Je vous ai déjà payé les murailles !", "suite": "e"},
-        "e": {"qui": "René", "texte": "…", "choix": [
-          {"texte": "Présenter sa couronne", "vers": "f1"},
-          {"texte": "Réciter son titre", "vers": "f2"},
-          {"texte": "Accepter le dépliant qu'il vous tend", "vers": "f3"}
-        ]},
-        "f1": {"qui": "Agent d'accueil", "texte": "Très jolie. La boutique vend les mêmes, en mousse, à neuf euros quatre-vingt-dix.", "effets": ["drapeau:accueil_couronne"], "suite": "g"},
-        "f2": {"qui": "René", "texte": "René, par la grâce de Dieu roi de Jérusalem et de Sicile, duc d'Anjou, de Bar et de Lorraine, comte de Provence.", "effets": ["drapeau:accueil_titre"], "suite": "f2b"},
-        "f2b": {"qui": "Agent d'accueil", "texte": "C'est noté. Il me manque juste un justificatif de domicile de moins de trois mois.", "suite": "g"},
-        "f3": {"qui": "René", "texte": "Ce portrait sur votre dépliant… c'est moi ! Avec de bien grands yeux.", "effets": ["drapeau:accueil_depliant"], "suite": "g"},
-        "g": {"qui": "Agent d'accueil", "texte": "Écoutez, sans papiers je ne peux rien pour vous. Gardez le dépliant, et allez voir le BAP, le Bureau des Anomalies Personnelles, près du Ralliement.", "effets": ["objet:depliant"], "suite": "h"},
-        "h": {"qui": "Agent d'accueil", "texte": "Ils adorent les cas comme le vôtre.", "suite": "i"},
-        "i": {"qui": "René", "texte": "Je consignerai tout cela dans un journal. Je l'appellerai : « Les Emmerdes Royales ».", "effets": ["objectif:Q01.parler_accueil"]}
+        "a": {
+          "qui": "Agent d'accueil",
+          "texte": "Bonjour monsieur ! Bienvenue au château d'Angers. Votre billet, s'il vous plaît.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Un billet ? Je suis le propriétaire des lieux.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Agent d'accueil",
+          "texte": "Bien sûr. C'est quinze euros, ou alors un justificatif.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Comment ça, quinze euros ? Je vous ai déjà payé les murailles !",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Présenter sa couronne",
+              "vers": "f1"
+            },
+            {
+              "texte": "Réciter son titre",
+              "vers": "f2"
+            },
+            {
+              "texte": "Accepter le dépliant qu'il vous tend",
+              "vers": "f3"
+            }
+          ]
+        },
+        "f1": {
+          "qui": "Agent d'accueil",
+          "texte": "Très jolie. La boutique vend les mêmes, en mousse, à neuf euros quatre-vingt-dix.",
+          "effets": [
+            "drapeau:accueil_couronne"
+          ],
+          "suite": "g"
+        },
+        "f2": {
+          "qui": "René",
+          "texte": "René, par la grâce de Dieu roi de Jérusalem et de Sicile, duc d'Anjou, de Bar et de Lorraine, comte de Provence.",
+          "effets": [
+            "drapeau:accueil_titre"
+          ],
+          "suite": "f2b"
+        },
+        "f2b": {
+          "qui": "Agent d'accueil",
+          "texte": "C'est noté. Il me manque juste un justificatif de domicile de moins de trois mois.",
+          "suite": "g"
+        },
+        "f3": {
+          "qui": "René",
+          "texte": "Ce portrait sur votre dépliant… c'est moi ! Avec de bien grands yeux.",
+          "effets": [
+            "drapeau:accueil_depliant"
+          ],
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Agent d'accueil",
+          "texte": "Écoutez, sans papiers je ne peux rien pour vous. Gardez le dépliant, et allez voir le BAP, le Bureau des Anomalies Personnelles, près du Ralliement.",
+          "effets": [
+            "objet:depliant"
+          ],
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Agent d'accueil",
+          "texte": "Ils adorent les cas comme le vôtre.",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "Je consignerai tout cela dans un journal. Je l'appellerai : « Les Emmerdes Royales ».",
+          "effets": [
+            "objectif:Q01.parler_accueil"
+          ]
+        }
       }
+    },
+    "pixel_q03": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "T'as des papiers, maintenant ? La classe. Méfie-toi du type au sourire fluo sur la place : il vend même l'air qu'on respire."
+        }
+      }
+    },
+    "tampon_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Tampon",
+          "texte": "Guichet du BAP. Sans convocation, je ne vous vois pas. Vous êtes transparent, administrativement parlant."
+        }
+      }
+    },
+    "tampon_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Tampon",
+          "texte": "Suivant ! Bureau des Anomalies Personnelles, guichet unique. Nom, prénom, siècle.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "René d'Anjou. Né le seize janvier mil quatre cent neuf, au château d'Angers.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Madame Tampon",
+          "texte": "Votre date de naissance n'est pas acceptée.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Je peux revenir demain avec ma mère si vous insistez.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Madame Tampon",
+          "texte": "Le système vous déclare décédé depuis 1480. Or un décédé n'existe pas, et un inexistant ne dépose pas de dossier.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Madame Tampon",
+          "texte": "Il me faut quatre pièces, classées dans les bons dossiers. Ou alors mon tampon « Exception »… mais je l'ai perdu quelque part sous ces formulaires.",
+          "effets": [
+            "objectif:Q02.parler_tampon"
+          ]
+        }
+      }
+    },
+    "tampon_dossier": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Tampon",
+          "texte": "Alors, ce dossier ? On classe vos quatre pièces, ou vous préférez fouiller mes piles de formulaires ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Classer les quatre pièces",
+              "vers": "c"
+            },
+            {
+              "texte": "Chercher le tampon « Exception »",
+              "vers": "d"
+            },
+            {
+              "texte": "Plus tard",
+              "vers": "e"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Madame Tampon",
+          "texte": "Parfait. Attention, je ne répète jamais. Enfin si, mais en soupirant.",
+          "effets": [
+            "epreuve:classement_bap"
+          ]
+        },
+        "d": {
+          "qui": "Madame Tampon",
+          "texte": "Il est sous une des trois piles, autour du guichet. Ne mélangez rien : c'est classé par ordre de désespoir."
+        },
+        "e": {
+          "qui": "Madame Tampon",
+          "texte": "Prenez votre temps. Le guichet ne ferme jamais. C'est bien le problème."
+        }
+      }
+    },
+    "tampon_contradiction": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Tampon",
+          "texte": "Vos pièces sont classées. Reste un détail : le système dit « décédé en 1480 », donc inexistant. Et un inexistant n'a pas de dossier.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je ne suis pas mort : voyez, je respire. »",
+              "vers": "n1"
+            },
+            {
+              "texte": "« Pour mourir en 1480, il a bien fallu que j'existe. Mort ne veut pas dire inexistant. »",
+              "vers": "ok"
+            },
+            {
+              "texte": "« Alors supprimez ce système. »",
+              "vers": "n2"
+            }
+          ]
+        },
+        "n1": {
+          "qui": "Madame Tampon",
+          "texte": "Le système dit le contraire, et le système a plus de tampons que vous.",
+          "suite": "b"
+        },
+        "n2": {
+          "qui": "Madame Tampon",
+          "texte": "Il faudrait le formulaire de suppression. Il est dans le système.",
+          "suite": "b"
+        },
+        "ok": {
+          "qui": "Madame Tampon",
+          "texte": "Décédé, donc ayant existé… Donc existant, mais très en retard. C'est… recevable ! Je valide.",
+          "suite": "z"
+        },
+        "z": {
+          "qui": "Madame Tampon",
+          "texte": "Il ne reste qu'à imprimer votre carte. Oh non. L'imprimante.",
+          "effets": [
+            "drapeau:voie_dossier",
+            "objectif:Q02.dossier"
+          ]
+        }
+      }
+    },
+    "tampon_exception": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Madame, votre tampon. Il dormait sous une pile de formulaires.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Madame Tampon",
+          "texte": "Mon « Exception » ! Trois ans que je le cherche. Avec lui, je peux valider n'importe quoi. Même vous.",
+          "suite": "z"
+        },
+        "z": {
+          "qui": "Madame Tampon",
+          "texte": "Il ne reste qu'à imprimer votre carte. Oh non. L'imprimante.",
+          "effets": [
+            "drapeau:voie_tampon",
+            "objectif:Q02.dossier"
+          ]
+        }
+      }
+    },
+    "tampon_imprimante": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Tampon",
+          "texte": "L'imprimante est à droite du guichet. Elle a trois clapets et un très mauvais caractère. Écoutez-la bien avant d'y toucher."
+        }
+      }
+    },
+    "tampon_fin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Tampon",
+          "texte": "Vous avez calmé l'imprimante ? Personne n'avait réussi depuis le passage à l'euro.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Madame Tampon",
+          "texte": "Voici votre carte d'identité temporaire. « René Ier. Profession : historiquement compliqué. »",
+          "effets": [
+            "objet:carte_identite"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Madame Tampon",
+          "texte": "Et le sceau d'Identité. Ne le perdez pas, il n'y a pas de formulaire pour ça. Enfin si, mais il est perdu aussi.",
+          "effets": [
+            "objet:sceau_identite"
+          ],
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Me voilà reconnu par un guichet. Mon royaume pour un tampon.",
+          "effets": [
+            "objectif:Q02.recevoir_carte"
+          ]
+        }
+      }
+    },
+    "tampon_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Tampon",
+          "texte": "Un certain Clovis Click vous cherche sur la place. Un conseil de fonctionnaire : ne signez rien."
+        }
+      }
+    },
+    "imprimante_repos": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Une boîte grise qui ronronne. Elle a l'air de me juger."
+        }
+      }
+    },
+    "imprimante_calme": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "L'imprimante",
+          "texte": "Bzz. Prête. Niveau de motivation : acceptable."
+        }
+      }
+    },
+    "imprimante_boss": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "L'imprimante",
+          "texte": "BZZZT. CARTOUCHE DE MOTIVATION VIDE. VEUILLEZ INSÉRER UNE RAISON DE VIVRE.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Cette machine crache du parchemin comme un dragon. Il faut refermer ses clapets, dans l'ordre où elle couine.",
+          "effets": [
+            "epreuve:imprimante_bap"
+          ]
+        }
+      }
+    },
+    "pile_rien": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Des formulaires. Des milliers de formulaires. Mon chancelier en pleurerait de joie."
+        }
+      }
+    },
+    "pile_sandwich": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Sous cette pile : un casse-croûte fossilisé et un formulaire de demande de formulaire. Pas de tampon."
+        }
+      }
+    },
+    "pile_pigeons": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Des réclamations de pigeons, signées d'une patte. Pas de tampon non plus."
+        }
+      }
+    },
+    "pile_tampon": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un tampon de bois, gravé « EXCEPTION ». Le voilà ! Rapportons-le à cette dame.",
+          "effets": [
+            "drapeau:tampon_trouve",
+            "objet:tampon_exception"
+          ]
+        }
+      }
+    }
+  },
+  "objets": {
+    "depliant": "un dépliant touristique à votre effigie",
+    "tampon_exception": "le tampon « Exception » de Madame Tampon",
+    "carte_identite": "une carte d'identité temporaire : « René Ier. Profession : historiquement compliqué. »",
+    "sceau_identite": "le sceau d'IDENTITÉ"
+  },
+  "sceaux": [
+    "sceau_identite",
+    "sceau_parole",
+    "sceau_memoire",
+    "sceau_rythme",
+    "sceau_libre_arbitre"
+  ],
+  "epreuves": {
+    "classement_bap": {
+      "type": "classement",
+      "titre": "Le dossier du roi",
+      "consigne": "Rangez chaque pièce dans le bon dossier de Madame Tampon. Aucune limite de temps.",
+      "ensuite": "tampon",
+      "dossiers": [
+        "Signes extérieurs de royauté",
+        "Photographie non conforme",
+        "Témoin à plumes",
+        "Anomalie constatée"
+      ],
+      "pieces": [
+        {
+          "nom": "La couronne",
+          "texte": "Or, fleurs de lys, légèrement cabossée par six siècles de voyage.",
+          "dossier": 0,
+          "indice": "Madame Tampon soupire : « Une couronne, ça se porte sur la tête. C'est un signe extérieur. »",
+          "bravo": "« Signe extérieur de royauté. Noté. »"
+        },
+        {
+          "nom": "Le portrait du dépliant",
+          "texte": "Votre visage, dessiné avec d'immenses yeux brillants.",
+          "dossier": 1,
+          "indice": "« C'est une image de vous. Mal faite, mais une image. »",
+          "bravo": "« Photographie non conforme : yeux trop grands. Noté. »"
+        },
+        {
+          "nom": "La déposition de Pixel",
+          "texte": "« Je jure que ce type est bizarre mais réglo. » Signé d'une patte.",
+          "dossier": 2,
+          "indice": "« Un pigeon qui témoigne. Réfléchissez : il a des plumes. »",
+          "bravo": "« Témoin à plumes. Recevable depuis la réforme de 2019. »"
+        },
+        {
+          "nom": "Le bulletin d'anomalie",
+          "texte": "« Individu réaliste dans une ville dessinée. Sans contour. »",
+          "dossier": 3,
+          "indice": "« Un bulletin d'anomalie va dans… allons, un effort. »",
+          "bravo": "« Anomalie constatée. Dossier complet ! »"
+        }
+      ]
+    },
+    "imprimante_bap": {
+      "type": "sequence",
+      "titre": "L'imprimante en furie",
+      "consigne": "Elle couine trois fois. Refermez ses clapets dans le même ordre. Chaque clapet a son son, sa couleur et son nom.",
+      "objectif": "Q02.imprimante",
+      "ensuite": "tampon",
+      "boutons": [
+        "Clapet du bas",
+        "Clapet du milieu",
+        "Clapet du haut"
+      ],
+      "ordre": [
+        2,
+        0,
+        1
+      ],
+      "erreur": "L'imprimante vous crache une rame de papier au visage. On recommence.",
+      "indice": "haut, puis bas, puis milieu."
+    }
+  },
+  "curiosites": {
+    "banc": {
+      "nom": "le banc",
+      "rayon": 2.2,
+      "repliques": [
+        "René : « Un banc public. Chez moi, on ne s'assied pas avant le roi. Ici, tout le monde s'assied avant moi. »",
+        "René : « Du bois, du fer, et pas un coussin. Ce siècle manque de velours. »"
+      ]
+    },
+    "poubelle": {
+      "nom": "la poubelle",
+      "rayon": 2.0,
+      "repliques": [
+        "René : « Un coffre public où chacun dépose ses trésors. Les trésors sentent fort. »",
+        "René : « Trois couvercles de couleur pour trier les ordures. Même mes archives sont moins bien rangées. »"
+      ]
+    },
+    "lampadaire": {
+      "nom": "le lampadaire",
+      "rayon": 2.0,
+      "repliques": [
+        "René : « Une torche sans flamme, qui s'allume seule à la nuit. Gaspard aurait crié au démon. »",
+        "René : « Six cents de ces lanternes dans la ville. Qui paie la chandelle ? »"
+      ]
+    },
+    "borne_incendie": {
+      "nom": "la borne rouge",
+      "rayon": 2.0,
+      "repliques": [
+        "René : « Un petit chevalier rouge, trapu, planté au bord du chemin. Il ne salue pas. »",
+        "René : « On me dit que l'eau en jaillit pour éteindre les feux. Il m'en aurait fallu vingt au château. »"
+      ]
+    },
+    "potelet": {
+      "nom": "le potelet",
+      "rayon": 1.8,
+      "repliques": [
+        "René : « Un pieu dressé pour arrêter les carrosses. Efficace : il vient d'arrêter mon genou. »"
+      ]
+    },
+    "arceau": {
+      "nom": "l'arceau à vélos",
+      "rayon": 2.0,
+      "repliques": [
+        "René : « Une monture de fer à deux roues s'y attache. Elle ne mange pas d'avoine, m'assure-t-on. »",
+        "René : « On enchaîne ici son cheval de fer. Les voleurs de chevaux ont donc survécu aux siècles. »"
+      ]
+    },
+    "statue": {
+      "nom": "la statue",
+      "rayon": 4.5,
+      "geste": "regarder",
+      "repliques": [
+        "René : « Du bronze, un socle, et des pigeons dessus. Voilà donc ce qu'on gagne à régner. »",
+        "René : « Tous ces petits personnages à mes pieds… Mes ancêtres, je crois. Ils ont l'air de s'ennuyer. »"
+      ]
+    },
+    "abribus": {
+      "nom": "l'abri",
+      "rayon": 3.2,
+      "repliques": [
+        "René : « Une petite maison de verre où l'on attend un grand carrosse. Personne n'y parle à personne. »",
+        "René : « Des horaires affichés. Promettre l'heure d'un carrosse, quelle audace ! »"
+      ]
+    },
+    "feu": {
+      "nom": "le feu tricolore",
+      "rayon": 2.2,
+      "repliques": [
+        "René : « Rouge, on s'arrête ; vert, on passe. Enfin un seigneur qu'on écoute sans discuter. »",
+        "René : « Trois lanternes et pas un garde. Mes péages coûtaient plus cher en hommes. »"
+      ]
+    },
+    "boite_lettres": {
+      "nom": "la boîte aux lettres",
+      "rayon": 2.0,
+      "repliques": [
+        "René : « On y glisse ses missives, et un messager jaune les emporte. Sans cheval ! »",
+        "René : « J'ai écrit bien des lettres à la reine. Celle-ci serait arrivée avant moi. »"
+      ]
+    },
+    "fontaine": {
+      "nom": "la fontaine",
+      "rayon": 2.4,
+      "verbe": "boire à",
+      "geste": "boire",
+      "repliques": [
+        "René : « De l'eau claire, offerte à tous. Voilà qui vaut mieux que le guignolet de Gaspard. »",
+        "René : « Je bois. Rien ne se déchire, personne ne voyage dans le temps. Je suis presque déçu. »"
+      ]
+    },
+    "poteau_tram": {
+      "nom": "le poteau du tram",
+      "rayon": 2.0,
+      "repliques": [
+        "René : « Des fils tendus au-dessus de la rue. Le grand serpent de fer y boit sa foudre. »"
+      ]
+    },
+    "terrasse": {
+      "nom": "la terrasse",
+      "rayon": 3.0,
+      "repliques": [
+        "René : « Des tables dehors, sous des toiles. On y boit un breuvage noir et amer en regardant un petit miroir lumineux. »",
+        "René : « Quatre euros le café. À ce prix, j'achetais un cheval. Un petit. »"
+      ]
+    },
+    "voiture_garee": {
+      "nom": "le carrosse sans chevaux",
+      "rayon": 3.0,
+      "repliques": [
+        "René : « Je frappe à la vitre. Pas de cocher, pas de chevaux. Où met-on le foin ? »",
+        "René : « Du fer peint, des roues molles, et une odeur d'enfer. Pourtant tout le monde en veut un. »",
+        "René : « Il dort au bord de la rue comme un gros chien. Je ne le réveillerai pas. »"
+      ]
+    },
+    "arbre": {
+      "nom": "l'arbre",
+      "rayon": 2.4,
+      "repliques": [
+        "René : « Un arbre dans une cage de fer, au milieu des pavés. On l'a mis en prison pour le protéger. »",
+        "René : « J'ai planté des jardins entiers en Anjou. Celui-ci est un descendant, peut-être. Je le salue. »"
+      ]
+    },
+    "passant": {
+      "nom": "cette personne",
+      "rayon": 2.4,
+      "verbe": "saluer",
+      "repliques": [
+        "Passante : « Trop bien, le cosplay ! Mais le rendu est bizarre, non ? »\nRené : « Je ne suis pas rendu, madame. Je suis arrivé. »",
+        "Passant : « Vous faites partie d'une animation de la mairie ? »\nRené : « Je fais partie de l'Histoire de France. C'est presque pareil. »",
+        "Passant : « Pardon, je suis pressé, j'ai un tram. »\nRené : « Tout le monde court après ce tram. Est-il au moins de bonne famille ? »",
+        "Passante : « Vos yeux sont tout petits ! Ça va, vous êtes malade ? »\nRené : « Ce sont les vôtres qui sont immenses, madame. »",
+        "Passant : « On peut faire une photo ? »\nRené : « Si le peintre est rapide. »"
+      ]
+    },
+    "massif": {
+      "nom": "le massif",
+      "rayon": 1.8,
+      "verbe": "sentir",
+      "repliques": [
+        "René : « Des fleurs en pleine rue, et personne pour les garder. Ce peuple est donc honnête, ou distrait. »",
+        "René : « J'ai rapporté la rose de Provins en Anjou, dit-on. Celles-ci n'ont pas l'air au courant. »",
+        "René : « Un buisson taillé au carré. Même la verdure obéit au règlement, ici. »"
+      ]
     }
   }
 }

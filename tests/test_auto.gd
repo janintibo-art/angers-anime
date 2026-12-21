@@ -369,12 +369,18 @@ func _aller(p: Vector3, recul := 0.0, images := 40) -> void:
 	joueur.tangage = -0.12
 	for f in images:
 		await get_tree().physics_frame
+	# L'histoire regarde autour du joueur à chaque image affichée : on lui en laisse deux.
+	await get_tree().process_frame
+	await get_tree().process_frame
 
 
-## Déroule le dialogue ouvert en prenant la réponse n° `reponse` à chaque choix.
-func _derouler(h: Node, reponse: int, image := "") -> void:
+## Déroule le dialogue ouvert. `reponse` : le numéro à prendre à chaque choix, ou une liste
+## de numéros à prendre l'un après l'autre (le dernier sert ensuite pour tous les choix).
+func _derouler(h: Node, reponse: Variant, image := "") -> void:
 	var garde := 0
 	var prise := false
+	var liste: Array = reponse if reponse is Array else [reponse]
+	var rang := 0
 	while h.dialogue.ouvert and garde < 60:
 		garde += 1
 		if h.dialogue.a_des_choix():
@@ -382,11 +388,21 @@ func _derouler(h: Node, reponse: int, image := "") -> void:
 				prise = true
 				h.dialogue.avancer()
 				await _image(image)
-			h.dialogue.choisir(reponse)
+			h.dialogue.choisir(int(liste[mini(rang, liste.size() - 1)]))
+			rang += 1
 		else:
 			h.dialogue.avancer(true)
 		await get_tree().process_frame
 	_verifier(not h.dialogue.ouvert, "un dialogue ne se termine pas")
+
+
+## Attend qu'un dialogue lancé en différé soit ouvert.
+func _attendre_dialogue(h: Node) -> void:
+	for f in 30:
+		if h.dialogue.ouvert:
+			return
+		await get_tree().process_frame
+	_verifier(false, "le dialogue attendu ne s'ouvre pas")
 
 
 func _test_histoire() -> void:
@@ -467,10 +483,95 @@ func _test_histoire() -> void:
 	_verifier(h.quetes.get("Q01", "") == "finie" and h.quetes.get("Q02", "") == "active", "les quêtes ne sont pas reprises")
 	_verifier(h.objets.has("journal"), "les objets ne sont pas repris")
 	_verifier(joueur.global_position.distance_to(ou) < 3.0, "la position n'est pas reprise")
-	# 8. Le BAP : la suite n'existe pas encore, la quête reste ouverte sans bloquer.
+	# 8. Q02 : le guichet du BAP, loin des rails.
+	for cle in ["bap", "tampon", "imprimante", "pile_1", "pile_2", "pile_3"]:
+		_verifier(h.lieux.has(cle) and h.pnj.has(cle) or cle == "bap" and h.lieux.has(cle), "guichet : %s absent" % cle)
+	var site := Vector2(h.lieux["tampon"].x, h.lieux["tampon"].z)
+	_verifier(h._distance_lignes(site, "tram") > 8.0 and h._distance_lignes(site, "route") > 8.0, "le guichet est trop près des voies")
+	_verifier(not h.parler("imprimante") or h.objectif_courant("Q02").get("id", "") == "aller_bap", "imprimante trop tôt")
+	await _derouler(h, 0)
 	await _aller(h.lieux["bap"], 0.0, 50)
 	_verifier(h.faits.has("Q02.aller_bap"), "l'arrivée au BAP n'est pas notée")
-	_verifier(h.quetes.get("Q02", "") == "active", "Q02 ne doit pas se fermer avant d'être écrite")
 	await _image("7_bap")
+	var devant: Vector3 = h.lieux["tampon"] + (h.lieux["bap"] - h.lieux["tampon"]).normalized() * 2.4
+	await _aller(Vector3(devant.x, 0, devant.z), 0.0, 40)
+	_verifier(h.proche == "tampon", "Madame Tampon n'est pas à portée de voix depuis le comptoir")
+	_verifier(h.parler(), "impossible de parler à Madame Tampon")
+	await _derouler(h, 0, "")
+	_verifier(h.objectif_courant("Q02").get("id", "") == "dossier", "après l'accueil, l'objectif n'est pas le dossier")
+	# 8a. Chemin du tampon « Exception », essayé sur une copie de la partie.
+	var copie := [h.quetes.duplicate(true), h.faits.duplicate(true), h.drapeaux.duplicate(true), h.objets.duplicate(true)]
+	for k in [1, 2]:
+		_verifier(h.parler("pile_%d" % k), "pile %d muette" % k)
+		await _derouler(h, 0)
+	_verifier(not h.drapeaux.has("tampon_trouve"), "le tampon sort de la mauvaise pile")
+	_verifier(h.parler("pile_3"), "pile 3 muette")
+	await _derouler(h, 0)
+	_verifier(h.drapeaux.has("tampon_trouve") and h.objets.has("tampon_exception"), "le tampon Exception n'est pas trouvé")
+	_verifier(h.parler("tampon"), "Tampon muette")
+	await _derouler(h, 0)
+	_verifier(h.objectif_courant("Q02").get("id", "") == "imprimante" and h.drapeaux.has("voie_tampon"), "le tampon Exception ne valide pas le dossier")
+	h.quetes = copie[0]
+	h.faits = copie[1]
+	h.drapeaux = copie[2]
+	h.objets = copie[3]
+	# 8b. Chemin du dossier : remettre à plus tard, se tromper, puis classer.
+	_verifier(h.parler("tampon"), "Tampon muette")
+	await _derouler(h, 0)
+	_verifier(h.epreuve.ouverte and joueur.bloque, "l'épreuve de classement ne s'ouvre pas")
+	h.epreuve.fermer(false)
+	_verifier(not joueur.bloque and not h.drapeaux.has("epreuve_classement_bap"), "remettre l'épreuve à plus tard la valide ou bloque le joueur")
+	_verifier(h.parler("tampon"), "Tampon muette")
+	await _derouler(h, 0)
+	await _image("8_classement")
+	h.epreuve.repondre(2)
+	_verifier(h.epreuve.etape == 0 and h.epreuve.erreurs == 1, "une mauvaise réponse fait avancer le classement")
+	for k in 4:
+		h.epreuve.repondre(k)
+	_verifier(not h.epreuve.ouverte and h.drapeaux.has("epreuve_classement_bap"), "le classement juste n'est pas validé")
+	await _attendre_dialogue(h)
+	await _derouler(h, [0, 2, 1], "9_tampon")
+	_verifier(h.objectif_courant("Q02").get("id", "") == "imprimante" and h.drapeaux.has("voie_dossier"), "la contradiction résolue ne valide pas le dossier")
+	# 8c. L'imprimante.
+	await get_tree().process_frame
+	_verifier(h.papiers != null and h.papiers.emitting, "les feuilles ne volent pas")
+	_verifier(h.parler("imprimante"), "imprimante muette")
+	await _derouler(h, 0)
+	_verifier(h.epreuve.ouverte, "l'épreuve de l'imprimante ne s'ouvre pas")
+	for f in 900:
+		if not h.epreuve.en_demonstration and f > 5:
+			break
+		await get_tree().process_frame
+	await _image("10_imprimante")
+	h.epreuve.repondre(0)
+	_verifier(h.epreuve.ouverte and h.epreuve.etape == 0, "une erreur sur l'imprimante n'est pas pardonnée")
+	for k in [2, 0, 1]:
+		h.epreuve.repondre(k)
+	_verifier(not h.epreuve.ouverte and h.objectif_courant("Q02").get("id", "") == "recevoir_carte", "l'imprimante n'est pas calmée")
+	await _attendre_dialogue(h)
+	await _derouler(h, 0)
+	_verifier(h.quetes.get("Q02", "") == "finie" and h.quetes.get("Q03", "") == "active", "Q02 ne se termine pas ou Q03 ne s'ouvre pas")
+	_verifier(h.objets.has("sceau_identite") and h.objets.has("carte_identite"), "sceau ou carte non reçus")
+	await get_tree().process_frame
+	_verifier(not h.papiers.emitting, "les feuilles volent encore")
+	h.basculer_journal()
+	await _image("11_journal")
+	h.basculer_journal()
+	# 9. Le décor : un banc, puis un passant.
+	var banc: Array = principal.objets_ville["banc"][0]
+	await _aller(Vector3(banc[0] + 1.0, 0, banc[1]), 0.0, 6)
+	_verifier(not h.curiosite.is_empty() and h.curiosite[0] == "banc", "le banc n'est pas proposé")
+	_verifier(h.agir() and h.vus.has("banc"), "examiner le banc ne marche pas")
+	var vie := principal.get_node("Vie")
+	for m in vie.mobiles:
+		if m.modele != null and not m.rame_blender:
+			await _aller(m.noeud.global_position + Vector3(1.2, 0, 0), 0.0, 3)
+			_verifier(not h.curiosite.is_empty() and h.curiosite[0] == "passant", "le passant n'est pas proposé")
+			_verifier(h.agir() and m.pause >= 4.0, "saluer le passant ne l'arrête pas")
+			await _image("12_passant")
+			break
+	var fontaine: Array = principal.objets_ville["fontaine"][0]
+	await _aller(Vector3(fontaine[0] + 1.2, 0, fontaine[1]), 0.0, 6)
+	_verifier(h.agir() and h.vus.has("fontaine"), "boire à la fontaine ne marche pas")
 	print("histoire testee")
 	load("res://scripts/histoire.gd").effacer_sauvegarde()
