@@ -587,6 +587,19 @@ def construire(dossier):
 
     occupe_u = unary_union([o.buffer(0) for o in occupe])
 
+    # --- Trottoirs dallés et bordures le long des chaussées --------------------
+    if routes_u is not None:
+        gene = [occupe_u.buffer(0.05)]
+        if eau_u is not None:
+            gene.append(eau_u)
+        if pelouse_u is not None:
+            gene.append(pelouse_u)
+        gene_u = unary_union(gene)
+        trottoir = routes_u.buffer(2.4, quad_segs=2).difference(routes_u).difference(gene_u)
+        s.prisme("s", 0xCBC6BC, Y_ROUTE + 0.015, Y_ROUTE + 0.015, trottoir, simplifier=0.25, style=STYLE_PAVES)
+        bordure = routes_u.buffer(0.22, quad_segs=2).difference(routes_u).difference(gene_u)
+        s.prisme("s", 0xF0ECE2, Y_ROUTE + 0.025, Y_ROUTE + 0.025, bordure, simplifier=0.08)
+
     # --- Côté de chaque mur : 0 rue, 1 pignon (contre un voisin), 2 cour -------
     from shapely import STRtree as _ArbreC
     emprises = [g for o in occupe for g in polygones(o.buffer(0))]

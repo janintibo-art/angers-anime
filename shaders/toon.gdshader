@@ -6,7 +6,7 @@ render_mode cull_back, specular_disabled;
 // UV2 : x = style + 256 * (famille + 8 * (cote + 4 * graine)), y = longueur du mur (m)
 // Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi, 6 moellon.
 // Côtés : 0 rue, 1 pignon aveugle, 2 cour.
-// Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
+// Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 12 face de lucarne (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
 
 uniform vec3 couleur_ombre : source_color = vec3(0.66, 0.68, 0.90);
 uniform float douceur : hint_range(0.001, 0.3) = 0.04;
@@ -107,6 +107,16 @@ void fragment() {
 	int famille = (code / 256) % 8;
 	int cote = (code / 2048) % 4;
 	float graine = float(code / 8192);
+	if (style == 12) {
+		// Face avant d'une lucarne en volume : cadre clair et vitre à petits bois.
+		c = vec3(0.95, 0.94, 0.92);
+		if (UV.x > 0.16 && UV.x < 0.84 && UV.y > 0.1 && UV.y < 0.86) {
+			c = vitre(vec2((UV.x - 0.16) / 0.68, (UV.y - 0.1) / 0.76), hash1(graine + floor(pos_monde.x)));
+			if (abs(UV.x - 0.5) < 0.03 || abs(UV.y - 0.5) < 0.02) {
+				c = vec3(0.95, 0.94, 0.92);
+			}
+		}
+	}
 	float proche = 1.0 - smoothstep(distance_details * 0.7, distance_details, distance_vue);
 
 	if (style != 0 && proche > 0.0) {
@@ -465,7 +475,7 @@ void fragment() {
 		}
 		if (vertical > 0.5 && (style & 16) != 0 && longueur > 2.5) {
 			// Lucarnes dans le comble en ardoise.
-			float cellule = mix(2.8, 4.6, hash1(graine * 28.3));
+			float cellule = 2.8 + 0.2 * float(int(graine) % 10);
 			float n = floor(longueur / cellule);
 			float decal = (longueur - n * cellule) * 0.5;
 			float cu = (u - decal) / cellule;

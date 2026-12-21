@@ -198,6 +198,8 @@ func _prisme(p: Array) -> void:
 					hb = Vector3(b.x - ob.x * pente, y1, b.y - ob.y * pente)
 					normale = Vector3(nn.x, pente / (y1 - y0), nn.y).normalized()
 					haut_pos[a] = Vector2(ha.x, ha.z)
+					if (style & 16) != 0 and avec_relief and longueur > 2.5:
+						_lucarnes(m.bati, a, b, nn, longueur, y0, y1, pente, graine, col)
 				var ua := Vector2(0, y1)
 				var ub := Vector2(longueur, y1)
 				var filant_mur := a_filant and cote == 0 and longueur >= 3.0
@@ -237,6 +239,41 @@ func _prisme(p: Array) -> void:
 			m.bati.triangle(pa, pb, pc, Vector3.UP, col, haut_contour.get(a, Vector3.UP),
 					haut_contour.get(b, Vector3.UP), haut_contour.get(c, Vector3.UP),
 					Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, code_toit)
+
+
+## Lucarnes en volume sur le brisis des toits mansardés, alignées sur celles
+## que dessine le shader (même règle entière pour l'espacement).
+func _lucarnes(tas: Tas, a: Vector2, b: Vector2, nn: Vector2, longueur: float, y0: float, y1: float,
+		pente: float, graine: int, col: Color) -> void:
+	var cellule := 2.8 + 0.2 * float(graine % 10)
+	var n := int(longueur / cellule)
+	if n < 1:
+		return
+	var decal := (longueur - n * cellule) * 0.5
+	var dir := (b - a) / longueur
+	var dehors := Vector3(nn.x, 0, nn.y)
+	var le_long := Vector3(dir.x, 0, dir.y)
+	var angle := atan2(-nn.y, nn.x)
+	var bas := maxf(y1 - 2.6, y0 + 0.15)
+	var hauteur := minf(1.6, y1 - 0.15 - bas)
+	if hauteur < 0.8:
+		return
+	var largeur := minf(cellule * 0.42, 1.7)
+	var fond := pente * (bas + hauteur - y0) / (y1 - y0) + 0.1
+	var profondeur := fond + 0.06
+	var blanc := Color(0.95, 0.94, 0.92)
+	var zero := Vector3.ZERO
+	var u2 := Vector2(float(12 + 8192 * graine), 0)
+	for k in n:
+		var p := a + dir * (decal + (k + 0.5) * cellule)
+		var centre := Vector3(p.x, bas + hauteur * 0.5, p.y) + dehors * (0.06 - profondeur * 0.5)
+		tas.boite(centre, Vector3(profondeur, hauteur, largeur), col, angle)
+		tas.boite(centre + Vector3(0, hauteur * 0.5 + 0.06, 0) + dehors * 0.08, Vector3(profondeur + 0.2, 0.12, largeur + 0.24), col.darkened(0.15), angle)
+		var q0 := Vector3(p.x, bas, p.y) + dehors * 0.075 - le_long * (largeur * 0.5)
+		var q1 := q0 + le_long * largeur
+		var h3 := Vector3(0, hauteur, 0)
+		tas.triangle(q0, q1, q1 + h3, dehors, blanc, zero, zero, zero, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), u2)
+		tas.triangle(q0, q1 + h3, q0 + h3, dehors, blanc, zero, zero, zero, Vector2(0, 0), Vector2(1, 1), Vector2(0, 1), u2)
 
 
 ## Balcon filant en vrai relief : dalle, consoles et garde-corps ajouré.
