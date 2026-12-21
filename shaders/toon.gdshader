@@ -22,6 +22,8 @@ varying vec3 pos_monde;
 varying float vertical;
 varying float distance_vue;
 varying flat float code_plat;
+varying vec3 normale_monde;
+varying float feuillage;
 
 float hash1(float n) {
 	return fract(sin(n * 12.9898) * 43758.5453);
@@ -71,7 +73,9 @@ void vertex() {
 		VERTEX.x += sin(t) * 0.05 * force;
 		VERTEX.z += cos(t * 0.8) * 0.04 * force;
 	}
-	vertical = 1.0 - abs((MODEL_MATRIX * vec4(NORMAL, 0.0)).y);
+	normale_monde = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	feuillage = (vent > 0.0 && VERTEX.y > 2.2) ? 1.0 : 0.0;
+	vertical = 1.0 - abs(normale_monde.y);
 	distance_vue = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
 
@@ -80,6 +84,14 @@ void fragment() {
 	if (COLOR.a < 0.5 && vertical > 0.5) {
 		float b = step(0.70, fract(pos_monde.y / hauteur_bande));
 		c = mix(c, couleur_bande, b);
+	}
+	if (feuillage > 0.5) {
+		// Feuillage façon anime : dessous sombre, dessus clair, touffes éclairées.
+		float touffe = hash2(floor(pos_monde.xz * 1.6) + floor(pos_monde.y * 1.6));
+		float haut_f = smoothstep(-0.35, 0.45, normale_monde.y);
+		c = mix(c * vec3(0.62, 0.74, 0.78), c, haut_f);
+		c = mix(c, c * 1.16 + vec3(0.06, 0.07, 0.0), step(0.6, touffe) * step(0.25, normale_monde.y));
+		c = mix(c, c * 0.86, step(touffe, 0.22) * step(normale_monde.y, 0.5));
 	}
 	int code = int(code_plat + 0.5);
 	int style = code % 256;
@@ -346,7 +358,19 @@ void fragment() {
 							detail = teinte_volet * 0.6;
 						}
 					} else if (cadre > 0.5) {
-						detail = mix(bois, vitre(vec2((fx - x0) / largeur_f, yf), g), verre);
+						float xw = (fx - x0) / largeur_f;
+						vec3 verre_c = vitre(vec2(xw, yf), g);
+						if (g > 0.42 && g < 0.74 && abs(xw - 0.5) > 0.47 - 0.3 * yf) {
+							// Rideaux clairs retenus sur les côtés.
+							verre_c = mix(verre_c, hash1(g * 31.0) > 0.5 ? vec3(0.97, 0.95, 0.90) : vec3(0.93, 0.88, 0.80), 0.86);
+						} else if (g > 0.9) {
+							// Pièce éclairée : lueur chaude derrière la vitre.
+							verre_c = mix(verre_c, vec3(1.0, 0.86, 0.56), 0.5);
+						} else if (g < 0.2) {
+							// Intérieur sombre.
+							verre_c *= 0.72;
+						}
+						detail = mix(bois, verre_c, verre);
 						float petits_bois = famille == 1 ? 6.0 : (type_f == 3.0 ? 3.0 : 2.0);
 						float pb_y = famille == 1 ? 4.0 : (type_f == 1.0 ? 3.0 : (type_f == 2.0 ? 1.0 : 2.0));
 						if (verre > 0.5 && (abs(fract((fx - x0) / largeur_f * petits_bois) - 0.5) > 0.47 || abs(fract(yf * pb_y) - 0.5) > 0.47)) {
@@ -397,6 +421,14 @@ void fragment() {
 				if (cote != 1 && hash1(graine * 19.9) > 0.45 && longueur > 5.0 && famille != 3 && abs(u - cellule) < 0.055 && y < y_haut - 0.5 && (y > h_etage || (st & 2) == 0)) {
 					detail = vec3(0.52, 0.56, 0.62) * (1.0 - 0.25 * step(fract(y / 1.8), 0.05));
 				}
+			}
+			// Lumière : façade plus sombre au pied, plus claire en haut, ombre sous la corniche et sous le balcon.
+			detail *= mix(0.90, 1.04, smoothstep(0.0, 9.0, y));
+			if (cote != 1 && famille != 3 && y > y_haut - 0.95 && y < y_haut - 0.35) {
+				detail *= mix(0.80, 1.0, (y_haut - 0.35 - y) / 0.6);
+			}
+			if (filant && y < etage_filant * h_etage - 0.14 && y > etage_filant * h_etage - 0.75) {
+				detail *= mix(0.80, 1.0, (etage_filant * h_etage - 0.14 - y) / 0.61);
 			}
 		} else if (vertical > 0.5 && (style & 4) != 0 && longueur > 3.0) {
 			// Grandes baies d'église, vitraux colorés.

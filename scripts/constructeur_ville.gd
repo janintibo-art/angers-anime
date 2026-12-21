@@ -155,6 +155,14 @@ func _prisme(p: Array) -> void:
 
 	var visible := type_ != "x"
 	var haut_contour := {}
+	# Comble mansardé : le haut des murs d'ardoise rentre vers l'intérieur (brisis incliné).
+	var pente := 0.0
+	if visible and (style & STYLE_ARDOISE) != 0 and (style & 1) == 0 and y1 - y0 > 1.2:
+		var boite_pts := Rect2(points[0], Vector2.ZERO)
+		for pt in points:
+			boite_pts = boite_pts.expand(pt)
+		pente = minf(0.85, minf(boite_pts.size.x, boite_pts.size.y) * 0.14)
+	var haut_pos := {}
 	for anneau in anneaux:
 		var n_pts: int = anneau.size() / 2
 		var pts: Array[Vector2] = []
@@ -185,6 +193,11 @@ func _prisme(p: Array) -> void:
 				var ob_haut := Vector3(ob.x, 0.6, ob.y)
 				var cote: int = int(cotes[no_mur]) if no_mur < cotes.size() else 0
 				var u2 := Vector2(code + 2048.0 * cote if style != 0 else 0.0, longueur)
+				if pente > 0.0:
+					ha = Vector3(a.x - oa.x * pente, y1, a.y - oa.y * pente)
+					hb = Vector3(b.x - ob.x * pente, y1, b.y - ob.y * pente)
+					normale = Vector3(nn.x, pente / (y1 - y0), nn.y).normalized()
+					haut_pos[a] = Vector2(ha.x, ha.z)
 				var ua := Vector2(0, y1)
 				var ub := Vector2(longueur, y1)
 				var filant_mur := a_filant and cote == 0 and longueur >= 3.0
@@ -213,6 +226,13 @@ func _prisme(p: Array) -> void:
 		var pb := Vector3(b.x, y1, b.y)
 		var pc := Vector3(c.x, y1, c.y)
 		m.collisions.append_array([pa, pb, pc])
+		if pente > 0.0:
+			var a2: Vector2 = haut_pos.get(a, a)
+			var b2: Vector2 = haut_pos.get(b, b)
+			var c2: Vector2 = haut_pos.get(c, c)
+			pa = Vector3(a2.x, y1, a2.y)
+			pb = Vector3(b2.x, y1, b2.y)
+			pc = Vector3(c2.x, y1, c2.y)
 		if visible:
 			m.bati.triangle(pa, pb, pc, Vector3.UP, col, haut_contour.get(a, Vector3.UP),
 					haut_contour.get(b, Vector3.UP), haut_contour.get(c, Vector3.UP),
