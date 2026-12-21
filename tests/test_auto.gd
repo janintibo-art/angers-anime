@@ -111,6 +111,50 @@ func _test_interieurs() -> void:
 
 func _captures() -> void:
 	DirAccess.make_dir_recursive_absolute("user://captures")
+	# Portraits du personnage modelé dans Blender : de face au repos, de trois quarts en course.
+	if joueur.corps_visuel.has_meta("anim"):
+		joueur.aller_au_lieu(5)
+		var anim_j: AnimationPlayer = joueur.corps_visuel.get_meta("anim")
+		var longueur_bras: float = joueur.bras.spring_length
+		joueur.bras.spring_length = 2.3
+		joueur.set_physics_process(false)
+		for vue_p in [["face", PI, "repos", 0.0], ["course", PI * 0.72, "course", 0.22], ["marche", PI * 1.3, "marche", 0.3], ["dos", 0.0, "marche", 0.75]]:
+			joueur.lacet = 0.6
+			joueur.tangage = -0.08
+			joueur.corps_visuel.rotation.y = joueur.lacet + vue_p[1]
+			anim_j.play(vue_p[2])
+			anim_j.seek(vue_p[3], true)
+			anim_j.pause()
+			for f in 12:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("user://captures/perso_%s.png" % vue_p[0])
+		joueur.bras.spring_length = longueur_bras
+		joueur.set_physics_process(true)
+		# Les passants : on se place à côté de ceux qui ont un modèle Blender.
+		var vie_n := principal.get_node_or_null("Vie")
+		var faits := 0
+		if vie_n:
+			for mob in vie_n.mobiles:
+				if mob.modele == null or faits >= 4:
+					continue
+				var pm: Vector3 = mob.noeud.global_position
+				var devant: Vector3 = -mob.noeud.global_basis.z.normalized()
+				joueur.global_position = pm + devant * 3.2 + Vector3(0, 0.3, 0)
+				joueur.velocity = Vector3.ZERO
+				joueur.lacet = atan2(devant.x, devant.z) + 0.5
+				joueur.tangage = -0.05
+				joueur.corps_visuel.visible = false
+				joueur.bras.spring_length = 0.6
+				for f in 5:
+					await get_tree().process_frame
+				await RenderingServer.frame_post_draw
+				get_viewport().get_texture().get_image().save_png("user://captures/passant_%d.png" % faits)
+				faits += 1
+			joueur.corps_visuel.visible = true
+			joueur.bras.spring_length = longueur_bras
+	if OS.get_cmdline_user_args().has("--perso-seul"):
+		return
 	var inter_c: Node3D = principal.get_node("Interieurs")
 	for id in inter_c.portes:
 		if inter_c.portes[id].has("haut"):

@@ -1,0 +1,310 @@
+"""Fabrique les personnages du jeu avec Blender (module bpy) et les exporte en glTF.
+
+Utilisation :  python3 outils/blender/personnages.py modeles
+(ou, avec Blender installé :  blender -b -P outils/blender/personnages.py -- modeles)
+
+Chaque personnage est un seul maillage en couleurs de sommet (le shader toon du jeu
+les lit), attaché à un squelette, avec trois animations en boucle : repos, marche, course.
+Le visage regarde vers +Y dans Blender, donc vers -Z dans Godot.
+"""
+import math
+import sys
+
+import bpy
+import bmesh
+from mathutils import Matrix, Quaternion, Vector
+
+
+def lin(hexa):
+    """Couleur 0xRRGGBB pour la couche de couleurs de sommet (Blender la convertit lui-même en linéaire à l'export)."""
+    return (((hexa >> 16) & 255) / 255.0, ((hexa >> 8) & 255) / 255.0, (hexa & 255) / 255.0, 1.0)
+
+
+class Modele:
+    def __init__(self):
+        self.bm = bmesh.new()
+        self.couleur = self.bm.loops.layers.color.new("Col")
+        self.os = self.bm.verts.layers.int.new("os")
+        self.noms_os = []
+
+    def _indice(self, nom):
+        if nom not in self.noms_os:
+            self.noms_os.append(nom)
+        return self.noms_os.index(nom)
+
+    def _finir(self, sommets, couleur, nom_os, matrice):
+        i = self._indice(nom_os)
+        c = lin(couleur)
+        faces = set()
+        for v in sommets:
+            v.co = matrice @ v.co
+            v[self.os] = i
+            for f in v.link_faces:
+                faces.add(f)
+        for f in faces:
+            f.smooth = True
+            for l in f.loops:
+                l[self.couleur] = c
+        return sommets
+
+    def boule(self, centre, rayons, couleur, nom_os, segs=12, anneaux=8, garder=None, rot=None):
+        r = bmesh.ops.create_uvsphere(self.bm, u_segments=segs, v_segments=anneaux, radius=1.0)
+        m = Matrix.Translation(Vector(centre)) @ (rot or Matrix.Identity(4)) @ Matrix.Diagonal((rayons[0], rayons[1], rayons[2], 1.0))
+        sommets = self._finir(r["verts"], couleur, nom_os, m)
+        if garder:
+            bmesh.ops.delete(self.bm, geom=[v for v in sommets if not garder(v.co)], context="VERTS")
+
+    def tube(self, a, b, r1, r2, couleur, nom_os, segs=10, aplati=1.0):
+        a, b = Vector(a), Vector(b)
+        axe = b - a
+        r = bmesh.ops.create_cone(self.bm, cap_ends=True, cap_tris=True, segments=segs, radius1=r1, radius2=max(r2, 0.0005), depth=axe.length)
+        rot = Vector((0, 0, 1)).rotation_difference(axe.normalized()).to_matrix().to_4x4()
+        m = Matrix.Translation((a + b) / 2) @ rot @ Matrix.Diagonal((1.0, aplati, 1.0, 1.0))
+        self._finir(r["verts"], couleur, nom_os, m)
+
+    def membre(self, a, b, r1, r2, couleur, nom_os):
+        """Segment de bras ou de jambe, avec une boule à l'articulation du haut."""
+        self.tube(a, b, r1, r2, couleur, nom_os)
+        self.boule(a, (r1, r1, r1), couleur, nom_os, 10, 6)
+
+
+GROSSEUR_TETE = 1.22
+
+SQUELETTE = {
+    # nom : (tête, queue, parent)
+    "bassin": ((0, 0, 0.90), (0, 0, 1.00), None),
+    "torse": ((0, 0, 1.00), (0, 0, 1.36), "bassin"),
+    "tete": ((0, 0, 1.40), (0, 0, 1.70), "torse"),
+}
+for cote, sx in (("G", 1.0), ("D", -1.0)):
+    SQUELETTE["bras_" + cote] = ((sx * 0.215, 0, 1.30), (sx * 0.235, 0, 1.03), "torse")
+    SQUELETTE["avant_bras_" + cote] = ((sx * 0.235, 0, 1.03), (sx * 0.245, 0.02, 0.80), "bras_" + cote)
+    SQUELETTE["cuisse_" + cote] = ((sx * 0.09, 0, 0.88), (sx * 0.09, 0, 0.47), "bassin")
+    SQUELETTE["tibia_" + cote] = ((sx * 0.09, 0, 0.47), (sx * 0.09, 0, 0.08), "cuisse_" + cote)
+    SQUELETTE["pied_" + cote] = ((sx * 0.09, 0, 0.08), (sx * 0.09, 0.14, 0.03), "tibia_" + cote)
+
+
+def construire_maillage(p):
+    """p : dictionnaire de couleurs et d'options (voir PERSONNAGES)."""
+    m = Modele()
+    peau, haut, bas, cheveux = p["peau"], p["haut"], p["bas"], p["cheveux"]
+    chaussure, accent, iris = p.get("chaussure", 0x2A2A30), p.get("accent", 0xF2C94C), p.get("iris", 0x3A2A22)
+    jupe = p.get("jupe", False)
+    manches_courtes = p.get("manches_courtes", False)
+    # Bassin et torse.
+    m.boule((0, 0, 0.92), (0.155, 0.11, 0.115), bas, "bassin")
+    m.tube((0, 0, 0.95), (0, 0, 1.30), 0.14, 0.175, haut, "torse", 12, 0.66)
+    m.boule((0, 0, 1.30), (0.185, 0.11, 0.085), haut, "torse")
+    m.boule((0, 0, 0.99), (0.145, 0.10, 0.06), haut, "torse")
+    m.tube((0, 0, 1.33), (0, 0, 1.45), 0.047, 0.045, peau, "torse", 8)
+    if p.get("echarpe"):
+        m.boule((0, 0.005, 1.385), (0.10, 0.10, 0.05), accent, "torse", 12, 6)
+        m.tube((0.05, 0.09, 1.38), (0.07, 0.115, 1.16), 0.035, 0.03, accent, "torse", 6, 0.5)
+    else:
+        m.boule((0, 0, 1.365), (0.085, 0.075, 0.03), p.get("col", haut), "torse", 10, 6)
+    if p.get("sac"):
+        m.boule((0, -0.15, 1.14), (0.125, 0.075, 0.16), accent, "torse", 10, 8)
+        m.boule((0, -0.20, 1.08), (0.08, 0.04, 0.07), p.get("sac2", 0x6B4F3A), "torse", 8, 6)
+        for sx in (1, -1):
+            m.tube((sx * 0.11, -0.08, 1.33), (sx * 0.12, 0.085, 1.22), 0.022, 0.022, p.get("sac2", 0x6B4F3A), "torse", 6)
+    if jupe:
+        m.tube((0, 0, 0.60), (0, 0, 0.99), 0.27, 0.135, bas, "bassin", 14, 0.85)
+    # Jambes.
+    jambe = peau if jupe or p.get("short") else bas
+    for cote, sx in (("G", 1.0), ("D", -1.0)):
+        x = sx * 0.09
+        m.membre((x, 0, 0.88), (x, 0, 0.47), 0.086, 0.064, bas if not jupe else peau, "cuisse_" + cote)
+        m.membre((x, 0, 0.47), (x, 0, 0.08), 0.064, 0.046, jambe, "tibia_" + cote)
+        if jupe or p.get("short"):
+            m.tube((x, 0, 0.09), (x, 0, 0.30 if jupe else 0.16), 0.05, 0.056, p.get("chaussette", 0xF2F2F2), "tibia_" + cote)
+        m.boule((x, 0.045, 0.05), (0.066, 0.13, 0.05), chaussure, "pied_" + cote, 10, 6)
+        m.boule((x, 0.0, 0.085), (0.056, 0.07, 0.05), chaussure, "pied_" + cote, 10, 6)
+        # Bras.
+        ep, coude, poignet = (sx * 0.205, 0, 1.30), (sx * 0.235, 0, 1.03), (sx * 0.245, 0.02, 0.80)
+        m.membre(ep, coude, 0.058, 0.048, haut, "bras_" + cote)
+        m.membre(coude, poignet, 0.048, 0.038, peau if manches_courtes else haut, "avant_bras_" + cote)
+        m.boule((sx * 0.247, 0.03, 0.745), (0.036, 0.045, 0.056), peau, "avant_bras_" + cote, 8, 6)
+    # Tête : grand crâne, petit menton, grands yeux.
+    m.boule((0, 0, 1.56), (0.150, 0.155, 0.165), peau, "tete", 16, 12)
+    m.boule((0, 0.022, 1.485), (0.108, 0.118, 0.09), peau, "tete", 14, 8)
+    for sx in (1, -1):
+        m.boule((sx * 0.062, 0.137, 1.552), (0.040, 0.012, 0.054), 0xFFFFFF, "tete", 10, 8)
+        m.boule((sx * 0.060, 0.142, 1.548), (0.030, 0.012, 0.045), iris, "tete", 10, 8)
+        m.boule((sx * 0.060, 0.147, 1.546), (0.017, 0.010, 0.028), 0x15121C, "tete", 8, 6)
+        m.boule((sx * 0.060 + 0.013, 0.152, 1.568), (0.010, 0.006, 0.012), 0xFFFFFF, "tete", 6, 4)
+        m.boule((sx * 0.062, 0.139, 1.612), (0.040, 0.010, 0.008), cheveux, "tete", 8, 4)
+        m.boule((sx * 0.153, 0.0, 1.54), (0.02, 0.035, 0.045), peau, "tete", 8, 6)
+    m.boule((0, 0.143, 1.478), (0.017, 0.006, 0.006), 0x8A4A48, "tete", 8, 4)
+    # Cheveux : une calotte ouverte sur le visage, des mèches, puis la coiffure.
+    m.boule((0, -0.012, 1.588), (0.168, 0.176, 0.162), cheveux, "tete", 16, 12,
+            garder=lambda co: not (co.y > 0.055 and co.z < 1.655) and co.z > 1.47)
+    for k, x in enumerate((-0.105, -0.055, 0.0, 0.055, 0.105)):
+        bas_meche = 1.60 if k % 2 == 0 else 1.615
+        m.tube((x * 0.92, 0.125, 1.68), (x * 1.12, 0.163, bas_meche), 0.05, 0.0, cheveux, "tete", 6, 0.55)
+    for sx in (1, -1):
+        m.tube((sx * 0.135, 0.07, 1.66), (sx * 0.158, 0.085, 1.47), 0.045, 0.0, cheveux, "tete", 6, 0.6)
+    coiffure = p.get("coiffure", "court")
+    if coiffure == "court":
+        for k in range(7):
+            a = -2.4 + k * 0.8
+            m.tube((0.10 * math.cos(a), -0.06 + 0.06 * math.sin(a), 1.69), (0.19 * math.cos(a), -0.10 + 0.10 * math.sin(a), 1.76 - 0.03 * (k % 2)), 0.05, 0.0, cheveux, "tete", 6)
+        for k in range(5):
+            x = -0.11 + k * 0.055
+            m.tube((x, -0.13, 1.52), (x * 1.2, -0.19, 1.43), 0.045, 0.0, cheveux, "tete", 6)
+    elif coiffure == "carre":
+        m.boule((0, -0.03, 1.50), (0.172, 0.165, 0.12), cheveux, "tete", 14, 8, garder=lambda co: co.y < 0.07)
+    elif coiffure == "queue":
+        m.boule((0, -0.19, 1.66), (0.05, 0.05, 0.05), p.get("accent", 0xE45B5B), "tete", 8, 6)
+        m.tube((0, -0.20, 1.66), (0, -0.30, 1.50), 0.06, 0.055, cheveux, "tete", 8)
+        m.tube((0, -0.30, 1.50), (0, -0.27, 1.28), 0.055, 0.0, cheveux, "tete", 8)
+        m.boule((0, -0.30, 1.50), (0.056, 0.056, 0.056), cheveux, "tete", 8, 6)
+    elif coiffure == "long":
+        m.tube((0, -0.10, 1.56), (0, -0.115, 1.10), 0.15, 0.12, cheveux, "tete", 12, 0.5)
+        for sx in (1, -1):
+            m.tube((sx * 0.13, 0.03, 1.55), (sx * 0.135, 0.075, 1.22), 0.04, 0.0, cheveux, "tete", 6, 0.6)
+    elif coiffure == "couettes":
+        for sx in (1, -1):
+            m.boule((sx * 0.17, -0.04, 1.66), (0.035, 0.035, 0.035), p.get("accent", 0xE45B5B), "tete", 8, 6)
+            m.tube((sx * 0.18, -0.05, 1.66), (sx * 0.27, -0.08, 1.50), 0.055, 0.05, cheveux, "tete", 8)
+            m.tube((sx * 0.27, -0.08, 1.50), (sx * 0.25, -0.06, 1.30), 0.05, 0.0, cheveux, "tete", 8)
+    elif coiffure == "bonnet":
+        m.boule((0, -0.012, 1.63), (0.175, 0.182, 0.13), p.get("accent", 0xE45B5B), "tete", 14, 8, garder=lambda co: co.z > 1.62)
+        m.tube((0, -0.012, 1.615), (0, -0.012, 1.655), 0.182, 0.18, p.get("accent2", 0xF2F2F2), "tete", 14)
+        m.boule((0, -0.012, 1.775), (0.04, 0.04, 0.04), p.get("accent2", 0xF2F2F2), "tete", 8, 6)
+    # Style anime : la tête est agrandie autour de la base du cou.
+    i_tete = m.noms_os.index("tete")
+    pivot = Vector((0, 0, 1.43))
+    for v in m.bm.verts:
+        if v[m.os] == i_tete:
+            v.co = pivot + (v.co - pivot) * GROSSEUR_TETE
+    return m
+
+
+def rot_monde(os_pose, axe, angle):
+    """Rotation autour d'un axe du monde, exprimée dans le repère de repos de l'os."""
+    repos = os_pose.bone.matrix_local.to_quaternion()
+    return repos.inverted() @ Quaternion(axe, angle) @ repos
+
+
+X, Z = Vector((1, 0, 0)), Vector((0, 0, 1))
+
+
+def pose(nom, phi):
+    """Angles (os -> liste de (axe, angle)) et hauteur du bassin pour la phase phi."""
+    s, c = math.sin(phi), math.cos(phi)
+    r, hauteur = {}, 0.0
+    if nom == "repos":
+        r["torse"] = [(X, 0.015 * s)]
+        r["tete"] = [(X, -0.02 * s), (Z, 0.03 * math.sin(phi * 0.5))]
+        for cote, sg in (("G", 1), ("D", -1)):
+            r["bras_" + cote] = [(X, 0.03 * s), (Vector((0, 1, 0)), sg * 0.02 * s)]
+            r["avant_bras_" + cote] = [(X, 0.12)]
+        hauteur = -0.004 * (1 - c)
+    else:
+        course = nom == "course"
+        amp_j, amp_b = (0.95, 1.0) if course else (0.52, 0.45)
+        r["bassin"] = [(Z, (0.10 if course else 0.06) * s)]
+        r["torse"] = [(X, -0.20 if course else -0.04), (Z, -(0.20 if course else 0.12) * s)]
+        r["tete"] = [(X, 0.12 if course else 0.03), (Z, (0.10 if course else 0.06) * s)]
+        for cote, sg in (("G", 1.0), ("D", -1.0)):
+            sj, cj = sg * s, sg * c
+            cuisse = amp_j * sj + (0.15 if course else 0.0)
+            genou = -(0.12 + (1.45 if course else 0.75) * max(0.0, cj) ** 1.2) - (0.35 if course else 0.1) * max(0.0, -sj)
+            r["cuisse_" + cote] = [(X, cuisse)]
+            r["tibia_" + cote] = [(X, genou)]
+            r["pied_" + cote] = [(X, -0.5 * (cuisse + genou) * 0.6 + (0.25 * max(0.0, sj) if not course else 0.0))]
+            r["bras_" + cote] = [(X, -amp_b * sj), (Vector((0, 1, 0)), sg * 0.06)]
+            r["avant_bras_" + cote] = [(X, (1.35 if course else 0.25) + (0.25 if course else 0.3) * max(0.0, -sj))]
+        hauteur = (0.045 if course else 0.02) * math.cos(2 * phi) - (0.03 if course else 0.01)
+    return r, hauteur
+
+
+def fabriquer(nom_fichier, p, dossier):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.fps = 24
+    m = construire_maillage(p)
+    maillage = bpy.data.meshes.new("Personnage")
+    bmesh.ops.remove_doubles(m.bm, verts=m.bm.verts, dist=0.00001)
+    m.bm.verts.ensure_lookup_table()
+    indices_os = [v[m.os] for v in m.bm.verts]
+    m.bm.to_mesh(maillage)
+    m.bm.free()
+    objet = bpy.data.objects.new("Personnage", maillage)
+    scene.collection.objects.link(objet)
+    for i, nom in enumerate(m.noms_os):
+        groupe = objet.vertex_groups.new(name=nom)
+        groupe.add([k for k, o in enumerate(indices_os) if o == i], 1.0, "REPLACE")
+    maillage.color_attributes.active_color = maillage.color_attributes["Col"]
+    maillage.color_attributes.render_color_index = 0
+
+    arm = bpy.data.armatures.new("Squelette")
+    squelette = bpy.data.objects.new("Squelette", arm)
+    scene.collection.objects.link(squelette)
+    bpy.context.view_layer.objects.active = squelette
+    bpy.ops.object.mode_set(mode="EDIT")
+    for nom, (tete, queue, parent) in SQUELETTE.items():
+        os_ = arm.edit_bones.new(nom)
+        os_.head, os_.tail = tete, queue
+        if parent:
+            os_.parent = arm.edit_bones[parent]
+    bpy.ops.object.mode_set(mode="OBJECT")
+    objet.parent = squelette
+    mod = objet.modifiers.new("Armature", "ARMATURE")
+    mod.object = squelette
+
+    squelette.animation_data_create()
+    for pb in squelette.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    for nom, duree in (("repos", 72), ("marche", 24), ("course", 16)):
+        action = bpy.data.actions.new(nom)
+        squelette.animation_data.action = action
+        pas = 12 if nom == "repos" else 16
+        for k in range(pas + 1):
+            image = 1 + duree * k / pas
+            angles, hauteur = pose(nom, 2 * math.pi * k / pas)
+            for pb in squelette.pose.bones:
+                q = Quaternion()
+                for axe, angle in angles.get(pb.name, []):
+                    q = rot_monde(pb, axe, angle) @ q
+                pb.rotation_quaternion = q
+                pb.keyframe_insert("rotation_quaternion", frame=image)
+            bassin = squelette.pose.bones["bassin"]
+            bassin.location = (0, hauteur, 0)
+            bassin.keyframe_insert("location", frame=image)
+        piste = squelette.animation_data.nla_tracks.new()
+        piste.name = nom
+        piste.strips.new(nom, 1, action)
+        squelette.animation_data.action = None
+        for pb in squelette.pose.bones:
+            pb.rotation_quaternion = Quaternion()
+            pb.location = (0, 0, 0)
+
+    options = dict(filepath=f"{dossier}/{nom_fichier}.glb", export_format="GLB", export_yup=True, export_skins=True,
+                   export_animations=True, export_animation_mode="NLA_TRACKS", export_vertex_color="ACTIVE",
+                   export_materials="NONE", export_normals=True, export_texcoords=False, export_force_sampling=True)
+    try:
+        bpy.ops.export_scene.gltf(export_active_vertex_color_when_no_material=True, **options)
+    except TypeError:
+        bpy.ops.export_scene.gltf(**options)
+    return len(maillage.polygons)
+
+
+PERSONNAGES = {
+    "personnage": dict(peau=0xFFE0C8, haut=0x3D5BA9, bas=0x2D3550, cheveux=0x5A3A6E, iris=0x6A4FB0, chaussure=0xE45B5B,
+                       accent=0xF2C94C, coiffure="court", echarpe=True, sac=True, sac2=0x8A5A3A),
+    "passant_0": dict(peau=0xFFE0C8, haut=0xE45B5B, bas=0x2D3550, cheveux=0x2A1E2E, coiffure="carre", jupe=True, iris=0x3A6A4A),
+    "passant_1": dict(peau=0xF2C9A5, haut=0xF2F2F2, bas=0x4A4E58, cheveux=0x5A3A2A, coiffure="court", manches_courtes=True, col=0x5B8FE4),
+    "passant_2": dict(peau=0xC99773, haut=0xF2C94C, bas=0x26303F, cheveux=0x2A1E2E, coiffure="queue", accent=0xE45B5B, short=True),
+    "passant_3": dict(peau=0xFFE0C8, haut=0x4FB389, bas=0x6B4F3A, cheveux=0xD8B35A, coiffure="long", jupe=True, iris=0x3A5A9A, chaussette=0x2D3550),
+    "passant_4": dict(peau=0x8E5E3E, haut=0x9B7BD8, bas=0xD9CDB5, cheveux=0x1E1A22, coiffure="bonnet", accent=0xF08A4B, echarpe=True),
+    "passant_5": dict(peau=0xF2C9A5, haut=0xF29BC0, bas=0x2D3550, cheveux=0x8A3B2E, coiffure="couettes", accent=0xF2F2F2, jupe=True, iris=0x8A5A2A),
+    "passant_6": dict(peau=0xFFE0C8, haut=0x5B8FE4, bas=0x4A4E58, cheveux=0x8E8E96, coiffure="court", sac=True, accent=0x6B4F3A, iris=0x4A4A52),
+    "passant_7": dict(peau=0xC99773, haut=0xF08A4B, bas=0x26303F, cheveux=0x3A4E9A, coiffure="carre", manches_courtes=True, short=True),
+}
+
+if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
+    dossier = args[0] if args else "modeles"
+    for nom, p in PERSONNAGES.items():
+        print(nom, fabriquer(nom, p, dossier), "faces")

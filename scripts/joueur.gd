@@ -11,6 +11,7 @@ const VITESSE_COURSE := 8.5
 const VITESSE_LIBRE := 25.0
 const SAUT := 4.6
 const SENSIBILITE := 0.0025
+const Perso := preload("res://scripts/personnage.gd")
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
@@ -66,6 +67,9 @@ func _ready() -> void:
 
 
 func _creer_personnage() -> Node3D:
+	var modele := Perso.creer("personnage")
+	if modele:
+		return modele
 	var n := Node3D.new()
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/toon.gdshader")
@@ -245,6 +249,7 @@ func _physics_process(delta: float) -> void:
 	if dir.length() > 0.05:
 		var cible := atan2(-dir.x, -dir.z)
 		corps_visuel.rotation.y = lerp_angle(corps_visuel.rotation.y, cible, 12.0 * delta)
+	Perso.animer(corps_visuel, Vector2(velocity.x, velocity.z).length() if is_on_floor() else 0.0)
 	# Filet de sécurité : si on passe sous le sol, on remonte.
 	if global_position.y < -5.0:
 		global_position.y = 2.0

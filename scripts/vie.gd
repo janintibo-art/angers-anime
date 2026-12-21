@@ -5,6 +5,7 @@ extends Node3D
 ## Le nombre de chacun dépend du niveau de qualité.
 
 const Tas := preload("res://scripts/maillage.gd")
+const Perso := preload("res://scripts/personnage.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 
@@ -51,6 +52,7 @@ class Mobile:
 	var pause := 0.0
 	var wagons: Array = []
 	var jambes: Array = []
+	var modele: Node3D = null
 	var phase := 0.0
 
 
@@ -239,6 +241,22 @@ func _passant(chemin: Chemin) -> void:
 	var cheveux := [0x2A1E2E, 0x5A3A2A, 0xD8B35A, 0x8A3B2E, 0x3A4E9A, 0xE7A0C0]
 	var peaux := [0xFFE0C8, 0xF2C9A5, 0xC99773, 0x8E5E3E]
 	var echelle := alea.randf_range(0.88, 1.06)
+	var nom_modele := "passant_%d" % (alea.randi() % 8)
+	if bool(reglages.get("passants_modeles", true)) and Perso.existe(nom_modele):
+		m.noeud = Node3D.new()
+		m.noeud.scale = Vector3.ONE * echelle
+		add_child(m.noeud)
+		m.modele = Perso.creer(nom_modele, bool(reglages.get("contours_passants", true)))
+		m.noeud.add_child(m.modele)
+		var anim_p := m.modele.get_meta("anim", null) as AnimationPlayer
+		if anim_p:
+			anim_p.seek(alea.randf(), true)
+		var forme_m := CapsuleShape3D.new()
+		forme_m.radius = 0.28
+		forme_m.height = 1.7
+		m.corps = _corps(forme_m, 0.85)
+		mobiles.append(m)
+		return
 	var t := Tas.new()
 	var peau := c(peaux[alea.randi() % peaux.size()])
 	t.boule(Vector3(0, 0.95, 0), Vector3(0.26, 0.42, 0.2), c(hauts[alea.randi() % hauts.size()]), 10, 6)
@@ -274,6 +292,8 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 		m.pause -= delta
 		for j in m.jambes:
 			j.rotation.x = 0.0
+		if m.modele:
+			Perso.animer(m.modele, 0.0)
 		return
 	m.d += m.sens * m.vitesse * delta
 	if m.d > m.chemin.longueur - 0.5 or m.d < 0.5:
@@ -285,8 +305,14 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	var dir: Vector3 = r[1] * m.sens
 	var droite := dir.cross(Vector3.UP)
 	var p: Vector3 = r[0] + droite * m.decalage + Vector3(0, 0.16 + absf(sin(m.phase)) * 0.04, 0)
+	if m.modele:
+		p.y = r[0].y + 0.16
+		Perso.animer(m.modele, m.vitesse, 99.0, 1.25)
 	var t := Transform3D(Basis.looking_at(dir, Vector3.UP).scaled(m.noeud.scale), p)
 	m.noeud.global_transform = t
+	if m.modele:
+		m.corps.global_position = p
+		return
 	m.jambes[0].rotation.x = sin(m.phase) * 0.5
 	m.jambes[1].rotation.x = -sin(m.phase) * 0.5
 	m.corps.global_position = p
