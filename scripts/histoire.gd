@@ -49,6 +49,12 @@ var curiosite := []   # [sorte, position, passant ou null] à portée, ou vide
 var _tour := {}       # sorte -> numéro de la prochaine réplique
 var papiers: CPUParticles3D
 var _epreuve_voulue := ""
+## Le tram arrêté à portée (on peut y monter), celui où l'on voyage, et l'arrêt demandé.
+var tram_proche: Object = null
+var a_bord: Object = null
+var arret_demande := false
+var _piece_vue := ""
+var _cap_tram := 0.0
 var _temps := 0.0
 var _derniere_sauvegarde := 0.0
 
@@ -381,33 +387,51 @@ func _creer_pnj() -> void:
 	for id in fiches:
 		if pnj.has(id) or not lieux.has(id):
 			continue
+		_poser_pnj(id, fiches[id], self, lieux[id])
+
+
+## Les commerçants attendent derrière leur comptoir : on les pose quand leur boutique est bâtie.
+func _peupler(piece_id: String) -> void:
+	var pieces: Dictionary = interieurs.get("pieces")
+	if not pieces.has(piece_id):
+		return
+	var fiches: Dictionary = donnees.get("pnj", {})
+	for id in fiches:
 		var fiche: Dictionary = fiches[id]
-		var n := Node3D.new()
-		n.name = "Pnj_%s" % id
-		add_child(n)
-		n.position = lieux[id]
-		var modele: Node3D = null if fiche.get("objet", false) else Perso.creer(String(fiche.get("modele", "")))
-		if modele:
-			modele.scale *= float(fiche.get("echelle", 1.0))
-			n.add_child(modele)
-			n.set_meta("modele", modele)
-		var nom := Label3D.new()
-		nom.text = String(fiche.get("nom", id))
-		nom.visible = not fiche.get("objet", false)
-		nom.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		nom.font_size = 40
-		nom.outline_size = 10
-		nom.pixel_size = 0.004
-		nom.modulate = Color(1.0, 0.95, 0.7)
-		nom.outline_modulate = Color(0.18, 0.12, 0.3)
-		nom.position.y = float(fiche.get("hauteur", 1.6)) + 0.45
-		nom.visibility_range_end = 25.0
-		n.add_child(nom)
-		pnj[id] = n
-		if orientations.has(id):
-			n.rotation.y = orientations[id]
-		else:
-			_tourner_vers(n, joueur.global_position)
+		if pnj.has(id) or String(fiche.get("piece", "")) != piece_id:
+			continue
+		var place: Array = fiche.get("place", [4.5, 3.5])
+		orientations[id] = float(fiche.get("angle", 0.0))
+		_poser_pnj(id, fiche, pieces[piece_id], Vector3(float(place[0]), 0, float(place[1])))
+
+
+func _poser_pnj(id: String, fiche: Dictionary, parent: Node3D, place: Vector3) -> void:
+	var n := Node3D.new()
+	n.name = "Pnj_%s" % id
+	parent.add_child(n)
+	n.position = place
+	var modele: Node3D = null if fiche.get("objet", false) else Perso.creer(String(fiche.get("modele", "")))
+	if modele:
+		modele.scale *= float(fiche.get("echelle", 1.0))
+		n.add_child(modele)
+		n.set_meta("modele", modele)
+	var nom := Label3D.new()
+	nom.text = String(fiche.get("nom", id))
+	nom.visible = not fiche.get("objet", false)
+	nom.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	nom.font_size = 40
+	nom.outline_size = 10
+	nom.pixel_size = 0.004
+	nom.modulate = Color(1.0, 0.95, 0.7)
+	nom.outline_modulate = Color(0.18, 0.12, 0.3)
+	nom.position.y = float(fiche.get("hauteur", 1.6)) + 0.45
+	nom.visibility_range_end = 25.0
+	n.add_child(nom)
+	pnj[id] = n
+	if orientations.has(id):
+		n.rotation.y = orientations[id]
+	else:
+		_tourner_vers(n, joueur.global_position)
 
 
 ## Caméra de dialogue : par-dessus l'épaule du roi, le personnage dans la moitié haute de
@@ -544,6 +568,8 @@ func _effet(e: String) -> void:
 			drapeaux[morceaux[1]] = true
 		"objet":
 			objets[morceaux[1]] = true
+		"retirer":
+			objets.erase(morceaux[1])
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
 				_epreuve_voulue = morceaux[1]
@@ -618,6 +644,10 @@ func _condition(si: Variant) -> bool:
 			return drapeaux.has(m[1])
 		"pas_drapeau":
 			return not drapeaux.has(m[1])
+		"objet":
+			return objets.has(m[1])
+		"pas_objet":
+			return not objets.has(m[1])
 	return false
 
 
@@ -658,7 +688,7 @@ func _ranger_curiosites() -> void:
 		if not sortes.has(sorte):
 			continue
 		for o in objets_ville[sorte]:
-			_noter(String(sorte), Vector3(float(o[0]), 0, float(o[1])))
+			_noter(String(sorte), Vector3(float(o[0]), 0, float(o[1])), float(o[2]) if (o as Array).size() > 2 else 0.0)
 	if sortes.has("massif"):
 		for v in principal.get("vegetation") as Array:
 			_noter("massif", Vector3(float(v[0]), 0, float(v[1])))
@@ -667,14 +697,14 @@ func _ranger_curiosites() -> void:
 			_noter("arbre", Vector3(float(a[0]), 0, float(a[1])))
 
 
-func _noter(sorte: String, p: Vector3) -> void:
+func _noter(sorte: String, p: Vector3, angle := 0.0) -> void:
 	var case := Vector2i(floori(p.x / 8.0), floori(p.z / 8.0))
 	if not grille.has(case):
 		grille[case] = []
-	(grille[case] as Array).append([sorte, p])
+	(grille[case] as Array).append([sorte, p, angle])
 
 
-## La curiosité à portée la plus proche : [sorte, position, passant ou null], ou un tableau vide.
+## La curiosité à portée la plus proche : [sorte, position, passant ou null, angle], ou un tableau vide.
 func _curiosite_proche() -> Array:
 	var sortes: Dictionary = donnees.get("curiosites", {})
 	var ici := joueur.global_position
@@ -689,7 +719,7 @@ func _curiosite_proche() -> Array:
 				var note := d / float((sortes[c[0]] as Dictionary).get("rayon", 2.2))
 				if note < 1.0 and note < mieux:
 					mieux = note
-					choix = [c[0], c[1], null]
+					choix = [c[0], c[1], null, c[2]]
 	if sortes.has("passant"):
 		var vie := principal.get_node_or_null("Vie")
 		var rayon := float((sortes["passant"] as Dictionary).get("rayon", 2.4))
@@ -700,7 +730,7 @@ func _curiosite_proche() -> Array:
 				var d := (m.noeud as Node3D).global_position.distance_to(ici) / rayon
 				if d < 1.0 and d < mieux:
 					mieux = d
-					choix = ["passant", (m.noeud as Node3D).global_position, m]
+					choix = ["passant", (m.noeud as Node3D).global_position, m, 0.0]
 	return choix
 
 
@@ -708,12 +738,25 @@ func _curiosite_proche() -> Array:
 func agir() -> bool:
 	if not pret or occupe():
 		return false
+	if a_bord != null:
+		if a_bord.pause > 0.0:
+			return descendre()
+		arret_demande = true
+		annoncer("Arrêt demandé. Le tram vous déposera au prochain arrêt.", 4.0)
+		return true
 	if proche != "":
 		return parler()
+	if joueur.get("assis"):
+		joueur.call("se_lever")
+		return true
+	if tram_proche != null:
+		return monter()
 	if curiosite.is_empty():
 		return false
 	var sorte := String(curiosite[0])
 	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(sorte, {})
+	if String(fiche.get("action", "")) == "asseoir":
+		return _s_asseoir(fiche)
 	var repliques: Array = fiche.get("repliques", [])
 	if repliques.is_empty():
 		return false
@@ -734,6 +777,127 @@ func agir() -> bool:
 		_rafraichir()
 		sauvegarder()
 	return true
+
+
+## S'assoit sur le banc proche, face à la rue. On se relève en bougeant ou en rappuyant sur E.
+func _s_asseoir(fiche: Dictionary) -> bool:
+	var banc: Vector3 = curiosite[1]
+	var face: Vector3 = Basis(Vector3.UP, -float(curiosite[3])) * Vector3(0, 0, 1)
+	var sol := joueur.global_position.y
+	var siege := Vector3(banc.x, sol, banc.z) + face * 0.2
+	var debout := siege + face * 0.75
+	if not joueur.call("_place_libre", debout):
+		debout = joueur.global_position
+	joueur.call("asseoir", siege, atan2(-face.x, -face.z), debout)
+	if not joueur.get("assis"):
+		return false
+	var repliques: Array = fiche.get("repliques", [])
+	if not repliques.is_empty():
+		var n := int(_tour.get("banc", 0))
+		_tour["banc"] = n + 1
+		annoncer(String(repliques[n % repliques.size()]), 5.5)
+	if not vus.has("banc"):
+		vus["banc"] = true
+		_rafraichir()
+		sauvegarder()
+	return true
+
+
+# --- Le tram : on monte à l'arrêt, on descend à un autre ---------------------------
+
+## Le tram arrêté le long duquel se tient le joueur, ou null.
+func _tram_a_quai() -> Object:
+	var vie := principal.get_node_or_null("Vie")
+	if vie == null or not (donnees.get("curiosites", {}) as Dictionary).has("tram"):
+		return null
+	for m in vie.get("mobiles"):
+		if (m.wagons as Array).is_empty() or m.pause < 0.8:
+			continue
+		for w in m.wagons:
+			var p: Vector3 = (w[0] as Node3D).global_transform.affine_inverse() * joueur.global_position
+			if absf(p.x) < 3.8 and absf(p.z) < 5.6 and absf(p.y) < 2.0:
+				return m
+	return null
+
+
+func monter() -> bool:
+	if tram_proche == null or a_bord != null:
+		return false
+	a_bord = tram_proche
+	tram_proche = null
+	arret_demande = false
+	joueur.call("embarquer", true)
+	_suivre_tram()
+	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get("tram", {})
+	var repliques: Array = fiche.get("repliques", [])
+	if not repliques.is_empty():
+		var n := int(_tour.get("tram", 0))
+		_tour["tram"] = n + 1
+		annoncer(String(repliques[n % repliques.size()]), 6.0)
+	if not vus.has("tram"):
+		vus["tram"] = true
+		_rafraichir()
+	return true
+
+
+## Pose le roi sur le trottoir, à côté de la rame : jamais sur les rails, et hors de la chaussée si possible.
+func descendre() -> bool:
+	if a_bord == null:
+		return false
+	var w: Node3D = a_bord.wagons[1][0]
+	var axe := w.global_basis.z
+	var cote := w.global_basis.x
+	for strict in [true, false]:
+		for lateral in [3.0, 3.8, 4.8, 6.0, 7.5]:
+			for long in [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0]:
+				for s in [1.0, -1.0]:
+					var p: Vector3 = w.global_position + cote * s * lateral + axe * long
+					p.y = w.global_position.y - 0.15
+					var plan := Vector2(p.x, p.z)
+					if _distance_lignes(plan, "tram") < 2.2 or (strict and _distance_lignes(plan, "route") < 3.2):
+						continue
+					if not joueur.call("_place_libre", p):
+						continue
+					a_bord = null
+					arret_demande = false
+					joueur.call("embarquer", false)
+					joueur.global_position = p + Vector3(0, 0.1, 0)
+					joueur.set("lacet", atan2(p.x - w.global_position.x, p.z - w.global_position.z))
+					var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get("tram", {})
+					var sorties: Array = fiche.get("descente", [])
+					if not sorties.is_empty():
+						annoncer(String(sorties[int(_tour.get("tram", 0)) % sorties.size()]), 5.0)
+					sauvegarder()
+					return true
+	annoncer("Impossible de descendre ici : pas de trottoir libre. Essayez au prochain arrêt.", 4.0)
+	return false
+
+
+## Le roi suit la rame ; la caméra reste derrière elle dans les virages, et le joueur
+## garde la main pour regarder ailleurs (son écart par rapport au cap est conservé).
+func _suivre_tram(delta := 0.0) -> void:
+	var w: Node3D = a_bord.wagons[1][0]
+	joueur.global_position = w.global_position + Vector3(0, 2.2, 0)
+	joueur.velocity = Vector3.ZERO
+	var sens: Vector3 = (a_bord.chemin.a(a_bord.d)[1] as Vector3) * float(a_bord.sens)
+	var cap := atan2(-sens.x, -sens.z)
+	if delta <= 0.0:
+		_cap_tram = cap
+		joueur.set("lacet", cap)
+		joueur.set("tangage", -0.32)
+		return
+	var ecart := float(joueur.get("lacet")) - _cap_tram
+	_cap_tram = lerp_angle(_cap_tram, cap, minf(1.0, 1.6 * delta))
+	joueur.set("lacet", _cap_tram + ecart)
+
+
+func _physics_process(delta: float) -> void:
+	if a_bord == null:
+		return
+	_suivre_tram(delta)
+	if arret_demande and a_bord.pause > 0.0 and not occupe():
+		arret_demande = false
+		descendre()
 
 
 # --- Balises, repères à l'écran, déroulement ---------------------------------------
@@ -783,8 +947,12 @@ func _process(delta: float) -> void:
 	if not pret:
 		return
 	_temps += delta
-	var dehors := String(interieurs.get("dedans")) == ""
-	var libre := dehors and not dialogue.ouvert and not epreuve.ouverte and principal.get_node_or_null("Cinematique") == null
+	var piece := String(interieurs.get("dedans"))
+	var dehors := piece == ""
+	if piece != _piece_vue:
+		_piece_vue = piece
+		_peupler(piece)
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
 	bandeau.visible = not occupe()
 	if papiers:
@@ -792,22 +960,35 @@ func _process(delta: float) -> void:
 	# Personnage le plus proche, à portée de voix.
 	proche = ""
 	var mieux := PORTEE
-	if libre:
+	if libre and a_bord == null:
 		for id in pnj:
 			var d := (pnj[id] as Node3D).global_position.distance_to(joueur.global_position)
 			if d < mieux:
 				mieux = d
 				proche = id
 	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
-	curiosite = _curiosite_proche() if libre and proche == "" and not joueur.get("camera_libre") else []
+	var a_pied: bool = libre and dehors and a_bord == null and not joueur.get("camera_libre")
+	tram_proche = _tram_a_quai() if a_pied and proche == "" and not joueur.get("assis") else null
+	curiosite = _curiosite_proche() if a_pied and proche == "" and tram_proche == null else []
 	var tactile := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
 	var action := ""
-	if proche != "":
+	if a_bord != null:
+		if a_bord.pause > 0.0:
+			action = "descendre du tram"
+		else:
+			action = "(arrêt demandé)" if arret_demande else "demander l'arrêt"
+	elif proche != "":
 		var fiche_p: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(proche, {})
 		action = "%s %s" % [String(fiche_p.get("verbe", "parler à")), String(fiche_p.get("nom", proche))]
+	elif joueur.get("assis"):
+		action = "se lever"
+	elif tram_proche != null:
+		action = "monter dans le tram"
 	elif not curiosite.is_empty():
 		var fiche_c: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(curiosite[0], {})
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
+	if occupe():
+		action = ""
 	invite.visible = action != "" and not journal.visible and not tactile
 	bouton_parler.visible = action != "" and not journal.visible and tactile
 	if action != "":
@@ -818,7 +999,7 @@ func _process(delta: float) -> void:
 		((pnj["pixel"] as Node3D).get_meta("modele") as Node3D).position.y = absf(sin(_temps * 5.0)) * 0.04 if fmod(_temps, 3.0) < 1.2 else 0.0
 	# Repères atteints à pied.
 	var actives := cibles()
-	if libre and not joueur.get("camera_libre"):
+	if a_pied and not joueur.get("assis"):
 		var id_q := quete_active()
 		for cle in actives:
 			if pnj.has(cle):
@@ -1094,7 +1275,7 @@ func sauvegarder() -> void:
 	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
-	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and joueur.global_position.y < 60.0:
+	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and joueur.global_position.y < 60.0 and a_bord == null and not joueur.get("assis"):
 		var p := joueur.global_position
 		etat["position"] = [snappedf(p.x, 0.01), snappedf(p.y + 0.1, 0.01), snappedf(p.z, 0.01)]
 		etat["lacet"] = float(joueur.get("lacet"))

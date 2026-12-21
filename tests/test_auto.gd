@@ -559,9 +559,24 @@ func _test_histoire() -> void:
 	h.basculer_journal()
 	# 9. Le décor : un banc, puis un passant.
 	var banc: Array = principal.objets_ville["banc"][0]
+	for o in principal.objets_ville["banc"]:
+		if Vector2(o[0] - 314.9, o[1] + 75.5).length() < Vector2(banc[0] - 314.9, banc[1] + 75.5).length():
+			banc = o
 	await _aller(Vector3(banc[0] + 1.0, 0, banc[1]), 0.0, 6)
 	_verifier(not h.curiosite.is_empty() and h.curiosite[0] == "banc", "le banc n'est pas proposé")
-	_verifier(h.agir() and h.vus.has("banc"), "examiner le banc ne marche pas")
+	var avant_banc: Vector3 = joueur.global_position
+	_verifier(h.agir() and h.vus.has("banc") and joueur.assis, "s'asseoir sur le banc ne marche pas")
+	for f in 30:
+		await get_tree().physics_frame
+	_verifier(joueur.assis and Vector2(joueur.global_position.x - banc[0], joueur.global_position.z - banc[1]).length() < 0.4, "le roi ne reste pas assis sur le banc")
+	joueur.lacet = float(joueur.corps_visuel.rotation.y) + PI - 0.7
+	joueur.tangage = -0.2
+	await _image("13_banc")
+	h.sauvegarder()
+	_verifier(h.agir() and not joueur.assis, "se lever du banc ne marche pas")
+	for f in 20:
+		await get_tree().physics_frame
+	_verifier(joueur.is_on_floor() and joueur.global_position.distance_to(avant_banc) < 3.0, "le roi ne se relève pas devant le banc")
 	var vie := principal.get_node("Vie")
 	for m in vie.mobiles:
 		if m.modele != null and not m.rame_blender:
@@ -573,5 +588,83 @@ func _test_histoire() -> void:
 	var fontaine: Array = principal.objets_ville["fontaine"][0]
 	await _aller(Vector3(fontaine[0] + 1.2, 0, fontaine[1]), 0.0, 6)
 	_verifier(h.agir() and h.vus.has("fontaine"), "boire à la fontaine ne marche pas")
+	# 10. Le tram : monter à l'arrêt, rouler, demander l'arrêt, descendre sur le trottoir.
+	var tram: Object = null
+	for m in vie.mobiles:
+		if not m.wagons.is_empty():
+			tram = m
+			break
+	_verifier(tram != null and tram.arrets.size() > 0, "pas de tram ou pas d'arrêts")
+	if tram != null:
+		tram.pause = 60.0
+		for f in 5:
+			await get_tree().physics_frame
+		var rame: Node3D = tram.wagons[1][0]
+		var quai: Vector3 = rame.global_position + rame.global_basis.x * 2.6
+		quai.y = rame.global_position.y - 0.15
+		await _aller(quai, 0.0, 6)
+		_verifier(h.tram_proche == tram, "le tram arrêté n'est pas proposé")
+		joueur.lacet = atan2(joueur.global_position.x - rame.global_position.x, joueur.global_position.z - rame.global_position.z)
+		await _image("14_tram_quai")
+		_verifier(h.agir() and h.a_bord == tram and joueur.passager, "monter dans le tram ne marche pas")
+		var depart: Vector3 = rame.global_position
+		tram.pause = 0.0
+		for f in 120:
+			await get_tree().physics_frame
+		_verifier(rame.global_position.distance_to(depart) > 5.0, "le tram ne repart pas")
+		_verifier(Vector2(joueur.global_position.x - rame.global_position.x, joueur.global_position.z - rame.global_position.z).length() < 0.5, "le roi ne suit pas le tram")
+		_verifier(h.quete_active() == "Q03" and h.vus.has("tram"), "le voyage en tram dérègle les quêtes")
+		await _image("15_tram_voyage")
+		_verifier(h.agir() and h.arret_demande and h.a_bord == tram, "demander l'arrêt ne marche pas")
+		tram.pause = 8.0
+		for f in 12:
+			await get_tree().physics_frame
+		_verifier(h.a_bord == null and not joueur.passager and joueur.corps_visuel.visible, "le roi ne descend pas à l'arrêt")
+		var pied := Vector2(joueur.global_position.x, joueur.global_position.z)
+		_verifier(h._distance_lignes(pied, "tram") >= 2.2, "le roi descend sur les rails")
+		for f in 30:
+			await get_tree().physics_frame
+		_verifier(joueur.is_on_floor(), "le roi ne retombe pas au sol après le tram")
+		await _image("16_tram_descente")
+	# 11. Les commerçants : chacun attend dans sa boutique et répond.
+	var interieurs: Node = principal.get_node("Interieurs")
+	var commerces := {"boulangere": "commerce_0", "libraire": "commerce_1", "cafetier": "commerce_2", "fleuriste": "commerce_3", "epicier": "commerce_4", "vendeuse": "commerce_5"}
+	for id in commerces:
+		interieurs.entrer_direct(commerces[id])
+		for f in 6:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_verifier(h.pnj.has(id), "%s n'est pas dans sa boutique" % id)
+		if not h.pnj.has(id):
+			interieurs.sortir_direct(true)
+			continue
+		var marchand: Node3D = h.pnj[id]
+		var face_m: Vector3 = marchand.global_position - marchand.global_basis.z * 1.9
+		joueur.global_position = face_m + Vector3(0, 0.2, 0)
+		joueur.velocity = Vector3.ZERO
+		joueur.lacet = atan2(face_m.x - marchand.global_position.x, face_m.z - marchand.global_position.z) + 0.5
+		for f in 20:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		await get_tree().process_frame
+		_verifier(h.proche == id, "%s n'est pas à portée de voix (%s)" % [id, h.proche])
+		_verifier(h.curiosite.is_empty() and h.tram_proche == null, "une curiosité de la rue est proposée dans une boutique")
+		await _image("17_%s_avant" % id)
+		_verifier(h.parler(id), "%s ne répond pas" % id)
+		await _derouler(h, 0, "18_%s" % id)
+		_verifier(h.drapeaux.has("vu_" + id), "%s ne laisse pas de trace" % id)
+		_verifier(h.parler(id), "%s ne répond pas la deuxième fois" % id)
+		await _derouler(h, 0)
+		interieurs.sortir_direct(true)
+		for f in 6:
+			await get_tree().physics_frame
+	_verifier(h.objets.has("croissant"), "la boulangère ne donne pas de croissant")
+	# 12. Le croissant pour Pixel.
+	await _aller(h.lieux["pixel"], 2.0)
+	_verifier(h.proche == "pixel" and h.parler(), "Pixel ne répond pas au croissant")
+	await _derouler(h, 0, "19_pixel_croissant")
+	_verifier(not h.objets.has("croissant") and h.objets.has("plume_pixel") and h.drapeaux.has("croissant_donne"), "l'échange du croissant ne marche pas")
+	_verifier(h.quete_active() == "Q03", "les à-côtés dérèglent les quêtes")
 	print("histoire testee")
 	load("res://scripts/histoire.gd").effacer_sauvegarde()

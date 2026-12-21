@@ -205,6 +205,32 @@ def construire_maillage(p):
             a = math.tau * k / 8
             m.tube((0.07 * math.cos(a), 0.07 * math.sin(a), 1.37), (0.19 * math.cos(a), 0.17 * math.sin(a), 1.31), 0.05, 0.0,
                    p.get("accent2", 0xF2F2F2) if k % 2 else p.get("accent", 0xE45B5B), "torse", 6, 0.5)
+    elif coiffure == "toque":
+        # Toque de boulangère : un bandeau droit et un dessus bouffant.
+        blanc = p.get("accent2", 0xF6F4EE)
+        m.tube((0, -0.012, 1.63), (0, -0.012, 1.76), 0.150, 0.158, blanc, "tete", 14)
+        m.boule((0, -0.012, 1.775), (0.185, 0.185, 0.075), blanc, "tete", 14, 8)
+        m.boule((0, -0.03, 1.50), (0.165, 0.160, 0.11), cheveux, "tete", 14, 8, garder=lambda co: co.y < 0.05)
+    elif coiffure == "beret":
+        m.boule((0.02, -0.03, 1.705), (0.205, 0.20, 0.055), p.get("accent", 0x2D3550), "tete", 14, 6)
+        m.boule((0.02, -0.03, 1.755), (0.018, 0.018, 0.02), p.get("accent", 0x2D3550), "tete", 6, 4)
+        for k in range(5):
+            x = -0.11 + k * 0.055
+            m.tube((x, -0.13, 1.52), (x * 1.2, -0.19, 1.43), 0.045, 0.0, cheveux, "tete", 6)
+    if p.get("lunettes"):
+        for sx in (1, -1):
+            m.tube((sx * 0.062, 0.148, 1.545), (sx * 0.062, 0.156, 1.545), 0.047, 0.047, p["lunettes"], "tete", 12)
+        m.tube((-0.02, 0.152, 1.545), (0.02, 0.152, 1.545), 0.008, 0.008, p["lunettes"], "tete", 5)
+    if p.get("moustache"):
+        for sx in (1, -1):
+            m.tube((0, 0.148, 1.497), (sx * 0.055, 0.14, 1.487), 0.014, 0.004, cheveux, "tete", 6)
+    if p.get("tablier"):
+        # Tablier de commerçant : une bavette sur la poitrine, un pan jusqu'aux genoux, un nœud dans le dos.
+        teinte = p["tablier"]
+        m.boule((0, 0.035, 1.16), (0.125, 0.105, 0.17), teinte, "torse", 12, 8, garder=lambda co: co.y > 0.03)
+        m.boule((0, 0.03, 0.80), (0.20, 0.125, 0.27), teinte, "bassin", 12, 8, garder=lambda co: co.y > 0.02)
+        m.tube((0, 0, 0.985), (0, 0, 1.015), 0.168, 0.168, teinte, "bassin", 12, 0.72)
+        m.boule((0, -0.125, 1.0), (0.06, 0.02, 0.03), teinte, "bassin", 8, 4)
     if p.get("tampons"):
         # Deux tampons à la ceinture, portés comme des revolvers.
         for sx in (1, -1):
@@ -350,6 +376,19 @@ PERSONNAGES = {
     # Agent d'accueil (fictif) devant le château, quête Q01.
     "agent": dict(peau=0xE8B890, haut=0x2D4A7A, bas=0x26303F, cheveux=0x3A2A22, coiffure="casquette", accent=0x26303F, accent2=0xF2C94C,
                   col=0xF2F2F2, chaussure=0x1E1F26, iris=0x3A2A22),
+    # Les six commerçants (fictifs) des boutiques visitables autour du Ralliement.
+    "boulangere": dict(peau=0xF2C9A5, haut=0xF2E6D0, bas=0x6B4F3A, cheveux=0x8A4A2A, coiffure="toque", tablier=0xF6F4EE,
+                       manches_courtes=True, iris=0x6A4A2A, chaussure=0x3A3A40),
+    "libraire": dict(peau=0xFFE0C8, haut=0x6A7A4A, bas=0x4A4038, cheveux=0xB8B4AE, coiffure="court", lunettes=0x3A2A22,
+                     col=0xF2F2F2, echarpe=True, accent=0x8A3B2E, iris=0x4A5A6A, moustache=True),
+    "cafetier": dict(peau=0xC99773, haut=0xF2F2F2, bas=0x1E1F26, cheveux=0x1E1A22, coiffure="court", tablier=0x26262C,
+                     moustache=True, col=0x1E1F26, iris=0x3A2A22),
+    "fleuriste": dict(peau=0xFFE0C8, haut=0xF29BC0, bas=0x4A6A4A, cheveux=0xD8B35A, coiffure="long", tablier=0x4FB389,
+                      iris=0x3A6A4A, jupe=True, chaussette=0xF2F2F2),
+    "epicier": dict(peau=0x8E5E3E, haut=0xE8B830, bas=0x2D3550, cheveux=0x1E1A22, coiffure="beret", accent=0x8A2E2E,
+                    tablier=0x3F7A4A, manches_courtes=True, iris=0x2A1E1A),
+    "vendeuse": dict(peau=0xF2D2B8, haut=0x26262C, bas=0x26262C, cheveux=0x3A4E9A, coiffure="queue", accent=0xE8B830,
+                     lunettes=0xE8B830, jupe=True, chaussette=0x26262C, col=0xF2F2F2, iris=0x5A7A9A),
     "passant_7": dict(peau=0xC99773, haut=0xF08A4B, bas=0x26303F, cheveux=0x3A4E9A, coiffure="carre", manches_courtes=True, short=True),
 }
 

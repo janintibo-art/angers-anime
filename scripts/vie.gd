@@ -10,6 +10,9 @@ const Modeles := preload("res://scripts/modeles.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 
+## Temps passé par le tram à chaque arrêt, portes ouvertes (secondes).
+const DUREE_ARRET := 9.0
+
 var reglages: Dictionary
 var mat: ShaderMaterial
 var alea := RandomNumberGenerator.new()
@@ -55,6 +58,8 @@ class Mobile:
 	var jambes: Array = []
 	var modele: Node3D = null
 	var rame_blender := false
+	## Arrêts du tram : distances le long de la ligne où la rame marque une pause.
+	var arrets: PackedFloat32Array = []
 	var phase := 0.0
 
 
@@ -136,6 +141,10 @@ func _tram(chemin: Chemin, i: int) -> void:
 	m.vitesse = 9.0
 	m.d = chemin.longueur * (0.3 + 0.4 * i)
 	m.sens = 1.0 if i % 2 == 0 else -1.0
+	# Un arrêt tous les 300 m environ, entre les deux terminus.
+	var nb := maxi(1, roundi(chemin.longueur / 300.0))
+	for k in range(1, nb):
+		m.arrets.append(chemin.longueur * k / nb)
 	var t := Tas.new()
 	var blanc := c(0xF4F4F2)
 	var couleur_ligne := c(0x3FA7A0) if i % 2 == 0 else c(0xE0567A)
@@ -171,11 +180,17 @@ func _bouger_tram(m: Mobile, delta: float) -> void:
 	if m.pause > 0.0:
 		m.pause -= delta
 	else:
+		var avant := m.d
 		m.d += m.sens * m.vitesse * delta
+		for a in m.arrets:
+			# La rame s'arrête pile sur l'arrêt qu'elle vient de franchir.
+			if (m.sens > 0.0 and avant < a and m.d >= a) or (m.sens < 0.0 and avant > a and m.d <= a):
+				m.d = a
+				m.pause = DUREE_ARRET
 		if m.d > m.chemin.longueur - 16.0 or m.d < 16.0:
 			m.d = clampf(m.d, 16.0, m.chemin.longueur - 16.0)
 			m.sens = -m.sens
-			m.pause = 6.0
+			m.pause = DUREE_ARRET
 	for k in m.wagons.size():
 		var dk := m.d - m.sens * k * 10.4
 		var r: Array = m.chemin.a(dk)

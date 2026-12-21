@@ -97,6 +97,13 @@
           "dialogue": "pixel_rencontre"
         },
         {
+          "si": [
+            "objet:croissant",
+            "pas_drapeau:croissant_donne"
+          ],
+          "dialogue": "pixel_croissant"
+        },
+        {
           "si": "objectif:Q01.reperes",
           "dialogue": "pixel_rappel"
         },
@@ -252,6 +259,136 @@
         {
           "si": "",
           "dialogue": "pile_rien"
+        }
+      ]
+    },
+    "boulangere": {
+      "nom": "Madame Fouace",
+      "modele": "boulangere",
+      "hauteur": 1.7,
+      "piece": "commerce_0",
+      "place": [
+        7.35,
+        3.5
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:croissant_donne",
+          "dialogue": "boulangere_pigeon"
+        },
+        {
+          "si": "objet:croissant",
+          "dialogue": "boulangere_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "boulangere_accueil"
+        }
+      ]
+    },
+    "libraire": {
+      "nom": "Monsieur Vélin",
+      "modele": "libraire",
+      "hauteur": 1.7,
+      "piece": "commerce_1",
+      "place": [
+        1.15,
+        5.6
+      ],
+      "angle": -1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:vu_libraire",
+          "dialogue": "libraire_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "libraire_accueil"
+        }
+      ]
+    },
+    "cafetier": {
+      "nom": "Ludo, le patron",
+      "modele": "cafetier",
+      "hauteur": 1.7,
+      "piece": "commerce_2",
+      "place": [
+        8.0,
+        3.5
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:vu_cafetier",
+          "dialogue": "cafetier_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "cafetier_accueil"
+        }
+      ]
+    },
+    "fleuriste": {
+      "nom": "Capucine",
+      "modele": "fleuriste",
+      "hauteur": 1.7,
+      "piece": "commerce_3",
+      "place": [
+        7.7,
+        5.4
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:vu_fleuriste",
+          "dialogue": "fleuriste_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "fleuriste_accueil"
+        }
+      ]
+    },
+    "epicier": {
+      "nom": "Monsieur Rillaud",
+      "modele": "epicier",
+      "hauteur": 1.7,
+      "piece": "commerce_4",
+      "place": [
+        1.15,
+        5.7
+      ],
+      "angle": -1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:vu_epicier",
+          "dialogue": "epicier_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "epicier_accueil"
+        }
+      ]
+    },
+    "vendeuse": {
+      "nom": "Inès, styliste",
+      "modele": "vendeuse",
+      "hauteur": 1.7,
+      "piece": "commerce_5",
+      "place": [
+        7.9,
+        3.5
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:vu_vendeuse",
+          "dialogue": "vendeuse_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "vendeuse_accueil"
         }
       ]
     }
@@ -751,13 +888,461 @@
           ]
         }
       }
+    },
+    "boulangere_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Fouace",
+          "texte": "Bonjour ! Oh, la belle armure. C'est pour l'animation médiévale du samedi ? Vous êtes en avance de trois jours.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Je suis en retard de six siècles, madame. Mais votre pain sent meilleur que celui de mes cuisines.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Payer avec un écu d'or",
+              "vers": "d1"
+            },
+            {
+              "texte": "Promettre une rente sur le trésor royal",
+              "vers": "d2"
+            },
+            {
+              "texte": "Demander ce qu'est un « croissant »",
+              "vers": "d3"
+            }
+          ]
+        },
+        "d1": {
+          "qui": "Madame Fouace",
+          "texte": "Une pièce en chocolat ? C'est gentil, mais ça ne passe pas dans le terminal. Sans contact ou rien.",
+          "suite": "e"
+        },
+        "d2": {
+          "qui": "Madame Fouace",
+          "texte": "Une rente ? Mon banquier me propose déjà un livret. Il rapporte moins qu'une miette.",
+          "suite": "e"
+        },
+        "d3": {
+          "qui": "Madame Fouace",
+          "texte": "Du beurre, de la pâte, et encore du beurre. C'est notre patrimoine à nous.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Madame Fouace",
+          "texte": "Allez, tenez. Un croissant, offert par la maison. Un costume pareil, ça mérite bien ça.",
+          "effets": [
+            "objet:croissant",
+            "drapeau:vu_boulangere"
+          ],
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "Un croissant ! Chez moi, c'était l'emblème de mon ordre de chevalerie. Ici, on le mange. Ce siècle dévore ses symboles."
+        }
+      }
+    },
+    "boulangere_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Fouace",
+          "texte": "Il est encore tiède, votre croissant. Mangez-le, ou offrez-le à quelqu'un qui a faim.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Je connais un volatile qui a toujours faim. Et toujours quelque chose à dire."
+        }
+      }
+    },
+    "boulangere_pigeon": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Fouace",
+          "texte": "Vous avez donné mon croissant à un pigeon ? Vous nourrissez la concurrence : ils me volent déjà les miettes en terrasse.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "C'était de la diplomatie, madame. On n'achète pas un guide, on le beurre."
+        }
+      }
+    },
+    "libraire_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Vélin",
+          "texte": "Entrez, entrez. Ne touchez pas aux reliures avec les gantelets, s'il vous plaît.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Auriez-vous mon livre, Le Cœur d'amour épris ? »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Que lit-on, en ce siècle ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Monsieur Vélin",
+          "texte": "Du roi René ? Rayon classiques, tout en bas. Entre le développement personnel et les mangas. Il s'en vend un tous les deux ans.",
+          "suite": "d1"
+        },
+        "d1": {
+          "qui": "René",
+          "texte": "Un tous les deux ans. J'ai connu des sièges plus rapides.",
+          "suite": "e"
+        },
+        "c2": {
+          "qui": "Monsieur Vélin",
+          "texte": "Des histoires de gens ordinaires projetés dans un autre monde. Ça marche très fort. Allez savoir pourquoi.",
+          "suite": "d2"
+        },
+        "d2": {
+          "qui": "René",
+          "texte": "Quelle idée saugrenue. Personne n'y croirait.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Monsieur Vélin",
+          "texte": "Revenez pour la dédicace de jeudi. L'auteur ne vient jamais, mais il y a des petits gâteaux.",
+          "effets": [
+            "drapeau:vu_libraire"
+          ]
+        }
+      }
+    },
+    "libraire_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Vélin",
+          "texte": "Toujours pas vendu, votre Cœur d'amour épris. Je l'ai mis en vitrine, à côté d'un livre de recettes. On verra bien.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "La postérité tient à peu de chose : une vitrine et un gratin."
+        }
+      }
+    },
+    "cafetier_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Ludo",
+          "texte": "Installez-vous où vous voulez, chef. Enfin, sire. Je vous sers quoi ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Surtout pas de guignolet. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Ce que boivent les gens d'ici. »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Ludo",
+          "texte": "Mauvais souvenir ? Ça arrive. Je vous mets un café, ça réveille sans vous envoyer ailleurs.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Ludo",
+          "texte": "Alors un petit noir. Serré, comme le budget de la ville.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "C'est noir, c'est brûlant, c'est amer comme un traité de paix. J'en reprendrai.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Ludo",
+          "texte": "Vous réglerez plus tard. Je vous note « le monsieur en armure », je devrais vous retrouver.",
+          "effets": [
+            "drapeau:vu_cafetier"
+          ]
+        }
+      }
+    },
+    "cafetier_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Ludo",
+          "texte": "Votre ardoise court toujours, sire. Un café, deux siècles d'intérêts : je vous fais un prix.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Notez tout. Mon trésorier passera, s'il retrouve le chemin."
+        }
+      }
+    },
+    "fleuriste_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Capucine",
+          "texte": "Bonjour ! C'est pour offrir, ou pour vous faire pardonner ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Des roses de Provins, pour ma reine. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Vendez-vous de la belladone ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Capucine",
+          "texte": "J'ai des roses d'Anjou, c'est mieux : elles n'ont fait que douze kilomètres. Votre reine appréciera le circuit court.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Capucine",
+          "texte": "Ah non. C'est une plante toxique, on n'y touche pas et on n'en vend pas. Qui vous a parlé de ça ?",
+          "suite": "c3"
+        },
+        "c3": {
+          "qui": "René",
+          "texte": "Un bouffon. J'aurais dû me méfier d'un homme qui porte des grelots.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Capucine",
+          "texte": "Tenez, sentez plutôt celle-ci. Ça ne fait voyager que le nez.",
+          "effets": [
+            "drapeau:vu_fleuriste"
+          ]
+        }
+      }
+    },
+    "fleuriste_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Capucine",
+          "texte": "Vos roses vous attendent. Je vous les garde au frais, mais pas six siècles.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Je ferai au plus vite. Le temps, en ce moment, n'en fait qu'à sa tête."
+        }
+      }
+    },
+    "epicier_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rillaud",
+          "texte": "Bienvenue à l'Épicerie du Roi René ! Rillauds, vins d'Anjou, quernons en chocolat.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "L'épicerie du roi René. C'est donc la mienne. Où sont mes revenus ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Exiger la moitié de la recette",
+              "vers": "d1"
+            },
+            {
+              "texte": "Demander au moins à goûter",
+              "vers": "d2"
+            }
+          ]
+        },
+        "d1": {
+          "qui": "Monsieur Rillaud",
+          "texte": "La moitié ? Le fisc m'a déjà pris l'autre. Il vous reste l'enseigne, c'est tout ce que j'ai de royal.",
+          "suite": "e"
+        },
+        "d2": {
+          "qui": "Monsieur Rillaud",
+          "texte": "Goûtez-moi ça : du rillaud. Du porc, du sel, de la patience.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "Voilà une cuisine que je reconnais. Tout n'est donc pas perdu.",
+          "effets": [
+            "drapeau:vu_epicier"
+          ]
+        }
+      }
+    },
+    "epicier_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rillaud",
+          "texte": "Sire ! J'ai ajouté une pancarte : « Fournisseur officiel du roi René, sous réserve qu'il paie un jour. »",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "La réserve est de trop, mais la pancarte me plaît."
+        }
+      }
+    },
+    "vendeuse_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Inès",
+          "texte": "Waouh. L'armure, c'est du vintage ? Mille quatre cent cinquante, par là ? La patine est dingue.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Elle sort de chez mon armurier, elle est neuve. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Auriez-vous une tenue plus discrète ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Inès",
+          "texte": "Neuve et déjà culte. Je vous la prends en dépôt-vente quand vous voulez.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Inès",
+          "texte": "J'ai un sweat à capuche gris. Tout le monde en porte, donc personne ne vous verra. Mais la couronne ne passe pas dans la capuche.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Un roi sans couronne, sous une capuche. Autant me déguiser en impôt.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Inès",
+          "texte": "Gardez l'armure, alors. Le métal revient très fort cette saison.",
+          "effets": [
+            "drapeau:vu_vendeuse"
+          ]
+        }
+      }
+    },
+    "vendeuse_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Inès",
+          "texte": "J'ai parlé de vous à mes abonnés. Ils demandent la marque de l'armure.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Dites-leur : maison d'Anjou. Fondée bien avant leurs abonnements."
+        }
+      }
+    },
+    "pixel_croissant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Attends. Ça sent le beurre. Tu caches quoi dans ton armure ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Un croissant, offert par une boulangère qui me prend pour un saltimbanque.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Le lui donner",
+              "vers": "d1"
+            },
+            {
+              "texte": "Le garder encore un peu",
+              "vers": "d2"
+            }
+          ]
+        },
+        "d1": {
+          "qui": "Pixel",
+          "texte": "Pour moi ? Entier ? D'habitude on me jette des miettes en me criant dessus. T'es un vrai roi, toi.",
+          "effets": [
+            "retirer:croissant",
+            "drapeau:croissant_donne",
+            "objet:plume_pixel"
+          ],
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Pixel",
+          "texte": "Tiens, prends une plume. Chez les pigeons, c'est un laissez-passer. Montre-la, et aucun de nous ne décorera ta statue pendant une semaine.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "Me voilà fait chevalier de la Plume. J'ai connu des ordres moins utiles."
+        },
+        "d2": {
+          "qui": "Pixel",
+          "texte": "Radin. Les rois, c'est tous les mêmes. Reviens quand t'auras le cœur plus large que le casque."
+        }
+      }
     }
   },
   "objets": {
     "depliant": "un dépliant touristique à votre effigie",
     "tampon_exception": "le tampon « Exception » de Madame Tampon",
     "carte_identite": "une carte d'identité temporaire : « René Ier. Profession : historiquement compliqué. »",
-    "sceau_identite": "le sceau d'IDENTITÉ"
+    "sceau_identite": "le sceau d'IDENTITÉ",
+    "croissant": "un croissant encore tiède",
+    "plume_pixel": "une plume de Pixel, laissez-passer chez les pigeons"
   },
   "sceaux": [
     "sceau_identite",
@@ -835,8 +1420,11 @@
       "rayon": 2.2,
       "repliques": [
         "René : « Un banc public. Chez moi, on ne s'assied pas avant le roi. Ici, tout le monde s'assied avant moi. »",
-        "René : « Du bois, du fer, et pas un coussin. Ce siècle manque de velours. »"
-      ]
+        "René : « Du bois, du fer, et pas un coussin. Ce siècle manque de velours. »",
+        "René : « Voilà donc un trône municipal. Aucun courtisan, mais une vue honnête. »"
+      ],
+      "verbe": "s'asseoir sur",
+      "action": "asseoir"
     },
     "poubelle": {
       "nom": "la poubelle",
@@ -972,6 +1560,21 @@
         "René : « Des fleurs en pleine rue, et personne pour les garder. Ce peuple est donc honnête, ou distrait. »",
         "René : « J'ai rapporté la rose de Provins en Anjou, dit-on. Celles-ci n'ont pas l'air au courant. »",
         "René : « Un buisson taillé au carré. Même la verdure obéit au règlement, ici. »"
+      ]
+    },
+    "tram": {
+      "nom": "le tram",
+      "verbe": "monter dans",
+      "rayon": 1.0,
+      "repliques": [
+        "René : « Un carrosse long comme une procession, et pas un cheval. Qui donc tire ? »\nVoix du tram : « Attention à la fermeture des portes. »",
+        "René : « Personne ne se lève quand j'entre. Ce siècle voyage assis et malpoli. »",
+        "René : « Cela glisse sans cahot. Mes vertèbres royales approuvent. »"
+      ],
+      "descente": [
+        "René : « Me voilà rendu, sans avoir payé l'octroi. Filons dignement. »",
+        "René : « Le trajet fut bref. De mon temps, on aurait eu le temps de composer un rondeau. »",
+        "René : « Les portes s'ouvrent toutes seules devant moi. Enfin un peu de protocole. »"
       ]
     }
   }

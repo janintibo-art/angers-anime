@@ -11,6 +11,8 @@ const VITESSE_COURSE := 8.5
 const VITESSE_LIBRE := 25.0
 const SAUT := 4.6
 const SENSIBILITE := 0.0025
+## De combien le modèle descend pour que le bassin se pose sur l'assise d'un banc.
+const HAUTEUR_ASSISE := 0.33
 const Perso := preload("res://scripts/personnage.gd")
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
@@ -22,6 +24,12 @@ var tactile: Node = null
 ## Vrai pendant un dialogue ou quand le journal est ouvert : le roi ne bouge plus.
 var bloque := false
 var _geste := 0.0
+## Assis sur un banc : le roi ne bouge plus tant qu'on ne touche pas aux commandes.
+var assis := false
+## Passager du tram : le roi est caché, la caméra suit la rame.
+var passager := false
+var _debout := Vector3.ZERO
+var _forme: CollisionShape3D
 
 var pivot: Node3D
 var bras: SpringArm3D
@@ -43,6 +51,7 @@ func _ready() -> void:
 	cs.shape = forme
 	cs.position.y = 0.875
 	add_child(cs)
+	_forme = cs
 	corps_visuel = _creer_personnage()
 	add_child(corps_visuel)
 	pivot = Node3D.new()
@@ -126,12 +135,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_ESCAPE:
 				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 			KEY_F:
-				basculer_camera_libre()
+				if not passager:
+					basculer_camera_libre()
 			_:
 				var k: int = event.physical_keycode - KEY_1
-				if k >= 0 and k < 9:
+				if k >= 0 and k < 9 and not passager:
 					aller_au_lieu(k)
-	if event is InputEventJoypadButton and event.pressed:
+	if event is InputEventJoypadButton and event.pressed and not passager:
 		if event.button_index == JOY_BUTTON_Y:
 			basculer_camera_libre()
 		elif event.button_index == JOY_BUTTON_RIGHT_SHOULDER:
@@ -145,6 +155,50 @@ func geste(nom: String) -> void:
 		anim.speed_scale = 1.0
 		anim.play(nom, 0.2)
 		_geste = anim.get_animation(nom).length
+
+
+## Assoit le roi à l'endroit donné, tourné selon `angle` (rotation du modèle autour de la verticale).
+func asseoir(siege: Vector3, angle: float, debout: Vector3) -> void:
+	if assis or passager or camera_libre:
+		return
+	assis = true
+	_debout = debout
+	velocity = Vector3.ZERO
+	_forme.disabled = true
+	global_position = siege
+	corps_visuel.rotation.y = angle
+	corps_visuel.position.y = -HAUTEUR_ASSISE
+	var anim := corps_visuel.get_meta("anim", null) as AnimationPlayer
+	if anim and anim.has_animation("assis"):
+		anim.speed_scale = 1.0
+		anim.play("assis", 0.3)
+	_geste = 0.0
+
+
+## Relève le roi et le repose devant le banc.
+func se_lever(replacer := true) -> void:
+	if not assis:
+		return
+	assis = false
+	corps_visuel.position.y = 0.0
+	_forme.disabled = false
+	velocity = Vector3.ZERO
+	if replacer:
+		global_position = _debout
+	Perso.animer(corps_visuel, 0.0)
+
+
+## Fait du roi un passager (caché, sans collision) ou le rend à la rue.
+func embarquer(oui: bool) -> void:
+	if assis:
+		se_lever(false)
+	passager = oui
+	corps_visuel.visible = not oui
+	_forme.disabled = oui
+	velocity = Vector3.ZERO
+	bras.spring_length = 9.0 if oui else 4.5
+	if oui and camera_libre:
+		basculer_camera_libre()
 
 
 func _est_mobile() -> bool:
@@ -179,6 +233,7 @@ func aller_au_lieu(i: int) -> void:
 	if i < 0 or i >= reperes.size():
 		return
 	_lieu = i
+	se_lever(false)
 	var r: Array = reperes[i]
 	var cible := Vector3(r[1], 0, r[2])
 	if camera_libre:
@@ -244,6 +299,16 @@ func _process(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	if passager:
+		return
+	if assis:
+		# On reste assis tant qu'on ne touche ni aux directions ni au saut.
+		var veut_bouger := not bloque and (_entree().length() > 0.3 or Input.is_action_just_pressed(&"sauter"))
+		if tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut():
+			veut_bouger = not bloque
+		if not veut_bouger:
+			return
+		se_lever()
 	if not is_on_floor():
 		velocity.y -= gravite * delta
 	if camera_libre:
