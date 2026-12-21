@@ -666,5 +666,111 @@ func _test_histoire() -> void:
 	await _derouler(h, 0, "19_pixel_croissant")
 	_verifier(not h.objets.has("croissant") and h.objets.has("plume_pixel") and h.drapeaux.has("croissant_donne"), "l'échange du croissant ne marche pas")
 	_verifier(h.quete_active() == "Q03", "les à-côtés dérèglent les quêtes")
+	await _test_q03(h)
 	print("histoire testee")
 	load("res://scripts/histoire.gd").effacer_sauvegarde()
+
+
+## Q03 : le studio de Clovis Click, les trois interviews, les trois publicités, le contrat.
+func _test_q03(h: Node) -> void:
+	for cle in ["clovis", "snob", "ado", "retraitee", "pub_1", "pub_2", "pub_3", "anneau", "camera_clovis", "ecran_clovis"]:
+		_verifier(h.lieux.has(cle) and h.pnj.has(cle), "studio : %s absent" % cle)
+	if not h.pnj.has("clovis"):
+		return
+	var site := Vector2(h.lieux["clovis"].x, h.lieux["clovis"].z)
+	_verifier(h._distance_lignes(site, "tram") > 8.0 and h._distance_lignes(site, "route") > 8.0, "le studio est trop près des voies")
+	_verifier(h.lieux["clovis"].distance_to(h.lieux["tampon"]) > 12.0, "le studio touche le guichet du BAP")
+	_verifier(h.ecran_studio != null and h.ecran_studio.text.contains("FILTRE"), "l'écran ne montre pas la rumeur du filtre")
+	var clovis: Vector3 = h.lieux["clovis"]
+	var devant: Vector3 = h.lieux["camera_clovis"]
+	await _aller(Vector3(clovis.x, 0, clovis.z).lerp(Vector3(devant.x, 0, devant.z), 0.45), 0.0, 40)
+	joueur.lacet = atan2(joueur.global_position.x - clovis.x, joueur.global_position.z - clovis.z)
+	await _image("20_studio")
+	_verifier(h.proche == "clovis", "Clovis n'est pas à portée de voix devant l'estrade (%s)" % h.proche)
+	_verifier(h.parler("clovis"), "Clovis ne répond pas")
+	await _derouler(h, [1, 0], "21_clovis")
+	_verifier(h.objets.has("micro") and h.objectif_courant("Q03").get("id", "") == "interviews", "la rencontre avec Clovis ne lance pas les interviews")
+	_verifier(h.cibles().size() == 3, "les trois passants à interviewer ne sont pas indiqués")
+	for f in 40:
+		await get_tree().process_frame
+	var vie := principal.get_node("Vie")
+	var pres := 0
+	for m in vie.mobiles:
+		if m.modele != null and not m.rame_blender and m.noeud.global_position.distance_to(clovis) < 30.0:
+			pres += 1
+	_verifier(pres == 0 or h._compteurs.size() > 0, "pas de compteurs d'abonnés au-dessus des passants")
+	print("compteurs d'abonnés allumés : %d" % h._compteurs.size())
+	# Une réponse digne, une ironique, une de vendeur : 2 + 1 - 1.
+	var reponses := {"snob": 0, "ado": 1, "retraitee": 2}
+	for id in reponses:
+		await _aller(h.lieux[id], 1.6, 30)
+		_verifier(h.proche == id, "%s n'est pas à portée de voix (%s, %s)" % [id, h.proche, joueur.global_position.distance_to(h.lieux[id])])
+		_verifier(h.parler(id), "%s ne répond pas" % id)
+		await _derouler(h, reponses[id], "22_%s" % id)
+		_verifier(h.faits.has("Q03.interviews." + id), "l'interview de %s ne compte pas" % id)
+		_verifier(h.parler(id), "%s muet après l'interview" % id)
+		await _derouler(h, 0)
+	_verifier(h.reputation == 2, "réputation inattendue : %d" % h.reputation)
+	_verifier(h.objectif_courant("Q03").get("id", "") == "contradictions", "après les interviews, l'objectif n'est pas les publicités")
+	_verifier(h.ecran_studio.text.contains("SONDAGE"), "l'écran n'affiche pas le sondage")
+	_verifier(h.parler("clovis"), "Clovis muet")
+	await _derouler(h, 0)
+	# Les publicités : une erreur, un « plus tard », puis les bonnes réponses.
+	await _aller(h.lieux["pub_1"], 0.0, 30)
+	_verifier(h.proche == "pub_1", "la publicité 1 n'est pas proposée (%s)" % h.proche)
+	_verifier(h.parler(), "la publicité 1 ne se lit pas")
+	await _derouler(h, [0, 1], "23_publicite")
+	_verifier(h.faits.has("Q03.contradictions.pub_1"), "la contradiction 1 ne compte pas")
+	_verifier(h.parler("pub_2"), "la publicité 2 ne se lit pas")
+	await _derouler(h, 0)
+	_verifier(h.parler("pub_3"), "la publicité 3 ne se lit pas")
+	await _derouler(h, 3)
+	_verifier(not h.faits.has("Q03.contradictions.pub_3"), "« plus tard » valide la publicité 3")
+	_verifier(h.parler("pub_3"), "la publicité 3 ne se relit pas")
+	await _derouler(h, [0, 2])
+	_verifier(h.objectif_courant("Q03").get("id", "") == "contrat", "les trois contradictions ne mènent pas au contrat")
+	for id in ["anneau", "camera_clovis", "ecran_clovis"]:
+		_verifier(h.parler(id), "%s muet" % id)
+		await _derouler(h, 0)
+	_verifier(h.drapeaux.has("vu_anneau") and h.drapeaux.has("vu_camera"), "l'anneau ou la caméra ne réagissent pas")
+	# Le contrat, voie « version d'essai », sur une copie de la partie.
+	var copie := [h.quetes.duplicate(true), h.faits.duplicate(true), h.drapeaux.duplicate(true), h.objets.duplicate(true), h.reputation]
+	_verifier(h.parler("clovis"), "Clovis muet au moment du contrat")
+	await _derouler(h, 2)
+	_verifier(h.drapeaux.has("contrat_teste") and h.objets.has("brouillon_clovis") and h.drapeaux.has("contrat_interrompu"), "la version d'essai ne donne pas le brouillon")
+	_verifier(h.objectif_courant("Q03").get("id", "") == "invitation", "le contrat interrompu ne mène pas à Madame Ardoise")
+	_verifier(h.parler("retraitee"), "Madame Ardoise muette")
+	await _derouler(h, 0)
+	_verifier(h.quetes.get("Q03", "") == "finie" and h.quetes.get("Q04", "") == "active" and h.objets.has("invitation_theatre") and h.drapeaux.has("piste_octave"), "Q03 ne se termine pas par la voie d'essai")
+	h.quetes = copie[0]
+	h.faits = copie[1]
+	h.drapeaux = copie[2]
+	h.objets = copie[3]
+	h.reputation = copie[4]
+	h._rafraichir()
+	# Voie digne : lire les contradictions à voix haute.
+	_verifier(h.parler("clovis"), "Clovis muet au moment du contrat")
+	await _derouler(h, 0, "24_contrat")
+	_verifier(h.drapeaux.has("contradictions_lues") and not h.objets.has("brouillon_clovis") and h.reputation == 5, "lire les contradictions ne marche pas")
+	_verifier(h.ecran_studio.text.contains("404"), "l'écran ne tombe pas en panne")
+	await _aller(h.lieux["clovis"], 3.5, 20)
+	await _image("25_ecran_panne")
+	_verifier(h.parler("retraitee"), "Madame Ardoise muette")
+	await _derouler(h, 0, "26_ardoise")
+	_verifier(h.quetes.get("Q03", "") == "finie" and h.quetes.get("Q04", "") == "active", "Q03 ne se termine pas par la voie digne")
+	for f in 40:
+		await get_tree().process_frame
+	var allumes := 0
+	for m in h._compteurs:
+		if h._compteurs[m].visible:
+			allumes += 1
+	_verifier(allumes == 0, "les compteurs d'abonnés restent allumés après Q03")
+	h.sauvegarder()
+	var lu: Dictionary = h._lire_sauvegarde()
+	_verifier(int(lu.get("reputation", -99)) == 5, "la réputation n'est pas sauvegardée")
+	_verifier(h.parler("pixel"), "Pixel muet après Q03")
+	await _derouler(h, 0)
+	h.basculer_journal()
+	_verifier(h.texte_journal.text.contains("Réputation"), "le journal n'affiche pas la réputation")
+	await _image("27_journal")
+	h.basculer_journal()

@@ -48,6 +48,10 @@ var grille := {}      # case de 8 m -> liste de [sorte, position]
 var curiosite := []   # [sorte, position, passant ou null] à portée, ou vide
 var _tour := {}       # sorte -> numéro de la prochaine réplique
 var papiers: CPUParticles3D
+var reputation := 0  # Q03 : ce que la place pense du roi (sans effet bloquant)
+var ecran_studio: Label3D
+var _site_guichet := Vector3.INF
+var _compteurs := {}  # passant (Mobile) -> Label3D de ses abonnés
 var _epreuve_voulue := ""
 ## Le tram arrêté à portée (on peut y monter), celui où l'on voyage, et l'arrêt demandé.
 var tram_proche: Object = null
@@ -127,6 +131,7 @@ func _demarrer() -> void:
 	drapeaux = s.get("drapeaux", {})
 	objets = s.get("objets", {})
 	vus = s.get("curiosites", {})
+	reputation = int(s.get("reputation", 0))
 	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
 	if cine == null:
@@ -202,6 +207,7 @@ func _placer_lieux() -> void:
 		lieux["porte"] = _libre(c + dehors * 9.0, [0.0, 2.0, 4.0, 6.0], c)
 		lieux["agent"] = _libre(c + dehors * 6.0 + dehors.cross(Vector3.UP) * 2.5, [0.0, 1.5, 3.0, 5.0], c)
 	_construire_guichet()
+	_construire_studio()
 
 
 # --- Le guichet du BAP ---------------------------------------------------------------
@@ -220,50 +226,62 @@ func _distance_lignes(p: Vector2, sorte: String) -> float:
 	return mieux
 
 
-## Cherche sur la place du Ralliement un emplacement dégagé, loin des rails et des rues,
-## puis y bâtit le guichet (fictif) du Bureau des Anomalies Personnelles.
-func _construire_guichet() -> void:
-	var depart: Array = (principal.get("ville") as Node3D).get_meta("depart", [0, 0])
-	var centre := Vector3(float(depart[0]), 0, float(depart[1]))
-	var site := Vector3.ZERO
-	var angle := 0.0
-	var trouve := false
+## Cherche autour de `centre` (le Ralliement) un emplacement dégagé, loin des rails et des rues,
+## tourné vers le centre. `coins` : points de l'emprise qui doivent être libres (repère local,
+## l'avant vers +z) ; `zone` : rectangle local (x, z) sans arbre ni massif ; `eviter` : liste de
+## [point, distance] à tenir à l'écart. Rend [site, angle] ou un tableau vide.
+func _chercher_site(centre: Vector3, coins: Array, zone: Rect2, eviter: Array) -> Array:
 	for rayon in [10.0, 14.0, 18.0, 23.0, 28.0, 34.0, 40.0, 48.0]:
 		for k in 16:
 			var a := TAU * k / 16.0 + 0.2
 			var p: Vector3 = centre + Vector3(cos(a), 0, sin(a)) * float(rayon)
 			var p2 := Vector2(p.x, p.z)
+			var loin := true
+			for e in eviter:
+				if p.distance_to(e[0]) < float(e[1]):
+					loin = false
+			if not loin:
+				continue
 			if _distance_lignes(p2, "tram") < 9.0 or _distance_lignes(p2, "route") < 9.0 or _distance_lignes(p2, "pieton") < 4.5:
 				continue
-			# Le guichet regarde vers le milieu de la place.
+			# L'emplacement regarde vers le milieu de la place.
 			var face := atan2(centre.x - p.x, centre.z - p.z)
 			var base := Basis(Vector3.UP, face)
 			var libre := true
-			for coin in [Vector3.ZERO, Vector3(4.2, 0, -2.0), Vector3(-4.2, 0, -2.0), Vector3(4.2, 0, 3.5), Vector3(-4.2, 0, 3.5), Vector3(0, 0, 3.5)]:
-				if not joueur.call("_place_libre", p + base * coin):
+			for coin in coins:
+				if not joueur.call("_place_libre", p + base * (coin as Vector3)):
 					libre = false
 					break
-			# Ni arbre ni massif dans l'emprise du guichet et de ses abords.
+			# Ni arbre ni massif dans l'emprise et ses abords.
 			if libre:
 				var envers := base.inverse()
+				var portee := maxf(zone.size.x, zone.size.y) + 2.0
 				for liste in [principal.get("arbres") as Array, principal.get("vegetation") as Array]:
 					for v in liste:
 						var q := Vector3(float(v[0]) - p.x, 0, float(v[1]) - p.z)
-						if absf(q.x) > 9.0 or absf(q.z) > 9.0:
+						if absf(q.x) > portee or absf(q.z) > portee:
 							continue
 						var local := envers * q
-						if absf(local.x) < 6.0 and local.z > -4.0 and local.z < 5.5:
+						if zone.has_point(Vector2(local.x, local.z)):
 							libre = false
 							break
 					if not libre:
 						break
 			if libre:
-				site = p
-				angle = face
-				trouve = true
-				break
-		if trouve:
-			break
+				return [p, face]
+	return []
+
+
+## Cherche sur la place du Ralliement un emplacement dégagé, loin des rails et des rues,
+## puis y bâtit le guichet (fictif) du Bureau des Anomalies Personnelles.
+func _construire_guichet() -> void:
+	var depart: Array = (principal.get("ville") as Node3D).get_meta("depart", [0, 0])
+	var centre := Vector3(float(depart[0]), 0, float(depart[1]))
+	var coins := [Vector3.ZERO, Vector3(4.2, 0, -2.0), Vector3(-4.2, 0, -2.0), Vector3(4.2, 0, 3.5), Vector3(-4.2, 0, 3.5), Vector3(0, 0, 3.5)]
+	var trouve_site := _chercher_site(centre, coins, Rect2(-6.0, -4.0, 12.0, 9.5), [])
+	var trouve := not trouve_site.is_empty()
+	var site: Vector3 = trouve_site[0] if trouve else Vector3.ZERO
+	var angle: float = trouve_site[1] if trouve else 0.0
 	if not trouve:
 		# À défaut, seul l'objectif garde un lieu : la quête restera « à suivre » sans guichet.
 		lieux["bap"] = _libre(centre + Vector3(-14, 0, 10), [0.0, 3.0, 6.0, 10.0], centre)
@@ -361,12 +379,220 @@ func _construire_guichet() -> void:
 	papiers.position = imp + Vector3(0, 0.95, 0.5)
 	papiers.emitting = false
 	guichet.add_child(papiers)
+	_site_guichet = site
 	lieux["bap"] = site + base * Vector3(0, 0, 4.0)
 	lieux["tampon"] = site + base * Vector3(0, 0.1, -0.85)
 	lieux["imprimante"] = site + base * (imp + Vector3(0, 0, 0.9))
 	for k in piles.size():
 		lieux["pile_%d" % (k + 1)] = site + base * ((piles[k] as Vector3) + Vector3(0, 0, 0.55))
 	orientations["tampon"] = angle + PI
+
+
+# --- Le studio de Clovis Click (Q03) -------------------------------------------------
+
+const SLOGANS := [
+	"CLICK WATER\n100 % NATURELLE\n\nArôme fraise\nde synthèse",
+	"L'APPLI CLICK\nGRATUITE*\n\n*Abonnement\n49,99 € par mois",
+	"SOYEZ VOUS-MÊME\n\nFiltre « Visage\nparfait » inclus",
+]
+
+
+## Plateau de tournage (fictif) de l'influenceur sur la place du Ralliement : estrade,
+## écran géant, anneau de lumière, caméra sur trépied et trois kakémonos publicitaires.
+## Les trois passants interviewés attendent autour.
+func _construire_studio() -> void:
+	var depart: Array = (principal.get("ville") as Node3D).get_meta("depart", [0, 0])
+	var centre := Vector3(float(depart[0]), 0, float(depart[1]))
+	var eviter := []
+	if _site_guichet != Vector3.INF:
+		eviter.append([_site_guichet, 17.0])
+	elif lieux.has("bap"):
+		eviter.append([lieux["bap"], 15.0])
+	var coins := [Vector3.ZERO, Vector3(3.8, 0, -1.6), Vector3(-3.8, 0, -1.6), Vector3(3.8, 0, 2.6), Vector3(-3.8, 0, 2.6), Vector3(0, 0, 3.0)]
+	var trouve := _chercher_site(centre, coins, Rect2(-5.0, -2.8, 10.0, 7.0), eviter)
+	if trouve.is_empty():
+		# À défaut de place nette, Clovis se tient seul près du milieu de la place.
+		lieux["clovis"] = _libre(centre + Vector3(12, 0, -8), [0.0, 3.0, 6.0, 10.0], centre)
+		for k in 3:
+			var id: String = ["snob", "ado", "retraitee"][k]
+			lieux[id] = _libre(lieux["clovis"] + Vector3(cos(k * 2.1), 0, sin(k * 2.1)) * 6.0, [0.0, 2.0, 4.0], centre)
+		return
+	var site: Vector3 = trouve[0]
+	var angle: float = trouve[1]
+	var base := Basis(Vector3.UP, angle)
+	var studio := Node3D.new()
+	studio.name = "Studio_Clovis"
+	add_child(studio)
+	studio.position = site
+	studio.rotation.y = angle
+	var t := Tas.new()
+	var rose := Color(0.95, 0.42, 0.82)
+	var turquoise := Color(0.24, 0.90, 0.78)
+	var noir := Color(0.14, 0.14, 0.17)
+	var blanc := Color(0.96, 0.96, 0.95)
+	# Estrade à damier rose et turquoise.
+	t.boite(Vector3(0, 0.1, 0), Vector3(4.6, 0.2, 2.6), noir)
+	for i in 6:
+		for j in 3:
+			t.boite(Vector3(-1.92 + i * 0.77, 0.205, -0.86 + j * 0.86), Vector3(0.74, 0.02, 0.83), rose if (i + j) % 2 == 0 else turquoise)
+	# Écran géant sur deux pieds, derrière l'estrade.
+	for sx in [-1.0, 1.0]:
+		t.boite(Vector3(2.0 * sx, 2.25, -1.55), Vector3(0.14, 4.5, 0.14), noir)
+	t.boite(Vector3(0, 3.45, -1.6), Vector3(4.3, 2.1, 0.12), noir)
+	t.boite(Vector3(0, 3.45, -1.53), Vector3(4.0, 1.8, 0.02), Color(0.10, 0.16, 0.36))
+	# Anneau de lumière sur son pied, à gauche de l'estrade.
+	var anneau := Vector3(-1.75, 1.75, 0.45)
+	t.boite(Vector3(anneau.x, 0.95, anneau.z), Vector3(0.05, 1.5, 0.05), noir)
+	t.boite(Vector3(anneau.x, 0.22, anneau.z), Vector3(0.6, 0.04, 0.6), noir)
+	for k in 20:
+		var a := TAU * k / 20.0
+		t.boite(anneau + Vector3(cos(a) * 0.42, sin(a) * 0.42, 0), Vector3(0.15, 0.15, 0.06), blanc)
+	# Caméra sur trépied, devant l'estrade, tournée vers elle.
+	var cam := Vector3(0.6, 0, 3.2)
+	for k in 3:
+		var a := TAU * k / 3.0
+		t.boite(cam + Vector3(cos(a) * 0.22, 0.7, sin(a) * 0.22), Vector3(0.04, 1.4, 0.04), noir)
+	t.boite(cam + Vector3(0, 1.5, 0), Vector3(0.32, 0.26, 0.5), Color(0.22, 0.22, 0.26))
+	t.boule(cam + Vector3(0, 1.5, -0.32), Vector3(0.1, 0.1, 0.1), Color(0.10, 0.10, 0.12), 10, 4, true)
+	t.boite(cam + Vector3(0, 1.67, 0.1), Vector3(0.05, 0.08, 0.05), Color(0.95, 0.15, 0.15))
+	# Trois kakémonos publicitaires.
+	var pubs := [Vector3(-3.4, 0, 1.4), Vector3(3.4, 0, 1.4), Vector3(-2.3, 0, 3.4)]
+	for k in pubs.size():
+		var p: Vector3 = pubs[k]
+		t.boite(p + Vector3(0, 0.05, 0), Vector3(0.95, 0.1, 0.35), noir)
+		t.boite(p + Vector3(0, 1.15, 0), Vector3(0.9, 2.1, 0.03), [rose, turquoise, Color(0.98, 0.82, 0.35)][k])
+		t.boite(p + Vector3(0, 1.15, 0.018), Vector3(0.8, 1.95, 0.01), blanc)
+	var mi := MeshInstance3D.new()
+	mi.mesh = t.maillage(true)
+	var mat := ShaderMaterial.new()
+	mat.shader = preload("res://shaders/toon.gdshader")
+	mi.material_override = mat
+	studio.add_child(mi)
+	var corps := StaticBody3D.new()
+	corps.collision_layer = 1
+	var forme := CollisionShape3D.new()
+	var maille := ConcavePolygonShape3D.new()
+	maille.backface_collision = true
+	maille.set_faces(t.v)
+	forme.shape = maille
+	corps.add_child(forme)
+	studio.add_child(corps)
+	# La lumière de l'anneau : un tore qui brille, sans calcul d'éclairage.
+	var tore := MeshInstance3D.new()
+	var m_tore := TorusMesh.new()
+	m_tore.inner_radius = 0.36
+	m_tore.outer_radius = 0.40
+	m_tore.rings = 24
+	m_tore.ring_segments = 6
+	var lumiere := StandardMaterial3D.new()
+	lumiere.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	lumiere.albedo_color = Color(1.0, 0.98, 0.9)
+	m_tore.material = lumiere
+	tore.mesh = m_tore
+	tore.position = anneau + Vector3(0, 0, 0.05)
+	tore.rotation.x = PI / 2
+	tore.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	studio.add_child(tore)
+	# Le texte de l'écran géant change avec la quête.
+	ecran_studio = _ecriteau("", 52, Vector3(0, 3.5, -1.50), Color(0.55, 1.0, 0.95), Color(0.05, 0.1, 0.3))
+	studio.add_child(ecran_studio)
+	var enseigne := _ecriteau("CLOVIS CLICK  ★  LIVE", 40, Vector3(0, 4.75, -1.55), Color(1.0, 0.55, 0.9), Color(0.2, 0.05, 0.2))
+	studio.add_child(enseigne)
+	for k in pubs.size():
+		var e := _ecriteau(SLOGANS[k], 22, (pubs[k] as Vector3) + Vector3(0, 1.25, 0.03), Color(0.15, 0.12, 0.2), Color(1, 1, 1))
+		e.outline_size = 2
+		studio.add_child(e)
+		lieux["pub_%d" % (k + 1)] = site + base * ((pubs[k] as Vector3) + Vector3(0, 0, 0.6))
+		orientations["pub_%d" % (k + 1)] = angle
+	lieux["clovis"] = site + base * Vector3(0.3, 0.21, -0.2)
+	orientations["clovis"] = angle + PI
+	lieux["anneau"] = site + base * Vector3(anneau.x, 0, anneau.z + 0.7)
+	lieux["camera_clovis"] = site + base * (cam + Vector3(0, 0, 0.6))
+	lieux["ecran_clovis"] = site + base * Vector3(2.6, 0, -0.9)
+	# Les trois passants que Clovis veut faire parler, un peu à l'écart.
+	# Chacun a ses places préférées ; on garde la première où l'on tient debout, à l'écart du reste.
+	var places := {
+		"snob": [Vector3(-8.0, 0, 5.5), Vector3(-7.0, 0, 8.5), Vector3(-9.5, 0, 2.0), Vector3(-5.0, 0, 9.5)],
+		"ado": [Vector3(8.0, 0, 5.0), Vector3(7.0, 0, 8.5), Vector3(9.5, 0, 1.5), Vector3(5.0, 0, 9.5)],
+		"retraitee": [Vector3(2.5, 0, 10.0), Vector3(-1.5, 0, 11.0), Vector3(5.5, 0, 11.5), Vector3(0.0, 0, 13.5)],
+	}
+	var pris := [lieux["pub_1"], lieux["pub_2"], lieux["pub_3"], lieux["clovis"], lieux["anneau"], lieux["camera_clovis"], lieux["ecran_clovis"]]
+	for id in places:
+		var retenu := Vector3.INF
+		for local in places[id]:
+			var p: Vector3 = site + base * (local as Vector3)
+			if not joueur.call("_place_libre", p):
+				continue
+			var loin := true
+			for q in pris:
+				if Vector2(p.x - q.x, p.z - q.z).length() < 5.0:
+					loin = false
+			if loin:
+				retenu = Vector3(p.x, 0.0, p.z)
+				break
+		if retenu == Vector3.INF:
+			retenu = _libre(site + base * (places[id][0] as Vector3), [1.5, 3.0, 4.5, 6.0], site + base * (places[id][0] as Vector3))
+		lieux[id] = retenu
+		pris.append(retenu)
+	_maj_studio()
+
+
+func _ecriteau(texte: String, taille: int, ou: Vector3, couleur: Color, bord: Color) -> Label3D:
+	var e := Label3D.new()
+	e.text = texte
+	e.font_size = taille
+	e.outline_size = 8
+	e.pixel_size = 0.005
+	e.modulate = couleur
+	e.outline_modulate = bord
+	e.position = ou
+	e.visibility_range_end = 60.0
+	return e
+
+
+## L'écran géant suit la quête : la rumeur, le sondage, puis la panne.
+func _maj_studio() -> void:
+	if ecran_studio == null:
+		return
+	var texte := "RENÉ D'ANJOU\nFILTRE VIDÉO ?\n#vraiOUfiltre"
+	if drapeaux.has("contrat_interrompu"):
+		texte = "ERREUR 404\nROI NON MONÉTISABLE"
+	elif faits.has("Q03.interviews"):
+		texte = "SONDAGE EN DIRECT\nLe roi est %s" % _mot_reputation()
+	elif String(quetes.get("Q03", "")) == "":
+		texte = "BIENTÔT EN LIVE\n★ CLOVIS CLICK ★"
+	ecran_studio.text = texte
+
+
+func _mot_reputation() -> String:
+	if reputation >= 5:
+		return "admiré"
+	if reputation >= 2:
+		return "respecté"
+	if reputation >= 0:
+		return "intrigant"
+	return "« un peu vendu »"
+
+
+## Au-dessus des passants proches du studio, des compteurs d'abonnés s'allument pendant Q03.
+func _maj_compteurs() -> void:
+	var allumer := String(quetes.get("Q03", "")) == "active" and lieux.has("clovis") and not drapeaux.has("contrat_interrompu")
+	var vie := principal.get_node_or_null("Vie")
+	if vie == null:
+		return
+	for m in vie.get("mobiles"):
+		if m.modele == null or m.rame_blender:
+			continue
+		var pres: bool = allumer and (m.noeud as Node3D).global_position.distance_to(lieux["clovis"]) < 35.0
+		if pres and not _compteurs.has(m):
+			var n := _compteurs.size()
+			var e := _ecriteau("♥ %d,%d k" % [1 + (n * 37) % 90, (n * 7) % 10], 34, Vector3(0, 2.25, 0), Color(1.0, 0.5, 0.85), Color(0.15, 0.05, 0.2))
+			e.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			e.visibility_range_end = 30.0
+			(m.noeud as Node3D).add_child(e)
+			_compteurs[m] = e
+		if _compteurs.has(m):
+			(_compteurs[m] as Label3D).visible = pres
 
 
 ## Point libre le plus proche de `centre` (le joueur peut s'y tenir), sinon `repli`.
@@ -553,7 +779,8 @@ func _finir_quete(id: String) -> void:
 		quetes[suite] = "active"
 
 
-## Effets permis dans les dialogues : objectif:Q01.nom, drapeau:nom, objet:nom, epreuve:nom.
+## Effets permis dans les dialogues : objectif:Q01.nom[.cle], drapeau:nom, objet:nom, retirer:nom,
+## epreuve:nom, reputation:+N.
 ## Rien d'autre : le fichier de textes ne peut pas lancer de code.
 func _effet(e: String) -> void:
 	var morceaux := e.split(":", true, 1)
@@ -561,9 +788,12 @@ func _effet(e: String) -> void:
 		return
 	match morceaux[0]:
 		"objectif":
-			var cible := morceaux[1].split(".", true, 1)
-			if cible.size() == 2:
+			# objectif:Q01.nom, ou objectif:Q03.nom.cle pour un objectif à compter.
+			var cible := morceaux[1].split(".", true, 2)
+			if cible.size() >= 2:
 				_en_attente.append(cible)
+		"reputation":
+			reputation += int(morceaux[1])
 		"drapeau":
 			drapeaux[morceaux[1]] = true
 		"objet":
@@ -585,7 +815,7 @@ func _fin_dialogue() -> void:
 		(joueur.get("camera") as Camera3D).current = true
 	# Les objectifs gagnés dans le dialogue sont validés à la fin, pour ne pas couper la parole.
 	for cible in _en_attente:
-		accomplir(String(cible[0]), String(cible[1]))
+		accomplir(String(cible[0]), String(cible[1]), String(cible[2]) if cible.size() > 2 else "")
 	_en_attente.clear()
 	sauvegarder()
 	if _epreuve_voulue != "":
@@ -648,6 +878,12 @@ func _condition(si: Variant) -> bool:
 			return objets.has(m[1])
 		"pas_objet":
 			return not objets.has(m[1])
+		"reputation_min":
+			return reputation >= int(m[1])
+		"fait":
+			return faits.has(m[1])
+		"pas_fait":
+			return not faits.has(m[1])
 	return false
 
 
@@ -914,6 +1150,13 @@ func cibles() -> Array:
 			if lieux.has(cle) and not faits.has("%s.reperes.%s" % [id, cle]):
 				liste.append(cle)
 		return liste
+	if o.has("cibles"):
+		# Plusieurs personnes ou choses à voir, dans l'ordre qu'on veut.
+		var reste := []
+		for cle in o["cibles"]:
+			if lieux.has(cle) and not faits.has("%s.%s.%s" % [id, o["id"], cle]):
+				reste.append(cle)
+		return reste
 	var cible := String(o.get("cible", ""))
 	return [cible] if lieux.has(cible) else []
 
@@ -957,6 +1200,8 @@ func _process(delta: float) -> void:
 	bandeau.visible = not occupe()
 	if papiers:
 		papiers.emitting = String(objectif_courant("Q02").get("id", "")) == "imprimante"
+	if fmod(_temps, 0.5) < delta:
+		_maj_compteurs()
 	# Personnage le plus proche, à portée de voix.
 	proche = ""
 	var mieux := PORTEE
@@ -1192,6 +1437,7 @@ func _rafraichir() -> void:
 	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
 		panneau_objectif.text += "\nJ : journal   F1 : aide"
 	texte_journal.text = _texte_journal()
+	_maj_studio()
 
 
 func _texte_journal() -> String:
@@ -1221,6 +1467,8 @@ func _texte_journal() -> String:
 		if objets.has(cle):
 			sceaux += 1
 	t += "\nSceaux temporels : %d sur %d\n" % [sceaux, (donnees.get("sceaux", []) as Array).size()]
+	if quetes.has("Q03"):
+		t += "Réputation sur la place : %s (%+d)\n" % [_mot_reputation(), reputation]
 	var noms: Dictionary = donnees.get("objets", {})
 	var liste := PackedStringArray()
 	for cle in noms:
@@ -1272,7 +1520,7 @@ func sauvegarder() -> void:
 	if not pret:
 		return
 	_derniere_sauvegarde = _temps
-	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus}
+	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and joueur.global_position.y < 60.0 and a_bord == null and not joueur.get("assis"):

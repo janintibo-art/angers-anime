@@ -62,7 +62,50 @@
     },
     "Q03": {
       "titre": "Roi des réseaux, zéro royaume",
-      "resume": "Un influenceur au sourire fluorescent, Clovis Click, cherche René sur la place du Ralliement.",
+      "resume": "Sur la place du Ralliement, l'influenceur Clovis Click affiche sur écran géant que René n'est qu'un filtre vidéo, et veut lui faire signer un contrat.",
+      "objectifs": [
+        {
+          "id": "parler_clovis",
+          "texte": "Parler à Clovis Click, sur son estrade du Ralliement",
+          "cible": "clovis"
+        },
+        {
+          "id": "interviews",
+          "texte": "Répondre aux trois micros-trottoirs : le monsieur au nœud papillon, l'ado au casque, la dame au chignon",
+          "compte": 3,
+          "cibles": [
+            "snob",
+            "ado",
+            "retraitee"
+          ]
+        },
+        {
+          "id": "contradictions",
+          "texte": "Trouver la contradiction de chacune des trois publicités de Clovis",
+          "compte": 3,
+          "cibles": [
+            "pub_1",
+            "pub_2",
+            "pub_3"
+          ]
+        },
+        {
+          "id": "contrat",
+          "texte": "Donner sa réponse à Clovis : refuser le contrat, ou tester sa version d'essai",
+          "cible": "clovis"
+        },
+        {
+          "id": "invitation",
+          "texte": "Retourner voir Madame Ardoise, la dame au chignon",
+          "cible": "retraitee"
+        }
+      ],
+      "objets": [],
+      "suite": "Q04"
+    },
+    "Q04": {
+      "titre": "Le théâtre des gens qui parlent pour ne rien dire",
+      "resume": "Invitation en poche, René est attendu au Grand Théâtre, dont l'acteur principal a disparu. Sœur Octave, à la cathédrale, pourrait aussi l'aider.",
       "objectifs": [],
       "a_suivre": true
     }
@@ -116,8 +159,12 @@
           "dialogue": "pixel_apres"
         },
         {
-          "si": "",
+          "si": "quete_active:Q03",
           "dialogue": "pixel_q03"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_q04"
         }
       ]
     },
@@ -391,6 +438,227 @@
           "dialogue": "vendeuse_accueil"
         }
       ]
+    },
+    "clovis": {
+      "nom": "Clovis Click",
+      "hauteur": 1.95,
+      "dialogues": [
+        {
+          "si": "objectif:Q03.parler_clovis",
+          "dialogue": "clovis_rencontre"
+        },
+        {
+          "si": "objectif:Q03.interviews",
+          "dialogue": "clovis_interviews"
+        },
+        {
+          "si": "objectif:Q03.contradictions",
+          "dialogue": "clovis_pubs"
+        },
+        {
+          "si": "objectif:Q03.contrat",
+          "dialogue": "clovis_contrat"
+        },
+        {
+          "si": "drapeau:contrat_interrompu",
+          "dialogue": "clovis_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "clovis_avant"
+        }
+      ],
+      "modele": "clovis"
+    },
+    "snob": {
+      "nom": "Hippolyte",
+      "hauteur": 1.7,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q03.interviews",
+            "pas_fait:Q03.interviews.snob"
+          ],
+          "dialogue": "snob_interview"
+        },
+        {
+          "si": "fait:Q03.interviews.snob",
+          "dialogue": "snob_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "snob_avant"
+        }
+      ],
+      "modele": "snob"
+    },
+    "ado": {
+      "nom": "Zoé",
+      "hauteur": 1.7,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q03.interviews",
+            "pas_fait:Q03.interviews.ado"
+          ],
+          "dialogue": "ado_interview"
+        },
+        {
+          "si": "fait:Q03.interviews.ado",
+          "dialogue": "ado_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "ado_avant"
+        }
+      ],
+      "modele": "ado"
+    },
+    "retraitee": {
+      "nom": "Madame Ardoise",
+      "hauteur": 1.7,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q03.interviews",
+            "pas_fait:Q03.interviews.retraitee"
+          ],
+          "dialogue": "retraitee_interview"
+        },
+        {
+          "si": [
+            "objectif:Q03.invitation",
+            "drapeau:contrat_teste"
+          ],
+          "dialogue": "retraitee_invitation_teste"
+        },
+        {
+          "si": "objectif:Q03.invitation",
+          "dialogue": "retraitee_invitation"
+        },
+        {
+          "si": "drapeau:piste_octave",
+          "dialogue": "retraitee_apres"
+        },
+        {
+          "si": "fait:Q03.interviews.retraitee",
+          "dialogue": "retraitee_patiente"
+        },
+        {
+          "si": "",
+          "dialogue": "retraitee_avant"
+        }
+      ],
+      "modele": "retraitee"
+    },
+    "pub_1": {
+      "nom": "la publicité de Clovis",
+      "hauteur": 1.4,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q03.contradictions",
+            "pas_fait:Q03.contradictions.pub_1"
+          ],
+          "dialogue": "pub_1_lire"
+        },
+        {
+          "si": "fait:Q03.contradictions.pub_1",
+          "dialogue": "pub_1_vu"
+        },
+        {
+          "si": "",
+          "dialogue": "pub_avant"
+        }
+      ],
+      "verbe": "lire",
+      "objet": true
+    },
+    "pub_2": {
+      "nom": "la publicité de Clovis",
+      "hauteur": 1.4,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q03.contradictions",
+            "pas_fait:Q03.contradictions.pub_2"
+          ],
+          "dialogue": "pub_2_lire"
+        },
+        {
+          "si": "fait:Q03.contradictions.pub_2",
+          "dialogue": "pub_2_vu"
+        },
+        {
+          "si": "",
+          "dialogue": "pub_avant"
+        }
+      ],
+      "verbe": "lire",
+      "objet": true
+    },
+    "pub_3": {
+      "nom": "la publicité de Clovis",
+      "hauteur": 1.4,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q03.contradictions",
+            "pas_fait:Q03.contradictions.pub_3"
+          ],
+          "dialogue": "pub_3_lire"
+        },
+        {
+          "si": "fait:Q03.contradictions.pub_3",
+          "dialogue": "pub_3_vu"
+        },
+        {
+          "si": "",
+          "dialogue": "pub_avant"
+        }
+      ],
+      "verbe": "lire",
+      "objet": true
+    },
+    "anneau": {
+      "nom": "l'anneau de lumière",
+      "hauteur": 1.8,
+      "dialogues": [
+        {
+          "si": "",
+          "dialogue": "anneau"
+        }
+      ],
+      "verbe": "regarder",
+      "objet": true
+    },
+    "camera_clovis": {
+      "nom": "la caméra de Clovis",
+      "hauteur": 1.5,
+      "dialogues": [
+        {
+          "si": "",
+          "dialogue": "camera_clovis"
+        }
+      ],
+      "verbe": "regarder dans",
+      "objet": true
+    },
+    "ecran_clovis": {
+      "nom": "l'écran géant",
+      "hauteur": 2.4,
+      "dialogues": [
+        {
+          "si": "drapeau:contrat_interrompu",
+          "dialogue": "ecran_panne"
+        },
+        {
+          "si": "",
+          "dialogue": "ecran_filtre"
+        }
+      ],
+      "verbe": "regarder",
+      "objet": true
     }
   },
   "dialogues": {
@@ -596,7 +864,11 @@
       "noeuds": {
         "a": {
           "qui": "Pixel",
-          "texte": "T'as des papiers, maintenant ? La classe. Méfie-toi du type au sourire fluo sur la place : il vend même l'air qu'on respire."
+          "texte": "T'as des papiers, maintenant ? La classe. Méfie-toi du type au sourire fluo sur la place du Ralliement : il vend même l'air qu'on respire."
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Un marchand d'air. Mon trésorier aurait adoré."
         }
       }
     },
@@ -1334,6 +1606,913 @@
           "texte": "Radin. Les rois, c'est tous les mêmes. Reviens quand t'auras le cœur plus large que le casque."
         }
       }
+    },
+    "pixel_q04": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "J'ai signé le contrat de Clovis avec ma plus belle fiente. Pas la peine de me remercier, un croissant suffira."
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Tu as sauvé l'honneur de la couronne, Pixel. Je te ferai chevalier. De l'ordre du Croûton."
+        }
+      }
+    },
+    "clovis_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Hé, le cosplay ! Reviens quand tu existeras officiellement. Pas de papiers, pas de partenariat."
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Pas de papiers ? J'avais un royaume, l'ami. Il tenait dans trois coffres de parchemins."
+        }
+      }
+    },
+    "clovis_rencontre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Yo la Couronne ! Clovis Click, quatre millions d'abonnés, zéro jour de congé. T'as vu l'écran ? Toute la place se demande si t'es un filtre.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Un filtre ? Je suis René d'Anjou, roi de Naples, de Sicile et de Jérusalem. Sur le papier, du moins.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Clovis Click",
+          "texte": "Le papier, c'est mort. Moi je te propose mieux : un contrat de parrainage. Tu bois de la Click Water, tu souris, et on va te rendre viral !",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "J'ai déjà connu la peste, merci.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Clovis Click",
+          "texte": "Ha ! Il est bon, il est bon. Deal : tu prouves que t'es vrai. Trois micros-trottoirs avec les gens de la place, en direct. Le public décide.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Accepter : un roi ne fuit pas un tournoi",
+              "vers": "g"
+            },
+            {
+              "texte": "Demander ce qu'est un « micro-trottoir »",
+              "vers": "h"
+            }
+          ]
+        },
+        "g": {
+          "qui": "Clovis Click",
+          "texte": "Voilà l'esprit ! Tiens, un micro-cravate. Pince-le sur ton hermine, et va voir le monsieur au nœud pap', la petite au casque et la mamie au chignon.",
+          "effets": [
+            "objet:micro",
+            "objectif:Q03.parler_clovis"
+          ]
+        },
+        "h": {
+          "qui": "Clovis Click",
+          "texte": "Tu poses une question à un inconnu, et au montage tu gardes ce qui t'arrange. Le journalisme, quoi.",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "À ma cour, on appelait ça un procès.",
+          "suite": "g"
+        }
+      }
+    },
+    "clovis_interviews": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Trois passants, trois avis, zéro filtre. Enfin, sauf moi. Allez, go go go, le live n'attend pas !"
+        }
+      }
+    },
+    "clovis_pubs": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Les gens t'adorent ! Enfin, l'algorithme hésite. Je prépare ton contrat : en attendant, admire mes pubs. Des chefs-d'œuvre.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Ces affiches disent tout et son contraire. Lisons-les de près, une à une."
+        }
+      }
+    },
+    "clovis_contrat": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Contrat prêt ! Exclusivité mondiale, droit à l'image pour l'éternité, et un mug offert. Tu signes avec le doigt, là, sur la tablette.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "L'éternité, c'est long. J'en sais quelque chose.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Lire ses trois contradictions à voix haute, devant la caméra",
+              "vers": "l1"
+            },
+            {
+              "texte": "Refuser publiquement, la main sur le cœur",
+              "vers": "r1"
+            },
+            {
+              "texte": "Tester sa « version d'essai » pour voir ce qu'il cache",
+              "vers": "t1"
+            }
+          ]
+        },
+        "l1": {
+          "qui": "René",
+          "texte": "Peuple d'Angers ! Son eau est « naturelle » mais de synthèse, son appli « gratuite » coûte 49,99 €, et il vous dit d'être vous-mêmes avec un visage refait. Ce royaume est bâti sur du vent.",
+          "effets": [
+            "reputation:3",
+            "drapeau:contrat_refuse",
+            "drapeau:contradictions_lues"
+          ],
+          "suite": "l2"
+        },
+        "l2": {
+          "qui": "Clovis Click",
+          "texte": "Hé, c'est de la diffamation ! Enfin… c'est écrit dessus, techniquement. Coupez ! Coupez !",
+          "suite": "p"
+        },
+        "r1": {
+          "qui": "René",
+          "texte": "Messire Click, un roi ne se loue pas. Ni à l'heure, ni à l'éternité, et surtout pas pour un mug.",
+          "effets": [
+            "reputation:2",
+            "drapeau:contrat_refuse"
+          ],
+          "suite": "r2"
+        },
+        "r2": {
+          "qui": "Clovis Click",
+          "texte": "Tu refuses en direct ? Mais c'est génial, ça fait un clash ! Attends, je relance la caméra…",
+          "suite": "p"
+        },
+        "t1": {
+          "qui": "René",
+          "texte": "Voyons cette version d'essai. On en apprend beaucoup sur un traître en lisant ses contrats.",
+          "effets": [
+            "reputation:-1",
+            "drapeau:contrat_teste"
+          ],
+          "suite": "t2"
+        },
+        "t2": {
+          "qui": "Clovis Click",
+          "texte": "Clause 12 : « Le roi fera la promotion de l'orgue de la cathédrale, version Premium, sonneries à 2,99 €. » Clause 13 : le roi ne lit pas la clause 12.",
+          "effets": [
+            "objet:brouillon_clovis"
+          ],
+          "suite": "t3"
+        },
+        "t3": {
+          "qui": "René",
+          "texte": "Vendre l'orgue de Saint-Maurice en sonneries… Ce brouillon, je le garde. Il intéressera quelqu'un.",
+          "suite": "p"
+        },
+        "p": {
+          "qui": "Pixel",
+          "texte": "Roucou !",
+          "suite": "q"
+        },
+        "q": {
+          "qui": "Pixel",
+          "texte": "(Un pigeon dodu fond sur l'estrade, se pose sur la tablette et signe le contrat… d'une fiente. L'écran grésille et s'éteint.)",
+          "effets": [
+            "drapeau:contrat_interrompu"
+          ],
+          "suite": "s"
+        },
+        "s": {
+          "qui": "Clovis Click",
+          "texte": "Non non non ! Mon contrat ! Mon live ! … Bon. On se reverra, la Couronne. Au théâtre, les gens applaudissent quand on leur demande.",
+          "suite": "u"
+        },
+        "u": {
+          "qui": "René",
+          "texte": "Lui sans contrat, et moi sans maître. La journée commence bien.",
+          "effets": [
+            "objectif:Q03.contrat"
+          ]
+        }
+      }
+    },
+    "clovis_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Mes abonnés te réclament. Non je rigole, ils te détestent. Enfin, ils t'adorent en te détestant. C'est le top, en vrai."
+        },
+        "b": {
+          "qui": "René",
+          "texte": "À la cour, cela s'appelait un favori. Il finissait rarement vieux."
+        }
+      }
+    },
+    "snob_interview": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Micro-trottoir numéro un ! Monsieur, ce roi, vrai ou filtre ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Hippolyte",
+          "texte": "Vrai ? Allons. L'armure est en polyester, les chaussures ne sont pas de saison, et il sent… le quinzième siècle.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Avec dignité : « Je vous pardonne »",
+              "vers": "d"
+            },
+            {
+              "texte": "Avec ironie : « Chacun son parfum »",
+              "vers": "s"
+            },
+            {
+              "texte": "En vendeur : « Code promo »",
+              "vers": "o"
+            }
+          ]
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Je vous pardonne, monsieur. À ma cour aussi, on jugeait les gens à leurs chaussures. Ils ont tous fini au cachot.",
+          "effets": [
+            "reputation:2"
+          ],
+          "suite": "d2"
+        },
+        "d2": {
+          "qui": "Hippolyte",
+          "texte": "… Hum. Il a de la répartie. C'est presque aristocratique.",
+          "suite": "f"
+        },
+        "s": {
+          "qui": "René",
+          "texte": "Et vous, vous sentez le parfum à quatre-vingts écus le flacon. Chacun son siècle.",
+          "effets": [
+            "reputation:1"
+          ],
+          "suite": "s2"
+        },
+        "s2": {
+          "qui": "Hippolyte",
+          "texte": "Touché. J'ai payé quatre-vingt-dix euros, mais l'idée y est.",
+          "suite": "f"
+        },
+        "o": {
+          "qui": "René",
+          "texte": "Polyester premium, monsieur. Code promo CLICK10 dans la description.",
+          "effets": [
+            "reputation:-1"
+          ],
+          "suite": "o2"
+        },
+        "o2": {
+          "qui": "Hippolyte",
+          "texte": "Voilà. Un homme-sandwich en costume. Je le savais.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Clovis Click",
+          "texte": "Un de plus ! Hippolyte valide… à moitié. Comme d'habitude.",
+          "effets": [
+            "objectif:Q03.interviews.snob"
+          ]
+        }
+      }
+    },
+    "ado_interview": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Micro-trottoir deux ! Jeune fille, ton verdict ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Zoé",
+          "texte": "Trop bien fait, le cosplay ! T'as imprimé la couronne en 3D ? Par contre ton visage est trop réaliste, ça fait bizarre dans le décor.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Avec dignité : « Ce n'est pas un costume »",
+              "vers": "d"
+            },
+            {
+              "texte": "Avec ironie : « Forgée, volée, rendue »",
+              "vers": "s"
+            },
+            {
+              "texte": "En vendeur : « Abonne-toi »",
+              "vers": "o"
+            }
+          ]
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Ce n'est pas un costume, demoiselle. C'est un métier, et il ne s'arrête jamais. Pas même la nuit.",
+          "effets": [
+            "reputation:2"
+          ],
+          "suite": "d2"
+        },
+        "d2": {
+          "qui": "Zoé",
+          "texte": "Ok, c'est le cosplay le plus investi que j'aie jamais vu. Respect.",
+          "suite": "f"
+        },
+        "s": {
+          "qui": "René",
+          "texte": "Imprimée ? Elle a été forgée, puis volée deux fois, puis rendue. Comme mon royaume.",
+          "effets": [
+            "reputation:1"
+          ],
+          "suite": "s2"
+        },
+        "s2": {
+          "qui": "Zoé",
+          "texte": "Mdr. Je mets ça en story.",
+          "suite": "f"
+        },
+        "o": {
+          "qui": "René",
+          "texte": "Abonne-toi, et je te dirai où je l'ai achetée.",
+          "effets": [
+            "reputation:-1"
+          ],
+          "suite": "o2"
+        },
+        "o2": {
+          "qui": "Zoé",
+          "texte": "Ah… c'est un placement de produit, en fait. Dommage, j'y croyais.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Clovis Click",
+          "texte": "Deux sur trois ! La jeunesse a parlé, enfin, elle a tapé.",
+          "effets": [
+            "objectif:Q03.interviews.ado"
+          ]
+        }
+      }
+    },
+    "retraitee_interview": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Micro-trottoir trois, la sagesse ! Madame : filtre, ou pas filtre ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Madame Ardoise",
+          "texte": "Filtre ? Jeune homme, j'ai été gardienne au musée pendant trente-cinq ans. Ce profil-là, je l'ai épousseté tous les mardis, sur une médaille.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Avec dignité : « Merci, madame »",
+              "vers": "d"
+            },
+            {
+              "texte": "Avec ironie : « Mon double menton »",
+              "vers": "s"
+            },
+            {
+              "texte": "En vendeur : « Une attestation ? »",
+              "vers": "o"
+            }
+          ]
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Merci, madame. Vous êtes la première personne de ce siècle à me reconnaître sans me demander mes papiers.",
+          "effets": [
+            "reputation:2"
+          ],
+          "suite": "d2"
+        },
+        "d2": {
+          "qui": "Madame Ardoise",
+          "texte": "Tout le plaisir est pour moi, Majesté. Revenez me voir quand ce garçon vous aura lâché : j'ai quelque chose pour vous.",
+          "suite": "f"
+        },
+        "s": {
+          "qui": "René",
+          "texte": "Une médaille… Le graveur m'avait pourtant promis de cacher mon double menton.",
+          "effets": [
+            "reputation:1"
+          ],
+          "suite": "s2"
+        },
+        "s2": {
+          "qui": "Madame Ardoise",
+          "texte": "Il l'a gardé, votre graveur. Mais c'est un beau menton. Revenez me voir tout à l'heure, j'ai quelque chose pour vous.",
+          "suite": "f"
+        },
+        "o": {
+          "qui": "René",
+          "texte": "Madame, signeriez-vous une attestation ? Ce garçon paie en abonnés.",
+          "effets": [
+            "reputation:-1"
+          ],
+          "suite": "o2"
+        },
+        "o2": {
+          "qui": "Madame Ardoise",
+          "texte": "Des abonnés… À mon âge, on s'abonne surtout au journal. Revenez quand même me voir tout à l'heure.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Clovis Click",
+          "texte": "Trois sur trois ! Et le live explose. Reviens sur l'estrade, la Couronne, j'ai un papier pour toi.",
+          "effets": [
+            "objectif:Q03.interviews.retraitee"
+          ]
+        }
+      }
+    },
+    "snob_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Hippolyte",
+          "texte": "Je ne parle pas aux gens costumés. Ni aux gens tout court, d'ailleurs."
+        }
+      }
+    },
+    "snob_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Hippolyte",
+          "texte": "Ne m'adressez plus la parole en public, on pourrait croire que nous nous connaissons."
+        }
+      }
+    },
+    "ado_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Zoé",
+          "texte": "Chut, je filme. Ah, c'est toi le gars en armure ? Attends, je change d'angle."
+        }
+      }
+    },
+    "ado_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Zoé",
+          "texte": "T'as gagné mille abonnés pendant que tu parlais. Moi, trois. La vie est injuste."
+        }
+      }
+    },
+    "retraitee_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Ardoise",
+          "texte": "Bonjour, jeune homme. Ce garçon fluo fait un bruit… De mon temps, les crieurs avaient au moins une cloche."
+        }
+      }
+    },
+    "retraitee_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Ardoise",
+          "texte": "Le théâtre ! Et n'oubliez pas Sœur Octave. Dites-lui que vous venez de la part de la dame aux mardis."
+        }
+      }
+    },
+    "retraitee_patiente": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Ardoise",
+          "texte": "Finissez donc avec ce garçon fluo, Majesté. Je ne bouge pas : à mon âge, on a appris à attendre."
+        }
+      }
+    },
+    "retraitee_invitation": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Ardoise",
+          "texte": "Ah, vous voilà débarrassé ! J'ai tout vu : un pigeon a mieux négocié que mon notaire.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Madame Ardoise",
+          "texte": "Tenez : une invitation pour le Grand Théâtre. Mon neveu y est régisseur, et leur acteur principal a disparu ce matin. Un roi qui parle bien, ça les dépannera.",
+          "effets": [
+            "objet:invitation_theatre"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Madame Ardoise",
+          "texte": "Et si vous cherchez à rentrer… chez vous, allez voir Sœur Octave, à la cathédrale. Elle dit que l'orgue joue des airs étranges depuis votre arrivée.",
+          "effets": [
+            "drapeau:piste_octave"
+          ],
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Un théâtre et une religieuse. Me voilà presque revenu à la cour.",
+          "effets": [
+            "objectif:Q03.invitation"
+          ]
+        }
+      }
+    },
+    "retraitee_invitation_teste": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Ardoise",
+          "texte": "Ah, vous voilà débarrassé ! J'ai tout vu : un pigeon a mieux négocié que mon notaire.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Madame Ardoise",
+          "texte": "Tenez : une invitation pour le Grand Théâtre. Mon neveu y est régisseur, et leur acteur principal a disparu ce matin. Un roi qui parle bien, ça les dépannera.",
+          "effets": [
+            "objet:invitation_theatre"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Madame Ardoise",
+          "texte": "Et si vous cherchez à rentrer… chez vous, allez voir Sœur Octave, à la cathédrale. Elle dit que l'orgue joue des airs étranges depuis votre arrivée.",
+          "effets": [
+            "drapeau:piste_octave"
+          ],
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "L'orgue ? Le brouillon de Clovis voulait en vendre les sonneries. Je comprends mieux pourquoi il chante faux.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Madame Ardoise",
+          "texte": "Montrez donc ce papier à Sœur Octave. Elle a une sainte patience, mais pas pour les marchands du temple.",
+          "effets": [
+            "objectif:Q03.invitation"
+          ]
+        }
+      }
+    },
+    "pub_1_lire": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "« Click Water, 100 % naturelle. » Et en tout petit, en bas : « arôme fraise de synthèse ».",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Où est le mensonge ?",
+          "choix": [
+            {
+              "texte": "Des fraises en décembre : voilà l'hérésie",
+              "vers": "x"
+            },
+            {
+              "texte": "« Naturelle » et « de synthèse » : les deux ne peuvent pas être vrais",
+              "vers": "v"
+            },
+            {
+              "texte": "C'est de l'eau. Rien à redire.",
+              "vers": "y"
+            },
+            {
+              "texte": "Revenir plus tard",
+              "vers": "z"
+            }
+          ]
+        },
+        "x": {
+          "qui": "René",
+          "texte": "La fraise d'hiver est une hérésie, certes. Mais ce n'est pas là que l'affiche ment.",
+          "suite": "b"
+        },
+        "y": {
+          "qui": "René",
+          "texte": "De l'eau, oui… mais ce n'est pas ce qu'on me vend. Relisons.",
+          "suite": "b"
+        },
+        "v": {
+          "qui": "René",
+          "texte": "« Naturelle », et fabriquée dans un chaudron d'alchimiste. Première contradiction.",
+          "effets": [
+            "objectif:Q03.contradictions.pub_1",
+            "drapeau:contradiction_1"
+          ]
+        },
+        "z": {
+          "qui": "René",
+          "texte": "Ces réclames me donnent la migraine. Plus tard."
+        }
+      }
+    },
+    "pub_1_vu": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "« Naturelle », et fabriquée dans un chaudron d'alchimiste. Première contradiction."
+        }
+      }
+    },
+    "pub_2_lire": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "« L'appli Click, gratuite* ». L'étoile renvoie, très bas : « *abonnement 49,99 € par mois ».",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Où est le mensonge ?",
+          "choix": [
+            {
+              "texte": "« Gratuite » mais 49,99 € par mois : c'est l'étoile qui ment",
+              "vers": "v"
+            },
+            {
+              "texte": "Une « appli » ? Ce mot n'existe pas",
+              "vers": "x"
+            },
+            {
+              "texte": "Cinquante écus par mois, c'est donné",
+              "vers": "y"
+            },
+            {
+              "texte": "Revenir plus tard",
+              "vers": "z"
+            }
+          ]
+        },
+        "x": {
+          "qui": "René",
+          "texte": "Ce siècle invente des mots chaque matin. Ce n'est pas un crime. Cherchons mieux.",
+          "suite": "b"
+        },
+        "y": {
+          "qui": "René",
+          "texte": "Donné ? Mon trésorier en pleurerait. Et l'affiche dit « gratuite »… Relisons.",
+          "suite": "b"
+        },
+        "v": {
+          "qui": "René",
+          "texte": "Gratuite, sauf qu'on paie. Même mes percepteurs n'osaient pas ça. Deuxième contradiction.",
+          "effets": [
+            "objectif:Q03.contradictions.pub_2",
+            "drapeau:contradiction_2"
+          ]
+        },
+        "z": {
+          "qui": "René",
+          "texte": "Ces réclames me donnent la migraine. Plus tard."
+        }
+      }
+    },
+    "pub_2_vu": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Gratuite, sauf qu'on paie. Même mes percepteurs n'osaient pas ça. Deuxième contradiction."
+        }
+      }
+    },
+    "pub_3_lire": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "« Soyez vous-même ! » Et dessous : « Filtre Visage parfait inclus ».",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Où est le mensonge ?",
+          "choix": [
+            {
+              "texte": "Le mot « parfait » est prétentieux",
+              "vers": "x"
+            },
+            {
+              "texte": "Il manque un portrait de Clovis",
+              "vers": "y"
+            },
+            {
+              "texte": "On ne peut pas être soi-même avec le visage d'un autre",
+              "vers": "v"
+            },
+            {
+              "texte": "Revenir plus tard",
+              "vers": "z"
+            }
+          ]
+        },
+        "x": {
+          "qui": "René",
+          "texte": "Prétentieux, oui, mais Clovis l'est tout entier. Ce n'est pas la contradiction.",
+          "suite": "b"
+        },
+        "y": {
+          "qui": "René",
+          "texte": "Il y en a déjà un sur l'écran géant, merci. Relisons.",
+          "suite": "b"
+        },
+        "v": {
+          "qui": "René",
+          "texte": "« Soyez vous-même », avec un visage prêté. Le bouffon Gaspard n'aurait pas fait mieux. Troisième contradiction.",
+          "effets": [
+            "objectif:Q03.contradictions.pub_3",
+            "drapeau:contradiction_3"
+          ]
+        },
+        "z": {
+          "qui": "René",
+          "texte": "Ces réclames me donnent la migraine. Plus tard."
+        }
+      }
+    },
+    "pub_3_vu": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "« Soyez vous-même », avec un visage prêté. Le bouffon Gaspard n'aurait pas fait mieux. Troisième contradiction."
+        }
+      }
+    },
+    "pub_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Une réclame criarde. Un roi ne lit pas les affiches avant d'y être obligé."
+        }
+      }
+    },
+    "anneau": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un soleil en couronne, prisonnier d'un pied de fer. Il m'éblouit plus que la cour de Bourgogne.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Prendre la pose royale",
+              "vers": "c"
+            },
+            {
+              "texte": "Chercher la chandelle",
+              "vers": "d"
+            }
+          ]
+        },
+        "c": {
+          "qui": "René",
+          "texte": "Profil gauche, menton haut, regard vers l'horizon. Le peintre de mon portrait officiel a mis trois mois. Ici, trois secondes.",
+          "effets": [
+            "drapeau:vu_anneau"
+          ]
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Aucune mèche, aucune cire, aucun valet pour la moucher. Et elle ne fume même pas. Suspect.",
+          "effets": [
+            "drapeau:vu_anneau"
+          ]
+        }
+      }
+    },
+    "camera_clovis": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un œil de verre sur trois pattes, qui ne cligne jamais. Pire qu'un espion du roi de France.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Saluer le peuple",
+              "vers": "c"
+            },
+            {
+              "texte": "Faire une grimace",
+              "vers": "d"
+            },
+            {
+              "texte": "Regarder ailleurs, dignement",
+              "vers": "e"
+            }
+          ]
+        },
+        "c": {
+          "qui": "René",
+          "texte": "(René salue de la main. Le voyant rouge clignote : quelque part, dix mille inconnus saluent en retour. Ou se moquent. Difficile à dire.)",
+          "effets": [
+            "drapeau:vu_camera"
+          ]
+        },
+        "d": {
+          "qui": "René",
+          "texte": "(René tire la langue. Sur l'écran géant, des cœurs roses explosent. Ce siècle récompense étrangement le ridicule.)",
+          "effets": [
+            "drapeau:vu_camera"
+          ]
+        },
+        "e": {
+          "qui": "René",
+          "texte": "Un roi ne regarde pas l'objectif. C'est l'objectif qui regarde le roi.",
+          "effets": [
+            "drapeau:vu_camera"
+          ]
+        }
+      }
+    },
+    "ecran_filtre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "On m'affiche en grand, avec des oreilles de lapin dessinées par-dessus. Mon peintre de cour aurait fini aux oubliettes pour moins que ça."
+        }
+      }
+    },
+    "ecran_panne": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "« Erreur 404 : roi non monétisable. » Je ne sais pas ce que cela veut dire, mais je le ferai broder sur mes armoiries."
+        }
+      }
     }
   },
   "objets": {
@@ -1342,7 +2521,10 @@
     "carte_identite": "une carte d'identité temporaire : « René Ier. Profession : historiquement compliqué. »",
     "sceau_identite": "le sceau d'IDENTITÉ",
     "croissant": "un croissant encore tiède",
-    "plume_pixel": "une plume de Pixel, laissez-passer chez les pigeons"
+    "plume_pixel": "une plume de Pixel, laissez-passer chez les pigeons",
+    "micro": "un micro-cravate de Clovis Click, pincé sur l'hermine",
+    "brouillon_clovis": "le brouillon de contrat de Clovis (clause 12 : « orgue de la cathédrale, version Premium »)",
+    "invitation_theatre": "une invitation pour le Grand Théâtre"
   },
   "sceaux": [
     "sceau_identite",

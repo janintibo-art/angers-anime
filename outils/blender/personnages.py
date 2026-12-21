@@ -217,6 +217,37 @@ def construire_maillage(p):
         for k in range(5):
             x = -0.11 + k * 0.055
             m.tube((x, -0.13, 1.52), (x * 1.2, -0.19, 1.43), 0.045, 0.0, cheveux, "tete", 6)
+    elif coiffure == "houppe":
+        # Clovis Click : une houppe fluo dressée vers l'avant, côtés rasés.
+        fluo = p.get("accent", 0x3CF0C8)
+        m.boule((0, -0.03, 1.52), (0.166, 0.160, 0.10), cheveux, "tete", 14, 8, garder=lambda co: co.y < 0.04)
+        for k in range(6):
+            x = -0.075 + k * 0.03
+            m.tube((x, -0.06, 1.70), (x * 0.6, 0.20, 1.86 + 0.02 * (k % 2)), 0.06, 0.0, fluo, "tete", 7)
+        m.boule((0, 0.02, 1.74), (0.11, 0.15, 0.07), fluo, "tete", 12, 6)
+    elif coiffure == "chignon":
+        # Chignon gris bien serré, deux épingles.
+        m.boule((0, -0.03, 1.51), (0.170, 0.165, 0.125), cheveux, "tete", 14, 8, garder=lambda co: co.y < 0.06)
+        m.boule((0, -0.12, 1.72), (0.085, 0.08, 0.075), cheveux, "tete", 10, 8)
+        for sx in (1, -1):
+            m.tube((sx * 0.02, -0.15, 1.70), (sx * 0.10, -0.13, 1.79), 0.008, 0.006, p.get("accent2", 0xC8A040), "tete", 5)
+    if p.get("perche"):
+        # Perche à selfie tenue dans la main droite, téléphone au bout.
+        m.tube((-0.247, 0.04, 0.745), (-0.30, 0.55, 1.55), 0.012, 0.010, 0x2A2A30, "avant_bras_D", 6)
+        m.boule((-0.30, 0.56, 1.60), (0.045, 0.012, 0.085), 0x1E1F26, "avant_bras_D", 8, 4)
+        m.boule((-0.30, 0.548, 1.60), (0.038, 0.004, 0.075), p.get("accent", 0x3CF0C8), "avant_bras_D", 8, 4)
+    if p.get("casque"):
+        # Casque audio autour du cou… non : sur les oreilles.
+        teinte = p["casque"]
+        for sx in (1, -1):
+            m.boule((sx * 0.165, 0.0, 1.55), (0.035, 0.06, 0.06), teinte, "tete", 10, 6)
+        for k in range(8):
+            a0, a1 = math.pi * k / 8, math.pi * (k + 1) / 8
+            m.tube((0.17 * math.cos(a0), -0.01, 1.55 + 0.20 * math.sin(a0)), (0.17 * math.cos(a1), -0.01, 1.55 + 0.20 * math.sin(a1)), 0.014, 0.014, teinte, "tete", 5)
+    if p.get("noeud_pap"):
+        for sx in (1, -1):
+            m.boule((sx * 0.035, 0.085, 1.37), (0.035, 0.015, 0.025), p["noeud_pap"], "torse", 8, 4)
+        m.boule((0, 0.09, 1.37), (0.013, 0.013, 0.013), p["noeud_pap"], "torse", 6, 4)
     if p.get("lunettes"):
         for sx in (1, -1):
             m.tube((sx * 0.062, 0.148, 1.545), (sx * 0.062, 0.156, 1.545), 0.047, 0.047, p["lunettes"], "tete", 12)
@@ -389,6 +420,15 @@ PERSONNAGES = {
                     tablier=0x3F7A4A, manches_courtes=True, iris=0x2A1E1A),
     "vendeuse": dict(peau=0xF2D2B8, haut=0x26262C, bas=0x26262C, cheveux=0x3A4E9A, coiffure="queue", accent=0xE8B830,
                      lunettes=0xE8B830, jupe=True, chaussette=0x26262C, col=0xF2F2F2, iris=0x5A7A9A),
+    # Quête Q03 (fictifs) : Clovis Click l'influenceur, et les trois passants interviewés.
+    "clovis": dict(peau=0xF6D6BE, haut=0xF2F2F2, bas=0x26262C, cheveux=0x1E1A22, coiffure="houppe", accent=0x3CF0C8, accent2=0xF26BD0,
+                   col=0xF26BD0, chaussure=0xF2F2F2, iris=0x3CC8F0, perche=True, lunettes=0xF26BD0),
+    "snob": dict(peau=0xFFE0C8, haut=0x2D3550, bas=0xD9CDB5, cheveux=0xC8A060, coiffure="court", echarpe=True, accent=0xE8B830,
+                 col=0xF2F2F2, chaussure=0x6B4F3A, iris=0x3A5A9A, noeud_pap=0xC8322E),
+    "ado": dict(peau=0xC99773, haut=0x4FB389, bas=0x3A4E9A, cheveux=0x2A1E2E, coiffure="queue", accent=0xF2C94C, sac=True, sac2=0x8A3B2E,
+                casque=0xF08A4B, chaussure=0xF2F2F2, iris=0x3A2A22),
+    "retraitee": dict(peau=0xF2D2B8, haut=0x8A3B5A, bas=0x4A4E58, cheveux=0xD8D8DE, coiffure="chignon", lunettes=0x6B4F3A, jupe=True,
+                      chaussette=0x6B5F58, col=0xF2E6D0, chaussure=0x3A2A22, iris=0x4A6A8A, accent2=0xC8A040),
     "passant_7": dict(peau=0xC99773, haut=0xF08A4B, bas=0x26303F, cheveux=0x3A4E9A, coiffure="carre", manches_courtes=True, short=True),
 }
 
