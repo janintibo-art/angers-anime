@@ -174,6 +174,7 @@ class Sortie:
         self.chateau = None
         self.portes_chateau = None
         self.dans_chateau = []
+        self.hauteur_chateau = 0.0
 
     def objet(self, type_, x, z, angle=0.0):
         self.objets.setdefault(type_, []).append([r2(x), r2(z), round(float(angle), 2)])
@@ -444,6 +445,10 @@ def construire(dossier):
                 s.portes_chateau = [r2(trou.centroid.x), r2(trou.centroid.y)]
             else:
                 s.prisme("b", SCHISTE, 0, h, poly, simplifier=0.1)
+            # Parapet continu des deux côtés du chemin de ronde, pour qu'on puisse y marcher sans tomber.
+            parapet = poly.difference(poly.buffer(-0.45, join_style="mitre"))
+            s.prisme("b", SCHISTE, h, h + 1.35, parapet, simplifier=0.1)
+            s.hauteur_chateau = h
             s.reperes.append(["Château d'Angers", r2(poly.centroid.x), r2(poly.centroid.y), r2(h + 6)])
             s.chateau = poly
             return
@@ -621,9 +626,9 @@ def construire(dossier):
             elif poly.area > 800 and not nom:
                 choisis.append(("chapelle", "Chapelle Sainte-Geneviève", poly))
         libre = occupe_u.buffer(0.3)
-        for ident, nom, poly in choisis:
-            # La porte est sur le mur le plus proche du centre de la cour, côté dégagé.
-            meilleur = None
+
+        def portes_possibles(poly):
+            trouvees = []
             bord = poly.exterior
             for k in range(0, int(bord.length), 2):
                 p = bord.interpolate(k)
@@ -635,11 +640,46 @@ def construire(dossier):
                     dehors = Point(p.x + nx * 2.5, p.y + nz * 2.5)
                     if libre.contains(dehors) or not cour.contains(dehors) or poly.contains(Point(p.x + nx * 0.5, p.y + nz * 0.5)):
                         continue
-                    d = dehors.distance(centre)
-                    if meilleur is None or d < meilleur[0]:
-                        meilleur = (d, p.x, p.y, nx, nz)
-            if meilleur:
-                s.interieurs.append({"id": ident, "nom": nom, "x": r2(meilleur[1]), "z": r2(meilleur[2]), "nx": r2(meilleur[3]), "nz": r2(meilleur[4])})
+                    trouvees.append((dehors.distance(centre), p.x, p.y, nx, nz))
+            return sorted(trouvees)
+
+        for ident, nom, poly in choisis:
+            # La porte est sur le mur le plus proche du centre de la cour, côté dégagé.
+            possibles = portes_possibles(poly)
+            if not possibles:
+                continue
+            m0 = possibles[0]
+            s.interieurs.append({"id": ident, "nom": nom, "x": r2(m0[1]), "z": r2(m0[2]), "nx": r2(m0[3]), "nz": r2(m0[4])})
+            if ident == "chapelle":
+                # Le Logis royal occupe le même corps de bâtiment : sa porte est plus loin sur la façade.
+                for m1 in possibles:
+                    if math.hypot(m1[1] - m0[1], m1[2] - m0[2]) > 13:
+                        s.interieurs.append({"id": "logis", "nom": "Logis royal", "x": r2(m1[1]), "z": r2(m1[2]), "nx": r2(m1[3]), "nz": r2(m1[4])})
+                        break
+        # Escalier du chemin de ronde : une porte au pied de la muraille, près de l'entrée du château.
+        if s.portes_chateau:
+            entree = Point(s.portes_chateau)
+            dessus = s.chateau.buffer(-1.6)
+            points = [g.exterior.interpolate(k) for g in polygones(dessus) for k in range(0, int(g.exterior.length), 2)]
+            points = [p for p in points if 9 < p.distance(entree) < 60]
+            points.sort(key=lambda p: p.distance(entree))
+            for haut in points:
+                dx, dz = centre.x - haut.x, centre.y - haut.y
+                norme = math.hypot(dx, dz) or 1.0
+                dx, dz = dx / norme, dz / norme
+                pied = None
+                for k in range(2, 60):
+                    q = Point(haut.x + dx * k * 0.5, haut.y + dz * k * 0.5)
+                    if not s.chateau.buffer(0.2).contains(q):
+                        if not libre.contains(Point(q.x + dx * 2.5, q.y + dz * 2.5)) and not libre.contains(Point(q.x + dx * 1.0, q.y + dz * 1.0)):
+                            pied = q
+                        break
+                descente = [p for p in points if 3.5 < p.distance(haut) < 9]
+                if pied is not None and descente:
+                    d0 = min(descente, key=lambda p: p.distance(haut))
+                    s.interieurs.append({"id": "ronde", "nom": "Chemin de ronde", "x": r2(pied.x), "z": r2(pied.y), "nx": r2(dx), "nz": r2(dz),
+                                         "haut": [r2(haut.x), r2(s.hauteur_chateau), r2(haut.y)], "descente": [r2(d0.x), r2(d0.y)]})
+                    break
 
     # --- Trottoirs dallés et bordures le long des chaussées --------------------
     if routes_u is not None:

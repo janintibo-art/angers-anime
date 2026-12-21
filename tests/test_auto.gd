@@ -83,6 +83,8 @@ func _sur_eau(p: Vector3) -> bool:
 func _test_interieurs() -> void:
 	var inter: Node3D = principal.get_node("Interieurs")
 	for id in inter.portes:
+		if inter.portes[id].has("haut"):
+			continue
 		inter.entrer_direct(id)
 		var depart: Vector3 = joueur.global_position
 		for d in 8:
@@ -111,6 +113,17 @@ func _captures() -> void:
 	DirAccess.make_dir_recursive_absolute("user://captures")
 	var inter_c: Node3D = principal.get_node("Interieurs")
 	for id in inter_c.portes:
+		if inter_c.portes[id].has("haut"):
+			inter_c.passage_direct(inter_c.portes[id], true)
+			joueur.lacet = PI * 0.75
+			joueur.tangage = -0.25
+			for f in 6:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("user://captures/interieur_%s.png" % id)
+			print("sur la muraille : ", joueur.global_position)
+			inter_c.passage_direct(inter_c.portes[id], false)
+			continue
 		inter_c.entrer_direct(id)
 		joueur.lacet = -PI * 0.5
 		joueur.tangage = -0.05

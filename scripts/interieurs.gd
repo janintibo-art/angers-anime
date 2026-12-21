@@ -95,6 +95,66 @@ func _porte_exterieure(d: Dictionary) -> void:
 	zone.body_entered.connect(func(corps: Node3D) -> void:
 		if corps == joueur:
 			entrer(d["id"]))
+	if d.has("haut"):
+		panneau.text = "Monter\n%s" % d["nom"]
+		_porte_du_haut(d)
+
+
+## En haut de la muraille : l'édicule de l'escalier et sa zone « Descendre ».
+func _porte_du_haut(d: Dictionary) -> void:
+	var haut: Array = d["haut"]
+	var p := Vector3(d["descente"][0], haut[1], d["descente"][1])
+	var t := Tas.new()
+	t.boite(p + Vector3(0, 0.06, 0), Vector3(1.5, 0.12, 1.5), Color(0.30, 0.24, 0.20))
+	t.boite(p + Vector3(0, 0.14, 0), Vector3(1.1, 0.06, 1.1), Color(0.10, 0.09, 0.10))
+	var mi := MeshInstance3D.new()
+	mi.mesh = t.maillage(false)
+	mi.material_override = mat_exterieur()
+	principal.ville.add_child(mi)
+	var panneau := Label3D.new()
+	panneau.text = "Descendre"
+	panneau.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	panneau.font_size = 48
+	panneau.outline_size = 12
+	panneau.pixel_size = 0.006
+	panneau.modulate = Color(1.0, 0.95, 0.8)
+	panneau.outline_modulate = Color(0.15, 0.1, 0.25)
+	panneau.position = p + Vector3(0, 2.4, 0)
+	principal.ville.add_child(panneau)
+	var zone := Area3D.new()
+	zone.collision_layer = 0
+	zone.collision_mask = 2
+	var forme := CollisionShape3D.new()
+	var boite := BoxShape3D.new()
+	boite.size = Vector3(1.1, 2.4, 1.1)
+	forme.shape = boite
+	zone.add_child(forme)
+	zone.position = p + Vector3(0, 1.2, 0)
+	principal.ville.add_child(zone)
+	zone.body_entered.connect(func(corps: Node3D) -> void:
+		if corps == joueur:
+			passage(d, false))
+
+
+## Passage à l'air libre (escalier de la muraille) : même écran de chargement, la ville reste affichée.
+func passage(d: Dictionary, monter: bool) -> void:
+	if occupe or desactive or dedans != "":
+		return
+	occupe = true
+	await _fondu(1.0, ("Montée : %s" if monter else "Descente : %s") % d["nom"])
+	passage_direct(d, monter)
+	await get_tree().create_timer(0.2).timeout
+	await _fondu(0.0, "")
+	occupe = false
+
+
+func passage_direct(d: Dictionary, monter: bool) -> void:
+	joueur.velocity = Vector3.ZERO
+	if monter:
+		joueur.global_position = Vector3(d["haut"][0], d["haut"][1] + 0.3, d["haut"][2])
+	else:
+		var n := Vector3(d["nx"], 0, d["nz"]).normalized()
+		joueur.global_position = Vector3(d["x"], 0.3, d["z"]) + n * 3.2
 
 
 func mat_exterieur() -> ShaderMaterial:
@@ -105,6 +165,9 @@ func mat_exterieur() -> ShaderMaterial:
 
 func entrer(id: String) -> void:
 	if occupe or desactive or dedans != "" or not portes.has(id):
+		return
+	if portes[id].has("haut"):
+		passage(portes[id], true)
 		return
 	occupe = true
 	await _fondu(1.0, "Chargement…\n%s" % portes[id]["nom"])
@@ -204,11 +267,14 @@ func _construire(id: String) -> Node3D:
 	if id == "apocalypse":
 		milieu = 4.0
 		_galerie_apocalypse(t, lampes)
+	elif id == "logis":
+		milieu = 4.5
+		_logis_royal(t, lampes)
 	else:
 		milieu = 5.5
 		_chapelle(t, lampes)
 	piece.set_meta("milieu", milieu)
-	piece.set_meta("clarte", 0.30 if id == "apocalypse" else 0.55)
+	piece.set_meta("clarte", 0.30 if id == "apocalypse" else (0.42 if id == "logis" else 0.55))
 	# Porte de sortie sur le mur du fond, derrière le point d'arrivée.
 	t.boite(Vector3(0.12, 1.45, milieu), Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16))
 	t.boite(Vector3(0.06, 1.6, milieu), Vector3(0.1, 3.3, 2.4), Color(0.93, 0.89, 0.78))
@@ -360,3 +426,93 @@ func _chapelle(t: Tas, lampes: Array[Vector3]) -> void:
 			t.boite(Vector3(x, 0.2, cote + 1.7), Vector3(0.5, 0.4, 0.08), bois)
 	for k in 3:
 		lampes.append(Vector3(4.5 + k * 7.5, 8.5, 5.5))
+
+
+## Fenêtre vue de l'intérieur : cadre clair et vitre à croisée (style 12 du shader).
+func _fenetre(t: Tas, centre: Vector3, nrm: Vector3, largeur: float, hauteur: float, graine: int) -> void:
+	var le_long := nrm.cross(Vector3.UP).normalized()
+	var q0 := centre + nrm * 0.05 - le_long * (largeur * 0.5) - Vector3(0, hauteur * 0.5, 0)
+	var q1 := q0 + le_long * largeur
+	var h3 := Vector3(0, hauteur, 0)
+	var u2 := Vector2(float(12 + 8192 * graine), 0)
+	var blanc := Color(0.95, 0.94, 0.92)
+	t.triangle(q0, q1, q1 + h3, nrm, blanc, nrm, nrm, nrm, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), u2)
+	t.triangle(q0, q1 + h3, q0 + h3, nrm, blanc, nrm, nrm, nrm, Vector2(0, 0), Vector2(1, 1), Vector2(0, 1), u2)
+	t.boite(centre - Vector3(0, hauteur * 0.5 + 0.08, 0) + nrm * 0.12, Vector3(largeur + 0.3, 0.12, 0.3) if absf(nrm.z) > 0.5 else Vector3(0.3, 0.12, largeur + 0.3), Color(0.86, 0.82, 0.74))
+
+
+## Logis royal : grande salle à cheminée monumentale et plafond à poutres,
+## puis la chambre du roi derrière une cloison, avec son lit à baldaquin.
+func _logis_royal(t: Tas, lampes: Array[Vector3]) -> void:
+	var h := 5.6
+	var contour := PackedVector2Array([Vector2(0, 0), Vector2(31, 0), Vector2(31, 9), Vector2(0, 9)])
+	_salle(t, contour, h, Color(0.90, 0.86, 0.77), Color(0.74, 0.66, 0.56), Color(0.80, 0.74, 0.64))
+	var pierre := Color(0.86, 0.82, 0.73)
+	var bois := Color(0.42, 0.29, 0.20)
+	var bois_fonce := Color(0.30, 0.20, 0.15)
+	# Soubassement de pierre et poutres du plafond.
+	t.boite(Vector3(15.5, 0.5, 0.06), Vector3(31, 1.0, 0.1), pierre.darkened(0.12))
+	t.boite(Vector3(15.5, 0.5, 8.94), Vector3(31, 1.0, 0.1), pierre.darkened(0.12))
+	for k in 11:
+		t.boite(Vector3(1.4 + k * 2.8, h - 0.22, 4.5), Vector3(0.3, 0.44, 9.0), bois_fonce)
+	t.boite(Vector3(15.5, h - 0.5, 2.6), Vector3(31, 0.3, 0.32), bois)
+	t.boite(Vector3(15.5, h - 0.5, 6.4), Vector3(31, 0.3, 0.32), bois)
+	# Fenêtres à croisée côté cour, tentures entre elles côté opposé.
+	for k in 5:
+		_fenetre(t, Vector3(3.5 + k * 4.2, 2.9, 0), Vector3(0, 0, 1), 1.5, 2.6, k)
+	for k in 2:
+		_fenetre(t, Vector3(24.5 + k * 3.6, 2.9, 0), Vector3(0, 0, 1), 1.3, 2.4, k + 7)
+	_tenture(t, Vector3(15.0, 0, 9), Vector3(4.6, 0, 9), Vector3(0, 0, -1), 1.3, 3.9, 0)
+	# Cheminée monumentale au milieu du grand mur.
+	var cx := 17.5
+	t.boite(Vector3(cx - 1.5, 1.0, 8.55), Vector3(0.5, 2.0, 0.9), pierre)
+	t.boite(Vector3(cx + 1.5, 1.0, 8.55), Vector3(0.5, 2.0, 0.9), pierre)
+	t.boite(Vector3(cx, 2.2, 8.5), Vector3(3.9, 0.45, 1.0), pierre.lightened(0.08))
+	t.boite(Vector3(cx, 3.3, 8.6), Vector3(3.2, 1.8, 0.8), pierre)
+	t.boite(Vector3(cx, 4.8, 8.7), Vector3(2.6, 1.6, 0.6), pierre.darkened(0.05))
+	t.boite(Vector3(cx, 1.0, 8.9), Vector3(2.5, 2.0, 0.12), Color(0.10, 0.08, 0.08))
+	t.boite(Vector3(cx, 0.22, 8.55), Vector3(1.5, 0.22, 0.4), Color(0.25, 0.16, 0.12))
+	t.boite(Vector3(cx - 0.2, 0.5, 8.6), Vector3(0.5, 0.4, 0.2), Color(1.0, 0.62, 0.20))
+	t.boite(Vector3(cx + 0.3, 0.45, 8.6), Vector3(0.35, 0.3, 0.2), Color(1.0, 0.82, 0.30))
+	t.boite(Vector3(cx, 3.4, 8.17), Vector3(1.0, 1.1, 0.06), Color(0.20, 0.28, 0.55))
+	t.boite(Vector3(cx, 3.4, 8.13), Vector3(0.5, 0.6, 0.04), Color(0.90, 0.78, 0.35))
+	# Grande table, bancs et siège d'honneur.
+	t.boite(Vector3(10.5, 0.85, 4.5), Vector3(6.5, 0.12, 1.3), bois)
+	for x in [8.0, 13.0]:
+		t.boite(Vector3(x, 0.4, 4.5), Vector3(0.25, 0.8, 1.0), bois_fonce)
+	for z in [3.3, 5.7]:
+		t.boite(Vector3(10.5, 0.45, z), Vector3(6.0, 0.1, 0.4), bois)
+		for x in [8.0, 13.0]:
+			t.boite(Vector3(x, 0.2, z), Vector3(0.12, 0.4, 0.36), bois_fonce)
+	t.boite(Vector3(14.6, 0.5, 4.5), Vector3(0.7, 0.14, 0.8), bois)
+	t.boite(Vector3(14.95, 1.2, 4.5), Vector3(0.1, 1.5, 0.8), Color(0.55, 0.16, 0.16))
+	for k in 3:
+		t.boite(Vector3(8.5 + k * 2.0, 0.97, 4.5), Vector3(0.3, 0.1, 0.3), Color(0.82, 0.72, 0.40))
+	# Coffres le long du mur.
+	for k in 2:
+		t.boite(Vector3(4.0 + k * 20.0 * 0.0 + k * 2.4, 0.35, 8.4), Vector3(1.5, 0.7, 0.7), bois_fonce)
+		t.boite(Vector3(4.0 + k * 2.4, 0.72, 8.4), Vector3(1.56, 0.06, 0.76), Color(0.60, 0.50, 0.28))
+	# Cloison de la chambre, avec son passage.
+	t.boite(Vector3(22.0, h * 0.5, 1.6), Vector3(0.35, h, 3.2), pierre)
+	t.boite(Vector3(22.0, h * 0.5, 7.2), Vector3(0.35, h, 3.6), pierre)
+	t.boite(Vector3(22.0, h - 1.3, 4.3), Vector3(0.35, 2.6, 2.2), pierre)
+	# Chambre : lit à baldaquin, tenture, coffre et prie-Dieu.
+	t.boite(Vector3(28.6, 0.45, 5.5), Vector3(2.4, 0.5, 1.9), bois_fonce)
+	t.boite(Vector3(28.6, 0.78, 5.5), Vector3(2.3, 0.2, 1.8), Color(0.93, 0.90, 0.82))
+	t.boite(Vector3(29.5, 0.95, 5.5), Vector3(0.5, 0.16, 1.4), Color(0.98, 0.97, 0.94))
+	t.boite(Vector3(27.9, 0.9, 5.5), Vector3(1.3, 0.06, 1.84), Color(0.62, 0.16, 0.18))
+	for x in [27.45, 29.75]:
+		for z in [4.6, 6.4]:
+			t.boite(Vector3(x, 1.4, z), Vector3(0.1, 2.8, 0.1), bois_fonce)
+	t.boite(Vector3(28.6, 2.85, 5.5), Vector3(2.5, 0.12, 2.0), Color(0.62, 0.16, 0.18))
+	t.boite(Vector3(28.6, 2.6, 4.55), Vector3(2.5, 0.4, 0.05), Color(0.72, 0.22, 0.22))
+	t.boite(Vector3(28.6, 2.6, 6.45), Vector3(2.5, 0.4, 0.05), Color(0.72, 0.22, 0.22))
+	t.boite(Vector3(29.85, 1.8, 5.5), Vector3(0.05, 2.0, 1.9), Color(0.62, 0.16, 0.18))
+	_tenture(t, Vector3(29.8, 0, 9), Vector3(24.6, 0, 9), Vector3(0, 0, -1), 1.2, 3.8, 1)
+	t.boite(Vector3(24.0, 0.35, 8.3), Vector3(1.4, 0.7, 0.7), bois_fonce)
+	t.boite(Vector3(30.3, 0.4, 1.5), Vector3(0.6, 0.8, 0.7), bois)
+	t.boite(Vector3(30.5, 1.1, 1.5), Vector3(0.12, 0.6, 0.7), bois)
+	lampes.append(Vector3(5.5, 4.2, 4.5))
+	lampes.append(Vector3(12.5, 4.2, 4.5))
+	lampes.append(Vector3(17.5, 1.6, 7.2))
+	lampes.append(Vector3(27.0, 4.0, 4.0))
