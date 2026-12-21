@@ -290,6 +290,9 @@ func _construire(id: String) -> Node3D:
 	elif id == "cathedrale":
 		milieu = 20.0
 		_cathedrale(t, lampes)
+	elif id == "theatre":
+		milieu = 11.0
+		_theatre(t, lampes, piece)
 	else:
 		milieu = 5.5
 		_chapelle(t, lampes)
@@ -301,6 +304,8 @@ func _construire(id: String) -> Node3D:
 	var petite := id.begins_with("commerce")
 	if petite:
 		piece.set_meta("clarte", 0.42)
+	if id == "theatre":
+		piece.set_meta("clarte", 0.40)
 	# Porte de sortie sur le mur du fond, derrière le point d'arrivée.
 	t.boite(Vector3(0.12, 1.45, milieu), Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16))
 	t.boite(Vector3(0.06, 1.6, milieu), Vector3(0.1, 3.3, 2.4), Color(0.93, 0.89, 0.78))
@@ -348,6 +353,111 @@ func _construire(id: String) -> Node3D:
 		if c == joueur:
 			sortir())
 	return piece
+
+
+## Grand Théâtre (salle inventée, à l'italienne) : parterre de fauteuils rouges face à la scène,
+## spectateurs dessinés, balcons dorés, lustre, trou du souffleur, régie au fond.
+## Le rideau et la poursuite sont des nœuds à part, pour que l'histoire puisse les animer.
+func _theatre(t: Tas, lampes: Array[Vector3], piece: Node3D) -> void:
+	var h := 12.0
+	var rouge := Color(0.58, 0.12, 0.15)
+	var or_ := Color(0.88, 0.70, 0.30)
+	var bois := Color(0.42, 0.26, 0.18)
+	var contour := PackedVector2Array([Vector2(0, 0), Vector2(30, 0), Vector2(30, 22), Vector2(0, 22)])
+	_salle(t, contour, h, rouge, Color(0.36, 0.22, 0.16), Color(0.90, 0.80, 0.56))
+	# Moulures dorées sur les murs.
+	for y in [3.6, 7.8]:
+		t.boite(Vector3(15, y, 0.05), Vector3(30, 0.18, 0.1), or_)
+		t.boite(Vector3(15, y, 21.95), Vector3(30, 0.18, 0.1), or_)
+	# La scène : plateau, cadre de scène doré, décor de carton au fond, trou du souffleur.
+	t.boite(Vector3(25.5, 0.55, 11), Vector3(9.0, 1.1, 22.0), bois)
+	t.boite(Vector3(21.05, 0.55, 11), Vector3(0.1, 1.1, 20.0), or_)
+	for z in [0.5, 21.5]:
+		t.boite(Vector3(21.2, h / 2.0, z), Vector3(0.8, h, 1.0), or_.darkened(0.1))
+	t.boite(Vector3(21.2, 10.2, 11), Vector3(0.8, 3.6, 22.0), or_.darkened(0.1))
+	t.boite(Vector3(21.0, 8.6, 11), Vector3(0.3, 0.5, 20.0), rouge.darkened(0.2))
+	t.boule(Vector3(21.5, 1.1, 11), Vector3(0.7, 0.55, 0.8), or_.darkened(0.2), 10, 4)
+	# Décor peint : un château de carton, deux arbres plats, un trône pour la pièce.
+	t.boite(Vector3(29.7, 4.0, 11), Vector3(0.1, 6.0, 18.0), Color(0.52, 0.70, 0.88))
+	for z in [6.0, 16.0]:
+		t.boite(Vector3(29.5, 3.6, z), Vector3(0.12, 5.0, 2.2), Color(0.80, 0.76, 0.66))
+		t.boite(Vector3(29.5, 6.4, z), Vector3(0.12, 0.6, 2.6), Color(0.70, 0.66, 0.58))
+	t.boite(Vector3(29.5, 3.0, 11), Vector3(0.12, 3.8, 7.6), Color(0.85, 0.80, 0.70))
+	for z in [3.0, 19.0]:
+		t.boite(Vector3(28.6, 2.6, z), Vector3(0.1, 3.0, 0.3), Color(0.45, 0.30, 0.20))
+		t.boule(Vector3(28.6, 4.6, z), Vector3(0.1, 1.4, 1.4), Color(0.30, 0.62, 0.34), 10, 6)
+	t.boite(Vector3(27.0, 1.6, 11), Vector3(0.9, 1.0, 1.0), Color(0.80, 0.18, 0.20))
+	t.boite(Vector3(27.4, 2.5, 11), Vector3(0.15, 2.4, 1.1), or_)
+	t.boule(Vector3(27.4, 3.8, 11), Vector3(0.1, 0.3, 0.3), or_, 8, 4)
+	# Escalier qui monte sur la scène, côté jardin.
+	for k in 4:
+		t.boite(Vector3(19.55 + k * 0.42, (0.28 + k * 0.275) / 2.0, 1.55), Vector3(0.42, 0.28 + k * 0.275, 0.9), bois.lightened(0.1))
+	# Le parterre : deux blocs de fauteuils séparés par l'allée centrale.
+	var teintes := [Color(0.95, 0.45, 0.40), Color(0.45, 0.70, 0.95), Color(0.98, 0.82, 0.35), Color(0.55, 0.85, 0.55), Color(0.80, 0.55, 0.85), Color(0.30, 0.30, 0.36)]
+	var cheveux := [Color(0.16, 0.12, 0.14), Color(0.55, 0.35, 0.20), Color(0.85, 0.75, 0.45), Color(0.80, 0.80, 0.84), Color(0.25, 0.30, 0.55)]
+	var peaux := [Color(1.0, 0.88, 0.78), Color(0.95, 0.78, 0.65), Color(0.79, 0.59, 0.45), Color(0.56, 0.37, 0.24)]
+	var spectateurs: Array = []
+	for rang in 10:
+		var x := 5.2 + rang * 1.3
+		for k in 11:
+			for z in [2.4 + k * 0.6, 19.6 - k * 0.6]:
+				t.boite(Vector3(x, 0.24, z), Vector3(0.5, 0.48, 0.52), rouge.lightened(0.08))
+				t.boite(Vector3(x - 0.27, 0.62, z), Vector3(0.1, 1.0, 0.54), rouge)
+				var a := _alea(rang * 31 + k * 7 + int(z))
+				if a % 100 < 38 and not (rang == 4 and k == 10):
+					var corps := Vector3(x - 0.02, 0.78, z)
+					t.boite(corps, Vector3(0.34, 0.6, 0.4), teintes[a % teintes.size()])
+					t.boule(corps + Vector3(0, 0.5, 0), Vector3(0.16, 0.17, 0.16), peaux[(a / 7) % peaux.size()], 8, 5)
+					t.boule(corps + Vector3(-0.04, 0.58, 0), Vector3(0.17, 0.12, 0.17), cheveux[(a / 3) % cheveux.size()], 8, 4)
+					spectateurs.append(corps + Vector3(0, 0.6, 0))
+	piece.set_meta("spectateurs", spectateurs)
+	# Balcons dorés sur trois côtés.
+	for z in [0.9, 21.1]:
+		t.boite(Vector3(11, 4.6, z), Vector3(16.0, 0.35, 1.8), rouge.darkened(0.3))
+		t.boite(Vector3(11, 5.2, z + (0.9 if z < 11 else -0.9)), Vector3(16.0, 0.9, 0.12), or_)
+	t.boite(Vector3(0.9, 4.6, 11), Vector3(1.8, 0.35, 18.4), rouge.darkened(0.3))
+	t.boite(Vector3(1.8, 5.2, 11), Vector3(0.12, 0.9, 18.4), or_)
+	# La régie de Clovis au fond, et le projecteur de poursuite côté cour.
+	t.boite(Vector3(2.6, 0.45, 4.0), Vector3(1.2, 0.9, 2.0), Color(0.18, 0.18, 0.22))
+	t.boite(Vector3(2.6, 0.95, 3.6), Vector3(0.5, 0.05, 0.4), Color(0.85, 0.85, 0.9))
+	t.boite(Vector3(2.4, 1.2, 3.6), Vector3(0.05, 0.4, 0.5), Color(0.24, 0.90, 0.78))
+	t.boite(Vector3(2.6, 0.5, 5.4), Vector3(0.6, 1.0, 0.6), Color(0.12, 0.12, 0.14))
+	t.boule(Vector3(2.92, 0.7, 5.4), Vector3(0.02, 0.2, 0.2), Color(0.95, 0.42, 0.82), 10, 3, true)
+	t.boite(Vector3(4.0, 0.75, 1.0), Vector3(0.08, 1.5, 0.08), Color(0.15, 0.15, 0.17))
+	t.boite(Vector3(4.0, 1.65, 1.0), Vector3(0.7, 0.35, 0.35), Color(0.15, 0.15, 0.17))
+	# Un haut-parleur caché sous un fauteuil vide, au bord de l'allée.
+	t.boite(Vector3(10.4, 0.62, 8.4), Vector3(0.36, 0.26, 0.3), Color(0.12, 0.12, 0.14))
+	t.boule(Vector3(10.6, 0.62, 8.4), Vector3(0.02, 0.1, 0.1), Color(0.95, 0.42, 0.82), 8, 3, true)
+	# Le lustre.
+	t.boule(Vector3(11, 9.6, 11), Vector3(1.4, 0.8, 1.4), or_.lightened(0.2), 12, 6)
+	t.boite(Vector3(11, 10.9, 11), Vector3(0.06, 2.2, 0.06), or_)
+	for p in [Vector3(11, 8.6, 11), Vector3(6, 7.0, 4), Vector3(6, 7.0, 18), Vector3(16, 7.0, 4), Vector3(16, 7.0, 18)]:
+		lampes.append(p)
+	# Le rideau : deux pans rouges, ouverts au départ (repliés contre le cadre).
+	for cote in [-1.0, 1.0]:
+		var pan := MeshInstance3D.new()
+		var b := BoxMesh.new()
+		b.size = Vector3(0.25, 7.4, 10.0)
+		var m := StandardMaterial3D.new()
+		m.albedo_color = Color(0.70, 0.10, 0.14)
+		b.material = m
+		pan.mesh = b
+		pan.name = "Rideau_G" if cote < 0 else "Rideau_D"
+		pan.set_meta("ferme", Vector3(21.7, 1.1 + 3.7, 11 + cote * 5.0))
+		pan.set_meta("ouvert", Vector3(21.7, 1.1 + 3.7, 11 + cote * 9.0))
+		pan.position = pan.get_meta("ouvert")
+		pan.scale.z = 0.2
+		piece.add_child(pan)
+	# La poursuite : un projecteur qui éclaire le milieu de la scène.
+	var spot := SpotLight3D.new()
+	spot.name = "Poursuite"
+	spot.position = Vector3(4.3, 1.65, 1.0)
+	spot.light_energy = 6.0
+	spot.spot_range = 30.0
+	spot.spot_angle = 9.0
+	spot.light_color = Color(1.0, 0.92, 0.75)
+	piece.add_child(spot)
+	spot.look_at_from_position(spot.position, Vector3(25.5, 2.2, 11.0))
 
 
 ## Salle fermée : sol, plafond et murs tournés vers l'intérieur, à partir d'un contour.

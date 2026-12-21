@@ -667,6 +667,7 @@ func _test_histoire() -> void:
 	_verifier(not h.objets.has("croissant") and h.objets.has("plume_pixel") and h.drapeaux.has("croissant_donne"), "l'échange du croissant ne marche pas")
 	_verifier(h.quete_active() == "Q03", "les à-côtés dérèglent les quêtes")
 	await _test_q03(h)
+	await _test_q04(h)
 	print("histoire testee")
 	load("res://scripts/histoire.gd").effacer_sauvegarde()
 
@@ -774,3 +775,127 @@ func _test_q03(h: Node) -> void:
 	_verifier(h.texte_journal.text.contains("Réputation"), "le journal n'affiche pas la réputation")
 	await _image("27_journal")
 	h.basculer_journal()
+
+
+## Va dans la salle du théâtre, à un point local de la pièce, tourné vers `vers` (local aussi).
+func _aller_salle(salle: Node3D, ou: Vector3, vers: Vector3) -> void:
+	joueur.global_position = salle.global_position + ou + Vector3(0, 0.3, 0)
+	joueur.velocity = Vector3.ZERO
+	joueur.lacet = atan2(ou.x - vers.x, ou.z - vers.z)
+	joueur.tangage = -0.1
+	for f in 20:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+
+
+## Q04 : le Grand Théâtre, la pièce, les faux applaudissements, le sceau de Parole.
+func _test_q04(h: Node) -> void:
+	_verifier(h.quete_active() == "Q04", "Q04 n'est pas la quête en cours")
+	_verifier(h.cibles() == ["porte_theatre"], "le losange ne mène pas au théâtre (%s)" % [h.cibles()])
+	await _aller(h.lieux["porte_theatre"], 0.0, 40)
+	_verifier(h.faits.has("Q04.entrer_theatre"), "arriver devant le théâtre ne compte pas")
+	_verifier(h.objectif_courant("Q04").get("id", "") == "parler_directeur", "après l'arrivée, l'objectif n'est pas le directeur")
+	_verifier(h.cibles() == ["porte_theatre"], "dehors, le directeur n'est pas indiqué par la porte du théâtre")
+	await _aller(h.lieux["porte_theatre"] + Vector3(0, 0, 0), 0.0, 4)
+	_verifier(h.objectif_courant("Q04").get("id", "") == "parler_directeur", "la porte valide le directeur à sa place")
+	var interieurs: Node = principal.get_node("Interieurs")
+	interieurs.entrer_direct("theatre")
+	for f in 6:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var salle: Node3D = interieurs.pieces.get("theatre", null)
+	_verifier(salle != null, "la salle du théâtre n'est pas bâtie")
+	if salle == null:
+		return
+	for id in ["directeur", "souffleur", "clovis_theatre", "scene", "haut_parleur", "rideau", "poursuite", "trone"]:
+		_verifier(h.pnj.has(id), "théâtre : %s absent" % id)
+	_verifier((salle.get_meta("spectateurs", []) as Array).size() > 40, "la salle est vide de spectateurs")
+	await _aller_salle(salle, Vector3(3.5, 0, 11), Vector3(25, 2, 11))
+	await _image("28_theatre")
+	await _aller_salle(salle, Vector3(17.6, 0, 13.0), Vector3(19.4, 0, 13.6))
+	_verifier(h.proche == "directeur", "Monsieur Rideau n'est pas à portée de voix (%s)" % h.proche)
+	_verifier(h.parler(), "Monsieur Rideau ne répond pas")
+	await _derouler(h, 0, "29_directeur")
+	_verifier(h.drapeaux.has("methode_satire") and h.objectif_courant("Q04").get("id", "") == "jouer_piece", "le choix de la satire ne lance pas la pièce")
+	await _aller_salle(salle, Vector3(18.9, 0, 11.0), Vector3(25, 1, 11))
+	_verifier(h.proche == "scene", "la scène n'est pas proposée (%s)" % h.proche)
+	_verifier(h.parler(), "la scène ne répond pas")
+	await _derouler(h, 1)
+	_verifier(not h.epreuve.ouverte and h.objectif_courant("Q04").get("id", "") == "jouer_piece", "« j'ai le trac » lance quand même la pièce")
+	_verifier(h.parler("scene"), "la scène ne répond pas la deuxième fois")
+	await _derouler(h, 0)
+	_verifier(h.epreuve.ouverte and h.epreuve.nom == "piece_satire", "la pièce ne s'ouvre pas")
+	var sur_scene: Vector3 = joueur.global_position - salle.global_position
+	_verifier(sur_scene.x > 22.0 and sur_scene.y > 0.9, "le roi n'est pas monté sur scène (%s)" % sur_scene)
+	await _image("30_scene")
+	h.epreuve.repondre(0)
+	_verifier(h.epreuve.erreurs == 1 and h.epreuve.etape == 0, "une réplique mal placée est acceptée")
+	for k in [1, 2, 0]:
+		h.epreuve.repondre(k)
+	_verifier(not h.epreuve.ouverte and h.objectif_courant("Q04").get("id", "") == "applaudissements", "la pièce jouée ne mène pas aux applaudissements")
+	await _attendre_dialogue(h)
+	await _derouler(h, 0)
+	_verifier(h.drapeaux.has("faux_bravo"), "Clovis ne lance pas ses faux applaudissements")
+	for f in 20:
+		await get_tree().process_frame
+	await _image("31_public")
+	var bulles := 0
+	for n in salle.get_children():
+		if n is Label3D:
+			bulles += 1
+	_verifier(bulles > 0, "le public ne réagit pas")
+	# Les faux applaudissements.
+	await _aller_salle(salle, Vector3(9.6, 0, 10.6), Vector3(10.4, 0.5, 8.4))
+	_verifier(h.proche == "haut_parleur", "le fauteuil vide n'est pas proposé (%s)" % h.proche)
+	_verifier(h.parler(), "le fauteuil vide ne répond pas")
+	await _derouler(h, 0)
+	_verifier(h.epreuve.ouverte and h.epreuve.nom == "applaudissements", "le tri des applaudissements ne s'ouvre pas")
+	await _image("32_applaudissements")
+	h.epreuve.repondre(0)
+	_verifier(h.epreuve.erreurs == 1, "un faux applaudissement passe pour vrai")
+	for k in [1, 0, 1, 0]:
+		h.epreuve.repondre(k)
+	_verifier(not h.epreuve.ouverte and h.objectif_courant("Q04").get("id", "") == "demasquer", "le tri ne mène pas à Clovis")
+	await _attendre_dialogue(h)
+	await _derouler(h, 0)
+	var avant: int = h.reputation
+	await _aller_salle(salle, Vector3(5.0, 0, 5.2), Vector3(3.6, 0, 4.2))
+	_verifier(h.proche == "clovis_theatre", "Clovis n'est pas à la régie (%s)" % h.proche)
+	_verifier(h.parler(), "Clovis muet au théâtre")
+	await _derouler(h, 1, "33_clovis")
+	_verifier(h.drapeaux.has("faux_coupe") and h.reputation == avant + 2 and h.objectif_courant("Q04").get("id", "") == "salut", "confondre Clovis ne marche pas")
+	# Le décor : la poursuite, le rideau, le trône.
+	_verifier(h.parler("poursuite"), "la poursuite muette")
+	await _derouler(h, 1)
+	var spot: SpotLight3D = salle.get_node("Poursuite")
+	_verifier(spot.light_color.b > spot.light_color.r, "la poursuite ne passe pas au bleu")
+	_verifier(h.parler("rideau"), "le rideau muet")
+	await _derouler(h, 0)
+	_verifier(h.drapeaux.has("rideau_ferme"), "le rideau ne se ferme pas")
+	for f in 100:
+		await get_tree().physics_frame
+	_verifier((salle.get_node("Rideau_G") as Node3D).scale.z > 0.9, "le rideau ne bouge pas")
+	_verifier(h.parler("rideau"), "le rideau muet")
+	await _derouler(h, 0)
+	_verifier(not h.drapeaux.has("rideau_ferme"), "le rideau ne se rouvre pas")
+	_verifier(h.parler("trone"), "le trône muet")
+	await _derouler(h, 0)
+	_verifier(h.drapeaux.has("vu_trone"), "le trône ne réagit pas")
+	await _aller_salle(salle, Vector3(17.6, 0, 13.0), Vector3(19.4, 0, 13.6))
+	_verifier(h.parler("directeur"), "Monsieur Rideau muet au salut")
+	await _derouler(h, 0, "")
+	await _image("34_salut")
+	_verifier(h.quetes.get("Q04", "") == "finie" and h.quetes.get("Q05", "") == "active", "Q04 ne se termine pas ou Q05 ne s'ouvre pas")
+	_verifier(h.objets.has("sceau_parole") and h.drapeaux.has("piste_brodeuse"), "sceau de Parole ou piste de la brodeuse absents")
+	for id in ["directeur", "souffleur", "clovis_theatre", "scene", "haut_parleur"]:
+		_verifier(h.parler(id), "%s muet après Q04" % id)
+		await _derouler(h, 0)
+	interieurs.sortir_direct(true)
+	for f in 6:
+		await get_tree().physics_frame
+	_verifier(h.parler("pixel"), "Pixel muet après Q04")
+	await _derouler(h, 0)
+	h.sauvegarder()
+	print("q04 testee, reputation %d" % h.reputation)

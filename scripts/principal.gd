@@ -11,6 +11,8 @@ const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Vie := preload("res://scripts/vie.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
+## Façade du Grand Théâtre côté place du Ralliement (relevée sur le contour OpenStreetMap du bâtiment).
+const PORTE_THEATRE := {"id": "theatre", "nom": "Grand Théâtre", "x": 287.0, "z": -54.1, "nx": 0.68, "nz": -0.74}
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 
@@ -69,7 +71,10 @@ func _ready() -> void:
 	var interieurs := Interieurs.new()
 	interieurs.name = "Interieurs"
 	add_child(interieurs)
-	interieurs.preparer(self, get_node("Joueur"), donnees.get("interieurs", []))
+	# La porte du Grand Théâtre (salle inventée), sur la façade qui donne sur le Ralliement.
+	var portes_interieurs: Array = (donnees.get("interieurs", []) as Array).duplicate()
+	portes_interieurs.append(PORTE_THEATRE)
+	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# L'histoire (quêtes, dialogues, journal) et sa cinématique d'ouverture. Pas encore en VR :
 	# les dialogues s'affichent sur l'écran, que le casque ne montre pas.
 	if en_vr or Histoire.desactive:

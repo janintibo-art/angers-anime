@@ -429,6 +429,11 @@ PERSONNAGES = {
                 casque=0xF08A4B, chaussure=0xF2F2F2, iris=0x3A2A22),
     "retraitee": dict(peau=0xF2D2B8, haut=0x8A3B5A, bas=0x4A4E58, cheveux=0xD8D8DE, coiffure="chignon", lunettes=0x6B4F3A, jupe=True,
                       chaussette=0x6B5F58, col=0xF2E6D0, chaussure=0x3A2A22, iris=0x4A6A8A, accent2=0xC8A040),
+    # Quête Q04 (fictifs) : le directeur du Grand Théâtre et son souffleur.
+    "directeur": dict(peau=0xF2C9A5, haut=0x6A1E2E, bas=0x1E1F26, cheveux=0xB8B4AE, coiffure="court", moustache=True, echarpe=True,
+                      accent=0xE8B830, col=0xF2F2F2, chaussure=0x1E1A22, iris=0x3A2A22),
+    "souffleur": dict(peau=0xFFE0C8, haut=0x26262C, bas=0x26262C, cheveux=0x6B4F3A, coiffure="beret", accent=0x8A2E2E, lunettes=0x3A2A22,
+                      col=0x26262C, chaussure=0x1E1A22, iris=0x4A5A6A, manches_courtes=False),
     "passant_7": dict(peau=0xC99773, haut=0xF08A4B, bas=0x26303F, cheveux=0x3A4E9A, coiffure="carre", manches_courtes=True, short=True),
 }
 

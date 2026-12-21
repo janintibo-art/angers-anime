@@ -105,7 +105,46 @@
     },
     "Q04": {
       "titre": "Le théâtre des gens qui parlent pour ne rien dire",
-      "resume": "Invitation en poche, René est attendu au Grand Théâtre, dont l'acteur principal a disparu. Sœur Octave, à la cathédrale, pourrait aussi l'aider.",
+      "resume": "Invitation en poche, René est attendu au Grand Théâtre, dont l'acteur principal a disparu. Il va devoir monter sur scène.",
+      "objectifs": [
+        {
+          "id": "entrer_theatre",
+          "texte": "Entrer au Grand Théâtre, sur la place du Ralliement",
+          "cible": "porte_theatre",
+          "piece": "theatre"
+        },
+        {
+          "id": "parler_directeur",
+          "texte": "Parler à Monsieur Rideau, le directeur, près de la scène",
+          "cible": "directeur"
+        },
+        {
+          "id": "jouer_piece",
+          "texte": "Jouer « Le conseiller qui ne conseillait rien » : s'approcher de la scène",
+          "cible": "scene"
+        },
+        {
+          "id": "applaudissements",
+          "texte": "Trouver d'où viennent les faux applaudissements, dans la salle",
+          "cible": "haut_parleur"
+        },
+        {
+          "id": "demasquer",
+          "texte": "Confondre Clovis, à la régie au fond de la salle",
+          "cible": "clovis_theatre"
+        },
+        {
+          "id": "salut",
+          "texte": "Venir saluer avec Monsieur Rideau",
+          "cible": "directeur"
+        }
+      ],
+      "objets": [],
+      "suite": "Q05"
+    },
+    "Q05": {
+      "titre": "Le Tricouillard fait des siennes",
+      "resume": "« Ce qu'on ne peut pas dire, on le brode. » La phrase mène à la Maison d'Adam, place Sainte-Croix, et à sa sculpture bavarde.",
       "objectifs": [],
       "a_suivre": true
     }
@@ -126,6 +165,10 @@
     "bap": {
       "nom": "Le BAP",
       "texte": "René : « Bureau des Anomalies Personnelles… Une échoppe violette, et une file d'attente sans personne dedans. »"
+    },
+    "porte_theatre": {
+      "nom": "Le Grand Théâtre",
+      "texte": "René : « Un palais à colonnes pour les comédiens. De mon temps, ils jouaient sur une charrette, et on leur lançait des navets. »"
     }
   },
   "pnj": {
@@ -163,8 +206,12 @@
           "dialogue": "pixel_q03"
         },
         {
-          "si": "",
+          "si": "quete_active:Q04",
           "dialogue": "pixel_q04"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_q05"
         }
       ]
     },
@@ -655,6 +702,226 @@
         {
           "si": "",
           "dialogue": "ecran_filtre"
+        }
+      ],
+      "verbe": "regarder",
+      "objet": true
+    },
+    "directeur": {
+      "nom": "Monsieur Rideau",
+      "hauteur": 1.7,
+      "piece": "theatre",
+      "place": [
+        19.4,
+        13.6
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "objectif:Q04.parler_directeur",
+          "dialogue": "directeur_accueil"
+        },
+        {
+          "si": "objectif:Q04.jouer_piece",
+          "dialogue": "directeur_attente"
+        },
+        {
+          "si": [
+            "objectif:Q04.applaudissements",
+            "drapeau:methode_satire",
+            "pas_drapeau:faux_bravo"
+          ],
+          "dialogue": "directeur_triomphe_satire"
+        },
+        {
+          "si": [
+            "objectif:Q04.applaudissements",
+            "pas_drapeau:faux_bravo"
+          ],
+          "dialogue": "directeur_triomphe_sincere"
+        },
+        {
+          "si": "objectif:Q04.applaudissements",
+          "dialogue": "directeur_ecoutez"
+        },
+        {
+          "si": "objectif:Q04.demasquer",
+          "dialogue": "directeur_regie"
+        },
+        {
+          "si": "objectif:Q04.salut",
+          "dialogue": "directeur_salut"
+        },
+        {
+          "si": "quete_finie:Q04",
+          "dialogue": "directeur_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "directeur_avant"
+        }
+      ],
+      "modele": "directeur"
+    },
+    "souffleur": {
+      "nom": "Firmin, le souffleur",
+      "hauteur": 1.7,
+      "piece": "theatre",
+      "place": [
+        20.2,
+        7.9
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "objectif:Q04.jouer_piece",
+          "dialogue": "souffleur_aide"
+        },
+        {
+          "si": "quete_finie:Q04",
+          "dialogue": "souffleur_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "souffleur_avant"
+        }
+      ],
+      "modele": "souffleur"
+    },
+    "clovis_theatre": {
+      "nom": "Clovis Click",
+      "hauteur": 1.95,
+      "piece": "theatre",
+      "place": [
+        3.6,
+        4.2
+      ],
+      "angle": -1.5708,
+      "dialogues": [
+        {
+          "si": "objectif:Q04.demasquer",
+          "dialogue": "clovis_theatre_demasque"
+        },
+        {
+          "si": "quete_finie:Q04",
+          "dialogue": "clovis_theatre_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "clovis_theatre_avant"
+        }
+      ],
+      "modele": "clovis"
+    },
+    "scene": {
+      "nom": "la scène",
+      "hauteur": 1.2,
+      "piece": "theatre",
+      "place": [
+        20.3,
+        11.0
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q04.jouer_piece",
+            "drapeau:methode_satire"
+          ],
+          "dialogue": "scene_jouer_satire"
+        },
+        {
+          "si": "objectif:Q04.jouer_piece",
+          "dialogue": "scene_jouer_sincere"
+        },
+        {
+          "si": "quete_finie:Q04",
+          "dialogue": "scene_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "scene_avant"
+        }
+      ],
+      "verbe": "monter sur",
+      "objet": true
+    },
+    "haut_parleur": {
+      "nom": "le fauteuil vide",
+      "hauteur": 0.8,
+      "piece": "theatre",
+      "place": [
+        10.4,
+        9.4
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "objectif:Q04.applaudissements",
+          "dialogue": "haut_parleur_ecouter"
+        },
+        {
+          "si": "drapeau:faux_coupe",
+          "dialogue": "haut_parleur_coupe"
+        },
+        {
+          "si": "",
+          "dialogue": "haut_parleur_avant"
+        }
+      ],
+      "verbe": "examiner",
+      "objet": true
+    },
+    "rideau": {
+      "nom": "la corde du rideau",
+      "hauteur": 1.5,
+      "piece": "theatre",
+      "place": [
+        20.3,
+        19.3
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "",
+          "dialogue": "rideau"
+        }
+      ],
+      "verbe": "tirer",
+      "objet": true
+    },
+    "poursuite": {
+      "nom": "la poursuite",
+      "hauteur": 1.6,
+      "piece": "theatre",
+      "place": [
+        4.7,
+        1.7
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "",
+          "dialogue": "poursuite"
+        }
+      ],
+      "verbe": "régler",
+      "objet": true
+    },
+    "trone": {
+      "nom": "le trône en carton",
+      "hauteur": 1.2,
+      "piece": "theatre",
+      "place": [
+        26.4,
+        1.1,
+        11.0
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "",
+          "dialogue": "trone"
         }
       ],
       "verbe": "regarder",
@@ -2513,6 +2780,605 @@
           "texte": "« Erreur 404 : roi non monétisable. » Je ne sais pas ce que cela veut dire, mais je le ferai broder sur mes armoiries."
         }
       }
+    },
+    "pixel_q05": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "« Ce qu'on ne peut pas dire, on le brode » ? Ça, c'est la Maison d'Adam, place Sainte-Croix. Le bonhomme sculpté sur le coin, il cause, il cause… mais seulement le soir.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Une maison qui parle. Après un pigeon qui parle, plus rien ne m'étonne."
+        }
+      }
+    },
+    "directeur_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Relâche ce soir ! Enfin, relâche forcée : mon acteur principal a disparu. Revenez avec une invitation, on vous trouvera un strapontin."
+        }
+      }
+    },
+    "directeur_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Une invitation de Madame Ardoise ? Elle vous envoie… vous ? Avec cette couronne ? Mais c'est le destin !",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Monsieur Rideau",
+          "texte": "Notre acteur principal s'est volatilisé ce matin. Il devait jouer « Le conseiller qui ne conseillait rien ». La salle est pleine, et ils ont payé.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "Un roi qui monte sur les planches. Mon père en aurait fait une attaque. Ma mère, une fête.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Monsieur Rideau",
+          "texte": "Comment voulez-vous la jouer ?",
+          "choix": [
+            {
+              "texte": "En satire mordante de la cour",
+              "vers": "s"
+            },
+            {
+              "texte": "Sincèrement, en racontant ma vie",
+              "vers": "v"
+            }
+          ]
+        },
+        "s": {
+          "qui": "Monsieur Rideau",
+          "texte": "Une satire ! Le public adore qu'on se moque des puissants, surtout quand ils sont dans la salle.",
+          "effets": [
+            "drapeau:methode_satire",
+            "objectif:Q04.parler_directeur"
+          ],
+          "suite": "e"
+        },
+        "v": {
+          "qui": "Monsieur Rideau",
+          "texte": "La sincérité… C'est risqué, au théâtre. Personne n'y est habitué.",
+          "effets": [
+            "drapeau:methode_sincere",
+            "objectif:Q04.parler_directeur"
+          ],
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Monsieur Rideau",
+          "texte": "Approchez-vous de la scène quand vous êtes prêt, devant le trou du souffleur. Firmin vous soufflera si vous avez un trou."
+        }
+      }
+    },
+    "directeur_attente": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "La salle s'impatiente, Majesté ! Approchez-vous de la scène, devant le trou du souffleur."
+        }
+      }
+    },
+    "directeur_triomphe_satire": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Quel triomphe ! Ils rient encore. Le conseiller du deuxième rang s'est reconnu, il est tout rouge.",
+          "effets": [
+            "decor:public_rire",
+            "decor:public_bravo"
+          ],
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "… Il y a pourtant quelque chose de faux dans ces bravos.",
+          "effets": [
+            "decor:faux_bravo"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Monsieur Rideau",
+          "texte": "Faux ? Ce sont mes applaudissements préférés ! … Attendez. Ils reviennent toutes les quatre secondes. Ça sent la machine.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Monsieur Rideau",
+          "texte": "Descendez dans la salle, Majesté. Il faut démêler le vrai du faux."
+        }
+      }
+    },
+    "directeur_triomphe_sincere": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Quel triomphe ! Regardez-les, ils pleurent tous. Même l'ouvreuse, et elle a vu la pièce trois cents fois.",
+          "effets": [
+            "decor:public_larmes",
+            "decor:public_bravo"
+          ],
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "… Il y a pourtant quelque chose de faux dans ces bravos.",
+          "effets": [
+            "decor:faux_bravo"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Monsieur Rideau",
+          "texte": "Faux ? Ce sont mes applaudissements préférés ! … Attendez. Ils reviennent toutes les quatre secondes. Ça sent la machine.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Monsieur Rideau",
+          "texte": "Descendez dans la salle, Majesté. Il faut démêler le vrai du faux."
+        }
+      }
+    },
+    "directeur_ecoutez": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Vous entendez ? « Clap clap clap », toutes les quatre secondes. Ça vient du parterre, côté gauche de l'allée."
+        }
+      }
+    },
+    "directeur_regie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Une machine à applaudir dans MA salle ! Allez voir le garçon fluo à la régie, au fond. Moi, je ne réponds plus de mes actes."
+        }
+      }
+    },
+    "directeur_salut": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Majesté, venez saluer ! … Voilà. Vous avez rendu au théâtre ce qu'il a de plus précieux : des gens qui parlent pour dire quelque chose.",
+          "effets": [
+            "decor:public_bravo"
+          ],
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Monsieur Rideau",
+          "texte": "Tenez. Ce vieux sceau dormait dans une loge depuis toujours ; personne ne savait l'ouvrir. Il s'est mis à briller quand vous avez parlé.",
+          "effets": [
+            "objet:sceau_parole"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "Le sceau de PAROLE ! Deux sur cinq. Gaspard, ton guignolet n'a qu'à bien se tenir.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Monsieur Rideau",
+          "texte": "Il y a une inscription dessus : « Ce qu'on ne peut pas dire, on le brode. » Ça ne veut rien dire pour moi. Mais c'est joliment dit.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "Brodé… Pixel saura peut-être ce que cela veut dire. Ce pigeon connaît chaque pierre de cette ville.",
+          "effets": [
+            "drapeau:piste_brodeuse",
+            "objectif:Q04.salut"
+          ]
+        }
+      }
+    },
+    "directeur_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Monsieur Rideau",
+          "texte": "Revenez quand vous voulez. Pour vous, le strapontin est à vie. Enfin, à vie… vous voyez ce que je veux dire."
+        }
+      }
+    },
+    "souffleur_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Firmin, le souffleur",
+          "texte": "Souffleur depuis trente ans. Chut. Même quand il n'y a pas de pièce, je chuchote. C'est l'habitude."
+        }
+      }
+    },
+    "souffleur_aide": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Firmin, le souffleur",
+          "texte": "Psst… Dans une pièce, on pose la question, puis on tergiverse, puis on tombe. Dans la vôtre, si elle est sincère : on naît, on vit, on conclut. Toujours dans cet ordre."
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Merci, l'ami. À la cour, ceux qui me soufflaient quelque chose voulaient surtout ma place."
+        }
+      }
+    },
+    "souffleur_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Firmin, le souffleur",
+          "texte": "Vous n'avez eu qu'un trou ou deux. Pour un roi, c'est remarquable. Pour un acteur, c'est un miracle."
+        }
+      }
+    },
+    "clovis_theatre_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Chut, je fais la régie. Enfin, je regarde mes stats dans le noir. C'est pareil."
+        }
+      }
+    },
+    "clovis_theatre_demasque": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Ok, ok, c'est moi. Une piste d'applaudissements, deux euros sur internet ! Tout le monde fait ça, la Couronne.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Au moins, chez moi, quand un noble ment, il ne réclame pas cinq étoiles.",
+          "effets": [
+            "decor:public_rire"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Clovis Click",
+          "texte": "… Je peux la réutiliser, celle-là ?",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Débrancher le coffre noir devant tout le monde",
+              "vers": "e"
+            },
+            {
+              "texte": "Le laisser débrancher lui-même, dignement",
+              "vers": "f"
+            }
+          ]
+        },
+        "e": {
+          "qui": "René",
+          "texte": "(René arrache le fil. Le coffre crachote un dernier « bravo » électronique, puis se tait.)",
+          "effets": [
+            "reputation:1",
+            "decor:vrai_bravo"
+          ],
+          "suite": "g"
+        },
+        "f": {
+          "qui": "Clovis Click",
+          "texte": "Bon… je débranche. Mais je garde la vidéo de ta tirade, elle fait déjà cent mille vues.",
+          "effets": [
+            "reputation:2",
+            "decor:vrai_bravo"
+          ],
+          "suite": "g"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "Écoutez ! Ceux-là sont vrais. Ils applaudissent en retard, ils se mouchent, ils pleurent. C'est bien plus beau.",
+          "effets": [
+            "objectif:Q04.demasquer"
+          ]
+        }
+      }
+    },
+    "clovis_theatre_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Je vais lancer un nouveau format : « vrai public ». Zéro applaudissement enregistré. Révolutionnaire, non ?"
+        }
+      }
+    },
+    "scene_jouer_satire": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Les planches. Elles craquent comme le parquet de la salle du trône. Six cents paires d'yeux, et pas une hallebarde.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Entrer en scène",
+              "vers": "c"
+            },
+            {
+              "texte": "Pas encore, j'ai le trac",
+              "vers": "z"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Firmin, le souffleur",
+          "texte": "(depuis son trou) Psst… Bonne chance, Majesté. Si vous séchez, je suis là.",
+          "effets": [
+            "decor:rideau_ouvert",
+            "decor:poursuite_doree",
+            "decor:sur_scene",
+            "epreuve:piece_satire"
+          ]
+        },
+        "z": {
+          "qui": "René",
+          "texte": "Le trac. Je l'avais avant chaque bataille. Je l'ai encore, mais cette fois sans armée."
+        }
+      }
+    },
+    "scene_jouer_sincere": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Les planches. Elles craquent comme le parquet de la salle du trône. Six cents paires d'yeux, et pas une hallebarde.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Entrer en scène",
+              "vers": "c"
+            },
+            {
+              "texte": "Pas encore, j'ai le trac",
+              "vers": "z"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Firmin, le souffleur",
+          "texte": "(depuis son trou) Psst… Bonne chance, Majesté. Si vous séchez, je suis là.",
+          "effets": [
+            "decor:rideau_ouvert",
+            "decor:poursuite_doree",
+            "decor:sur_scene",
+            "epreuve:piece_sincere"
+          ]
+        },
+        "z": {
+          "qui": "René",
+          "texte": "Le trac. Je l'avais avant chaque bataille. Je l'ai encore, mais cette fois sans armée."
+        }
+      }
+    },
+    "scene_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "La scène, le trou du souffleur, et cette poursuite qui vous suit partout. Un vrai tribunal."
+        }
+      }
+    },
+    "scene_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Le plateau est encore chaud. J'y ai dit la vérité devant six cents personnes, et personne n'a sorti d'épée."
+        }
+      }
+    },
+    "haut_parleur_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un fauteuil de velours. Il a vu passer plus de derrières que mon trône."
+        }
+      }
+    },
+    "haut_parleur_ecouter": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un fauteuil vide qui applaudit. Dessous, un petit coffre noir, avec un liseré rose sur le côté : la marque de Clovis.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Écouter attentivement, et trier le vrai du faux",
+              "vers": "c"
+            },
+            {
+              "texte": "Plus tard",
+              "vers": "z"
+            }
+          ]
+        },
+        "c": {
+          "qui": "René",
+          "texte": "Fermons les yeux. Enfin, ouvrons-les aussi : les menteurs se trahissent autant par les yeux que par les oreilles.",
+          "effets": [
+            "epreuve:applaudissements"
+          ]
+        },
+        "z": {
+          "qui": "René",
+          "texte": "Ce coffre peut bien applaudir encore un peu. Il ne fatigue pas, lui."
+        }
+      }
+    },
+    "haut_parleur_coupe": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Le coffre noir se tait enfin. Le silence, c'est un applaudissement qu'on garde pour plus tard."
+        }
+      }
+    },
+    "rideau": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Une corde épaisse comme mon bras, qui monte jusqu'aux cintres.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Tirer la corde",
+              "vers": "c"
+            },
+            {
+              "texte": "Ne pas y toucher",
+              "vers": "d"
+            }
+          ]
+        },
+        "c": {
+          "qui": "René",
+          "texte": "(Le rideau glisse dans un froufrou de velours. Le public retient son souffle… puis comprend qu'il ne se passe rien.)",
+          "effets": [
+            "decor:rideau",
+            "decor:public_choc",
+            "drapeau:vu_rideau"
+          ]
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Au théâtre comme à la cour, on ne tire pas sur une corde qu'on ne connaît pas."
+        }
+      }
+    },
+    "poursuite": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un projecteur sur pied, qui pose un rond de lumière sur la scène. On peut changer sa couleur avec des petites vitres.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Lumière rose, façon Clovis",
+              "vers": "r"
+            },
+            {
+              "texte": "Lumière bleue, façon clair de lune",
+              "vers": "u"
+            },
+            {
+              "texte": "Lumière dorée, façon roi",
+              "vers": "o"
+            }
+          ]
+        },
+        "r": {
+          "qui": "René",
+          "texte": "Rose. La scène a l'air d'un bonbon. Gaspard adorerait.",
+          "effets": [
+            "decor:poursuite_rose",
+            "drapeau:vu_poursuite"
+          ]
+        },
+        "u": {
+          "qui": "René",
+          "texte": "Bleu. On se croirait sur les remparts, une nuit d'hiver, à guetter l'ennemi.",
+          "effets": [
+            "decor:poursuite_bleue",
+            "drapeau:vu_poursuite"
+          ]
+        },
+        "o": {
+          "qui": "René",
+          "texte": "Doré. Voilà qui est convenable.",
+          "effets": [
+            "decor:poursuite_doree",
+            "drapeau:vu_poursuite"
+          ]
+        }
+      }
+    },
+    "trone": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un trône en carton peint. Plus léger que le vrai, et personne ne veut me le prendre.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "S'y asseoir un instant, très royalement",
+              "vers": "c"
+            },
+            {
+              "texte": "Le laisser au prochain roi de passage",
+              "vers": "d"
+            }
+          ]
+        },
+        "c": {
+          "qui": "René",
+          "texte": "(René s'assoit avec majesté. Le carton plie un peu. Le public applaudit poliment : c'est déjà plus que mes barons.)",
+          "effets": [
+            "decor:public_bravo",
+            "drapeau:vu_trone"
+          ]
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Un trône vide est toujours une invitation. Méfions-nous des invitations."
+        }
+      }
     }
   },
   "objets": {
@@ -2524,7 +3390,8 @@
     "plume_pixel": "une plume de Pixel, laissez-passer chez les pigeons",
     "micro": "un micro-cravate de Clovis Click, pincé sur l'hermine",
     "brouillon_clovis": "le brouillon de contrat de Clovis (clause 12 : « orgue de la cathédrale, version Premium »)",
-    "invitation_theatre": "une invitation pour le Grand Théâtre"
+    "invitation_theatre": "une invitation pour le Grand Théâtre",
+    "sceau_parole": "le sceau de PAROLE"
   },
   "sceaux": [
     "sceau_identite",
@@ -2594,6 +3461,117 @@
       ],
       "erreur": "L'imprimante vous crache une rame de papier au visage. On recommence.",
       "indice": "haut, puis bas, puis milieu."
+    },
+    "piece_satire": {
+      "type": "classement",
+      "titre": "« Le conseiller qui ne conseillait rien » (satire)",
+      "consigne": "Remettez chaque réplique à sa place dans la pièce. Si vous séchez, Firmin vous souffle la réponse. Aucune limite de temps.",
+      "objectif": "Q04.jouer_piece",
+      "ensuite": "directeur",
+      "dossiers": [
+        "Scène 1 : la question du roi",
+        "Scène 2 : la réponse du conseiller",
+        "Scène 3 : le dénouement"
+      ],
+      "pieces": [
+        {
+          "nom": "Réplique",
+          "texte": "« Majesté, créons d'abord une commission chargée de réfléchir à la création d'un groupe de travail. »",
+          "dossier": 1,
+          "indice": "Firmin chuchote : « Psst ! Le conseiller qui noie le poisson, c'est le milieu de la pièce. »",
+          "bravo": "Rires dans la salle. Quelqu'un crie « C'est mon patron ! »."
+        },
+        {
+          "nom": "Réplique",
+          "texte": "« Le royaume a brûlé, mais le rapport est superbe : quatre cents pages, reliure cuir. »",
+          "dossier": 2,
+          "indice": "Firmin chuchote : « Psst ! Quand tout a brûlé, c'est que c'est fini. »",
+          "bravo": "Tonnerre de rires. Rideau !"
+        },
+        {
+          "nom": "Réplique",
+          "texte": "« Conseiller, mon royaume brûle, mes caisses sont vides et mon peuple gronde. Que dois-je faire ? »",
+          "dossier": 0,
+          "indice": "Firmin chuchote : « Psst ! On commence toujours par la question. »",
+          "bravo": "Le public pouffe : il a reconnu son propre ministère."
+        }
+      ]
+    },
+    "piece_sincere": {
+      "type": "classement",
+      "titre": "« Le conseiller qui ne conseillait rien » (sincère)",
+      "consigne": "Remettez chaque réplique à sa place dans la pièce. Si vous séchez, Firmin vous souffle la réponse. Aucune limite de temps.",
+      "objectif": "Q04.jouer_piece",
+      "ensuite": "directeur",
+      "dossiers": [
+        "Scène 1 : la question du roi",
+        "Scène 2 : la réponse du conseiller",
+        "Scène 3 : le dénouement"
+      ],
+      "pieces": [
+        {
+          "nom": "Réplique",
+          "texte": "« Il vous reste vos jardins, vos tableaux et vos livres, Majesté. Ceux-là, on ne vous les a jamais pris. »",
+          "dossier": 1,
+          "indice": "Firmin chuchote : « Psst ! Ensuite, ce qui vous reste. »",
+          "bravo": "On entend un « oh… » attendri au balcon."
+        },
+        {
+          "nom": "Réplique",
+          "texte": "« Alors le roi comprit qu'on règne encore sur ce qu'on aime, même sans couronne. Et il retourna planter ses roses. »",
+          "dossier": 2,
+          "indice": "Firmin chuchote : « Psst ! La leçon vient toujours à la fin. »",
+          "bravo": "Le public se lève. Rideau !"
+        },
+        {
+          "nom": "Réplique",
+          "texte": "« Conseiller, j'ai perdu Naples, la Lorraine et ma jeunesse. Que me reste-t-il ? »",
+          "dossier": 0,
+          "indice": "Firmin chuchote : « Psst ! On commence par ce qu'on a perdu. »",
+          "bravo": "Silence dans la salle. Quelqu'un renifle."
+        }
+      ]
+    },
+    "applaudissements": {
+      "type": "classement",
+      "titre": "Le vrai du faux",
+      "consigne": "Classez chaque bruit de la salle : vrai public, ou piste enregistrée par Clovis ? Regardez les indices autant que vous écoutez.",
+      "objectif": "Q04.applaudissements",
+      "ensuite": "directeur",
+      "dossiers": [
+        "Vrais applaudissements",
+        "Piste enregistrée par Clovis"
+      ],
+      "pieces": [
+        {
+          "nom": "Troisième rang",
+          "texte": "Une salve parfaitement identique, au même volume, qui revient toutes les quatre secondes.",
+          "dossier": 1,
+          "indice": "Personne n'applaudit deux fois exactement pareil. Sauf une machine.",
+          "bravo": "Enregistré. Une machine n'a pas de rythme, elle a un réglage."
+        },
+        {
+          "nom": "Au balcon",
+          "texte": "Un monsieur applaudit en retard, s'arrête pour se moucher bruyamment, puis repart de plus belle.",
+          "dossier": 0,
+          "indice": "Une machine ne se mouche pas.",
+          "bravo": "Vrai. Le mouchoir ne ment pas."
+        },
+        {
+          "nom": "Sous un fauteuil vide",
+          "texte": "Des rires qui sortent de sous un fauteuil où personne n'est assis, avec un léger grésillement.",
+          "dossier": 1,
+          "indice": "Un fauteuil vide qui rit… Réfléchissez.",
+          "bravo": "Enregistré. Les fantômes, eux, ne grésillent pas."
+        },
+        {
+          "nom": "Premier rang",
+          "texte": "Une dame applaudit d'une seule main : de l'autre, elle s'essuie les yeux.",
+          "dossier": 0,
+          "indice": "Les larmes, ça ne s'achète pas en ligne. Pas encore.",
+          "bravo": "Vrai. Le plus beau bravo de la soirée."
+        }
+      ]
     }
   },
   "curiosites": {

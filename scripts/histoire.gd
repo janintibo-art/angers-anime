@@ -52,6 +52,8 @@ var reputation := 0  # Q03 : ce que la place pense du roi (sans effet bloquant)
 var ecran_studio: Label3D
 var _site_guichet := Vector3.INF
 var _compteurs := {}  # passant (Mobile) -> Label3D de ses abonnés
+var _via_porte := {}  # cibles montrées par la porte de leur bâtiment (le personnage est dedans)
+var _prochain_faux := 0.0
 var _epreuve_voulue := ""
 ## Le tram arrêté à portée (on peut y monter), celui où l'on voyage, et l'arrêt demandé.
 var tram_proche: Object = null
@@ -206,6 +208,12 @@ func _placer_lieux() -> void:
 		dehors = dehors.normalized()
 		lieux["porte"] = _libre(c + dehors * 9.0, [0.0, 2.0, 4.0, 6.0], c)
 		lieux["agent"] = _libre(c + dehors * 6.0 + dehors.cross(Vector3.UP) * 2.5, [0.0, 1.5, 3.0, 5.0], c)
+	# Devant chaque porte d'intérieur : là où mène le losange quand le personnage cherché est dedans.
+	var portes: Dictionary = interieurs.get("portes")
+	for id in portes:
+		var d: Dictionary = portes[id]
+		var n := Vector3(float(d["nx"]), 0, float(d["nz"])).normalized()
+		lieux["porte_" + String(id)] = Vector3(float(d["x"]), 0, float(d["z"])) + n * 3.5
 	_construire_guichet()
 	_construire_studio()
 
@@ -595,6 +603,116 @@ func _maj_compteurs() -> void:
 			(_compteurs[m] as Label3D).visible = pres
 
 
+# --- Le Grand Théâtre (Q04) : rideau, poursuite, réactions du public -----------------
+
+func _theatre() -> Node3D:
+	var pieces: Dictionary = interieurs.get("pieces")
+	return pieces.get("theatre", null)
+
+
+## Effets de décor permis dans les textes : decor:rideau, rideau_ouvert, sur_scene,
+## poursuite_rose / poursuite_bleue / poursuite_doree, public_rire, public_larmes, public_bravo,
+## public_choc, faux_bravo (Clovis lance sa piste), vrai_bravo (on la coupe).
+func _decor(nom: String) -> void:
+	var salle := _theatre()
+	if salle == null:
+		return
+	match nom:
+		"rideau", "rideau_ouvert":
+			var ouvrir: bool = nom == "rideau_ouvert" or float((salle.get_node("Rideau_G") as Node3D).scale.z) > 0.5
+			for cote in ["Rideau_G", "Rideau_D"]:
+				var pan := salle.get_node(cote) as Node3D
+				var tw := create_tween().set_parallel(true)
+				tw.tween_property(pan, "position", pan.get_meta("ouvert" if ouvrir else "ferme"), 1.4)
+				tw.tween_property(pan, "scale:z", 0.2 if ouvrir else 1.0, 1.4)
+			drapeaux["rideau_ferme"] = true
+			if ouvrir:
+				drapeaux.erase("rideau_ferme")
+		"sur_scene":
+			joueur.global_position = salle.global_position + Vector3(25.0, 1.25, 11.0)
+			joueur.velocity = Vector3.ZERO
+			joueur.set("lacet", PI / 2.0)
+			(joueur.get("corps_visuel") as Node3D).rotation.y = PI / 2.0
+		"poursuite_rose", "poursuite_bleue", "poursuite_doree":
+			var couleurs := {"poursuite_rose": Color(1.0, 0.45, 0.80), "poursuite_bleue": Color(0.45, 0.65, 1.0), "poursuite_doree": Color(1.0, 0.85, 0.5)}
+			(salle.get_node("Poursuite") as SpotLight3D).light_color = couleurs[nom]
+		"public_rire":
+			_public(["HA HA HA !", "Hi hi !", "Ho ho !", "MDR"], Color(1.0, 0.9, 0.4))
+		"public_bravo", "vrai_bravo":
+			_public(["BRAVO !", "Clap clap !", "Encore !", "Vive le roi !"], Color(1.0, 0.95, 0.75))
+			if nom == "vrai_bravo":
+				drapeaux["faux_coupe"] = true
+		"public_choc":
+			_public(["!!", "Oh !", "Quoi ?!", "Scandale !"], Color(0.6, 0.9, 1.0))
+		"public_larmes":
+			_public(["Snif…", "Bouhouhou", "C'est si beau", "Snif !"], Color(0.6, 0.8, 1.0))
+			_larmes(salle)
+		"faux_bravo":
+			drapeaux["faux_bravo"] = true
+			_prochain_faux = _temps
+
+
+## Des bulles s'élèvent au-dessus d'une douzaine de spectateurs pris au hasard.
+func _public(mots: Array, couleur: Color) -> void:
+	var salle := _theatre()
+	var places: Array = salle.get_meta("spectateurs", [])
+	if places.is_empty():
+		return
+	for k in mini(12, places.size()):
+		var p: Vector3 = places[(k * 7 + int(_temps * 10.0)) % places.size()]
+		_bulle(p + Vector3(0, 0.3, 0), String(mots[k % mots.size()]), couleur, k * 0.12)
+
+
+func _bulle(ou: Vector3, texte: String, couleur: Color, attente := 0.0) -> void:
+	var salle := _theatre()
+	if salle == null:
+		return
+	var e := _ecriteau(texte, 44, ou, couleur, Color(0.15, 0.08, 0.2))
+	e.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	e.modulate.a = 0.0
+	salle.add_child(e)
+	var tw := create_tween()
+	tw.tween_interval(attente)
+	tw.tween_property(e, "modulate:a", 1.0, 0.2)
+	tw.parallel().tween_property(e, "position:y", ou.y + 1.2, 2.4)
+	tw.tween_property(e, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(e.queue_free)
+
+
+## Larmes géantes, façon anime : de grosses gouttes bleues jaillissent des spectateurs.
+func _larmes(salle: Node3D) -> void:
+	var places: Array = salle.get_meta("spectateurs", [])
+	var gouttes := CPUParticles3D.new()
+	var m := SphereMesh.new()
+	m.radius = 0.07
+	m.height = 0.18
+	m.radial_segments = 6
+	m.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = Color(0.55, 0.80, 1.0)
+	m.material = mat
+	gouttes.mesh = m
+	gouttes.emission_shape = CPUParticles3D.EMISSION_SHAPE_POINTS
+	var points := PackedVector3Array()
+	for k in mini(16, places.size()):
+		points.append(places[(k * 5) % places.size()])
+	gouttes.emission_points = points
+	gouttes.amount = 64
+	gouttes.lifetime = 1.2
+	gouttes.direction = Vector3(0, 1, 0)
+	gouttes.spread = 60.0
+	gouttes.initial_velocity_min = 1.5
+	gouttes.initial_velocity_max = 3.0
+	gouttes.gravity = Vector3(0, -6.0, 0)
+	gouttes.one_shot = false
+	salle.add_child(gouttes)
+	gouttes.emitting = true
+	get_tree().create_timer(3.0).timeout.connect(func() -> void:
+		gouttes.emitting = false
+		get_tree().create_timer(1.5).timeout.connect(gouttes.queue_free))
+
+
 ## Point libre le plus proche de `centre` (le joueur peut s'y tenir), sinon `repli`.
 func _libre(centre: Vector3, rayons: Array, repli: Vector3) -> Vector3:
 	for rayon in rayons:
@@ -628,7 +746,9 @@ func _peupler(piece_id: String) -> void:
 			continue
 		var place: Array = fiche.get("place", [4.5, 3.5])
 		orientations[id] = float(fiche.get("angle", 0.0))
-		_poser_pnj(id, fiche, pieces[piece_id], Vector3(float(place[0]), 0, float(place[1])))
+		# [x, z] au sol, ou [x, y, z] pour quelqu'un (ou quelque chose) sur une estrade.
+		var p := Vector3(float(place[0]), 0, float(place[1])) if place.size() < 3 else Vector3(float(place[0]), float(place[1]), float(place[2]))
+		_poser_pnj(id, fiche, pieces[piece_id], p)
 
 
 func _poser_pnj(id: String, fiche: Dictionary, parent: Node3D, place: Vector3) -> void:
@@ -794,6 +914,8 @@ func _effet(e: String) -> void:
 				_en_attente.append(cible)
 		"reputation":
 			reputation += int(morceaux[1])
+		"decor":
+			_decor(morceaux[1])
 		"drapeau":
 			drapeaux[morceaux[1]] = true
 		"objet":
@@ -1158,7 +1280,14 @@ func cibles() -> Array:
 				reste.append(cle)
 		return reste
 	var cible := String(o.get("cible", ""))
-	return [cible] if lieux.has(cible) else []
+	if lieux.has(cible):
+		return [cible]
+	# Le personnage attend dans un bâtiment : dehors, on montre la porte.
+	var piece := String((((donnees.get("pnj", {}) as Dictionary).get(cible, {})) as Dictionary).get("piece", ""))
+	if piece != "" and lieux.has("porte_" + piece) and String(interieurs.get("dedans")) == "":
+		_via_porte["porte_" + piece] = true
+		return ["porte_" + piece]
+	return []
 
 
 func _balise(id: String) -> MeshInstance3D:
@@ -1195,6 +1324,13 @@ func _process(delta: float) -> void:
 	if piece != _piece_vue:
 		_piece_vue = piece
 		_peupler(piece)
+		# Un objectif qui demande d'entrer quelque part.
+		var q_id := quete_active()
+		if piece != "" and String(objectif_courant(q_id).get("piece", "")) == piece:
+			accomplir(q_id, String(objectif_courant(q_id)["id"]))
+	if piece == "theatre" and drapeaux.has("faux_bravo") and not drapeaux.has("faux_coupe") and _temps > _prochain_faux:
+		_prochain_faux = _temps + 3.5
+		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
 	bandeau.visible = not occupe()
@@ -1247,7 +1383,7 @@ func _process(delta: float) -> void:
 	if a_pied and not joueur.get("assis"):
 		var id_q := quete_active()
 		for cle in actives:
-			if pnj.has(cle):
+			if pnj.has(cle) or (_via_porte.has(cle) and cle != String(objectif_courant(id_q).get("cible", ""))):
 				continue
 			if (lieux[cle] as Vector3).distance_to(joueur.global_position) < RAYON_REPERE and joueur.is_on_floor():
 				var fiche: Dictionary = (donnees.get("reperes", {}) as Dictionary).get(cle, {})
