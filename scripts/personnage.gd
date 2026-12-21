@@ -14,6 +14,19 @@ static func existe(nom: String) -> bool:
 
 ## Renvoie le modèle prêt à poser dans la scène, ou null si le fichier manque.
 ## Son AnimationPlayer est rangé dans la méta « anim ».
+## Modèles réalistes (matières d'origine gardées) ; tous les autres passent au shader toon.
+const REALISTES := ["roi_rene"]
+const EMISSION_JOUR := 0.5
+static var _matieres_realistes: Array = []
+
+
+## Lumière propre des modèles réalistes selon l'ambiance : 0 le jour, 1 la nuit.
+static func eclairer_realistes(nuit: float) -> void:
+	_matieres_realistes = _matieres_realistes.filter(func(m): return is_instance_valid(m))
+	for m in _matieres_realistes:
+		(m as BaseMaterial3D).emission_energy_multiplier = lerpf(EMISSION_JOUR, 0.18, nuit)
+
+
 static func creer(nom: String, avec_contour := true) -> Node3D:
 	if not existe(nom):
 		return null
@@ -33,25 +46,34 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/toon.gdshader")
 	mat.next_pass = contour
-	var texture_ := false
+	# Le roi René est le seul personnage réaliste de la ville : il garde ses matières d'origine
+	# (toutes ses surfaces), sans aplats ni contour noir. Il est reconnu par son nom, plus par
+	# la présence d'une texture.
+	var texture_ := nom in REALISTES
 	for n in modele.find_children("*", "MeshInstance3D", true, false):
 		var mi := n as MeshInstance3D
 		mi.extra_cull_margin = 1.0
-		# Le roi René est le seul personnage réaliste de la ville : il garde sa matière
-		# d'origine, sans aplats ni contour noir.
-		var origine := mi.mesh.surface_get_material(0) as BaseMaterial3D if mi.mesh and mi.mesh.get_surface_count() > 0 else null
-		if origine and origine.albedo_texture:
-			origine.roughness = 0.62
-			origine.metallic = 0.0
-			origine.metallic_specular = 0.35
-			# L'éclairage de la ville est réglé pour les aplats : sans ce complément de
-			# lumière propre, la matière réaliste paraît presque noire.
-			origine.emission_enabled = true
-			origine.emission_texture = origine.albedo_texture
-			origine.emission_energy_multiplier = 0.5
-			texture_ = true
-		else:
+		if not texture_:
 			mi.material_override = mat
+			continue
+		for k in (mi.mesh.get_surface_count() if mi.mesh else 0):
+			var origine := mi.get_active_material(k) as BaseMaterial3D
+			if origine == null:
+				continue
+			# Copie propre à ce modèle : les réglages ne touchent pas la ressource importée.
+			var m := origine.duplicate() as BaseMaterial3D
+			m.roughness = 0.62
+			m.metallic = 0.0
+			m.metallic_specular = 0.35
+			if m.albedo_texture:
+				# L'éclairage de la ville est réglé pour les aplats : sans ce complément de
+				# lumière propre, la matière réaliste paraît presque noire. Il baisse la nuit
+				# (voir eclairer_realistes), pour que le roi ne luise pas dans l'ombre.
+				m.emission_enabled = true
+				m.emission_texture = m.albedo_texture
+				m.emission_energy_multiplier = EMISSION_JOUR
+				_matieres_realistes.append(m)
+			mi.set_surface_override_material(k, m)
 	var racine := modele
 	if texture_:
 		# Ce modèle regarde vers +Z et a sa vraie taille : on le retourne dans une enveloppe.

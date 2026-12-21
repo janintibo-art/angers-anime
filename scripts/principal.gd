@@ -147,6 +147,7 @@ func _appliquer_ambiance() -> void:
 		env.glow_intensity = lerpf(0.35, 0.9, nuit)
 		env.glow_hdr_threshold = lerpf(1.05, 0.9, nuit)
 	RenderingServer.global_shader_parameter_set("nuit", nuit)
+	preload("res://scripts/personnage.gd").eclairer_realistes(nuit)
 	if halos:
 		halos.visible = nuit > 0.0
 

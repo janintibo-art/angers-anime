@@ -46,6 +46,8 @@ class Chemin:
 
 
 class Mobile:
+	## "tram", "voiture" ou "passant" : la sorte décide du mouvement, pas les pièces du modèle.
+	var sorte := ""
 	var noeud: Node3D
 	var corps: AnimatableBody3D
 	var chemin: Chemin
@@ -137,6 +139,7 @@ func _corps(forme: Shape3D, hauteur: float) -> AnimatableBody3D:
 
 func _tram(chemin: Chemin, i: int) -> void:
 	var m := Mobile.new()
+	m.sorte = "tram"
 	m.chemin = chemin
 	m.vitesse = 9.0
 	m.d = chemin.longueur * (0.3 + 0.4 * i)
@@ -210,6 +213,7 @@ func _bouger_tram(m: Mobile, delta: float) -> void:
 
 func _voiture(chemin: Chemin) -> void:
 	var m := Mobile.new()
+	m.sorte = "voiture"
 	m.chemin = chemin
 	m.vitesse = alea.randf_range(6.5, 9.5)
 	m.d = alea.randf_range(5.0, chemin.longueur - 5.0)
@@ -265,6 +269,7 @@ func _bouger_voiture(m: Mobile, delta: float) -> void:
 
 func _passant(chemin: Chemin) -> void:
 	var m := Mobile.new()
+	m.sorte = "passant"
 	m.chemin = chemin
 	m.vitesse = alea.randf_range(1.0, 1.6)
 	m.d = alea.randf_range(0.0, chemin.longueur)
@@ -397,12 +402,15 @@ func _bouger_oiseaux(delta: float) -> void:
 
 func _physics_process(delta: float) -> void:
 	for m in mobiles:
-		if not m.wagons.is_empty():
-			_bouger_tram(m, delta)
-		elif m.jambes.is_empty():
-			_bouger_voiture(m, delta)
-		else:
-			_bouger_passant(m, delta)
+		# Les passants modelés dans Blender n'ont pas de jambes séparées : avant la v28, ils
+		# étaient pris pour des voitures (ni animation de marche, ni pauses).
+		match m.sorte:
+			"tram":
+				_bouger_tram(m, delta)
+			"passant":
+				_bouger_passant(m, delta)
+			_:
+				_bouger_voiture(m, delta)
 
 
 func _process(delta: float) -> void:
