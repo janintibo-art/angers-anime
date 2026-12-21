@@ -1,0 +1,188 @@
+{
+  "version": 1,
+  "poids_max": 12.0,
+  "depart": {
+    "ecu": 12
+  },
+  "categories": {
+    "manger": "À manger et à boire",
+    "tresor": "Trésors de 1456",
+    "trouvaille": "Trouvailles à revendre"
+  },
+  "articles": {
+    "ecu": {
+      "nom": "écu d'or de 1456",
+      "categorie": "tresor",
+      "poids": 0.05,
+      "valeur": 4200,
+      "texte": "Frappé à mon profil. Trop vieux pour payer le pain, assez pour un collectionneur."
+    },
+    "pain": {
+      "nom": "baguette",
+      "categorie": "manger",
+      "poids": 0.3,
+      "prix": 120,
+      "faim": 28,
+      "energie": 4
+    },
+    "croissant_beurre": {
+      "nom": "croissant au beurre",
+      "categorie": "manger",
+      "poids": 0.1,
+      "prix": 130,
+      "faim": 16,
+      "energie": 4
+    },
+    "sandwich": {
+      "nom": "sandwich aux rillauds",
+      "categorie": "manger",
+      "poids": 0.3,
+      "prix": 480,
+      "faim": 48,
+      "energie": 10
+    },
+    "quernon": {
+      "nom": "quernons en chocolat",
+      "categorie": "manger",
+      "poids": 0.1,
+      "prix": 350,
+      "faim": 14,
+      "energie": 18
+    },
+    "pomme": {
+      "nom": "pomme d'Anjou",
+      "categorie": "manger",
+      "poids": 0.2,
+      "prix": 60,
+      "faim": 12,
+      "energie": 4
+    },
+    "eau": {
+      "nom": "bouteille d'eau",
+      "categorie": "manger",
+      "poids": 0.5,
+      "prix": 90,
+      "faim": 2,
+      "energie": 8
+    },
+    "cafe": {
+      "nom": "café à emporter",
+      "categorie": "manger",
+      "poids": 0.2,
+      "prix": 180,
+      "faim": 1,
+      "energie": 25
+    },
+    "tartine": {
+      "nom": "tartine du comptoir",
+      "categorie": "manger",
+      "poids": 0.2,
+      "prix": 320,
+      "faim": 30,
+      "energie": 6
+    },
+    "quignon": {
+      "nom": "quignon rassis",
+      "categorie": "manger",
+      "poids": 0.1,
+      "faim": 9,
+      "energie": 0
+    },
+    "canette": {
+      "nom": "canette vide",
+      "categorie": "trouvaille",
+      "poids": 0.05,
+      "valeur": 15
+    },
+    "livre": {
+      "nom": "livre de poche corné",
+      "categorie": "trouvaille",
+      "poids": 0.2,
+      "valeur": 120
+    },
+    "figurine": {
+      "nom": "figurine sans tête",
+      "categorie": "trouvaille",
+      "poids": 0.1,
+      "valeur": 260
+    }
+  },
+  "boutiques": {
+    "boulangere": {
+      "titre": "Boulangerie Au Bon Pain d'Anjou",
+      "vend": [
+        "pain",
+        "croissant_beurre",
+        "sandwich"
+      ],
+      "achete": [],
+      "lieu": "boulangerie"
+    },
+    "cafetier": {
+      "titre": "Café Le Petit Angevin",
+      "vend": [
+        "cafe",
+        "tartine",
+        "eau"
+      ],
+      "achete": [],
+      "lieu": "café"
+    },
+    "epicier": {
+      "titre": "Épicerie du Roi René",
+      "vend": [
+        "pomme",
+        "eau",
+        "quernon",
+        "sandwich"
+      ],
+      "achete": [
+        "canette"
+      ],
+      "lieu": "épicerie"
+    },
+    "libraire": {
+      "titre": "La Plume d'Anjou, coin des collectionneurs",
+      "vend": [],
+      "achete": [
+        "ecu",
+        "livre",
+        "figurine"
+      ],
+      "lieu": "librairie"
+    }
+  },
+  "poubelle": {
+    "trouve": [
+      "canette",
+      "canette",
+      "quignon",
+      "livre",
+      "figurine",
+      "",
+      ""
+    ],
+    "texte": "René : « Un roi ne fouille pas. Il inventorie. »",
+    "rien": "René : « Rien. Même les ordures me snobent. »",
+    "deja": "René : « J'ai déjà inventorié ce coffre. Revenons plus tard. »"
+  },
+  "manche": {
+    "donne": [
+      "Passant : « Joli costume ! Tenez. »",
+      "Passante : « C'est pour le festival ? Voilà pour vous. »",
+      "Passant : « Le roi René fait la manche ? La crise est partout. »"
+    ],
+    "refuse": [
+      "Passant : « Désolé, je n'ai que ma carte. »",
+      "Passante : « Je suis pressée, Majesté. »",
+      "René : « On ne me regarde même plus dans les yeux. »"
+    ],
+    "deja": "René : « Celui-ci a déjà contribué au trésor royal. »"
+  },
+  "alertes": {
+    "faim": "René : « Mon ventre réclame audience. »\n(La boulangerie, le café et l'épicerie vendent de quoi manger. Un écu ancien se revend à la librairie.)",
+    "energie": "René : « Mes jambes abdiquent. »\n(Un banc, un café ou une fontaine les remettront d'aplomb.)",
+    "malaise": "René s'est évanoui… Des passants l'ont ramené près de sa statue. Quelqu'un lui a laissé un quignon, et sa bourse est plus légère.",
+    "bienvenue": "René : « Ma bourse contient douze écus de mon temps. Reste à trouver qui en voudra. »"
+  }
+}

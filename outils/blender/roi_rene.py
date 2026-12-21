@@ -1,22 +1,162 @@
 """Prépare le roi René (personnage principal) pour le jeu, avec Blender.
 
-Utilisation :  python3 outils/blender/roi_rene.py <Roi_rene_original.glb> modeles
+Utilisation :  pip install bpy meshoptimizer
+               python3 outils/blender/roi_rene.py <Roi_rene_original.glb> modeles
 
-Le modèle d'origine (120 000 triangles, trois textures 2048) est allégé pour tourner
-aussi sur Quest et téléphone : maillage réduit, une seule texture de couleur en 1024.
+Le modèle d'origine (120 000 triangles, trois textures 2048, 23 Mo) devient deux fichiers :
+  roi_rene.glb      pour téléphone et Quest ;
+  roi_rene_hd.glb   pour PC, sans différence visible avec l'original.
+Les deux gardent le relief et le métal de l'armure. L'allègement se fait avant Blender avec
+meshoptimizer, qui replie ensemble les deux bords d'une couture de texture : le modificateur
+« Decimate » de Blender les séparait, et des fentes s'ouvraient sur le visage.
+
 Ses animations Walking et Running deviennent « marche » et « course », et le script
 ajoute celles du jeu et de la cinématique : repos, assis, boire, vertige, chute, regarder.
 Dans Blender le roi regarde vers -Y ; le jeu le retourne au chargement.
 """
+import ctypes
+import json
 import math
+import os
+import struct
 import sys
+import tempfile
 
 import bpy
+import numpy as np
 from mathutils import Quaternion, Vector
+from meshoptimizer.simplifier import lib as meshopt
 
 X, Y, Z = Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1))
 P = "mixamorig:"
-TRIANGLES = 16000
+# Fichier -> nombre de triangles, puis côté des textures (couleur, relief, métal, lumière propre).
+VERSIONS = {
+    "roi_rene": {"triangles": 24000, "couleur": 1024, "relief": 1024, "metal": 512, "lueur": 512, "qualite": 88},
+    "roi_rene_hd": {"triangles": 60000, "couleur": 2048, "relief": 2048, "metal": 1024, "lueur": 1024, "qualite": 92},
+}
+# Part de la lumière propre retirée sur le métal : il doit surtout refléter le ciel.
+METAL_SANS_LUEUR = 0.7
+
+
+# --- Allègement du maillage ---------------------------------------------------------
+
+FLOTTANTS, ENTIERS, OCTETS = (ctypes.POINTER(t) for t in (ctypes.c_float, ctypes.c_uint, ctypes.c_ubyte))
+_T = ctypes.c_size_t
+# Le paquet Python ne décrit pas les paramètres de cette fonction : on le fait ici.
+meshopt.meshopt_simplifyWithAttributes.argtypes = [
+    ENTIERS, ENTIERS, _T, FLOTTANTS, _T, _T, FLOTTANTS, _T, FLOTTANTS, _T, OCTETS, _T, ctypes.c_float, ctypes.c_uint, FLOTTANTS]
+meshopt.meshopt_simplifyWithAttributes.restype = _T
+TYPES = {5121: np.uint8, 5123: np.uint16, 5125: np.uint32, 5126: np.float32}
+NOMBRES = {"SCALAR": 1, "VEC2": 2, "VEC3": 3, "VEC4": 4}
+
+
+def lire_accesseur(j, corps, i):
+    a = j["accessors"][i]
+    vue = j["bufferViews"][a["bufferView"]]
+    type_, n = np.dtype(TYPES[a["componentType"]]), NOMBRES[a["type"]]
+    taille = n * type_.itemsize
+    pas = vue.get("byteStride") or taille
+    debut = vue.get("byteOffset", 0) + a.get("byteOffset", 0)
+    brut = np.frombuffer(corps, np.uint8, count=pas * (a["count"] - 1) + taille, offset=debut)
+    lignes = np.lib.stride_tricks.as_strided(brut, (a["count"], taille), (pas, 1))
+    return np.frombuffer(lignes.tobytes(), type_).reshape(-1, n)
+
+
+def alleger(source, sortie, triangles):
+    """Écrit une copie du modèle ramenée à `triangles`, sans déplacer ni créer aucun sommet."""
+    with open(source, "rb") as f:
+        lu = f.read()
+    n = struct.unpack("<I", lu[12:16])[0]
+    j, corps = json.loads(lu[20:20 + n]), lu[28 + n:]
+    piece = j["meshes"][0]["primitives"][0]
+    points = {nom: lire_accesseur(j, corps, i) for nom, i in piece["attributes"].items()}
+    indices = lire_accesseur(j, corps, piece["indices"]).reshape(-1).astype(np.uint32)
+    position = np.ascontiguousarray(points["POSITION"], np.float32)
+    normale = np.ascontiguousarray(points["NORMAL"], np.float32)
+    poids = np.full(3, 0.5, np.float32)
+    reste, erreur = np.zeros_like(indices), np.zeros(1, np.float32)
+
+    def ptr(a, t):
+        return a.ctypes.data_as(t)
+
+    combien = meshopt.meshopt_simplifyWithAttributes(
+        ptr(reste, ENTIERS), ptr(indices, ENTIERS), len(indices), ptr(position, FLOTTANTS), len(position), 12,
+        ptr(normale, FLOTTANTS), 12, ptr(poids, FLOTTANTS), 3, None, triangles * 3, 1.0, 0, ptr(erreur, FLOTTANTS))
+    utiles, reste = np.unique(reste[:combien], return_inverse=True)
+
+    def ajouter_donnees(tableau, composante, genre, modele=None):
+        nonlocal corps
+        corps += b"\0" * (-len(corps) % 4)
+        octets = np.ascontiguousarray(tableau).tobytes()
+        j["bufferViews"].append({"buffer": 0, "byteOffset": len(corps), "byteLength": len(octets)})
+        j["accessors"].append({**(modele or {}), "bufferView": len(j["bufferViews"]) - 1, "byteOffset": 0,
+                               "componentType": composante, "count": len(tableau), "type": genre})
+        corps += octets
+        return len(j["accessors"]) - 1
+
+    for nom, i in list(piece["attributes"].items()):
+        a = j["accessors"][i]
+        piece["attributes"][nom] = ajouter_donnees(points[nom][utiles], a["componentType"], a["type"], a)
+    piece["indices"] = ajouter_donnees(reste.astype(np.uint32).reshape(-1), 5125, "SCALAR")
+    corps += b"\0" * (-len(corps) % 4)
+    j["buffers"][0]["byteLength"] = len(corps)
+    entete = json.dumps(j, separators=(",", ":")).encode()
+    entete += b" " * (-len(entete) % 4)
+    with open(sortie, "wb") as f:
+        f.write(b"glTF" + struct.pack("<II", 2, 28 + len(entete) + len(corps)))
+        f.write(struct.pack("<I", len(entete)) + b"JSON" + entete)
+        f.write(struct.pack("<I", len(corps)) + b"BIN\0" + corps)
+    print("%d triangles -> %d, écart le plus grand : %.2f %% de la taille" % (len(indices) // 3, combien // 3, erreur[0] * 100))
+
+
+# --- Matière ----------------------------------------------------------------------
+
+def pixels(image):
+    lu = np.empty(image.size[0] * image.size[1] * 4, np.float32)
+    image.pixels.foreach_get(lu)
+    return lu.reshape(-1, 4)
+
+
+def preparer_matiere(mat, reglages):
+    """Réduit les trois textures et ajoute la lumière propre : la couleur, assombrie sur le métal."""
+    arbre = mat.node_tree
+    bsdf = next(n for n in arbre.nodes if n.type == "BSDF_PRINCIPLED")
+    images = {"couleur": None, "relief": None, "metal": None}
+    for n in arbre.nodes:
+        if n.type != "TEX_IMAGE":
+            continue
+        vers = {(l.to_node.type, l.to_socket.name) for l in arbre.links if l.from_node == n}
+        if ("BSDF_PRINCIPLED", "Base Color") in vers:
+            images["couleur"] = n.image
+        elif any(t == "NORMAL_MAP" for t, _ in vers):
+            images["relief"] = n.image
+        elif vers:
+            images["metal"] = n.image
+    assert all(images.values()), "textures attendues : couleur, relief, métal"
+    # Godot range les textures à côté du modèle, sous ces noms ; la couleur garde celui
+    # d'origine (Image_0) pour remplacer le fichier des versions précédentes.
+    images["relief"].name, images["metal"].name = "relief", "metal"
+    cote = reglages["lueur"]
+    petites = {}
+    for role in ("couleur", "metal"):
+        copie = images[role].copy()
+        copie.scale(cote, cote)
+        petites[role] = pixels(copie)
+        bpy.data.images.remove(copie)
+    lueur = petites["couleur"].copy()
+    lueur[:, :3] *= 1.0 - METAL_SANS_LUEUR * petites["metal"][:, 2:3]
+    lueur[:, 3] = 1.0
+    image = bpy.data.images.new("lueur", cote, cote)
+    image.pixels.foreach_set(lueur.reshape(-1))
+    image.update()
+    image.pack()
+    noeud = arbre.nodes.new("ShaderNodeTexImage")
+    noeud.image = image
+    arbre.links.new(noeud.outputs["Color"], bsdf.inputs["Emission Color"])
+    bsdf.inputs["Emission Strength"].default_value = 1.0
+    for role, image in images.items():
+        if image.size[0] > reglages[role]:
+            image.scale(reglages[role], reglages[role])
 
 
 def rot_monde(pb, axe, angle):
@@ -128,9 +268,15 @@ def enregistrer(arm, nom, duree, pose_a, pas=2):
     return action
 
 
-def preparer(source, dossier):
+_bras = {}  # les deux versions ont le même squelette : la recherche ne se fait qu'une fois
+
+
+def preparer(source, dossier, nom_fichier, reglages):
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=source)
+    with tempfile.TemporaryDirectory() as tmp:
+        allege = os.path.join(tmp, "roi.glb")
+        alleger(source, allege, reglages["triangles"])
+        bpy.ops.import_scene.gltf(filepath=allege)
     scene = bpy.context.scene
     scene.render.fps = 24
     arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
@@ -139,31 +285,8 @@ def preparer(source, dossier):
         if o not in (arm, corps):
             bpy.data.objects.remove(o, do_unlink=True)
 
-    # Maillage allégé, en gardant les coutures de texture et l'attache au squelette.
-    triangles = sum(len(p.vertices) - 2 for p in corps.data.polygons)
-    mod = corps.modifiers.new("Alleger", "DECIMATE")
-    mod.ratio = min(1.0, TRIANGLES / triangles)
-    corps.modifiers.move(len(corps.modifiers) - 1, 0)
-    with bpy.context.temp_override(object=corps, active_object=corps, selected_objects=[corps]):
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-
-    # Une seule texture de couleur, réduite ; le rendu toon n'utilise ni relief ni métal.
     for mat in corps.data.materials:
-        arbre = mat.node_tree
-        bsdf = next(n for n in arbre.nodes if n.type == "BSDF_PRINCIPLED")
-        garder = None
-        for lien in list(arbre.links):
-            if lien.to_node == bsdf and lien.to_socket.name == "Base Color":
-                garder = lien.from_node
-            elif lien.to_node == bsdf:
-                arbre.links.remove(lien)
-        for n in list(arbre.nodes):
-            if n.type in ("TEX_IMAGE", "NORMAL_MAP", "SEPARATE_COLOR") and n != garder:
-                arbre.nodes.remove(n)
-        if garder and garder.image and garder.image.size[0] > 1024:
-            garder.image.scale(1024, 1024)
-        bsdf.inputs["Metallic"].default_value = 0.0
-        bsdf.inputs["Roughness"].default_value = 1.0
+        preparer_matiere(mat, reglages)
 
     # Animations.
     if arm.animation_data is None:
@@ -178,8 +301,10 @@ def preparer(source, dossier):
         elif a.name.lower().startswith("run"):
             actions["course"] = a
 
-    d_boire, bras_boire = chercher_bras(arm, "Right", (-0.03, -0.20, 1.60))
-    d_front, bras_front = chercher_bras(arm, "Left", (0.07, -0.13, 1.73))
+    if not _bras:
+        _bras["boire"] = chercher_bras(arm, "Right", (-0.03, -0.20, 1.60))
+        _bras["front"] = chercher_bras(arm, "Left", (0.07, -0.13, 1.73))
+    (d_boire, bras_boire), (d_front, bras_front) = _bras["boire"], _bras["front"]
     print("écart main-bouche %.3f m, main-front %.3f m" % (d_boire, d_front))
 
     def repos(i, souffle=1.0):
@@ -273,16 +398,14 @@ def preparer(source, dossier):
         piste.name = nom
         debut = int(action.frame_range[0])
         piste.strips.new(nom, max(debut, 0), action)
-    options = dict(filepath=f"{dossier}/roi_rene.glb", export_format="GLB", export_yup=True, export_skins=True,
-                   export_animations=True, export_animation_mode="NLA_TRACKS", export_image_format="JPEG",
-                   export_normals=True, export_force_sampling=True)
-    try:
-        bpy.ops.export_scene.gltf(export_jpeg_quality=85, **options)
-    except TypeError:
-        bpy.ops.export_scene.gltf(**options)
+    bpy.ops.export_scene.gltf(filepath=f"{dossier}/{nom_fichier}.glb", export_format="GLB", export_yup=True, export_skins=True,
+                              export_animations=True, export_animation_mode="NLA_TRACKS", export_image_format="JPEG",
+                              export_jpeg_quality=reglages["qualite"], export_image_quality=reglages["qualite"],
+                              export_normals=True, export_force_sampling=True)
     return sum(len(p.vertices) - 2 for p in corps.data.polygons)
 
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
-    print("roi René :", preparer(args[0], args[1] if len(args) > 1 else "modeles"), "triangles")
+    for nom_fichier, reglages in VERSIONS.items():
+        print(nom_fichier, ":", preparer(args[0], args[1] if len(args) > 1 else "modeles", nom_fichier, reglages), "triangles")

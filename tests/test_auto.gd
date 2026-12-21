@@ -14,7 +14,10 @@ func _ready() -> void:
 	load("res://scripts/cinematique.gd").desactive = true
 	# L'histoire n'est active que pour son propre test, avec une sauvegarde à part.
 	var Histoire := load("res://scripts/histoire.gd")
-	Histoire.desactive = not OS.get_cmdline_user_args().has("--histoire-seule")
+	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule"))
+	# --tactile : fait croire à un écran tactile, pour voir les boutons du téléphone.
+	if OS.get_cmdline_user_args().has("--tactile"):
+		Input.emulate_touch_from_mouse = true
 	Histoire.fichier = "user://sauvegarde_test.json"
 	Histoire.effacer_sauvegarde()
 	principal = load("res://scenes/principal.tscn").instantiate()
@@ -28,8 +31,27 @@ func _ready() -> void:
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
+	if args.has("--survie-seule"):
+		var h: Node = await _attendre_histoire()
+		# La logique se teste sans écran (quelques secondes) ; avec un écran, on ne prend que les vues.
+		if DisplayServer.get_name() == "headless":
+			await _test_survie(h)
+		else:
+			var volets := "boutique,rue,nuit"   # --volets=boutique : seulement ces vues
+			for a in args:
+				if a.begins_with("--volets="):
+					volets = a.trim_prefix("--volets=")
+			await _captures_survie(h, volets.split(","))
+		load("res://scripts/histoire.gd").effacer_sauvegarde()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	# --murs-seuls et --interieurs-seuls : les deux moitiés du test, à lancer en parallèle.
+	# Avec « --fixed-fps 60 » (option de Godot), le test tourne plus vite que le temps réel.
 	if args.has("--interieurs-seuls"):
 		await _test_interieurs()
+	elif args.has("--murs-seuls"):
+		await _test_murs()
 	elif not args.has("--captures-seules"):
 		await _test_murs()
 		await _test_interieurs()
@@ -143,9 +165,10 @@ func _captures() -> void:
 		var longueur_bras: float = joueur.bras.spring_length
 		joueur.bras.spring_length = 2.3
 		joueur.set_physics_process(false)
-		for vue_p in [["face", PI, "repos", 0.0], ["course", PI * 0.72, "course", 0.22], ["marche", PI * 1.3, "marche", 0.3], ["dos", 0.0, "marche", 0.75]]:
+		for vue_p in [["portrait", PI, "repos", 0.0], ["face", PI, "repos", 0.0], ["course", PI * 0.72, "course", 0.22], ["marche", PI * 1.3, "marche", 0.3], ["dos", 0.0, "marche", 0.75]]:
 			joueur.lacet = 0.6
-			joueur.tangage = -0.08
+			joueur.tangage = 0.08 if vue_p[0] == "portrait" else -0.08
+			joueur.bras.spring_length = 0.75 if vue_p[0] == "portrait" else 2.3
 			joueur.corps_visuel.rotation.y = joueur.lacet + vue_p[1]
 			anim_j.play(vue_p[2])
 			anim_j.seek(vue_p[3], true)
@@ -154,6 +177,8 @@ func _captures() -> void:
 				await get_tree().process_frame
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png("user://captures/perso_%s.png" % vue_p[0])
+			if OS.get_cmdline_user_args().has("--portrait"):
+				return
 		joueur.bras.spring_length = longueur_bras
 		joueur.set_physics_process(true)
 		# Les passants : on se place à côté de ceux qui ont un modèle Blender.
@@ -683,6 +708,7 @@ func _test_histoire() -> void:
 	await _test_q03(h)
 	await _test_q04(h)
 	_test_sons()
+	await _test_survie(h)
 	print("histoire testee")
 	load("res://scripts/histoire.gd").effacer_sauvegarde()
 
@@ -926,3 +952,166 @@ func _test_sons() -> void:
 		_verifier(sons._son(nom) != null, "son introuvable : " + nom)
 	_verifier(sons._son("voix/" + sons.empreinte("René", "Par saint Maurice… ceci n'est pas mon Angers.")) != null, "voix de René introuvable")
 	print("sons : piste %s, %d rames sonores" % [sons._piste, sons._trams.size()])
+
+
+## Survie : bourse, achat, repas, revente, poubelle, manche, malaise, sauvegarde.
+func _test_survie(h: Node) -> void:
+	var s = h.survie
+	s.charger({})
+	_verifier(int(s.sac.get("ecu", 0)) == 12 and s.argent == 0, "la bourse de départ est fausse")
+	_verifier(not s.acheter("pain"), "on achète sans argent")
+	h.interieurs.entrer_direct("commerce_1")
+	for f in 5:
+		await get_tree().process_frame
+	await _aller(h.pnj["libraire"].global_position, 1.6, 20)
+	_verifier(h.proche == "libraire" and s._commercant() == "libraire", "le collectionneur n'est pas à portée")
+	s.ouvrir("libraire")
+	_verifier(s.ouvert and h.occupe() and not h.agir(), "la boutique ne bloque pas les autres actions")
+	var premier: int = s.prix_revente("ecu")
+	s._vendre_ici("ecu")
+	_verifier(s.argent == premier and int(s.sac["ecu"]) == 11 and s.prix_revente("ecu") < premier, "la revente des écus est fausse")
+	s.fermer()
+	_verifier(not joueur.bloque, "la boutique laisse le roi bloqué")
+	h.interieurs.sortir_direct(true)
+	s.faim = 40.0
+	_verifier(s.acheter("pain") and s.consommer("pain") and s.faim > 60.0 and not s.sac.has("pain"), "le repas ne nourrit pas")
+	s.fouiller(Vector3(1, 0, 1))
+	_verifier(s.fouiller(Vector3(1, 0, 1)) == String(s.donnees["poubelle"]["deja"]), "une poubelle se vide sans fin")
+	# La manche : sur beaucoup de passants, il y a des dons, et jamais deux fois de suite le même.
+	var avant: int = s.argent
+	var p0 = null
+	for m in principal.get_node("Vie").mobiles:
+		if m.sorte == "passant":
+			p0 = m if p0 == null else p0
+			s.mendier(m)
+	_verifier(s.argent > avant, "personne ne donne au roi")
+	avant = s.argent
+	_verifier(not s.mendier(p0) and s.argent == avant, "le même passant donne sans fin")
+	for i in 100:
+		s.ajouter("eau")
+	_verifier(s.poids() <= 12.0, "le sac n'a pas de limite")
+	s.ouvrir()
+	s.fermer()
+	# Les jauges, puis le malaise et le réveil près de la statue.
+	s.faim = 50.0
+	s.tranquille = true
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(s.faim == 50.0, "le mode tranquille n'arrête pas la faim")
+	s.tranquille = false
+	s.energie = 0.0
+	s.faim = 0.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(s.malaise and joueur.bloque and not h.agir(), "le malaise ne commence pas")
+	for f in 1200:
+		if not s.malaise:
+			break
+		await get_tree().process_frame
+	_verifier(not s.malaise and s.energie > 40.0 and joueur.global_position.distance_to(h.lieux["reveil"]) < 3.0, "le malaise ne ramène pas le roi à sa statue")
+	_verifier(not joueur.bloque, "le roi reste bloqué après le malaise")
+	# Affamé, il ne court plus ; reposé sur un banc, il récupère.
+	s.faim = 0.0
+	s.energie = 50.0
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(joueur.essouffle, "le roi affamé court encore")
+	s.faim = 60.0
+	joueur.assis = true
+	s._depenser(4.0)
+	joueur.assis = false
+	_verifier(s.energie > 58.0, "le banc ne repose pas")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(not joueur.essouffle, "le roi nourri ne court plus")
+	# Une sauvegarde abîmée ou d'une autre version ne casse rien.
+	var bon: Dictionary = s.etat().duplicate(true)
+	s.charger({"faim": 400, "energie": -5, "argent": -30, "sac": {"licorne": 3, "pain": 2, "eau": 0}})
+	_verifier(s.faim == 100.0 and s.energie == 0.0 and s.argent == 0 and s.sac == {"pain": 2}, "une sauvegarde abîmée est mal lue")
+	s.charger(bon)
+	if DisplayServer.get_name() != "headless":
+		await _captures_survie(h, PackedStringArray(["boutique", "rue", "nuit"]))
+	h.sauvegarder()
+	var garde: Dictionary = h._lire_sauvegarde().get("survie", {})
+	_verifier(int(garde.get("argent", -1)) == s.argent and (garde.get("sac", {}) as Dictionary).has("ecu"), "la survie n'est pas sauvegardée")
+	print("survie testee, bourse %s" % s.euros(s.argent))
+
+
+## Vues de la survie : jauges près d'un passant, poubelle, jauges basses, roi la nuit.
+func _captures_survie(h: Node, volets: PackedStringArray) -> void:
+	var s = h.survie
+	s.charger({"faim": 72, "energie": 55, "argent": 4360, "sac": {"ecu": 9, "pain": 1, "pomme": 3, "cafe": 1, "livre": 1, "canette": 4, "figurine": 1}, "ecus_vendus": 3})
+	if "comptoir" in volets:
+		for chez in [["commerce_1", "libraire"], ["commerce_4", "epicier"]]:
+			h.interieurs.entrer_direct(chez[0])
+			for f in 4:
+				await get_tree().process_frame
+			await _aller(h.pnj[chez[1]].global_position, 1.6, 40)
+			await _image("34_comptoir_" + String(chez[1]))
+		h.interieurs.sortir_direct(true)
+	for chez in ([["commerce_0", "boulangere"], ["commerce_1", "libraire"], ["commerce_4", "epicier"], ["commerce_2", "cafetier"]] if "boutique" in volets else []):
+		h.interieurs.entrer_direct(chez[0])
+		for f in 4:
+			await get_tree().process_frame
+		await _aller(h.pnj[chez[1]].global_position, 1.6, 15)
+		s.ouvrir(chez[1])
+		if chez[1] == "boulangere":
+			s._acheter_ici("sandwich")
+		await _image("35_boutique_" + String(chez[1]))
+		s.fermer()
+	if "boutique" in volets:
+		h.interieurs.sortir_direct(true)
+		await _aller(h.lieux["reveil"], 0.0, 20)
+		s.ouvrir()
+		await _image("36_sac")
+		s.fermer()
+	if "rue" in volets:
+		await _captures_rue(h)
+	if "nuit" in volets:
+		await _captures_nuit()
+
+
+func _captures_rue(h: Node) -> void:
+	var s = h.survie
+	for m in principal.get_node("Vie").mobiles:
+		if m.sorte != "passant" or m.modele == null:
+			continue
+		m.pause = 60.0
+		var devant: Vector3 = -m.noeud.global_basis.z.normalized()
+		joueur.global_position = m.noeud.global_position + devant * 1.7 + Vector3(0, 0.2, 0)
+		joueur.lacet = atan2(devant.x, devant.z) + 0.6
+		joueur.tangage = -0.1
+		for f in 30:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		await get_tree().process_frame
+		s._chercher_passant()
+		if s._passant_proche() != null:
+			break
+	await _image("37_manche")
+	for essai in 30:
+		s._passants.clear()
+		if s.mendier(s._passant_proche()):
+			break
+	await get_tree().create_timer(0.6).timeout
+	await _image("38_don")
+	s.faim = 12.0
+	s.energie = 15.0
+	await _aller(h.lieux["reveil"], 0.0, 20)
+	h.annoncer(String(s.donnees["alertes"]["faim"]), 9.0)
+	await get_tree().create_timer(0.6).timeout
+	await _image("39_alerte")
+
+
+## Le roi la nuit, de face.
+func _captures_nuit() -> void:
+	principal.set("ambiance", 2)
+	principal._appliquer_ambiance()
+	joueur.aller_au_lieu(5)
+	joueur.bras.spring_length = 2.6
+	joueur.tangage = -0.08
+	for vue in [["face", PI]]:
+		joueur.set_physics_process(false)
+		joueur.corps_visuel.rotation.y = joueur.lacet + float(vue[1])
+		await _image("40_nuit_" + String(vue[0]))
+	joueur.set_physics_process(true)

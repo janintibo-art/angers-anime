@@ -302,7 +302,7 @@ func _environnement() -> void:
 	get_viewport().msaa_3d = reglages.get("msaa", Viewport.MSAA_2X)
 	# Anticrénelage de l'image (SMAA) en plus du MSAA : il lisse aussi les détails dessinés par
 	# le shader (joints, cadres de fenêtres, contours), que le MSAA ne touche pas.
-	if reglages.get("smaa", false):
+	if reglages.get("smaa", false) and RenderingServer.get_current_rendering_method() != "gl_compatibility":
 		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
 	# Lumière qui rebondit (le soleil sur un mur clair éclaire un peu la rue).
 	if forward_plus and reglages.get("ssil", false):

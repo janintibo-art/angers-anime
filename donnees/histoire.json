@@ -3592,7 +3592,8 @@
       "repliques": [
         "René : « Un coffre public où chacun dépose ses trésors. Les trésors sentent fort. »",
         "René : « Trois couvercles de couleur pour trier les ordures. Même mes archives sont moins bien rangées. »"
-      ]
+      ],
+      "verbe": "fouiller"
     },
     "lampadaire": {
       "nom": "le lampadaire",

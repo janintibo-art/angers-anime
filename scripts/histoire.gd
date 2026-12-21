@@ -15,6 +15,7 @@ const Dialogue := preload("res://scripts/dialogue.gd")
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Epreuve := preload("res://scripts/epreuve.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Survie := preload("res://scripts/survie.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
@@ -31,6 +32,7 @@ var interieurs: Node3D
 var donnees := {}
 var dialogue: Dialogue
 var epreuve: Epreuve
+var survie: Survie
 var pret := false
 
 # État sauvegardé.
@@ -117,6 +119,9 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	epreuve = Epreuve.new()
 	add_child(epreuve)
 	epreuve.finie.connect(_fin_epreuve)
+	survie = Survie.new()
+	add_child(survie)
+	survie.preparer(self, joueur)
 	_interface()
 	couche.visible = false
 	_demarrer()
@@ -136,6 +141,7 @@ func _demarrer() -> void:
 	objets = s.get("objets", {})
 	vus = s.get("curiosites", {})
 	reputation = int(s.get("reputation", 0))
+	survie.charger(s.get("survie", {}))
 	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
 	if cine == null:
@@ -159,6 +165,9 @@ func _demarrer() -> void:
 	_alleger(false)
 	couche.visible = true
 	_rafraichir()
+	if not drapeaux.has("bourse_vue"):
+		drapeaux["bourse_vue"] = true
+		annoncer(survie.bienvenue(), 7.0)
 	sauvegarder()
 
 
@@ -777,6 +786,7 @@ func _poser_pnj(id: String, fiche: Dictionary, parent: Node3D, place: Vector3) -
 	nom.position.y = float(fiche.get("hauteur", 1.6)) + 0.45
 	nom.visibility_range_end = 25.0
 	n.add_child(nom)
+	n.set_meta("etiquette", nom)
 	pnj[id] = n
 	if orientations.has(id):
 		n.rotation.y = orientations[id]
@@ -976,7 +986,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve ou le journal occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or journal.visible
+	return dialogue.ouvert or epreuve.ouverte or journal.visible or survie.ouvert
 
 
 ## Condition d'un dialogue : une règle, ou une liste de règles qui doivent toutes être vraies.
@@ -1019,7 +1029,7 @@ func _condition(si: Variant) -> bool:
 
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide).
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte:
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert:
 		return false
 	if id == "":
 		id = proche
@@ -1102,7 +1112,7 @@ func _curiosite_proche() -> Array:
 
 ## Touche E : parler au personnage proche, sinon examiner la curiosité proche.
 func agir() -> bool:
-	if not pret or occupe():
+	if not pret or occupe() or survie.malaise:
 		return false
 	if a_bord != null:
 		if a_bord.pause > 0.0:
@@ -1128,7 +1138,12 @@ func agir() -> bool:
 		return false
 	var n := int(_tour.get(sorte, 0))
 	_tour[sorte] = n + 1
-	annoncer(String(repliques[n % repliques.size()]), 5.5)
+	var phrase := String(repliques[n % repliques.size()])
+	if sorte == "poubelle":
+		phrase = survie.fouiller(curiosite[1])
+	elif sorte == "fontaine":
+		survie.desalterer(curiosite[1])
+	annoncer(phrase, 5.5)
 	if curiosite[2] != null:
 		# Le passant s'arrête un instant pour répondre.
 		curiosite[2].pause = maxf(curiosite[2].pause, 5.0)
@@ -1428,7 +1443,7 @@ func _process(delta: float) -> void:
 		var pos := camera.unproject_position(p)
 		if camera.is_position_behind(p):
 			pos = Vector2(ecran.x - pos.x, ecran.y * 0.9)
-		pos = pos.clamp(Vector2(40, 110), ecran - Vector2(120, 150))
+		pos = pos.clamp(Vector2(40, 110), ecran - Vector2(320 if tactile else 120, 150))
 		l.position = pos - Vector2(40, 20)
 		l.text = "◆ %d m" % int(distance)
 		l.visible = distance > (PORTEE if pnj.has(cle) else RAYON_REPERE) and not noms_caches
@@ -1485,7 +1500,7 @@ func _interface() -> void:
 	panneau_objectif = _etiquette(19)
 	panneau_objectif.anchor_left = 1.0
 	panneau_objectif.anchor_right = 1.0
-	panneau_objectif.offset_left = -470
+	panneau_objectif.offset_left = -600
 	panneau_objectif.offset_right = -16
 	panneau_objectif.offset_top = 12
 	panneau_objectif.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -1503,7 +1518,7 @@ func _interface() -> void:
 	couche.add_child(invite)
 	bandeau = _etiquette(24)
 	bandeau.anchor_left = 0.1
-	bandeau.anchor_right = 0.9
+	bandeau.anchor_right = 0.78 if tactile else 0.9   # à gauche des boutons du téléphone
 	bandeau.anchor_top = 0.82
 	bandeau.anchor_bottom = 0.95
 	bandeau.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -1591,7 +1606,7 @@ func _rafraichir() -> void:
 			ligne += " (%d/%d)" % [_compte(id, o), int(o["compte"])]
 		panneau_objectif.text = "%s\n▸ %s" % [String(_quete(id).get("titre", "")), ligne]
 	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
-		panneau_objectif.text += "\nJ : journal   N : noms des lieux   M : son   F1 : aide"
+		panneau_objectif.text += "\nI : sac   J : journal   N : noms des lieux   M : son   F1 : aide"
 	texte_journal.text = _texte_journal()
 	_maj_studio()
 
@@ -1637,7 +1652,7 @@ func _texte_journal() -> String:
 
 
 func basculer_journal() -> void:
-	if not pret or dialogue.ouvert or epreuve.ouverte:
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert:
 		return
 	journal.visible = not journal.visible
 	Sons.jouer("papier", -4.0)
@@ -1660,12 +1675,19 @@ func _recommencer() -> void:
 	get_tree().reload_current_scene()
 
 
+var _tween_bandeau: Tween
+
+
 ## Phrase qui s'affiche quelques secondes en bas de l'écran.
 func annoncer(phrase: String, duree := 4.0) -> void:
 	if phrase == "":
 		return
 	bandeau.text = phrase
-	var tw := create_tween()
+	# Une nouvelle phrase remplace la précédente : sans cela, la fin de l'ancienne effaçait la nouvelle.
+	if _tween_bandeau:
+		_tween_bandeau.kill()
+	_tween_bandeau = create_tween()
+	var tw := _tween_bandeau
 	tw.tween_property(bandeau, "modulate:a", 1.0, 0.25)
 	tw.tween_interval(duree)
 	tw.tween_property(bandeau, "modulate:a", 0.0, 0.6)
@@ -1677,7 +1699,7 @@ func sauvegarder() -> void:
 	if not pret:
 		return
 	_derniere_sauvegarde = _temps
-	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation}
+	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation, "survie": survie.etat()}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and joueur.global_position.y < 60.0 and a_bord == null and not joueur.get("assis"):

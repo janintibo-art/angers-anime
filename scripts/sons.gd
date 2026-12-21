@@ -320,7 +320,8 @@ func _pas_du_roi(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+	# La lettre écrite sur la touche : M change de place entre AZERTY et QWERTY.
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
 		var coupe := not AudioServer.is_bus_mute(0)
 		AudioServer.set_bus_mute(0, coupe)
 		var histoire := principal.get_node_or_null("Histoire") if principal else null

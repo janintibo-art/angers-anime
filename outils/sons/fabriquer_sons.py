@@ -2,6 +2,7 @@
 échantillon extérieur : tout est original et libre de droits. Sortie en .ogg (ffmpeg).
 
     python3 outils/sons/fabriquer_sons.py sons
+    python3 outils/sons/fabriquer_sons.py sons manger pieces     (seulement ces sons-là)
 
 Chaque son est tiré d'une graine fixe : relancer le script redonne les mêmes fichiers.
 """
@@ -467,8 +468,39 @@ def papier():
     return b * (0.4 + 0.6 * np.abs(np.sin(np.pi * np.arange(n) / n * 5))) * enveloppe(n, 0.01, 0.2, 0, 0.05)
 
 
+def manger():
+    """Trois bouchées : un croquant bref, puis une mastication plus sourde."""
+    r = np.random.default_rng(61)
+    s = np.zeros(int(1.3 * SR))
+    for k in range(3):
+        n = int(0.10 * SR)
+        croc = passe_haut(r.normal(0, 1, n), 1500) * (r.random(n) > 0.55) * enveloppe(n, 0.002, 0.035, 0, 0.02)
+        i = int((0.05 + k * 0.40) * SR)
+        s[i:i + n] += croc
+        m = int(0.14 * SR)
+        mache = passe_bas(r.normal(0, 1, m), 700) * np.sin(np.pi * np.arange(m) / m) * 0.7
+        j = i + int(0.17 * SR)
+        s[j:j + m] += mache
+    return passe_bas(s, 5200)
+
+
+def pieces():
+    """Quelques pièces qui tintent dans une bourse."""
+    r = np.random.default_rng(62)
+    s = np.zeros(int(0.9 * SR))
+    for k in range(5):
+        d = 0.35
+        t = t_(d)
+        f = 2900 * (1 + 0.35 * r.random())
+        son = sum(np.sin(2 * np.pi * f * h * t) * np.exp(-t * (14 + 9 * j)) / (j + 1) for j, h in enumerate((1.0, 1.51, 2.31)))
+        i = int((0.02 + k * 0.075 + 0.02 * r.random()) * SR)
+        s[i:i + len(son)] += son * (0.5 + 0.5 * r.random())
+    return s
+
+
 def main():
     dossier = sys.argv[1] if len(sys.argv) > 1 else "sons"
+    voulus = sys.argv[2:]
     os.makedirs(dossier, exist_ok=True)
     reverb = "aecho=0.8:0.6:60|120:0.25|0.15"
     grande = "aecho=0.8:0.7:90|180|260:0.3|0.2|0.12"
@@ -491,6 +523,8 @@ def main():
         ("applaudissements_faux", lambda: applaudissements(True), False, None),
         ("boire", boire, False, None),
         ("papier", papier, False, None),
+        ("manger", manger, False, None),
+        ("pieces", pieces, False, None),
         ("saut", lambda: pas(90) * 0.6, False, None),
         ("atterrissage", lambda: np.concatenate([pas(91) + pas(92), np.zeros(1000)]), False, None),
     ]
@@ -504,6 +538,8 @@ def main():
         for k in range(3):
             a_faire.append(("babil_%s_%d" % (nom, k), lambda h=hauteur, k=k: babil(h, 400 + k * 7 + int(h)), False, None))
     for nom, fabrique, stereo, filtres in a_faire:
+        if voulus and nom not in voulus:
+            continue
         chemin = os.path.join(dossier, nom + ".ogg")
         ecrire(chemin, fabrique(), stereo, filtres, qualite=3 if nom.startswith("musique") else 4)
         print(nom)

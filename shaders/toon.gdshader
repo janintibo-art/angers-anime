@@ -21,6 +21,9 @@ uniform float vent = 0.0;
 uniform float niveau_sol = 0.0;
 // Matière peinte (grain, taches, coulures) : 0 sans, 1 pour la ville et les salles.
 uniform float matiere = 0.0;
+// Personnages de Blender : leurs couleurs sont linéaires, alors que le rendu des téléphones et
+// du Quest travaille en sRGB. Sans conversion, les peaux y viraient au brun presque noir.
+uniform bool couleurs_de_blender = false;
 // 0 le jour, 1 la nuit : allume les fenêtres et les vitrines.
 global uniform float nuit;
 
@@ -151,6 +154,10 @@ void vertex() {
 
 void fragment() {
 	vec3 c = COLOR.rgb;
+	if (couleurs_de_blender && OUTPUT_IS_SRGB) {
+		// Un peu moins que la conversion exacte (2.2) : en plein soleil, les peaux claires brûlaient.
+		c = 0.94 * pow(c, vec3(1.0 / 1.8));
+	}
 	float lum = 0.0;
 	if (COLOR.a < 0.5 && vertical > 0.5) {
 		// Château : moellons de schiste sombre, assises de tuffeau clair, meurtrières.

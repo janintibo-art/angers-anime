@@ -33,8 +33,11 @@ func _ready() -> void:
 	boite.anchor_bottom = 1.0
 	boite.offset_left = -260
 	boite.offset_right = -30
-	boite.offset_top = -330
+	# Quatre boutons de 86 et trois espaces de 14 : la colonne grandit vers le haut, sinon
+	# « Sauter » sortait par le bas de l'écran.
+	boite.offset_top = -416
 	boite.offset_bottom = -30
+	boite.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	boite.add_theme_constant_override("separation", 14)
 	add_child(boite)
 	boite.add_child(_bouton_texte("Lieu suivant", func(): lieu_suivant_demande.emit()))

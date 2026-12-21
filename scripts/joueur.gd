@@ -29,6 +29,9 @@ var _geste := 0.0
 var assis := false
 ## Passager du tram : le roi est caché, la caméra suit la rame.
 var passager := false
+## Affamé ou épuisé (scripts/survie.gd) : on ne peut plus courir.
+var essouffle := false
+var _epaule := 1.0   # côté de la caméra quand un mur la colle au roi : 1 à droite, -1 à gauche
 var _debout := Vector3.ZERO
 var _forme: CollisionShape3D
 
@@ -287,7 +290,9 @@ func _process(delta: float) -> void:
 	if regard.length() > 0.1:
 		tourner(regard * delta * 2.6)
 	if tactile and tactile.has_method("prendre_regard"):
-		tourner(tactile.prendre_regard() * 0.005)
+		var glisse: Vector2 = tactile.prendre_regard()
+		if not bloque:   # sinon, faire défiler le sac tournerait la caméra derrière lui
+			tourner(glisse * 0.005)
 	pivot.rotation = Vector3(tangage, lacet, 0)
 	if camera_libre:
 		cam_libre.rotation = Vector3(tangage, lacet, 0)
@@ -301,7 +306,33 @@ func _process(delta: float) -> void:
 		cam_libre.global_position += dir * vitesse * delta
 
 
+## Caméra coincée contre un mur (petites boutiques, ruelles) : elle glisse par-dessus l'épaule,
+## du côté où il y a de la place, pour que le dos du roi ne bouche pas toute la vue.
+func _degager_vue(delta: float) -> void:
+	var longueur := bras.get_hit_length()
+	var voulu := 0.0
+	if not passager and longueur < bras.spring_length - 0.1:
+		voulu = 0.7 * clampf(1.0 - longueur / 2.2, 0.0, 1.0)
+	if voulu > 0.02:
+		var ici := _place_sur_le_cote(_epaule, voulu)
+		var autre := _place_sur_le_cote(-_epaule, voulu)
+		if ici < voulu * 0.6 and autre > ici + 0.1:
+			_epaule = -_epaule
+			ici = autre
+		voulu = ici * _epaule
+	camera.h_offset = lerpf(camera.h_offset, voulu, 1.0 - exp(-8.0 * delta))
+
+
+func _place_sur_le_cote(sens: float, voulu: float) -> float:
+	var depart := camera.global_position
+	var marge := 0.25
+	var rayon := PhysicsRayQueryParameters3D.create(depart, depart + camera.global_basis.x * sens * (voulu + marge), 1, [get_rid()])
+	var touche := get_world_3d().direct_space_state.intersect_ray(rayon)
+	return voulu if touche.is_empty() else maxf(depart.distance_to(touche["position"]) - marge, 0.0)
+
+
 func _physics_process(delta: float) -> void:
+	_degager_vue(delta)
 	if passager:
 		return
 	if assis:
@@ -321,7 +352,7 @@ func _physics_process(delta: float) -> void:
 		return
 	var e := Vector2.ZERO if bloque else _entree()
 	var courir: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
-	var vitesse := VITESSE_COURSE if courir else VITESSE_MARCHE
+	var vitesse := VITESSE_COURSE if courir and not essouffle else VITESSE_MARCHE
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
 	if dir.length() > 1.0:
 		dir = dir.normalized()

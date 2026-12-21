@@ -42,7 +42,7 @@ tail -3 /tmp/import.log
 
 echo "== Test des collisions =="
 if [ "${SANS_TEST:-0}" != "1" ]; then
-"$GODOT" --headless res://tests/test_auto.tscn 2>&1 | tee /tmp/test_auto.log | grep -E "ECHEC|lieu teste|TESTS" || true
+"$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn 2>&1 | tee /tmp/test_auto.log | grep -E "ECHEC|lieu teste|TESTS" || true
 grep -q "TESTS TERMINES, echecs = 0" /tmp/test_auto.log || { echo "Le test des collisions a échoué"; exit 1; }
 fi
 

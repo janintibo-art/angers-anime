@@ -3,6 +3,7 @@ extends RefCounted
 ## Charge un modèle glTF, lui applique le shader toon et le contour, et prépare ses
 ## animations en boucle : repos, marche, course.
 
+const Qualite := preload("res://scripts/qualite.gd")
 const DOSSIER := "res://modeles/"
 ## Animations de la cinématique, jouées une seule fois.
 const UNE_FOIS := ["boire", "vertige", "chute", "regarder"]
@@ -17,20 +18,27 @@ static func existe(nom: String) -> bool:
 ## Modèles réalistes (matières d'origine gardées) ; tous les autres passent au shader toon.
 const REALISTES := ["roi_rene"]
 const EMISSION_JOUR := 0.5
+const EMISSION_NUIT := 0.18
 static var _matieres_realistes: Array = []
+static var _nuit := 0.0
 
 
 ## Lumière propre des modèles réalistes selon l'ambiance : 0 le jour, 1 la nuit.
 static func eclairer_realistes(nuit: float) -> void:
+	_nuit = nuit
 	_matieres_realistes = _matieres_realistes.filter(func(m): return is_instance_valid(m))
 	for m in _matieres_realistes:
-		(m as BaseMaterial3D).emission_energy_multiplier = lerpf(EMISSION_JOUR, 0.18, nuit)
+		(m as BaseMaterial3D).emission_energy_multiplier = lerpf(EMISSION_JOUR, EMISSION_NUIT, nuit)
 
 
 static func creer(nom: String, avec_contour := true) -> Node3D:
 	if not existe(nom):
 		return null
-	var scene := load(DOSSIER + nom + ".glb") as PackedScene
+	# Sur PC, le roi a un modèle plus fin et des textures deux fois plus grandes.
+	var fichier := nom
+	if nom in REALISTES and Qualite.reglages().get("roi_hd", false) and existe(nom + "_hd"):
+		fichier = nom + "_hd"
+	var scene := load(DOSSIER + fichier + ".glb") as PackedScene
 	if scene == null:
 		return null
 	var modele := scene.instantiate() as Node3D
@@ -45,6 +53,7 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 		contour.set_shader_parameter("epaisseur_max", 0.2)
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.set_shader_parameter("couleurs_de_blender", true)
 	mat.next_pass = contour
 	# Le roi René est le seul personnage réaliste de la ville : il garde ses matières d'origine
 	# (toutes ses surfaces), sans aplats ni contour noir. Il est reconnu par son nom, plus par
@@ -62,17 +71,12 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 				continue
 			# Copie propre à ce modèle : les réglages ne touchent pas la ressource importée.
 			var m := origine.duplicate() as BaseMaterial3D
-			m.roughness = 0.62
-			m.metallic = 0.0
-			m.metallic_specular = 0.35
-			if m.albedo_texture:
-				# L'éclairage de la ville est réglé pour les aplats : sans ce complément de
-				# lumière propre, la matière réaliste paraît presque noire. Il baisse la nuit
-				# (voir eclairer_realistes), pour que le roi ne luise pas dans l'ombre.
-				m.emission_enabled = true
-				m.emission_texture = m.albedo_texture
-				m.emission_energy_multiplier = EMISSION_JOUR
-				_matieres_realistes.append(m)
+			# L'éclairage de la ville est réglé pour les aplats : sans un complément de lumière
+			# propre (texture « lueur » du modèle, assombrie sur le métal), la matière réaliste
+			# paraît presque noire à l'ombre. Il baisse la nuit (voir eclairer_realistes), pour
+			# que le roi ne luise pas dans le noir.
+			m.emission_energy_multiplier = lerpf(EMISSION_JOUR, EMISSION_NUIT, _nuit)
+			_matieres_realistes.append(m)
 			mi.set_surface_override_material(k, m)
 	var racine := modele
 	if texture_:
