@@ -920,6 +920,47 @@ def construire(dossier):
             s.objet("terrasse", x, z, math.atan2(dz, dx))
             break
 
+    # --- Commerces visitables : une porte sur six commerces des rues piétonnes ---
+    # Les enseignes et les intérieurs sont inventés (aucun plan ni nom de commerce réel).
+    ENSEIGNES = [("boulangerie", "Boulangerie Au Bon Pain d'Anjou"), ("librairie", "Librairie La Plume d'Anjou"),
+                 ("cafe", "Café Le Petit Angevin"), ("fleuriste", "Fleuriste Aux Fleurs de Loire"),
+                 ("epicerie", "Épicerie du Roi René"), ("boutique", "Boutique Atelier Maine")]
+    ralliement = Point(315, -75)
+    portes_c = []
+    for poly in sorted(terrasses, key=lambda q: q.centroid.distance(ralliement)):
+        if len(portes_c) >= len(ENSEIGNES):
+            break
+        if poly.area < 60 or any(poly.centroid.distance(Point(q[0], q[1])) < 55 for q in portes_c):
+            continue
+        bord = poly.exterior
+        for l in pietons_lignes:
+            if l.distance(poly) > 7:
+                continue
+            p_rue = l.interpolate(l.project(poly.centroid))
+            p_mur = bord.interpolate(bord.project(p_rue))
+            dx, dz = p_rue.x - p_mur.x, p_rue.y - p_mur.y
+            d = math.hypot(dx, dz)
+            if d < 2.0:
+                continue
+            nx, nz = dx / d, dz / d
+            # Le mur doit être droit autour de la porte, et la rue dégagée devant.
+            k0 = bord.project(p_mur)
+            voisins = [bord.interpolate(k0 + e) for e in (-1.6, 1.6)]
+            if any(abs((v.x - p_mur.x) * nx + (v.y - p_mur.y) * nz) > 0.08 for v in voisins):
+                continue
+            if not poly.contains(Point(p_mur.x - nx * 0.6, p_mur.y - nz * 0.6)):
+                continue
+            if any(occupe_u.buffer(0.3).contains(Point(p_mur.x + nx * k, p_mur.y + nz * k)) for k in (0.8, 1.6, 3.2, 5.0, 7.5)):
+                continue
+            devant = Point(p_mur.x + nx * 1.8, p_mur.y + nz * 1.8)
+            if any(devant.distance(v) < 3.6 for v in vus):
+                continue
+            portes_c.append((p_mur.x, p_mur.y, nx, nz))
+            break
+    for k, (x, z, nx, nz) in enumerate(portes_c):
+        s.interieurs.append({"id": "commerce_%d" % k, "nom": ENSEIGNES[k][1], "type": ENSEIGNES[k][0],
+                             "x": r2(x), "z": r2(z), "nx": r2(nx), "nz": r2(nz)})
+
     # --- Voitures garées sur les places de stationnement OSM ----------------
     for i in infra:
         if (i["subtype"], i["class"]) != ("transit", "parking_space"):

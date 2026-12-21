@@ -284,6 +284,9 @@ func _construire(id: String) -> Node3D:
 	elif id == "logis":
 		milieu = 4.5
 		_logis_royal(t, lampes)
+	elif id.begins_with("commerce"):
+		milieu = 3.5
+		_commerce(t, lampes, String(portes[id].get("type", "boutique")))
 	elif id == "cathedrale":
 		milieu = 20.0
 		_cathedrale(t, lampes)
@@ -295,6 +298,9 @@ func _construire(id: String) -> Node3D:
 	var grande := id == "cathedrale"
 	if grande:
 		piece.set_meta("clarte", 0.28)
+	var petite := id.begins_with("commerce")
+	if petite:
+		piece.set_meta("clarte", 0.42)
 	# Porte de sortie sur le mur du fond, derrière le point d'arrivée.
 	t.boite(Vector3(0.12, 1.45, milieu), Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16))
 	t.boite(Vector3(0.06, 1.6, milieu), Vector3(0.1, 3.3, 2.4), Color(0.93, 0.89, 0.78))
@@ -315,7 +321,7 @@ func _construire(id: String) -> Node3D:
 		var l := OmniLight3D.new()
 		l.position = p
 		l.omni_range = 34.0 if grande else 17.0
-		l.light_energy = 1.5 if grande else 2.2
+		l.light_energy = 1.5 if grande else (0.6 if petite else 2.2)
 		l.omni_attenuation = 1.0
 		l.light_color = Color(1.0, 0.86, 0.66)
 		l.shadow_enabled = false
@@ -708,3 +714,163 @@ func _cathedrale(t: Tas, lampes: Array[Vector3]) -> void:
 	lampes.append(Vector3(55.0, 12.0, 32))
 	lampes.append(Vector3(70.0, 13.0, 20))
 	lampes.append(Vector3(80.0, 9.0, 20))
+
+
+# --- Commerces (intérieurs inventés) --------------------------------------------
+
+func _alea(k: int) -> int:
+	return absi((k * 7919 + 104729) * 31 % 9973)
+
+
+## Étagère murale garnie d'articles colorés. `le_long_x` : étagère parallèle à l'axe X.
+func _etagere(t: Tas, centre: Vector3, longueur: float, le_long_x: bool, teintes: Array, graine: int, hauteur := 2.2) -> void:
+	var bois := Color(0.55, 0.40, 0.27)
+	var prof := 0.4
+	var taille := Vector3(longueur, hauteur, prof) if le_long_x else Vector3(prof, hauteur, longueur)
+	t.boite(centre + Vector3(0, hauteur * 0.5, 0), taille * Vector3(1, 1, 0.15) if le_long_x else taille * Vector3(0.15, 1, 1), bois.darkened(0.15))
+	var niveaux := int(hauteur / 0.5)
+	for n in niveaux + 1:
+		var y := 0.12 + n * (hauteur - 0.2) / niveaux
+		t.boite(centre + Vector3(0, y, 0), Vector3(longueur, 0.05, prof) if le_long_x else Vector3(prof, 0.05, longueur), bois)
+		if n == niveaux:
+			break
+		var nb := int(longueur / 0.34)
+		for k in nb:
+			var a := _alea(graine * 131 + n * 17 + k)
+			if a % 7 == 0:
+				continue
+			var col: Color = teintes[a % teintes.size()]
+			var hh := 0.20 + 0.03 * (a % 5)
+			var d := -longueur * 0.5 + 0.2 + k * (longueur - 0.4) / maxf(nb - 1, 1)
+			var p := centre + (Vector3(d, y + 0.03 + hh * 0.5, 0) if le_long_x else Vector3(0, y + 0.03 + hh * 0.5, d))
+			t.boite(p, Vector3(0.26, hh, 0.26), col.darkened(0.05 * (a % 3)))
+
+
+## Comptoir avec caisse, parallèle à l'axe Z.
+func _comptoir(t: Tas, centre: Vector3, longueur: float, couleur: Color, dessus: Color) -> void:
+	t.boite(centre + Vector3(0, 0.5, 0), Vector3(0.7, 1.0, longueur), couleur)
+	t.boite(centre + Vector3(0, 1.03, 0), Vector3(0.8, 0.06, longueur + 0.1), dessus)
+	t.boite(centre + Vector3(0.05, 1.2, longueur * 0.5 - 0.45), Vector3(0.35, 0.28, 0.4), Color(0.22, 0.22, 0.26))
+	t.boite(centre + Vector3(-0.08, 1.38, longueur * 0.5 - 0.45), Vector3(0.05, 0.2, 0.3), Color(0.55, 0.75, 0.85))
+
+
+func _table_ronde(t: Tas, x: float, z: float, bois: Color) -> void:
+	t.boule(Vector3(x, 0.37, z), Vector3(0.05, 0.37, 0.05), Color(0.2, 0.2, 0.22), 6, 1, true)
+	t.boule(Vector3(x, 0.76, z), Vector3(0.45, 0.03, 0.45), bois, 10, 1, true)
+	for k in 2:
+		var cx := x + (0.75 if k == 0 else -0.75)
+		t.boite(Vector3(cx, 0.44, z), Vector3(0.38, 0.05, 0.38), bois.darkened(0.2))
+		t.boite(Vector3(cx + (0.17 if k == 0 else -0.17), 0.7, z), Vector3(0.04, 0.5, 0.38), bois.darkened(0.2))
+		for coin in [Vector2(-0.15, -0.15), Vector2(0.15, -0.15), Vector2(-0.15, 0.15), Vector2(0.15, 0.15)]:
+			t.boite(Vector3(cx + coin.x, 0.21, z + coin.y), Vector3(0.04, 0.42, 0.04), Color(0.2, 0.2, 0.22))
+
+
+## Petit commerce de 9 m sur 7 : vitrine côté rue, comptoir, rayons selon le métier.
+func _commerce(t: Tas, lampes: Array[Vector3], type: String) -> void:
+	var h := 3.3
+	var murs := {"boulangerie": Color(0.96, 0.90, 0.74), "librairie": Color(0.80, 0.84, 0.76), "cafe": Color(0.86, 0.72, 0.58),
+			"fleuriste": Color(0.90, 0.94, 0.88), "epicerie": Color(0.94, 0.88, 0.76), "boutique": Color(0.92, 0.90, 0.92)}
+	var sols := {"boulangerie": Color(0.72, 0.60, 0.50), "librairie": Color(0.55, 0.40, 0.28), "cafe": Color(0.42, 0.32, 0.26),
+			"fleuriste": Color(0.62, 0.64, 0.62), "epicerie": Color(0.70, 0.62, 0.52), "boutique": Color(0.66, 0.60, 0.56)}
+	var mur: Color = murs.get(type, Color(0.92, 0.90, 0.86))
+	var contour := PackedVector2Array([Vector2(0, 0), Vector2(9, 0), Vector2(9, 7), Vector2(0, 7)])
+	_salle(t, contour, h, mur, sols.get(type, Color(0.6, 0.55, 0.5)), Color(0.95, 0.94, 0.90))
+	# Vitrines de part et d'autre de la porte, plinthes et luminaires.
+	for z in [1.25, 5.75]:
+		_fenetre(t, Vector3(0, 1.75, z), Vector3(1, 0, 0), 1.9, 2.0, int(z * 4.0))
+	t.boite(Vector3(4.5, 0.08, 0.04), Vector3(9, 0.16, 0.08), mur.darkened(0.25))
+	t.boite(Vector3(4.5, 0.08, 6.96), Vector3(9, 0.16, 0.08), mur.darkened(0.25))
+	t.boite(Vector3(8.96, 0.08, 3.5), Vector3(0.08, 0.16, 7), mur.darkened(0.25))
+	for x in [2.8, 6.4]:
+		t.boite(Vector3(x, h - 0.25, 3.5), Vector3(0.04, 0.5, 0.04), Color(0.2, 0.2, 0.22))
+		t.boule(Vector3(x, h - 0.6, 3.5), Vector3(0.28, 0.16, 0.28), Color(1.0, 0.93, 0.72), 8, 3)
+		lampes.append(Vector3(x, h - 0.9, 3.5))
+	var bois := Color(0.55, 0.40, 0.27)
+	var blanc := Color(0.96, 0.95, 0.92)
+	if type == "boulangerie":
+		var pains := [Color(0.80, 0.56, 0.28), Color(0.72, 0.46, 0.22), Color(0.88, 0.68, 0.36), Color(0.62, 0.38, 0.20)]
+		_comptoir(t, Vector3(6.2, 0, 3.5), 4.6, Color(0.86, 0.78, 0.62), Color(0.75, 0.88, 0.92))
+		for k in 9:
+			t.boite(Vector3(6.2, 1.12, 1.6 + k * 0.42), Vector3(0.5, 0.12, 0.3), pains[_alea(k) % 4])
+		_etagere(t, Vector3(8.72, 0, 3.5), 6.0, false, pains, 3, 2.4)
+		for k in 7:
+			t.boite(Vector3(8.2, 1.5, 0.5 + k * 0.1), Vector3(0.09, 1.0, 0.09), pains[k % 4])
+		t.boite(Vector3(8.2, 0.5, 0.8), Vector3(0.6, 1.0, 0.9), bois)
+		_etagere(t, Vector3(3.5, 0, 6.72), 3.6, true, [Color(0.95, 0.80, 0.55), Color(0.90, 0.55, 0.60), Color(0.98, 0.92, 0.80)], 5, 1.6)
+		t.boite(Vector3(8.9, 2.75, 3.5), Vector3(0.06, 0.5, 2.6), Color(0.25, 0.22, 0.24))
+	elif type == "librairie":
+		var livres := [Color(0.70, 0.20, 0.22), Color(0.20, 0.36, 0.62), Color(0.22, 0.52, 0.38), Color(0.88, 0.72, 0.30), Color(0.50, 0.30, 0.56), Color(0.92, 0.90, 0.84)]
+		_etagere(t, Vector3(5.2, 0, 0.28), 7.0, true, livres, 1, 2.6)
+		_etagere(t, Vector3(5.2, 0, 6.72), 7.0, true, livres, 2, 2.6)
+		_etagere(t, Vector3(8.72, 0, 3.5), 5.4, false, livres, 3, 2.6)
+		t.boite(Vector3(5.6, 0.4, 3.5), Vector3(2.2, 0.8, 1.3), bois)
+		for k in 8:
+			var a := _alea(k + 40)
+			t.boite(Vector3(4.8 + (k % 4) * 0.52, 0.86 + 0.04 * (a % 3), 3.15 + (k / 4) * 0.7), Vector3(0.36, 0.12 + 0.04 * (a % 3), 0.5), livres[a % 6])
+		_comptoir(t, Vector3(2.2, 0, 5.6), 1.8, bois.darkened(0.15), bois.lightened(0.1))
+		t.boite(Vector3(7.6, 0.25, 1.5), Vector3(0.7, 0.5, 0.7), Color(0.62, 0.22, 0.24))
+		t.boite(Vector3(7.9, 0.65, 1.5), Vector3(0.14, 0.9, 0.7), Color(0.62, 0.22, 0.24))
+	elif type == "cafe":
+		var bouteilles := [Color(0.30, 0.50, 0.32), Color(0.65, 0.35, 0.18), Color(0.85, 0.80, 0.60), Color(0.55, 0.16, 0.20)]
+		_comptoir(t, Vector3(7.2, 0, 3.5), 5.0, Color(0.36, 0.24, 0.18), Color(0.80, 0.62, 0.40))
+		_etagere(t, Vector3(8.72, 0, 3.5), 5.6, false, bouteilles, 4, 2.5)
+		t.boite(Vector3(7.2, 1.3, 2.0), Vector3(0.45, 0.5, 0.5), Color(0.75, 0.76, 0.78))
+		for k in 4:
+			t.boule(Vector3(6.4, 0.38, 1.8 + k * 1.1), Vector3(0.04, 0.38, 0.04), Color(0.2, 0.2, 0.22), 6, 1, true)
+			t.boule(Vector3(6.4, 0.78, 1.8 + k * 1.1), Vector3(0.2, 0.04, 0.2), Color(0.55, 0.16, 0.18), 8, 1, true)
+		for p in [Vector2(2.4, 1.3), Vector2(4.6, 1.3), Vector2(2.4, 5.7), Vector2(4.6, 5.7)]:
+			_table_ronde(t, p.x, p.y, Color(0.62, 0.44, 0.30))
+		t.boite(Vector3(3.5, 1.9, 0.04), Vector3(2.0, 1.0, 0.05), Color(0.16, 0.20, 0.18))
+		t.boite(Vector3(3.5, 1.9, 0.08), Vector3(1.6, 0.06, 0.03), blanc)
+		t.boite(Vector3(3.5, 2.1, 0.08), Vector3(1.2, 0.06, 0.03), blanc)
+	elif type == "fleuriste":
+		var fleurs := [Color(0.92, 0.30, 0.38), Color(0.98, 0.78, 0.25), Color(0.80, 0.48, 0.85), Color(0.98, 0.96, 0.92), Color(0.98, 0.55, 0.25), Color(0.95, 0.55, 0.70)]
+		for cote in [0.0, 1.0]:
+			for marche in 3:
+				var z := (0.5 + marche * 0.45) if cote == 0.0 else (6.5 - marche * 0.45)
+				var y := 0.9 - marche * 0.3
+				t.boite(Vector3(5.0, y * 0.5, z), Vector3(6.0, y, 0.45), bois.lightened(0.1))
+				for k in 9:
+					var a := _alea(k + marche * 20 + int(cote) * 70)
+					var x := 2.3 + k * 0.67
+					t.boule(Vector3(x, y + 0.14, z), Vector3(0.14, 0.14, 0.14), Color(0.70, 0.42, 0.30), 6, 1, true)
+					t.boule(Vector3(x, y + 0.42, z), Vector3(0.2, 0.2, 0.2), Color(0.30, 0.58, 0.32), 6, 3)
+					t.boule(Vector3(x, y + 0.62, z), Vector3(0.17, 0.13, 0.17), fleurs[a % 6], 6, 3)
+		_comptoir(t, Vector3(7.6, 0, 3.5), 2.4, Color(0.60, 0.72, 0.62), bois.lightened(0.15))
+		for k in 3:
+			t.boule(Vector3(8.5, 0.35, 1.4 + k * 2.1), Vector3(0.28, 0.35, 0.28), Color(0.45, 0.50, 0.55), 8, 1, true)
+			for j in 5:
+				var a2 := _alea(k * 9 + j)
+				t.boule(Vector3(8.5 + 0.12 * cos(j * 1.3), 0.95 + 0.06 * (j % 3), 1.4 + k * 2.1 + 0.14 * sin(j * 1.3)), Vector3(0.14, 0.12, 0.14), fleurs[a2 % 6], 6, 3)
+			t.boule(Vector3(8.5, 0.78, 1.4 + k * 2.1), Vector3(0.24, 0.16, 0.24), Color(0.30, 0.58, 0.32), 6, 3)
+	elif type == "epicerie":
+		var produits := [Color(0.85, 0.25, 0.22), Color(0.95, 0.80, 0.25), Color(0.25, 0.50, 0.72), Color(0.35, 0.62, 0.36), Color(0.92, 0.90, 0.84), Color(0.90, 0.55, 0.20)]
+		_etagere(t, Vector3(5.4, 0, 0.28), 6.6, true, produits, 6, 2.2)
+		_etagere(t, Vector3(8.72, 0, 3.5), 5.6, false, produits, 7, 2.2)
+		_etagere(t, Vector3(5.6, 0, 5.0), 3.4, true, produits, 8, 1.5)
+		_comptoir(t, Vector3(2.2, 0, 5.7), 1.8, Color(0.42, 0.52, 0.40), bois.lightened(0.1))
+		var fruits := [Color(0.95, 0.55, 0.15), Color(0.85, 0.20, 0.18), Color(0.55, 0.75, 0.25), Color(0.98, 0.85, 0.30)]
+		for k in 4:
+			var x := 4.4 + k * 0.95
+			t.boite(Vector3(x, 0.35, 6.45), Vector3(0.85, 0.7, 0.7), bois)
+			t.boite(Vector3(x, 0.72, 6.45), Vector3(0.8, 0.06, 0.65), bois.darkened(0.2))
+			for j in 9:
+				t.boule(Vector3(x - 0.26 + (j % 3) * 0.26, 0.84, 6.25 + (j / 3) * 0.2), Vector3(0.11, 0.1, 0.11), fruits[k], 6, 3)
+	else:
+		var habits := [Color(0.20, 0.30, 0.50), Color(0.80, 0.30, 0.35), Color(0.92, 0.88, 0.80), Color(0.30, 0.52, 0.45), Color(0.90, 0.72, 0.35), Color(0.25, 0.24, 0.28)]
+		for z in [0.5, 6.5]:
+			t.boite(Vector3(5.0, 1.7, z), Vector3(5.0, 0.05, 0.05), Color(0.75, 0.76, 0.78))
+			for x in [2.5, 7.5]:
+				t.boite(Vector3(x, 0.85, z), Vector3(0.05, 1.7, 0.05), Color(0.75, 0.76, 0.78))
+			for k in 14:
+				var a := _alea(k + int(z) * 30)
+				t.boite(Vector3(2.8 + k * 0.33, 1.15 - 0.05 * (a % 3), z), Vector3(0.08, 1.0 - 0.1 * (a % 3), 0.5), habits[a % 6])
+		_etagere(t, Vector3(8.72, 0, 3.5), 4.0, false, habits, 9, 2.2)
+		_comptoir(t, Vector3(7.0, 0, 3.5), 2.0, blanc, Color(0.25, 0.24, 0.28))
+		for z in [2.0, 5.0]:
+			t.boite(Vector3(3.6, 0.06, z), Vector3(0.5, 0.12, 0.5), Color(0.25, 0.24, 0.28))
+			t.boule(Vector3(3.6, 0.95, z), Vector3(0.2, 0.55, 0.14), habits[int(z) % 6], 8, 3)
+			t.boule(Vector3(3.6, 0.3, z), Vector3(0.04, 0.3, 0.04), Color(0.75, 0.76, 0.78), 6, 1, true)
+			t.boule(Vector3(3.6, 1.62, z), Vector3(0.11, 0.13, 0.11), Color(0.92, 0.88, 0.82), 8, 3)
+		t.boite(Vector3(5.5, 1.3, 6.95), Vector3(0.9, 1.9, 0.05), Color(0.75, 0.86, 0.92))
+		t.boite(Vector3(5.5, 1.3, 6.97), Vector3(1.0, 2.0, 0.04), Color(0.85, 0.70, 0.35))

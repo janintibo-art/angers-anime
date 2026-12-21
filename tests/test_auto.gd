@@ -142,17 +142,19 @@ func _captures() -> void:
 				await RenderingServer.frame_post_draw
 				get_viewport().get_texture().get_image().save_png("user://captures/interieur_cathedrale_%s.png" % vc[0])
 		inter_c.sortir_direct(true)
-	if inter_c.portes.has("cathedrale"):
-		var dc: Dictionary = inter_c.portes["cathedrale"]
+	for cle_p in ["cathedrale", "commerce_0", "commerce_1", "commerce_2", "commerce_3", "commerce_4", "commerce_5"]:
+		if not inter_c.portes.has(cle_p):
+			continue
+		var dc: Dictionary = inter_c.portes[cle_p]
 		var nc := Vector3(dc["nx"], 0, dc["nz"]).normalized()
 		joueur.velocity = Vector3.ZERO
-		joueur.global_position = Vector3(dc["x"], 0.3, dc["z"]) + nc * 13.0
+		joueur.global_position = Vector3(dc["x"], 0.3, dc["z"]) + nc * (13.0 if cle_p == "cathedrale" else 6.0)
 		joueur.lacet = atan2(nc.x, nc.z)
 		joueur.tangage = 0.12
 		for f in 6:
 			await get_tree().process_frame
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("user://captures/porte_cathedrale.png")
+		get_viewport().get_texture().get_image().save_png("user://captures/porte_%s.png" % cle_p)
 	for f in 2:
 		await get_tree().process_frame
 	var vues := [
