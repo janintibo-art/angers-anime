@@ -10,6 +10,8 @@ extends CanvasLayer
 
 signal finie(nom: String, reussie: bool)
 
+const Sons := preload("res://scripts/sons.gd")
+
 const TEINTES := [Color(0.95, 0.45, 0.40), Color(0.98, 0.82, 0.35), Color(0.45, 0.75, 0.95), Color(0.55, 0.85, 0.55)]
 const NOTES := [330.0, 440.0, 587.0, 740.0]
 const HAUTEURS := ["grave", "moyen", "aigu", "très aigu"]
@@ -214,6 +216,7 @@ func repondre(i: int) -> void:
 		else:
 			erreurs += 1
 			etape = 0
+			Sons.jouer("jingle_faux", -6.0)
 			_retour.text = String(fiche.get("erreur", "Raté. On recommence.")) + (("\nIndice : " + String(fiche.get("indice", ""))) if erreurs >= 2 else "")
 			_montrer()
 		return
@@ -225,12 +228,14 @@ func repondre(i: int) -> void:
 		etape += 1
 		_retour.add_theme_color_override("font_color", Color(0.20, 0.45, 0.25))
 		_retour.text = String(p.get("bravo", "Classé."))
+		Sons.jouer("papier", -6.0)
 		if etape >= pieces.size():
 			fermer(true)
 			return
 		_montrer()
 	else:
 		erreurs += 1
+		Sons.jouer("jingle_faux", -6.0)
 		_retour.add_theme_color_override("font_color", Color(0.62, 0.20, 0.16))
 		_retour.text = String(p.get("indice", "Mauvais dossier."))
 

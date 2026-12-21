@@ -1,0 +1,328 @@
+extends Node
+## Musique, ambiances, bruitages et voix.
+## Tous les sons sont fabriqués par outils/sons/fabriquer_sons.py (synthèse, donc libres de droits).
+## Les voix enregistrées, quand elles existent, sont dans sons/voix/<empreinte>.ogg, où l'empreinte
+## vient du nom du personnage et de sa réplique (voir empreinte()). Sinon le personnage « babille ».
+## Touche M : couper ou remettre le son.
+
+const DOSSIER := "res://sons/"
+const BUS := {"Musique": -11.0, "Bruits": -5.0, "Voix": -1.0}
+## Voix de babil (grave, moyen, aigu, tres_aigu) et hauteur pour chaque personnage.
+const TIMBRES := {
+	"René": ["grave", 1.0], "Gaspard": ["moyen", 1.12], "Clovis Click": ["moyen", 1.18],
+	"Madame Tampon": ["aigu", 0.92], "Monsieur Rideau": ["grave", 1.12], "Madame Ardoise": ["aigu", 0.86],
+	"Agent d'accueil": ["moyen", 0.95], "Madame Fouace": ["aigu", 1.0], "Hippolyte": ["moyen", 1.05],
+	"Zoé": ["tres_aigu", 0.95], "Monsieur Vélin": ["grave", 1.2], "Ludo": ["moyen", 1.0],
+	"Capucine": ["aigu", 1.08], "Inès": ["aigu", 1.12], "Firmin, le souffleur": ["grave", 1.3],
+	"Monsieur Rillaud": ["grave", 1.08], "L'imprimante": ["tres_aigu", 0.7],
+}
+## Salles du château et de la cathédrale : musique ancienne.
+const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
+
+static var instance: Node = null
+
+var principal: Node3D
+var joueur: Node3D
+var _musiques: Array[AudioStreamPlayer] = []
+var _musique_active := 0
+var _piste := ""
+var _ambiance: AudioStreamPlayer
+var _ambiance_nom := ""
+var _bruits: Array[AudioStreamPlayer] = []
+var _voix: AudioStreamPlayer
+var _babil_reste := 0.0
+var _babil_timbre := ""
+var _babil_hauteur := 1.0
+var _cache := {}
+var _trams: Array = []
+var _pas := 0.0
+var _au_sol := true
+var _vitesse_y := 0.0
+var _dedans := ""
+var _pigeon := 12.0
+var _parole := false
+var alea := RandomNumberGenerator.new()
+
+
+func _init() -> void:
+	instance = self
+
+
+func _exit_tree() -> void:
+	if instance == self:
+		instance = null
+
+
+func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
+	principal = p_principal
+	joueur = p_joueur
+	for nom in BUS:
+		if AudioServer.get_bus_index(nom) < 0:
+			AudioServer.add_bus()
+			var i := AudioServer.bus_count - 1
+			AudioServer.set_bus_name(i, nom)
+			AudioServer.set_bus_send(i, "Master")
+		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(nom), BUS[nom])
+	for i in 2:
+		var m := AudioStreamPlayer.new()
+		m.bus = "Musique"
+		m.volume_db = -60.0
+		add_child(m)
+		_musiques.append(m)
+	_ambiance = AudioStreamPlayer.new()
+	_ambiance.bus = "Bruits"
+	_ambiance.volume_db = -8.0
+	add_child(_ambiance)
+	for i in 8:
+		var b := AudioStreamPlayer.new()
+		b.bus = "Bruits"
+		add_child(b)
+		_bruits.append(b)
+	_voix = AudioStreamPlayer.new()
+	_voix.bus = "Voix"
+	add_child(_voix)
+	_sources_fixes()
+
+
+## Le roulement du tram suit chaque rame ; les fontaines clapotent là où la carte en place.
+func _sources_fixes() -> void:
+	var vie := principal.get_node_or_null("Vie")
+	if vie:
+		for m in vie.get("mobiles"):
+			if m.wagons.is_empty():
+				continue
+			var p := AudioStreamPlayer3D.new()
+			p.stream = _son("tram_roulement", true)
+			p.bus = "Bruits"
+			p.unit_size = 9.0
+			p.max_distance = 90.0
+			p.volume_db = -40.0
+			(m.wagons[mini(1, m.wagons.size() - 1)][0] as Node3D).add_child(p)
+			p.play(alea.randf() * 3.0)
+			_trams.append([m, p, m.pause > 0.0])
+	for f in (principal.get("objets_ville") as Dictionary).get("fontaine", []):
+		var p := AudioStreamPlayer3D.new()
+		p.stream = _son("fontaine", true)
+		p.bus = "Bruits"
+		p.unit_size = 3.0
+		p.max_distance = 28.0
+		p.volume_db = -4.0
+		add_child(p)
+		p.global_position = Vector3(float(f[0]), 0.8, float(f[1]))
+		p.play(alea.randf() * 4.0)
+
+
+func _son(nom: String, boucle := false) -> AudioStream:
+	if _cache.has(nom):
+		return _cache[nom]
+	var chemin := DOSSIER + nom + ".ogg"
+	var s: AudioStream = null
+	if ResourceLoader.exists(chemin):
+		s = load(chemin)
+		if boucle and s is AudioStreamOggVorbis:
+			(s as AudioStreamOggVorbis).loop = true
+	_cache[nom] = s
+	return s
+
+
+## Joue un bruitage une fois (jingle_quete, porte, applaudissements…).
+static func jouer(nom: String, volume := 0.0, hauteur := 1.0) -> void:
+	if instance:
+		instance._jouer(nom, volume, hauteur)
+
+
+func _jouer(nom: String, volume: float, hauteur: float) -> void:
+	var s := _son(nom)
+	if s == null:
+		return
+	var libre: AudioStreamPlayer = _bruits[0]
+	for b in _bruits:
+		if not b.playing:
+			libre = b
+			break
+	libre.stream = s
+	libre.volume_db = volume
+	libre.pitch_scale = hauteur
+	libre.play()
+
+
+## Bruitage placé dans l'espace (le haut-parleur du théâtre…).
+static func jouer_ici(nom: String, ou: Vector3, volume := 0.0) -> void:
+	if instance == null or instance._son(nom) == null:
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = instance._son(nom)
+	p.bus = "Bruits"
+	p.volume_db = volume
+	p.unit_size = 6.0
+	instance.add_child(p)
+	p.global_position = ou
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
+static func empreinte(qui: String, texte: String) -> String:
+	return (qui + "|" + texte).md5_text().substr(0, 16)
+
+
+## Une réplique commence : sa voix enregistrée si elle existe, sinon un babil au timbre du personnage.
+## `babil` faux pour la voix off : rien plutôt qu'un babil.
+static func dire(qui: String, texte: String, babil := true) -> void:
+	if instance:
+		instance._dire(qui, texte, babil)
+
+
+static func taire() -> void:
+	if instance:
+		instance._voix.stop()
+		instance._babil_reste = 0.0
+
+
+func _dire(qui: String, texte: String, babil: bool) -> void:
+	# Une ligne vide (choix de réponse, sous-titre effacé) laisse finir la phrase en cours.
+	if texte.strip_edges() == "" or texte == "…":
+		return
+	_voix.stop()
+	_babil_reste = 0.0
+	var enregistree := _son("voix/" + empreinte(qui, texte))
+	if enregistree:
+		_voix.stream = enregistree
+		_voix.pitch_scale = 1.0
+		_voix.volume_db = 0.0
+		_voix.play()
+		if qui == "Pixel":
+			_jouer("pigeon_%d" % alea.randi_range(0, 2), -12.0, 1.1)
+		return
+	if not babil:
+		return
+	if qui == "Pixel":
+		_babil_timbre = "pigeon"
+		_babil_hauteur = 1.25
+	else:
+		var t: Array = TIMBRES.get(qui, ["moyen" if hash(qui) % 2 == 0 else "aigu", 0.9 + float(hash(qui) % 5) * 0.05])
+		_babil_timbre = "babil_" + String(t[0])
+		_babil_hauteur = float(t[1])
+	# Le babil dure à peu près le temps d'écrire la réplique, sans dépasser quelques secondes.
+	_babil_reste = clampf(texte.length() / 45.0, 0.4, 3.2)
+
+
+func _babiller() -> void:
+	if _babil_reste <= 0.0 or _voix.playing:
+		return
+	var s := _son("%s_%d" % [_babil_timbre, alea.randi_range(0, 2)])
+	if s == null:
+		_babil_reste = 0.0
+		return
+	_voix.stream = s
+	_voix.pitch_scale = _babil_hauteur * alea.randf_range(0.94, 1.06)
+	_voix.volume_db = -6.0 if _babil_timbre == "pigeon" else -3.0
+	_voix.play()
+	_babil_reste -= s.get_length() / _voix.pitch_scale
+
+
+# --- Choix de la musique et de l'ambiance -------------------------------------------
+
+func _piste_voulue() -> String:
+	var cine := principal.get_node_or_null("Cinematique")
+	if cine and not cine.get("fini"):
+		return "musique_cinematique"
+	if _dedans == "theatre":
+		return "musique_theatre"
+	if _dedans in SALLES_ANCIENNES:
+		return "musique_cinematique"
+	return "musique_ville_nuit" if int(principal.get("ambiance")) == 2 else "musique_ville_jour"
+
+
+func _fondre(delta: float) -> void:
+	var voulue := _piste_voulue()
+	if voulue != _piste:
+		_piste = voulue
+		_musique_active = 1 - _musique_active
+		var m := _musiques[_musique_active]
+		m.stream = _son(voulue, true)
+		m.volume_db = -40.0
+		if m.stream:
+			m.play()
+	# Fondu enchaîné ; la musique se fait plus discrète pendant qu'on parle.
+	var parle := _voix.playing or _babil_reste > 0.0 or _parole
+	for i in 2:
+		var cible := (-6.0 if parle else 0.0) if i == _musique_active else -60.0
+		_musiques[i].volume_db = move_toward(_musiques[i].volume_db, cible, delta * 25.0)
+		if i != _musique_active and _musiques[i].volume_db <= -59.0:
+			_musiques[i].stop()
+	var amb := "ambiance_ville" if _dedans == "" else "ambiance_salle"
+	if amb != _ambiance_nom:
+		_ambiance_nom = amb
+		_ambiance.stream = _son(amb, true)
+		if _ambiance.stream:
+			_ambiance.play()
+	_ambiance.volume_db = -14.0 if _dedans == "" and int(principal.get("ambiance")) == 2 else -8.0
+
+
+func _process(delta: float) -> void:
+	if principal == null:
+		return
+	var interieurs := principal.get_node_or_null("Interieurs")
+	var dedans := String(interieurs.get("dedans")) if interieurs else ""
+	if dedans != _dedans:
+		_jouer("porte", -2.0, 1.0)
+		_dedans = dedans
+	var histoire := principal.get_node_or_null("Histoire")
+	_parole = histoire != null and histoire.get("dialogue") != null and bool(histoire.get("dialogue").get("ouvert"))
+	_fondre(delta)
+	_babiller()
+	_pas_du_roi(delta)
+	for t in _trams:
+		var arrete: bool = t[0].pause > 0.0
+		var p: AudioStreamPlayer3D = t[1]
+		p.volume_db = move_toward(p.volume_db, -40.0 if arrete else 0.0, delta * 30.0)
+		if t[2] and not arrete:
+			# Départ de la rame : un coup de cloche.
+			var c := AudioStreamPlayer3D.new()
+			c.stream = _son("tram_cloche")
+			c.bus = "Bruits"
+			c.unit_size = 10.0
+			p.get_parent().add_child(c)
+			c.finished.connect(c.queue_free)
+			c.play()
+		t[2] = arrete
+	_pigeon -= delta
+	if _pigeon <= 0.0:
+		_pigeon = alea.randf_range(14.0, 30.0)
+		if _dedans == "" and int(principal.get("ambiance")) != 2:
+			_jouer("pigeon_%d" % alea.randi_range(0, 2), -16.0, alea.randf_range(0.9, 1.1))
+
+
+## Pas sur la pierre dehors et dans le château, sur le bois au théâtre et dans les boutiques.
+func _pas_du_roi(delta: float) -> void:
+	if not joueur is CharacterBody3D or not joueur.visible:
+		return
+	var j := joueur as CharacterBody3D
+	if j.get("passager") or j.get("assis") or j.get("camera_libre"):
+		_au_sol = true
+		return
+	var sol := j.is_on_floor()
+	if _au_sol and not sol and j.velocity.y > 2.0:
+		_jouer("saut", -6.0, alea.randf_range(0.95, 1.05))
+	if not _au_sol and sol and _vitesse_y < -4.0:
+		_jouer("atterrissage", -4.0, 1.0)
+	_au_sol = sol
+	_vitesse_y = j.velocity.y
+	var allure := Vector2(j.velocity.x, j.velocity.z).length()
+	if not sol or allure < 0.8:
+		_pas = 0.15
+		return
+	_pas -= delta
+	if _pas <= 0.0:
+		_pas = clampf(2.1 / allure, 0.28, 0.62)
+		var bois := _dedans == "theatre" or _dedans.begins_with("commerce")
+		_jouer("pas_%s_%d" % ["bois" if bois else "pierre", alea.randi_range(0, 3)], -10.0 if allure < 6.0 else -7.0, alea.randf_range(0.92, 1.08))
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_M:
+		var coupe := not AudioServer.is_bus_mute(0)
+		AudioServer.set_bus_mute(0, coupe)
+		var histoire := principal.get_node_or_null("Histoire") if principal else null
+		if histoire and histoire.has_method("annoncer"):
+			histoire.annoncer("Son %s (touche M)" % ("coupé" if coupe else "remis"), 2.0)

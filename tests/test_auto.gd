@@ -122,6 +122,16 @@ func _test_interieurs() -> void:
 
 func _captures() -> void:
 	DirAccess.make_dir_recursive_absolute("user://captures")
+	# Vues au niveau de la rue seulement (pour juger les matières) : -- --captures-seules --rue-seule
+	if OS.get_cmdline_user_args().has("--rue-seule"):
+		for i in (range(1) if OS.get_cmdline_user_args().has("--une") else range(6)):
+			joueur.aller_au_lieu(i)
+			joueur.tangage = -0.06
+			for f in 30:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png("user://captures/rue_%d.png" % i)
+		return
 	# Portraits du personnage modelé dans Blender : de face au repos, de trois quarts en course.
 	if joueur.corps_visuel.has_meta("anim") and not OS.get_cmdline_user_args().has("--decor-seul") and not OS.get_cmdline_user_args().has("--mobilier-seul"):
 		joueur.aller_au_lieu(5)
@@ -668,6 +678,7 @@ func _test_histoire() -> void:
 	_verifier(h.quete_active() == "Q03", "les à-côtés dérèglent les quêtes")
 	await _test_q03(h)
 	await _test_q04(h)
+	_test_sons()
 	print("histoire testee")
 	load("res://scripts/histoire.gd").effacer_sauvegarde()
 
@@ -899,3 +910,15 @@ func _test_q04(h: Node) -> void:
 	await _derouler(h, 0)
 	h.sauvegarder()
 	print("q04 testee, reputation %d" % h.reputation)
+
+
+## Les sons sont chargés et la bonne musique suit le lieu (ici le théâtre, où finit Q04).
+func _test_sons() -> void:
+	var sons = load("res://scripts/sons.gd").instance
+	_verifier(sons != null, "pas de gestionnaire de sons")
+	if sons == null:
+		return
+	for nom in ["musique_ville_jour", "musique_theatre", "ambiance_ville", "pas_pierre_0", "jingle_quete", "babil_moyen_0", "pigeon_0"]:
+		_verifier(sons._son(nom) != null, "son introuvable : " + nom)
+	_verifier(sons._son("voix/" + sons.empreinte("René", "Par saint Maurice… ceci n'est pas mon Angers.")) != null, "voix de René introuvable")
+	print("sons : piste %s, %d rames sonores" % [sons._piste, sons._trams.size()])

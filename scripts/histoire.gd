@@ -14,6 +14,7 @@ const Perso := preload("res://scripts/personnage.gd")
 const Dialogue := preload("res://scripts/dialogue.gd")
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Epreuve := preload("res://scripts/epreuve.gd")
+const Sons := preload("res://scripts/sons.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
@@ -75,6 +76,7 @@ var bouton_nouvelle: Button
 var losanges := {}    # id -> Label
 var camera_dialogue: Camera3D
 var aide_voulue := false
+var noms_caches := false  # touche N : cacher les noms des lieux et les losanges
 
 
 ## Vrai si la sauvegarde contient ce drapeau (lu avant même de créer l'histoire).
@@ -638,8 +640,10 @@ func _decor(nom: String) -> void:
 			(salle.get_node("Poursuite") as SpotLight3D).light_color = couleurs[nom]
 		"public_rire":
 			_public(["HA HA HA !", "Hi hi !", "Ho ho !", "MDR"], Color(1.0, 0.9, 0.4))
+			Sons.jouer("applaudissements", -12.0, 1.3)
 		"public_bravo", "vrai_bravo":
 			_public(["BRAVO !", "Clap clap !", "Encore !", "Vive le roi !"], Color(1.0, 0.95, 0.75))
+			Sons.jouer("applaudissements", -2.0)
 			if nom == "vrai_bravo":
 				drapeaux["faux_coupe"] = true
 		"public_choc":
@@ -820,7 +824,7 @@ func _alleger(oui: bool) -> void:
 	if aide is CanvasLayer:
 		(aide as CanvasLayer).visible = aide_voulue and not oui
 	for n in (principal.get("ville") as Node3D).find_children("*", "Label3D", true, false):
-		(n as Label3D).visible = not oui
+		(n as Label3D).visible = not oui and not (noms_caches and n.is_in_group("noms_lieux"))
 	panneau_objectif.visible = not oui
 
 
@@ -894,6 +898,7 @@ func _finir_quete(id: String) -> void:
 	for o in q.get("objets", []):
 		objets[String(o)] = true
 	annoncer("Quête terminée : %s" % String(q.get("titre", id)))
+	Sons.jouer("jingle_quete")
 	var suite := String(q.get("suite", ""))
 	if suite != "" and not quetes.has(suite) and not _quete(suite).is_empty():
 		quetes[suite] = "active"
@@ -919,6 +924,8 @@ func _effet(e: String) -> void:
 		"drapeau":
 			drapeaux[morceaux[1]] = true
 		"objet":
+			if not objets.has(morceaux[1]):
+				Sons.jouer("jingle_objet", -3.0)
 			objets[morceaux[1]] = true
 		"retirer":
 			objets.erase(morceaux[1])
@@ -955,6 +962,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 	_alleger(false)
 	if not reussie:
 		return
+	Sons.jouer("jingle_bon")
 	var fiche: Dictionary = (donnees.get("epreuves", {}) as Dictionary).get(nom, {})
 	drapeaux["epreuve_" + nom] = true
 	var cible := String(fiche.get("objectif", "")).split(".", true, 1)
@@ -1185,6 +1193,7 @@ func monter() -> bool:
 	tram_proche = null
 	arret_demande = false
 	joueur.call("embarquer", true)
+	Sons.jouer("tram_cloche", -4.0)
 	_suivre_tram()
 	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get("tram", {})
 	var repliques: Array = fiche.get("repliques", [])
@@ -1297,19 +1306,25 @@ func _balise(id: String) -> MeshInstance3D:
 	var m := CylinderMesh.new()
 	m.top_radius = 0.35
 	m.bottom_radius = 0.35
-	m.height = 40.0
+	m.height = 16.0
 	m.radial_segments = 10
 	m.cap_top = false
 	m.cap_bottom = false
 	var mat := StandardMaterial3D.new()
 	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1.0, 0.84, 0.35, 0.22)
+	mat.albedo_color = Color(1.0, 0.84, 0.35, 0.14)
 	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.material = mat
 	mi.mesh = m
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = (lieux[id] as Vector3) + Vector3(0, 20.0, 0)
+	mi.position = (lieux[id] as Vector3) + Vector3(0, 8.0, 0)
+	# La colonne s'efface quand on arrive dessus, et ne se voit pas de l'autre bout de la ville.
+	mi.visibility_range_begin = 8.0
+	mi.visibility_range_begin_margin = 4.0
+	mi.visibility_range_end = 260.0
+	mi.visibility_range_end_margin = 40.0
+	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	add_child(mi)
 	balises[id] = mi
 	return mi
@@ -1331,6 +1346,7 @@ func _process(delta: float) -> void:
 	if piece == "theatre" and drapeaux.has("faux_bravo") and not drapeaux.has("faux_coupe") and _temps > _prochain_faux:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
+		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
 	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
 	bandeau.visible = not occupe()
@@ -1415,7 +1431,7 @@ func _process(delta: float) -> void:
 		pos = pos.clamp(Vector2(40, 110), ecran - Vector2(120, 150))
 		l.position = pos - Vector2(40, 20)
 		l.text = "◆ %d m" % int(distance)
-		l.visible = distance > (PORTEE if pnj.has(cle) else RAYON_REPERE)
+		l.visible = distance > (PORTEE if pnj.has(cle) else RAYON_REPERE) and not noms_caches
 	if _temps - _derniere_sauvegarde > 20.0:
 		sauvegarder()
 
@@ -1434,7 +1450,11 @@ func _losange(id: String) -> Label:
 func _unhandled_input(event: InputEvent) -> void:
 	if not pret or dialogue.ouvert or epreuve.ouverte:
 		return
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
+		noms_caches = not noms_caches
+		_alleger(false)
+		annoncer("Noms des lieux et repères : %s (touche N)" % ("cachés" if noms_caches else "affichés"), 2.5)
+	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
 		# L'aide de la visite libre (touches, lieux 1 à 9) est repliée pendant l'histoire.
 		aide_voulue = not aide_voulue
 		_alleger(journal.visible)
@@ -1571,7 +1591,7 @@ func _rafraichir() -> void:
 			ligne += " (%d/%d)" % [_compte(id, o), int(o["compte"])]
 		panneau_objectif.text = "%s\n▸ %s" % [String(_quete(id).get("titre", "")), ligne]
 	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
-		panneau_objectif.text += "\nJ : journal   F1 : aide"
+		panneau_objectif.text += "\nJ : journal   N : noms des lieux   M : son   F1 : aide"
 	texte_journal.text = _texte_journal()
 	_maj_studio()
 
@@ -1620,6 +1640,7 @@ func basculer_journal() -> void:
 	if not pret or dialogue.ouvert or epreuve.ouverte:
 		return
 	journal.visible = not journal.visible
+	Sons.jouer("papier", -4.0)
 	bouton_nouvelle.text = "Recommencer l'histoire"
 	joueur.set("bloque", journal.visible)
 	_alleger(journal.visible)

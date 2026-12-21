@@ -42,10 +42,12 @@ func _init(p_reglages: Dictionary = {}) -> void:
 	mat_bati.set_shader_parameter("distance_details", distance)
 	mat_bati.set_shader_parameter("volets", reglages.get("volets", true))
 	mat_bati.set_shader_parameter("balcons", reglages.get("balcons", true))
+	mat_bati.set_shader_parameter("matiere", reglages.get("matiere", 1.0))
 	mat_sol = ShaderMaterial.new()
 	mat_sol.shader = SHADER_TOON
 	mat_sol.set_shader_parameter("lueur_bord", 0.0)
 	mat_sol.set_shader_parameter("distance_details", distance * 0.6)
+	mat_sol.set_shader_parameter("matiere", reglages.get("matiere", 1.0))
 	mat_eau = ShaderMaterial.new()
 	mat_eau.shader = SHADER_EAU
 	var contour_arbre := ShaderMaterial.new()
@@ -633,12 +635,19 @@ func _reperes(racine: Node3D, reperes: Array) -> void:
 		l.text = r[0]
 		l.position = Vector3(r[1], r[3], r[2])
 		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		l.no_depth_test = true
-		l.fixed_size = true
-		l.pixel_size = 0.0011
+		# Discret : caché par les murs, à taille réelle, légèrement transparent, et visible
+		# seulement à moyenne distance (ni sous le nez, ni à l'autre bout de la ville).
+		l.no_depth_test = false
+		l.fixed_size = false
+		l.pixel_size = 0.03
 		l.font_size = 48
-		l.outline_size = 14
-		l.modulate = Color(1, 1, 1)
-		l.outline_modulate = Color(0.18, 0.12, 0.3)
-		l.visibility_range_end = 700.0
+		l.outline_size = 10
+		l.modulate = Color(1, 1, 1, 0.78)
+		l.outline_modulate = Color(0.18, 0.12, 0.3, 0.6)
+		l.visibility_range_begin = 30.0
+		l.visibility_range_begin_margin = 10.0
+		l.visibility_range_end = 220.0
+		l.visibility_range_end_margin = 40.0
+		l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		l.add_to_group("noms_lieux")
 		racine.add_child(l)

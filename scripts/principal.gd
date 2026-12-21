@@ -15,6 +15,7 @@ const Interieurs := preload("res://scripts/interieurs.gd")
 const PORTE_THEATRE := {"id": "theatre", "nom": "Grand Théâtre", "x": 287.0, "z": -54.1, "nx": 0.68, "nz": -0.74}
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
+const Sons := preload("res://scripts/sons.gd")
 
 var en_vr := false
 var ville: Node3D
@@ -75,6 +76,11 @@ func _ready() -> void:
 	var portes_interieurs: Array = (donnees.get("interieurs", []) as Array).duplicate()
 	portes_interieurs.append(PORTE_THEATRE)
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
+	# Musique, ambiances et bruitages (fabriqués par programme, libres de droits).
+	var sons := Sons.new()
+	sons.name = "Sons"
+	add_child(sons)
+	sons.preparer(self, get_node("Joueur"))
 	# L'histoire (quêtes, dialogues, journal) et sa cinématique d'ouverture. Pas encore en VR :
 	# les dialogues s'affichent sur l'écran, que le casque ne montre pas.
 	if en_vr or Histoire.desactive:

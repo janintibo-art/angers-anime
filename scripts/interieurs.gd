@@ -32,6 +32,7 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, liste: Array) -> v
 	mat.set_shader_parameter("distance_details", 220.0)
 	mat.set_shader_parameter("lueur_bord", 0.05)
 	mat.set_shader_parameter("niveau_sol", ALTITUDE)
+	mat.set_shader_parameter("matiere", 1.0)
 	_creer_voile()
 	for d in liste:
 		portes[d["id"]] = d
@@ -88,10 +89,14 @@ func _porte_exterieure(d: Dictionary) -> void:
 	var panneau := Label3D.new()
 	panneau.text = "Entrer\n%s" % d["nom"]
 	panneau.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	panneau.font_size = 56
-	panneau.outline_size = 14
+	panneau.font_size = 40
+	panneau.outline_size = 10
 	panneau.pixel_size = 0.006
-	panneau.modulate = Color(1.0, 0.95, 0.8)
+	panneau.modulate.a = 0.85
+	panneau.visibility_range_end = 45.0
+	panneau.visibility_range_end_margin = 10.0
+	panneau.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	panneau.modulate = Color(1.0, 0.95, 0.8, 0.85)
 	panneau.outline_modulate = Color(0.15, 0.1, 0.25)
 	panneau.position = base + Vector3(0, 4.1, 0) + n * (1.4 if d.has("grand") else 0.5)
 	principal.ville.add_child(panneau)

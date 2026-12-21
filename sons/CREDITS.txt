@@ -1,0 +1,10 @@
+Sons du jeu « René, ça déraille ! »
+
+Musique, ambiances et bruitages : fabriqués par programme (outils/sons/fabriquer_sons.py),
+sans aucun enregistrement extérieur. Libres de droits.
+
+Voix (sons/voix) : synthèse vocale Piper (https://github.com/rhasspy/piper, licence MIT),
+fabriquées par outils/voix/fabriquer_voix.py avec ces modèles français :
+- fr_FR siwis medium : corpus SIWIS, Université d'Édimbourg, licence CC BY 4.0
+- fr_FR upmc medium : corpus UPMC Jessica et Pierre (MaryTTS), licence CC BY-SA 4.0
+- fr_FR mls medium : Multilingual LibriSpeech (OpenSLR 94), licence CC BY 4.0

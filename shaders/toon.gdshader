@@ -19,6 +19,8 @@ uniform bool balcons = true;
 uniform float vent = 0.0;
 // Hauteur du sol de l'objet : 0 pour la ville, l'altitude de la pièce pour un intérieur.
 uniform float niveau_sol = 0.0;
+// Matière peinte (grain, taches, coulures) : 0 sans, 1 pour la ville et les salles.
+uniform float matiere = 0.0;
 // 0 le jour, 1 la nuit : allume les fenêtres et les vitrines.
 global uniform float nuit;
 
@@ -35,6 +37,67 @@ float hash1(float n) {
 
 float hash2(vec2 p) {
 	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Bruit doux (valeurs interpolées) et sa somme sur trois octaves.
+float bruit(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	float a = hash2(i);
+	float b = hash2(i + vec2(1.0, 0.0));
+	float c = hash2(i + vec2(0.0, 1.0));
+	float d = hash2(i + vec2(1.0, 1.0));
+	return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float bruit3(vec2 p) {
+	// Chaque octave est tournée pour que la grille du bruit ne se voie pas.
+	vec2 q = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p;
+	vec2 r = mat2(vec2(0.28, 0.96), vec2(-0.96, 0.28)) * p;
+	return 0.60 * bruit(p) + 0.28 * bruit(q * 2.13 + 17.0) + 0.12 * bruit(r * 4.71 + 41.0);
+}
+
+// Matière façon décor d'anime peint : taches douces, grain de pinceau, coulures sous les
+// rebords des murs, usure des sols. Le tout s'efface avec la distance.
+vec3 matiere_peinte(vec3 c, float dist) {
+	float pres = 1.0 - smoothstep(25.0, 110.0, dist);
+	if (pres <= 0.0) {
+		return c;
+	}
+	bool mur = vertical > 0.5;
+	// Coordonnées sur la surface : le long du mur (x + z) et en hauteur, ou au sol.
+	vec2 p = mur ? vec2(pos_monde.x + pos_monde.z, pos_monde.y) : pos_monde.xz;
+	// Les bruits sont recentrés et étirés vers [-1, 1] : leur moyenne reste près de 0,5.
+	float taches = clamp((bruit3(p * 0.45) - 0.5) * 2.6, -1.0, 1.0);
+	vec2 pt = mat2(vec2(0.8, 0.6), vec2(-0.6, 0.8)) * p;
+	float grain = (bruit(pt * 7.0) - 0.5) * 2.0;
+	float touches = (bruit(mur ? vec2(p.x * 0.7, p.y * 3.5) : pt * vec2(0.8, 2.6)) - 0.5) * 2.0;
+	float fin = 1.0 - smoothstep(8.0, 30.0, dist);
+	float f = 1.0 + 0.10 * taches + 0.05 * grain * fin + 0.035 * touches;
+	if (mur && feuillage < 0.5) {
+		// Coulures verticales, comme le ruissellement de la pluie sous les rebords.
+		float coulure = smoothstep(0.58, 0.80, bruit(vec2(p.x * 2.2, p.y * 0.18)));
+		f -= 0.10 * coulure;
+	} else if (!mur) {
+		// Sol : zones d'usure plus sombres et reprises de teinte plus chaudes.
+		float usure = smoothstep(0.2, 0.8, clamp((bruit3(p * 0.12 + 7.0) - 0.5) * 2.6, -1.0, 1.0));
+		f -= 0.10 * usure;
+		c = mix(c, c * vec3(1.06, 1.0, 0.90), smoothstep(0.55, 0.75, bruit(p * 0.3 + 3.0)) * 0.7);
+		if (c.g > c.r * 1.1 && c.g > c.b * 1.25) {
+			// Pelouse : touffes plus sombres ou plus jaunes, et brins de près.
+			float touffes = smoothstep(0.3, 0.7, bruit3(p * 0.35 + 5.0));
+			c = mix(c * vec3(0.90, 0.96, 0.86), c * vec3(1.15, 1.10, 0.80), touffes);
+			f += 0.06 * (bruit(pt * 6.0) - 0.5) * (1.0 - smoothstep(5.0, 16.0, dist));
+		} else {
+			// Gravillons et mouchetures, seulement de près.
+			f += 0.07 * (hash2(floor(pt * 22.0)) - 0.5) * (1.0 - smoothstep(6.0, 18.0, dist));
+		}
+	}
+	// Légère variation de teinte (plus chaud ou plus froid) pour casser les aplats.
+	float t = (bruit(p * 0.2 + 11.0) - 0.5) * 2.0;
+	vec3 teinte = c * vec3(1.0 + 0.05 * t, 1.0, 1.0 - 0.05 * t);
+	return mix(c, teinte * f, pres * matiere);
 }
 
 float boite(vec2 p, vec2 a, vec2 b) {
@@ -650,6 +713,9 @@ void fragment() {
 			detail *= (0.96 + 0.06 * teinte) * (1.0 - 0.1 * clamp(joint, 0.0, 1.0));
 		}
 		c = mix(c, detail, proche);
+	}
+	if (matiere > 0.0) {
+		c = matiere_peinte(c, distance_vue);
 	}
 	ALBEDO = c;
 	EMISSION = c * lum * proche * nuit * 0.75;

@@ -14,6 +14,7 @@ const SENSIBILITE := 0.0025
 ## De combien le modèle descend pour que le bassin se pose sur l'assise d'un banc.
 const HAUTEUR_ASSISE := 0.33
 const Perso := preload("res://scripts/personnage.gd")
+const Sons := preload("res://scripts/sons.gd")
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
@@ -155,6 +156,8 @@ func geste(nom: String) -> void:
 		anim.speed_scale = 1.0
 		anim.play(nom, 0.2)
 		_geste = anim.get_animation(nom).length
+	if nom == "boire":
+		Sons.jouer("boire", -4.0)
 
 
 ## Assoit le roi à l'endroit donné, tourné selon `angle` (rotation du modèle autour de la verticale).

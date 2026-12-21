@@ -9,6 +9,8 @@ extends CanvasLayer
 signal effet(nom: String)
 signal termine
 
+const Sons := preload("res://scripts/sons.gd")
+
 const VITESSE := 55.0
 
 var ouvert := false
@@ -101,6 +103,7 @@ func _montrer(id: String) -> void:
 	var liste: Array = n.get("choix", [])
 	_texte.text = "" if not liste.is_empty() and String(n.get("texte", "")) == "…" else String(n.get("texte", ""))
 	_texte.visible = _texte.text != ""
+	Sons.dire(String(n.get("qui", "")), _texte.text)
 	choisi = 0
 	for i in liste.size():
 		var b := Button.new()
@@ -166,6 +169,7 @@ func fermer() -> void:
 		return
 	ouvert = false
 	visible = false
+	Sons.taire()
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = _souris
 	termine.emit()

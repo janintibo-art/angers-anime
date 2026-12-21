@@ -10,6 +10,7 @@ extends Node3D
 ## `-- --captures-intro` : enregistre une image de chaque plan dans user://captures puis
 ## quitte (pour les vérifications).
 
+const Sons := preload("res://scripts/sons.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Tas := preload("res://scripts/maillage.gd")
 
@@ -261,7 +262,7 @@ func _jouer() -> void:
 		_plan(Vector3(18.1, 1.2, 4.55), Vector3(18.45, 1.06, 5.38), 30.0)
 		_glisser(Vector3(18.25, 1.17, 4.6), 4.0)
 		_dire("Du guignolet. Sur l'étiquette, le dessin d'une belladone…")
-		if not await _attendre(4.0):
+		if not await _attendre(4.5):
 			return
 		await _image()
 		_plan(Vector3(16.6, 1.55, 3.2), Vector3(17.5, 1.42, 5.6), 38.0)
@@ -305,7 +306,7 @@ func _jouer() -> void:
 	if not await _attendre(1.2):
 		return
 	_dire("Il est le seul homme réel dans une ville dessinée. Et sa statue le regarde.")
-	if not await _attendre(2.5):
+	if not await _attendre(4.9):
 		return
 	await _image()
 	terminer()
@@ -464,6 +465,12 @@ func _fondu(cible: float, duree: float) -> void:
 
 func _dire(phrase: String) -> void:
 	sous_titre.text = phrase
+	# « Nom : « réplique » » : la voix du personnage ; sinon la voix off du narrateur.
+	var morceaux := phrase.split(" : ", true, 1)
+	if morceaux.size() == 2 and morceaux[1].begins_with("«"):
+		Sons.dire(morceaux[0], morceaux[1].trim_prefix("« ").trim_suffix(" »"))
+	else:
+		Sons.dire("Narrateur", phrase, false)
 
 
 func _troubler(force: float) -> void:
