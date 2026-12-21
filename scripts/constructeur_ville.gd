@@ -122,6 +122,20 @@ func _prisme(p: Array) -> void:
 	var graine := absi(int(premier[0] * 7.0 + premier[1] * 13.0)) % 500
 	var code := float(style + 256 * (famille + 32 * graine)) if style != 0 else 0.0
 	var no_mur := 0
+	# Mêmes règles entières que dans toon.gdshader, pour que le relief tombe juste.
+	var h_etage := 3.0 + 0.1 * float(graine % 7)
+	if famille == 1:
+		h_etage = 2.9
+	elif famille == 3:
+		h_etage = 3.4
+	elif famille == 4:
+		h_etage = 4.3
+	elif (graine / 7) % 4 == 1:
+		h_etage += 0.2
+	var etage_filant := 1 + (graine / 3) % 2
+	var avec_relief: bool = reglages.get("balcons", true)
+	var a_filant := avec_relief and (style & 1) != 0 and (famille == 0 or famille == 4) and (graine * 13 + 5) % 100 < 45 \
+			and (y1 - y0) > 3.0 * h_etage + 1.0 and y0 < 0.5
 	var points: Array[Vector2] = []
 	for anneau in anneaux:
 		for i in range(0, anneau.size(), 2):
@@ -173,8 +187,19 @@ func _prisme(p: Array) -> void:
 				var u2 := Vector2(code + 2048.0 * cote if style != 0 else 0.0, longueur)
 				var ua := Vector2(0, y1)
 				var ub := Vector2(longueur, y1)
-				m.bati.triangle(ba, bb, hb, normale, col, oa_bas, ob_bas, ob_haut, ua, ub, ub, u2)
-				m.bati.triangle(ba, hb, ha, normale, col, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
+				var filant_mur := a_filant and cote == 0 and longueur >= 3.0
+				var col_mur := col
+				if filant_mur:
+					col_mur = Color(col.r, col.g, col.b, 0.9 if etage_filant == 1 else 0.8)
+				m.bati.triangle(ba, bb, hb, normale, col_mur, oa_bas, ob_bas, ob_haut, ua, ub, ub, u2)
+				m.bati.triangle(ba, hb, ha, normale, col_mur, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
+				if filant_mur:
+					_balcon(m.bati, a, b, nn, longueur, etage_filant * h_etage, col)
+				if (style & 1) != 0 and cote != 1 and famille != 3 and y0 < 0.5 and longueur > 1.5 and y1 > 5.0:
+					var angle_c := atan2(-nn.y, nn.x)
+					var milieu_c := (a + b) * 0.5 + nn * 0.14
+					var teinte_c := Color(col.r * 0.9, col.g * 0.9, col.b * 0.9)
+					m.bati.boite(Vector3(milieu_c.x, y1 - 0.2, milieu_c.y), Vector3(0.28, 0.3, longueur + 0.28), teinte_c, angle_c)
 				haut_contour[a] = oa_haut
 				if (style & 2) != 0 and cote == 0 and longueur >= 4.0 and y1 - y0 >= 5.5 and y0 < 0.5:
 					_devantures(m.bati, a, b, nn, longueur, graine * 31 + no_mur * 7)
@@ -192,6 +217,43 @@ func _prisme(p: Array) -> void:
 			m.bati.triangle(pa, pb, pc, Vector3.UP, col, haut_contour.get(a, Vector3.UP),
 					haut_contour.get(b, Vector3.UP), haut_contour.get(c, Vector3.UP),
 					Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, code_toit)
+
+
+## Balcon filant en vrai relief : dalle, consoles et garde-corps ajouré.
+## Sans collision : il est à hauteur d'étage, au-dessus des têtes.
+func _balcon(tas: Tas, a: Vector2, b: Vector2, nn: Vector2, longueur: float, y: float, col: Color) -> void:
+	var dir := (b - a) / longueur
+	var dehors := Vector3(nn.x, 0, nn.y)
+	var le_long := Vector3(dir.x, 0, dir.y)
+	var angle := atan2(-nn.y, nn.x)
+	var portee := 0.75
+	var d0 := a + dir * 0.2
+	var long_b := longueur - 0.4
+	var milieu := a + dir * (longueur * 0.5)
+	var pierre := Color(col.r * 0.86, col.g * 0.86, col.b * 0.86)
+	tas.boite(Vector3(milieu.x, y - 0.07, milieu.y) + dehors * (portee * 0.5), Vector3(portee, 0.14, long_b), pierre, angle)
+	var n_consoles := maxi(int(long_b / 2.8), 1) + 1
+	for i in n_consoles:
+		var p := d0 + dir * (0.15 + (long_b - 0.3) * float(i) / float(n_consoles - 1))
+		tas.boite(Vector3(p.x, y - 0.3, p.y) + dehors * 0.25, Vector3(0.5, 0.32, 0.18), pierre, angle)
+	# Garde-corps : trois panneaux ajourés (style 8), visibles des deux côtés.
+	var base := Vector3(d0.x, y, d0.y)
+	var coin0 := base + dehors * (portee - 0.05)
+	var coin1 := coin0 + le_long * long_b
+	var fin := base + le_long * long_b
+	var haut := Vector3(0, 1.0, 0)
+	var u2 := Vector2(8, 0)
+	var zero := Vector3.ZERO
+	var noir := Color(0.12, 0.12, 0.16)
+	var panneaux := [[base, coin0, portee - 0.05, -le_long], [coin0, coin1, long_b, dehors], [coin1, fin, portee - 0.05, le_long]]
+	for pan in panneaux:
+		var p0: Vector3 = pan[0]
+		var p1: Vector3 = pan[1]
+		var l: float = pan[2]
+		var nrm: Vector3 = pan[3]
+		for sens in [nrm, -nrm]:
+			tas.triangle(p0, p1, p1 + haut, sens, noir, zero, zero, zero, Vector2(0, 0), Vector2(l, 0), Vector2(l, 1), u2)
+			tas.triangle(p0, p1 + haut, p0 + haut, sens, noir, zero, zero, zero, Vector2(0, 0), Vector2(l, 1), Vector2(0, 1), u2)
 
 
 const TEINTES_STORE: Array[Color] = [Color(0.80, 0.26, 0.30), Color(0.22, 0.45, 0.66), Color(0.25, 0.55, 0.35),

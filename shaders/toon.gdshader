@@ -6,7 +6,7 @@ render_mode cull_back, specular_disabled;
 // UV2 : x = style + 256 * (famille + 8 * (cote + 4 * graine)), y = longueur du mur (m)
 // Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi, 6 moellon.
 // Côtés : 0 rue, 1 pignon aveugle, 2 cour.
-// Styles : 1 fenêtres, 2 commerce, 4 église, 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
+// Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
 
 uniform vec3 couleur_ombre : source_color = vec3(0.66, 0.68, 0.90);
 uniform float douceur : hint_range(0.001, 0.3) = 0.04;
@@ -83,6 +83,15 @@ void fragment() {
 	}
 	int code = int(code_plat + 0.5);
 	int style = code % 256;
+	if (style == 8) {
+		// Garde-corps en fer forgé : barreaux, lisses et volutes, le reste est ajouré.
+		float fer = step(0.72, fract(UV.x * 9.0)) + step(0.9, UV.y) + step(UV.y, 0.07)
+				+ step(abs(fract(UV.x * 1.5) - 0.5), 0.05) * step(UV.y, 0.72) * step(0.5, UV.y);
+		if (fer < 0.5) {
+			discard;
+		}
+		c = vec3(0.12, 0.12, 0.16);
+	}
 	int famille = (code / 256) % 8;
 	int cote = (code / 2048) % 4;
 	float graine = float(code / 8192);
@@ -109,7 +118,7 @@ void fragment() {
 			int st = cote == 2 ? style - (style & 2) : style;
 			// Paramètres propres à chaque bâtiment, tirés de sa graine.
 			float cellule = mix(2.4, 3.4, hash1(graine * 1.1));
-			float h_etage = mix(3.0, 3.6, hash1(graine * 2.3));
+			float h_etage = 3.0 + 0.1 * float(int(graine) % 7);
 			float largeur_f = mix(0.34, 0.46, hash1(graine * 3.7));
 			bool cintre = hash1(graine * 4.1) > 0.7;
 			bool avec_volets = volets && hash1(graine * 5.3) > 0.35;
@@ -119,7 +128,7 @@ void fragment() {
 			if (famille == 4) { cellule = 3.6; h_etage = 4.3; cintre = true; avec_volets = false; }
 			if (famille == 6) { largeur_f = min(largeur_f, 0.38); }
 			// Caractère propre à chaque immeuble : type de fenêtre, décor et appareil de pierre.
-			float type_f = floor(hash1(graine * 24.7) * 4.0);
+			float type_f = float((int(graine) / 7) % 4);
 			float decor = floor(hash1(graine * 25.9) * 4.0);
 			float appareil = floor(hash1(graine * 26.3) * 4.0);
 			if (famille == 1 || famille == 3 || famille == 4) {
@@ -145,8 +154,9 @@ void fragment() {
 			float garage_idx = floor(hash1(graine * 14.3) * n);
 			bool a_garage = hash1(graine * 15.7) > 0.6 && n >= 3.0 && garage_idx != porte_idx && famille != 4;
 			bool cochere = (famille == 0 || famille == 4 || famille == 6) && hash1(graine * 16.9) > 0.68 && cellule > 2.6;
-			bool filant = balcons && cote == 0 && (famille == 0 || famille == 4) && hash1(graine * 17.3) > 0.5 && y_haut > 3.0 * h_etage + 1.0;
-			float etage_filant = hash1(graine * 18.1) > 0.5 ? 2.0 : 1.0;
+			// Le balcon filant est posé en vrai relief par le constructeur, qui le signale dans COLOR.a.
+			bool filant = COLOR.a > 0.75 && COLOR.a < 0.95;
+			float etage_filant = COLOR.a < 0.85 ? 2.0 : 1.0;
 			bool bandes = famille == 3 && hash1(graine * 11.3) > 0.45 && y_haut > 11.0;
 
 			// Fond du mur selon la famille.
@@ -379,12 +389,6 @@ void fragment() {
 				if (filant && etage == etage_filant) {
 					if (fy < 0.035) {
 						detail = c * 0.76;
-					} else if (fy < 0.30) {
-						float barreau = step(0.74, fract(u * 9.0));
-						float volute = step(abs(fract(u * 1.5) - 0.5), 0.06) * step(fy, 0.22);
-						if (barreau + volute + step(0.27, fy) > 0.5) {
-							detail = vec3(0.12, 0.12, 0.16);
-						}
 					}
 				} else if (filant && etage == etage_filant - 1.0 && fy > 0.9 && abs(abs(fx - 0.5) - 0.38) < 0.035) {
 					detail = c * 0.74;

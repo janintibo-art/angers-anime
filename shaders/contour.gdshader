@@ -8,7 +8,10 @@ uniform float epaisseur_max = 0.45;
 uniform bool normales_lissees = true;
 uniform float vent = 0.0;
 
+varying flat float code_plat;
+
 void vertex() {
+	code_plat = UV2.x;
 	vec3 n = normales_lissees ? CUSTOM0.xyz : NORMAL;
 	if (vent > 0.0 && VERTEX.y > 2.2) {
 		vec3 base = MODEL_MATRIX[3].xyz;
@@ -23,5 +26,9 @@ void vertex() {
 }
 
 void fragment() {
+	// Pas de contour plein derrière les garde-corps ajourés.
+	if (int(code_plat + 0.5) % 256 == 8) {
+		discard;
+	}
 	ALBEDO = couleur_contour;
 }
