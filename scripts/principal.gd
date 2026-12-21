@@ -15,6 +15,14 @@ var en_vr := false
 var ville: Node3D
 var soleil: DirectionalLight3D
 var reglages: Dictionary
+var env: Environment
+var mat_ciel: ShaderMaterial
+var halos: Node3D
+
+## Ambiances : 0 jour, 1 heure dorée, 2 nuit. F3 pour changer,
+## ou lancer avec `-- --ambiance=doree` (jour, doree, nuit).
+const AMBIANCES := ["Jour", "Heure dorée", "Nuit"]
+static var ambiance := -1
 
 
 func _ready() -> void:
@@ -31,13 +39,118 @@ func _ready() -> void:
 	add_child(vie)
 	vie.peupler(ville.get_meta("lignes", {}), ville.get_meta("reperes", []))
 	print("Ville construite en %d ms" % (Time.get_ticks_msec() - debut))
+	_halos(donnees.get("objets", {}).get("lampadaire", []))
+	if ambiance < 0:
+		ambiance = 0
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--ambiance="):
+				ambiance = maxi(["jour", "doree", "nuit"].find(a.trim_prefix("--ambiance=").to_lower()), 0)
+	_appliquer_ambiance()
 	_placer_joueur()
+
+
+func ambiance_suivante() -> void:
+	ambiance = (ambiance + 1) % AMBIANCES.size()
+	_appliquer_ambiance()
+
+
+## Règle le soleil (ou la lune), le ciel, la brume et l'éclairage des fenêtres.
+func _appliquer_ambiance() -> void:
+	var fp := RenderingServer.get_current_rendering_method() == "forward_plus"
+	var nuit := 0.0
+	match ambiance:
+		1:
+			nuit = 0.25
+			soleil.rotation_degrees = Vector3(-15, -62, 0)
+			soleil.light_color = Color(1.0, 0.72, 0.45)
+			soleil.light_energy = 1.0 if fp else 0.78
+			env.ambient_light_color = Color(0.86, 0.70, 0.74)
+			env.ambient_light_energy = 0.36 if fp else 0.26
+			env.fog_light_color = Color(1.0, 0.80, 0.64)
+			env.fog_density = 0.0011
+			_ciel(Color(0.24, 0.36, 0.74), Color(1.0, 0.72, 0.45), Color(0.85, 0.66, 0.56), Color(1.0, 0.86, 0.70), Color(0.80, 0.56, 0.64), 0.0, Color(1.0, 0.85, 0.6))
+		2:
+			nuit = 1.0
+			soleil.rotation_degrees = Vector3(-52, 40, 0)
+			soleil.light_color = Color(0.55, 0.65, 1.0)
+			soleil.light_energy = 0.34 if fp else 0.27
+			env.ambient_light_color = Color(0.30, 0.36, 0.64)
+			env.ambient_light_energy = 0.55 if fp else 0.42
+			env.fog_light_color = Color(0.10, 0.13, 0.27)
+			env.fog_density = 0.0009
+			_ciel(Color(0.02, 0.04, 0.12), Color(0.10, 0.15, 0.32), Color(0.05, 0.06, 0.12), Color(0.30, 0.35, 0.52), Color(0.11, 0.14, 0.27), 1.0, Color(0.95, 0.97, 1.0))
+		_:
+			soleil.rotation_degrees = Vector3(-48, -35, 0)
+			soleil.light_color = Color(1.0, 0.97, 0.9)
+			soleil.light_energy = 0.95 if fp else 0.72
+			env.ambient_light_color = Color(0.78, 0.82, 0.95)
+			env.ambient_light_energy = 0.3 if fp else 0.2
+			env.fog_light_color = Color(0.76, 0.86, 0.97)
+			env.fog_density = 0.0007
+			_ciel(Color(0.20, 0.47, 0.92), Color(0.70, 0.86, 0.98), Color(0.78, 0.84, 0.90), Color(1, 1, 1), Color(0.74, 0.80, 0.94), 0.0, Color(1.0, 0.95, 0.85))
+	env.volumetric_fog_albedo = env.fog_light_color.lightened(0.2)
+	if env.glow_enabled:
+		env.glow_intensity = lerpf(0.35, 0.9, nuit)
+		env.glow_hdr_threshold = lerpf(1.05, 0.9, nuit)
+	RenderingServer.global_shader_parameter_set("nuit", nuit)
+	if halos:
+		halos.visible = nuit > 0.0
+
+
+func _ciel(haut: Color, horizon: Color, bas: Color, clair: Color, ombre: Color, etoiles: float, astre: Color) -> void:
+	mat_ciel.set_shader_parameter("haut", haut)
+	mat_ciel.set_shader_parameter("horizon", horizon)
+	mat_ciel.set_shader_parameter("bas", bas)
+	mat_ciel.set_shader_parameter("nuage_clair", clair)
+	mat_ciel.set_shader_parameter("nuage_ombre", ombre)
+	mat_ciel.set_shader_parameter("etoiles", etoiles)
+	mat_ciel.set_shader_parameter("couleur_astre", astre)
+
+
+## Halos des lampadaires : une flaque de lumière au sol et une lueur autour de chaque lanterne.
+func _halos(lampadaires: Array) -> void:
+	if lampadaires.is_empty():
+		return
+	halos = Node3D.new()
+	halos.name = "Halos"
+	add_child(halos)
+	var shader_halo := preload("res://shaders/halo.gdshader")
+	for sorte in 2:
+		var mat := ShaderMaterial.new()
+		mat.shader = shader_halo
+		mat.set_shader_parameter("face_camera", sorte == 1)
+		mat.set_shader_parameter("force", 0.42 if sorte == 0 else 0.9)
+		var mesh: Mesh
+		if sorte == 0:
+			var plan := PlaneMesh.new()
+			plan.size = Vector2(11, 11)
+			mesh = plan
+		else:
+			var carre := QuadMesh.new()
+			carre.size = Vector2(1.7, 1.7)
+			mesh = carre
+		mesh.surface_set_material(0, mat)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = mesh
+		mm.instance_count = lampadaires.size()
+		for i in lampadaires.size():
+			var l: Array = lampadaires[i]
+			var tete := Basis(Vector3.UP, float(l[2])) * Vector3(0.7, 0.0, 0.0)
+			var p := Vector3(l[0], 0.3 if sorte == 0 else 3.62, l[1]) + tete
+			mm.set_instance_transform(i, Transform3D(Basis(), p))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		halos.add_child(mmi)
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2 and not en_vr:
 		Qualite.changer()
 		get_tree().reload_current_scene()
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
+		ambiance_suivante()
 
 
 ## Touches définies par position physique : ZQSD sur AZERTY = WASD sur QWERTY.
@@ -90,10 +203,10 @@ func _demarrer_vr() -> bool:
 
 func _environnement() -> void:
 	var ciel := Sky.new()
-	var mat_ciel := ShaderMaterial.new()
+	mat_ciel = ShaderMaterial.new()
 	mat_ciel.shader = preload("res://shaders/ciel.gdshader")
 	ciel.sky_material = mat_ciel
-	var env := Environment.new()
+	env = Environment.new()
 	env.background_mode = Environment.BG_SKY
 	env.sky = ciel
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
@@ -166,6 +279,7 @@ func _placer_joueur() -> void:
 		j.tactile = t
 		t.camera_libre_demandee.connect(j.basculer_camera_libre)
 		t.lieu_suivant_demande.connect(j.lieu_suivant)
+		t.ambiance_demandee.connect(ambiance_suivante)
 	if not en_vr:
 		_aide()
 
@@ -184,7 +298,7 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nSouris : regarder   F : caméra libre   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
+		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nSouris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
 	c.add_child(l)
 	add_child(c)
 	var credits := Label.new()

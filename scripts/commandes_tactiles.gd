@@ -4,6 +4,7 @@ extends CanvasLayer
 
 signal camera_libre_demandee
 signal lieu_suivant_demande
+signal ambiance_demandee
 
 const RAYON := 110.0
 
@@ -38,6 +39,7 @@ func _ready() -> void:
 	add_child(boite)
 	boite.add_child(_bouton_texte("Lieu suivant", func(): lieu_suivant_demande.emit()))
 	boite.add_child(_bouton_texte("Caméra libre", func(): camera_libre_demandee.emit()))
+	boite.add_child(_bouton_texte("Ambiance", func(): ambiance_demandee.emit()))
 	boite.add_child(_bouton_texte("Sauter", func(): _saut = true))
 
 

@@ -17,6 +17,8 @@ uniform float distance_details = 300.0;
 uniform bool volets = true;
 uniform bool balcons = true;
 uniform float vent = 0.0;
+// 0 le jour, 1 la nuit : allume les fenêtres et les vitrines.
+global uniform float nuit;
 
 varying vec3 pos_monde;
 varying float vertical;
@@ -81,6 +83,7 @@ void vertex() {
 
 void fragment() {
 	vec3 c = COLOR.rgb;
+	float lum = 0.0;
 	if (COLOR.a < 0.5 && vertical > 0.5) {
 		float b = step(0.70, fract(pos_monde.y / hauteur_bande));
 		c = mix(c, couleur_bande, b);
@@ -266,6 +269,12 @@ void fragment() {
 					}
 				} else if (fy > 0.32 && fy < 0.9) {
 					detail = vitre(vec2(fx, (fy - 0.32) / 0.58), hash1(graine + etage));
+					if (hash1(g * 5.1) > 0.5) {
+						lum = 1.0;
+						detail = mix(detail, vec3(0.95, 0.95, 0.85), nuit * 0.7);
+					} else {
+						detail *= 1.0 - 0.7 * nuit;
+					}
 					if (fx < 0.035 || fx > 0.965) { detail = vec3(0.35, 0.38, 0.44); }
 				} else {
 					detail = allege;
@@ -285,7 +294,8 @@ void fragment() {
 					else if (type_v == 2.0) { pa = 0.49; pb = 0.51; base = 0.12; }
 					else if (type_v == 3.0) { pa = 0.35; pb = 0.65; }
 					if (boite(vec2(fx, fy), vec2(0.06, 0.04), vec2(0.94, 0.74)) > 0.5) {
-						detail = vitre(vec2((fx - 0.06) / 0.88, (fy - 0.04) / 0.7), g);
+						detail = mix(vitre(vec2((fx - 0.06) / 0.88, (fy - 0.04) / 0.7), g), vec3(1.0, 0.90, 0.70), nuit * 0.6);
+						lum = 1.0;
 						if (boite(vec2(fx, fy), vec2(pa, 0.04), vec2(pb, type_v == 2.0 ? 0.74 : 0.6)) > 0.5) {
 							detail = devanture ? store * 0.6 : vec3(0.30, 0.22, 0.20);
 							if (type_v == 3.0 && fy > 0.16 && abs(abs(fx - 0.5) - 0.07) < 0.055) {
@@ -380,6 +390,11 @@ void fragment() {
 							// Intérieur sombre.
 							verre_c *= 0.72;
 						}
+						bool allume = hash1(g * 7.7 + graine) > 0.45;
+						if (nuit > 0.0) {
+							verre_c = mix(verre_c, allume ? vec3(1.0, 0.80, 0.48) * (0.8 + 0.3 * hash1(g * 3.1)) : verre_c * 0.25, nuit);
+						}
+						lum = allume ? verre : 0.0;
 						detail = mix(bois, verre_c, verre);
 						float petits_bois = famille == 1 ? 6.0 : (type_f == 3.0 ? 3.0 : 2.0);
 						float pb_y = famille == 1 ? 4.0 : (type_f == 1.0 ? 3.0 : (type_f == 2.0 ? 1.0 : 2.0));
@@ -516,6 +531,7 @@ void fragment() {
 		c = mix(c, detail, proche);
 	}
 	ALBEDO = c;
+	EMISSION = c * lum * proche * nuit * 0.75;
 }
 
 void light() {

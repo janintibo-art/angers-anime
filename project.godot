@@ -37,6 +37,13 @@ anti_aliasing/quality/msaa_3d.mobile=1
 lights_and_shadows/directional_shadow/size=4096
 lights_and_shadows/directional_shadow/size.mobile=2048
 
+[shader_globals]
+
+nuit={
+"type": "float",
+"value": 0.0
+}
+
 [xr]
 
 openxr/enabled=false

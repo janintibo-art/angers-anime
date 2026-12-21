@@ -81,7 +81,7 @@ func _captures() -> void:
 		["cathedrale", 2, Vector3(0, 0, 0), 0.0],
 	]
 	var reperes: Array = joueur.reperes
-	for i in reperes.size():
+	for i in (0 if OS.get_cmdline_user_args().has("--sans-sol") else reperes.size()):
 		joueur.aller_au_lieu(i)
 		joueur.lacet = atan2(joueur.global_position.x - reperes[i][1], joueur.global_position.z - reperes[i][2])
 		joueur.tangage = -0.12
