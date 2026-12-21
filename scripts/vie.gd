@@ -6,6 +6,7 @@ extends Node3D
 
 const Tas := preload("res://scripts/maillage.gd")
 const Perso := preload("res://scripts/personnage.gd")
+const Modeles := preload("res://scripts/modeles.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 
@@ -53,6 +54,7 @@ class Mobile:
 	var wagons: Array = []
 	var jambes: Array = []
 	var modele: Node3D = null
+	var rame_blender := false
 	var phase := 0.0
 
 
@@ -143,14 +145,25 @@ func _tram(chemin: Chemin, i: int) -> void:
 	t.boite(Vector3(0, 3.3, 0), Vector3(1.6, 0.25, 6.0), c(0xB9BEC8))
 	t.boite(Vector3(0, 3.65, 0), Vector3(0.1, 0.5, 1.4), c(0x50545C))
 	var mesh := t.maillage(true)
+	var teinte_ligne := {Modeles.MAGENTA: couleur_ligne}
+	var mesh_tete: ArrayMesh = Modeles.maillage("tram_tete", teinte_ligne)
+	var mesh_milieu: ArrayMesh = Modeles.maillage("tram_milieu", teinte_ligne)
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(2.4, 3.2, 10.0)
 	for k in 3:
 		var w := Node3D.new()
 		add_child(w)
-		_instance(mesh, w)
+		var retourne := false
+		if mesh_tete and mesh_milieu:
+			# Deux motrices à nez arrondi encadrent la rame du milieu ; la seconde est retournée.
+			var mi_w := _instance(mesh_milieu if k == 1 else mesh_tete, w)
+			mi_w.position.y = -0.15
+			retourne = k == 2
+			m.rame_blender = true
+		else:
+			_instance(mesh, w)
 		var corps := _corps(forme, 1.7)
-		m.wagons.append([w, corps])
+		m.wagons.append([w, corps, retourne])
 	mobiles.append(m)
 
 
@@ -169,6 +182,11 @@ func _bouger_tram(m: Mobile, delta: float) -> void:
 		var p: Vector3 = r[0]
 		var dir: Vector3 = r[1]
 		var t := Transform3D(Basis.looking_at(dir, Vector3.UP), p + Vector3(0, 0.15, 0))
+		if m.rame_blender:
+			var vers: Vector3 = dir * m.sens * (-1.0 if m.wagons[k][2] else 1.0)
+			(m.wagons[k][0] as Node3D).global_transform = Transform3D(Basis.looking_at(vers, Vector3.UP), p + Vector3(0, 0.15, 0))
+			(m.wagons[k][1] as AnimatableBody3D).global_transform = t
+			continue
 		(m.wagons[k][0] as Node3D).global_transform = t
 		(m.wagons[k][1] as AnimatableBody3D).global_transform = t
 
@@ -205,7 +223,9 @@ func _voiture(chemin: Chemin) -> void:
 			t.boule(Vector3(x + 0.05 * signf(x), 0.33, z), Vector3(0.1, 0.18, 0.18), c(0xB8BCC6), 8, 4)
 	m.noeud = Node3D.new()
 	add_child(m.noeud)
-	_instance(t.maillage(true), m.noeud)
+	var genre: String = ["voiture_citadine", "voiture_berline", "voiture_citadine", "voiture_utilitaire", "voiture_berline"][alea.randi() % 5]
+	var mesh_blender: ArrayMesh = Modeles.maillage(genre, {Modeles.BLANC: carrosserie})
+	_instance(mesh_blender if mesh_blender else t.maillage(true), m.noeud)
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(1.8, 1.4, 4.2)
 	m.corps = _corps(forme, 0.7)

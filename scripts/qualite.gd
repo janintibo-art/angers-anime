@@ -51,7 +51,7 @@ static func reglages() -> Dictionary:
 				"distance_details": 70.0, "distance_objets": 110.0, "distance_vie": 90.0,
 				"vegetation": 0.25, "cheminees": false, "passants": 18, "voitures": 6,
 				"trams": 2, "oiseaux": 1, "ssao": false, "lueur": false, "brume_volumetrique": false,
-				"volets": false, "balcons": false,
+				"volets": false, "balcons": false, "arbres_detailles": false,
 			}
 		MOYENNE:
 			return {
@@ -59,7 +59,7 @@ static func reglages() -> Dictionary:
 				"distance_details": 140.0, "distance_objets": 200.0, "distance_vie": 160.0,
 				"vegetation": 0.5, "cheminees": true, "passants": 40, "voitures": 12,
 				"trams": 2, "oiseaux": 2, "ssao": false, "lueur": false, "brume_volumetrique": false,
-				"volets": true, "balcons": false,
+				"volets": true, "balcons": false, "arbres_detailles": false,
 			}
 		HAUTE:
 			return {

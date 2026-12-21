@@ -4,6 +4,7 @@ extends RefCounted
 ## Chaque morceau de 160 m reçoit ses maillages et ses collisions.
 ## Le niveau de qualité (scripts/qualite.gd) règle la quantité de détails.
 
+const Modeles := preload("res://scripts/modeles.gd")
 const TAILLE_MORCEAU := 160.0
 const COUCHE_DECOR := 1
 const STYLE_ARDOISE := 32
@@ -586,7 +587,17 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_colors = true
-		mm.mesh = (especes[sp] as Tas).maillage(true)
+		var nom_modele: String = ["arbre_tilleul", "arbre_platane", "arbre_conifere"][sp] + ("" if reglages.get("arbres_detailles", true) else "_leger")
+		var maillage_blender: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, 1) if reglages.get("modeles_blender", true) else null
+		var maillage_tronc: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, 2) if maillage_blender else null
+		var mm_tronc: MultiMesh = null
+		if maillage_tronc:
+			# Les troncs sont à part, sans la teinte verte donnée à chaque feuillage.
+			mm_tronc = MultiMesh.new()
+			mm_tronc.transform_format = MultiMesh.TRANSFORM_3D
+			mm_tronc.mesh = maillage_tronc
+			mm_tronc.instance_count = liste.size()
+		mm.mesh = maillage_blender if maillage_blender else (especes[sp] as Tas).maillage(true)
 		mm.instance_count = liste.size()
 		for k in liste.size():
 			var i: int = liste[k]
@@ -594,6 +605,8 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 			var e: float = a[2]
 			var t := Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], 0, a[1]))
 			mm.set_instance_transform(k, t)
+			if mm_tronc:
+				mm_tronc.set_instance_transform(k, t)
 			var teinte: Color = vert_conifere[i % 2] if sp == 2 else verts[int(a[3]) % verts.size()]
 			mm.set_instance_color(k, teinte)
 			var cs := CollisionShape3D.new()
@@ -605,6 +618,12 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 		mmi.multimesh = mm
 		mmi.material_override = mat_arbre
 		racine.add_child(mmi)
+		if mm_tronc:
+			var mmi_t := MultiMeshInstance3D.new()
+			mmi_t.name = "Troncs_%d" % sp
+			mmi_t.multimesh = mm_tronc
+			mmi_t.material_override = mat_arbre
+			racine.add_child(mmi_t)
 	racine.add_child(corps)
 
 

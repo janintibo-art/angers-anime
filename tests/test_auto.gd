@@ -112,7 +112,7 @@ func _test_interieurs() -> void:
 func _captures() -> void:
 	DirAccess.make_dir_recursive_absolute("user://captures")
 	# Portraits du personnage modelé dans Blender : de face au repos, de trois quarts en course.
-	if joueur.corps_visuel.has_meta("anim"):
+	if joueur.corps_visuel.has_meta("anim") and not OS.get_cmdline_user_args().has("--decor-seul"):
 		joueur.aller_au_lieu(5)
 		var anim_j: AnimationPlayer = joueur.corps_visuel.get_meta("anim")
 		var longueur_bras: float = joueur.bras.spring_length
@@ -154,6 +154,63 @@ func _captures() -> void:
 			joueur.corps_visuel.visible = true
 			joueur.bras.spring_length = longueur_bras
 	if OS.get_cmdline_user_args().has("--perso-seul"):
+		return
+	# Décor modelé dans Blender : arbres, voitures garées, voiture en marche, tram.
+	var cibles := []
+	for sp in 3:
+		var mmi_a := principal.ville.find_child("Arbres_%d" % sp, true, false) as MultiMeshInstance3D
+		if mmi_a:
+			var meilleur := Vector3.ZERO
+			for k in mini(mmi_a.multimesh.instance_count, 400):
+				var o := mmi_a.multimesh.get_instance_transform(k).origin
+				if meilleur == Vector3.ZERO or o.distance_to(Vector3(315, 0, -75)) < meilleur.distance_to(Vector3(315, 0, -75)):
+					meilleur = o
+			cibles.append(["arbre_%d" % sp, meilleur + Vector3(0, 1.8, 0), 14.0])
+	for n_v in principal.ville.find_children("Mobilier_voiture_*", "MultiMeshInstance3D", true, false):
+		if cibles.size() < 6:
+			cibles.append(["garee_%d" % cibles.size(), (n_v as MultiMeshInstance3D).multimesh.get_instance_transform(0).origin + Vector3(0, 0.6, 0), 6.5])
+	var vie_d := principal.get_node_or_null("Vie")
+	if vie_d:
+		var tram_vu := false
+		var auto_vue := false
+		for mob in vie_d.mobiles:
+			if not mob.wagons.is_empty() and not tram_vu:
+				tram_vu = true
+				cibles.append(["tram", (mob.wagons[0][0] as Node3D).global_position + Vector3(0, 1.6, 0), 13.0])
+			elif mob.wagons.is_empty() and mob.modele == null and mob.jambes.is_empty() and mob.noeud and not auto_vue:
+				auto_vue = true
+				cibles.append(["voiture", mob.noeud.global_position + Vector3(0, 0.6, 0), 6.5])
+		vie_d.process_mode = Node.PROCESS_MODE_DISABLED
+	joueur.set_physics_process(false)
+	joueur.corps_visuel.visible = false
+	var bras_avant: float = joueur.bras.spring_length
+	joueur.bras.spring_length = 0.3
+	for cb in cibles:
+		var meilleure_dir := Vector3(1, 0, 0)
+		var espace := joueur.get_world_3d().direct_space_state
+		var libre_max := 0.0
+		for k in 12:
+			var dir_k := Vector3(cos(k * TAU / 12.0), 0.12, sin(k * TAU / 12.0)).normalized()
+			var rq := PhysicsRayQueryParameters3D.create(cb[1], cb[1] + dir_k * cb[2], 1)
+			var touche := espace.intersect_ray(rq)
+			var libre: float = cb[2] if touche.is_empty() else (touche.position as Vector3).distance_to(cb[1])
+			if libre > libre_max + 0.01:
+				libre_max = libre
+				meilleure_dir = dir_k
+		var pos_cam: Vector3 = cb[1] + meilleure_dir * maxf(libre_max - 0.6, 2.0)
+		joueur.global_position = pos_cam - Vector3(0, 1.55, 0)
+		joueur.lacet = atan2(meilleure_dir.x, meilleure_dir.z)
+		joueur.tangage = -asin(meilleure_dir.y)
+		for f in 5:
+			await get_tree().process_frame
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("user://captures/decor_%s.png" % cb[0])
+	joueur.bras.spring_length = bras_avant
+	joueur.corps_visuel.visible = true
+	joueur.set_physics_process(true)
+	if vie_d:
+		vie_d.process_mode = Node.PROCESS_MODE_INHERIT
+	if OS.get_cmdline_user_args().has("--decor-seul"):
 		return
 	var inter_c: Node3D = principal.get_node("Interieurs")
 	for id in inter_c.portes:

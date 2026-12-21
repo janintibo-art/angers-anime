@@ -5,6 +5,7 @@ extends RefCounted
 ## Tout est en MultiMesh par morceau de ville, avec une distance d'affichage
 ## qui dépend du niveau de qualité. Les objets solides ont une collision.
 
+const Modeles := preload("res://scripts/modeles.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const TAILLE_MORCEAU := 160.0
 
@@ -198,6 +199,23 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 				cs.shape = modele[1]
 				cs.transform = Transform3D(b, Vector3(o[0], modele[2], o[1]))
 				corps.add_child(cs)
+		if type_ == "voiture_garee" and Modeles.existe("voiture_citadine"):
+			# Trois carrosseries modelées dans Blender, réparties selon la place de stationnement.
+			var genres := ["voiture_citadine", "voiture_berline", "voiture_utilitaire"]
+			var par_genre := [[], [], []]
+			for i in liste.size():
+				var h := absi(int(liste[i][0] * 13.0 + liste[i][1] * 29.0)) % 10
+				par_genre[0 if h < 5 else (1 if h < 8 else 2)].append(i)
+			for g in 3:
+				var tr: Array[Transform3D] = []
+				var te: Array[Color] = []
+				for i in par_genre[g]:
+					tr.append(transfos[i])
+					te.append(teintes[i])
+				var mesh_g: ArrayMesh = Modeles.maillage(genres[g], {}, -PI * 0.5)
+				if mesh_g and not tr.is_empty():
+					_multimesh_par_morceau(racine, "Mobilier_" + genres[g], mesh_g, tr, te, mat, distance)
+			continue
 		_multimesh_par_morceau(racine, "Mobilier_" + type_, maillage, transfos, teintes, mat, distance)
 	if reglages.get("cheminees", true):
 		_cheminees(racine, donnees.get("cheminees", []), distance)
