@@ -124,7 +124,11 @@ func _captures() -> void:
 	DirAccess.make_dir_recursive_absolute("user://captures")
 	# Vues au niveau de la rue seulement (pour juger les matières) : -- --captures-seules --rue-seule
 	if OS.get_cmdline_user_args().has("--rue-seule"):
-		for i in (range(1) if OS.get_cmdline_user_args().has("--une") else range(6)):
+		var vues: Array = range(1) if OS.get_cmdline_user_args().has("--une") else range(6)
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--vues="):
+				vues = Array(a.trim_prefix("--vues=").split(",")).map(func(x): return int(x))
+		for i in vues:
 			joueur.aller_au_lieu(i)
 			joueur.tangage = -0.06
 			for f in 30:

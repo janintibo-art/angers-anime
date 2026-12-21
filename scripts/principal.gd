@@ -257,6 +257,9 @@ func _demarrer_vr() -> bool:
 	return false
 
 
+var we_attributs: CameraAttributesPractical = null
+
+
 func _environnement() -> void:
 	var ciel := Sky.new()
 	mat_ciel = ShaderMaterial.new()
@@ -286,17 +289,37 @@ func _environnement() -> void:
 		env.ssao_light_affect = 0.15
 	if forward_plus and reglages.get("brume_volumetrique", false):
 		env.volumetric_fog_enabled = true
-		env.volumetric_fog_density = 0.0006
+		env.volumetric_fog_density = 0.0003
 		env.volumetric_fog_albedo = Color(0.85, 0.9, 1.0)
 		env.volumetric_fog_length = 400.0
 		env.volumetric_fog_sky_affect = 0.0
 	env.adjustment_enabled = true
-	env.adjustment_saturation = 1.12
-	env.adjustment_contrast = 1.04
+	# Sur PC, couleurs plus franches : sans cela l'image Forward+ paraît délavée au soleil.
+	var vif := RenderingServer.get_current_rendering_method() == "forward_plus"
+	env.adjustment_saturation = 1.3 if vif else 1.12
+	env.adjustment_contrast = 1.1 if vif else 1.04
 	get_viewport().msaa_3d = reglages.get("msaa", Viewport.MSAA_2X)
+	# Anticrénelage de l'image (SMAA) en plus du MSAA : il lisse aussi les détails dessinés par
+	# le shader (joints, cadres de fenêtres, contours), que le MSAA ne touche pas.
+	if reglages.get("smaa", false):
+		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+	# Lumière qui rebondit (le soleil sur un mur clair éclaire un peu la rue).
+	if forward_plus and reglages.get("ssil", false):
+		env.ssil_enabled = true
+		env.ssil_radius = 6.0
+		env.ssil_intensity = 0.9
+	# Lointain légèrement flou, comme les décors peints des films d'animation.
+	if forward_plus and reglages.get("flou_lointain", false):
+		var cam_attr := CameraAttributesPractical.new()
+		cam_attr.dof_blur_far_enabled = true
+		cam_attr.dof_blur_far_distance = 260.0
+		cam_attr.dof_blur_far_transition = 200.0
+		cam_attr.dof_blur_amount = 0.05
+		we_attributs = cam_attr
 	RenderingServer.directional_shadow_atlas_set_size(int(reglages.get("taille_ombres", 2048)), true)
 	var we := WorldEnvironment.new()
 	we.environment = env
+	we.camera_attributes = we_attributs
 	add_child(we)
 	soleil = DirectionalLight3D.new()
 	soleil.rotation_degrees = Vector3(-48, -35, 0)
@@ -305,6 +328,7 @@ func _environnement() -> void:
 	soleil.shadow_enabled = reglages.get("ombres", true)
 	match Qualite.actuel():
 		Qualite.ULTRA:
+			RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
 			soleil.directional_shadow_max_distance = 450.0
 			soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 			soleil.shadow_blur = 1.5

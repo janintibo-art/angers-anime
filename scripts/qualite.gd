@@ -67,7 +67,7 @@ static func reglages() -> Dictionary:
 				"distance_details": 260.0, "distance_objets": 320.0, "distance_vie": 260.0,
 				"vegetation": 1.0, "cheminees": true, "passants": 90, "voitures": 22,
 				"trams": 3, "oiseaux": 3, "ssao": false, "lueur": true, "brume_volumetrique": false,
-				"volets": true, "balcons": true,
+				"volets": true, "balcons": true, "smaa": true,
 			}
 		_:
 			return {
@@ -75,5 +75,5 @@ static func reglages() -> Dictionary:
 				"distance_details": 450.0, "distance_objets": 600.0, "distance_vie": 450.0,
 				"vegetation": 1.0, "cheminees": true, "passants": 160, "voitures": 36,
 				"trams": 3, "oiseaux": 4, "ssao": true, "lueur": true, "brume_volumetrique": true,
-				"volets": true, "balcons": true,
+				"volets": true, "balcons": true, "smaa": true, "ssil": true, "flou_lointain": true,
 			}

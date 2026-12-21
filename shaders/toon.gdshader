@@ -101,7 +101,10 @@ vec3 matiere_peinte(vec3 c, float dist) {
 }
 
 float boite(vec2 p, vec2 a, vec2 b) {
-	return step(a.x, p.x) * step(p.x, b.x) * step(a.y, p.y) * step(p.y, b.y);
+	// Bords adoucis sur la largeur d'un pixel : les cadres et les vitres ne scintillent plus de loin.
+	vec2 w = max(fwidth(p) * 0.6, vec2(0.0001));
+	vec2 dedans = smoothstep(a - w, a + w, p) * (1.0 - smoothstep(b - w, b + w, p));
+	return dedans.x * dedans.y;
 }
 
 vec3 vitre(vec2 p, float g) {
@@ -178,11 +181,14 @@ void fragment() {
 	}
 	if (feuillage > 0.5) {
 		// Feuillage façon anime : dessous sombre, dessus clair, touffes éclairées.
-		float touffe = hash2(floor(pos_monde.xz * 1.6) + floor(pos_monde.y * 1.6));
+		// Touffes en bouquets arrondis (bruit doux sur deux plans croisés), plus de blocs carrés.
+		float touffe = 0.5 * bruit(vec2(pos_monde.x + 0.5 * pos_monde.z, pos_monde.y) * 1.9)
+			+ 0.5 * bruit(vec2(pos_monde.z - 0.5 * pos_monde.x, pos_monde.y) * 1.9 + 13.0);
+		touffe = smoothstep(0.30, 0.70, touffe);
 		float haut_f = smoothstep(-0.35, 0.45, normale_monde.y);
 		c = mix(c * vec3(0.62, 0.74, 0.78), c, haut_f);
-		c = mix(c, c * 1.16 + vec3(0.06, 0.07, 0.0), step(0.6, touffe) * step(0.25, normale_monde.y));
-		c = mix(c, c * 0.86, step(touffe, 0.22) * step(normale_monde.y, 0.5));
+		c = mix(c, c * 1.16 + vec3(0.06, 0.07, 0.0), smoothstep(0.58, 0.66, touffe) * smoothstep(0.15, 0.35, normale_monde.y));
+		c = mix(c, c * 0.86, (1.0 - smoothstep(0.24, 0.32, touffe)) * (1.0 - smoothstep(0.4, 0.6, normale_monde.y)));
 	}
 	int code = int(code_plat + 0.5);
 	int style = code % 256;
@@ -718,6 +724,9 @@ void fragment() {
 		c = matiere_peinte(c, distance_vue);
 	}
 	ALBEDO = c;
+	// Pas de reflet du ciel sur les aplats : sous Forward+, il voilait toute la ville d'un blanc bleuté.
+	SPECULAR = 0.0;
+	ROUGHNESS = 1.0;
 	EMISSION = c * lum * proche * nuit * 0.75;
 }
 
