@@ -33,6 +33,7 @@ var env: Environment
 var mat_ciel: ShaderMaterial
 var halos: Node3D
 var aide: CanvasLayer
+var _dernier_retour := -100000
 var tactile: CanvasLayer
 var statues: Array = []
 var voitures_garees: Array = []
@@ -49,6 +50,7 @@ static var ambiance := -1
 
 
 func _ready() -> void:
+	get_tree().quit_on_go_back = false   # voir _retour
 	_commandes()
 	en_vr = _demarrer_vr()
 	reglages = Qualite.reglages()
@@ -92,6 +94,8 @@ func _ready() -> void:
 	sons.name = "Sons"
 	add_child(sons)
 	sons.preparer(self, get_node("Joueur"))
+	if tactile:
+		tactile.son_demande.connect(sons.basculer_son)
 	# L'histoire (quêtes, dialogues, journal) et sa cinématique d'ouverture. Pas encore en VR :
 	# les dialogues s'affichent sur l'écran, que le casque ne montre pas.
 	if en_vr or Histoire.desactive:
@@ -113,6 +117,38 @@ func _cinematique(interieurs: Node3D) -> void:
 	cine.name = "Cinematique"
 	add_child(cine)
 	cine.lancer(self, get_node("Joueur"), interieurs)
+
+
+## Ce que le téléphone nous dit : Retour, départ vers une autre application, fermeture.
+func _notification(quoi: int) -> void:
+	match quoi:
+		NOTIFICATION_WM_GO_BACK_REQUEST:
+			_retour()
+		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
+			if histoire:
+				histoire.sauvegarder()   # Android peut fermer le jeu sans prévenir davantage
+		NOTIFICATION_APPLICATION_FOCUS_OUT:
+			if tactile:
+				tactile.relacher()
+
+
+## Le bouton Retour d'Android passe la cinématique ou referme ce qui est ouvert ; sinon, il faut
+## deux appuis pour quitter (Godot quittait au premier, en pleine partie).
+func _retour() -> void:
+	if has_node("Cinematique"):
+		get_node("Cinematique").terminer()
+		return
+	if (histoire and histoire.fermer_panneau()) or (tactile and tactile.fermer_menu()):
+		return
+	if Time.get_ticks_msec() - _dernier_retour < 2500:
+		if histoire:
+			histoire.sauvegarder()
+		get_tree().quit()
+		return
+	_dernier_retour = Time.get_ticks_msec()
+	if histoire:
+		histoire.annoncer("Encore une fois Retour pour quitter. La partie est sauvegardée.", 2.4)
+
 
 func ambiance_suivante() -> void:
 	ambiance = (ambiance + 1) % AMBIANCES.size()
@@ -375,7 +411,7 @@ func _placer_joueur() -> void:
 	j.reperes = reperes
 	add_child(j)
 	j.global_position = Vector3(depart[0], 0.2, depart[1])
-	if not en_vr and (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
+	if not en_vr and Tactile.actif():
 		var t := Tactile.new()
 		add_child(t)
 		tactile = t
@@ -401,7 +437,7 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés" % Qualite.NOMS[Qualite.actuel()] + lieux
+		l.text = "Angers - centre-ville, version %s   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés" % [ProjectSettings.get_setting("application/config/version", "?"), Qualite.NOMS[Qualite.actuel()]] + lieux
 	c.add_child(l)
 	add_child(c)
 	aide = c

@@ -358,8 +358,13 @@ func _pas_du_roi(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	# La lettre écrite sur la touche : M change de place entre AZERTY et QWERTY.
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
-		var coupe := not AudioServer.is_bus_mute(0)
-		AudioServer.set_bus_mute(0, coupe)
-		var histoire := principal.get_node_or_null("Histoire") if principal else null
-		if histoire and histoire.has_method("annoncer"):
-			histoire.annoncer("Son %s (touche M)" % ("coupé" if coupe else "remis"), 2.0)
+		basculer_son()
+
+
+## Coupe ou remet tout le son (touche M, ou le menu du téléphone).
+func basculer_son() -> void:
+	var coupe := not AudioServer.is_bus_mute(0)
+	AudioServer.set_bus_mute(0, coupe)
+	var histoire := principal.get_node_or_null("Histoire") if principal else null
+	if histoire and histoire.has_method("annoncer"):
+		histoire.annoncer("Son %s%s" % ["coupé" if coupe else "remis", "" if principal.get("tactile") else " (touche M)"], 2.0)

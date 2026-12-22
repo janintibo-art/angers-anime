@@ -15,7 +15,8 @@ func _ready() -> void:
 	# L'histoire n'est active que pour son propre test, avec une sauvegarde à part.
 	var Histoire := load("res://scripts/histoire.gd")
 	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule")
-			or OS.get_cmdline_user_args().has("--delits-seuls"))
+			or OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--tactile-seul"))
+	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls).
 	load("res://scripts/guet.gd").desactive = not OS.get_cmdline_user_args().has("--delits-seuls")
 	load("res://scripts/bagarre.gd").sans_bande = true
@@ -39,6 +40,12 @@ func _ready() -> void:
 		var hd: Node = await _attendre_histoire()
 		_test_donnees(hd)
 		await load("res://tests/test_delits.gd").new().lancer(self, hd)
+		Histoire.effacer_sauvegarde()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--tactile-seul"):
+		await load("res://tests/test_tactile.gd").new().lancer(self, await _attendre_histoire())
 		Histoire.effacer_sauvegarde()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)

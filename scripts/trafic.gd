@@ -397,7 +397,7 @@ func _placer(l: Label, p: Vector3, mot: String) -> void:
 	var pos := camera.unproject_position(p)
 	if camera.is_position_behind(p):
 		pos = Vector2(ecran.x - pos.x, ecran.y * 0.9)
-	pos = pos.clamp(Vector2(40, 130), ecran - Vector2(320 if survie.call("_tactile") else 120, 150))
+	pos = pos.clamp(Vector2(40, 130), ecran - Vector2(400 if survie.call("_tactile") else 120, 150))
 	var distance := p.distance_to(joueur.global_position)
 	l.position = pos - Vector2(36, 30)
 	l.text = "%s %d m" % [mot, int(distance)]

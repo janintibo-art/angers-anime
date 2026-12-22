@@ -70,8 +70,12 @@ pour lever l'impôt, J le journal, N cacher les noms, M couper le son, F1 l'aide
 Manette : stick gauche marcher, stick droit regarder, A sauter, Y caméra libre,
 RB lieu suivant.
 
-Android : pouce gauche = joystick, glisser à droite = regarder,
-boutons Sauter / Caméra libre / Lieu suivant.
+Android : pouce gauche = joystick (à fond pour courir), glisser ailleurs = regarder. Sous le pouce
+droit, « Sauter » et « Action », qui s'allume et dit ce qu'on peut faire (« Parler », « Monter »…).
+Poings levés, « Action » devient « Frapper » et « Parer » apparaît. En haut à droite : se battre, sac,
+journal, et « Menu » (lieu suivant, caméra libre, ambiance, noms des lieux, son). Dans un dialogue,
+toucher l'écran fait avancer. Le bouton Retour du téléphone referme ce qui est ouvert, et deux
+Retours de suite quittent le jeu.
 
 VR (Quest 3 et PCVR) : stick gauche avancer (clic du stick = courir),
 stick droit tourner par crans de 30°, B ou Y = lieu suivant.
@@ -92,6 +96,12 @@ Sans casque, la version PCVR démarre quand même en mode écran.
 Les 4 fichiers sont compilés par GitHub Actions à chaque envoi sur `main`
 (`.github/workflows/exports.yml` puis `outils/exporter.sh`). On les récupère
 dans l'onglet Releases du dépôt, version « derniere-version ».
+
+Les APK sont toujours signés avec la même clé de test (`outils/cle_de_test.keystore`) :
+une nouvelle version s'installe par-dessus l'ancienne, sans perdre la partie sauvegardée.
+(Les APK d'avant la v32 avaient chacun leur clé : les désinstaller une fois.)
+Le numéro de version est dans `project.godot` (`config/version`). On le lit dans le
+Menu du téléphone, et dans l'aide affichée au démarrage sur PC.
 
 ## Tester sur un PC Windows
 
@@ -134,13 +144,14 @@ scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/plan.gd        chemins à pied dans la ville (donnees/plan_pietons.json)
 scripts/sons.gd        musique, bruitages et voix
 scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
-scripts/commandes_tactiles.gd  joystick et boutons Android
+scripts/commandes_tactiles.gd  joystick et boutons du téléphone
 shaders/               toon, contours, eau, ciel
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap)
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
-tests/                 test automatique des collisions et captures
+tests/                 tests automatiques : collisions, histoire (--histoire-seule), délits (--delits-seuls),
+                       téléphone (--tactile-seul : tout le jeu au doigt, lancé par GitHub avant l'export)
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Godot © Juan Linietsky,

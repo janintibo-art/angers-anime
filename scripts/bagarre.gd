@@ -826,21 +826,7 @@ func _process(_delta: float) -> void:
 
 
 func _boutons() -> void:
-	_bouton_garde = survie.equipement.call("_bouton", "Se battre", basculer_garde)
-	_bouton_garde.anchor_left = 1.0
-	_bouton_garde.anchor_right = 1.0
-	_bouton_garde.offset_left = -470
-	_bouton_garde.offset_right = -214
-	_bouton_garde.offset_top = 180
-	_bouton_garde.offset_bottom = 254
-	_bouton_parer = survie.equipement.call("_bouton", "Parer", func() -> void: pass)
-	_bouton_parer.anchor_left = 1.0
-	_bouton_parer.anchor_right = 1.0
-	_bouton_parer.anchor_top = 1.0
-	_bouton_parer.anchor_bottom = 1.0
-	_bouton_parer.offset_left = -440
-	_bouton_parer.offset_right = -276
-	_bouton_parer.offset_top = -304
-	_bouton_parer.offset_bottom = -174
+	_bouton_garde = survie.bouton_tactile("barre", "Se battre", basculer_garde, 3)
+	_bouton_parer = survie.bouton_tactile("rond", "Parer", func() -> void: pass, [140.0, Vector2(-108, -264)])
 	_bouton_parer.button_down.connect(func() -> void: _voulu_parer = true)
 	_bouton_parer.button_up.connect(func() -> void: _voulu_parer = false)

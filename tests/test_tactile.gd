@@ -1,0 +1,296 @@
+extends RefCounted
+## Test du téléphone (v32) : tout le jeu au doigt, avec de vrais InputEventScreenTouch envoyés
+## aux coordonnées des boutons. Jusqu'à la v31, les dialogues n'écoutaient que la souris et le
+## clavier : sur un téléphone, on restait bloqué à la première réplique.
+## Appelé par test_auto.gd avec --tactile-seul (à lancer avec « --headless --fixed-fps 60 »).
+
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
+
+var t: Node             # test_auto.gd
+var h: Node             # l'histoire
+var s: CanvasLayer      # la survie
+var d: CanvasLayer      # les commandes tactiles
+var joueur: CharacterBody3D
+
+
+func lancer(p_test: Node, p_histoire: Node) -> void:
+	t = p_test
+	h = p_histoire
+	s = h.survie
+	d = h.doigts
+	joueur = h.joueur
+	t._verifier(d != null, "pas de commandes tactiles")
+	if d == null:
+		return
+	h.drapeaux["guet_explique"] = true
+	for partie in [_place_des_boutons, _marcher, _parler, _panneaux, _combat, _menu, _epreuve, _retour]:
+		await _attendre(0.2)
+		await partie.call()
+		print("tactile : %s teste" % partie.get_method())
+
+
+# --- Les doigts -----------------------------------------------------------------------------
+
+func _attendre(secondes: float) -> void:
+	for f in int(ceilf(secondes * 60.0)):
+		await t.get_tree().physics_frame
+
+
+func _poser(doigt: int, ou: Vector2) -> void:
+	_toucher(doigt, ou, true)
+
+
+func _lever(doigt: int, ou: Vector2) -> void:
+	_toucher(doigt, ou, false)
+
+
+func _toucher(doigt: int, ou: Vector2, pose: bool) -> void:
+	var e := InputEventScreenTouch.new()
+	e.index = doigt
+	e.position = t.get_viewport().get_screen_transform() * ou
+	e.pressed = pose
+	Input.parse_input_event(e)
+
+
+func _glisser(doigt: int, de: Vector2, a: Vector2, images := 6) -> void:
+	for i in images:
+		var e := InputEventScreenDrag.new()
+		e.index = doigt
+		e.position = t.get_viewport().get_screen_transform() * de.lerp(a, (i + 1.0) / images)
+		e.relative = (a - de) / images
+		Input.parse_input_event(e)
+		await t.get_tree().physics_frame
+
+
+func _appuyer(ou: Vector2, doigt := 0) -> void:
+	_poser(doigt, ou)
+	await _attendre(0.07)
+	_lever(doigt, ou)
+	await _attendre(0.07)
+
+
+func _milieu(b: Control) -> Vector2:
+	return b.get_global_transform_with_canvas() * (b.size / 2.0)
+
+
+func _place(b: Control) -> Rect2:
+	return Rect2(b.get_global_transform_with_canvas().origin, b.size)
+
+
+## Les boutons que le joueur a sous les yeux.
+func _boutons() -> Array:
+	return t.get_tree().root.find_children("*", "BaseButton", true, false).filter(func(b: Control) -> bool:
+		return b.is_visible_in_tree())
+
+
+func _bouton(debut: String) -> BaseButton:
+	for b in _boutons():
+		if String(b.text).begins_with(debut):
+			return b
+	return null
+
+
+## Touche le bouton dont le texte commence ainsi ; dit s'il existait.
+func _toucher_bouton(debut: String, doigt := 0) -> bool:
+	var b := _bouton(debut)
+	t._verifier(b != null, "téléphone : pas de bouton « %s »" % debut)
+	if b == null:
+		return false
+	await _appuyer(_milieu(b), doigt)
+	return true
+
+
+# --- Les essais -----------------------------------------------------------------------------
+
+## Sur tous les écrans, du téléphone long à la tablette : chaque bouton entier à l'écran, assez
+## grand pour un pouce, et aucun sur un autre.
+func _place_des_boutons() -> void:
+	var avant := t.get_window().size
+	joueur.global_position = (h.pnj["pixel"] as Node3D).global_position + Vector3(1.6, 0.1, 0)
+	for taille in [Vector2i(1280, 720), Vector2i(1600, 720), Vector2i(1680, 720), Vector2i(1024, 768)]:
+		t.get_window().size = taille
+		await _attendre(0.3)
+		var ecran := t.get_viewport().get_visible_rect()
+		for garde in [false, true]:
+			if s.bagarre.en_garde != garde:
+				s.bagarre.basculer_garde()
+			await _attendre(0.8)
+			var vus := _boutons()
+			t._verifier(vus.size() >= 6, "téléphone %s : %d boutons seulement" % [taille, vus.size()])
+			for i in vus.size():
+				var r := _place(vus[i])
+				t._verifier(ecran.encloses(r), "téléphone %s : « %s » sort de l'écran (%s)" % [taille, vus[i].text, r])
+				t._verifier(r.size.y >= 60.0, "téléphone %s : « %s » est trop petit" % [taille, vus[i].text])
+				for k in i:
+					t._verifier(not r.grow(-2).intersects(_place(vus[k])), "téléphone %s : « %s » et « %s » se chevauchent" % [taille, vus[i].text, vus[k].text])
+		s.bagarre.basculer_garde()
+		await _attendre(0.8)
+		# Un trou de caméra de chaque côté : rien dessous, et le bandeau reste entre les commandes.
+		d._prochaine_mesure = 1 << 40
+		d.ecarter(Vector2(62, 62))
+		await _attendre(0.1)
+		var libre := ecran.grow_individual(-62, 0, -62, 0)
+		for b in _boutons() + [s._etat, h.panneau_objectif, h.bandeau]:
+			t._verifier(libre.encloses(_place(b)), "téléphone %s : %s sous le trou de la caméra (%s)" % [taille, b, _place(b)])
+		for b in _boutons() + [d._fond]:
+			t._verifier(not _place(h.bandeau).intersects(_place(b)), "téléphone %s : le bandeau %s passe sur « %s » %s" % [taille, _place(h.bandeau), b.get("text"), _place(b)])
+		d.ecarter(Vector2.ZERO)
+		d._prochaine_mesure = 0
+	t.get_window().size = avant
+	await _attendre(0.8)
+
+
+func _marcher() -> void:
+	joueur.global_position = Vector3(300.5, 0.1, -80.5)
+	await _attendre(0.5)
+	var ici := Vector2(200, 520)
+	_poser(0, ici)
+	await _glisser(0, ici, ici + Vector2(0, -100))
+	await _attendre(0.5)
+	var marche := Vector2(joueur.velocity.x, joueur.velocity.z).length()
+	t._verifier(marche > 3.0, "téléphone : le joystick ne fait pas marcher")
+	# Un deuxième doigt saute pendant que le premier marche, un troisième regarde.
+	var sol := joueur.global_position.y
+	await _toucher_bouton("Sauter", 1)
+	var haut := 0.0
+	for f in 30:
+		await t.get_tree().physics_frame
+		haut = maxf(haut, joueur.global_position.y - sol)
+	t._verifier(haut > 0.5, "téléphone : « Sauter » ne saute pas en marchant (%.2f m)" % haut)
+	var lacet: float = joueur.lacet
+	var regard := Vector2(t.get_viewport().get_visible_rect().size.x * 0.6, 300)
+	_poser(2, regard)
+	await _glisser(2, regard, regard + Vector2(120, 0))
+	await _attendre(0.1)
+	_lever(2, regard + Vector2(120, 0))
+	t._verifier(absf(joueur.lacet - lacet) > 0.2, "téléphone : glisser ne tourne pas la tête")
+	_lever(0, ici + Vector2(0, -100))
+	await _attendre(0.5)
+	t._verifier(Vector2(joueur.velocity.x, joueur.velocity.z).length() < 0.1, "téléphone : le roi marche tout seul")
+
+
+## De la première réplique de Pixel à la dernière, réponses comprises, sans autre chose que le doigt.
+func _parler() -> void:
+	joueur.global_position = Vector3(300.5, 0.1, -80.5)
+	await _attendre(0.3)
+	t._verifier(_bouton("Action") != null, "téléphone : pas de bouton « Action »")
+	joueur.global_position = (h.pnj["pixel"] as Node3D).global_position + Vector3(1.6, 0.1, 0)
+	await _attendre(0.5)
+	t._verifier(_bouton("Parler à Pixel") != null, "téléphone : rien ne dit qu'on peut parler à Pixel")
+	await _toucher_bouton("Parler")
+	t._verifier(h.dialogue.ouvert, "téléphone : le bouton « Parler » n'ouvre pas le dialogue")
+	t._verifier(_bouton("Sauter") == null, "téléphone : les boutons du jeu restent sur le dialogue")
+	var bas := Vector2(t.get_viewport().get_visible_rect().size * Vector2(0.5, 0.8))
+	var vues := {}
+	var reponses := 0
+	for i in 80:
+		if not h.dialogue.ouvert:
+			break
+		vues[h.dialogue.courant] = true
+		if h.dialogue.a_des_choix():
+			await _attendre(0.1)
+			var choix: Array = h.dialogue._choix.get_children().filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+			var avant: String = h.dialogue.courant
+			var texte: String = choix[0].text
+			await _appuyer(_milieu(choix[0]))
+			t._verifier(not h.dialogue.ouvert or h.dialogue.courant != avant, "téléphone : la réponse « %s » ne se choisit pas" % texte)
+			reponses += 1
+		else:
+			await _appuyer(bas)
+	t._verifier(not h.dialogue.ouvert, "téléphone : le dialogue ne se termine pas au doigt")
+	t._verifier(vues.size() >= 4 and reponses >= 1, "téléphone : %d répliques et %d réponses seulement" % [vues.size(), reponses])
+	t._verifier(h.faits.size() > 0, "téléphone : parler à Pixel n'a rien changé")
+	# Un appui de trop ne relance pas la conversation.
+	await _toucher_bouton("Parler")
+	t._verifier(not h.dialogue.ouvert, "téléphone : l'appui de trop relance le dialogue")
+	h.dialogue.fermer()
+
+
+func _panneaux() -> void:
+	for id in s.donnees["articles"]:
+		s.sac[id] = 1
+	await _toucher_bouton("Sac")
+	await _attendre(0.2)
+	t._verifier(s.ouvert, "téléphone : le sac ne s'ouvre pas")
+	var defile := s._liste.get_parent() as ScrollContainer
+	var ici: Vector2 = defile.get_global_transform_with_canvas() * (defile.size * Vector2(0.3, 0.8))
+	_poser(0, ici)
+	await _glisser(0, ici, ici - Vector2(0, 250), 10)
+	_lever(0, ici - Vector2(0, 250))
+	await _attendre(0.2)
+	t._verifier(defile.scroll_vertical > 50, "téléphone : le sac ne défile pas")
+	await _toucher_bouton("Fermer")
+	t._verifier(not s.ouvert, "téléphone : le sac ne se ferme pas")
+	s.sac.clear()
+	await _attendre(0.2)
+	await _toucher_bouton("Journal")
+	t._verifier(h.journal.visible, "téléphone : le journal ne s'ouvre pas")
+	await _toucher_bouton("Fermer")
+	t._verifier(not h.journal.visible, "téléphone : le journal ne se ferme pas")
+
+
+func _combat() -> void:
+	joueur.global_position = Vector3(300.5, 0.1, -80.5)
+	await _attendre(0.3)
+	await _toucher_bouton("Se battre")
+	await _attendre(0.7)
+	t._verifier(s.bagarre.en_garde, "téléphone : on ne peut pas lever les poings")
+	t._verifier(_bouton("Frapper") != null and _bouton("Action") == null, "téléphone : « Frapper » ne remplace pas « Action »")
+	var parer := _bouton("Parer")
+	t._verifier(parer != null, "téléphone : pas de bouton « Parer »")
+	if parer:
+		var ou := _milieu(parer)
+		_poser(0, ou)
+		await _attendre(0.2)
+		t._verifier(s.bagarre._voulu_parer, "téléphone : « Parer » ne tient pas la parade")
+		await _toucher_bouton("Frapper", 1)
+		t._verifier(s.bagarre._voulu_parer, "téléphone : frapper lâche la parade")
+		_lever(0, ou)
+		await _attendre(0.1)
+		t._verifier(not s.bagarre._voulu_parer, "téléphone : la parade reste tenue")
+	await _attendre(0.6)
+	await _toucher_bouton("Baisser les poings")
+	await _attendre(0.6)
+	t._verifier(not s.bagarre.en_garde and _bouton("Action") != null, "téléphone : « Action » ne revient pas après la bagarre")
+
+
+func _menu() -> void:
+	t._verifier(_bouton("Lieu suivant") == null, "téléphone : le menu est déjà ouvert")
+	await _toucher_bouton("Menu")
+	await _toucher_bouton("Noms des lieux")
+	t._verifier(h.noms_caches, "téléphone : « Noms des lieux » ne fait rien")
+	await _toucher_bouton("Noms des lieux")
+	await _toucher_bouton("Caméra libre")
+	t._verifier(joueur.camera_libre, "téléphone : pas de caméra libre")
+	await _toucher_bouton("Revenir")
+	t._verifier(not joueur.camera_libre, "téléphone : on ne revient pas de la caméra libre")
+	await _toucher_bouton("Menu")
+	t._verifier(_bouton("Lieu suivant") == null, "téléphone : le menu ne se referme pas")
+
+
+func _epreuve() -> void:
+	var fini := []
+	h.epreuve.finie.connect(func(nom: String, reussie: bool) -> void: fini.append([nom, reussie]), CONNECT_ONE_SHOT)
+	var fiche: Dictionary = h.donnees["epreuves"]["classement_bap"]
+	h.epreuve.ouvrir("classement_bap", fiche)
+	await _attendre(0.2)
+	var ecran := t.get_viewport().get_visible_rect()
+	t._verifier(ecran.encloses(_place(h.epreuve._cadre)), "téléphone : le mini-jeu sort de l'écran (%s)" % _place(h.epreuve._cadre))
+	for p in fiche["pieces"]:
+		await _toucher_bouton("%d." % (int(p["dossier"]) + 1))
+		await _attendre(0.1)
+	t._verifier(fini.size() == 1 and fini[0][1], "téléphone : le classement ne se fait pas au doigt")
+	h.dialogue.fermer()
+
+
+## Le bouton Retour d'Android referme d'abord ce qui est ouvert, et prévient avant de quitter.
+func _retour() -> void:
+	h.basculer_journal()
+	h.principal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	t._verifier(not h.journal.visible, "téléphone : Retour ne ferme pas le journal")
+	s.ouvrir()
+	h.principal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	t._verifier(not s.ouvert, "téléphone : Retour ne ferme pas le sac")
+	h.principal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	t._verifier(h.bandeau.text.contains("Retour"), "téléphone : Retour quitte sans prévenir")
+	t._verifier(not t.get_tree().quit_on_go_back, "téléphone : Godot quitte encore au premier Retour")

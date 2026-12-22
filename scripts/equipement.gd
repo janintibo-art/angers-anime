@@ -333,30 +333,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _boutons() -> void:
-	_bouton_arme = _bouton("Dégainer", basculer)
-	_bouton_arme.anchor_left = 1.0
-	_bouton_arme.anchor_right = 1.0
-	_bouton_arme.offset_left = -400
-	_bouton_arme.offset_right = -214
-	_bouton_arme.offset_top = 180
-	_bouton_arme.offset_bottom = 254
-	_bouton_coup = _bouton("Frapper", frapper)
-	_bouton_coup.anchor_left = 1.0
-	_bouton_coup.anchor_right = 1.0
-	_bouton_coup.anchor_top = 1.0
-	_bouton_coup.anchor_bottom = 1.0
-	_bouton_coup.offset_left = -440
-	_bouton_coup.offset_right = -276
-	_bouton_coup.offset_top = -160
-	_bouton_coup.offset_bottom = -30
+	_bouton_arme = survie.bouton_tactile("barre", "Dégainer", basculer, 3)
+	# À la place d'« Action », tant que les poings ou la lame sont sortis.
+	_bouton_coup = survie.bouton_tactile("rond", "Frapper", frapper, [164.0, Vector2(-276, -120)])
 
 
-func _bouton(texte: String, action: Callable) -> Button:
-	var b := Button.new()
-	b.text = texte
-	b.add_theme_font_size_override("font_size", 28)
-	b.focus_mode = Control.FOCUS_NONE
-	b.visible = false
-	b.pressed.connect(action)
-	survie.add_child(b)
-	return b
+## Le bouton « Frapper » a pris la place du bouton « Action ».
+func frappe_au_doigt() -> bool:
+	return _bouton_coup.visible

@@ -11,6 +11,7 @@ extends CanvasLayer
 signal finie(nom: String, reussie: bool)
 
 const Sons := preload("res://scripts/sons.gd")
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
 
 const TEINTES := [Color(0.95, 0.45, 0.40), Color(0.98, 0.82, 0.35), Color(0.45, 0.75, 0.95), Color(0.55, 0.85, 0.55)]
 const NOTES := [330.0, 440.0, 587.0, 740.0]
@@ -70,11 +71,21 @@ func _ready() -> void:
 	_pied = _texte(15, Color(0.35, 0.30, 0.34))
 	_pied.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	colonne.add_child(_pied)
+	if Tactile.actif():   # les boutons sont plus hauts : le reste se serre pour tenir à l'écran
+		_pied.visible = false
+		_cadre.anchor_top = 0.03
+		_cadre.anchor_bottom = 0.97
+		style.set_content_margin_all(16)
+		colonne.add_theme_constant_override("separation", 7)
 	_haut_parleur = AudioStreamPlayer.new()
 	_haut_parleur.volume_db = -8.0
 	add_child(_haut_parleur)
 	for f in NOTES:
 		_sons.append(_bip(f))
+
+
+func habiller(theme_des_boutons: Theme) -> void:
+	_cadre.theme = theme_des_boutons
 
 
 func _texte(taille: int, couleur: Color) -> Label:
@@ -133,9 +144,16 @@ func _construire_boutons() -> void:
 		b.text = "%d.  %s" % [i + 1, String(noms[i])]
 		if sequence:
 			b.text += "   (son %s)" % HAUTEURS[i % HAUTEURS.size()]
+			# Un fond gris : chaque bouton s'allume dans sa couleur, que le brun éteindrait.
+			var gris := StyleBoxFlat.new()
+			gris.bg_color = Color(0.45, 0.45, 0.48)
+			gris.set_corner_radius_all(8)
+			gris.content_margin_left = 14
+			for cas in ["normal", "hover", "pressed"]:
+				b.add_theme_stylebox_override(cas, gris)
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.add_theme_font_size_override("font_size", 23)
-		b.custom_minimum_size = Vector2(0, 52)
+		b.custom_minimum_size = Vector2(0, 62 if Tactile.actif() else 52)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(repondre.bind(i))
 		_boutons.add_child(b)
@@ -149,14 +167,21 @@ func _construire_boutons() -> void:
 		r.add_theme_font_size_override("font_size", 20)
 		r.focus_mode = Control.FOCUS_NONE
 		r.pressed.connect(demontrer)
+		_pour_le_doigt(r)
 		bas.add_child(r)
 	var q := Button.new()
 	q.text = "Plus tard"
 	q.add_theme_font_size_override("font_size", 20)
 	q.focus_mode = Control.FOCUS_NONE
 	q.pressed.connect(fermer.bind(false))
+	_pour_le_doigt(q)
 	bas.add_child(q)
-	_pied.text = "" if OS.has_feature("mobile") else ("1, 2, 3 : répondre   R : réécouter   Échap : plus tard" if sequence else "1 à 4 : choisir le dossier   Échap : plus tard")
+	_pied.text = "" if Tactile.actif() else ("1, 2, 3 : répondre   R : réécouter   Échap : plus tard" if sequence else "1 à 4 : choisir le dossier   Échap : plus tard")
+
+
+func _pour_le_doigt(b: Button) -> void:
+	if Tactile.actif():
+		b.custom_minimum_size = Vector2(170, 60)
 
 
 func _montrer() -> void:

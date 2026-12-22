@@ -17,6 +17,7 @@ const Epreuve := preload("res://scripts/epreuve.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Survie := preload("res://scripts/survie.gd")
 const Tas := preload("res://scripts/maillage.gd")
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
@@ -81,6 +82,9 @@ var bandeau: Label
 var journal: PanelContainer
 var texte_journal: Label
 var bouton_parler: Button
+var doigts: CanvasLayer    # les commandes tactiles, ou rien sur PC
+var _action := ""          # ce que ferait la touche E ici
+var _pas_avant := 0.0      # sur un téléphone, un appui de trop à la fin d'un dialogue ne le relance pas
 var bouton_nouvelle: Button
 var losanges := {}    # id -> Label
 var camera_dialogue: Camera3D
@@ -126,6 +130,7 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	dialogue.termine.connect(_fin_dialogue)
 	epreuve = Epreuve.new()
 	add_child(epreuve)
+	epreuve.habiller(Survie.theme_boutons())
 	epreuve.finie.connect(_fin_epreuve)
 	survie = Survie.new()
 	add_child(survie)
@@ -173,6 +178,9 @@ func _demarrer() -> void:
 	_alleger(false)
 	couche.visible = true
 	_rafraichir()
+	if doigts and not drapeaux.has("tactile_vu"):
+		drapeaux["tactile_vu"] = true
+		doigts.montrer_aide()
 	if not drapeaux.has("bourse_vue"):
 		drapeaux["bourse_vue"] = true
 		annoncer(survie.bienvenue(), 7.0)
@@ -963,6 +971,7 @@ var _en_attente: Array = []
 
 func _fin_dialogue() -> void:
 	joueur.set("bloque", false)
+	_pas_avant = _temps + 0.45
 	_alleger(false)
 	if camera_dialogue and camera_dialogue.current:
 		(joueur.get("camera") as Camera3D).current = true
@@ -1463,7 +1472,7 @@ func _process(delta: float) -> void:
 	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
 	tram_proche = _tram_a_quai() if a_pied and proche == "" and not joueur.get("assis") else null
 	curiosite = _curiosite_proche() if a_pied and proche == "" and tram_proche == null else []
-	var tactile := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	var tactile := Tactile.actif()
 	var action := ""
 	if a_bord != null:
 		if a_bord.pause > 0.0:
@@ -1490,7 +1499,15 @@ func _process(delta: float) -> void:
 	bouton_parler.visible = action != "" and not journal.visible and tactile
 	if action != "":
 		invite.text = "E : %s" % action
-		bouton_parler.text = action.capitalize() if action.length() < 2 else action[0].to_upper() + action.substr(1)
+		bouton_parler.text = action[0].to_upper() + action.substr(1)
+	_action = action
+	if doigts:
+		if bouton_parler.text == Tactile.verbe(action):
+			bouton_parler.visible = false   # « Se lever » : le bouton rond le dit déjà
+		if joueur.get("camera_libre"):
+			_action = "revenir au roi"
+		doigts.montrer(libre and not occupe())
+		doigts.proposer(_action if _action != "" else survie.seconde_action(), survie.equipement.frappe_au_doigt() and not joueur.get("camera_libre"))
 	# Pixel sautille sur place.
 	if pnj.has("pixel") and (pnj["pixel"] as Node3D).has_meta("modele"):
 		((pnj["pixel"] as Node3D).get_meta("modele") as Node3D).position.y = absf(sin(_temps * 5.0)) * 0.04 if fmod(_temps, 3.0) < 1.2 else 0.0
@@ -1528,7 +1545,7 @@ func _process(delta: float) -> void:
 		var pos := camera.unproject_position(p)
 		if camera.is_position_behind(p):
 			pos = Vector2(ecran.x - pos.x, ecran.y * 0.9)
-		pos = pos.clamp(Vector2(40, 110), ecran - Vector2(320 if tactile else 120, 150))
+		pos = pos.clamp(Vector2(40, 110), ecran - Vector2(400 if tactile else 120, 150))
 		l.position = pos - Vector2(40, 20)
 		l.text = "◆ %d m" % int(distance)
 		l.visible = distance > (PORTEE if pnj.has(cle) else RAYON_REPERE) and not noms_caches
@@ -1551,9 +1568,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not pret or dialogue.ouvert or epreuve.ouverte:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
-		noms_caches = not noms_caches
-		_alleger(false)
-		annoncer("Noms des lieux et repères : %s (touche N)" % ("cachés" if noms_caches else "affichés"), 2.5)
+		basculer_noms()
 	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
 		# L'aide de la visite libre (touches, lieux 1 à 9) est repliée pendant l'histoire.
 		aide_voulue = not aide_voulue
@@ -1565,6 +1580,48 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed(&"interagir") and not journal.visible:
 		get_viewport().set_input_as_handled()
 		agir()
+
+
+func basculer_noms() -> void:
+	noms_caches = not noms_caches
+	_alleger(false)
+	annoncer("Noms des lieux et repères : %s%s" % ["cachés" if noms_caches else "affichés", "" if Tactile.actif() else " (touche N)"], 2.5)
+
+
+## Écarte les jauges, l'objectif et le bandeau du trou de la caméra.
+func _ecarter(gauche: float, droite: float) -> void:
+	survie.ecarter(gauche)
+	panneau_objectif.offset_right = -16.0 - droite
+	panneau_objectif.offset_left = -600.0 - droite
+	bandeau.offset_left = 300.0 + gauche
+	bandeau.offset_right = -380.0 - droite
+
+
+## Le bouton « Action » du téléphone, ou l'étiquette au-dessus de lui.
+func agir_au_doigt() -> void:
+	if _temps < _pas_avant:
+		return
+	if joueur.get("camera_libre"):
+		joueur.call("basculer_camera_libre")
+	elif _action != "":
+		agir()
+	elif survie.seconde_action() != "":
+		survie.call("_agir")
+	else:
+		annoncer("Rien à faire ici : approchez-vous d'un personnage ou d'un objet.", 2.5)
+
+
+## Le bouton Retour d'Android : referme ce qui est ouvert. Faux s'il n'y avait rien à refermer.
+func fermer_panneau() -> bool:
+	if survie.ouvert:
+		survie.fermer()
+	elif journal.visible:
+		basculer_journal()
+	elif epreuve.ouverte:
+		epreuve.fermer(false)
+	else:
+		return dialogue.ouvert   # une conversation se termine en parlant
+	return true
 
 
 # --- Interface --------------------------------------------------------------------
@@ -1581,8 +1638,9 @@ func _interface() -> void:
 	couche = CanvasLayer.new()
 	couche.layer = 20
 	add_child(couche)
-	var tactile := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
-	panneau_objectif = _etiquette(19)
+	doigts = principal.get("tactile") as CanvasLayer
+	var tactile := Tactile.actif()
+	panneau_objectif = _etiquette(20 if tactile else 19)
 	panneau_objectif.anchor_left = 1.0
 	panneau_objectif.anchor_right = 1.0
 	panneau_objectif.offset_left = -600
@@ -1603,41 +1661,31 @@ func _interface() -> void:
 	couche.add_child(invite)
 	bandeau = _etiquette(24)
 	bandeau.anchor_left = 0.1
-	bandeau.anchor_right = 0.78 if tactile else 0.9   # à gauche des boutons du téléphone
-	bandeau.anchor_top = 0.84 if tactile else 0.82      # trois lignes tiennent sous le bouton « Parler »
-	bandeau.anchor_bottom = 0.99 if tactile else 0.95
+	bandeau.anchor_right = 0.9
+	bandeau.anchor_top = 0.82
+	bandeau.anchor_bottom = 0.95
+	if tactile:   # entre le joystick et les boutons ronds
+		bandeau.anchor_left = 0.0
+		bandeau.anchor_right = 1.0
+		bandeau.offset_left = 300
+		bandeau.offset_right = -380
+		bandeau.anchor_top = 1.0
+		bandeau.anchor_bottom = 1.0
+		bandeau.offset_top = -130
+		bandeau.offset_bottom = -14
 	bandeau.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bandeau.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bandeau.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bandeau.modulate.a = 0.0
 	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche.add_child(bandeau)
-	bouton_parler = Button.new()
-	bouton_parler.anchor_left = 0.5
-	bouton_parler.anchor_right = 0.5
-	bouton_parler.anchor_top = 0.72
-	bouton_parler.anchor_bottom = 0.72
-	bouton_parler.offset_left = -190
-	bouton_parler.offset_right = 190
-	bouton_parler.offset_bottom = 84
-	bouton_parler.add_theme_font_size_override("font_size", 30)
-	bouton_parler.visible = false
-	bouton_parler.focus_mode = Control.FOCUS_NONE
-	bouton_parler.pressed.connect(agir)
-	couche.add_child(bouton_parler)
-	if tactile:
-		var bj := Button.new()
-		bj.text = "Journal"
-		bj.anchor_left = 1.0
-		bj.anchor_right = 1.0
-		bj.offset_left = -200
-		bj.offset_right = -16
-		bj.offset_top = 96
-		bj.offset_bottom = 170
-		bj.add_theme_font_size_override("font_size", 28)
-		bj.focus_mode = Control.FOCUS_NONE
-		bj.pressed.connect(basculer_journal)
-		couche.add_child(bj)
+	bouton_parler = survie.bouton_tactile("etiquette", "", agir_au_doigt)
+	if doigts:
+		survie.bouton_tactile("barre", "Journal", basculer_journal, 1).visible = true
+		doigts.action_demandee.connect(agir_au_doigt)
+		doigts.marges_changees.connect(_ecarter)
+		_ecarter(doigts.zone.offset_left, -doigts.zone.offset_right)
+		doigts.noms_demandes.connect(basculer_noms)
 	# Le journal des quêtes.
 	journal = PanelContainer.new()
 	journal.anchor_left = 0.2
@@ -1651,6 +1699,7 @@ func _interface() -> void:
 	style.set_corner_radius_all(10)
 	style.set_content_margin_all(28)
 	journal.add_theme_stylebox_override("panel", style)
+	journal.theme = Survie.theme_boutons()
 	journal.visible = false
 	couche.add_child(journal)
 	var colonne := VBoxContainer.new()
@@ -1671,12 +1720,14 @@ func _interface() -> void:
 	bouton_nouvelle.add_theme_font_size_override("font_size", 20)
 	bouton_nouvelle.focus_mode = Control.FOCUS_NONE
 	bouton_nouvelle.pressed.connect(_recommencer)
+	bouton_nouvelle.custom_minimum_size = Vector2(0, 60 if tactile else 0)
 	bas.add_child(bouton_nouvelle)
 	var fermer := Button.new()
 	fermer.text = "Fermer"
 	fermer.add_theme_font_size_override("font_size", 20)
 	fermer.focus_mode = Control.FOCUS_NONE
 	fermer.pressed.connect(basculer_journal)
+	fermer.custom_minimum_size = Vector2(150, 60) if tactile else Vector2.ZERO
 	bas.add_child(fermer)
 
 
@@ -1690,7 +1741,7 @@ func _rafraichir() -> void:
 		if int(o.get("compte", 1)) > 1:
 			ligne += " (%d/%d)" % [_compte(id, o), int(o["compte"])]
 		panneau_objectif.text = "%s\n▸ %s" % [String(_quete(id).get("titre", "")), ligne]
-	if not _agite and not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
+	if not _agite and not Tactile.actif():
 		if survie.equipement.portee != "":
 			panneau_objectif.text += "\nR : dégainer, rengainer   Clic gauche : frapper"
 		panneau_objectif.text += "\nI : sac   J : journal   N : noms des lieux   M : son   F1 : aide"

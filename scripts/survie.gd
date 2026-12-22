@@ -15,6 +15,7 @@ const Larcin := preload("res://scripts/larcin.gd")
 const Guet := preload("res://scripts/guet.gd")
 const Bagarre := preload("res://scripts/bagarre.gd")
 const Trafic := preload("res://scripts/trafic.gd")
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
 ## Points perdus par seconde : environ 35 minutes de jeu pour un ventre vide.
 const FAIM_PAR_S := 0.048
 const FATIGUE_PAR_S := 0.022
@@ -383,13 +384,43 @@ func _afficher() -> void:
 	var tactile := _tactile()
 	_aide.visible = action != "" and not tactile
 	_aide.text = action
-	_bouton_action.visible = action != "" and tactile
+	_bouton_action.visible = action != "" and tactile and not histoire.occupe()
 	_bouton_action.text = action.substr(4, 1).to_upper() + action.substr(5) if action != "" else ""
 	_bouton_sac.visible = tactile and not ouvert
 
 
 func _tactile() -> bool:
-	return OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	return Tactile.actif()
+
+
+## Un bouton pour le téléphone, posé par les commandes tactiles : « rond » (diamètre, milieu depuis
+## le coin en bas à droite), « barre » (la rangée du haut, rang depuis la droite) ou « etiquette ».
+## Sur PC il reste caché et ne sert pas.
+func bouton_tactile(sorte: String, texte: String, action: Callable, place: Variant = null) -> Button:
+	var doigts := (histoire.get("principal") as Node).get("tactile") as CanvasLayer
+	var b: Button
+	if doigts == null:
+		b = Button.new()
+		b.text = texte
+		b.pressed.connect(action)
+		add_child(b)
+	elif sorte == "rond":
+		b = doigts.call("bouton_rond", texte, place[0], place[1], action)
+	elif sorte == "barre":
+		b = doigts.call("bouton_barre", texte, action, place)
+	else:
+		b = doigts.call("bouton_etiquette", action)
+	b.visible = false
+	return b
+
+
+func ecarter(gauche: float) -> void:
+	_etat.position.x = 16.0 + gauche
+
+
+## Ce que ferait la touche G ou B ici, en minuscules ; vide s'il n'y a rien.
+func seconde_action() -> String:
+	return _aide.text.substr(4) if _aide.text != "" else ""
 
 
 func _agir() -> void:
@@ -752,7 +783,7 @@ func _ecrire(l: Label, taille: int) -> void:
 
 
 ## Boutons couleur cuir, assortis au parchemin du sac et du journal.
-func _theme_boutons() -> Theme:
+static func theme_boutons() -> Theme:
 	var t := Theme.new()
 	for cas in [["normal", Color(0.45, 0.29, 0.17)], ["hover", Color(0.58, 0.38, 0.21)], ["pressed", Color(0.33, 0.20, 0.12)]]:
 		var s := StyleBoxFlat.new()
@@ -790,31 +821,8 @@ func _interface() -> void:
 	_aide.anchor_bottom = 0.74
 	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	add_child(_aide)
-	_bouton_action = Button.new()
-	_bouton_action.anchor_left = 0.5
-	_bouton_action.anchor_right = 0.5
-	_bouton_action.anchor_top = 0.58
-	_bouton_action.anchor_bottom = 0.58
-	_bouton_action.offset_left = -190
-	_bouton_action.offset_right = 190
-	_bouton_action.offset_bottom = 72
-	_bouton_action.add_theme_font_size_override("font_size", 28)
-	_bouton_action.focus_mode = Control.FOCUS_NONE
-	_bouton_action.pressed.connect(_agir)
-	add_child(_bouton_action)
-	_bouton_sac = Button.new()
-	_bouton_sac.text = "Sac"
-	_bouton_sac.anchor_left = 1.0
-	_bouton_sac.anchor_right = 1.0
-	_bouton_sac.offset_left = -200
-	_bouton_sac.offset_right = -16
-	_bouton_sac.offset_top = 180
-	_bouton_sac.offset_bottom = 254
-	_bouton_sac.add_theme_font_size_override("font_size", 28)
-	_bouton_sac.focus_mode = Control.FOCUS_NONE
-	_bouton_sac.pressed.connect(ouvrir)
-	_bouton_sac.visible = tactile
-	add_child(_bouton_sac)
+	_bouton_action = bouton_tactile("etiquette", "", _agir)
+	_bouton_sac = bouton_tactile("barre", "Sac", ouvrir, 2)
 	_panneau = PanelContainer.new()
 	_panneau.anchor_left = 0.2
 	_panneau.anchor_right = 0.8
@@ -827,7 +835,7 @@ func _interface() -> void:
 	style.set_corner_radius_all(10)
 	style.set_content_margin_all(24)
 	_panneau.add_theme_stylebox_override("panel", style)
-	_panneau.theme = _theme_boutons()
+	_panneau.theme = theme_boutons()
 	_panneau.visible = false
 	add_child(_panneau)
 	var colonne := VBoxContainer.new()

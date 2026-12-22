@@ -3,13 +3,14 @@ extends CanvasLayer
 ## Les personnages de la ville parlent dans une bulle claire ; René répond dans un
 ## cartouche sombre et sobre, comme le veut le scénario.
 ##
-## Avancer : E, Entrée, Espace, clic, appui sur l'écran, bouton A de la manette.
+## Avancer : E, Entrée, Espace, clic, appui du doigt n'importe où, bouton A de la manette.
 ## Choisir : touches 1 à 4, ou haut / bas puis valider, ou appui sur le choix.
 
 signal effet(nom: String)
 signal termine
 
 const Sons := preload("res://scripts/sons.gd")
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
 
 const VITESSE := 55.0
 
@@ -40,6 +41,7 @@ func _ready() -> void:
 	_cadre.anchor_right = 0.86
 	_cadre.anchor_top = 0.66
 	_cadre.anchor_bottom = 0.97
+	_cadre.grow_vertical = Control.GROW_DIRECTION_BEGIN   # de longues réponses montent au lieu de sortir par le bas
 	_cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cadre)
 	var colonne := VBoxContainer.new()
@@ -59,7 +61,7 @@ func _ready() -> void:
 	colonne.add_child(_choix)
 	_aide = Label.new()
 	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_aide.add_theme_font_size_override("font_size", 15)
+	_aide.add_theme_font_size_override("font_size", 20 if Tactile.actif() else 15)
 	_aide.modulate.a = 0.7
 	colonne.add_child(_aide)
 
@@ -112,16 +114,16 @@ func _montrer(id: String) -> void:
 		b.text = "%d.  %s" % [i + 1, String(liste[i].get("texte", ""))]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		b.add_theme_font_size_override("font_size", 23)
-		b.custom_minimum_size = Vector2(0, 42)
+		b.add_theme_font_size_override("font_size", 25 if Tactile.actif() else 23)
+		b.custom_minimum_size = Vector2(0, 66 if Tactile.actif() else 42)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(choisir.bind(i))
 		_choix.add_child(b)
 	_surligner()
 	if liste.is_empty():
-		_aide.text = "Appuyer pour continuer" if OS.has_feature("mobile") else "E ou Entrée : continuer"
+		_aide.text = "Toucher l'écran pour continuer" if Tactile.actif() else "E ou Entrée : continuer"
 	else:
-		_aide.text = "Toucher une réponse" if OS.has_feature("mobile") else "1, 2, 3 : répondre"
+		_aide.text = "Toucher une réponse" if Tactile.actif() else "1, 2, 3 : répondre"
 	if _ecriture:
 		_ecriture.kill()
 	_texte.visible_ratio = 0.0
@@ -132,7 +134,7 @@ func _montrer(id: String) -> void:
 func _surligner() -> void:
 	var boutons := _choix.get_children()
 	for i in boutons.size():
-		(boutons[i] as Button).modulate = Color(1.0, 0.92, 0.6) if i == choisi else Color.WHITE
+		(boutons[i] as Button).modulate = Color(1.0, 0.92, 0.6) if i == choisi and not Tactile.actif() else Color.WHITE
 
 
 ## Les réponses proposées : celles sans règle, et celles dont la règle est vraie.
@@ -211,6 +213,13 @@ func _input(event: InputEvent) -> void:
 		if not a_des_choix():
 			valider = true
 			get_viewport().set_input_as_handled()
+	elif event is InputEventScreenTouch and event.pressed:
+		# Sur un téléphone, le doigt n'est pas converti en clic : sans ces lignes, rien n'avance.
+		if not a_des_choix():
+			valider = true
+			get_viewport().set_input_as_handled()
+		elif _texte.visible_ratio < 1.0:
+			avancer()   # la question finit de s'écrire, et l'appui sur une réponse compte quand même
 	if valider:
 		if a_des_choix() and _texte.visible_ratio >= 1.0:
 			choisir(choisi)

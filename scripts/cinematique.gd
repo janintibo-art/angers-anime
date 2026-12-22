@@ -13,6 +13,7 @@ extends Node3D
 const Sons := preload("res://scripts/sons.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Tas := preload("res://scripts/maillage.gd")
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
 
 ## Mis à vrai par les tests automatiques, et après la première lecture (F2 recharge la scène).
 static var desactive := false
@@ -108,8 +109,8 @@ func _ecran() -> void:
 	sous_titre.anchor_bottom = 1.0
 	sous_titre.anchor_right = 1.0
 	couche.add_child(sous_titre)
-	var passer := _texte(15)
-	passer.text = "Appuyer pour passer" if OS.has_feature("mobile") else "Entrée : passer"
+	var passer := _texte(20 if Tactile.actif() else 15)
+	passer.text = "Toucher l'écran pour passer" if Tactile.actif() else "Entrée : passer"
 	passer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	passer.anchor_right = 1.0
 	passer.anchor_bottom = 0.1
