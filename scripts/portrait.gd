@@ -4,6 +4,7 @@ extends PanelContainer
 
 const Perso := preload("res://scripts/personnage.gd")
 const Tas := preload("res://scripts/maillage.gd")
+const Apparence := preload("res://scripts/apparence.gd")
 const COTE := 270.0
 
 var _qui := ""
@@ -17,13 +18,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(COTE, COTE)
 	size = custom_minimum_size
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.20, 0.14, 0.32)
-	s.border_color = Color(0.20, 0.14, 0.32)
-	s.set_border_width_all(5)
-	s.set_corner_radius_all(14)
-	s.set_content_margin_all(5)
-	add_theme_stylebox_override("panel", s)
+	add_theme_stylebox_override("panel", Apparence.cartouche(Vector2(13, 13)))
 
 
 ## Montre ce personnage (nom de son modèle), ou cache le cadre si le nom est vide.
@@ -39,6 +34,12 @@ func montrer(modele: String) -> void:
 	_modele = Perso.creer(modele)
 	_vue.add_child(_modele)
 	_barre.visible = modele != "chauffeuse"
+
+
+## Celui du portrait parle sous ce nom : sa bouche et sa mine suivent (acteurs.gd, sons.gd).
+func nommer(nom: String) -> void:
+	if visible and _modele and nom != "René":
+		Perso.nommer(_modele, nom)
 
 
 ## Un petit monde à part : une lumière, une caméra à hauteur de visage, et l'intérieur du véhicule.

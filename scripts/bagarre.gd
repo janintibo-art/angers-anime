@@ -10,6 +10,7 @@ extends CanvasLayer
 const Combattant := preload("res://scripts/combattant.gd")
 const Plan := preload("res://scripts/plan.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Apparence := preload("res://scripts/apparence.gd")
 
 const PORTEE_POING := 1.75
 const PORTEE_ADVERSAIRE := 2.15
@@ -22,7 +23,9 @@ const ATTAQUANTS := 2         # jamais plus de deux à la fois sur le roi
 const DELAI_IMPOT := 600.0
 const LASSITUDE := 14.0       # un passant en colère ne court pas plus loin
 ## Les passantes qui sortent leur sac à main (modèles de vie.gd) ; les autres s'enfuient.
-const PASSANTES := ["passant_0", "passant_2", "passant_3", "passant_5"]
+const PASSANTES := ["passant_0", "passant_2", "passant_3", "passant_5", "passant_9", "passant_11"]
+## Celle-là ne paie jamais et ne court plus : elle frappe toujours.
+const MAMIE := "passant_9"
 
 ## Mis à vrai par les tests qui n'ont pas besoin des Écorcheurs.
 static var sans_bande := false
@@ -72,8 +75,7 @@ func preparer(p_survie: CanvasLayer, p_histoire: Node3D, p_joueur: CharacterBody
 	joueur = p_joueur
 	layer = 21
 	alea.randomize()
-	_jauge = survie.call("_jauge", "Dignité")
-	_jauge.modulate = Color(0.80, 0.62, 1.0)
+	_jauge = survie.ajouter_jauge("couronne", Color("c3a0f0"))
 	_jauge.get_parent().visible = false
 	_touches = Label.new()
 	_touches.text = "R : garde   Clic gauche : frapper   Clic droit : parer"
@@ -83,8 +85,7 @@ func preparer(p_survie: CanvasLayer, p_histoire: Node3D, p_joueur: CharacterBody
 	_touches.offset_right = 400
 	_touches.offset_top = 108
 	_touches.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_touches.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	survie.call("_ecrire", _touches, 18)
+	Apparence.sur_l_image(_touches, 20)
 	_touches.visible = false
 	add_child(_touches)
 	_boutons()
@@ -444,7 +445,7 @@ func racketter(m: Object) -> void:
 		if de <= 0:
 			issue = cas
 			break
-	subir_l_impot(m, issue, temoin, agent)
+	subir_l_impot(m, "riposte" if m.fiche == MAMIE else issue, temoin, agent)
 
 
 ## Ce que fait la victime ; à part, pour que les tests choisissent l'issue.

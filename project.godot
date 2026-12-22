@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Angers Anime"
 config/description="Le centre-ville d'Angers en style anime (données OpenStreetMap)."
-config/version="37"
+config/version="38"
 run/main_scene="res://scenes/principal.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
@@ -18,6 +18,10 @@ window/size/viewport_height=720
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=4
+
+[gui]
+
+theme/custom="res://interface/theme.tres"
 
 [input_devices]
 
@@ -47,6 +51,14 @@ nuit={
 teinte_ombre={
 "type": "color",
 "value": Color(0.66, 0.68, 0.9, 1)
+}
+pluie={
+"type": "float",
+"value": 0.0
+}
+trait={
+"type": "float",
+"value": 1.0
 }
 
 [xr]

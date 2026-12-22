@@ -42,6 +42,7 @@ var _quai_un := []               # les deux bouts de la façade, côté quai 1
 var _quais: Array[PackedVector2Array] = []
 var _rampes: Array = []          # [bas x, bas z, haut x, haut z, largeur]
 var _mat: ShaderMaterial
+var _mat_vehicules: ShaderMaterial
 var _mat_sol: ShaderMaterial
 var _aiguilles: Array = []       # [pivot, « heure » ou « minute »]
 var _colonnes: Array = []        # colonnes du panneau des départs
@@ -65,6 +66,7 @@ func _init(p_reglages: Dictionary) -> void:
 	_mat.shader = preload("res://shaders/toon.gdshader")
 	_mat.set_shader_parameter("matiere", reglages.get("matiere", 1.0))
 	_mat.next_pass = contour
+	_mat_vehicules = Vie.matiere_des_vehicules(contour)
 	_mat_sol = ShaderMaterial.new()
 	_mat_sol.shader = preload("res://shaders/toon_sol.gdshader")
 	_mat_sol.set_shader_parameter("lueur_bord", 0.0)
@@ -778,12 +780,12 @@ func _gare_routiere(liste: Array) -> void:
 	var teintes := [0x2F6F8F, 0xB8443E, 0x3F7F5A]
 	for k in mini(liste.size(), 5 if float(reglages.get("distance_vie", 300.0)) > 200.0 else 3):
 		var b: Array = liste[k]
-		var mesh := Modeles.maillage("transport_bus", {Modeles.BLANC: c(0xF6F1E4), Modeles.MAGENTA: c(teintes[k % 3])})
+		var mesh := Modeles.vehicule("transport_bus", {Modeles.BLANC: c(0xF6F1E4), Modeles.MAGENTA: c(teintes[k % 3])})
 		if mesh == null:
 			return
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
-		mi.material_override = _mat
+		mi.material_override = _mat_vehicules
 		mi.position = Vector3(b[0], 0.0, b[1])
 		mi.rotation.y = float(b[2])
 		mi.visibility_range_end = float(reglages.get("distance_vie", 300.0))
@@ -798,8 +800,8 @@ func _train(plat: Array) -> void:
 	_trajet = Vie.Chemin.new(plat, 0.0)
 	var teinte := {Modeles.MAGENTA: c(COULEUR_TRAIN)}
 	var allume := Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true)
-	var tete := Modeles.maillage("transport_train_tete", teinte, 0.0, allume)
-	var suite := Modeles.maillage("transport_train_milieu", teinte, 0.0, allume)
+	var tete := Modeles.vehicule("transport_train_tete", teinte, allume)
+	var suite := Modeles.vehicule("transport_train_milieu", teinte, allume)
 	if tete == null or suite == null:
 		return
 	var forme := BoxShape3D.new()
@@ -807,11 +809,12 @@ func _train(plat: Array) -> void:
 	for k in 4:
 		var n := MeshInstance3D.new()
 		n.mesh = tete if k == 0 or k == 3 else suite
-		n.material_override = _mat
+		n.material_override = _mat_vehicules
+		n.set_instance_shader_parameter(&"conduite", Vector4(0.0, -2.0 if k == 0 else (2.0 if k == 3 else 0.0), 0.0, 0.13 + 0.21 * k))
 		n.visibility_range_end = float(reglages.get("distance_vie", 300.0)) * 1.3
 		add_child(n)
 		if k == 0 or k == 3:
-			Phares.poser(n, Phares.feux_de("transport_train_tete", 1.2), 9.5, n.visibility_range_end)
+			Phares.poser(n, Phares.d_une_rame("transport_train_tete", 1.2, k == 0), 9.5 if k == 0 else 0.0, n.visibility_range_end)
 		var corps := AnimatableBody3D.new()
 		corps.collision_layer = 1
 		corps.collision_mask = 0

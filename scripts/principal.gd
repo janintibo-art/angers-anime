@@ -13,12 +13,17 @@ const Secteurs := preload("res://scripts/secteurs.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Eau := preload("res://scripts/eau.gd")
 const Vie := preload("res://scripts/vie.gd")
+const TramZ := preload("res://scripts/tram_z.gd")
+const Acteurs := preload("res://scripts/acteurs.gd")
 const Phares := preload("res://scripts/phares.gd")
 const Lampes := preload("res://scripts/lampes.gd")
 const Herbe := preload("res://scripts/herbe.gd")
 const Plaques := preload("res://scripts/plaques.gd")
 const Gare := preload("res://scripts/gare.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
+const Pluie := preload("res://scripts/pluie.gd")
+const Options := preload("res://scripts/options.gd")
+const Photo := preload("res://scripts/photo.gd")
 ## Façade du Grand Théâtre côté place du Ralliement (relevée sur le contour OpenStreetMap du bâtiment).
 const PORTE_THEATRE := {"id": "theatre", "nom": "Grand Théâtre", "x": 287.0, "z": -54.1, "nx": 0.68, "nz": -0.74}
 ## Les deux boutiques (inventées) où trouver une arme, à une minute à pied du Ralliement. Portes
@@ -32,8 +37,31 @@ const PORTE_GUET := {"id": "commerce_guet", "nom": "Poste du Guet", "type": "gue
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 const Sons := preload("res://scripts/sons.gd")
-## La couleur que prend tout ce qui est à l'ombre : bleue le jour, mauve au couchant, profonde la nuit.
-const TEINTES_OMBRE: Array[Color] = [Color(0.66, 0.68, 0.90), Color(0.64, 0.53, 0.78), Color(0.58, 0.64, 0.95)]
+## Les heures et le temps qu'il fait, dans l'ordre de F3 et du menu : [nom, heure (0 jour, 1 heure dorée, 2 nuit), pluie].
+## Pour partir de l'une d'elles, lancer avec `-- --ambiance=doree` (les clés de CIELS).
+const AMBIANCES := {"jour": ["Jour", 0, false], "doree": ["Heure dorée", 1, false], "nuit": ["Nuit", 2, false],
+	"pluie": ["Jour de pluie", 0, true], "nuit_pluie": ["Nuit de pluie", 2, true]}
+## Ce que chacune change. Les couples de forces : sur PC, puis sur téléphone et Quest, dont le rendu montre les couleurs
+## sans les convertir. « ombres » : la couleur que prend tout ce qui est à l'ombre, bleue le jour, mauve au couchant,
+## profonde la nuit ; sous la pluie, elle est presque celle du reste, car la lumière vient de tout le ciel.
+## « ciel » : le haut, l'horizon, le bas, les nuages au soleil puis dessous, les étoiles, l'astre, et ce que les voiles couvrent.
+const CIELS := {
+	"jour": {"nuit": 0.0, "soleil": Vector3(-48, -35, 0), "lumiere": Color(1.0, 0.97, 0.9), "force": [0.95, 0.72], "fond": Color(0.78, 0.82, 0.95), "force_fond": [0.3, 0.2],
+		"brume": Color(0.76, 0.86, 0.97), "epaisseur": 0.0007, "ombres": Color(0.66, 0.68, 0.90),
+		"ciel": [Color(0.20, 0.47, 0.92), Color(0.70, 0.86, 0.98), Color(0.78, 0.84, 0.90), Color(1, 1, 1), Color(0.74, 0.80, 0.94), 0.0, Color(1.0, 0.95, 0.85), 0.48]},
+	"doree": {"nuit": 0.25, "soleil": Vector3(-15, -62, 0), "lumiere": Color(1.0, 0.72, 0.45), "force": [1.0, 0.78], "fond": Color(0.86, 0.70, 0.74), "force_fond": [0.36, 0.26],
+		"brume": Color(1.0, 0.80, 0.64), "epaisseur": 0.0011, "ombres": Color(0.64, 0.53, 0.78),
+		"ciel": [Color(0.24, 0.36, 0.74), Color(1.0, 0.72, 0.45), Color(0.85, 0.66, 0.56), Color(1.0, 0.86, 0.70), Color(0.80, 0.56, 0.64), 0.0, Color(1.0, 0.85, 0.6), 0.48]},
+	"nuit": {"nuit": 1.0, "soleil": Vector3(-52, 40, 0), "lumiere": Color(0.55, 0.65, 1.0), "force": [0.34, 0.27], "fond": Color(0.30, 0.36, 0.64), "force_fond": [0.55, 0.42],
+		"brume": Color(0.10, 0.13, 0.27), "epaisseur": 0.0009, "ombres": Color(0.58, 0.64, 0.95),
+		"ciel": [Color(0.02, 0.04, 0.12), Color(0.10, 0.15, 0.32), Color(0.05, 0.06, 0.12), Color(0.24, 0.29, 0.48), Color(0.08, 0.11, 0.24), 1.0, Color(0.95, 0.97, 1.0), 0.48]},
+	"pluie": {"nuit": 0.35, "soleil": Vector3(-62, -35, 0), "lumiere": Color(0.90, 0.95, 1.0), "force": [0.62, 0.50], "fond": Color(0.80, 0.86, 0.97), "force_fond": [0.34, 0.22],
+		"brume": Color(0.72, 0.77, 0.83), "epaisseur": 0.0026, "ombres": Color(0.80, 0.83, 0.94),
+		"ciel": [Color(0.52, 0.59, 0.68), Color(0.80, 0.84, 0.88), Color(0.66, 0.70, 0.75), Color(0.86, 0.89, 0.93), Color(0.60, 0.66, 0.75), 0.0, Color(0, 0, 0), 1.0]},
+	"nuit_pluie": {"nuit": 1.0, "soleil": Vector3(-62, 40, 0), "lumiere": Color(0.60, 0.68, 0.95), "force": [0.26, 0.21], "fond": Color(0.34, 0.39, 0.62), "force_fond": [0.52, 0.40],
+		"brume": Color(0.12, 0.15, 0.26), "epaisseur": 0.0024, "ombres": Color(0.72, 0.76, 0.98),
+		"ciel": [Color(0.05, 0.07, 0.14), Color(0.17, 0.19, 0.30), Color(0.07, 0.08, 0.13), Color(0.24, 0.27, 0.40), Color(0.11, 0.13, 0.22), 0.0, Color(0, 0, 0), 1.0]},
+}
 
 var en_vr := false
 var ville: Node3D
@@ -49,7 +77,9 @@ var lampes: Lampes
 var herbe: Herbe
 var plaques: Plaques
 var _lueurs: Array[Mesh] = []
-var aide: CanvasLayer
+var averse: Pluie               # les gouttes autour de l'œil
+var options: Options            # le menu « Réglages »
+var photo: Photo
 var _dernier_retour := -100000
 var tactile: CanvasLayer
 var statues: Array = []
@@ -59,11 +89,11 @@ var arbres: Array = []
 var vegetation: Array = []
 var porte_chateau: Array = []
 var histoire: Node3D
+var acteurs: Acteurs            # les mines, les gestes et les regards des personnages
 
-## Ambiances : 0 jour, 1 heure dorée, 2 nuit. F3 pour changer,
-## ou lancer avec `-- --ambiance=doree` (jour, doree, nuit).
-const AMBIANCES := ["Jour", "Heure dorée", "Nuit"]
+## L'heure (0 jour, 1 heure dorée, 2 nuit) et la pluie : gardées quand la ville se rebâtit.
 static var ambiance := -1
+static var pluie := false
 
 
 func _ready() -> void:
@@ -71,6 +101,8 @@ func _ready() -> void:
 	_commandes()
 	en_vr = _demarrer_vr()
 	reglages = Qualite.reglages()
+	if en_vr:
+		reglages["distance_horizon"] = minf(reglages["distance_horizon"], JoueurVR.LOIN - 100.0)
 	print("Qualité : %s (rendu %s)" % [Qualite.NOMS[Qualite.actuel()], RenderingServer.get_current_rendering_method()])
 	_environnement()
 	var debut := Time.get_ticks_msec()
@@ -111,6 +143,10 @@ func _ready() -> void:
 	plaques.name = "Plaques"
 	add_child(plaques)
 	plaques.preparer(constructeur.mat_objet)
+	averse = Pluie.new()
+	averse.name = "Pluie"
+	add_child(averse)
+	averse.preparer(int(Qualite.actuel()))
 	_halos(donnees.get("objets", {}).get("lampadaire", []))
 	statues = donnees.get("objets", {}).get("statue", [])
 	voitures_garees = donnees.get("objets", {}).get("voiture_garee", [])
@@ -121,14 +157,25 @@ func _ready() -> void:
 	if ambiance < 0:
 		ambiance = 0
 		for a in OS.get_cmdline_user_args():
-			if a.begins_with("--ambiance="):
-				ambiance = maxi(["jour", "doree", "nuit"].find(a.trim_prefix("--ambiance=").to_lower()), 0)
+			if a.begins_with("--ambiance=") and AMBIANCES.has(a.trim_prefix("--ambiance=").to_lower()):
+				var voulue: Array = AMBIANCES[a.trim_prefix("--ambiance=").to_lower()]
+				ambiance = voulue[1]
+				pluie = voulue[2]
 	_appliquer_ambiance()
 	_placer_joueur()
 	secteurs.joueur = get_node("Joueur")
 	if lampes:
 		lampes.joueur = get_node("Joueur")
+	averse.joueur = get_node("Joueur")
 	vie.joueur = get_node("Joueur")
+	acteurs = Acteurs.new()
+	acteurs.name = "Acteurs"
+	add_child(acteurs)
+	acteurs.preparer(vie.joueur, vie)
+	var tram_z := TramZ.new()
+	tram_z.name = "TramZ"
+	add_child(tram_z)
+	tram_z.preparer(self, vie.joueur, vie)
 	if gare:
 		gare.joueur = vie.joueur
 	var interieurs := Interieurs.new()
@@ -146,8 +193,22 @@ func _ready() -> void:
 	sons.name = "Sons"
 	add_child(sons)
 	sons.preparer(self, get_node("Joueur"))
+	sons.process_mode = Node.PROCESS_MODE_ALWAYS   # la musique continue pendant les réglages et les photos
 	if tactile:
 		tactile.son_demande.connect(sons.basculer_son)
+	if not en_vr:
+		# Avant l'histoire : ainsi, le journal et le sac voient Échap les premiers et se referment, sans ouvrir ce menu.
+		options = Options.new()
+		options.name = "Options"
+		add_child(options)
+		options.preparer(self)
+		photo = Photo.new()
+		photo.name = "Photo"
+		add_child(photo)
+		photo.preparer(self)
+		if tactile:
+			tactile.reglages_demandes.connect(options.ouvrir)
+			tactile.photo_demandee.connect(photo.entrer)
 	# L'histoire (quêtes, dialogues, journal) et sa cinématique d'ouverture. Pas encore en VR :
 	# les dialogues s'affichent sur l'écran, que le casque ne montre pas.
 	if en_vr or Histoire.desactive:
@@ -187,6 +248,12 @@ func _notification(quoi: int) -> void:
 ## Le bouton Retour d'Android passe la cinématique ou referme ce qui est ouvert ; sinon, il faut
 ## deux appuis pour quitter (Godot quittait au premier, en pleine partie).
 func _retour() -> void:
+	if photo and photo.actif:
+		photo.quitter()
+		return
+	if options and options.ouvert:
+		options.fermer()
+		return
 	if has_node("Cinematique"):
 		get_node("Cinematique").terminer()
 		return
@@ -202,68 +269,87 @@ func _retour() -> void:
 		histoire.annoncer("Encore une fois Retour pour quitter. La partie est sauvegardée.", 2.4)
 
 
-func ambiance_suivante() -> void:
-	ambiance = (ambiance + 1) % AMBIANCES.size()
+## Vrai quand les réglages ou l'appareil photo occupent l'écran.
+func ecran_pris() -> bool:
+	return (options != null and options.ouvert) or (photo != null and photo.actif)
+
+
+## Vrai quand ce n'est pas le moment d'ouvrir un menu : une scène, un dialogue, un mini-jeu, un autre écran.
+func occupe() -> bool:
+	return ecran_pris() or has_node("Cinematique") or bool(get_node("Interieurs").get("occupe")) or (histoire != null and histoire.occupe())
+
+
+func sauver() -> void:
+	if histoire:
+		histoire.sauvegarder()
+
+
+## Rebâtit la ville avec les nouveaux réglages ; la partie reprend où le roi se tenait.
+func recharger() -> void:
+	sauver()
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+## Un choix de confort vient de changer (scripts/options.gd).
+func confort_change(cle: String) -> void:
+	if histoire and cle in ["noms", "reperes"]:
+		histoire.confort_change()
+
+
+func _cle_ambiance() -> String:
+	for cle in AMBIANCES:
+		if AMBIANCES[cle][1] == ambiance and AMBIANCES[cle][2] == pluie:
+			return cle
+	return "jour"
+
+
+func nom_ambiance() -> String:
+	return AMBIANCES[_cle_ambiance()][0]
+
+
+func ambiance_suivante(sens := 1) -> void:
+	var cles := AMBIANCES.keys()
+	var voulue: Array = AMBIANCES[cles[posmod(cles.find(_cle_ambiance()) + sens, cles.size())]]
+	ambiance = voulue[1]
+	pluie = voulue[2]
 	_appliquer_ambiance()
+	var interieurs := get_node_or_null("Interieurs")
+	if interieurs:
+		interieurs.heure_changee()
 
 
 ## Règle le soleil (ou la lune), le ciel, la brume et l'éclairage des fenêtres.
 func _appliquer_ambiance() -> void:
-	var fp := RenderingServer.get_current_rendering_method() == "forward_plus"
-	var nuit := 0.0
-	match ambiance:
-		1:
-			nuit = 0.25
-			soleil.rotation_degrees = Vector3(-15, -62, 0)
-			soleil.light_color = Color(1.0, 0.72, 0.45)
-			soleil.light_energy = 1.0 if fp else 0.78
-			env.ambient_light_color = Color(0.86, 0.70, 0.74)
-			env.ambient_light_energy = 0.36 if fp else 0.26
-			env.fog_light_color = Color(1.0, 0.80, 0.64)
-			env.fog_density = 0.0011
-			_ciel(Color(0.24, 0.36, 0.74), Color(1.0, 0.72, 0.45), Color(0.85, 0.66, 0.56), Color(1.0, 0.86, 0.70), Color(0.80, 0.56, 0.64), 0.0, Color(1.0, 0.85, 0.6))
-		2:
-			nuit = 1.0
-			soleil.rotation_degrees = Vector3(-52, 40, 0)
-			soleil.light_color = Color(0.55, 0.65, 1.0)
-			soleil.light_energy = 0.34 if fp else 0.27
-			env.ambient_light_color = Color(0.30, 0.36, 0.64)
-			env.ambient_light_energy = 0.55 if fp else 0.42
-			env.fog_light_color = Color(0.10, 0.13, 0.27)
-			env.fog_density = 0.0009
-			_ciel(Color(0.02, 0.04, 0.12), Color(0.10, 0.15, 0.32), Color(0.05, 0.06, 0.12), Color(0.24, 0.29, 0.48), Color(0.08, 0.11, 0.24), 1.0, Color(0.95, 0.97, 1.0))
-		_:
-			soleil.rotation_degrees = Vector3(-48, -35, 0)
-			soleil.light_color = Color(1.0, 0.97, 0.9)
-			soleil.light_energy = 0.95 if fp else 0.72
-			env.ambient_light_color = Color(0.78, 0.82, 0.95)
-			env.ambient_light_energy = 0.3 if fp else 0.2
-			env.fog_light_color = Color(0.76, 0.86, 0.97)
-			env.fog_density = 0.0007
-			_ciel(Color(0.20, 0.47, 0.92), Color(0.70, 0.86, 0.98), Color(0.78, 0.84, 0.90), Color(1, 1, 1), Color(0.74, 0.80, 0.94), 0.0, Color(1.0, 0.95, 0.85))
+	var c: Dictionary = CIELS[_cle_ambiance()]
+	var pc := 0 if RenderingServer.get_current_rendering_method() == "forward_plus" else 1
+	var nuit: float = c["nuit"]
+	soleil.rotation_degrees = c["soleil"]
+	soleil.light_color = c["lumiere"]
+	soleil.light_energy = c["force"][pc]
+	env.ambient_light_color = c["fond"]
+	env.ambient_light_energy = c["force_fond"][pc]
+	env.fog_light_color = c["brume"]
+	env.fog_density = c["epaisseur"]
+	var noms := ["haut", "horizon", "bas", "nuage_clair", "nuage_ombre", "etoiles", "couleur_astre", "couverture"]
+	for k in noms.size():
+		mat_ciel.set_shader_parameter(noms[k], c["ciel"][k])
 	env.volumetric_fog_albedo = env.fog_light_color.lightened(0.2)
-	if env.glow_enabled:
-		env.glow_intensity = lerpf(0.35, 0.9, nuit)
-		env.glow_hdr_threshold = lerpf(1.05, 0.9, nuit)
+	env.glow_intensity = lerpf(0.35, 0.9, nuit)
+	env.glow_hdr_threshold = lerpf(1.05, 0.9, nuit)
 	RenderingServer.global_shader_parameter_set("nuit", nuit)
-	Eau.regler(mat_eau, ambiance, soleil)
+	RenderingServer.global_shader_parameter_set("pluie", 1.0 if pluie else 0.0)
+	RenderingServer.global_shader_parameter_set("teinte_ombre", c["ombres"])
+	Eau.regler(mat_eau, ambiance, soleil, pluie)
 	preload("res://scripts/personnage.gd").eclairer_realistes(nuit)
-	RenderingServer.global_shader_parameter_set("teinte_ombre", TEINTES_OMBRE[clampi(ambiance, 0, 2)])
+	averse.visible = pluie
+	get_tree().set_group("trainees", "visible", pluie)
 	if halos:
 		halos.visible = nuit > 0.0
 	if lampes:
 		lampes.allumees = nuit > 0.5
 	Phares.regler(get_tree(), nuit > 0.0)
-
-
-func _ciel(haut: Color, horizon: Color, bas: Color, clair: Color, ombre: Color, etoiles: float, astre: Color) -> void:
-	mat_ciel.set_shader_parameter("haut", haut)
-	mat_ciel.set_shader_parameter("horizon", horizon)
-	mat_ciel.set_shader_parameter("bas", bas)
-	mat_ciel.set_shader_parameter("nuage_clair", clair)
-	mat_ciel.set_shader_parameter("nuage_ombre", ombre)
-	mat_ciel.set_shader_parameter("etoiles", etoiles)
-	mat_ciel.set_shader_parameter("couleur_astre", astre)
+	(get_node("Vie") as Vie).sortir_les_parapluies(pluie)
 
 
 ## Un quartier du sud vient d'être bâti autour du joueur : ses lampadaires, et ce qu'on y touche.
@@ -306,21 +392,23 @@ func arriver() -> void:
 		(get_node("Vie") as Vie).repeupler()
 
 
-## Halos des lampadaires : une flaque de lumière au sol et une lueur autour de chaque lanterne.
+## Halos des lampadaires : une flaque de lumière au sol, une lueur autour de chaque lanterne et, sous la pluie, son
+## reflet étiré dans la rue mouillée.
 func _halos(lampadaires: Array, nom := "Centre") -> void:
 	if lampadaires.is_empty():
 		return
 	if halos == null:
 		halos = Node3D.new()
 		halos.name = "Halos"
-		halos.visible = ambiance == 2 or ambiance == 1
+		halos.visible = float(CIELS[_cle_ambiance()]["nuit"]) > 0.0
 		add_child(halos)
 		var shader_halo := preload("res://shaders/halo.gdshader")
-		for sorte in 2:
+		for sorte in 3:
 			var mat := ShaderMaterial.new()
 			mat.shader = shader_halo
 			mat.set_shader_parameter("face_camera", sorte == 1)
-			mat.set_shader_parameter("force", 0.42 if sorte == 0 else 0.9)
+			mat.set_shader_parameter("trainee", sorte == 2)
+			mat.set_shader_parameter("force", [0.42, 0.9, 0.55][sorte])
 			var mesh: Mesh
 			if sorte == 0:
 				var plan := PlaneMesh.new()
@@ -332,6 +420,7 @@ func _halos(lampadaires: Array, nom := "Centre") -> void:
 				mesh = carre
 			mesh.surface_set_material(0, mat)
 			_lueurs.append(mesh)
+		averse.trainees = _lueurs[2].surface_get_material(0)
 	var groupe := Node3D.new()
 	groupe.name = nom
 	halos.add_child(groupe)
@@ -349,11 +438,15 @@ func _halos(lampadaires: Array, nom := "Centre") -> void:
 		carres[cle][0].append(Transform3D(Relief.assiette(Basis(), p.x, p.z, 4.0), Vector3(p.x, Relief.hauteur(p.x, p.z) + 0.18, p.z)))
 		carres[cle][1].append(Transform3D(Basis(), p))
 	for cle in carres:
-		for sorte in 2:
+		for sorte in 3:
 			var mmi := MultiMeshInstance3D.new()
-			mmi.multimesh = Constructeur.Mobilier.lot(_lueurs[sorte], carres[cle][sorte], [] as Array[Color])
+			mmi.multimesh = Constructeur.Mobilier.lot(_lueurs[sorte], carres[cle][mini(sorte, 1)], [] as Array[Color])
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			mmi.visibility_range_end = 420.0 if sorte == 0 else 900.0
+			mmi.visibility_range_end = [420.0, 900.0, 260.0][sorte]
+			if sorte == 2:
+				mmi.extra_cull_margin = 40.0     # le reflet vient bien plus près que la lampe
+				mmi.visible = pluie
+				mmi.add_to_group("trainees")
 			groupe.add_child(mmi)
 	if lampes:
 		lampes.ajouter(nom, tetes)
@@ -362,7 +455,7 @@ func _halos(lampadaires: Array, nom := "Centre") -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2 and not en_vr:
 		Qualite.changer()
-		get_tree().reload_current_scene()
+		recharger()
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
 		ambiance_suivante()
 
@@ -427,10 +520,12 @@ func _demarrer_vr() -> bool:
 	return false
 
 
-var we_attributs: CameraAttributesPractical = null
+var _monde: WorldEnvironment
+var _flou: CameraAttributesPractical
 
 
 func _environnement() -> void:
+	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
 	var ciel := Sky.new()
 	mat_ciel = ShaderMaterial.new()
 	mat_ciel.shader = preload("res://shaders/ciel.gdshader")
@@ -440,76 +535,78 @@ func _environnement() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = ciel
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.78, 0.82, 0.95)
-	env.ambient_light_energy = 0.3 if RenderingServer.get_current_rendering_method() == "forward_plus" else 0.2
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.fog_enabled = true
-	env.fog_light_color = Color(0.76, 0.86, 0.97)
-	env.fog_density = 0.0007
 	env.fog_sky_affect = 0.0
-	var forward_plus := RenderingServer.get_current_rendering_method() == "forward_plus"
-	if reglages.get("lueur", false):
-		env.glow_enabled = true
-		env.glow_intensity = 0.35
-		env.glow_bloom = 0.04
-		env.glow_hdr_threshold = 1.05
-	if forward_plus and reglages.get("ssao", false):
-		env.ssao_enabled = true
-		env.ssao_radius = 1.6
-		env.ssao_intensity = 1.6
-		env.ssao_light_affect = 0.15
-	if forward_plus and reglages.get("brume_volumetrique", false):
-		env.volumetric_fog_enabled = true
-		env.volumetric_fog_density = 0.0003
-		env.volumetric_fog_albedo = Color(0.85, 0.9, 1.0)
-		env.volumetric_fog_length = 400.0
-		env.volumetric_fog_sky_affect = 0.0
 	env.adjustment_enabled = true
 	# Sur PC, couleurs plus franches : sans cela l'image Forward+ paraît délavée au soleil.
-	var vif := RenderingServer.get_current_rendering_method() == "forward_plus"
-	env.adjustment_saturation = 1.3 if vif else 1.12
-	env.adjustment_contrast = 1.1 if vif else 1.04
-	get_viewport().msaa_3d = reglages.get("msaa", Viewport.MSAA_2X)
+	env.adjustment_saturation = 1.3 if forward_plus else 1.12
+	env.adjustment_contrast = 1.1 if forward_plus else 1.04
+	env.glow_bloom = 0.04
+	env.ssao_radius = 1.6
+	env.ssao_intensity = 1.6
+	env.ssao_light_affect = 0.15
+	# Lumière qui rebondit (le soleil sur un mur clair éclaire un peu la rue).
+	env.ssil_radius = 6.0
+	env.ssil_intensity = 0.9
+	env.volumetric_fog_density = 0.0003
+	env.volumetric_fog_length = 400.0
+	env.volumetric_fog_sky_affect = 0.0
+	# Lointain légèrement flou, comme les décors peints des films d'animation (le rendu du téléphone ne sait pas faire).
+	if forward_plus:
+		_flou = CameraAttributesPractical.new()
+		_flou.dof_blur_far_enabled = true
+		_flou.dof_blur_far_distance = 260.0
+		_flou.dof_blur_far_transition = 200.0
+		_flou.dof_blur_amount = 0.05
+	_monde = WorldEnvironment.new()
+	_monde.environment = env
+	add_child(_monde)
+	soleil = DirectionalLight3D.new()
+	add_child(soleil)
+	regler_image()
+
+
+## Ce qui se règle sans rebâtir la ville : la finesse de l'image, le lissage, les ombres, les effets de lumière et les
+## traits d'encre. Au départ, puis à chaque changement dans le menu « Réglages ».
+func regler_image() -> void:
+	reglages.merge(Qualite.a_chaud(), true)
+	var rendu := RenderingServer.get_current_rendering_method()
+	var vue := get_viewport()
+	vue.msaa_3d = reglages["msaa"]
 	# Anticrénelage de l'image (SMAA) en plus du MSAA : il lisse aussi les détails dessinés par
 	# le shader (joints, cadres de fenêtres, contours), que le MSAA ne touche pas.
-	if reglages.get("smaa", false) and RenderingServer.get_current_rendering_method() != "gl_compatibility":
-		get_viewport().screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
-	# Lumière qui rebondit (le soleil sur un mur clair éclaire un peu la rue).
-	if forward_plus and reglages.get("ssil", false):
-		env.ssil_enabled = true
-		env.ssil_radius = 6.0
-		env.ssil_intensity = 0.9
-	# Lointain légèrement flou, comme les décors peints des films d'animation.
-	if forward_plus and reglages.get("flou_lointain", false):
-		var cam_attr := CameraAttributesPractical.new()
-		cam_attr.dof_blur_far_enabled = true
-		cam_attr.dof_blur_far_distance = 260.0
-		cam_attr.dof_blur_far_transition = 200.0
-		cam_attr.dof_blur_amount = 0.05
-		we_attributs = cam_attr
-	RenderingServer.directional_shadow_atlas_set_size(int(reglages.get("taille_ombres", 2048)), true)
-	var we := WorldEnvironment.new()
-	we.environment = env
-	we.camera_attributes = we_attributs
-	add_child(we)
-	soleil = DirectionalLight3D.new()
-	soleil.rotation_degrees = Vector3(-48, -35, 0)
-	soleil.light_color = Color(1.0, 0.97, 0.9)
-	soleil.light_energy = 0.95 if RenderingServer.get_current_rendering_method() == "forward_plus" else 0.72
-	soleil.shadow_enabled = reglages.get("ombres", true)
-	match Qualite.actuel():
-		Qualite.ULTRA:
-			RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
-			soleil.directional_shadow_max_distance = 450.0
-			soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-			soleil.shadow_blur = 1.5
-		Qualite.HAUTE:
-			soleil.directional_shadow_max_distance = 260.0
-			soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		_:
-			soleil.directional_shadow_max_distance = 140.0
-			soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
-	add_child(soleil)
+	vue.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if reglages["smaa"] and rendu != "gl_compatibility" else Viewport.SCREEN_SPACE_AA_DISABLED
+	if not en_vr:   # dans un casque, la finesse se règle avant de démarrer
+		vue.scaling_3d_scale = reglages["echelle"]
+	soleil.shadow_enabled = reglages["ombres"]
+	RenderingServer.directional_shadow_atlas_set_size(int(reglages["taille_ombres"]), true)
+	var portee: float = reglages["portee_ombres"]
+	soleil.directional_shadow_max_distance = portee
+	soleil.shadow_blur = 1.0
+	RenderingServer.directional_soft_shadow_filter_set_quality(_ombres_du_projet())
+	if portee >= 400.0:
+		RenderingServer.directional_soft_shadow_filter_set_quality(RenderingServer.SHADOW_QUALITY_SOFT_HIGH)
+		soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		soleil.shadow_blur = 1.5
+	elif portee >= 200.0:
+		soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+	else:
+		soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	var pc := rendu == "forward_plus"
+	env.glow_enabled = reglages["lueur"]
+	env.ssao_enabled = pc and reglages["ssao"]
+	env.ssil_enabled = pc and reglages["ssil"]
+	_monde.camera_attributes = _flou if pc and reglages["flou_lointain"] else null
+	var interieurs := get_node_or_null("Interieurs")
+	if interieurs == null or not interieurs.brume_volume(pc and reglages["brume_volumetrique"]):
+		env.volumetric_fog_enabled = pc and reglages["brume_volumetrique"]
+	RenderingServer.global_shader_parameter_set("trait", reglages["trait"])
+
+
+## Le filtre des ombres écrit dans project.godot (celui du téléphone est plus léger).
+static func _ombres_du_projet() -> int:
+	return int(ProjectSettings.get_setting_with_override("rendering/lights_and_shadows/directional_shadow/soft_shadow_filter_quality"))
 
 
 func _placer_joueur() -> void:
@@ -533,33 +630,3 @@ func _placer_joueur() -> void:
 		t.camera_libre_demandee.connect(j.basculer_camera_libre)
 		t.lieu_suivant_demande.connect(j.lieu_suivant)
 		t.ambiance_demandee.connect(ambiance_suivante)
-	if not en_vr:
-		_aide()
-
-
-func _aide() -> void:
-	var c := CanvasLayer.new()
-	var l := Label.new()
-	l.position = Vector2(16, 12)
-	l.add_theme_font_size_override("font_size", 18)
-	l.add_theme_color_override("font_outline_color", Color(0.15, 0.1, 0.25))
-	l.add_theme_constant_override("outline_size", 6)
-	if OS.has_feature("mobile"):
-		l.text = "Angers - centre-ville\nGauche : marcher   Droite : regarder"
-	else:
-		var lieux := ""
-		var reperes: Array = ville.get_meta("reperes", [])
-		for i in mini(reperes.size(), 9):
-			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville, version %s   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter, ou grimper devant un mur\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés\nTram, bus, taxis : E à l'arrêt pour les horaires et les tickets, E à la porte pour monter, E à bord pour descendre" % [ProjectSettings.get_setting("application/config/version", "?"), Qualite.NOMS[Qualite.actuel()]] + lieux
-	c.add_child(l)
-	add_child(c)
-	aide = c
-	var credits := Label.new()
-	credits.text = "Données © contributeurs OpenStreetMap (ODbL)   Relief : IGN, RGE ALTI   Voix de synthèse : Piper et Supertonic"
-	credits.add_theme_font_size_override("font_size", 14)
-	credits.anchor_top = 1.0
-	credits.anchor_bottom = 1.0
-	credits.offset_top = -26
-	credits.offset_left = 12
-	c.add_child(credits)

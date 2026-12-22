@@ -12,6 +12,7 @@ const Reseau := preload("res://scripts/reseau.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Phares := preload("res://scripts/phares.gd")
 const Ombres := preload("res://scripts/ombres.gd")
+const Parapluie := preload("res://scripts/parapluie.gd")
 const Relief := preload("res://scripts/relief.gd")
 const SHADER_TOON := preload("res://shaders/toon_objet.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
@@ -22,15 +23,25 @@ const DUREE_ARRET := 9.0
 const ELAN := 1.1
 const FREIN := 1.5
 const COULEUR_BUS := 0x2F6F8F
+## La girouette du tram : sa place en haut du pare-brise, et la pente de celui-ci.
+const GIROUETTE_TRAM := Vector3(0, 2.53, -4.04)
+const PENTE_TRAM := 0.71
 ## Secondes d'attente derrière un véhicule arrêté avant de forcer le passage (un bus s'arrête 9 s).
 const PATIENCE := 14.0
 ## Un trottoir dessiné dépasse un peu du sol solide (outils/relief/poser_ville.py).
 const PIED := 0.02
 ## Les chemins des passants sont rangés par cases de cette taille (mètres).
 const CASE := 80.0
+## Le modèle de l'enfant, et ceux qui ne marchent pas au pas des autres : la mamie, l'enfant.
+const ENFANT := "passant_10"
+const PAS := {"passant_9": 0.60, "passant_10": 0.78}
+## Ce que fait un passant arrêté au bout de son chemin, une fois sur deux.
+const FLANERIES := ["regarder_autour", "telephone", "bras_croises", "mains_hanches", "regarder_autour"]
 
 var reglages: Dictionary
 var mat: ShaderMaterial
+var mat_vehicule: ShaderMaterial
+var _noir: StandardMaterial3D
 var alea := RandomNumberGenerator.new()
 var mobiles: Array = []
 var oiseaux: Array = []
@@ -49,6 +60,9 @@ var _tache := -1
 ## Case -> [[Chemin, distance]] : où peut apparaître un passant, dans le centre et les quartiers en place.
 var _sentiers := {}
 var _des_quartiers := {}     # carré du sud -> cases où il a ajouté des chemins
+var _pleut := false
+var _mat_parapluie: ShaderMaterial
+var _trait_parapluie: ShaderMaterial
 
 
 class Chemin:
@@ -112,13 +126,23 @@ class Mobile:
 	var humeur := 0.0            # temps passé devant le roi, avant de klaxonner
 	var terminus := -1           # bus qui va et vient : rang de l'arrêt où il fait demi-tour
 	var bouts: PackedStringArray = []     # ce qu'annonce sa girouette à l'aller et au retour
-	var girouette: Label3D = null
+	var girouettes: Array[Label3D] = []
 	var voie_unique := Vector2.ZERO
 	var tient_voie := false
 	var arrive := false          # taxi : course terminée
 	var halte := INF             # taxi : là où le passager demande à descendre ; voiture : là où elle prend le trajet suivant
 	var repos := Vector2(1.0, 5.0)     # passant : durée de ses pauses au bout de son chemin
 	var tics: PackedStringArray = []   # passant : gestes qu'il fait en attendant
+	var enfant := false          # passant : un enfant, à qui l'on ne vend, ne vole et ne fait rien
+	var vers := Vector3.INF      # passant arrêté : ce qu'il regarde, INF pour rester comme il est
+	## Ce que vehicule.gdshader doit savoir : les morceaux du véhicule, les mètres parcourus, le clignotant, le frein.
+	var vues: Array[MeshInstance3D] = []
+	var graines: PackedFloat32Array = []
+	var route := 0.0
+	var tourne := 0.0
+	var freinage := false
+	var freine := 0.0
+	var coup_d_oeil := 0.0
 	var rue := 0                 # voiture : la rue où finit son trajet
 	var suite: Route = null      # voiture : le trajet d'après, préparé d'avance
 
@@ -156,6 +180,14 @@ func _init(p_reglages: Dictionary) -> void:
 	mat = ShaderMaterial.new()
 	mat.shader = SHADER_TOON
 	mat.next_pass = contour
+	mat_vehicule = matiere_des_vehicules(contour)
+
+
+static func matiere_des_vehicules(contour: Material) -> ShaderMaterial:
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://shaders/vehicule.gdshader")
+	m.next_pass = contour
+	return m
 
 
 static func c(hex: int) -> Color:
@@ -215,6 +247,42 @@ func _instance(mesh: Mesh, parent: Node3D) -> MeshInstance3D:
 	return mi
 
 
+## Un morceau de véhicule : ses vitres, ses roues et ses feux vivent (shaders/vehicule.gdshader).
+func _carrosserie(m: Mobile, mesh: Mesh, parent: Node3D, avec_du_monde := true) -> MeshInstance3D:
+	var mi := _instance(mesh, parent)
+	mi.material_override = mat_vehicule
+	m.vues.append(mi)
+	m.graines.append(alea.randf_range(0.05, 1.0) if avec_du_monde else 0.0)
+	return mi
+
+
+## Dit au shader où en est le véhicule : roues, clignotant, feux stop. Loin du joueur, rien ne se verrait.
+func _animer_vehicule(m: Mobile, delta: float) -> void:
+	if m.vues.is_empty():
+		return
+	m.route = fposmod(m.route + m.allure * delta, 1000.0)
+	m.freine = move_toward(m.freine, 1.0 if m.allure < 0.3 or m.freinage else 0.0, delta * 6.0)
+	if joueur and m.vues[0].global_position.distance_squared_to(joueur.global_position) > 6400.0:
+		return
+	m.coup_d_oeil -= delta
+	if m.coup_d_oeil <= 0.0 and m.sorte != "tram":
+		m.coup_d_oeil = 0.3
+		m.tourne = _va_tourner(m)
+	for i in m.vues.size():
+		var signe := m.tourne if m.sorte != "tram" else (-2.0 if i == 0 else (2.0 if i == m.vues.size() - 1 else 0.0))
+		m.vues[i].set_instance_shader_parameter(&"conduite", Vector4(m.route, signe, m.freine, m.graines[i]))
+
+
+## Le prochain virage serré : -1 à gauche, 1 à droite, 0 s'il va tout droit.
+func _va_tourner(m: Mobile) -> float:
+	var ici: Vector3 = m.chemin.a(m.d)[1]
+	var plus_loin := m.d + m.sens * 16.0
+	if m.chemin is Reseau.Trajet and m.chemin.ferme:
+		plus_loin = fposmod(plus_loin, m.chemin.longueur)
+	var virage := (ici * m.sens).signed_angle_to((m.chemin.a(plus_loin)[1] as Vector3) * m.sens, Vector3.UP)
+	return 0.0 if absf(virage) < 0.6 else -signf(virage)
+
+
 func _corps(forme: Shape3D, hauteur: float) -> AnimatableBody3D:
 	var b := AnimatableBody3D.new()
 	b.collision_layer = 1
@@ -266,8 +334,8 @@ func _tram(chemin: Chemin, i: int, service: Dictionary) -> void:
 	var mesh := t.maillage(true)
 	var teinte_ligne := {Modeles.MAGENTA: couleur_ligne}
 	var allume := Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true)
-	var mesh_tete: ArrayMesh = Modeles.maillage("tram_tete", teinte_ligne, 0.0, allume)
-	var mesh_milieu: ArrayMesh = Modeles.maillage("tram_milieu", teinte_ligne, 0.0, allume)
+	var mesh_tete: ArrayMesh = Modeles.vehicule("tram_tete", teinte_ligne, allume)
+	var mesh_milieu: ArrayMesh = Modeles.vehicule("tram_milieu", teinte_ligne, allume)
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(2.4, 3.2, 10.0)
 	for k in 3:
@@ -276,23 +344,26 @@ func _tram(chemin: Chemin, i: int, service: Dictionary) -> void:
 		var retourne := false
 		if mesh_tete and mesh_milieu:
 			# Deux motrices à nez arrondi encadrent la rame du milieu ; la seconde est retournée.
-			var mi_w := _instance(mesh_milieu if k == 1 else mesh_tete, w)
+			var mi_w := _carrosserie(m, mesh_milieu if k == 1 else mesh_tete, w)
 			mi_w.position.y = -0.15
 			retourne = k == 2
 			m.rame_blender = true
 			if k != 1:
-				Phares.poser(w, Phares.feux_de("tram_tete", 1.3), 5.0 if k == 0 else 0.0, reglages.get("distance_vie", 300.0))
+				m.girouettes.append(_girouette(w, GIROUETTE_TRAM, PENTE_TRAM))
+				Phares.poser(w, Phares.d_une_rame("tram_tete", 1.3, k == 0), 5.0 if k == 0 else 0.0, reglages.get("distance_vie", 300.0))
 		else:
 			_instance(mesh, w)
 		var corps := _corps(forme, 1.7)
 		m.wagons.append([w, corps, retourne])
 		Ombres.sous(w, Vector2(3.4, 11.4))
+	_annoncer(m)
 	mobiles.append(m)
 
 
 func _bouger_tram(m: Mobile, delta: float) -> void:
 	_mener_tram(m, delta)
 	_poser_tram(m)
+	_animer_vehicule(m, delta)
 
 
 ## `m.d` est la place du wagon du milieu : au terminus, la rame repart dans l'autre sens sans bouger.
@@ -304,6 +375,7 @@ func _mener_tram(m: Mobile, delta: float) -> void:
 			m.tient_voie = false
 			if _prochain_arret(m) < 0:
 				m.sens = -m.sens
+				_annoncer(m)
 			if _voie_unique_devant(m):
 				if mobiles.any(func(x): return x != m and x.sorte == "tram" and x.tient_voie):
 					m.pause = 0.9        # portes ouvertes, elle laisse passer l'autre rame
@@ -391,6 +463,7 @@ func _avancer(m: Mobile, delta: float) -> void:
 	var cible := minf(vmax, sqrt(2.0 * FREIN * maxf(minf(reste, libre), 0.0)))
 	if libre > 1.0:
 		cible = maxf(cible, 0.35)
+	m.freinage = cible < m.allure - 0.05
 	m.allure = move_toward(m.allure, cible, delta * (ELAN * (1.6 if m.sorte == "taxi" else 1.0) if cible > m.allure else FREIN * 3.0))
 	var pas := m.allure * delta
 	if pas >= reste - 0.02:
@@ -528,7 +601,10 @@ func attente(m: Mobile, n: int, sens := 0.0) -> float:
 
 
 ## Où va ce bus quand il quitte l'arrêt n (par défaut, l'endroit où il se trouve) ; vide s'il tourne en rond.
+## Un tram va toujours au bout de sa ligne.
 func destination(m: Mobile, n := -1) -> String:
+	if m.sorte == "tram":
+		return "" if m.noms.is_empty() else m.noms[-1 if m.sens > 0.0 else 0]
 	if m.terminus < 0:
 		return ""
 	if n < 0:
@@ -563,10 +639,10 @@ func rapprocher(m: Mobile, n: int, sens := 0.0, ecran_noir := false) -> bool:
 		m.allure = 0.0
 		m.pause = 3.0
 		m.tient_voie = false
+		_annoncer(m)
 		if m.sorte == "tram":
 			_poser_tram(m)
 		else:
-			_annoncer(m)
 			_poser_bus(m)
 		return true
 	return false
@@ -622,11 +698,11 @@ func _bus(cle: String, i: int, nombre: int) -> void:
 	m.pause = 5.0
 	var n := Node3D.new()
 	add_child(n)
-	var mesh: ArrayMesh = Modeles.maillage("transport_bus", {Modeles.BLANC: c(0xF6F1E4), Modeles.MAGENTA: c(COULEUR_BUS)}, 0.0,
+	var mesh: ArrayMesh = Modeles.vehicule("transport_bus", {Modeles.BLANC: c(0xF6F1E4), Modeles.MAGENTA: c(COULEUR_BUS)},
 			Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true))
 	if mesh:
 		Phares.poser(n, Phares.feux_de("transport_bus"), m.demi, reglages.get("distance_vie", 300.0))
-		m.girouette = _girouette(n)
+		m.girouettes = [_girouette(n, Vector3(0, 2.78, -5.415))]
 		_annoncer(m)
 	else:
 		var t := Tas.new()
@@ -634,7 +710,7 @@ func _bus(cle: String, i: int, nombre: int) -> void:
 		t.boite(Vector3(0, 2.0, 0), Vector3(2.6, 1.1, 10.4), c(0x2B3A52))
 		t.boite(Vector3(0, 0.8, 0), Vector3(2.6, 0.3, 11.04), c(COULEUR_BUS))
 		mesh = t.maillage(true)
-	_instance(mesh, n)
+	_carrosserie(m, mesh, n)
 	Ombres.sous(n, Vector2(3.6, 12.6))
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(2.55, 2.8, 11.0)
@@ -643,34 +719,58 @@ func _bus(cle: String, i: int, nombre: int) -> void:
 	mobiles.append(m)
 
 
-## L'afficheur ambré au-dessus du pare-brise.
-func _girouette(parent: Node3D) -> Label3D:
+## L'afficheur ambré en haut du pare-brise. `penche` : l'inclinaison de la vitre.
+func _girouette(parent: Node3D, ou: Vector3, penche := 0.0) -> Label3D:
 	var l := Label3D.new()
 	l.font_size = 64
 	l.outline_size = 0
 	l.modulate = Color(1.0, 0.70, 0.18)
-	l.position = Vector3(0, 2.78, -5.415)
-	l.rotation.y = PI
+	l.basis = Basis(Vector3.UP, PI) * Basis(Vector3.RIGHT, -penche)
+	l.position = ou + l.basis.z * (0.035 if penche != 0.0 else 0.0)
 	l.double_sided = false
 	l.visibility_range_end = 90.0
 	l.add_to_group("ecriteaux")
 	parent.add_child(l)
+	if penche != 0.0:
+		# Sur la vitre éclairée, il lui faut un fond sombre.
+		var fond := MeshInstance3D.new()
+		var carre := QuadMesh.new()
+		carre.size = Vector2(1.26, 0.20)
+		fond.mesh = carre
+		fond.material_override = _fond_girouette()
+		fond.position.z = -0.012
+		fond.visibility_range_end = 90.0
+		fond.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		l.add_child(fond)
 	return l
 
 
-## Écrit sur la girouette où va le bus : la ligne du centre tourne en rond, celle du sud va et vient.
+func _fond_girouette() -> StandardMaterial3D:
+	if _noir == null:
+		_noir = StandardMaterial3D.new()
+		_noir.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_noir.albedo_color = Color(0.05, 0.05, 0.08)
+	return _noir
+
+
+## Écrit sur la girouette où va le véhicule : le bus du centre tourne en rond, celui du sud va et vient.
 func _annoncer(m: Mobile) -> void:
-	if m.girouette == null:
+	if m.girouettes.is_empty():
 		return
-	var texte := "%s  %s" % [m.ligne, destination(m).to_upper() if m.terminus >= 0 else "TOURNE EN ROND"]
-	if m.girouette.text != texte:
-		m.girouette.text = texte
-		m.girouette.pixel_size = 1.72 / maxf(ThemeDB.fallback_font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x, 1.0)
+	var ou := destination(m)
+	var texte := "%s  %s" % [m.ligne, ou.to_upper() if ou != "" else "TOURNE EN ROND"]
+	if m.girouettes[0].text == texte:
+		return
+	var large := 1.72 if m.sorte == "bus" else 1.12
+	for g in m.girouettes:
+		g.text = texte
+		g.pixel_size = minf(large / maxf(ThemeDB.fallback_font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x, 1.0), 0.0042)
 
 
 func _bouger_bus(m: Mobile, delta: float) -> void:
 	_mener_bus(m, delta)
 	_poser_bus(m)
+	_animer_vehicule(m, delta)
 
 
 func _mener_bus(m: Mobile, delta: float) -> void:
@@ -703,10 +803,10 @@ func taxi(trajet: RefCounted) -> Mobile:
 		m.vitesse = 16.0
 		m.noeud = Node3D.new()
 		add_child(m.noeud)
-		var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: c(0xF2B632)}, 0.0,
+		var mesh: ArrayMesh = Modeles.vehicule("transport_taxi", {Modeles.BLANC: c(0xF2B632)},
 				Modeles.lumieres([Modeles.PHARE, Modeles.FEU, Modeles.LANTERNE]))
 		if mesh:
-			_instance(mesh, m.noeud)
+			_carrosserie(m, mesh, m.noeud)
 			Phares.poser(m.noeud, Phares.feux_de("transport_taxi", 1.1), 2.2, reglages.get("distance_vie", 300.0))
 			Ombres.sous(m.noeud, Vector2(2.6, 5.4))
 		var forme := BoxShape3D.new()
@@ -744,6 +844,7 @@ func _bouger_taxi(m: Mobile, delta: float) -> void:
 		_avancer(m, delta)
 	m.noeud.global_transform = _sur_essieux(m, 2.7)
 	m.corps.global_transform = m.noeud.global_transform
+	_animer_vehicule(m, delta)
 
 
 # --- Voitures --------------------------------------------------------------
@@ -784,8 +885,8 @@ func _voiture(chemin: Chemin) -> void:
 	m.noeud = Node3D.new()
 	add_child(m.noeud)
 	var genre: String = ["voiture_citadine", "voiture_berline", "voiture_citadine", "voiture_utilitaire", "voiture_berline"][alea.randi() % 5]
-	var mesh_blender: ArrayMesh = Modeles.maillage(genre, {Modeles.BLANC: carrosserie}, 0.0, Modeles.lumieres([Modeles.PHARE, Modeles.FEU]))
-	_instance(mesh_blender if mesh_blender else t.maillage(true), m.noeud)
+	var mesh_blender: ArrayMesh = Modeles.vehicule(genre, {Modeles.BLANC: carrosserie}, Modeles.lumieres([Modeles.PHARE, Modeles.FEU]))
+	_carrosserie(m, mesh_blender if mesh_blender else t.maillage(true), m.noeud)
 	Phares.poser(m.noeud, Phares.feux_de(genre, 1.0), m.demi, float(reglages.get("distance_vie", 300.0)) * 0.7)
 	Ombres.sous(m.noeud, Vector2(2.6, 5.2))
 	var forme := BoxShape3D.new()
@@ -1010,6 +1111,7 @@ func _bouger_voiture(m: Mobile, delta: float) -> void:
 	if m.chemin is Reseau.Trajet:
 		var vmax: float = m.vitesse * m.chemin.allure_a(m.d)
 		var cible := minf(vmax, sqrt(2.0 * FREIN * maxf(_libre_devant(m, delta), 0.0)))
+		m.freinage = cible < m.allure - 0.05
 		m.allure = move_toward(m.allure, cible, delta * (2.2 if cible > m.allure else 6.0))
 		m.d += m.allure * delta
 		if m.d >= m.halte:
@@ -1021,6 +1123,7 @@ func _bouger_voiture(m: Mobile, delta: float) -> void:
 			_demander_route(m, m.rue, true)
 		m.noeud.global_transform = _sur_essieux(m, 2.6)
 		m.corps.global_transform = m.noeud.global_transform
+		_animer_vehicule(m, delta)
 		return
 	m.d += m.sens * m.vitesse * delta
 	if m.d > m.chemin.longueur - 3.0 or m.d < 3.0:
@@ -1052,14 +1155,16 @@ func _passant(chemin: Chemin) -> void:
 	var cheveux := [0x2A1E2E, 0x5A3A2A, 0xD8B35A, 0x8A3B2E, 0x3A4E9A, 0xE7A0C0]
 	var peaux := [0xFFE0C8, 0xF2C9A5, 0xC99773, 0x8E5E3E]
 	var echelle := alea.randf_range(0.88, 1.06)
-	var nom_modele := "passant_%d" % (alea.randi() % 8)
+	var nom_modele := "passant_%d" % (alea.randi() % 12)
 	if bool(reglages.get("passants_modeles", true)) and Perso.existe(nom_modele):
 		m.noeud = Node3D.new()
-		m.noeud.scale = Vector3.ONE * echelle
 		add_child(m.noeud)
 		m.modele = Perso.creer(nom_modele, bool(reglages.get("contours_passants", true)))
+		Perso.varier(m.modele, nom_modele, alea)
 		m.noeud.add_child(m.modele)
 		m.fiche = nom_modele
+		m.enfant = nom_modele == ENFANT
+		m.vitesse *= float(PAS.get(nom_modele, 1.0))
 		var anim_p := m.modele.get_meta("anim", null) as AnimationPlayer
 		if anim_p:
 			anim_p.seek(alea.randf(), true)
@@ -1068,6 +1173,7 @@ func _passant(chemin: Chemin) -> void:
 		forme_m.height = 1.7
 		m.corps = _corps(forme_m, 0.85)
 		mobiles.append(m)
+		_abriter(m)
 		return
 	var t := Tas.new()
 	var peau := c(peaux[alea.randi() % peaux.size()])
@@ -1099,6 +1205,31 @@ func _passant(chemin: Chemin) -> void:
 	mobiles.append(m)
 
 
+## Il se met à pleuvoir : deux passants sur trois ouvrent leur parapluie. Le roi n'en a pas : personne ne le lui tient.
+func sortir_les_parapluies(oui: bool) -> void:
+	_pleut = oui
+	for m in mobiles:
+		if m.sorte == "passant" and m.modele:
+			_abriter(m)
+
+
+func _abriter(m: Mobile) -> void:
+	if not _pleut:
+		Parapluie.fermer(m.modele)
+		return
+	if m.phase > TAU * 0.68:
+		return            # celui-là a oublié le sien
+	if _mat_parapluie == null:
+		_mat_parapluie = ShaderMaterial.new()
+		_mat_parapluie.shader = SHADER_TOON
+		if bool(reglages.get("contours_passants", true)):
+			_trait_parapluie = ShaderMaterial.new()
+			_trait_parapluie.shader = SHADER_CONTOUR
+			_trait_parapluie.set_shader_parameter("epaisseur", 0.0011)
+			_trait_parapluie.set_shader_parameter("epaisseur_min", 0.0035)
+	Parapluie.ouvrir(m.modele, Parapluie.TEINTES[int(m.phase * 100.0) % Parapluie.TEINTES.size()], _trait_parapluie, _mat_parapluie)
+
+
 ## Quelqu'un qui attend sur place (un quai, un arrêt) : il fait quelques pas, puis s'arrête longtemps.
 func figurant(de: Vector3, vers: Vector3, gestes: PackedStringArray) -> Mobile:
 	_passant(Chemin.new([de.x, de.z, vers.x, vers.z], de.y))
@@ -1121,15 +1252,27 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 			Perso.tenir(m.modele, m.geste)
 		elif m.modele:
 			Perso.animer(m.modele, 0.0)
+		if m.modele and m.modele.has_meta("parapluie"):
+			(m.modele.get_meta("parapluie") as Node3D).visible = m.geste == ""     # les mains occupées ailleurs
+		if m.vers != Vector3.INF:
+			var d: Vector3 = m.vers - m.noeud.position
+			m.noeud.rotation.y = lerp_angle(m.noeud.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 7.0))
 		return
+	if m.geste != "" and m.modele and m.modele.has_meta("parapluie"):
+		(m.modele.get_meta("parapluie") as Node3D).visible = true
 	m.geste = ""
+	m.vers = Vector3.INF
 	m.d += m.sens * m.vitesse * delta
 	if m.d > m.chemin.longueur - 0.5 or m.d < 0.5:
 		m.d = clampf(m.d, 0.5, m.chemin.longueur - 0.5)
 		m.sens = -m.sens
 		m.pause = alea.randf_range(m.repos.x, m.repos.y)
-		if not m.tics.is_empty():
+		if m.modele and m.modele.has_meta("parapluie"):
+			pass                # une main au parapluie, l'autre dans la poche
+		elif not m.tics.is_empty():
 			m.geste = m.tics[alea.randi() % m.tics.size()]
+		elif m.pause > 2.0 and alea.randf() < 0.5:
+			m.geste = FLANERIES[alea.randi() % FLANERIES.size()]
 	m.phase += delta * m.vitesse * 5.5
 	var r: Array = m.chemin.a(m.d)
 	var dir: Vector3 = r[1] * m.sens
@@ -1139,11 +1282,13 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 		p.y = Relief.hauteur(p.x, p.z)
 	p.y += PIED
 	if m.modele:
-		Perso.animer(m.modele, m.vitesse, 99.0, 1.25)
+		Perso.animer(m.modele, m.vitesse, 2.2)
 	else:
 		p.y += absf(sin(m.phase)) * 0.04
-	var t := Transform3D(Basis.looking_at(dir, Vector3.UP).scaled(m.noeud.scale), p)
-	m.noeud.global_transform = t
+	# Il tourne en marchant : ni pivot d'un coup aux coins de rue, ni demi-tour sur place.
+	var cap := atan2(-dir.x, -dir.z)
+	m.noeud.rotation.y = lerp_angle(m.noeud.rotation.y, cap, 1.0 - exp(-delta * 8.0)) if delta > 0.0 else cap
+	m.noeud.position = p
 	if m.modele:
 		m.corps.global_position = p
 		return

@@ -29,7 +29,12 @@ signal etat_change(qui: Node3D)
 
 var plan: Plan
 var camp := "guet"
-var nom := ""
+## Le nom qui s'affiche quand il parle ; sa bouche suivra.
+var nom := "":
+	set(v):
+		nom = v
+		if modele:
+			Perso.nommer(modele, v)
 var modele: Node3D
 var vie := 3.0          # ce qu'il encaisse avant de voir des étoiles
 var vie_max := 3.0
@@ -355,7 +360,7 @@ func _animer() -> void:
 	if v < 0.35 and posture != "":
 		Perso.tenir(modele, posture)
 	else:
-		Perso.animer(modele, v, 2.8, 1.3, 5.4)
+		Perso.animer(modele, v, 2.8)
 
 
 # --- Étoiles ------------------------------------------------------------------------------------

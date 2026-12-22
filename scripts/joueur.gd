@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## troisième personne qui ne traverse pas les murs, et caméra libre. Il grimpe aussi : scripts/escalade.gd.
 ##
 ## Clavier (AZERTY ou QWERTY) : ZQSD/WASD bouger, Maj courir, Espace sauter (devant un mur : grimper),
-## souris regarder, F caméra libre, 1 à 9 lieux, Échap libérer la souris.
+## souris regarder, molette rapprocher ou éloigner la caméra, F caméra libre, 1 à 9 lieux.
 ## Manette : stick gauche bouger, stick droit regarder, A sauter, Y caméra libre.
 
 const VITESSE_MARCHE := 4.2
@@ -17,6 +17,7 @@ const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Escalade := preload("res://scripts/escalade.gd")
+const Qualite := preload("res://scripts/qualite.gd")
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
@@ -53,6 +54,7 @@ var grimpe: bool:
 	get: return escalade != null and escalade.actif()
 var _elan := Vector3.ZERO    # recul dû à un coup reçu
 var _epaule := 1.0   # côté de la caméra quand un mur la colle au roi : 1 à droite, -1 à gauche
+var _recul := 4.5    # distance de la caméra en ce moment
 var _debout := Vector3.ZERO
 var _forme: CollisionShape3D
 
@@ -84,7 +86,6 @@ func _ready() -> void:
 	pivot.position.y = 1.55
 	add_child(pivot)
 	bras = SpringArm3D.new()
-	bras.spring_length = 4.5
 	bras.collision_mask = 1
 	var sphere := SphereShape3D.new()
 	sphere.radius = 0.25
@@ -95,7 +96,9 @@ func _ready() -> void:
 	camera.near = 0.1
 	camera.far = 2500.0
 	camera.fov = 70.0
-	bras.add_child(camera)
+	# Pas au bout du bras : elle le suit, sans les à-coups (voir _suivre).
+	pivot.add_child(camera)
+	camera.position.z = _recul
 	camera.current = true
 	cam_libre = Camera3D.new()
 	cam_libre.near = 0.1
@@ -105,6 +108,19 @@ func _ready() -> void:
 	escalade = Escalade.new()
 	escalade.name = "Escalade"
 	add_child(escalade)
+	regler_camera()
+
+
+## La distance choisie dans les réglages, ou à la molette.
+func regler_camera() -> void:
+	if passager:
+		return
+	var degagee := _recul >= bras.spring_length - 0.05
+	bras.spring_length = float(Qualite.camera["distance"])
+	if degagee and get_tree().paused:     # dans le menu, on voit tout de suite ce que l'on choisit
+		_recul = bras.spring_length
+		camera.position.z = _recul
+		camera.h_offset = 0.5 * int(Qualite.camera["epaule"])
 
 
 func _creer_personnage() -> Node3D:
@@ -156,6 +172,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if bloque:
 		return
 	if event is InputEventMouseButton and event.pressed and not _est_mobile():
+		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not passager and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
+			var pas := -0.25 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 0.25
+			Qualite.camera["distance"] = clampf(float(Qualite.camera["distance"]) + pas, 2.5, 5.5)
+			regler_camera()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		tourner(event.relative * SENSIBILITE)
@@ -261,7 +281,7 @@ func embarquer(oui: bool) -> void:
 	corps_visuel.visible = not oui
 	_forme.disabled = oui
 	velocity = Vector3.ZERO
-	bras.spring_length = 9.0 if oui else 4.5
+	bras.spring_length = 9.0 if oui else float(Qualite.camera["distance"])
 	if oui and camera_libre:
 		basculer_camera_libre()
 
@@ -381,13 +401,28 @@ func _process(delta: float) -> void:
 		cam_libre.global_position += dir * vitesse * delta
 
 
-## Caméra coincée contre un mur (petites boutiques, ruelles) : elle glisse par-dessus l'épaule,
-## du côté où il y a de la place, pour que le dos du roi ne bouche pas toute la vue.
+## La caméra suit le bout du bras. Un obstacle dans son dos la rapproche vite ; la place revenue, elle recule en
+## douceur, au lieu de sauter d'une distance à l'autre à chaque poteau.
+func _suivre(delta: float) -> void:
+	var libre := bras.get_hit_length()
+	_recul = lerpf(_recul, libre, 1.0 - exp((-30.0 if libre < _recul else -3.5) * delta))
+	camera.position.z = _recul
+
+
+## Par-dessus l'épaule choisie dans les réglages. Coincée contre un mur (petites boutiques, ruelles), elle y glisse
+## toute seule, du côté où il y a de la place, pour que le dos du roi ne bouche pas toute la vue.
 func _degager_vue(delta: float) -> void:
+	_suivre(delta)
 	var longueur := bras.get_hit_length()
+	var choisie := int(Qualite.camera["epaule"])
 	var voulu := 0.0
-	if not passager and longueur < bras.spring_length - 0.1:
-		voulu = 0.7 * clampf(1.0 - longueur / 2.2, 0.0, 1.0)
+	if not passager:
+		if choisie != 0:
+			voulu = 0.5
+			if longueur >= bras.spring_length - 0.1:
+				_epaule = float(choisie)
+		if longueur < bras.spring_length - 0.1:
+			voulu = maxf(voulu * clampf(longueur / 2.2, 0.0, 1.0), 0.7 * clampf(1.0 - longueur / 2.2, 0.0, 1.0))
 	if voulu > 0.02:
 		var ici := _place_sur_le_cote(_epaule, voulu)
 		var autre := _place_sur_le_cote(-_epaule, voulu)

@@ -9,6 +9,7 @@ extends Node
 const Modeles := preload("res://scripts/modeles.gd")
 const Poignee := preload("res://scripts/poignee.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Perso := preload("res://scripts/personnage.gd")
 const P := "mixamorig_"
 ## Place du ceinturon et du fourreau sur le roi debout (+X : sa gauche, +Z : devant lui).
 ## roi_gestes.py envoie la main droite au même endroit pour dégainer.
@@ -231,7 +232,7 @@ func _passants_a(rayon: float) -> Array:
 	var vie: Node = histoire.principal.get_node_or_null("Vie")
 	if vie == null or String(histoire.interieurs.get("dedans")) != "":
 		return []
-	return (vie.get("mobiles") as Array).filter(func(m): return m.sorte == "passant" and (m.noeud as Node3D).visible \
+	return (vie.get("mobiles") as Array).filter(func(m): return m.sorte == "passant" and not m.enfant and (m.noeud as Node3D).visible \
 			and (m.noeud as Node3D).global_position.distance_to(joueur.global_position) < rayon)
 
 
@@ -257,6 +258,8 @@ func effrayer(m: Object, cri := "!", frole := false) -> bool:
 		m.vitesse = allure * 2.3
 		get_tree().create_timer(5.0).timeout.connect(func() -> void: m.vitesse = allure)
 	exclamer(m.noeud, cri)
+	if m.modele:
+		Perso.emotion(m.modele, "peur", 5.0)
 	return true
 
 

@@ -1,8 +1,10 @@
-// Ombrage toon (aplats) et détails dessinés de la ville. Quatre shaders s'en servent, chacun avec ses morceaux :
-//   toon.gdshader         MURS, SOLS     les bâtiments, les salles, la gare
+// Ombrage toon (aplats) et détails dessinés de la ville. Six shaders s'en servent, chacun avec ses morceaux :
+//   toon.gdshader         MURS, SOLS     les bâtiments, la gare
 //   toon_sol.gdshader     SOLS           les rues, les pelouses, les falaises, les quais
 //   toon_arbre.gdshader   FEUILLES       les arbres et les buissons
-//   toon_objet.gdshader   rien de plus   les personnages, les véhicules, le mobilier
+//   toon_objet.gdshader   rien de plus   le mobilier
+//   toon_perso.gdshader   PERSO          les personnages (perso.gdshaderinc : visage, cheveux, vêtements)
+//   vehicule.gdshader     VEHICULE       les trams, les bus, les voitures (vehicule.gdshaderinc : vitres, roues, feux)
 //
 // UV  : x = position le long du mur (m), y = hauteur du haut du mur (m)
 // UV2 : x = style + 256 * (famille + 8 * (côté + 4 * graine)), y = longueur du mur (m)
@@ -31,6 +33,8 @@ uniform bool couleurs_de_blender = false;
 global uniform float nuit;
 // La couleur des ombres : bleue le jour, mauve au couchant, profonde la nuit.
 global uniform vec3 teinte_ombre : source_color;
+// 1 quand il pleut : les murs et les toits foncent, la rue luit et se couvre de flaques (« mouiller »).
+global uniform float pluie;
 
 #ifdef MURS
 uniform vec3 couleur_bande : source_color = vec3(0.92, 0.88, 0.79);
@@ -217,6 +221,60 @@ vec3 matiere_peinte(vec3 c, float dist, float feuilles) {
 }
 
 #ifdef SOLS
+#include "gouttes.gdshaderinc"
+
+// Le sol sous la pluie : il fonce, il luit quand on le regarde de biais, et dans les creux des flaques gardent un bout
+// de ciel, la masse des maisons d'en face et, la nuit, leurs fenêtres étirées.
+vec3 mouiller(vec3 c, vec3 p, float plat, float seuil, vec3 vers_oeil, float loin, float pixel, bool srgb) {
+	float rase = 1.0 - clamp(vers_oeil.y, 0.0, 1.0);
+	float soir = smoothstep(0.35, 1.0, nuit);
+	vec3 ciel = mix(vec3(0.80, 0.85, 0.91), vec3(0.17, 0.20, 0.34), soir);
+	vec3 murs = mix(vec3(0.50, 0.51, 0.56), vec3(0.09, 0.10, 0.19), soir);
+	vec3 or = vec3(1.0, 0.76, 0.42);
+	if (!srgb) {
+		ciel = pow(ciel, vec3(1.5));
+		murs = pow(murs, vec3(1.5));
+		or = pow(or, vec3(1.5));
+	}
+	c *= vec3(0.68, 0.71, 0.77);
+	c = mix(c, ciel, 0.34 * rase * rase * rase);
+	float reste = 1.0 - smoothstep(70.0, 140.0, loin);
+	if (matiere > 0.0 && plat > 0.0 && reste > 0.0) {
+		float creux = 0.60 * bruit(p.xz * 0.19 + 5.0) + 0.30 * bruit(p.xz * 0.61 + 31.0) + 0.10 * bruit(p.xz * 2.3 + 3.0);
+		float net = 0.005 + min(pixel * 0.12, 0.05);
+		float flaque = smoothstep(seuil - net, seuil + net, creux) * plat * reste;
+		if (flaque > 0.0) {
+			// Là où va le regard une fois renvoyé par l'eau : en haut le ciel et ses nuages, au ras les maisons.
+			vec2 vers = -vers_oeil.xz / max(length(vers_oeil.xz), 0.001);
+			float azimut = atan(vers.y, vers.x);
+			float haut = vers_oeil.y / max(length(vers_oeil.xz), 0.001);
+			float toits = 0.34 + 0.34 * bruit(vec2(azimut * 5.0 + p.x * 0.03, p.z * 0.03)) + 0.10 * bruit(vec2(azimut * 23.0, 7.0));
+			float nuee = smoothstep(0.50, 0.53, bruit((p.xz + vers * 9.0 / max(haut, 0.1)) * 0.07));
+			vec3 vu = ciel * mix(0.88, 1.06, nuee);
+			float mur = smoothstep(-0.03, 0.03, toits - haut);
+			vu = mix(vu, murs, mur * 0.85);
+			if (soir > 0.0) {
+				// Les fenêtres allumées : des traînées dorées, étroites, que les rides de l'eau découpent.
+				float a = azimut * 34.0 + 0.9 * bruit(p.xz * 2.7);
+				float quel = hash1(floor(a) + floor(p.x * 0.05) * 7.0);
+				float large = 0.14 + 0.16 * fract(quel * 17.0);
+				float trainee = step(0.52, quel) * (1.0 - smoothstep(large * 0.5, large, abs(fract(a) - 0.5)));
+				trainee *= 0.35 + 0.65 * smoothstep(0.36, 0.60, bruit(vec2(floor(a) * 3.7, 26.0 * haut / (0.25 + haut) + p.z * 1.9)));
+				vu = mix(vu, or, trainee * mur * soir * 0.72 * smoothstep(0.03, 0.10, haut) * (1.0 - smoothstep(toits - 0.20, toits - 0.04, haut)));
+			}
+			vec3 eau = mix(c * 0.72, vu, 0.42 + 0.50 * rase);
+			float pres = 1.0 - smoothstep(6.0, 15.0, loin);
+			if (pres > 0.0) {
+				eau = mix(eau, mix(ciel, vec3(1.0), 0.25), ronds(p.xz, pixel) * pres * 0.55);
+			}
+			// Au bord, un trait plus sombre puis l'eau : le contour d'une flaque dessinée.
+			eau *= 1.0 - 0.25 * (1.0 - smoothstep(seuil + 0.007, seuil + 0.007 + net * 2.0, creux));
+			c = mix(c, eau, flaque);
+		}
+	}
+	return c;
+}
+
 // Mur en moellons de schiste : pierres irrégulières et joints clairs. px : la taille d'un pixel, en mètres.
 vec3 moellon(vec2 p, float graine, vec2 px) {
 	vec2 q = vec2(p.x / 0.44, p.y / 0.25);
@@ -691,6 +749,13 @@ vec4 barre(vec2 p, vec2 lieu, float travees, float graine, vec3 c, vec2 px, vec2
 }
 #endif
 
+#ifdef PERSO
+#include "perso.gdshaderinc"
+#endif
+#ifdef VEHICULE
+#include "vehicule.gdshaderinc"
+#endif
+
 void vertex() {
 	// Le code du mur est transmis sans interpolation : interpolé, il perdait en
 	// précision sur les murs vus de biais et les détails se mélangeaient.
@@ -753,6 +818,14 @@ void vertex() {
 	}
 	pos_monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 #endif
+#ifdef VEHICULE
+	code_plat = 0.0;
+	organe = floor(UV.x + 0.0005);
+	repere = vec2(fract(UV.x + 0.0005) * 10.0, UV.y);
+	place = VERTEX;
+	normale_ici = NORMAL;
+	oeil = (CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz) * mat3(MODEL_MATRIX);
+#endif
 	vertical = 1.0 - abs(normale_monde.y);
 	distance_vue = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 }
@@ -786,6 +859,12 @@ void fragment() {
 	}
 	float feuilles = 0.0;
 
+#ifdef VEHICULE
+	c = peindre_vehicule(organe > 0.5 ? COLOR.rgb : c, distance_vue, OUTPUT_IS_SRGB, eclat);
+#endif
+#ifdef PERSO
+	c = habiller(c, UV, fwidth(UV), normale_monde, distance_vue, OUTPUT_IS_SRGB);
+#endif
 #ifdef FEUILLES
 	feuilles = feuillage > 0.5 ? 1.0 : 0.0;
 	vec2 carte_x = dFdx(carte);
@@ -1676,6 +1755,19 @@ void fragment() {
 	}
 	if (matiere > 0.0) {
 		c = matiere_peinte(c, distance_vue, feuilles);
+	}
+	if (pluie > 0.0 && pos_monde.y < 300.0) {
+#ifdef SOLS
+		if (normale_monde.y > 0.72 && (style & 32) == 0) {
+			// L'herbe boit : elle ne garde que les plus grandes flaques.
+			float seuil = c.g > c.r * 1.1 && c.g > c.b * 1.25 ? 0.68 : 0.625;
+			c = mix(c, mouiller(c, pos_monde, smoothstep(0.984, 0.997, normale_monde.y), seuil, normalize(CAMERA_POSITION_WORLD - pos_monde), distance_vue, pixel_sol, OUTPUT_IS_SRGB), pluie);
+		} else
+#endif
+		{
+			// Les murs foncent un peu ; les toits, qui boivent tout, davantage.
+			c *= mix(vec3(1.0), mix(vec3(0.90, 0.92, 0.95), vec3(0.74, 0.78, 0.85), smoothstep(0.25, 0.6, normale_monde.y)), pluie);
+		}
 	}
 	ALBEDO = c;
 #ifdef SOLS

@@ -6,6 +6,7 @@ extends Node
 ## Touche M : couper ou remettre le son.
 
 const Relief := preload("res://scripts/relief.gd")
+const Perso := preload("res://scripts/personnage.gd")
 const DOSSIER := "res://sons/"
 const BUS := {"Musique": -11.0, "Bruits": -5.0, "Voix": -1.0}
 ## Voix de babil (grave, moyen, aigu, tres_aigu) et hauteur pour chaque personnage.
@@ -34,6 +35,7 @@ var _musiques: Array[AudioStreamPlayer] = []
 var _musique_active := 0
 var _piste := ""
 var _ambiance: AudioStreamPlayer
+var _pluie: AudioStreamPlayer
 var _ambiance_nom := ""
 var _bruits: Array[AudioStreamPlayer] = []
 var _voix: AudioStreamPlayer
@@ -52,6 +54,10 @@ var _pigeon := 12.0
 var _parole := false
 var _a_dire := []                                          # répliques d'une annonce, à dire à la suite
 var _replique := RegEx.create_from_string("^([^«»:]+) : « (.+) »")   # la même que dans fabriquer_voix.py
+var _qui := ""                          # celui qui parle en ce moment
+var _bouche := Vector2.ZERO             # son ouverture et sa rondeur
+var _parleur := ""                      # celui dont la bouche bouge
+var _spectre: AudioEffectSpectrumAnalyzerInstance
 var alea := RandomNumberGenerator.new()
 
 
@@ -74,6 +80,10 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 			AudioServer.set_bus_name(i, nom)
 			AudioServer.set_bus_send(i, "Master")
 		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(nom), BUS[nom])
+	var bus_voix := AudioServer.get_bus_index("Voix")
+	if AudioServer.get_bus_effect_count(bus_voix) == 0:
+		AudioServer.add_bus_effect(bus_voix, AudioEffectSpectrumAnalyzer.new())
+	_spectre = AudioServer.get_bus_effect_instance(bus_voix, 0) as AudioEffectSpectrumAnalyzerInstance
 	for i in 2:
 		var m := AudioStreamPlayer.new()
 		m.bus = "Musique"
@@ -84,6 +94,10 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 	_ambiance.bus = "Bruits"
 	_ambiance.volume_db = -8.0
 	add_child(_ambiance)
+	_pluie = AudioStreamPlayer.new()
+	_pluie.bus = "Bruits"
+	_pluie.volume_db = -60.0
+	add_child(_pluie)
 	for i in 8:
 		var b := AudioStreamPlayer.new()
 		b.bus = "Bruits"
@@ -122,6 +136,19 @@ func _sources_fixes() -> void:
 		add_child(p)
 		p.global_position = Relief.au_sol(Vector3(float(f[0]), 0, float(f[1])), 0.8)
 		p.play(alea.randf() * 4.0)
+
+
+## Un son en boucle attaché à un objet ; à lui de le lancer et de le régler. Rien si le jeu tourne sans sons.
+static func attacher(nom: String, objet: Node3D, portee: float) -> AudioStreamPlayer3D:
+	if instance == null:
+		return null
+	var p := AudioStreamPlayer3D.new()
+	p.stream = instance._son(nom, true)
+	p.bus = "Bruits"
+	p.unit_size = portee
+	p.max_distance = 110.0
+	objet.add_child(p)
+	return p
 
 
 ## Le bruit de roulement d'un tram, d'un bus ou d'un taxi, attaché au véhicule.
@@ -256,6 +283,7 @@ func _dire(qui: String, texte: String, babil: bool) -> void:
 		return
 	_voix.stop()
 	_babil_reste = 0.0
+	_qui = qui
 	var enregistree := _son("voix/" + empreinte(qui, texte))
 	if enregistree:
 		_voix.stream = enregistree
@@ -290,6 +318,27 @@ func _babiller() -> void:
 	_voix.volume_db = -6.0 if _babil_timbre == "pigeon" else -3.0
 	_voix.play()
 	_babil_reste -= s.get_length() / _voix.pitch_scale
+
+
+## La bouche de celui qui parle suit sa voix : ouverte quand elle porte, ronde sur les sons graves (o, ou), étirée sur
+## les aigus (i, é). Seuls bougent les personnages que l'on voit (Perso.nommer).
+func _articuler(delta: float) -> void:
+	var qui := _qui if _voix.playing else ""
+	if qui != _parleur:
+		for m in Perso.parleurs(_parleur):
+			Perso.parler(m, 0.0, 0.0)
+		_parleur = qui
+		_bouche = Vector2.ZERO
+	if qui == "" or qui == "René" or _spectre == null:
+		return
+	var grave := _spectre.get_magnitude_for_frequency_range(180.0, 700.0).length()
+	var aigu := _spectre.get_magnitude_for_frequency_range(1300.0, 3400.0).length()
+	var force := grave + 1.6 * aigu
+	var ouverture := pow(clampf((linear_to_db(maxf(force, 0.00001)) + 48.0) / 36.0, 0.0, 1.0), 1.3)
+	var rondeur := clampf(1.35 - 5.5 * aigu / maxf(grave, 0.0001), 0.0, 1.0)
+	_bouche = _bouche.lerp(Vector2(ouverture, rondeur), 1.0 - exp(-delta * 24.0))
+	for m in Perso.parleurs(qui):
+		Perso.parler(m, _bouche.x, _bouche.y)
 
 
 # --- Choix de la musique et de l'ambiance -------------------------------------------
@@ -332,6 +381,14 @@ func _fondre(delta: float) -> void:
 		if _ambiance.stream:
 			_ambiance.play()
 	_ambiance.volume_db = -14.0 if _dedans == "" and int(principal.get("ambiance")) == 2 else -8.0
+	# L'averse, étouffée quand on l'entend du dedans.
+	var averse := -60.0 if not bool(principal.get("pluie")) else (-9.0 if _dedans == "" else -25.0)
+	if averse > -60.0 and not _pluie.playing:
+		_pluie.stream = _son("ambiance_pluie", true)
+		_pluie.play()
+	_pluie.volume_db = move_toward(_pluie.volume_db, averse, delta * 40.0)
+	if _pluie.playing and _pluie.volume_db <= -60.0:
+		_pluie.stop()
 
 
 func _process(delta: float) -> void:
@@ -346,6 +403,7 @@ func _process(delta: float) -> void:
 	_parole = histoire != null and histoire.get("dialogue") != null and bool(histoire.get("dialogue").get("ouvert"))
 	_fondre(delta)
 	_babiller()
+	_articuler(delta)
 	_pas_du_roi(delta)
 	for t in _vehicules:
 		var m: Object = t[0]
@@ -372,7 +430,7 @@ func _process(delta: float) -> void:
 	_pigeon -= delta
 	if _pigeon <= 0.0:
 		_pigeon = alea.randf_range(14.0, 30.0)
-		if _dedans == "" and int(principal.get("ambiance")) != 2:
+		if _dedans == "" and int(principal.get("ambiance")) != 2 and not bool(principal.get("pluie")):
 			_jouer("pigeon_%d" % alea.randi_range(0, 2), -16.0, alea.randf_range(0.9, 1.1))
 
 
@@ -416,11 +474,23 @@ func _pas_du_roi(delta: float) -> void:
 	if not sol or allure < 0.8:
 		_pas = 0.15
 		return
+	var anim: AnimationPlayer = Perso.lecteur(j.get("corps_visuel")) if j.get("corps_visuel") else null
+	if anim and anim.current_animation in Perso.ALLURES_DU_ROI:
+		# Le bruit tombe à l'instant où le pied se pose.
+		var u := fposmod(anim.current_animation_position / anim.current_animation_length - Perso.POSE_DU_PIED, 0.5)
+		if u < _pas:
+			_bruit_de_pas(allure)
+		_pas = u
+		return
 	_pas -= delta
 	if _pas <= 0.0:
 		_pas = clampf(2.1 / allure, 0.28, 0.62)
-		var bois := _dedans == "theatre" or _dedans.begins_with("commerce")
-		_jouer("pas_%s_%d" % ["bois" if bois else "pierre", alea.randi_range(0, 3)], -10.0 if allure < 6.0 else -7.0, alea.randf_range(0.92, 1.08))
+		_bruit_de_pas(allure)
+
+
+func _bruit_de_pas(allure: float) -> void:
+	var bois := _dedans == "theatre" or _dedans.begins_with("commerce")
+	_jouer("pas_%s_%d" % ["bois" if bois else "pierre", alea.randi_range(0, 3)], -10.0 if allure < 6.0 else -7.0, alea.randf_range(0.92, 1.08))
 
 
 func _unhandled_input(event: InputEvent) -> void:

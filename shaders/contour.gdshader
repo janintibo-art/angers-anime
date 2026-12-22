@@ -10,6 +10,8 @@ uniform float epaisseur_min = 0.025;
 uniform float epaisseur_max = 0.45;
 uniform bool normales_lissees = true;
 uniform float vent = 0.0;
+// L'épaisseur choisie dans les réglages : 0 sans trait, 1 le trait d'origine.
+global uniform float trait;
 
 const float FIN = 520.0;
 
@@ -27,7 +29,7 @@ void vertex() {
 	}
 	float loin = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	float fin = mix(1.0, 0.42, smoothstep(35.0, 240.0, loin)) * (1.0 - smoothstep(FIN * 0.7, FIN, loin));
-	VERTEX += n * clamp(loin * epaisseur, epaisseur_min, epaisseur_max) * fin;
+	VERTEX = trait > 0.0 ? VERTEX + n * clamp(loin * epaisseur, epaisseur_min, epaisseur_max) * fin * trait : vec3(0.0);
 }
 
 void fragment() {

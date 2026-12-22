@@ -12,8 +12,10 @@ signal finie(nom: String, reussie: bool)
 
 const Sons := preload("res://scripts/sons.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Apparence := preload("res://scripts/apparence.gd")
 
 const TEINTES := [Color(0.95, 0.45, 0.40), Color(0.98, 0.82, 0.35), Color(0.45, 0.75, 0.95), Color(0.55, 0.85, 0.55)]
+const FAUX := Color("a03326")
 const NOTES := [330.0, 440.0, 587.0, 740.0]
 const HAUTEURS := ["grave", "moyen", "aigu", "très aigu"]
 
@@ -38,54 +40,46 @@ var _haut_parleur: AudioStreamPlayer
 func _ready() -> void:
 	layer = 31
 	visible = false
+	var tactile := Tactile.actif()
 	_cadre = PanelContainer.new()
 	_cadre.anchor_left = 0.2
 	_cadre.anchor_right = 0.8
-	_cadre.anchor_top = 0.1
-	_cadre.anchor_bottom = 0.9
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.97, 0.94, 0.86, 0.98)
-	style.border_color = Color(0.48, 0.18, 0.54)
-	style.set_border_width_all(5)
-	style.set_corner_radius_all(14)
-	style.set_content_margin_all(26)
-	_cadre.add_theme_stylebox_override("panel", style)
+	_cadre.anchor_top = 0.025 if tactile else 0.09
+	_cadre.anchor_bottom = 0.975 if tactile else 0.91
+	if tactile:   # les boutons sont plus hauts : le reste se serre pour tenir à l'écran
+		_cadre.add_theme_stylebox_override("panel", Apparence.parchemin(Vector2(40, 28)))
 	add_child(_cadre)
 	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 12)
+	colonne.add_theme_constant_override("separation", 4 if tactile else 10)
 	_cadre.add_child(colonne)
-	_titre = _texte(30, Color(0.48, 0.18, 0.54))
+	_titre = Label.new()
+	_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_titre.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	Apparence.en_titre(_titre, 34)
 	colonne.add_child(_titre)
-	_consigne = _texte(21, Color(0.22, 0.16, 0.20))
+	colonne.add_child(Apparence.filet())
+	_consigne = _texte(21, Color("6b5a52"))
 	colonne.add_child(_consigne)
-	_sujet = _texte(26, Color(0.12, 0.10, 0.16))
+	_sujet = _texte(27, Apparence.ENCRE)
 	_sujet.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_sujet.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	colonne.add_child(_sujet)
 	_boutons = VBoxContainer.new()
-	_boutons.add_theme_constant_override("separation", 8)
+	_boutons.add_theme_constant_override("separation", 6 if tactile else 8)
 	colonne.add_child(_boutons)
-	_retour = _texte(21, Color(0.62, 0.20, 0.16))
-	_retour.custom_minimum_size = Vector2(0, 64)
+	_retour = _texte(21, FAUX)
+	_retour.custom_minimum_size = Vector2(0, 60)
+	_retour.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	colonne.add_child(_retour)
-	_pied = _texte(15, Color(0.35, 0.30, 0.34))
+	_pied = _texte(17, Color("6b5a52"))
 	_pied.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_pied.visible = not tactile
 	colonne.add_child(_pied)
-	if Tactile.actif():   # les boutons sont plus hauts : le reste se serre pour tenir à l'écran
-		_pied.visible = false
-		_cadre.anchor_top = 0.03
-		_cadre.anchor_bottom = 0.97
-		style.set_content_margin_all(16)
-		colonne.add_theme_constant_override("separation", 7)
 	_haut_parleur = AudioStreamPlayer.new()
 	_haut_parleur.volume_db = -8.0
 	add_child(_haut_parleur)
 	for f in NOTES:
 		_sons.append(_bip(f))
-
-
-func habiller(theme_des_boutons: Theme) -> void:
-	_cadre.theme = theme_des_boutons
 
 
 func _texte(taille: int, couleur: Color) -> Label:
@@ -128,6 +122,7 @@ func ouvrir(p_nom: String, p_fiche: Dictionary) -> void:
 	_titre.text = String(fiche.get("titre", ""))
 	_consigne.text = String(fiche.get("consigne", ""))
 	_retour.text = ""
+	_sujet.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if String(fiche.get("type", "")) == "sequence" else HORIZONTAL_ALIGNMENT_LEFT
 	_construire_boutons()
 	_montrer()
 	if String(fiche.get("type", "")) == "sequence":
@@ -144,15 +139,13 @@ func _construire_boutons() -> void:
 		b.text = "%d.  %s" % [i + 1, String(noms[i])]
 		if sequence:
 			b.text += "   (son %s)" % HAUTEURS[i % HAUTEURS.size()]
-			# Un fond gris : chaque bouton s'allume dans sa couleur, que le brun éteindrait.
-			var gris := StyleBoxFlat.new()
-			gris.bg_color = Color(0.45, 0.45, 0.48)
-			gris.set_corner_radius_all(8)
-			gris.content_margin_left = 14
+			# Un fond gris : chaque bouton s'allume dans sa couleur, que le bordeaux éteindrait.
 			for cas in ["normal", "hover", "pressed"]:
-				b.add_theme_stylebox_override(cas, gris)
+				b.add_theme_stylebox_override(cas, b.get_theme_stylebox("disabled", "Button"))
+		else:
+			b.theme_type_variation = "Reponse"
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_size_override("font_size", 23)
+		b.add_theme_font_size_override("font_size", 24)
 		b.custom_minimum_size = Vector2(0, 62 if Tactile.actif() else 52)
 		b.focus_mode = Control.FOCUS_NONE
 		b.pressed.connect(repondre.bind(i))
@@ -164,24 +157,21 @@ func _construire_boutons() -> void:
 	if sequence:
 		var r := Button.new()
 		r.text = "Réécouter"
-		r.add_theme_font_size_override("font_size", 20)
 		r.focus_mode = Control.FOCUS_NONE
 		r.pressed.connect(demontrer)
-		_pour_le_doigt(r)
+		_a_la_main(r)
 		bas.add_child(r)
 	var q := Button.new()
 	q.text = "Plus tard"
-	q.add_theme_font_size_override("font_size", 20)
 	q.focus_mode = Control.FOCUS_NONE
 	q.pressed.connect(fermer.bind(false))
-	_pour_le_doigt(q)
+	_a_la_main(q)
 	bas.add_child(q)
 	_pied.text = "" if Tactile.actif() else ("1, 2, 3 : répondre   R : réécouter   Échap : plus tard" if sequence else "1 à 4 : choisir le dossier   Échap : plus tard")
 
 
-func _pour_le_doigt(b: Button) -> void:
-	if Tactile.actif():
-		b.custom_minimum_size = Vector2(170, 60)
+func _a_la_main(b: Button) -> void:
+	b.custom_minimum_size = Vector2(170, 60 if Tactile.actif() else 46)
 
 
 func _montrer() -> void:
@@ -251,7 +241,7 @@ func repondre(i: int) -> void:
 	var p: Dictionary = pieces[etape]
 	if int(p.get("dossier", -1)) == i:
 		etape += 1
-		_retour.add_theme_color_override("font_color", Color(0.20, 0.45, 0.25))
+		_retour.add_theme_color_override("font_color", Apparence.VERT)
 		_retour.text = String(p.get("bravo", "Classé."))
 		Sons.jouer("papier", -6.0)
 		if etape >= pieces.size():
@@ -261,7 +251,7 @@ func repondre(i: int) -> void:
 	else:
 		erreurs += 1
 		Sons.jouer("jingle_faux", -6.0)
-		_retour.add_theme_color_override("font_color", Color(0.62, 0.20, 0.16))
+		_retour.add_theme_color_override("font_color", FAUX)
 		_retour.text = String(p.get("indice", "Mauvais dossier."))
 
 

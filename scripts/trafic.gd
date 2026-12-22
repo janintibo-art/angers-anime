@@ -7,12 +7,14 @@ extends CanvasLayer
 ## ou confisquée : dette envers Griotte, et il connaît les Écorcheurs (bagarre.gd).
 ## Prix et répliques : rubrique « trafic » de donnees/survie.json.
 
+const Qualite := preload("res://scripts/qualite.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Echoppes := preload("res://scripts/echoppes.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Repere := preload("res://scripts/repere.gd")
 
 const BOUTEILLES := 3
 const ARTICLE := "guignolet"
@@ -31,13 +33,13 @@ var clients: Array[Client] = []
 var alea := RandomNumberGenerator.new()
 var _temps := 0.0
 var _prochaine_recherche := 0.0
-var _retour: Label           # repère vers Griotte, une fois tout livré
+var _retour: Repere          # repère vers Griotte, une fois tout livré
 
 
 class Client:
 	var m: Object              # le passant (Mobile de vie.gd)
 	var cerise: MeshInstance3D
-	var repere: Label
+	var repere: Repere
 	var civil := false         # un agent sans uniforme
 
 
@@ -275,7 +277,7 @@ func _chercher_des_clients() -> void:
 		return
 	var choix := []
 	for m in vie.get("mobiles"):
-		if m.sorte != "passant" or m.modele == null or est_client(m) or not (m.noeud as Node3D).visible:
+		if m.sorte != "passant" or m.enfant or m.modele == null or est_client(m) or not (m.noeud as Node3D).visible:
 			continue
 		var d: float = (m.noeud as Node3D).global_position.distance_to(joueur.global_position)
 		if d > 25.0:
@@ -366,7 +368,7 @@ func _process(delta: float) -> void:
 			continue
 		c.cerise.rotation.y = _temps * 2.0
 		c.cerise.position.y = 2.15 + 0.07 * sin(_temps * 3.0)
-		_placer(c.repere, c.cerise.global_position + Vector3(0, 0.25, 0), "●")
+		_placer(c.repere, c.cerise.global_position + Vector3(0, 0.25, 0))
 
 
 ## Tout est livré : le chemin de la prime (ou de l'ardoise).
@@ -378,28 +380,23 @@ func _montrer_griotte() -> void:
 		return
 	if _retour == null:
 		_retour = _nouveau_repere()
-	_placer(_retour, griotte.global_position + Vector3(0, 2.4, 0), "Griotte,")
+		_retour.mot = "Griotte"
+	_placer(_retour, griotte.global_position + Vector3(0, 2.4, 0))
 
 
-func _nouveau_repere() -> Label:
-	var l: Label = histoire.call("_etiquette", 22)
-	l.add_theme_color_override("font_color", Color(1.0, 0.45, 0.50))
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(l)
-	return l
+func _nouveau_repere() -> Repere:
+	var r := Repere.new()
+	r.teinte = Color("d8485c")
+	r.icone = "main"
+	add_child(r)
+	return r
 
 
-## Repère à l'écran, comme les losanges de l'histoire : un mot et la distance.
-func _placer(l: Label, p: Vector3, mot: String) -> void:
+## Le même repère que l'histoire, en rouge cerise.
+func _placer(r: Repere, p: Vector3) -> void:
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or not visible:
 		return
-	var ecran := get_viewport().get_visible_rect().size
-	var pos := camera.unproject_position(p)
-	if camera.is_position_behind(p):
-		pos = Vector2(ecran.x - pos.x, ecran.y * 0.9)
-	pos = pos.clamp(Vector2(40, 130), ecran - Vector2(400 if survie.call("_tactile") else 120, 150))
 	var distance := p.distance_to(joueur.global_position)
-	l.position = pos - Vector2(36, 30)
-	l.text = "%s %d m" % [mot, int(distance)]
-	l.visible = distance > 4.0 and not histoire.noms_caches
+	r.visible = distance > 4.0 and Qualite.option("reperes")
+	r.viser(camera, p, distance, get_viewport().get_visible_rect().size, Vector4(60, 130, 420 if survie.call("_tactile") else 60, 170))

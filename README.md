@@ -24,6 +24,13 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 - `shaders/contour.gdshader` : le trait d'encre autour des bâtiments et des personnages, plus fin au loin.
 - `shaders/eau.gdshaderinc` : la Maine, ses rives, ses rides, le reflet des quais (et un vrai miroir sur PC).
 - `shaders/ciel.gdshader` : un panorama de cumulus peint par `outils/ciel/peindre_nuages.py`.
+- `shaders/toon_perso.gdshader` : les personnages, ombre au trait net, visage dessiné (yeux, paupières, sourcils,
+  bouche qui suit la voix, larmes, veine de colère) d'après `donnees/visages.json`. Le roi René est le seul
+  personnage réaliste, exprès.
+- `shaders/salle.gdshader` : les quatorze salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
+  dans une image ; le jour baisse aux fenêtres, les lampes prennent le relais.
+- Pluie, flaques et reflets, cases de manga, signes au-dessus des têtes, fils d'or, et un tram qui n'est sur aucun
+  plan, la nuit.
 
 ## Les niveaux de qualité
 
@@ -34,8 +41,11 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 | PCVR | Haute | rendu Forward+, ombres 4K, lueur, détails à 260 m, 90 passants |
 | PC | Ultra | ombres 8K en 4 zones, occlusion ambiante, brume volumétrique, détails à 450 m, 160 passants, 36 voitures |
 
-Sur PC, F2 passe au niveau suivant (retenu pour la prochaine fois).
-Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra).
+Le niveau n'est qu'un départ : le menu « Réglages » (Échap sur PC, Menu puis Réglages sur le téléphone) change une à
+une dix options : finesse, lissage, ombres, effets de lumière, traits d'encre, façades, distance de vue, passants,
+verdure, eau. On y trouve aussi l'heure et le temps, le confort (sans vertiges ni éclats, sans cases de manga, sans
+repères), la caméra et la liste des touches. Sur PC, F2 passe au niveau suivant (retenu pour la prochaine fois).
+Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra), et `--option=foule:0` pour une option.
 
 ## Les détails de la ville
 
@@ -80,11 +90,17 @@ statue aux flèches de la cathédrale, donnent chacun un peu plus de souffle. Pa
 
 PC : ZQSD (ou flèches) marcher, Maj courir, Espace sauter ou grimper, souris regarder,
 F caméra libre (vol à travers tout, pour visiter), 1 à 9 aller à un lieu,
-Échap libérer la souris. En caméra libre : Espace monter, C descendre.
+Échap (ou O) les réglages, F1 la liste des touches, P le mode photo, F3 l'heure et le temps, molette la distance de
+la caméra. En caméra libre : Espace monter, C descendre.
 
 Pendant l'histoire : E parler, prendre, fouiller, se cacher, I le sac, B acheter ou vendre, G tendre la main,
 R lever les poings ou dégainer, clic gauche frapper, clic droit parer, G devant un passant poings levés
-pour lever l'impôt, J le journal, N cacher les noms, M couper le son, F1 l'aide.
+pour lever l'impôt, J le journal, N cacher les noms et les repères, M couper le son.
+
+Mode photo : le temps s'arrête, l'interface s'en va. Glisser pour regarder, ZQSD, Espace et C pour se déplacer, molette
+pour la focale, Entrée pour la photo (dossier Images, « Angers Anime »), Échap pour sortir. On y choisit la pose du
+roi, l'inclinaison, l'heure et le temps, et sur PC le flou de l'arrière-plan. Au téléphone : un doigt regarde, deux
+doigts déplacent.
 
 Tram, bus et taxis : E devant un poteau ou un distributeur ouvre la fiche de l'arrêt (prochains
 passages, tickets, « Attendre »), E à la porte monte, E à bord demande l'arrêt puis descend, B ferme
@@ -92,12 +108,12 @@ les yeux jusqu'à l'arrêt suivant. Sans ticket, gare à la contrôleuse. Le tax
 Josiane Compteur, à n'importe quelle station.
 
 Manette : stick gauche marcher, stick droit regarder, A sauter, Y caméra libre,
-RB lieu suivant.
+RB lieu suivant, Start les réglages.
 
 Android : pouce gauche = joystick (à fond pour courir), glisser ailleurs = regarder. Sous le pouce
 droit, « Sauter » (« Grimper » devant un mur, « Lâcher » une fois accroché) et « Action », qui s'allume et dit ce qu'on peut faire (« Parler », « Monter »…).
 Poings levés, « Action » devient « Frapper » et « Parer » apparaît. En haut à droite : se battre, sac,
-journal, et « Menu » (lieu suivant, caméra libre, ambiance, noms des lieux, son). Dans un dialogue,
+journal, et « Menu » (réglages, photo, lieu suivant, caméra libre, heure et temps, noms des lieux, son). Dans un dialogue,
 toucher l'écran fait avancer. Le bouton Retour du téléphone referme ce qui est ouvert, et deux
 Retours de suite quittent le jeu.
 
@@ -125,7 +141,7 @@ Chaque APK est signé avec une clé neuve, créée pendant l'export et jamais pu
 avant d'installer une nouvelle version, il faut désinstaller l'ancienne (la partie
 sauvegardée est perdue). Aucune clé ne doit être ajoutée à ce dépôt, qui est public.
 Le numéro de version est dans `project.godot` (`config/version`). On le lit dans le
-Menu du téléphone, et dans l'aide affichée au démarrage sur PC.
+Menu du téléphone, et à la page « Crédits » des réglages.
 
 ## Tester sur un PC Windows
 
@@ -162,7 +178,9 @@ scripts/secteurs.gd    les quartiers du sud, bâtis autour du roi (donnees/sud.b
 scripts/maillage.gd    outils de fabrication des formes (boîtes, boules, cylindres)
 scripts/mobilier.gd    mobilier urbain, cheminées, buissons, fleurs
 scripts/vie.gd         tram, voitures, passants, pigeons
-scripts/qualite.gd     les 4 niveaux de qualité
+scripts/qualite.gd     les 4 niveaux de qualité, les options une à une, le confort
+scripts/options.gd     le menu « Réglages » ; scripts/photo.gd : le mode photo
+scripts/apparence.gd   l'habit de l'interface (parchemin, plaques, icônes) ; interface/theme.tres et ses images
 scripts/joueur.gd      le roi : marcher, sauter, caméra libre (PC, Android)
 scripts/escalade.gd    grimper, se hisser, franchir, tourner un coin, tomber ; le souffle
 scripts/sommets.gd     les dix sommets (textes dans donnees/histoire.json) ; scripts/domaine.gd : les lieux du sud
@@ -178,6 +196,13 @@ scripts/gare.gd        la gare Saint-Laud : bâtiment, quais, train, gare routi�
 scripts/phares.gd      phares et feux des véhicules, la nuit
 scripts/portrait.gd    décor derrière les personnages qui parlent à bord
 scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
+scripts/personnage.gd  crée un personnage : modèle, gestes, visage, allures
+scripts/acteurs.gd     ce que font les personnages quand ils parlent ou qu'ils attendent ; qui regarde le roi
+scripts/interieurs.gd  les quatorze salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail, colonnes de repère
+scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
+scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis
+scripts/pluie.gd       la pluie ; scripts/parapluie.gd : ceux des passants ; scripts/tram_z.gd : le tram fantôme
 scripts/plan.gd        chemins à pied dans la ville (donnees/plan_pietons.json)
 scripts/sons.gd        musique, bruitages et voix
 scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
@@ -185,11 +210,14 @@ scripts/commandes_tactiles.gd  joystick et boutons du téléphone
 scripts/monuments.gd   cathédrale, théâtre, château, Maison d'Adam ; scripts/devantures.gd : les portes où l'on entre
 scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles ; scripts/plaques.gd : noms des rues
 scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
-shaders/               toon et ses variantes, contours, eau, ciel, halos, ombres peintes
+shaders/               toon et ses variantes, personnages, salles, véhicules, contours, eau, ciel, pluie, halos, fils
+salles/                les quatorze salles : forme, lumière peinte et fiche (outils/blender puis outils/salles)
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap)
 donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
+outils/blender/        personnages, gestes, véhicules, salles, meubles et décors de quête, tous fabriqués par programme
+outils/interface/      dessine les images de l'interface, les icônes, les signes et le sceau
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
 outils/eau/, arbres/, plaques/, enseignes/, ciel/   ce qui fabrique rives, arbres et pelouses, plaques, enseignes, nuages
@@ -197,9 +225,9 @@ outils/ajouter_secteur.py  ajoute un quartier à la ville ; outils/transports/ :
 tests/                 tests automatiques : collisions (--murs-seuls, --interieurs-seuls), histoire
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
-                       escalade (--escalade-seule) ; outils/exporter.sh les lance sur GitHub avant l'export
+                       escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule) ; outils/exporter.sh les lance sur GitHub avant l'export
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Relief : IGN, RGE ALTI, Licence Ouverte 2.0, tuiles
-Mapterhorn. Polices : voir `polices/CREDITS.txt`. Sons et voix : voir `sons/CREDITS.txt`. Godot © Juan Linietsky,
+Mapterhorn. Polices : voir `polices/CREDITS.txt` et `interface/*-OFL.txt`. Sons et voix : voir `sons/CREDITS.txt`. Godot © Juan Linietsky,
 Ariel Manzur et contributeurs, licence MIT.

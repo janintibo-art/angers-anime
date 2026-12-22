@@ -16,6 +16,8 @@ const Combattant := preload("res://scripts/combattant.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Apparence := preload("res://scripts/apparence.gd")
+const Effets := preload("res://scripts/effets.gd")
 
 const POSTE := "commerce_guet"
 ## Niveau de recherche -> nombre d'agents, allure (m/s), secondes sans voir le roi avant l'oubli.
@@ -74,7 +76,6 @@ var _courrier_dans := 0.0
 var _journal_tenu: MeshInstance3D
 var _kepis: Kepis
 var _fleches: Fleches
-var _colonne: VBoxContainer
 var _mot: Label
 var _barre: ProgressBar
 
@@ -85,6 +86,7 @@ class Agent:
 	var part := false        # rentre au poste et disparaît
 	var voit := false
 	var regard_a := 0.0
+	var signe_a := 0.0       # pas de nouveau « ! » au-dessus de sa tête avant cette heure
 	var attente := 0.0
 	var ecart := Vector3.ZERO
 	var fouille := false     # cherche autour du dernier endroit connu
@@ -455,7 +457,11 @@ func _regarder(delta: float) -> void:
 			continue
 		if _temps >= a.regard_a:
 			a.regard_a = _temps + 0.15
+			var voyait := a.voit
 			a.voit = _dedans() == "" and histoire.a_bord == null and _voit(a, portee if niveau > 0 else VUE_PATROUILLE)
+			if niveau > 0 and a.voit != voyait and a.c.modele and _temps > a.signe_a:
+				a.signe_a = _temps + 4.0
+				Effets.signe(a.c.modele, "exclamation" if a.voit else "question", 1.0)
 		vu = vu or a.voit
 	if niveau == 0:
 		return
@@ -851,7 +857,7 @@ func _process(delta: float) -> void:
 		_mot.text = "Caché : ne bougez plus" if cache() else ("Le guet arrive" if not _sur_place else "Ils vous cherchent")
 		_barre.value = 100.0 * clampf(_reste / OUBLI[niveau], 0.0, 1.0)
 	_mot.add_theme_color_override("font_color", teinte)
-	_barre.modulate = teinte
+	Apparence.teindre(_barre, teinte)
 	_pointer()
 
 
@@ -873,7 +879,7 @@ func _pointer() -> void:
 
 ## Hauteur prise en haut de l'écran : l'œil des larcins se place dessous.
 func hauteur() -> float:
-	return 104.0 if visible else 0.0
+	return 112.0 if visible else 0.0
 
 
 func _interface() -> void:
@@ -881,28 +887,19 @@ func _interface() -> void:
 	_fleches.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_fleches.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fleches)
-	_colonne = VBoxContainer.new()
-	_colonne.anchor_left = 0.5
-	_colonne.anchor_right = 0.5
-	_colonne.offset_left = -170
-	_colonne.offset_right = 170
-	_colonne.offset_top = 10
-	_colonne.add_theme_constant_override("separation", 4)
-	_colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_colonne)
+	var panneau := Apparence.en_haut(4.0)
+	add_child(panneau)
+	var colonne := panneau.get_child(0) as VBoxContainer
 	_kepis = Kepis.new()
 	_kepis.custom_minimum_size = Vector2(190, 46)
 	_kepis.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_kepis.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_colonne.add_child(_kepis)
+	colonne.add_child(_kepis)
 	_mot = Label.new()
 	_mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	survie.call("_ecrire", _mot, 20)
-	_colonne.add_child(_mot)
-	_barre = ProgressBar.new()
-	_barre.custom_minimum_size = Vector2(240, 12)
+	Apparence.sur_l_image(_mot, 23)
+	colonne.add_child(_mot)
+	_barre = Apparence.barre(Vector2(240, 18), Color.WHITE)
 	_barre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	survie.call("_habiller_barre", _barre)
-	_colonne.add_child(_barre)
+	colonne.add_child(_barre)
 	visible = false

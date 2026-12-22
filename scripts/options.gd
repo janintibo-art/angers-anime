@@ -1,0 +1,322 @@
+extends CanvasLayer
+## Le menu « Réglages » : Échap ou O, bouton Start de la manette, « Réglages » dans le menu du téléphone.
+## Le jeu s'arrête pendant ce temps. Chaque option de qualite.gd se change toute seule : ce qui le peut s'applique à
+## l'instant ; le reste demande de rebâtir la ville, qui se refait quand on ferme le menu, et la partie reprend au même
+## endroit. F1 ouvre la page des touches.
+
+const Qualite := preload("res://scripts/qualite.gd")
+const Apparence := preload("res://scripts/apparence.gd")
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Sons := preload("res://scripts/sons.gd")
+const PAGES := {"image": "Image", "ville": "Ville", "confort": "Confort", "camera": "Caméra", "touches": "Touches", "credits": "Crédits"}
+const CONTENU := {"image": ["finesse", "lissage", "ombres", "lumiere", "traits"], "ville": ["facades", "vue", "foule", "verdure", "eau"]}
+const EPAULES := {-1: "Gauche", 0: "Au milieu", 1: "Droite"}
+## Ce que fait chaque touche. Un nombre est une touche du clavier d'après sa place : la lettre affichée est celle du
+## clavier branché (Z Q S D ou W A S D).
+const CLAVIER := [[[KEY_W, KEY_A, KEY_S, KEY_D], "marcher"], [["Souris"], "regarder"], [["Maj"], "courir"], [["Espace"], "sauter, ou grimper devant un mur"],
+	[[KEY_E], "parler, examiner, monter à bord, descendre"], [[KEY_J], "le journal des quêtes"], [[KEY_I], "le sac"], [[KEY_B], "acheter et vendre, chez un marchand"],
+	[[KEY_G], "tendre la main ; poings levés, lever l'impôt"], [[KEY_R], "se mettre en garde, ou dégainer"], [["Clic gauche"], "frapper"], [["Clic droit"], "parer"],
+	[["Échap"], "ces réglages"], [[KEY_P], "le mode photo"], [["F3"], "changer l'heure et le temps"], [[KEY_F], "la caméra libre"],
+	[[KEY_N], "cacher les noms des lieux et les repères"], [["M"], "couper le son"], [["F2"], "changer la qualité"], [["1", "…", "9"], "aller d'un lieu à l'autre"]]
+const MANETTE := [[["A"], "sauter, grimper"], [["X"], "parler, examiner, monter à bord"], [["Y"], "la caméra libre"], [["B"], "descendre"], [["Stick gauche"], "marcher ; appuyé, courir"],
+	[["Stick droit"], "regarder"], [["Croix haut"], "se mettre en garde"], [["Gâchettes"], "frapper, parer"], [["Select"], "le journal"], [["Start"], "ces réglages"], [["RB"], "le lieu suivant"]]
+const DOIGTS := [[["Pouce gauche"], "marcher : le joystick se pose sous le doigt"], [["Glisser"], "regarder, partout ailleurs"], [["Action"], "ce qui est écrit au-dessus : parler, monter, sentir…"],
+	[["Sauter"], "sauter ; devant un mur, grimper"], [["Se battre"], "se mettre en garde : « Frapper » et « Parer » apparaissent"], [["Sac"], "manger, vendre, s'équiper"],
+	[["Journal"], "les quêtes et où elles en sont"], [["Menu"], "réglages, photo, heure et temps, caméra libre"], [["Retour"], "fermer ce qui est ouvert"]]
+const CREDITS := "Une ville d'Angers dessinée, d'après des données ouvertes.\n\nPlan : © contributeurs OpenStreetMap, licence ODbL.\nRelief : IGN, RGE ALTI, Licence Ouverte.\nVoix de synthèse : Piper et Supertonic. Musiques et bruits fabriqués pour le jeu.\nPolices : Almendra (Ana Sanfelippo) et Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica), licence SIL OFL.\nMoteur : Godot.\n\nCommerces, institutions et personnages sont inventés. Le roi René, lui, a vraiment existé : il s'excuse pour le reste."
+
+var principal: Node3D
+var ouvert := false
+var page := "image"
+var _a_rebatir := {}         # options froides changées depuis l'ouverture : option -> valeur d'avant
+var _niveau_avant := 0
+var _panneau: PanelContainer
+var _onglets: HBoxContainer
+var _liste: VBoxContainer
+var _note: Label
+var _souris := Input.MOUSE_MODE_CAPTURED
+
+
+func preparer(p_principal: Node3D) -> void:
+	principal = p_principal
+	layer = 36
+	visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	var tactile := Tactile.actif()
+	var haut := 60.0 if tactile else 46.0
+	var voile := ColorRect.new()
+	voile.color = Color(0.06, 0.05, 0.11, 0.45)
+	voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(voile)
+	_panneau = PanelContainer.new()
+	_panneau.anchor_left = 0.1 if tactile else 0.18
+	_panneau.anchor_right = 0.9 if tactile else 0.82
+	_panneau.anchor_top = 0.02 if tactile else 0.07
+	_panneau.anchor_bottom = 0.98 if tactile else 0.93
+	add_child(_panneau)
+	var colonne := VBoxContainer.new()
+	colonne.add_theme_constant_override("separation", 10)
+	_panneau.add_child(colonne)
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 12)
+	colonne.add_child(tete)
+	tete.add_child(Apparence.vignette("reglages", 40))
+	var titre := Label.new()
+	titre.theme_type_variation = "Titre"
+	titre.text = "Réglages"
+	tete.add_child(titre)
+	_onglets = HBoxContainer.new()
+	_onglets.add_theme_constant_override("separation", 8)
+	colonne.add_child(_onglets)
+	for cle in PAGES:
+		var b := _bouton(PAGES[cle], montrer.bind(cle), haut)
+		b.set_meta("page", cle)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_onglets.add_child(b)
+	var defile := ScrollContainer.new()
+	defile.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	defile.follow_focus = true
+	colonne.add_child(defile)
+	_liste = VBoxContainer.new()
+	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_liste.add_theme_constant_override("separation", 6)
+	defile.add_child(_liste)
+	_note = Label.new()
+	_note.theme_type_variation = "Encre"
+	_note.add_theme_color_override("font_color", Apparence.VERT)
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.add_theme_font_size_override("font_size", 20)
+	colonne.add_child(_note)
+	var bas := HBoxContainer.new()
+	bas.add_theme_constant_override("separation", 12)
+	colonne.add_child(bas)
+	bas.add_child(_bouton("Mode photo", _photo, haut))
+	var vide := Control.new()
+	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bas.add_child(vide)
+	if not OS.has_feature("mobile"):
+		bas.add_child(_bouton("Quitter le jeu", _quitter, haut))
+	bas.add_child(_bouton("Fermer", fermer, haut))
+
+
+func _bouton(texte: String, action: Callable, haut: float) -> Button:
+	var b := Button.new()
+	b.text = texte
+	b.custom_minimum_size = Vector2(haut * 1.2, haut)
+	b.focus_mode = Control.FOCUS_NONE
+	b.pressed.connect(action)
+	return b
+
+
+## Le menu s'ouvre à la page demandée, ou à la dernière vue, et le jeu s'arrête.
+func ouvrir(ou := "") -> void:
+	if ouvert or principal.occupe():
+		return
+	ouvert = true
+	visible = true
+	if principal.tactile:
+		principal.tactile.visible = false     # ses gros boutons dépasseraient de chaque côté
+	_a_rebatir.clear()
+	_niveau_avant = Qualite.actuel()
+	get_tree().paused = true
+	if not OS.has_feature("mobile"):
+		_souris = Input.mouse_mode
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	Sons.jouer("papier", -4.0)
+	montrer(ou if ou != "" else page)
+
+
+func fermer() -> void:
+	if not ouvert:
+		return
+	ouvert = false
+	visible = false
+	if principal.tactile:
+		principal.tactile.visible = true
+	get_tree().paused = false
+	if not OS.has_feature("mobile"):
+		Input.mouse_mode = _souris
+	if not _a_rebatir.is_empty():
+		principal.recharger()
+
+
+func montrer(p: String) -> void:
+	page = p
+	for b in _onglets.get_children():
+		(b as Button).theme_type_variation = "" if b.get_meta("page") == p else "Reponse"
+	for n in _liste.get_children():
+		_liste.remove_child(n)
+		n.queue_free()
+	_dire()
+	match p:
+		"image":
+			_ligne("Qualité générale", Qualite.NOMS[Qualite.actuel()], func(s: int) -> void: _changer_niveau(s))
+			for cle in CONTENU[p]:
+				if not Qualite.OPTIONS[cle].get("pc", false) or RenderingServer.get_current_rendering_method() == "forward_plus":
+					_option(cle)
+		"ville":
+			_ligne("Heure et temps", principal.nom_ambiance(), func(s: int) -> void:
+				principal.ambiance_suivante(s)
+				montrer("ville"))
+			for cle in CONTENU[p]:
+				_option(cle)
+		"confort":
+			for cle in Qualite.CONFORT:
+				_ligne(Qualite.CONFORT[cle]["nom"], "Oui" if Qualite.option(cle) else "Non", func(_s: int) -> void:
+					Qualite.basculer(cle)
+					principal.confort_change(cle)
+					montrer("confort"))
+			_texte("Sans les vertiges, les éclats et les secousses, l'image ne se tord plus et rien ne clignote : les scènes se suivent en fondu, et tout ce qu'il faut savoir reste écrit.")
+		"camera":
+			_ligne("Distance de la caméra", ("%.1f m" % float(Qualite.camera["distance"])).replace(".", ","), func(s: int) -> void:
+				_camera("distance", clampf(float(Qualite.camera["distance"]) + 0.5 * s, 2.5, 5.5)))
+			_ligne("Par-dessus l'épaule", EPAULES[int(Qualite.camera["epaule"])], func(s: int) -> void:
+				_camera("epaule", clampi(int(Qualite.camera["epaule"]) + s, -1, 1)))
+			if not Tactile.actif():
+				_texte("La molette de la souris règle aussi la distance.")
+		"touches":
+			_touches()
+		"credits":
+			_texte("Version %s\n\n%s" % [ProjectSettings.get_setting("application/config/version", "?"), CREDITS])
+
+
+## La feuille des touches : sur deux colonnes, chaque touche dessinée et ce qu'elle fait.
+func _touches() -> void:
+	if principal.histoire:
+		principal.histoire.touches_vues()
+	var parties := {"": DOIGTS} if Tactile.actif() else {"": CLAVIER, "À la manette": MANETTE}
+	for titre in parties:
+		if titre != "":
+			var l := Label.new()
+			l.text = titre
+			Apparence.en_titre(l, 26)
+			_liste.add_child(l)
+		var grille := GridContainer.new()
+		grille.columns = 1 if Tactile.actif() else 2
+		grille.add_theme_constant_override("h_separation", 28)
+		grille.add_theme_constant_override("v_separation", 5)
+		_liste.add_child(grille)
+		for t in parties[titre]:
+			var h := HBoxContainer.new()
+			h.add_theme_constant_override("separation", 6)
+			h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			for nom in t[0]:
+				h.add_child(Apparence.touche(nom if nom is String else OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(nom)), 20))
+			var quoi := Label.new()
+			quoi.theme_type_variation = "Encre"
+			quoi.text = t[1]
+			quoi.add_theme_font_size_override("font_size", 20)
+			h.add_child(quoi)
+			grille.add_child(h)
+	if not Tactile.actif():
+		var lieux := PackedStringArray()
+		for i in mini(principal.ville.get_meta("reperes", []).size(), 9):
+			lieux.append("%d %s" % [i + 1, principal.ville.get_meta("reperes")[i][0]])
+		_texte("Les lieux : %s." % ", ".join(lieux))
+
+
+func _texte(t: String) -> void:
+	var l := Label.new()
+	l.theme_type_variation = "Encre"
+	l.text = t
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.add_theme_font_size_override("font_size", 21)
+	_liste.add_child(l)
+
+
+## Une option : son nom, et sa valeur entre deux flèches.
+func _ligne(nom: String, valeur: String, changer: Callable, d_office := true) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 6)
+	var l := Label.new()
+	l.theme_type_variation = "Encre"
+	l.text = nom
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.add_theme_font_size_override("font_size", 23)
+	h.add_child(l)
+	var haut := 60.0 if Tactile.actif() else 42.0
+	for s in [-1, 0, 1]:
+		if s == 0:
+			var v := Label.new()
+			v.theme_type_variation = "Encre"
+			v.text = valeur
+			v.custom_minimum_size.x = 230
+			v.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			v.add_theme_font_size_override("font_size", 23)
+			if not d_office:
+				v.add_theme_color_override("font_color", Apparence.BORDEAUX)
+			h.add_child(v)
+		else:
+			var b := _bouton("‹" if s < 0 else "›", changer.bind(s), haut)
+			b.add_theme_font_size_override("font_size", 28)
+			b.tooltip_text = ""
+			h.add_child(b)
+	_liste.add_child(h)
+
+
+func _option(cle: String) -> void:
+	var o: Dictionary = Qualite.OPTIONS[cle]
+	_ligne(o["nom"], o["valeurs"][Qualite.rang(cle)], func(s: int) -> void: _changer(cle, s), not Qualite.choix.has(cle))
+
+
+func _changer(cle: String, s: int) -> void:
+	var avant := Qualite.rang(cle)
+	Qualite.choisir(cle, clampi(avant + s, 0, Qualite.rangs(cle) - 1))
+	if Qualite.OPTIONS[cle].get("chaud", false):
+		principal.regler_image()
+	elif not _a_rebatir.has(cle):
+		_a_rebatir[cle] = avant
+	elif _a_rebatir[cle] == Qualite.rang(cle):
+		_a_rebatir.erase(cle)   # revenu où il était : rien à refaire
+	montrer(page)
+
+
+func _changer_niveau(s: int) -> void:
+	Qualite.prendre_niveau(posmod(Qualite.actuel() + s, Qualite.NOMS.size()))
+	principal.regler_image()
+	_a_rebatir.clear()
+	if Qualite.actuel() != _niveau_avant:
+		_a_rebatir["niveau"] = _niveau_avant
+	montrer(page)
+
+
+func _camera(cle: String, valeur: Variant) -> void:
+	Qualite.camera[cle] = valeur
+	Qualite.enregistrer()
+	principal.get_node("Joueur").regler_camera()
+	montrer(page)
+
+
+func _dire() -> void:
+	_note.text = "La ville se rebâtira en fermant ce menu (quelques secondes). La partie reste où elle en est." if not _a_rebatir.is_empty() else ""
+
+
+func _photo() -> void:
+	_a_rebatir.clear()   # la ville se refera au prochain lancement
+	fermer()
+	principal.photo.entrer()
+
+
+func _quitter() -> void:
+	principal.sauver()
+	get_tree().quit()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if principal == null or principal.photo.actif:
+		return
+	var touche := KEY_NONE
+	if event is InputEventKey and event.pressed and not event.echo:
+		touche = event.physical_keycode
+	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+		touche = KEY_ESCAPE
+	if not touche in [KEY_ESCAPE, KEY_O, KEY_F1] or (not ouvert and principal.occupe()):
+		return
+	get_viewport().set_input_as_handled()
+	if not ouvert:
+		ouvrir("touches" if touche == KEY_F1 else "")
+	elif touche == KEY_F1 and page != "touches":
+		montrer("touches")
+	else:
+		fermer()

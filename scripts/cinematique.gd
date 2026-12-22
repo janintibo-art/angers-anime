@@ -1,20 +1,25 @@
 extends Node3D
 ## Cinématique d'ouverture, d'après le prologue du scénario « René, ça déraille ! » (Q00).
 ## Au château d'Angers, en 1456, le bouffon Gaspard présente au roi René un guignolet
-## maudit, dont l'étiquette porte un dessin de belladone. Le roi boit, les murs se plissent,
-## et il se réveille en 2026 près de sa propre statue. Le joueur prend alors la main.
+## maudit, dont l'étiquette porte un dessin de belladone. Le roi boit, les fils des tapisseries
+## s'échappent des murs et l'enveloppent : il se réveille en 2026 près de sa propre statue,
+## le portail tissé encore ouvert derrière lui. Le joueur prend alors la main.
 ## Rien n'est préparé ni dosé à l'écran : le voyage vient d'une malédiction imaginaire.
 ##
 ## Entrée, Espace, Échap, un clic ou un appui sur l'écran : passer la cinématique.
-## `-- --sans-intro` : ne pas la jouer. `-- --sans-trouble` : pas d'effet de vertige.
+## `-- --sans-intro` : ne pas la jouer. `-- --sans-trouble` : pas d'effet de vertige, comme avec
+## l'option « Effets de l'image » coupée (réglages, confort).
 ## `-- --captures-intro` : enregistre une image de chaque plan dans user://captures puis
 ## quitte (pour les vérifications).
 
 const Sons := preload("res://scripts/sons.gd")
 const Perso := preload("res://scripts/personnage.gd")
-const Tas := preload("res://scripts/maillage.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Apparence := preload("res://scripts/apparence.gd")
+const Qualite := preload("res://scripts/qualite.gd")
+const Fils := preload("res://scripts/fils.gd")
+const Effets := preload("res://scripts/effets.gd")
 
 ## Mis à vrai par les tests automatiques, et après la première lecture (F2 recharge la scène).
 static var desactive := false
@@ -28,7 +33,9 @@ var bouffon: Node3D
 var avec_trouble := true
 var anim: AnimationPlayer
 var decor: Node3D
+var table: MeshInstance3D
 var coupe: Node3D
+var portail: Fils.Portail
 var main: BoneAttachment3D
 var couche: CanvasLayer
 var rideau: ColorRect
@@ -56,7 +63,7 @@ func lancer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node3D
 	joueur = p_joueur
 	interieurs = p_interieurs
 	captures = OS.get_cmdline_user_args().has("--captures-intro")
-	avec_trouble = not OS.get_cmdline_user_args().has("--sans-trouble")
+	avec_trouble = Qualite.option("effets") and not OS.get_cmdline_user_args().has("--sans-trouble")
 	depart = joueur.global_position
 	joueur.process_mode = Node.PROCESS_MODE_DISABLED
 	joueur.visible = false
@@ -77,10 +84,8 @@ func _montrer_interface(oui: bool) -> void:
 	# Les noms des lieux, écrits au-dessus de la ville, ne doivent pas flotter dans l'image.
 	for n in (principal.get("ville") as Node3D).find_children("*", "Label3D", true, false):
 		(n as Label3D).visible = oui
-	for nom in ["aide", "tactile"]:
-		var n: Variant = principal.get(nom)
-		if n is CanvasLayer:
-			(n as CanvasLayer).visible = oui
+	if principal.get("tactile") is CanvasLayer:
+		(principal.get("tactile") as CanvasLayer).visible = oui
 
 
 # --- Écran : bandes noires, sous-titres, cartons et trouble de la vue ----------
@@ -105,7 +110,7 @@ func _ecran() -> void:
 		bande.anchor_bottom = 0.1 if haut else 1.0
 		bande.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		couche.add_child(bande)
-	sous_titre = _texte(26)
+	sous_titre = _texte(28)
 	sous_titre.anchor_top = 0.9
 	sous_titre.anchor_bottom = 1.0
 	sous_titre.anchor_right = 1.0
@@ -123,10 +128,11 @@ func _ecran() -> void:
 	rideau.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rideau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche.add_child(rideau)
-	carte = _texte(44)
+	carte = _texte(50)
+	Apparence.en_titre(carte, 50, Color("ecd9a4"))
 	carte.set_anchors_preset(Control.PRESET_FULL_RECT)
 	couche.add_child(carte)
-	note = _texte(17)
+	note = _texte(19)
 	note.anchor_top = 0.88
 	note.anchor_bottom = 1.0
 	note.anchor_right = 1.0
@@ -138,10 +144,7 @@ func _texte(taille: int) -> Label:
 	var l := Label.new()
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", taille)
-	l.add_theme_color_override("font_outline_color", Color(0.12, 0.08, 0.2))
-	l.add_theme_constant_override("outline_size", 6)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Apparence.sur_l_image(l, taille)
 	return l
 
 
@@ -151,38 +154,10 @@ func _accessoires() -> void:
 	decor = Node3D.new()
 	add_child(decor)
 	decor.position = origine
-	var t := Tas.new()
-	var bois := Color(0.36, 0.24, 0.17)
-	var g := Vector3(18.35, 0.0, 5.35)
-	_cyl(t, g, 0.22, 0.05, bois, 10)
-	_cyl(t, g, 0.05, 0.88, bois, 8)
-	_cyl(t, g + Vector3(0, 0.88, 0), 0.36, 0.05, bois.lightened(0.1), 16)
-	_cyl(t, g + Vector3(0, 0.93, 0), 0.31, 0.008, Color(0.80, 0.74, 0.60), 16)
-	# Bouteille de guignolet : verre sombre, liqueur de cerise, étiquette et bouchon.
-	var b := g + Vector3(0.10, 0.938, 0.08)
-	var verre := Color(0.36, 0.03, 0.09)
-	_cyl(t, b, 0.055, 0.20, verre, 12)
-	t.boule(b + Vector3(0, 0.20, 0), Vector3(0.055, 0.045, 0.055), verre, 12, 4)
-	_cyl(t, b + Vector3(0, 0.22, 0), 0.02, 0.11, verre, 8)
-	_cyl(t, b + Vector3(0, 0.33, 0), 0.024, 0.03, Color(0.62, 0.46, 0.28), 8)
-	_cyl(t, b + Vector3(0, 0.06, 0), 0.057, 0.10, Color(0.88, 0.82, 0.64), 12)
-	_cyl(t, b + Vector3(0, 0.09, 0), 0.058, 0.035, Color(0.70, 0.10, 0.14), 12)
-	# Cerises, par deux, avec leurs queues.
-	for k in 4:
-		var c := g + Vector3(-0.16 + 0.05 * (k % 2), 0.96, 0.12 + 0.06 * (k / 2))
-		t.boule(c, Vector3.ONE * 0.022, Color(0.78, 0.06, 0.12), 8, 5)
-		t.boite(c + Vector3(0.008, 0.04, 0), Vector3(0.005, 0.05, 0.005), Color(0.35, 0.45, 0.2))
-	# Sur l'étiquette, tournée vers la salle : le dessin d'une belladone (fleur violette, baie noire).
-	var e := b + Vector3(0.0, 0.11, -0.058)
-	t.boite(e, Vector3(0.05, 0.075, 0.004), Color(0.93, 0.88, 0.72))
-	t.boite(e + Vector3(0, -0.005, -0.003), Vector3(0.004, 0.05, 0.002), Color(0.22, 0.40, 0.20))
-	t.boule(e + Vector3(-0.012, -0.012, -0.004), Vector3(0.011, 0.006, 0.003), Color(0.22, 0.42, 0.20), 6, 3)
-	t.boule(e + Vector3(0.011, 0.022, -0.004), Vector3(0.008, 0.012, 0.004), Color(0.45, 0.18, 0.55), 6, 4)
-	t.boule(e + Vector3(-0.010, 0.010, -0.004), Vector3(0.008, 0.008, 0.004), Color(0.05, 0.03, 0.09), 8, 5)
-	var mi := MeshInstance3D.new()
-	mi.mesh = t.maillage(false)
-	mi.material_override = interieurs.mat
-	decor.add_child(mi)
+	# Le guéridon de Gaspard : le guignolet, son étiquette à la belladone (un dessin, rien de plus) et les cerises.
+	table = interieurs.objet("gueridon")
+	table.position = Vector3(18.35, 0.0, 5.35)
+	decor.add_child(table)
 	# La coupe d'étain et d'or, tenue dans la main droite du roi.
 	var squelettes := acteur.find_children("*", "Skeleton3D", true, false)
 	if squelettes.is_empty():
@@ -194,17 +169,8 @@ func _accessoires() -> void:
 	var attache := BoneAttachment3D.new()
 	sk.add_child(attache)
 	attache.bone_idx = os_main
-	var tc := Tas.new()
-	var or_ := Color(0.86, 0.66, 0.24)
-	_cyl(tc, Vector3.ZERO, 0.042, 0.01, or_, 10)
-	_cyl(tc, Vector3.ZERO, 0.012, 0.08, or_, 8)
-	_cyl(tc, Vector3(0, 0.08, 0), 0.048, 0.09, or_.lightened(0.15), 12)
-	_cyl(tc, Vector3(0, 0.08, 0), 0.041, 0.092, Color(0.45, 0.04, 0.10), 12)
 	coupe = Node3D.new()
-	var mc := MeshInstance3D.new()
-	mc.mesh = tc.maillage(false)
-	mc.material_override = interieurs.mat
-	coupe.add_child(mc)
+	coupe.add_child(interieurs.objet("coupe"))
 	attache.add_child(coupe)
 	main = attache
 	coupe.top_level = true
@@ -221,8 +187,25 @@ func _tenir_coupe() -> void:
 	coupe.global_transform = Transform3D(base, m.origin + m.basis.y.normalized() * 0.08 - base.y * 0.06 - vers_visage * recul - Vector3(0, 0.02 * monte, 0))
 
 
-func _cyl(t: Tas, base: Vector3, rayon: float, hauteur: float, couleur: Color, segs: int) -> void:
-	t.boule(base, Vector3(rayon, hauteur, rayon), couleur, segs, 1, true)
+## Les fils quittent les tentures du mur du fond, de part et d'autre du roi, et s'enroulent autour de lui.
+func _enrouler() -> void:
+	var sources := PackedVector3Array()
+	var alea := RandomNumberGenerator.new()
+	alea.seed = 2026
+	for k in 26:
+		var x := alea.randf_range(11.2, 14.7) if k % 2 == 0 else alea.randf_range(25.0, 26.9)
+		sources.append(Vector3(x, alea.randf_range(1.6, 3.8), 8.94))
+	var cocon := Fils.cocon(sources, Vector3(17.5, 0.0, 5.6))
+	decor.add_child(cocon)
+	Fils.mener(cocon, "tisse" if avec_trouble else "force", 3.4)
+	Sons.jouer("tissage", -2.0)
+
+
+## Gaspard fait un geste, avec la mine qui va.
+func _bouffonner(geste: String, mine: String) -> void:
+	if bouffon:
+		Perso.jouer(bouffon, geste)
+		Perso.expression(bouffon, mine)
 
 
 # --- Déroulement ----------------------------------------------------------------
@@ -248,8 +231,14 @@ func _jouer() -> void:
 		bouffon = Perso.creer("gaspard")
 		if bouffon:
 			add_child(bouffon)
+			Perso.nommer(bouffon, "Gaspard")
 			bouffon.position = origine + Vector3(19.15, 0.0, 5.0)
 			bouffon.rotation.y = 1.25
+			var visage_du_roi := Node3D.new()
+			decor.add_child(visage_du_roi)
+			visage_du_roi.position = Vector3(17.5, 1.62, 5.6)
+			Perso.regarder(bouffon, visage_du_roi)
+			Perso.expression(bouffon, "malice", 0.0)
 		_plan(Vector3(11.0, 2.6, 1.1), Vector3(17.6, 1.3, 5.6), 50.0)
 		if not await _attendre(3.2):
 			return
@@ -258,20 +247,25 @@ func _jouer() -> void:
 		_fondu(0.0, 1.0)
 		_glisser(Vector3(13.4, 2.0, 1.5), 5.0)
 		_dire("Gaspard : « Majesté, j'ai inventé un breuvage qui fait oublier les soucis. »")
+		_bouffonner("reverence", "malice")
 		if not await _attendre(5.0):
 			return
 		await _image()
 		_plan(Vector3(18.1, 1.2, 4.55), Vector3(18.45, 1.06, 5.38), 30.0)
 		_glisser(Vector3(18.25, 1.17, 4.6), 4.0)
 		_dire("Du guignolet. Sur l'étiquette, le dessin d'une belladone…")
+		Effets.aura(table, 2.6)
 		if not await _attendre(4.5):
 			return
 		await _image()
 		_plan(Vector3(16.6, 1.55, 3.2), Vector3(17.5, 1.42, 5.6), 38.0)
 		_dire("René : « Avec toi, ce seraient plutôt mes soucis qui devraient boire. »")
+		_bouffonner("tendre", "malice")
 		if not await _attendre(1.6):
 			return
 		_jouer_anim("boire")
+		if coupe:
+			Effets.aura(coupe, 0.0, 0.006)
 		if not await _attendre(1.5):
 			return
 		await _image()
@@ -279,6 +273,8 @@ func _jouer() -> void:
 			return
 		_dire("René : « Gaspard… les murs se plissent comme du papier… »")
 		_jouer_anim("vertige")
+		_enrouler()
+		_bouffonner("surpris", "surprise")
 		_glisser(Vector3(16.9, 1.6, 3.8), 4.0)
 		if avec_trouble:
 			create_tween().tween_method(_troubler, 0.0, 1.0, 3.6)
@@ -300,6 +296,7 @@ func _jouer() -> void:
 		return
 	carte.text = ""
 	_fondu(0.0, 1.4)
+	_refermer_le_portail()
 	create_tween().tween_method(_tourner_autour, 0.0, 1.0, 6.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	_dire("René : « Par saint Maurice… ceci n'est pas mon Angers. »")
 	if not await _attendre(2.8):
@@ -347,22 +344,12 @@ static func pres_de_la_statue(p_joueur: CharacterBody3D, statues: Array) -> Arra
 	return []
 
 
-## Soir d'hiver au château : lampes adoucies, la cheminée éclaire la scène.
+## Soir d'hiver au château : la nuit aux fenêtres, la cheminée et les bougies éclairent la scène.
 func _soir(oui: bool) -> void:
-	var piece := interieurs.pieces.get("logis") as Node3D
-	if piece == null:
-		return
-	for l in piece.find_children("*", "OmniLight3D", true, false):
-		var lampe := l as OmniLight3D
-		if oui and not lampe.has_meta("jour"):
-			lampe.set_meta("jour", lampe.light_energy)
-			lampe.light_energy *= 0.9 if lampe.position.y < 2.0 else 0.35
-		elif not oui and lampe.has_meta("jour"):
-			lampe.light_energy = lampe.get_meta("jour")
-			lampe.remove_meta("jour")
 	if oui:
-		(principal.env as Environment).ambient_light_color = Color(0.62, 0.52, 0.62)
-		(principal.env as Environment).ambient_light_energy = 0.30
+		interieurs.regler_heure("logis", Vector3(0.02, 0.03, 0.07), Vector3(1.05, 0.95, 0.85))
+	else:
+		interieurs.regler_heure("logis")
 
 
 ## Le roi se retrouve au point de départ du joueur, dans la ville d'aujourd'hui.
@@ -386,6 +373,18 @@ func _revenir_en_ville() -> void:
 	acteur.rotation.y = float(joueur.get("lacet"))
 	camera.fov = 60.0
 	_tourner_autour(0.0)
+	# Il vient d'en sortir : le portail est dans son dos, encore grand ouvert.
+	portail = Fils.Portail.new()
+	add_child(portail)
+	portail.global_position = Relief.au_sol(acteur.global_position + acteur.global_basis.z * 1.4)
+	portail.rotation.y = acteur.rotation.y
+	portail.ouvrir_tout_de_suite()
+
+
+## Il se défait avant que la caméra, qui tourne, ne passe derrière le roi.
+func _refermer_le_portail() -> void:
+	if await _attendre(1.3) and is_instance_valid(portail):
+		portail.fermer(2.0)
 
 
 ## La caméra part de face et vient se placer derrière le roi, là où sera celle du joueur.
@@ -489,5 +488,6 @@ func _image() -> void:
 	if not captures:
 		return
 	await RenderingServer.frame_post_draw
+	DirAccess.make_dir_recursive_absolute("user://captures")
 	get_viewport().get_texture().get_image().save_png("user://captures/intro_%d.png" % numero)
 	numero += 1

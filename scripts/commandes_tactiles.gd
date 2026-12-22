@@ -19,12 +19,13 @@ signal ambiance_demandee
 signal action_demandee
 signal noms_demandes
 signal son_demande
+signal reglages_demandes
+signal photo_demandee
 ## Le trou de la caméra a changé de côté : ce qui est dans les coins s'écarte d'autant.
 signal marges_changees(gauche: float, droite: float)
 
+const Apparence := preload("res://scripts/apparence.gd")
 const RAYON := 110.0
-const OR := Color(0.97, 0.78, 0.30)
-const NUIT := Color(0.09, 0.06, 0.17)
 ## Un saut demandé en l'air ne part pas à l'atterrissage : au-delà de ce délai (ms), il est oublié.
 const SAUT_VALABLE := 250
 ## Quand le premier mot ne suffit pas à dire l'action.
@@ -62,8 +63,8 @@ static func actif() -> bool:
 
 func _ready() -> void:
 	layer = 10
-	_fond = _rond(RAYON * 2, Color(1, 1, 1, 0.18))
-	_bouton = _rond(RAYON * 0.9, Color(1, 1, 1, 0.45))
+	_fond = _rond(RAYON * 2, "rond_creux")
+	_bouton = _rond(RAYON * 0.9, "rond")
 	add_child(_fond)
 	add_child(_bouton)
 	zone = Control.new()
@@ -89,14 +90,14 @@ func _ready() -> void:
 	bouton_barre("Menu", basculer_menu, 0)
 	_menu = GridContainer.new()
 	_menu.columns = 2
-	_coin(_menu, 1.0, 0.0, Rect2(-470, 178, 440, 200))
+	_coin(_menu, 1.0, 0.0, Rect2(-470, 178, 440, 278))
 	_menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	_menu.add_theme_constant_override("h_separation", 10)
 	_menu.add_theme_constant_override("v_separation", 10)
 	_menu.visible = false
 	zone.add_child(_menu)
-	for outil in [["Lieu suivant", lieu_suivant_demande], ["Caméra libre", camera_libre_demandee], ["Ambiance", ambiance_demandee],
-			["Noms des lieux", noms_demandes], ["Son", son_demande]]:
+	for outil in [["Réglages", reglages_demandes], ["Photo", photo_demandee], ["Lieu suivant", lieu_suivant_demande], ["Caméra libre", camera_libre_demandee],
+			["Heure et temps", ambiance_demandee], ["Noms des lieux", noms_demandes], ["Son", son_demande]]:
 		var b := _bouton_texte(outil[0], func() -> void: (outil[1] as Signal).emit())
 		b.custom_minimum_size = Vector2(215, 62)
 		_menu.add_child(b)
@@ -104,9 +105,7 @@ func _ready() -> void:
 	var version := Label.new()
 	version.text = "Version %s" % ProjectSettings.get_setting("application/config/version", "?")
 	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	version.add_theme_font_size_override("font_size", 22)
-	version.add_theme_color_override("font_outline_color", Color(0.15, 0.1, 0.25))
-	version.add_theme_constant_override("outline_size", 8)
+	Apparence.sur_l_image(version, 22)
 	_menu.add_child(version)
 	_mesurer()
 	relacher()
@@ -157,24 +156,17 @@ func _bouton_texte(texte: String, action: Callable) -> Button:
 	return b
 
 
-## Les couleurs d'un bouton du téléphone : sombre et léger, ou doré quand il y a quelque chose à faire.
-static func habiller(b: Button, allume := false, teinte := OR) -> void:
-	var rayon := int(b.get_meta("rayon", 16.0))
+## L'habit d'un bouton du téléphone : un rond ou une plaque d'ardoise bordés d'or ; tout doré quand il y a quelque chose à faire.
+static func habiller(b: Button, allume := false) -> void:
+	if not b.has_meta("rayon"):
+		b.theme_type_variation = "" if allume else "ReponseRoi"
+		return
 	for cas in ["normal", "hover", "pressed", "disabled"]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = Color(teinte, 0.94) if allume else Color(NUIT, 0.58)
-		s.border_color = Color(1.0, 0.95, 0.80, 0.95) if allume else Color(1, 1, 1, 0.42)
-		if cas == "pressed":
-			s.bg_color = Color(1.0, 0.92, 0.62, 0.96) if allume else Color(0.32, 0.24, 0.52, 0.85)
-		s.set_border_width_all(4 if allume else 3)
-		s.set_corner_radius_all(rayon)
-		s.corner_detail = 14
-		s.content_margin_left = 14
-		s.content_margin_right = 14
-		b.add_theme_stylebox_override(cas, s)
+		b.add_theme_stylebox_override(cas, Apparence.cadre("rond_appuye" if cas == "pressed" else ("rond_allume" if allume else "rond"), 0.0, Vector2(14, 0)))
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	for cas in ["font_color", "font_hover_color", "font_pressed_color"]:
-		b.add_theme_color_override(cas, NUIT if allume else Color.WHITE)
+	for cas in ["font_color", "font_hover_color"]:
+		b.add_theme_color_override(cas, Apparence.BORDEAUX if allume else Apparence.CREME)
+	b.add_theme_color_override("font_pressed_color", Apparence.OR_CLAIR)
 
 
 static func _coin(c: Control, x: float, y: float, r: Rect2) -> void:
@@ -188,15 +180,9 @@ static func _coin(c: Control, x: float, y: float, r: Rect2) -> void:
 	c.offset_bottom = r.end.y
 
 
-func _rond(taille: float, c: Color) -> Panel:
+func _rond(taille: float, image: String) -> Panel:
 	var p := Panel.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = c
-	style.set_corner_radius_all(int(taille / 2))
-	style.corner_detail = 14
-	style.border_color = Color(0.2, 0.15, 0.35, 0.6)
-	style.set_border_width_all(3)
-	p.add_theme_stylebox_override("panel", style)
+	p.add_theme_stylebox_override("panel", Apparence.cadre(image, 0.0, Vector2.ZERO))
 	p.size = Vector2(taille, taille)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return p
@@ -249,9 +235,7 @@ func montrer_aide() -> void:
 		var l := Label.new()
 		l.text = a[0]
 		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		l.add_theme_font_size_override("font_size", 26)
-		l.add_theme_color_override("font_outline_color", Color(0.15, 0.1, 0.25))
-		l.add_theme_constant_override("outline_size", 8)
+		Apparence.sur_l_image(l, 26)
 		_coin(l, a[1], 1.0, a[2])
 		zone.add_child(l)
 		var tw := l.create_tween()

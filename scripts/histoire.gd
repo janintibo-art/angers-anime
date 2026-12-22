@@ -6,7 +6,7 @@ extends Node3D
 ## J (ou Select à la manette, bouton « Journal ») : ouvrir le journal des quêtes.
 ## `-- --nouvelle-partie` : efface la sauvegarde au lancement.
 ##
-## Les touches 1 à 9 (visite libre) ne valident rien : seuls la marche jusqu'à un losange
+## Les touches 1 à 9 (visite libre) ne valident rien : seuls la marche jusqu'à une colonne de fils
 ## doré et les dialogues font avancer une quête.
 
 const DONNEES := "res://donnees/histoire.json"
@@ -22,6 +22,14 @@ const Tas := preload("res://scripts/maillage.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Reseau := preload("res://scripts/reseau.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Apparence := preload("res://scripts/apparence.gd")
+const Invite := preload("res://scripts/invite.gd")
+const Repere := preload("res://scripts/repere.gd")
+const CaseManga := preload("res://scripts/case_manga.gd")
+const Effets := preload("res://scripts/effets.gd")
+const Fils := preload("res://scripts/fils.gd")
+const DecorsQuetes := preload("res://scripts/decors_quetes.gd")
+const Qualite := preload("res://scripts/qualite.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
@@ -58,7 +66,10 @@ var vus := {}        # sortes de curiosités déjà examinées
 
 var pnj := {}         # id -> Node3D
 var lieux := {}       # id -> Vector3 (repères et cibles des objectifs)
-var balises := {}     # id -> MeshInstance3D
+var balises := {}     # id -> colonne de fils (fils.gd)
+var case: CaseManga
+var _contrat: MultiMeshInstance3D     # la feuille que projette la tablette de Clovis
+var _interlocuteur: Node3D
 var proche := ""
 var orientations := {}  # id -> angle (personnages qui ne se tournent pas vers le joueur)
 var grille := {}         # case de 8 m -> liste de [sorte, position, angle]
@@ -87,21 +98,23 @@ var _temps := 0.0
 var _derniere_sauvegarde := 0.0
 
 var couche: CanvasLayer
-var panneau_objectif: Label
-var invite: Label
+var panneau_objectif: RichTextLabel
+var invite: Invite
 var bandeau: Label
+var _fond_bandeau: Panel
 var journal: PanelContainer
-var texte_journal: Label
+var texte_journal: RichTextLabel
 var _defile_journal: ScrollContainer
 var bouton_parler: Button
 var doigts: CanvasLayer    # les commandes tactiles, ou rien sur PC
 var _action := ""          # ce que ferait la touche E ici
 var _pas_avant := 0.0      # sur un téléphone, un appui de trop à la fin d'un dialogue ne le relance pas
 var bouton_nouvelle: Button
-var losanges := {}    # id -> Label
+var marques := {}     # id -> Repere
 var camera_dialogue: Camera3D
-var aide_voulue := false
-var noms_caches := false  # touche N : cacher les noms des lieux et les losanges
+## La touche N cache d'un coup les noms des lieux et les repères ; les réglages, l'un ou l'autre.
+var noms_caches: bool:
+	get: return not Qualite.option("noms") and not Qualite.option("reperes")
 
 
 ## Vrai si la sauvegarde contient ce drapeau (lu avant même de créer l'histoire).
@@ -140,9 +153,12 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	dialogue.effet.connect(_effet)
 	dialogue.condition = _condition
 	dialogue.termine.connect(_fin_dialogue)
+	dialogue.replique.connect(principal.acteurs.replique)
+	case = CaseManga.new()
+	add_child(case)
+	dialogue.replique.connect(_mettre_en_case)
 	epreuve = Epreuve.new()
 	add_child(epreuve)
-	epreuve.habiller(Survie.theme_boutons())
 	epreuve.finie.connect(_fin_epreuve)
 	survie = Survie.new()
 	add_child(survie)
@@ -260,7 +276,7 @@ func _placer_lieux() -> void:
 		dehors = dehors.normalized()
 		lieux["porte"] = _libre(c + dehors * 9.0, [0.0, 2.0, 4.0, 6.0], c)
 		lieux["agent"] = _libre(c + dehors * 6.0 + dehors.cross(Vector3.UP) * 2.5, [0.0, 1.5, 3.0, 5.0], c)
-	# Devant chaque porte d'intérieur : là où mène le losange quand le personnage cherché est dedans.
+	# Devant chaque porte d'intérieur : là où mène la colonne de fils quand le personnage cherché est dedans.
 	var portes: Dictionary = interieurs.get("portes")
 	for id in portes:
 		var d: Dictionary = portes[id]
@@ -383,75 +399,12 @@ func _construire_guichet() -> void:
 		lieux["bap"] = _libre(centre + Vector3(-14, 0, 10), [0.0, 3.0, 6.0, 10.0], centre)
 		return
 	var base := Basis(Vector3.UP, angle)
-	var guichet := Node3D.new()
-	guichet.name = "Guichet_BAP"
+	var guichet := DecorsQuetes.guichet()
 	add_child(guichet)
 	guichet.position = site
 	guichet.rotation.y = angle
-	var t := Tas.new()
-	var mur := Color(0.95, 0.91, 0.82)
-	var violet := Color(0.48, 0.18, 0.54)
-	var gris := Color(0.62, 0.64, 0.70)
-	var papier := Color(0.96, 0.95, 0.90)
-	# La guérite : dalle, trois murs, comptoir, bandeau et toit qui avance.
-	t.boite(Vector3(0, -0.15, -0.9), Vector3(4.4, 0.5, 2.9), Color(0.55, 0.52, 0.56))
-	t.boite(Vector3(0, 1.45, -2.2), Vector3(4.2, 2.9, 0.14), mur)
-	t.boite(Vector3(-2.03, 1.45, -1.1), Vector3(0.14, 2.9, 2.2), mur)
-	t.boite(Vector3(2.03, 1.45, -1.1), Vector3(0.14, 2.9, 2.2), mur)
-	t.boite(Vector3(0, 0.52, -0.05), Vector3(4.2, 1.04, 0.5), violet.darkened(0.15))
-	t.boite(Vector3(0, 1.07, 0.0), Vector3(4.3, 0.07, 0.7), gris.lightened(0.2))
-	t.boite(Vector3(0, 2.62, 0.02), Vector3(4.3, 0.62, 0.16), violet)
-	t.boite(Vector3(0, 2.98, -0.75), Vector3(4.8, 0.14, 3.6), violet.darkened(0.25))
-	t.boite(Vector3(0, 1.6, -2.12), Vector3(3.2, 1.3, 0.04), Color(0.80, 0.84, 0.90))
-	for k in 6:
-		t.boite(Vector3(-1.3 + k * 0.52, 1.55 + 0.12 * (k % 3), -2.09), Vector3(0.4, 0.55, 0.03), papier.darkened(0.04 * (k % 2)))
-	# Sur le comptoir : piles de papiers, sonnette, panneau « Prenez un ticket ».
-	for k in 3:
-		t.boite(Vector3(-1.5 + k * 0.5, 1.14 + 0.03 * k, 0.05), Vector3(0.3, 0.06 + 0.06 * k, 0.4), papier, 0.15 * k)
-	t.boule(Vector3(1.2, 1.10, 0.1), Vector3(0.09, 0.07, 0.09), Color(0.86, 0.70, 0.28), 8, 4)
-	t.boite(Vector3(1.7, 1.32, 0.05), Vector3(0.4, 0.45, 0.04), Color(0.98, 0.88, 0.35))
-	# L'imprimante, à droite du guichet : grosse boîte grise, bac à papier, deux voyants en colère.
-	var imp := Vector3(3.3, 0, 0.5)
-	t.boite(imp + Vector3(0, 0.35, 0), Vector3(0.8, 0.7, 0.6), Color(0.36, 0.37, 0.42))
-	t.boite(imp + Vector3(0, 0.95, 0), Vector3(1.0, 0.5, 0.75), gris)
-	t.boite(imp + Vector3(0, 1.24, -0.05), Vector3(0.9, 0.08, 0.6), gris.darkened(0.3))
-	t.boite(imp + Vector3(0, 0.84, 0.5), Vector3(0.7, 0.04, 0.4), gris.darkened(0.15))
-	t.boite(imp + Vector3(0, 0.87, 0.5), Vector3(0.5, 0.02, 0.34), papier)
-	for sx in [-1.0, 1.0]:
-		t.boite(imp + Vector3(0.2 * sx, 1.06, 0.38), Vector3(0.14, 0.07, 0.02), Color(0.95, 0.20, 0.18), 0.0)
-	for k in 3:
-		t.boite(imp + Vector3(-0.36, 0.62 + 0.2 * k, 0.385), Vector3(0.2, 0.12, 0.02), [Color(0.95, 0.45, 0.40), Color(0.98, 0.82, 0.35), Color(0.45, 0.75, 0.95)][k])
-	# Trois piles de formulaires autour du guichet.
-	var piles := [Vector3(-3.3, 0, 0.7), Vector3(-3.1, 0, -1.5), Vector3(3.6, 0, -1.6)]
-	for k in piles.size():
-		var etages: int = [7, 10, 5][k]
-		for e in etages:
-			t.boite((piles[k] as Vector3) + Vector3(0.02 * sin(e * 2.1), 0.065 + e * 0.13, 0.02 * cos(e * 1.7)), Vector3(0.62, 0.13, 0.46), papier.darkened(0.05 * (e % 3)), 0.12 * sin(e * 1.3 + k))
-	var mi := MeshInstance3D.new()
-	mi.mesh = t.maillage(true)
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/toon_objet.gdshader")
-	mi.material_override = mat
-	guichet.add_child(mi)
-	var corps := StaticBody3D.new()
-	corps.collision_layer = 1
-	var forme := CollisionShape3D.new()
-	var maille := ConcavePolygonShape3D.new()
-	maille.backface_collision = true
-	maille.set_faces(t.v)
-	forme.shape = maille
-	corps.add_child(forme)
-	guichet.add_child(corps)
-	for ligne in [["BAP", 60, 2.70], ["Bureau des Anomalies Personnelles", 26, 2.44]]:
-		var e := Label3D.new()
-		e.text = String(ligne[0])
-		e.font_size = int(ligne[1])
-		e.outline_size = 8
-		e.pixel_size = 0.005
-		e.modulate = Color(1.0, 0.92, 0.6)
-		e.outline_modulate = Color(0.2, 0.08, 0.25)
-		e.position = Vector3(0, float(ligne[2]), 0.12)
-		guichet.add_child(e)
+	if principal.lampes:
+		principal.lampes.ajouter("Guichet", PackedVector3Array([site + base * Vector3(0, 2.3, 1.2)]))
 	# Feuilles qui volent quand l'imprimante s'emballe.
 	papiers = CPUParticles3D.new()
 	var feuille := QuadMesh.new()
@@ -472,26 +425,19 @@ func _construire_guichet() -> void:
 	papiers.angular_velocity_min = -220.0
 	papiers.angular_velocity_max = 220.0
 	papiers.angle_max = 360.0
-	papiers.position = imp + Vector3(0, 0.95, 0.5)
+	papiers.position = DecorsQuetes.IMPRIMANTE + Vector3(0, 0.95, 0.5)
 	papiers.emitting = false
 	guichet.add_child(papiers)
 	_site_guichet = site
 	lieux["bap"] = Relief.au_sol(site + base * Vector3(0, 0, 4.0))
 	lieux["tampon"] = site + base * Vector3(0, 0.1, -0.85)
-	lieux["imprimante"] = Relief.au_sol(site + base * (imp + Vector3(0, 0, 0.9)))
-	for k in piles.size():
-		lieux["pile_%d" % (k + 1)] = Relief.au_sol(site + base * ((piles[k] as Vector3) + Vector3(0, 0, 0.55)))
+	lieux["imprimante"] = Relief.au_sol(site + base * (DecorsQuetes.IMPRIMANTE + Vector3(0, 0, 0.9)))
+	for k in DecorsQuetes.PILES.size():
+		lieux["pile_%d" % (k + 1)] = Relief.au_sol(site + base * (DecorsQuetes.PILES[k][0] + Vector3(0, 0, 0.55)))
 	orientations["tampon"] = angle + PI
 
 
 # --- Le studio de Clovis Click (Q03) -------------------------------------------------
-
-const SLOGANS := [
-	"CLICK WATER\n100 % NATURELLE\n\nArôme fraise\nde synthèse",
-	"L'APPLI CLICK\nGRATUITE*\n\n*Abonnement\n49,99 € par mois",
-	"SOYEZ VOUS-MÊME\n\nFiltre « Visage\nparfait » inclus",
-]
-
 
 ## Plateau de tournage (fictif) de l'influenceur sur la place du Ralliement : estrade,
 ## écran géant, anneau de lumière, caméra sur trépied et trois kakémonos publicitaires.
@@ -516,94 +462,20 @@ func _construire_studio() -> void:
 	var site: Vector3 = trouve[0]
 	var angle: float = trouve[1]
 	var base := Basis(Vector3.UP, angle)
-	var studio := Node3D.new()
-	studio.name = "Studio_Clovis"
+	var studio := DecorsQuetes.studio()
 	add_child(studio)
 	studio.position = site
 	studio.rotation.y = angle
-	var t := Tas.new()
-	var rose := Color(0.95, 0.42, 0.82)
-	var turquoise := Color(0.24, 0.90, 0.78)
-	var noir := Color(0.14, 0.14, 0.17)
-	var blanc := Color(0.96, 0.96, 0.95)
-	# Estrade à damier rose et turquoise.
-	t.boite(Vector3(0, -0.1, 0), Vector3(4.6, 0.6, 2.6), noir)
-	for i in 6:
-		for j in 3:
-			t.boite(Vector3(-1.92 + i * 0.77, 0.205, -0.86 + j * 0.86), Vector3(0.74, 0.02, 0.83), rose if (i + j) % 2 == 0 else turquoise)
-	# Écran géant sur deux pieds, derrière l'estrade.
-	for sx in [-1.0, 1.0]:
-		t.boite(Vector3(2.0 * sx, 2.25, -1.55), Vector3(0.14, 4.5, 0.14), noir)
-	t.boite(Vector3(0, 3.45, -1.6), Vector3(4.3, 2.1, 0.12), noir)
-	t.boite(Vector3(0, 3.45, -1.53), Vector3(4.0, 1.8, 0.02), Color(0.10, 0.16, 0.36))
-	# Anneau de lumière sur son pied, à gauche de l'estrade.
-	var anneau := Vector3(-1.75, 1.75, 0.45)
-	t.boite(Vector3(anneau.x, 0.95, anneau.z), Vector3(0.05, 1.5, 0.05), noir)
-	t.boite(Vector3(anneau.x, 0.22, anneau.z), Vector3(0.6, 0.04, 0.6), noir)
-	for k in 20:
-		var a := TAU * k / 20.0
-		t.boite(anneau + Vector3(cos(a) * 0.42, sin(a) * 0.42, 0), Vector3(0.15, 0.15, 0.06), blanc)
-	# Caméra sur trépied, devant l'estrade, tournée vers elle.
-	var cam := Vector3(0.6, 0, 3.2)
-	for k in 3:
-		var a := TAU * k / 3.0
-		t.boite(cam + Vector3(cos(a) * 0.22, 0.7, sin(a) * 0.22), Vector3(0.04, 1.4, 0.04), noir)
-	t.boite(cam + Vector3(0, 1.5, 0), Vector3(0.32, 0.26, 0.5), Color(0.22, 0.22, 0.26))
-	t.boule(cam + Vector3(0, 1.5, -0.32), Vector3(0.1, 0.1, 0.1), Color(0.10, 0.10, 0.12), 10, 4, true)
-	t.boite(cam + Vector3(0, 1.67, 0.1), Vector3(0.05, 0.08, 0.05), Color(0.95, 0.15, 0.15))
-	# Trois kakémonos publicitaires.
-	var pubs := [Vector3(-3.4, 0, 1.4), Vector3(3.4, 0, 1.4), Vector3(-2.3, 0, 3.4)]
-	for k in pubs.size():
-		var p: Vector3 = pubs[k]
-		t.boite(p + Vector3(0, 0.05, 0), Vector3(0.95, 0.1, 0.35), noir)
-		t.boite(p + Vector3(0, 1.15, 0), Vector3(0.9, 2.1, 0.03), [rose, turquoise, Color(0.98, 0.82, 0.35)][k])
-		t.boite(p + Vector3(0, 1.15, 0.018), Vector3(0.8, 1.95, 0.01), blanc)
-	var mi := MeshInstance3D.new()
-	mi.mesh = t.maillage(true)
-	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/toon_objet.gdshader")
-	mi.material_override = mat
-	studio.add_child(mi)
-	var corps := StaticBody3D.new()
-	corps.collision_layer = 1
-	var forme := CollisionShape3D.new()
-	var maille := ConcavePolygonShape3D.new()
-	maille.backface_collision = true
-	maille.set_faces(t.v)
-	forme.shape = maille
-	corps.add_child(forme)
-	studio.add_child(corps)
-	# La lumière de l'anneau : un tore qui brille, sans calcul d'éclairage.
-	var tore := MeshInstance3D.new()
-	var m_tore := TorusMesh.new()
-	m_tore.inner_radius = 0.36
-	m_tore.outer_radius = 0.40
-	m_tore.rings = 24
-	m_tore.ring_segments = 6
-	var lumiere := StandardMaterial3D.new()
-	lumiere.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	lumiere.albedo_color = Color(1.0, 0.98, 0.9)
-	m_tore.material = lumiere
-	tore.mesh = m_tore
-	tore.position = anneau + Vector3(0, 0, 0.05)
-	tore.rotation.x = PI / 2
-	tore.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	studio.add_child(tore)
 	# Le texte de l'écran géant change avec la quête.
-	ecran_studio = _ecriteau("", 52, Vector3(0, 3.5, -1.50), Color(0.55, 1.0, 0.95), Color(0.05, 0.1, 0.3))
+	ecran_studio = DecorsQuetes.ecriteau("", 52, Vector3(0, 3.5, -1.50), Color(0.55, 1.0, 0.95), Color(0.05, 0.1, 0.3))
 	studio.add_child(ecran_studio)
-	var enseigne := _ecriteau("CLOVIS CLICK  ★  LIVE", 40, Vector3(0, 4.75, -1.55), Color(1.0, 0.55, 0.9), Color(0.2, 0.05, 0.2))
-	studio.add_child(enseigne)
-	for k in pubs.size():
-		var e := _ecriteau(SLOGANS[k], 22, (pubs[k] as Vector3) + Vector3(0, 1.25, 0.03), Color(0.15, 0.12, 0.2), Color(1, 1, 1))
-		e.outline_size = 2
-		studio.add_child(e)
-		lieux["pub_%d" % (k + 1)] = Relief.au_sol(site + base * ((pubs[k] as Vector3) + Vector3(0, 0, 0.6)))
+	for k in DecorsQuetes.PUBS.size():
+		lieux["pub_%d" % (k + 1)] = Relief.au_sol(site + base * (DecorsQuetes.PUBS[k] + Vector3(0, 0, 0.6)))
 		orientations["pub_%d" % (k + 1)] = angle
 	lieux["clovis"] = site + base * Vector3(0.3, 0.21, -0.2)
 	orientations["clovis"] = angle + PI
-	lieux["anneau"] = Relief.au_sol(site + base * Vector3(anneau.x, 0, anneau.z + 0.7))
-	lieux["camera_clovis"] = Relief.au_sol(site + base * (cam + Vector3(0, 0, 0.6)))
+	lieux["anneau"] = Relief.au_sol(site + base * Vector3(DecorsQuetes.ANNEAU.x, 0, DecorsQuetes.ANNEAU.z + 0.7))
+	lieux["camera_clovis"] = Relief.au_sol(site + base * (DecorsQuetes.CAMERA + Vector3(0, 0, 0.6)))
 	lieux["ecran_clovis"] = Relief.au_sol(site + base * Vector3(2.6, 0, -0.9))
 	# Les trois passants que Clovis veut faire parler, un peu à l'écart.
 	# Chacun a ses places préférées ; on garde la première où l'on tient debout, à l'écart du reste.
@@ -631,19 +503,6 @@ func _construire_studio() -> void:
 		lieux[id] = retenu
 		pris.append(retenu)
 	_maj_studio()
-
-
-func _ecriteau(texte: String, taille: int, ou: Vector3, couleur: Color, bord: Color) -> Label3D:
-	var e := Label3D.new()
-	e.text = texte
-	e.font_size = taille
-	e.outline_size = 8
-	e.pixel_size = 0.005
-	e.modulate = couleur
-	e.outline_modulate = bord
-	e.position = ou
-	e.visibility_range_end = 60.0
-	return e
 
 
 ## L'écran géant suit la quête : la rumeur, le sondage, puis la panne.
@@ -682,7 +541,7 @@ func _maj_compteurs() -> void:
 		var pres: bool = allumer and (m.noeud as Node3D).global_position.distance_to(lieux["clovis"]) < 35.0
 		if pres and not _compteurs.has(m):
 			var n := _compteurs.size()
-			var e := _ecriteau("♥ %d,%d k" % [1 + (n * 37) % 90, (n * 7) % 10], 34, Vector3(0, 2.25, 0), Color(1.0, 0.5, 0.85), Color(0.15, 0.05, 0.2))
+			var e := DecorsQuetes.ecriteau("♥ %d,%d k" % [1 + (n * 37) % 90, (n * 7) % 10], 34, Vector3(0, 2.25, 0), Color(1.0, 0.5, 0.85), Color(0.15, 0.05, 0.2))
 			e.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			e.visibility_range_end = 30.0
 			(m.noeud as Node3D).add_child(e)
@@ -702,6 +561,9 @@ func _theatre() -> Node3D:
 ## poursuite_rose / poursuite_bleue / poursuite_doree, public_rire, public_larmes, public_bravo,
 ## public_choc, faux_bravo (Clovis lance sa piste), vrai_bravo (on la coupe).
 func _decor(nom: String) -> void:
+	if nom.begins_with("contrat"):
+		_montrer_le_contrat(nom == "contrat")
+		return
 	var salle := _theatre()
 	if salle == null:
 		return
@@ -725,26 +587,58 @@ func _decor(nom: String) -> void:
 			var couleurs := {"poursuite_rose": Color(1.0, 0.45, 0.80), "poursuite_bleue": Color(0.45, 0.65, 1.0), "poursuite_doree": Color(1.0, 0.85, 0.5)}
 			(salle.get_node("Poursuite") as SpotLight3D).light_color = couleurs[nom]
 		"public_rire":
-			_public(["HA HA HA !", "Hi hi !", "Ho ho !", "MDR"], Color(1.0, 0.9, 0.4))
+			_public(["HA HA HA !", "Hi hi !", "Ho ho !", "MDR"], Color(1.0, 0.9, 0.4), "rire")
 			Sons.jouer("applaudissements", -12.0, 1.3)
 		"public_bravo", "vrai_bravo":
-			_public(["BRAVO !", "Clap clap !", "Encore !", "Vive le roi !"], Color(1.0, 0.95, 0.75))
+			_public(["BRAVO !", "Clap clap !", "Encore !", "Vive le roi !"], Color(1.0, 0.95, 0.75), "bravo")
 			Sons.jouer("applaudissements", -2.0)
 			if nom == "vrai_bravo":
 				drapeaux["faux_coupe"] = true
 		"public_choc":
-			_public(["!!", "Oh !", "Quoi ?!", "Scandale !"], Color(0.6, 0.9, 1.0))
+			_public(["!!", "Oh !", "Quoi ?!", "Scandale !"], Color(0.6, 0.9, 1.0), "choc")
 		"public_larmes":
-			_public(["Snif…", "Bouhouhou", "C'est si beau", "Snif !"], Color(0.6, 0.8, 1.0))
+			_public(["Snif…", "Bouhouhou", "C'est si beau", "Snif !"], Color(0.6, 0.8, 1.0), "larmes")
 			_larmes(salle)
 		"faux_bravo":
 			drapeaux["faux_bravo"] = true
 			_prochain_faux = _temps
 
 
+## La tablette de Clovis projette son contrat ; une fiente de pigeon plus tard, il tombe en pixels.
+func _montrer_le_contrat(oui: bool) -> void:
+	if not oui:
+		if is_instance_valid(_contrat):
+			Effets.effriter(_contrat)
+		_contrat = null
+	elif pnj.has("clovis") and not is_instance_valid(_contrat):
+		_contrat = Effets.contrat()
+		add_child(_contrat)
+		# À côté de Clovis, face à la caméra, du côté que le roi ne cache pas.
+		var lui: Vector3 = (pnj["clovis"] as Node3D).global_position
+		var face := (get_viewport().get_camera_3d().global_position - lui) * Vector3(1, 0, 1)
+		var droite := Vector3.UP.cross(face.normalized())
+		var cote := -1.0 if droite.dot(joueur.global_position - lui) > 0.0 else 1.0
+		_contrat.global_position = lui + droite * cote * 0.70 + Vector3(0, 1.32, 0)
+		_contrat.rotation.y = atan2(face.x, face.z)
+		Effets.deplier(_contrat)
+
+
+## Un gag marqué « case » dans le fichier de textes : la case de manga s'affiche avec la réplique.
+func _mettre_en_case(qui: String, r: Dictionary) -> void:
+	case.fermer()
+	if not r.has("case"):
+		return
+	for m: Node3D in Perso.parleurs(qui):
+		if m.has_meta("fiche"):
+			case.montrer(String(m.get_meta("fiche")), String(r["case"]), String(r.get("humeur", "joie")), String(r.get("geste", "")))
+			return
+
+
 ## Des bulles s'élèvent au-dessus d'une douzaine de spectateurs pris au hasard.
-func _public(mots: Array, couleur: Color) -> void:
+func _public(mots: Array, couleur: Color, reaction := "") -> void:
 	var salle := _theatre()
+	if reaction != "" and salle.has_node("Public"):
+		salle.get_node("Public").call("reagir", reaction)
 	var places: Array = salle.get_meta("spectateurs", [])
 	if places.is_empty():
 		return
@@ -757,7 +651,7 @@ func _bulle(ou: Vector3, texte: String, couleur: Color, attente := 0.0) -> void:
 	var salle := _theatre()
 	if salle == null:
 		return
-	var e := _ecriteau(texte, 44, ou, couleur, Color(0.15, 0.08, 0.2))
+	var e := DecorsQuetes.ecriteau(texte, 44, ou, couleur, Color(0.15, 0.08, 0.2))
 	e.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	e.modulate.a = 0.0
 	salle.add_child(e)
@@ -853,6 +747,7 @@ func _poser_pnj(id: String, fiche: Dictionary, parent: Node3D, place: Vector3) -
 		modele.scale *= float(fiche.get("echelle", 1.0))
 		n.add_child(modele)
 		n.set_meta("modele", modele)
+		principal.acteurs.inscrire(modele, String(fiche["modele"]), String(fiche.get("nom", id)))
 	var nom := Label3D.new()
 	nom.text = String(fiche.get("nom", id))
 	nom.visible = not fiche.get("objet", false)
@@ -907,15 +802,12 @@ func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 	camera_dialogue.current = true
 
 
-## Pendant un dialogue ou le journal : on cache l'aide et les noms de lieux qui flottent.
+## Pendant un dialogue ou le journal : on cache l'objectif et les noms de lieux qui flottent.
 func _alleger(oui: bool) -> void:
-	var aide: Variant = principal.get("aide")
-	if aide is CanvasLayer:
-		(aide as CanvasLayer).visible = aide_voulue and not oui
 	for n in (principal.get("ville") as Node3D).find_children("*", "Label3D", true, false):
 		if not n.is_in_group("ecriteaux"):   # ceux-là sont peints sur un mur
-			(n as Label3D).visible = not oui and not (noms_caches and n.is_in_group("noms_lieux"))
-	panneau_objectif.visible = not oui
+			(n as Label3D).visible = not oui and (Qualite.option("noms") or not n.is_in_group("noms_lieux"))
+	panneau_objectif.visible = not oui and panneau_objectif.text != ""
 
 
 func _tourner_vers(n: Node3D, cible: Vector3) -> void:
@@ -1017,6 +909,8 @@ func _effet(e: String) -> void:
 		"objet":
 			if not objets.has(morceaux[1]):
 				Sons.jouer("jingle_objet", -3.0)
+				if morceaux[1] in donnees.get("sceaux", []) and is_instance_valid(_interlocuteur):
+					Effets.sceau(self, _interlocuteur.global_position.lerp(joueur.global_position, 0.45) + Vector3(0, 1.45, 0))
 			objets[morceaux[1]] = true
 		"retirer":
 			objets.erase(morceaux[1])
@@ -1032,6 +926,10 @@ var _en_attente: Array = []
 
 func _fin_dialogue() -> void:
 	joueur.set("bloque", false)
+	principal.acteurs.se_taire()
+	case.fermer()
+	if is_instance_valid(_contrat):
+		_contrat.queue_free()
 	_pas_avant = _temps + 0.45
 	_alleger(false)
 	if camera_dialogue and camera_dialogue.current:
@@ -1071,7 +969,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve ou le journal occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or journal.visible or survie.ouvert or survie.transports.occupe
+	return dialogue.ouvert or epreuve.ouverte or journal.visible or survie.ouvert or survie.transports.occupe or principal.ecran_pris()
 
 
 ## Condition d'un dialogue : une règle, ou une liste de règles qui doivent toutes être vraies.
@@ -1136,6 +1034,7 @@ func parler(id := "") -> bool:
 			joueur.velocity = Vector3.ZERO
 			invite.visible = false
 			bouton_parler.visible = false
+			_interlocuteur = pnj[id]
 			_cadrer(pnj[id], float(fiche.get("hauteur", 1.6)))
 			_alleger(true)
 			dialogue.ouvrir(contenu)
@@ -1235,7 +1134,7 @@ func _curiosite_proche() -> Array:
 		var rayon := float((sortes["passant"] as Dictionary).get("rayon", 2.4))
 		if vie:
 			for m in vie.get("mobiles"):
-				if m.modele == null or m.rame_blender or not (m.noeud as Node3D).visible:
+				if m.modele == null or m.enfant or m.rame_blender or not (m.noeud as Node3D).visible:
 					continue
 				var d := (m.noeud as Node3D).global_position.distance_to(ici) / rayon
 				# Un client de Griotte passe avant tout le reste.
@@ -1317,16 +1216,21 @@ func agir() -> bool:
 	var n := int(_tour.get(sorte, 0))
 	_tour[sorte] = n + 1
 	var phrase := String(repliques[n % repliques.size()])
+	if sorte == "passant":
+		phrase = _dite_par(curiosite[2], repliques, n)
 	if sorte == "poubelle":
 		phrase = survie.fouiller(curiosite[1])
 	elif sorte == "fontaine":
 		survie.desalterer(curiosite[1])
-	annoncer(phrase, 5.5)
 	if curiosite[2] != null:
 		# Le passant s'arrête un instant pour répondre.
 		curiosite[2].pause = maxf(curiosite[2].pause, 5.0)
 		if sorte == "agent_guet":
 			curiosite[2].regarder(joueur.global_position)
+		else:
+			curiosite[2].geste = "parler"
+			curiosite[2].vers = joueur.global_position
+	annoncer(phrase, 5.5)
 	var cible: Vector3 = curiosite[1]
 	var d := cible - joueur.global_position
 	if Vector2(d.x, d.z).length() > 0.3:
@@ -1335,6 +1239,19 @@ func agir() -> bool:
 		joueur.call("geste", String(fiche["geste"]))
 	_examinee(sorte)
 	return true
+
+
+## La réplique suivante que ce passant-là peut dire : « Passante » pour une femme, « Passant » pour un homme. C'est sa
+## bouche à lui qui bougera.
+func _dite_par(m: Object, repliques: Array, n: int) -> String:
+	var nom := "Passante" if String(m.fiche) in survie.bagarre.PASSANTES else "Passant"
+	Perso.nommer(m.modele, nom, true)
+	for k in repliques.size():
+		var t := String(repliques[(n + k) % repliques.size()])
+		if t.begins_with(nom + " :"):
+			_tour["passant"] = n + k + 1
+			return t
+	return String(repliques[n % repliques.size()])
 
 
 ## Première fois qu'on examine cette sorte de chose : le journal les compte.
@@ -1399,34 +1316,14 @@ func cibles() -> Array:
 
 
 func _balise(id: String) -> MeshInstance3D:
-	if balises.has(id):
-		return balises[id]
-	var mi := MeshInstance3D.new()
-	var m := CylinderMesh.new()
-	m.top_radius = 0.35
-	m.bottom_radius = 0.35
-	m.height = 16.0
-	m.radial_segments = 10
-	m.cap_top = false
-	m.cap_bottom = false
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.albedo_color = Color(1.0, 0.84, 0.35, 0.14)
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	m.material = mat
-	mi.mesh = m
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	mi.position = (lieux[id] as Vector3) + Vector3(0, 8.0, 0)
-	# La colonne s'efface quand on arrive dessus, et ne se voit pas de l'autre bout de la ville.
-	mi.visibility_range_begin = 8.0
-	mi.visibility_range_begin_margin = 4.0
-	mi.visibility_range_end = 260.0
-	mi.visibility_range_end_margin = 40.0
-	mi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-	add_child(mi)
-	balises[id] = mi
-	return mi
+	if not balises.has(id):
+		var b := Fils.colonne()
+		b.position = lieux[id]
+		b.visibility_range_end = 260.0
+		b.add_to_group("reperes")
+		add_child(b)
+		balises[id] = b
+	return balises[id]
 
 
 func _process(delta: float) -> void:
@@ -1497,10 +1394,9 @@ func _process(delta: float) -> void:
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
 	if occupe():
 		action = ""
-	invite.visible = action != "" and not journal.visible and not tactile
+	invite.dire("E : %s" % action if action != "" and not journal.visible and not tactile else "")
 	bouton_parler.visible = action != "" and not journal.visible and tactile
 	if action != "":
-		invite.text = "E : %s" % action
 		bouton_parler.text = action[0].to_upper() + action.substr(1)
 	_action = action
 	if doigts:
@@ -1511,9 +1407,6 @@ func _process(delta: float) -> void:
 		doigts.montrer(libre and not occupe())
 		doigts.voyager(a_bord != null and not joueur.get("camera_libre"))
 		doigts.proposer(_action if _action != "" else survie.seconde_action(), survie.equipement.frappe_au_doigt() and not joueur.get("camera_libre"))
-	# Pixel sautille sur place.
-	if pnj.has("pixel") and (pnj["pixel"] as Node3D).has_meta("modele"):
-		((pnj["pixel"] as Node3D).get_meta("modele") as Node3D).position.y = absf(sin(_temps * 5.0)) * 0.04 if fmod(_temps, 3.0) < 1.2 else 0.0
 	# Repères atteints à pied.
 	var actives := cibles()
 	if a_pied and not joueur.get("assis"):
@@ -1527,44 +1420,39 @@ func _process(delta: float) -> void:
 				if accomplir(id_q, String(o["id"]), cle):
 					annoncer(String(fiche.get("texte", "")), 6.0)
 				break
-	# Colonnes dorées et losanges à l'écran.
+	# Colonnes de fils d'or et repères à l'écran.
 	for id in balises:
 		(balises[id] as MeshInstance3D).visible = id in actives
-	for id in losanges:
-		(losanges[id] as Label).visible = false
+	for id in marques:
+		(marques[id] as Repere).visible = false
 	var camera := get_viewport().get_camera_3d()
 	if camera == null or not dehors or occupe():
 		return
 	var ecran := get_viewport().get_visible_rect().size
 	for cle in actives:
-		# Une colonne dorée marque un lieu ; un personnage n'a que le losange au-dessus de lui.
+		# Une colonne dorée marque un lieu ; un personnage n'a que le repère au-dessus de lui.
 		if not pnj.has(cle):
-			_balise(cle).visible = true
+			# La colonne se défait par le haut à mesure qu'on arrive dessus.
+			var reste := smoothstep(3.0, 13.0, (lieux[cle] as Vector3).distance_to(joueur.global_position))
+			_balise(cle).visible = Qualite.option("reperes") and reste > 0.0
+			(_balise(cle).material_override as ShaderMaterial).set_shader_parameter("tisse", reste)
 		var p: Vector3 = (lieux[cle] as Vector3) + Vector3(0, 2.4, 0)
 		if pnj.has(cle):
-			p.y = (lieux[cle] as Vector3).y + float((((donnees.get("pnj", {}) as Dictionary).get(cle, {})) as Dictionary).get("hauteur", 1.6)) + 0.9
-		var l := _losange(cle)
-		var distance := (lieux[cle] as Vector3).distance_to(joueur.global_position)
-		var pos := camera.unproject_position(p)
-		if camera.is_position_behind(p):
-			pos = Vector2(ecran.x - pos.x, ecran.y * 0.9)
-		pos = pos.clamp(Vector2(40, 110), ecran - Vector2(400 if tactile else 120, 150))
-		l.position = pos - Vector2(40, 20)
-		l.text = "◆ %d m" % int(distance)
-		l.visible = distance > (PORTEE if pnj.has(cle) else RAYON_REPERE) and not noms_caches
+			p.y = (lieux[cle] as Vector3).y + float((((donnees.get("pnj", {}) as Dictionary).get(cle, {})) as Dictionary).get("hauteur", 1.6)) + 0.75
+		var m := _marque(cle)
+		m.visible = Qualite.option("reperes")
+		m.icone = "parler" if pnj.has(cle) and (lieux[cle] as Vector3).distance_to(joueur.global_position) < Repere.PRES else "lys"
+		m.viser(camera, p, (lieux[cle] as Vector3).distance_to(joueur.global_position), ecran, Vector4(60, 130, 420 if tactile else 60, 170))
 	if _temps - _derniere_sauvegarde > 20.0:
 		sauvegarder()
 
 
-func _losange(id: String) -> Label:
-	if losanges.has(id):
-		return losanges[id]
-	var l := _etiquette(22)
-	l.add_theme_color_override("font_color", Color(1.0, 0.84, 0.35))
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	couche.add_child(l)
-	losanges[id] = l
-	return l
+func _marque(id: String) -> Repere:
+	if not marques.has(id):
+		marques[id] = Repere.new()
+		couche.add_child(marques[id])
+		couche.move_child(marques[id], 0)
+	return marques[id]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -1572,30 +1460,41 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
 		basculer_noms()
-	elif event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F1:
-		# L'aide de la visite libre (touches, lieux 1 à 9) est repliée pendant l'histoire.
-		aide_voulue = not aide_voulue
-		_alleger(journal.visible)
 	elif event.is_action_pressed(&"journal"):
 		basculer_journal()
 	elif journal.visible and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
+		get_viewport().set_input_as_handled()     # sinon, le même Échap ouvrirait les réglages
 		basculer_journal()
 	elif event.is_action_pressed(&"interagir") and not journal.visible:
 		get_viewport().set_input_as_handled()
 		agir()
 
 
-func basculer_noms() -> void:
-	noms_caches = not noms_caches
+## La feuille des touches (F1, scripts/options.gd) a été ouverte : plus besoin de le rappeler sous l'objectif.
+func touches_vues() -> void:
+	if not drapeaux.has("aide_vue"):
+		drapeaux["aide_vue"] = true
+		_rafraichir()
+
+
+## Les noms des lieux suivent les réglages de confort ; les repères le font à chaque image.
+func confort_change() -> void:
 	_alleger(false)
-	annoncer("Noms des lieux et repères : %s%s" % ["cachés" if noms_caches else "affichés", "" if Tactile.actif() else " (touche N)"], 2.5)
+
+
+func basculer_noms() -> void:
+	var montrer := noms_caches
+	Qualite.regler_confort("noms", montrer)
+	Qualite.regler_confort("reperes", montrer)
+	_alleger(false)
+	annoncer("Noms des lieux et repères : %s%s" % ["affichés" if montrer else "cachés", "" if Tactile.actif() else " (touche N)"], 2.5)
 
 
 ## Écarte les jauges, l'objectif et le bandeau du trou de la caméra.
 func _ecarter(gauche: float, droite: float) -> void:
 	survie.ecarter(gauche)
-	panneau_objectif.offset_right = -16.0 - droite
-	panneau_objectif.offset_left = -600.0 - droite
+	panneau_objectif.offset_right = -droite
+	panneau_objectif.offset_left = -640.0 - droite
 	bandeau.offset_left = 300.0 + gauche
 	bandeau.offset_right = -380.0 - droite
 
@@ -1629,40 +1528,34 @@ func fermer_panneau() -> bool:
 
 # --- Interface --------------------------------------------------------------------
 
-func _etiquette(taille: int) -> Label:
-	var l := Label.new()
-	l.add_theme_font_size_override("font_size", taille)
-	l.add_theme_color_override("font_outline_color", Color(0.15, 0.1, 0.25))
-	l.add_theme_constant_override("outline_size", 6)
-	return l
-
-
 func _interface() -> void:
 	couche = CanvasLayer.new()
 	couche.layer = 20
 	add_child(couche)
 	doigts = principal.get("tactile") as CanvasLayer
 	var tactile := Tactile.actif()
-	panneau_objectif = _etiquette(20 if tactile else 19)
+	panneau_objectif = RichTextLabel.new()
+	panneau_objectif.bbcode_enabled = true
+	panneau_objectif.fit_content = true
+	panneau_objectif.scroll_active = false
 	panneau_objectif.anchor_left = 1.0
 	panneau_objectif.anchor_right = 1.0
-	panneau_objectif.offset_left = -600
-	panneau_objectif.offset_right = -16
-	panneau_objectif.offset_top = 12
-	panneau_objectif.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	panneau_objectif.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	panneau_objectif.offset_left = -640
+	panneau_objectif.offset_right = 0
+	panneau_objectif.offset_top = 0 if tactile else 4
 	panneau_objectif.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panneau_objectif.add_theme_stylebox_override("normal", Apparence.voile("droit", Vector2(20, 9), 0.55))
+	panneau_objectif.add_theme_color_override("default_color", Apparence.CREME)
+	panneau_objectif.add_theme_color_override("font_outline_color", Color(Apparence.ENCRE, 0.9))
+	panneau_objectif.add_theme_constant_override("outline_size", 6)
+	panneau_objectif.add_theme_constant_override("line_separation", -2)
 	couche.add_child(panneau_objectif)
-	invite = _etiquette(24)
-	invite.anchor_left = 0.0
-	invite.anchor_right = 1.0
-	invite.anchor_top = 0.74
-	invite.anchor_bottom = 0.8
-	invite.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	invite.visible = false
-	invite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	invite = Invite.new()
+	invite.anchor_top = 0.735
+	invite.anchor_bottom = 0.735
 	couche.add_child(invite)
-	bandeau = _etiquette(24)
+	bandeau = Label.new()
+	Apparence.sur_l_image(bandeau, 25)
 	bandeau.anchor_left = 0.1
 	bandeau.anchor_right = 0.9
 	bandeau.anchor_top = 0.82
@@ -1681,8 +1574,14 @@ func _interface() -> void:
 	bandeau.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bandeau.grow_vertical = Control.GROW_DIRECTION_BEGIN   # un long message monte, il ne sort pas de l'écran
 	bandeau.modulate.a = 0.0
-	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche.add_child(bandeau)
+	# Un voile sombre, juste derrière les mots.
+	_fond_bandeau = Panel.new()
+	_fond_bandeau.show_behind_parent = true
+	_fond_bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fond_bandeau.add_theme_stylebox_override("panel", Apparence.voile("centre", Vector2.ZERO, 0.72))
+	bandeau.add_child(_fond_bandeau)
+	bandeau.resized.connect(_border_bandeau)
 	bouton_parler = survie.bouton_tactile("etiquette", "", agir_au_doigt)
 	if doigts:
 		survie.bouton_tactile("barre", "Journal", basculer_journal, 1).visible = true
@@ -1696,24 +1595,19 @@ func _interface() -> void:
 	journal.anchor_right = 0.8
 	journal.anchor_top = 0.12
 	journal.anchor_bottom = 0.88
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.97, 0.93, 0.82, 0.97)
-	style.border_color = Color(0.40, 0.26, 0.16)
-	style.set_border_width_all(5)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(28)
-	journal.add_theme_stylebox_override("panel", style)
-	journal.theme = Survie.theme_boutons()
 	journal.visible = false
 	couche.add_child(journal)
 	var colonne := VBoxContainer.new()
 	colonne.add_theme_constant_override("separation", 12)
 	journal.add_child(colonne)
-	texte_journal = Label.new()
-	texte_journal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	texte_journal.add_theme_font_size_override("font_size", 22)
-	texte_journal.add_theme_color_override("font_color", Color(0.20, 0.13, 0.10))
+	texte_journal = RichTextLabel.new()
+	texte_journal.bbcode_enabled = true
+	texte_journal.fit_content = true
+	texte_journal.scroll_active = false
+	texte_journal.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	texte_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	texte_journal.add_theme_font_size_override("normal_font_size", 23)
+	texte_journal.add_theme_font_size_override("bold_font_size", 23)
 	# Le journal s'allonge avec la partie : il défile, au doigt ou à la molette.
 	_defile_journal = ScrollContainer.new()
 	_defile_journal.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -1726,36 +1620,64 @@ func _interface() -> void:
 	colonne.add_child(bas)
 	bouton_nouvelle = Button.new()
 	bouton_nouvelle.text = "Recommencer l'histoire"
-	bouton_nouvelle.add_theme_font_size_override("font_size", 20)
 	bouton_nouvelle.focus_mode = Control.FOCUS_NONE
 	bouton_nouvelle.pressed.connect(_recommencer)
-	bouton_nouvelle.custom_minimum_size = Vector2(0, 60 if tactile else 0)
+	bouton_nouvelle.custom_minimum_size = Vector2(0, 60 if tactile else 46)
 	bas.add_child(bouton_nouvelle)
 	var fermer := Button.new()
 	fermer.text = "Fermer"
-	fermer.add_theme_font_size_override("font_size", 20)
 	fermer.focus_mode = Control.FOCUS_NONE
 	fermer.pressed.connect(basculer_journal)
-	fermer.custom_minimum_size = Vector2(150, 60) if tactile else Vector2.ZERO
+	fermer.custom_minimum_size = Vector2(150, 60 if tactile else 46)
 	bas.add_child(fermer)
 
 
 func _rafraichir() -> void:
 	var id := quete_active()
 	var o := objectif_courant(id)
-	if id == "" or o.is_empty():
-		panneau_objectif.text = "" if id == "" else "%s\nÀ suivre dans une prochaine version" % String(_quete(id).get("titre", ""))
-	else:
+	var titre := String(_quete(id).get("titre", ""))
+	var lignes := PackedStringArray()
+	if id != "" and o.is_empty():
+		lignes.append("À suivre dans une prochaine version")
+	elif id != "":
 		var ligne := String(o.get("texte", ""))
 		if int(o.get("compte", 1)) > 1:
 			ligne += " (%d/%d)" % [_compte(id, o), int(o["compte"])]
-		panneau_objectif.text = "%s\n▸ %s" % [String(_quete(id).get("titre", "")), ligne]
-	if not _agite and not Tactile.actif():
-		if survie.equipement.portee != "":
-			panneau_objectif.text += "\nR : dégainer, rengainer   Clic gauche : frapper"
-		panneau_objectif.text += "\nI : sac   J : journal   N : noms des lieux   M : son   F1 : aide"
-	texte_journal.text = _texte_journal()
+		lignes.append(ligne)
+	# Les touches sont sur une feuille à part (F1). On le rappelle tant qu'elle n'a pas été ouverte.
+	if not _agite and not Tactile.actif() and not drapeaux.has("aide_vue"):
+		lignes.append("[color=#c8c2d8]F1 : les touches[/color]")
+	panneau_objectif.text = ""
+	if titre != "" or not lignes.is_empty():
+		panneau_objectif.text = "[right]%s %s\n%s[/right]" % [Apparence.dessin("lys", 26), _en_titre(titre, 25, Apparence.OR_CLAIR), "\n".join(lignes)]
+	panneau_objectif.visible = panneau_objectif.text != "" and not occupe()
+	texte_journal.text = _mettre_en_page(_texte_journal())
 	_maj_studio()
+
+
+static func _en_titre(texte: String, taille: int, couleur: Color) -> String:
+	return "[font=res://interface/Almendra-Bold.ttf][font_size=%d][color=#%s]%s[/color][/font_size][/font]" % [taille, couleur.to_html(false), texte]
+
+
+## Le journal, écrit simplement par _texte_journal(), reçoit ses titres, ses cases cochées et ses couleurs.
+func _mettre_en_page(texte: String) -> String:
+	var page := PackedStringArray()
+	var lignes := texte.split("\n")
+	for i in lignes.size():
+		var l := lignes[i]
+		if i == 0:
+			l = _en_titre(l, 36, Apparence.BORDEAUX)
+		elif i == 1 and l != "":
+			l = "[color=#7a6a58]%s[/color]" % l
+		elif l.begins_with("✔  ") or l.begins_with("▸  "):
+			var finie := l.begins_with("✔")
+			l = ("%s  " % Apparence.dessin("coche", 24) if finie else "%s  " % Apparence.dessin("lys", 26)) + _en_titre(l.substr(3), 27, Color("6d6a5c") if finie else Apparence.BORDEAUX)
+		elif l.begins_with("    ☑ "):
+			l = "        %s [color=#6d6a5c]%s[/color]" % [Apparence.dessin("coche", 20), l.substr(6)]
+		elif l.begins_with("    ☐ "):
+			l = "        %s [b]%s[/b]" % [Apparence.dessin("fleche", 20), l.substr(6)]
+		page.append(l)
+	return "\n".join(page)
 
 
 func _texte_journal() -> String:
@@ -1836,11 +1758,20 @@ func _recommencer() -> void:
 var _tween_bandeau: Tween
 
 
+## Le voile du bandeau, à la mesure de ce qui y est écrit.
+func _border_bandeau() -> void:
+	var t := bandeau.get_theme_font("font").get_multiline_string_size(bandeau.text, HORIZONTAL_ALIGNMENT_CENTER, bandeau.size.x, bandeau.get_theme_font_size("font_size"))
+	var place := Vector2(t.x + 150.0, t.y + 34.0)
+	_fond_bandeau.position = (bandeau.size - place) * 0.5
+	_fond_bandeau.size = place
+
+
 ## Phrase qui s'affiche quelques secondes en bas de l'écran.
 func annoncer(phrase: String, duree := 4.0) -> void:
 	if phrase == "":
 		return
 	bandeau.text = phrase
+	_border_bandeau()
 	Sons.dire_annonce(phrase)
 	# Une nouvelle phrase remplace la précédente : sans cela, la fin de l'ancienne effaçait la nouvelle.
 	if _tween_bandeau:

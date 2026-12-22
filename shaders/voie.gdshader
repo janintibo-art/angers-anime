@@ -7,6 +7,7 @@ render_mode cull_back, specular_disabled;
 #include "lumiere_toon.gdshaderinc"
 
 const float PAS = 0.62;
+global uniform float pluie;
 
 varying float distance_vue;
 
@@ -38,7 +39,7 @@ void fragment() {
 	// Ombre et rouille au pied des rails.
 	float pied = 1.0 - smoothstep(0.05, 0.17, abs(cote - 0.72));
 	c = mix(c, c * vec3(0.66, 0.56, 0.50), pied * 0.8);
-	ALBEDO = c;
+	ALBEDO = c * mix(vec3(1.0), vec3(0.70, 0.73, 0.79), pluie);
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
 }

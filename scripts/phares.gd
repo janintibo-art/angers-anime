@@ -48,6 +48,11 @@ static func feux_de(modele: String, diametre := 1.5) -> Array:
 	return res
 
 
+## Une rame a le même nez aux deux bouts : phares blancs devant, feux rouges derrière.
+static func d_une_rame(modele: String, diametre: float, en_tete: bool) -> Array:
+	return feux_de(modele, diametre).filter(func(f): return (f[1] == BLANC) == en_tete)
+
+
 ## Pose les halos sur un véhicule, dans son repère (l'avant est vers −Z). `avant` : distance du
 ## milieu au nez, où commence la nappe de lumière ; 0 pour un véhicule garé, qui n'en a pas.
 static func poser(vehicule: Node3D, feux: Array, avant: float, portee: float) -> void:

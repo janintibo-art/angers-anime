@@ -318,6 +318,61 @@ func _menu() -> void:
 	t._verifier(not joueur.camera_libre, "téléphone : on ne revient pas de la caméra libre")
 	await _toucher_bouton("Menu")
 	t._verifier(_bouton("Lieu suivant") == null, "téléphone : le menu ne se referme pas")
+	await _ecrans()
+
+
+## Les réglages et le mode photo : tout tient sur l'écran, tout est assez grand pour un pouce, et l'on en sort.
+func _ecrans() -> void:
+	var principal: Node3D = t.principal
+	await _toucher_bouton("Menu")
+	await _toucher_bouton("Réglages")
+	t._verifier(principal.options.ouvert, "téléphone : « Réglages » ne s'ouvre pas")
+	for page in ["Ville", "Confort", "Caméra", "Touches", "Crédits", "Image"]:
+		await _toucher_bouton(page)
+		await _attendre(0.1)
+		_tout_se_touche("réglages, " + page)
+	await _toucher_bouton("Fermer")
+	t._verifier(not principal.options.ouvert and not t.get_tree().paused, "téléphone : les réglages ne se ferment pas")
+	if _bouton("Lieu suivant") == null:
+		await _toucher_bouton("Menu")
+	await _toucher_bouton("Photo")
+	t._verifier(principal.photo.actif, "téléphone : « Photo » ne s'ouvre pas")
+	_tout_se_touche("mode photo")
+	var lacet: float = principal.photo._lacet
+	var regard := Vector2(t.get_viewport().get_visible_rect().size * Vector2(0.5, 0.35))
+	_poser(0, regard)
+	await _glisser(0, regard, regard + Vector2(160, 0))
+	_lever(0, regard + Vector2(160, 0))
+	await _attendre(0.1)
+	t._verifier(absf(principal.photo._lacet - lacet) > 0.2, "téléphone : en mode photo, glisser ne tourne pas la caméra")
+	await _toucher_bouton("Cacher ce menu")
+	t._verifier(_bouton("Quitter") == null, "téléphone : le menu du mode photo ne se cache pas")
+	await _appuyer(regard)
+	await _toucher_bouton("Quitter")
+	t._verifier(not principal.photo.actif and not t.get_tree().paused, "téléphone : on ne sort pas du mode photo")
+	if _bouton("Lieu suivant") != null:
+		await _toucher_bouton("Menu")
+
+
+## Chaque bouton qu'on voit est entier à l'écran, assez haut, et aucun n'en cache un autre. Une liste qui défile peut dépasser.
+func _tout_se_touche(ou: String) -> void:
+	var ecran := t.get_viewport().get_visible_rect()
+	var vus := _boutons().filter(func(b: Control) -> bool: return not _defile(b))
+	t._verifier(vus.size() >= 5, "téléphone, %s : %d boutons seulement" % [ou, vus.size()])
+	for i in vus.size():
+		var r := _place(vus[i])
+		t._verifier(ecran.encloses(r), "téléphone, %s : « %s » sort de l'écran (%s)" % [ou, vus[i].text, r])
+		t._verifier(r.size.y >= 57.0, "téléphone, %s : « %s » est trop petit (%s)" % [ou, vus[i].text, r.size])
+		for k in i:
+			t._verifier(not r.grow(-2).intersects(_place(vus[k])), "téléphone, %s : « %s » et « %s » se chevauchent" % [ou, vus[i].text, vus[k].text])
+
+
+func _defile(b: Node) -> bool:
+	while b:
+		if b is ScrollContainer:
+			return true
+		b = b.get_parent()
+	return false
 
 
 func _epreuve() -> void:

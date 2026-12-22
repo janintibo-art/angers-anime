@@ -17,6 +17,9 @@ uniform vec3 astre : source_color = vec3(1.0, 0.95, 0.85);
 uniform vec3 vers_astre = vec3(0.4, 0.75, 0.5);
 uniform vec3 jour : source_color = vec3(1.0);   // la lumière que reçoivent les façades reflétées
 global uniform float nuit;            // 0 le jour, 1 la nuit
+global uniform float pluie;           // 1 quand il pleut : la surface se pique de ronds
+
+#include "gouttes.gdshaderinc"
 
 varying vec3 pos_monde;
 
@@ -139,5 +142,9 @@ void fragment() {
 	float face = max(dot(r, vers_astre), 0.0);
 	float eclat = smoothstep(0.975, 0.996, face) * 0.55 + smoothstep(0.90, 0.99, face) * smoothstep(0.62, 0.72, fine.b) * 0.65;
 	c += astre * eclat * mix(1.0, 0.45, nuit);
+	if (pluie > 0.0 && loin < 60.0) {
+		float r1 = ronds(pos_monde.xz * 0.8, max(fwidth(pos_monde.x), fwidth(pos_monde.z)));
+		c = mix(c, mix(ciel_bas, nuage, 0.7), r1 * 0.45 * pluie * (1.0 - smoothstep(24.0, 60.0, loin)));
+	}
 	ALBEDO = c;
 }

@@ -21,6 +21,7 @@ const Mobilier := preload("res://scripts/mobilier.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Apparence := preload("res://scripts/apparence.gd")
 const DONNEES := "res://donnees/transports.json"
 
 const JAUNE_TAXI := 0xF2B632
@@ -118,7 +119,7 @@ func installer() -> void:
 		arrets.append({"sorte": String(p[0]), "nom": String(p[1]), "ou": ou})
 		_plaque(ville, _nom_affiche(String(p[1])), ou, float(p[4]), p[0] == "bus")
 	# Moteur coupé : seule la lanterne du toit reste allumée la nuit.
-	var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: Tas.couleur(JAUNE_TAXI)}, 0.0, Modeles.lumieres([Modeles.LANTERNE]))
+	var mesh: ArrayMesh = Modeles.vehicule("transport_taxi", {Modeles.BLANC: Tas.couleur(JAUNE_TAXI)}, Modeles.lumieres([Modeles.LANTERNE]))
 	for t in Reseau.donnees().get("taxis", []):
 		var rang := 0
 		for g in t[4]:
@@ -190,7 +191,7 @@ func _garer_un_taxi(ville: Node3D, mesh: ArrayMesh, ou: Vector3, angle: float) -
 	if mesh:
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
-		mi.material_override = vie.mat if vie else null
+		mi.material_override = vie.mat_vehicule if vie else null
 		mi.visibility_range_end = float(histoire.principal.reglages.get("distance_objets", 300.0))
 		n.add_child(mi)
 		Phares.poser(n, [[Vector3(0, 1.48, 0.28), Phares.AMBRE, 1.3]], 0.0, 160.0)
@@ -241,7 +242,7 @@ func _voyageurs(gare: Node3D) -> void:
 		var vers: Vector3 = place[1]
 		if not _place_au_sol(de + Vector3(0, 0.05, 0)) or not _place_au_sol(vers + Vector3(0, 0.05, 0)):
 			continue
-		vie.figurant(de, vers, PackedStringArray(["telephone", "", "telephone", ""]))
+		vie.figurant(de, vers, PackedStringArray(["telephone", "bras_croises", "regarder_autour", "", "mains_hanches", "telephone", ""]))
 		nombre -= 1
 
 
@@ -339,16 +340,17 @@ func ouvrir_arret(ou: Vector3) -> bool:
 ## `arret` est vide devant les distributeurs du parvis de la gare : ils ne font que vendre.
 func _fiche(arret: Dictionary) -> void:
 	var r := _rubrique("reseau")
-	survie.titrer("%s\nBourse : %s     Tickets : %d" % ["Arrêt « %s »" % _nom_affiche(arret["nom"]) if arret.has("nom") else "Distributeur de tickets",
-		survie.euros(survie.argent), int(survie.sac.get("ticket", 0))])
+	var tickets := int(survie.sac.get("ticket", 0))
+	survie.titrer("%s\n%s" % ["Arrêt « %s »" % _nom_affiche(arret["nom"]) if arret.has("nom") else "Distributeur de tickets",
+		"Aucun ticket en poche" if tickets == 0 else "%d ticket%s en poche" % [tickets, "s" if tickets > 1 else ""]], "tram")
 	if arret.has("nom"):
 		survie.section("Prochains passages")
 		var liste := passages(arret)
 		for p in liste:
 			var nom := "Bus %s, la grande boucle" % p["ligne"] if p["vers"] == "" else "%s %s, direction %s" % ["Bus" if p["sorte"] == "bus" else "Tram", p["ligne"], p["vers"]]
-			survie.ligne("%s\n     %s" % [nom, _escales(p)], "Attendre %s" % duree(p["attente"]) if p["attente"] > 0.0 else "Il est là", attendre.bind(p))
+			survie.ligne("%s\n%s" % [nom, _escales(p)], "Attendre %s" % duree(p["attente"]) if p["attente"] > 0.0 else "Il est là", attendre.bind(p))
 		if liste.is_empty():
-			survie.section("Plus rien ne passe. Le conducteur non plus.")
+			survie.ligne("Plus rien ne passe. Le conducteur non plus.", "", Callable())
 	survie.section("Billetterie du %s" % String(r.get("nom", "")))
 	survie.ligne("%s, bus et tram\n     %s" % [String(survie.article("ticket")["nom"]), String(survie.article("ticket")["texte"])],
 		"Acheter %s" % survie.euros(int(r.get("ticket", 160))), _acheter_un_ticket)
@@ -644,13 +646,13 @@ func choisir_le_reveil() -> void:
 		fermer_les_yeux()
 		return
 	survie.ouvrir_panneau(func() -> void:
-		survie.titrer(String(_rubrique("phrases").get("reveil", "")))
+		survie.titrer(String(_rubrique("phrases").get("reveil", "")), "tram")
 		var passe := {}
 		var d := 0.0
 		for n in _prochains(a_bord):
 			d += vie.attente(a_bord, n) if passe.is_empty() else _entre(a_bord, passe["n"], n)
 			passe["n"] = n
-			survie.ligne("%s\n     %s" % [_nom_affiche(a_bord.noms[n]), duree(d)], "Me réveiller là", _dormir_jusqu_a.bind(n)))
+			survie.ligne("%s\n%s" % [_nom_affiche(a_bord.noms[n]), duree(d)], "Me réveiller là", _dormir_jusqu_a.bind(n)))
 
 
 func _dormir_jusqu_a(n: int) -> void:
@@ -814,11 +816,11 @@ func _choisir_la_course() -> void:
 		return
 	var liste := destinations()
 	survie.ouvrir_panneau(func() -> void:
-		survie.titrer("%s\nBourse : %s     On paie à l'arrivée" % [String(_rubrique("taxi").get("titre", "")), survie.euros(survie.argent)])
+		survie.titrer("%s\nOn paie à l'arrivée" % String(_rubrique("taxi").get("titre", "")), "tram")
 		survie.section("Emmenez-moi à…")
 		for d in liste:
 			var nom := String(d["nom"])
-			survie.ligne("%s\n     %s" % [nom[0].to_upper() + nom.substr(1), distance(d["longueur"])],
+			survie.ligne("%s\n%s" % [nom[0].to_upper() + nom.substr(1), distance(d["longueur"])],
 				"Partir %s" % survie.euros(d["prix"]), partir.bind(d))
 		survie.ligne(String(_rubrique("phrases").get("loin", "")), "", Callable()))
 
@@ -1085,8 +1087,7 @@ func _interface() -> void:
 	_phrase.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_phrase.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_phrase.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_phrase.add_theme_font_size_override("font_size", 30)
-	_phrase.add_theme_color_override("font_color", Color(0.95, 0.90, 0.78))
+	Apparence.en_titre(_phrase, 36, Color("f2e6c7"))
 	_voile.add_child(_phrase)
 	# La girouette : lettres ambrées sur fond noir, comme au-dessus du pare-brise.
 	_girouette = PanelContainer.new()

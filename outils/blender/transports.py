@@ -25,14 +25,6 @@ def vitrage(m, x, y0, y1, z0, z1, pas, couleur_montant=BLANC):
     n = max(1, round((y1 - y0) / pas))
     for k in range(1, n):
         bloc(m, (x + s * 0.013, y0 + (y1 - y0) * k / n, (z0 + z1) / 2), (0.03, 0.08, z1 - z0), couleur_montant)
-    # Reflet clair en biais sur une vitre sur deux, comme dans un dessin animé.
-    for k in range(0, n, 2):
-        y = y0 + (y1 - y0) * (k + 0.5) / n
-
-        def biais(co):
-            if co.z > 0:
-                co.y += 0.22
-        bloc(m, (x + s * 0.016, y - 0.1, (z0 + z1) / 2), (0.02, 0.16, (z1 - z0) * 0.86), 0x4A5D7E, 0.0, biais)
 
 
 def porte(m, x, y, largeur, z0, z1, cadre=0xDDE3EA):
@@ -96,7 +88,7 @@ def bus():
         bloc(m, (s * 1.08, -yv + 0.0, 1.38), (0.16, 0.05, 0.16), AMBRE, 0.02)
         for y in (3.0, -3.0):
             roue(m, s * (x - 0.14), y, 0.46, 0.28)
-            m.boule((s * (x + 0.002), y, 0.48), (0.035, 0.58, 0.58), SOMBRE, "racine", 12, 6, garder=lambda co: co.z > 0.42)
+            m.boule((s * (x + 0.002), y, 0.48), (0.022, 0.58, 0.58), SOMBRE, "racine", 12, 6, garder=lambda co: co.z > 0.42)
     bloc(m, (0, -yv + 0.015, 2.05), (larg - 0.5, 0.06, 0.95), VITRE, 0.03)
     for k in range(4):
         bloc(m, (0, -yv - 0.005, 0.72 + k * 0.11), (1.3, 0.03, 0.05), SOMBRE)

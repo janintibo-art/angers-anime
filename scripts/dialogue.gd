@@ -1,17 +1,22 @@
 extends CanvasLayer
 ## Boîte de dialogue de l'histoire : un nom, une réplique qui s'écrit, et parfois des choix.
-## Les personnages de la ville parlent dans une bulle claire ; René répond dans un
-## cartouche sombre et sobre, comme le veut le scénario.
+## Les personnages de la ville parlent dans une bulle de manga, dont la pointe les suit ; René répond
+## dans un cartouche bleu nuit semé de fleurs de lys, comme le veut le scénario.
 ##
 ## Avancer : E, Entrée, Espace, clic, appui du doigt n'importe où, bouton A de la manette.
 ## Choisir : touches 1 à 4, ou haut / bas puis valider, ou appui sur le choix.
 
 signal effet(nom: String)
+## Quelqu'un dit cette réplique : à lui de la jouer (acteurs.gd).
+signal replique(qui: String, noeud: Dictionary)
 signal termine
 
 const Sons := preload("res://scripts/sons.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Portrait := preload("res://scripts/portrait.gd")
+const Apparence := preload("res://scripts/apparence.gd")
+const Perso := preload("res://scripts/personnage.gd")
+const POINTE := preload("res://interface/pointe.png")
 
 const VITESSE := 55.0
 
@@ -25,12 +30,19 @@ var courant := ""
 var choisi := 0
 var _souris := Input.MOUSE_MODE_VISIBLE
 var _cadre: PanelContainer
+var _plaque: PanelContainer      # le nom, à cheval sur le bord de la bulle
 var _nom: Label
+var _pointe: TextureRect
+var _parleur: Node3D             # vers qui va la pointe
 var _texte: Label
 var _choix: VBoxContainer
+var _pied: HBoxContainer
+var _touche: Label
 var _aide: Label
-var _style_pnj: StyleBoxFlat
-var _style_roi: StyleBoxFlat
+var _bulle: StyleBox
+var _cartouche: StyleBox
+var _plaque_pnj: StyleBox
+var _plaque_roi: StyleBox
 var _ecriture: Tween
 var _portrait: Portrait
 
@@ -38,13 +50,15 @@ var _portrait: Portrait
 func _ready() -> void:
 	layer = 30
 	visible = false
-	_style_pnj = _style(Color(0.99, 0.97, 0.90, 0.96), Color(0.20, 0.14, 0.32), 5, 22)
-	_style_roi = _style(Color(0.07, 0.06, 0.10, 0.92), Color(0.80, 0.66, 0.34), 2, 4)
+	_bulle = Apparence.bulle(Vector2(36, 24))
+	_cartouche = Apparence.cartouche(Vector2(38, 26))
+	_plaque_pnj = Apparence.cadre("bouton", 20.0, Vector2(20, 3), 3.0)
+	_plaque_roi = Apparence.cadre("reponse_roi", 20.0, Vector2(20, 3), 3.0)
 	_cadre = PanelContainer.new()
 	_cadre.anchor_left = 0.14
 	_cadre.anchor_right = 0.86
-	_cadre.anchor_top = 0.66
-	_cadre.anchor_bottom = 0.97
+	_cadre.anchor_top = 0.70
+	_cadre.anchor_bottom = 0.965
 	_cadre.grow_vertical = Control.GROW_DIRECTION_BEGIN   # de longues réponses montent au lieu de sortir par le bas
 	_cadre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_cadre)
@@ -52,40 +66,68 @@ func _ready() -> void:
 	colonne.add_theme_constant_override("separation", 8)
 	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cadre.add_child(colonne)
-	_nom = Label.new()
-	_nom.add_theme_font_size_override("font_size", 24)
-	colonne.add_child(_nom)
 	_texte = Label.new()
 	_texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_texte.add_theme_font_size_override("font_size", 26)
+	_texte.add_theme_font_size_override("font_size", 27)
 	_texte.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	colonne.add_child(_texte)
 	_choix = VBoxContainer.new()
 	_choix.add_theme_constant_override("separation", 6)
 	colonne.add_child(_choix)
+	_pied = HBoxContainer.new()
+	_pied.alignment = BoxContainer.ALIGNMENT_END
+	_pied.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_pied.add_theme_constant_override("separation", 9)
+	colonne.add_child(_pied)
+	_touche = Apparence.touche("E", 17)
+	_pied.add_child(_touche)
 	_aide = Label.new()
-	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_aide.add_theme_font_size_override("font_size", 20 if Tactile.actif() else 15)
-	_aide.modulate.a = 0.7
-	colonne.add_child(_aide)
+	_aide.add_theme_font_size_override("font_size", 19)
+	_pied.add_child(_aide)
+	_pointe = TextureRect.new()
+	_pointe.texture = POINTE
+	_pointe.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_pointe.size = Vector2(48, 48)
+	_pointe.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_pointe)
 	_portrait = Portrait.new()
 	add_child(_portrait)
+	_plaque = PanelContainer.new()
+	_plaque.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_plaque)
+	_nom = Label.new()
+	Apparence.en_titre(_nom, 27, Apparence.OR_CLAIR)
+	_plaque.add_child(_nom)
 
 
-## Le portrait repose sur la boîte, qui grandit vers le haut avec les longues réponses.
 func _process(_delta: float) -> void:
+	if ouvert:
+		_placer()
+
+
+## Le portrait repose sur la boîte, qui grandit vers le haut avec les longues réponses. Le nom est à cheval sur
+## son bord, et la pointe de la bulle va vers celui qui parle.
+func _placer() -> void:
+	var coin := _cadre.position
+	var gauche := coin.x + 38.0
 	if _portrait.visible:
-		_portrait.position = Vector2(_cadre.position.x + 20.0, maxf(_cadre.position.y - _portrait.size.y + 4.0, 8.0))
-
-
-func _style(fond: Color, bord: Color, epaisseur: int, rayon: int) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = fond
-	s.border_color = bord
-	s.set_border_width_all(epaisseur)
-	s.set_corner_radius_all(rayon)
-	s.set_content_margin_all(18)
-	return s
+		_portrait.position = Vector2(coin.x + 20.0, maxf(coin.y - _portrait.size.y + 4.0, 8.0))
+		gauche += _portrait.size.x - 6.0
+	_plaque.visible = _nom.text != ""
+	_plaque.position = Vector2(gauche, coin.y - _plaque.size.y * 0.66)
+	var camera := get_viewport().get_camera_3d()
+	var vu := is_instance_valid(_parleur) and not _portrait.visible and camera != null
+	if vu:
+		var tete := _parleur.global_position + Vector3(0, 1.3, 0)
+		vu = not camera.is_position_behind(tete)
+		if vu:
+			var x := camera.unproject_position(tete).x
+			var a_droite := x > coin.x + _cadre.size.x * 0.5
+			x = clampf(x, gauche + _plaque.size.x + 40.0, coin.x + _cadre.size.x - 60.0)
+			_pointe.flip_h = a_droite
+			_pointe.position = Vector2(x - (38.0 if a_droite else 10.0), coin.y - 45.0)
+	_pointe.visible = vu
 
 
 ## Lance un dialogue : `d` vient de donnees/histoire.json ({"debut", "noeuds"}). `visage` : le modèle
@@ -110,21 +152,26 @@ func _montrer(id: String) -> void:
 	for e in n.get("effets", []):
 		effet.emit(String(e))
 	var roi := String(n.get("qui", "")) == "René"
-	_cadre.add_theme_stylebox_override("panel", _style_roi if roi else _style_pnj)
-	var encre := Color(0.95, 0.92, 0.84) if roi else Color(0.16, 0.12, 0.24)
+	_cadre.add_theme_stylebox_override("panel", _cartouche if roi else _bulle)
+	_plaque.add_theme_stylebox_override("panel", _plaque_roi if roi else _plaque_pnj)
+	var encre := Apparence.CREME if roi else Apparence.ENCRE
 	_nom.text = String(n.get("qui", ""))
-	_nom.add_theme_color_override("font_color", Color(0.86, 0.72, 0.40) if roi else Color(0.78, 0.25, 0.35))
+	_plaque.reset_size()
 	_texte.add_theme_color_override("font_color", encre)
 	_aide.add_theme_color_override("font_color", encre)
+	_parleur = null if roi else _celui_qui_parle(_nom.text)
 	for b in _choix.get_children():
 		b.queue_free()
 	var liste := _choix_de(n)
 	_texte.text = "" if not liste.is_empty() and String(n.get("texte", "")) == "…" else String(n.get("texte", ""))
 	_texte.visible = _texte.text != ""
-	Sons.dire(String(n.get("qui", "")), _texte.text)
+	_portrait.nommer(_nom.text)
+	replique.emit(_nom.text, n)
+	Sons.dire(_nom.text, _texte.text)
 	choisi = 0
 	for i in liste.size():
 		var b := Button.new()
+		b.theme_type_variation = "ReponseRoi" if roi else "Reponse"
 		var reponse := String(liste[i].get("texte", ""))
 		b.text = "%d.  %s" % [i + 1, montants.call(reponse) if montants.is_valid() else reponse]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
@@ -135,21 +182,41 @@ func _montrer(id: String) -> void:
 		b.pressed.connect(choisir.bind(i))
 		_choix.add_child(b)
 	_surligner()
-	if liste.is_empty():
-		_aide.text = "Toucher l'écran pour continuer" if Tactile.actif() else "E ou Entrée : continuer"
-	else:
-		_aide.text = "Toucher une réponse" if Tactile.actif() else "1, 2, 3 : répondre"
+	# « Continuer » n'apparaît qu'une fois la réplique écrite ; les réponses, elles, se passent d'explication.
+	_pied.visible = liste.is_empty()
+	_touche.visible = not Tactile.actif()
+	_aide.text = "Toucher l'écran pour continuer" if Tactile.actif() else "continuer"
+	_pied.modulate.a = 0.0
 	if _ecriture:
 		_ecriture.kill()
 	_texte.visible_ratio = 0.0
 	_ecriture = create_tween()
 	_ecriture.tween_property(_texte, "visible_ratio", 1.0, maxf(_texte.text.length() / VITESSE, 0.05))
+	_ecriture.tween_property(_pied, "modulate:a", 0.85, 0.25)
+	_placer()
 
 
+## Le personnage de ce nom le plus proche du roi, s'il est là.
+func _celui_qui_parle(nom: String) -> Node3D:
+	var camera := get_viewport().get_camera_3d()
+	var mieux: Node3D = null
+	for m: Node3D in Perso.parleurs(nom):
+		if camera and m.is_visible_in_tree() and (mieux == null or m.global_position.distance_to(camera.global_position) < mieux.global_position.distance_to(camera.global_position)):
+			mieux = m
+	return mieux
+
+
+## Au clavier et à la manette, la réponse choisie prend l'habit du bouton survolé.
 func _surligner() -> void:
-	var boutons := _choix.get_children()
+	var boutons := _choix.get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
 	for i in boutons.size():
-		(boutons[i] as Button).modulate = Color(1.0, 0.92, 0.6) if i == choisi and not Tactile.actif() else Color.WHITE
+		var b := boutons[i] as Button
+		if i == choisi and not Tactile.actif():
+			b.add_theme_stylebox_override("normal", b.get_theme_stylebox("hover"))
+			b.add_theme_color_override("font_color", b.get_theme_color("font_hover_color"))
+		else:
+			b.remove_theme_stylebox_override("normal")
+			b.remove_theme_color_override("font_color")
 
 
 ## Les réponses proposées : celles sans règle, et celles dont la règle est vraie.
@@ -170,6 +237,7 @@ func avancer(sans_attendre := false) -> void:
 		if _ecriture:
 			_ecriture.kill()
 		_texte.visible_ratio = 1.0
+		_pied.modulate.a = 0.85
 		return
 	if a_des_choix():
 		return

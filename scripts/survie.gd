@@ -18,6 +18,8 @@ const Bagarre := preload("res://scripts/bagarre.gd")
 const Trafic := preload("res://scripts/trafic.gd")
 const Transports := preload("res://scripts/transports.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Apparence := preload("res://scripts/apparence.gd")
+const Invite := preload("res://scripts/invite.gd")
 ## Points perdus par seconde : environ 35 minutes de jeu pour un ventre vide.
 const FAIM_PAR_S := 0.048
 const FATIGUE_PAR_S := 0.022
@@ -29,6 +31,8 @@ const DELAI_POUBELLE := 420.0
 const DELAI_MANCHE := 180.0
 const DELAI_FONTAINE := 60.0
 const PORTEE_MAIN := 2.4
+## Une jauge presque vide.
+const ROUGE := Color("e0604f")
 
 var histoire: Node3D
 var joueur: CharacterBody3D
@@ -65,11 +69,15 @@ var _jauge_faim: ProgressBar
 var _jauge_energie: ProgressBar
 var _bourse: Label
 var _etat: VBoxContainer
-var _aide: Label
+var _invite: Invite
+var _action := ""        # « G : tendre la main » : ce que propose la seconde touche ici
 var _bouton_sac: Button
 var _bouton_action: Button
 var _panneau: PanelContainer
 var _titre: Label
+var _dessous: Label      # ce qui se lit sous le titre
+var _dessin: TextureRect
+var _caisse: Label       # la bourse, en tête du panneau
 var _liste: VBoxContainer
 var _retour: Label
 var _remplisseur := Callable()   # écrit le contenu du panneau ouvert
@@ -372,7 +380,7 @@ func _chercher_passant() -> void:
 		return
 	var mieux := PORTEE_MAIN
 	for m in vie.get("mobiles"):
-		if m.sorte != "passant" or not (m.noeud as Node3D).visible:
+		if m.sorte != "passant" or m.enfant or not (m.noeud as Node3D).visible:
 			continue
 		var d: float = (m.noeud as Node3D).global_position.distance_to(joueur.global_position)
 		if d < mieux:
@@ -385,30 +393,28 @@ func _passant_proche() -> Object:
 
 
 func _afficher() -> void:
-	# L'aide (F1) occupe le même coin de l'écran.
-	_etat.visible = not ouvert and not histoire.get("aide_voulue")
+	_etat.visible = not ouvert
 	_jauge_faim.value = faim
 	_jauge_energie.value = energie
-	_jauge_faim.modulate = Color(1.0, 0.45, 0.35) if faim < 20.0 else Color(1.0, 0.82, 0.45)
-	_jauge_energie.modulate = Color(1.0, 0.45, 0.35) if energie < 20.0 else Color(0.55, 0.9, 0.6)
+	Apparence.teindre(_jauge_faim, ROUGE if faim < 20.0 else Color("f0b35c"))
+	Apparence.teindre(_jauge_energie, ROUGE if energie < 20.0 else Color("86c98a"))
 	_jauge_faim.get_parent().visible = not tranquille
 	_jauge_energie.get_parent().visible = not tranquille
 	_bourse.text = euros(argent)
-	var action := ""
+	_action = ""
 	if not ouvert and not malaise:
 		if bagarre.proposition() != "":
-			action = "G : " + bagarre.proposition()
+			_action = "G : " + bagarre.proposition()
 		elif _commercant() != "":
-			action = "B : acheter ou vendre"
+			_action = "B : acheter ou vendre"
 		elif _passant_proche() != null and not bagarre.menacant():
-			action = "G : tendre la main"
+			_action = "G : tendre la main"
 		elif transports.proposition() != "":
-			action = "B : " + transports.proposition()
+			_action = "B : " + transports.proposition()
 	var tactile := _tactile()
-	_aide.visible = action != "" and not tactile
-	_aide.text = action
-	_bouton_action.visible = action != "" and tactile and not histoire.occupe()
-	_bouton_action.text = action.substr(4, 1).to_upper() + action.substr(5) if action != "" else ""
+	_invite.dire("" if tactile else _action)
+	_bouton_action.visible = _action != "" and tactile and not histoire.occupe()
+	_bouton_action.text = _action.substr(4, 1).to_upper() + _action.substr(5) if _action != "" else ""
 	_bouton_sac.visible = tactile and not ouvert
 
 
@@ -448,7 +454,7 @@ func ecarter(gauche: float) -> void:
 
 ## Ce que ferait la touche G ou B ici, en minuscules ; vide s'il n'y a rien.
 func seconde_action() -> String:
-	return _aide.text.substr(4) if _aide.text != "" else ""
+	return _action.substr(4)
 
 
 func _agir() -> void:
@@ -552,8 +558,14 @@ func rafraichir() -> void:
 	_remplisseur.call()
 
 
-func titrer(texte: String) -> void:
-	_titre.text = texte
+## Le titre ; après un retour à la ligne, ce qui s'écrit plus petit dessous.
+func titrer(texte: String, dessin := "sac") -> void:
+	var m := texte.split("\n", true, 1)
+	_titre.text = m[0]
+	_dessous.text = m[1] if m.size() > 1 else ""
+	_dessous.visible = _dessous.text != ""
+	_dessin.texture = Apparence.icone(dessin)
+	_caisse.text = euros(argent)
 
 
 func _remplir() -> void:
@@ -561,16 +573,16 @@ func _remplir() -> void:
 	_mode.visible = boutique == ""
 	if boutique != "":
 		var b: Dictionary = (donnees.get("boutiques", {}) as Dictionary).get(boutique, {})
-		_titre.text = "%s\nBourse : %s" % [String(b.get("titre", "")), euros(argent)]
+		titrer("%s\n%s" % [String(b.get("titre", "")), String(histoire.donnees["pnj"][boutique]["nom"])], "bourse")
 		if larcin.dettes.has(boutique):
-			section("%s ne vous sert plus : l'arme n'a pas été payée." % String(histoire.donnees["pnj"][boutique]["nom"]))
+			ligne("%s ne vous sert plus : l'arme n'a pas été payée." % String(histoire.donnees["pnj"][boutique]["nom"]), "", Callable())
 			ligne("Dette", "Payer %s" % euros(int(larcin.dettes[boutique])), _payer_ici)
 			return
 		var vend: Array = (b.get("vend", []) as Array).filter(func(id): return not larcin.pris.has(id))
 		if not vend.is_empty():
 			section("À vendre")
 		for id in vend:
-			ligne("%s  %s" % [String(article(id)["nom"]), _effets(id)], "Acheter %s" % euros(int(article(id)["prix"])), _acheter_ici.bind(id))
+			ligne("%s%s" % [String(article(id)["nom"]), _effets(id)], "Acheter %s" % euros(int(article(id)["prix"])), _acheter_ici.bind(id))
 		var achete: Array = b.get("achete", [])
 		if not achete.is_empty():
 			section("Vous pouvez y vendre")
@@ -582,9 +594,9 @@ func _remplir() -> void:
 					rien = false
 					ligne("%s  × %d" % [String(article(id)["nom"]), int(sac[id])], "Vendre %s" % euros(prix_revente(id)), _vendre_ici.bind(id))
 			if rien:
-				section("Rien dans votre sac ne l'intéresse.")
+				ligne("Rien dans votre sac ne l'intéresse.", "", Callable())
 		return
-	_titre.text = "Le sac du roi   %s / %.0f kg\nBourse : %s" % [("%.1f" % poids()).replace(".", ","), float(donnees.get("poids_max", 12.0)), euros(argent)]
+	titrer("Le sac du roi\n%s kg sur %.0f" % [("%.1f" % poids()).replace(".", ","), float(donnees.get("poids_max", 12.0))])
 	var categories: Dictionary = donnees.get("categories", {})
 	for cat in categories:
 		var ids := sac.keys().filter(func(id): return String(article(id).get("categorie", "")) == cat)
@@ -594,15 +606,15 @@ func _remplir() -> void:
 		for id in ids:
 			var nom := "%s  × %d" % [String(article(id)["nom"]), int(sac[id])]
 			if cat == "manger":
-				ligne("%s  %s" % [nom, _effets(id)], "Consommer", _consommer_ici.bind(id))
+				ligne("%s%s" % [nom, _effets(id)], "Consommer", _consommer_ici.bind(id))
 			elif cat == "arme":
 				var portee: bool = equipement.portee == id
-				ligne("%s%s\n     %s" % [String(article(id)["nom"]), "  (à la ceinture)" if portee else "", String(article(id).get("texte", ""))],
+				ligne("%s%s\n%s" % [String(article(id)["nom"]), "  (à la ceinture)" if portee else "", String(article(id).get("texte", ""))],
 						"Ranger" if portee else "Porter", _porter_ici.bind("" if portee else id))
 			else:
 				var ou := _acheteurs(id)
 				var usage := String(article(id).get("usage", ""))
-				ligne(nom + ("" if ou == "" else "\n     se revend chez %s" % ou), "Jeter" if usage == "" else usage,
+				ligne(nom + ("" if ou == "" else "\nse revend chez %s" % ou), "Jeter" if usage == "" else usage,
 						_jeter_ici.bind(id) if usage == "" else _utiliser_ici.bind(id))
 	# Les objets de l'histoire ne pèsent rien et ne se jettent pas.
 	var noms: Dictionary = histoire.donnees.get("objets", {})
@@ -612,7 +624,7 @@ func _remplir() -> void:
 		for cle in quete:
 			ligne(String(noms[cle]), "", Callable())
 	if _liste.get_child_count() == 0:
-		section("Le sac est vide.")
+		ligne("Le sac est vide.", "", Callable())
 
 
 ## Les commerçants qui rachètent cet article, pour savoir où aller.
@@ -626,36 +638,51 @@ func _acheteurs(id: String) -> String:
 	return " ou ".join(noms)
 
 
+## Ce que l'article apporte, à écrire sous son nom.
 func _effets(id: String) -> String:
 	var a := article(id)
 	if a.has("faim"):
-		return "(faim +%d, énergie +%d)" % [int(a["faim"]), int(a.get("energie", 0))]
-	return "" if not a.has("texte") else "\n     %s" % String(a["texte"])
+		return "\n%s +%d    %s +%d" % [Apparence.dessin("pain", 21), int(a["faim"]), Apparence.dessin("energie", 21), int(a.get("energie", 0))]
+	return "" if not a.has("texte") else "\n%s" % String(a["texte"])
 
 
 func section(texte: String) -> void:
 	var l := Label.new()
 	l.text = texte
-	l.add_theme_font_size_override("font_size", 21)
-	l.add_theme_color_override("font_color", Color(0.62, 0.22, 0.16))
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Apparence.en_titre(l, 27)
 	_liste.add_child(l)
 
 
+## Une ligne du panneau : un nom, ce qui le précise dessous (après un retour à la ligne), et un bouton.
 func ligne(texte: String, bouton: String, action: Callable) -> void:
 	var h := HBoxContainer.new()
-	var l := Label.new()
-	l.text = texte
-	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	l.add_theme_font_size_override("font_size", 21)
-	l.add_theme_color_override("font_color", Color(0.20, 0.13, 0.10))
-	h.add_child(l)
+	h.add_theme_constant_override("separation", 18)
+	var mots := VBoxContainer.new()
+	mots.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	mots.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	mots.add_theme_constant_override("separation", -1)
+	h.add_child(mots)
+	var m := texte.split("\n", true, 1)
+	for i in m.size():
+		var l := RichTextLabel.new()
+		l.bbcode_enabled = true
+		l.fit_content = true
+		l.scroll_active = false
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		l.add_theme_font_size_override("bold_font_size", 23)
+		l.add_theme_font_size_override("normal_font_size", 20)
+		l.add_theme_color_override("default_color", Apparence.ENCRE if i == 0 else Color("6b5a52"))
+		var mot := m[i].strip_edges()
+		l.text = "[b]%s[/b]" % (mot[0].to_upper() + mot.substr(1)) if i == 0 and bouton != "" else mot
+		mots.add_child(l)
 	if bouton != "":
 		var b := Button.new()
 		b.text = bouton
 		b.focus_mode = Control.FOCUS_NONE
-		b.custom_minimum_size = Vector2(190, 60 if _tactile() else 46)
-		b.add_theme_font_size_override("font_size", 19)
+		b.custom_minimum_size = Vector2(196, 60 if _tactile() else 46)
+		b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		b.add_theme_font_size_override("font_size", 20)
 		b.pressed.connect(action)
 		h.add_child(b)
 	_liste.add_child(h)
@@ -804,55 +831,21 @@ func _input(event: InputEvent) -> void:
 			mendier(_passant_proche())
 
 
-func _jauge(nom: String) -> ProgressBar:
-	var h := HBoxContainer.new()
-	var l := Label.new()
-	l.text = nom
-	l.custom_minimum_size.x = 86
-	_ecrire(l, 18)
-	h.add_child(l)
-	var p := ProgressBar.new()
-	p.custom_minimum_size = Vector2(170, 16)
-	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_habiller_barre(p)
+## Une jauge en haut à gauche : son dessin et sa barre.
+func ajouter_jauge(dessin: String, teinte: Color) -> ProgressBar:
+	var h := _rangee(dessin)
+	var p := Apparence.barre(Vector2(176, 20), teinte)
 	h.add_child(p)
-	_etat.add_child(h)
 	return p
 
 
-## Barre arrondie sur fond sombre ; sa couleur se règle avec `modulate`.
-func _habiller_barre(p: ProgressBar) -> void:
-	p.show_percentage = false
-	var fond := StyleBoxFlat.new()
-	fond.bg_color = Color(0.08, 0.06, 0.14, 0.6)
-	fond.set_corner_radius_all(7)
-	var plein := StyleBoxFlat.new()
-	plein.bg_color = Color.WHITE
-	plein.set_corner_radius_all(7)
-	p.add_theme_stylebox_override("background", fond)
-	p.add_theme_stylebox_override("fill", plein)
-
-
-func _ecrire(l: Label, taille: int) -> void:
-	l.add_theme_font_size_override("font_size", taille)
-	l.add_theme_color_override("font_outline_color", Color(0.1, 0.08, 0.2))
-	l.add_theme_constant_override("outline_size", 7)
-	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-
-## Boutons couleur cuir, assortis au parchemin du sac et du journal.
-static func theme_boutons() -> Theme:
-	var t := Theme.new()
-	for cas in [["normal", Color(0.45, 0.29, 0.17)], ["hover", Color(0.58, 0.38, 0.21)], ["pressed", Color(0.33, 0.20, 0.12)]]:
-		var s := StyleBoxFlat.new()
-		s.bg_color = cas[1]
-		s.set_corner_radius_all(8)
-		s.content_margin_left = 14
-		s.content_margin_right = 14
-		t.set_stylebox(cas[0], "Button", s)
-	for c in ["font_color", "font_hover_color", "font_pressed_color"]:
-		t.set_color(c, "Button", Color(1.0, 0.95, 0.84))
-	return t
+func _rangee(dessin: String) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 9)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_child(Apparence.vignette(dessin, 34))
+	_etat.add_child(h)
+	return h
 
 
 func _interface() -> void:
@@ -865,55 +858,65 @@ func _interface() -> void:
 	# Jauges et bourse en haut à gauche, sans fond, pour rester discrètes.
 	_etat = VBoxContainer.new()
 	_etat.position = Vector2(16, 12)
+	_etat.add_theme_constant_override("separation", 3)
 	_etat.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_etat)
-	_jauge_faim = _jauge("Ventre")
-	_jauge_energie = _jauge("Énergie")
+	_jauge_faim = ajouter_jauge("pain", Color("f0b35c"))
+	_jauge_energie = ajouter_jauge("energie", Color("86c98a"))
 	_bourse = Label.new()
-	_ecrire(_bourse, 20)
-	_etat.add_child(_bourse)
-	_aide = Label.new()
-	_ecrire(_aide, 22)
-	_aide.anchor_right = 1.0
-	_aide.anchor_top = 0.69
-	_aide.anchor_bottom = 0.74
-	_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	add_child(_aide)
+	Apparence.sur_l_image(_bourse, 24)
+	_rangee("bourse").add_child(_bourse)
+	_invite = Invite.new()
+	_invite.anchor_top = 0.665
+	_invite.anchor_bottom = 0.665
+	add_child(_invite)
 	_bouton_action = bouton_tactile("etiquette", "", _agir)
 	_bouton_sac = bouton_tactile("barre", "Sac", ouvrir, 2)
 	_panneau = PanelContainer.new()
-	_panneau.anchor_left = 0.2
-	_panneau.anchor_right = 0.8
-	_panneau.anchor_top = 0.08
-	_panneau.anchor_bottom = 0.92
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.97, 0.93, 0.82)
-	style.border_color = Color(0.40, 0.26, 0.16)
-	style.set_border_width_all(5)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(24)
-	_panneau.add_theme_stylebox_override("panel", style)
-	_panneau.theme = theme_boutons()
+	_panneau.anchor_top = 0.05
+	_panneau.anchor_bottom = 0.95
 	_panneau.visible = false
 	add_child(_panneau)
 	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 10)
+	colonne.add_theme_constant_override("separation", 7)
 	_panneau.add_child(colonne)
+	# En tête : un dessin, le titre, et la bourse à droite.
+	var tete := HBoxContainer.new()
+	tete.add_theme_constant_override("separation", 14)
+	colonne.add_child(tete)
+	_dessin = Apparence.vignette("sac", 54)
+	tete.add_child(_dessin)
+	var titres := VBoxContainer.new()
+	titres.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	titres.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	titres.add_theme_constant_override("separation", -4)
+	tete.add_child(titres)
 	_titre = Label.new()
-	_titre.add_theme_font_size_override("font_size", 26)
-	_titre.add_theme_color_override("font_color", Color(0.20, 0.13, 0.10))
-	colonne.add_child(_titre)
+	_titre.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	Apparence.en_titre(_titre, 34)
+	titres.add_child(_titre)
+	_dessous = Label.new()
+	_dessous.theme_type_variation = "Encre"
+	_dessous.add_theme_font_size_override("font_size", 20)
+	titres.add_child(_dessous)
+	tete.add_child(Apparence.vignette("bourse", 36))
+	_caisse = Label.new()
+	_caisse.theme_type_variation = "Encre"
+	_caisse.add_theme_font_size_override("font_size", 27)
+	tete.add_child(_caisse)
+	colonne.add_child(Apparence.filet())
 	var defile := ScrollContainer.new()
 	defile.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	defile.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	colonne.add_child(defile)
 	_liste = VBoxContainer.new()
 	_liste.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_liste.add_theme_constant_override("separation", 8)
+	_liste.add_theme_constant_override("separation", 9)
 	defile.add_child(_liste)
 	_retour = Label.new()
-	_retour.add_theme_font_size_override("font_size", 20)
-	_retour.add_theme_color_override("font_color", Color(0.25, 0.40, 0.25))
+	_retour.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_retour.add_theme_font_size_override("font_size", 21)
+	_retour.add_theme_color_override("font_color", Apparence.VERT)
 	colonne.add_child(_retour)
 	var bas := HBoxContainer.new()
 	bas.alignment = BoxContainer.ALIGNMENT_END
@@ -921,14 +924,12 @@ func _interface() -> void:
 	colonne.add_child(bas)
 	_mode = Button.new()
 	_mode.focus_mode = Control.FOCUS_NONE
-	_mode.add_theme_font_size_override("font_size", 20)
 	_mode.pressed.connect(_changer_mode)
 	_mode.custom_minimum_size = Vector2(0, 60 if tactile else 46)
 	bas.add_child(_mode)
 	var b := Button.new()
 	b.text = "Fermer"
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 20)
-	b.custom_minimum_size = Vector2(130, 60 if tactile else 46)
+	b.custom_minimum_size = Vector2(150, 60 if tactile else 46)
 	b.pressed.connect(fermer)
 	bas.add_child(b)

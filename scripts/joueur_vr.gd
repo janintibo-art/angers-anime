@@ -5,9 +5,12 @@ extends CharacterBody3D
 ## physiquement dans un mur, le monde est repoussé et la tête reste dehors.
 
 const Relief := preload("res://scripts/relief.gd")
+const Gantelet := preload("res://scripts/gantelet.gd")
 const VITESSE := 3.2
 const VITESSE_COURSE := 6.5
 const CRAN := deg_to_rad(30)
+## Au-delà, le casque ne dessine plus rien ; principal.gd arrête l'horizon juste avant.
+const LOIN := 1700.0
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var reperes: Array = []
@@ -36,8 +39,9 @@ func _ready() -> void:
 	origine = XROrigin3D.new()
 	add_child(origine)
 	tete = XRCamera3D.new()
-	tete.near = 0.05
-	tete.far = 2500.0
+	# Assez loin des yeux pour que les lointains ne scintillent pas, assez près pour voir ses mains.
+	tete.near = 0.08
+	tete.far = LOIN
 	origine.add_child(tete)
 	main_g = _main(&"left_hand")
 	main_d = _main(&"right_hand")
@@ -45,20 +49,22 @@ func _ready() -> void:
 	main_g.button_pressed.connect(_bouton)
 
 
+## Une manette, et la main du roi qui la tient : sa manche fleurdelisée, ses doigts qui se ferment.
 func _main(tracker: StringName) -> XRController3D:
 	var c := XRController3D.new()
 	c.tracker = tracker
-	var mi := MeshInstance3D.new()
-	var boite := BoxMesh.new()
-	boite.size = Vector3(0.06, 0.04, 0.14)
-	mi.mesh = boite
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(1.0, 0.86, 0.75)
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mi.material_override = mat
-	c.add_child(mi)
+	c.pose = &"grip"
 	origine.add_child(c)
+	var g := Gantelet.new()
+	g.name = "Gantelet"
+	c.add_child(g)
+	g.preparer(tracker == &"left_hand")
 	return c
+
+
+func _process(_delta: float) -> void:
+	for c in [main_g, main_d]:
+		c.get_node("Gantelet").fermer(c.get_float(&"trigger"), c.get_float(&"grip"))
 
 
 func _bouton(nom: String) -> void:

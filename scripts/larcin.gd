@@ -7,6 +7,7 @@ extends CanvasLayer
 const Equipement := preload("res://scripts/equipement.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Apparence := preload("res://scripts/apparence.gd")
 
 enum Regard { LIBRE, BIENTOT, VU }
 
@@ -43,7 +44,7 @@ var _temps := 0.0
 var _prochain_regard := 0.0
 var _prochaine_rumeur := 0.0
 var _oeil_utile := false
-var _colonne: VBoxContainer
+var _panneau: PanelContainer
 var _oeil: Oeil
 var _mot: Label
 var _barre: ProgressBar
@@ -572,7 +573,7 @@ func _process(delta: float) -> void:
 	visible = _oeil_utile and not histoire.occupe()
 	if not visible:
 		return
-	_colonne.offset_top = 14.0 + float(survie.guet.hauteur())
+	_panneau.offset_top = 6.0 + float(survie.guet.hauteur())
 	var qui := "Personne ne regarde"
 	if String(histoire.interieurs.get("dedans")) != "":
 		var nom := ""
@@ -593,16 +594,9 @@ func _process(delta: float) -> void:
 
 
 func _interface() -> void:
-	var colonne := VBoxContainer.new()
-	_colonne = colonne
-	colonne.anchor_left = 0.5
-	colonne.anchor_right = 0.5
-	colonne.offset_left = -170
-	colonne.offset_right = 170
-	colonne.offset_top = 14
-	colonne.add_theme_constant_override("separation", 4)
-	colonne.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(colonne)
+	_panneau = Apparence.en_haut(6.0)
+	add_child(_panneau)
+	var colonne := _panneau.get_child(0) as VBoxContainer
 	_oeil = Oeil.new()
 	_oeil.custom_minimum_size = Vector2(92, 50)
 	_oeil.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
@@ -610,13 +604,9 @@ func _interface() -> void:
 	colonne.add_child(_oeil)
 	_mot = Label.new()
 	_mot.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	survie.call("_ecrire", _mot, 20)
+	Apparence.sur_l_image(_mot, 23)
 	colonne.add_child(_mot)
-	_barre = ProgressBar.new()
-	_barre.custom_minimum_size = Vector2(240, 14)
+	_barre = Apparence.barre(Vector2(240, 18), Color("f0c04a"))
 	_barre.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_barre.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	survie.call("_habiller_barre", _barre)
-	_barre.modulate = Color(1.0, 0.84, 0.42)
 	colonne.add_child(_barre)
 	visible = false

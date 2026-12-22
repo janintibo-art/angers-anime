@@ -1,0 +1,20 @@
+128 5
+lys
+pain
+energie
+bourse
+sac
+journal
+reglages
+photo
+oeil
+epee
+parler
+main
+fleche
+exclamation
+tram
+couronne
+maison
+pluie
+coche

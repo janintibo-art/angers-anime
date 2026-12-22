@@ -959,6 +959,99 @@ def chute():
     return s
 
 
+def ambiance_pluie():
+    """L'averse : un souffle large, le crépitement des gouttes sur la pierre, et une gouttière qui coule."""
+    duree = 17.0
+    n = int(duree * SR)
+    r = np.random.default_rng(1409)
+    t = t_(duree)
+    souffle = passe_haut(passe_bas(r.normal(0, 1, n), 7000), 900) * 0.16
+    fond = passe_bas(bruit_rose(n, 1410), 700) * 0.30
+    s = (souffle + fond) * (0.88 + 0.12 * np.sin(2 * np.pi * t / 8.0))
+    for k in range(2600):
+        # Une goutte : un petit choc mat, parfois une note brève (elle tombe dans une flaque).
+        i = int(r.uniform(0, duree - 0.08) * SR)
+        m = int(r.uniform(0.004, 0.014) * SR)
+        force = r.uniform(0.02, 0.11) ** 1.2
+        s[i:i + m] += r.normal(0, 1, m) * np.exp(-np.arange(m) / m * 5) * force
+        if k % 9 == 0:
+            tt = t_(r.uniform(0.02, 0.05))
+            f = r.uniform(900, 2300)
+            s[i:i + len(tt)] += np.sin(2 * np.pi * np.cumsum(f * (1 + 6 * tt)) / SR) * np.exp(-tt * 90) * force * 1.6
+    # La gouttière : des bulles graves qui se suivent.
+    for k in range(260):
+        i = int(r.uniform(0, duree - 0.15) * SR)
+        tt = t_(r.uniform(0.03, 0.08))
+        f = r.uniform(260, 620)
+        s[i:i + len(tt)] += np.sin(2 * np.pi * np.cumsum(f * (1 + 4 * tt)) / SR) * np.sin(np.pi * tt / tt[-1]) * 0.035
+    return boucle_douce(s)
+
+
+def tissage():
+    """Les fils d'or se tissent : un arpège de harpe qui monte, des paillettes, un souffle qui passe."""
+    s = np.zeros(int(3.4 * SR))
+    for k, demi in enumerate((-12, -5, 0, 3, 7, 10, 12, 15, 19, 22, 24, 27, 31)):
+        c = corde(note_hz(demi), 1.6, 0.30 + 0.02 * k, 0.75, 1500 + k)
+        ajouter(s, c, 0.05 + 0.085 * k)
+    r = np.random.default_rng(1434)
+    for k in range(26):
+        ajouter(s, cloche(note_hz(r.choice([24, 27, 31, 34, 36, 39])), 0.7, 0.05 + 0.05 * r.random()), 0.5 + 2.0 * r.random())
+    n = len(s)
+    vent = passe_haut(passe_bas(r.normal(0, 1, n), 3800), 500)
+    s += vent * np.sin(np.pi * np.minimum(1.0, np.arange(n) / n * 1.25)) ** 2 * 0.045
+    return s
+
+
+def tram_z():
+    """Le Tram Z : une nappe qui flotte, une horloge au loin et des clochettes qui tournent en rond (boucle de 8 s)."""
+    n = 8 * SR
+    t = np.arange(n) / SR
+    s = np.zeros(n)
+    r = np.random.default_rng(1409)
+    # Des fréquences au huitième de hertz : la boucle se referme sans couture.
+    for demi, force in ((-24, 0.90), (-17, 0.55), (-9, 0.42), (-5, 0.36), (2, 0.24), (10, 0.13)):
+        for ecart in (-1, 0, 1):
+            f = (round(note_hz(demi) * 8) + ecart) / 8
+            s += force / 3 * np.sin(2 * np.pi * (f * t + r.random()))
+    s *= 0.74 + 0.26 * np.sin(2 * np.pi * t / 8 - 1.2)
+
+    def en_rond(son, debut):
+        i = (int(debut * SR) + np.arange(len(son))) % n
+        np.add.at(s, i, son)
+
+    for k, demi in enumerate((22, 29, 27, 34, 31, 27, 36, 34, 29, 22, 31, 27, 34, 39, 31, 29)):
+        en_rond(cloche(note_hz(demi), 1.8, 0.16), 0.5 * k)
+    for k in range(8):
+        en_rond(partiels([1900, 2650, 3900] if k % 2 == 0 else [1400, 2050, 3000], 0.09, 60, 1472 + k) * 0.13, 0.25 + k)
+    souffle = passe_haut(passe_bas(r.normal(0, 1, n), 1500), 300)
+    s += souffle * (0.030 + 0.022 * np.sin(2 * np.pi * t / 4))
+    return s
+
+
+def case_manga():
+    """Une case qui claque : la feuille fend l'air, puis un coup de taiko et un claquement de bois."""
+    s = np.zeros(int(0.75 * SR))
+    r = np.random.default_rng(1456)
+    m = int(0.13 * SR)
+    souffle = passe_haut(r.normal(0, 1, m), 1800) * np.linspace(0, 1, m) ** 2 * 0.30
+    s[:m] += souffle
+    ajouter(s, grosse(62, 0.5, 1.0), 0.12)
+    ajouter(s, partiels([1020, 1530, 2210], 0.16, 38, 1457) * 0.35, 0.12)
+    return s
+
+
+def pixels():
+    """Un contrat qui part en carrés : des bips qui dégringolent et se clairsèment."""
+    s = np.zeros(int(1.5 * SR))
+    r = np.random.default_rng(1472)
+    for k in range(46):
+        ou = 1.25 * (k / 46.0) ** 1.4
+        tt = t_(0.035 + 0.03 * r.random())
+        f = 1900 * 2 ** (-2.6 * ou) * r.choice([1.0, 1.26, 1.5])
+        ajouter(s, np.sign(np.sin(2 * np.pi * f * tt)) * np.exp(-tt * 40) * 0.16 * (1.1 - ou * 0.7), ou)
+    return passe_bas(s, 6500)
+
+
 def main():
     dossier = sys.argv[1] if len(sys.argv) > 1 else "sons"
     voulus = sys.argv[2:]
@@ -977,6 +1070,12 @@ def main():
         ("jingle_faux", lambda: jingle([-2, -8], 0.12, instrument=piano_e, tenue=0.5), True, None),
         ("ambiance_ville", ambiance_ville, False, None),
         ("ambiance_salle", ambiance_salle, False, grande),
+        ("ambiance_pluie", ambiance_pluie, False, None),
+        ("tissage", tissage, False, grande),
+        ("tram_z", tram_z, False, None),
+        ("case_manga", case_manga, False, reverb),
+        ("pixels", pixels, False, None),
+        ("declencheur", lambda: cliquetis([0.005, 0.09], 79, 3200), False, None),
         ("tram_roulement", roulement_tram, False, None),
         ("tram_cloche", cloche_tram, False, reverb),
         ("moteur_bus", lambda: moteur(6.0, 38, (1, 0.8, 0.5, 0.45, 0.2, 0.15), 0.35, 601), False, None),

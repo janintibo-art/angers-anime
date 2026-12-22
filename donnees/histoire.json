@@ -1304,7 +1304,8 @@
         "a": {
           "qui": "Pixel",
           "texte": "Hé, le chevalier en boîte de conserve ! C'est pour quelle pub ? La moutarde ? Les assurances ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -1327,17 +1328,20 @@
         "c1": {
           "qui": "Pixel",
           "texte": "Et moi je suis P-49, ancien stagiaire de la mairie. Appelle-moi Pixel. Ton costume est mal rendu, mon gars : t'as même pas de contour.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice"
         },
         "c2": {
           "qui": "Pixel",
           "texte": "Tous les pigeons parlent, ici. C'est toi qui es bizarre : t'as trop de détails. On dirait une photo.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "surprise"
         },
         "c3": {
           "qui": "Pixel",
           "texte": "Oh là, doucement, Majesté en plastique. Sans moi, tu te perds en dix mètres.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice"
         },
         "d": {
           "qui": "René",
@@ -1347,14 +1351,16 @@
         "e": {
           "qui": "Pixel",
           "texte": "T'es à Angers, en 2026. Fais un tour pour te remettre les idées en place : la statue, le boulevard, la porte du château.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "gaie"
         },
         "f": {
           "qui": "Pixel",
-          "texte": "Les losanges dorés te montrent le chemin. Et si tu trouves des croissants, pense à moi.",
+          "texte": "Les fleurs de lys dorées te montrent le chemin. Et si tu trouves des croissants, pense à moi.",
           "effets": [
             "objectif:Q01.parler_pixel"
-          ]
+          ],
+          "humeur": "gaie"
         }
       }
     },
@@ -1363,7 +1369,7 @@
       "noeuds": {
         "a": {
           "qui": "Pixel",
-          "texte": "Trois repères, Majesté : la statue, le boulevard, la porte du château. Suis les losanges dorés."
+          "texte": "Trois repères, Majesté : la statue, le boulevard, la porte du château. Suis les fleurs de lys dorées."
         }
       }
     },
@@ -1372,7 +1378,8 @@
       "noeuds": {
         "a": {
           "qui": "Pixel",
-          "texte": "Le type à casquette devant la porte, c'est l'accueil. Bon courage : il est plus coriace que la muraille."
+          "texte": "Le type à casquette devant la porte, c'est l'accueil. Bon courage : il est plus coriace que la muraille.",
+          "humeur": "malice"
         }
       }
     },
@@ -1381,7 +1388,8 @@
       "noeuds": {
         "a": {
           "qui": "Pixel",
-          "texte": "Le BAP, c'est le Bureau des Anomalies Personnelles, près du Ralliement. Demande Madame Tampon. Et ne dis pas que tu viens de ma part."
+          "texte": "Le BAP, c'est le Bureau des Anomalies Personnelles, près du Ralliement. Demande Madame Tampon. Et ne dis pas que tu viens de ma part.",
+          "humeur": "inquiet"
         }
       }
     },
@@ -1390,7 +1398,9 @@
       "noeuds": {
         "a": {
           "qui": "Agent d'accueil",
-          "texte": "Bonjour monsieur ! Joli costume. La visite commence à la porte, juste derrière moi."
+          "texte": "Bonjour monsieur ! Joli costume. La visite commence à la porte, juste derrière moi.",
+          "humeur": "gaie",
+          "geste": "saluer"
         }
       }
     },
@@ -1399,7 +1409,8 @@
       "noeuds": {
         "a": {
           "qui": "Agent d'accueil",
-          "texte": "C'est toujours quinze euros, monsieur. Le BAP est près de la place du Ralliement."
+          "texte": "C'est toujours quinze euros, monsieur. Le BAP est près de la place du Ralliement.",
+          "humeur": "severe"
         }
       }
     },
@@ -1409,7 +1420,9 @@
         "a": {
           "qui": "Agent d'accueil",
           "texte": "Bonjour monsieur ! Bienvenue au château d'Angers. Votre billet, s'il vous plaît.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie",
+          "geste": "saluer"
         },
         "b": {
           "qui": "René",
@@ -1419,7 +1432,8 @@
         "c": {
           "qui": "Agent d'accueil",
           "texte": "Bien sûr. C'est quinze euros, ou alors un justificatif.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "las"
         },
         "d": {
           "qui": "René",
@@ -1450,7 +1464,8 @@
           "effets": [
             "drapeau:accueil_couronne"
           ],
-          "suite": "g"
+          "suite": "g",
+          "humeur": "malice"
         },
         "f2": {
           "qui": "René",
@@ -1479,12 +1494,15 @@
           "effets": [
             "objet:depliant"
           ],
-          "suite": "h"
+          "suite": "h",
+          "humeur": "las",
+          "geste": "hausser"
         },
         "h": {
           "qui": "Agent d'accueil",
           "texte": "Ils adorent les cas comme le vôtre.",
-          "suite": "i"
+          "suite": "i",
+          "humeur": "malice"
         },
         "i": {
           "qui": "René",
@@ -1501,7 +1519,8 @@
         "a": {
           "qui": "Pixel",
           "texte": "T'as des papiers, maintenant ? La classe. Méfie-toi du type au sourire fluo sur la place du Ralliement : il vend même l'air qu'on respire.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -1514,7 +1533,9 @@
       "noeuds": {
         "a": {
           "qui": "Madame Tampon",
-          "texte": "Guichet du BAP. Sans convocation, je ne vous vois pas. Vous êtes transparent, administrativement parlant."
+          "texte": "Guichet du BAP. Sans convocation, je ne vous vois pas. Vous êtes transparent, administrativement parlant.",
+          "humeur": "severe",
+          "geste": "bras_croises"
         }
       }
     },
@@ -1524,7 +1545,9 @@
         "a": {
           "qui": "Madame Tampon",
           "texte": "Suivant ! Bureau des Anomalies Personnelles, guichet unique. Nom, prénom, siècle.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe",
+          "geste": "tamponner"
         },
         "b": {
           "qui": "René",
@@ -1534,7 +1557,8 @@
         "c": {
           "qui": "Madame Tampon",
           "texte": "Votre date de naissance n'est pas acceptée.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "severe"
         },
         "d": {
           "qui": "René",
@@ -1544,14 +1568,17 @@
         "e": {
           "qui": "Madame Tampon",
           "texte": "Le système vous déclare décédé depuis 1480. Or un décédé n'existe pas, et un inexistant ne dépose pas de dossier.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "severe",
+          "geste": "expliquer"
         },
         "f": {
           "qui": "Madame Tampon",
           "texte": "Il me faut quatre pièces, classées dans les bons dossiers. Ou alors mon tampon « Exception »… mais je l'ai perdu quelque part sous ces formulaires.",
           "effets": [
             "objectif:Q02.parler_tampon"
-          ]
+          ],
+          "humeur": "inquiet"
         }
       }
     },
@@ -1561,7 +1588,8 @@
         "a": {
           "qui": "Madame Tampon",
           "texte": "Alors, ce dossier ? On classe vos quatre pièces, ou vous préférez fouiller mes piles de formulaires ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "b": {
           "qui": "René",
@@ -1586,15 +1614,20 @@
           "texte": "Parfait. Attention, je ne répète jamais. Enfin si, mais en soupirant.",
           "effets": [
             "epreuve:classement_bap"
-          ]
+          ],
+          "humeur": "las"
         },
         "d": {
           "qui": "Madame Tampon",
-          "texte": "Il est sous une des trois piles, autour du guichet. Ne mélangez rien : c'est classé par ordre de désespoir."
+          "texte": "Il est sous une des trois piles, autour du guichet. Ne mélangez rien : c'est classé par ordre de désespoir.",
+          "humeur": "severe",
+          "geste": "pointer"
         },
         "e": {
           "qui": "Madame Tampon",
-          "texte": "Prenez votre temps. Le guichet ne ferme jamais. C'est bien le problème."
+          "texte": "Prenez votre temps. Le guichet ne ferme jamais. C'est bien le problème.",
+          "humeur": "las",
+          "geste": "hausser"
         }
       }
     },
@@ -1604,7 +1637,8 @@
         "a": {
           "qui": "Madame Tampon",
           "texte": "Vos pièces sont classées. Reste un détail : le système dit « décédé en 1480 », donc inexistant. Et un inexistant n'a pas de dossier.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "b": {
           "qui": "René",
@@ -1627,17 +1661,23 @@
         "n1": {
           "qui": "Madame Tampon",
           "texte": "Le système dit le contraire, et le système a plus de tampons que vous.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "n2": {
           "qui": "Madame Tampon",
           "texte": "Il faudrait le formulaire de suppression. Il est dans le système.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "las",
+          "geste": "hausser"
         },
         "ok": {
           "qui": "Madame Tampon",
           "texte": "Décédé, donc ayant existé… Donc existant, mais très en retard. C'est… recevable ! Je valide.",
-          "suite": "z"
+          "suite": "z",
+          "humeur": "surprise",
+          "geste": "tamponner",
+          "case": "TCHAC !"
         },
         "z": {
           "qui": "Madame Tampon",
@@ -1645,7 +1685,8 @@
           "effets": [
             "drapeau:voie_dossier",
             "objectif:Q02.dossier"
-          ]
+          ],
+          "humeur": "inquiet"
         }
       }
     },
@@ -1660,7 +1701,10 @@
         "b": {
           "qui": "Madame Tampon",
           "texte": "Mon « Exception » ! Trois ans que je le cherche. Avec lui, je peux valider n'importe quoi. Même vous.",
-          "suite": "z"
+          "suite": "z",
+          "humeur": "joie",
+          "geste": "content",
+          "case": "EXCEPTION !"
         },
         "z": {
           "qui": "Madame Tampon",
@@ -1668,7 +1712,8 @@
           "effets": [
             "drapeau:voie_tampon",
             "objectif:Q02.dossier"
-          ]
+          ],
+          "humeur": "inquiet"
         }
       }
     },
@@ -1677,7 +1722,9 @@
       "noeuds": {
         "a": {
           "qui": "Madame Tampon",
-          "texte": "L'imprimante est à droite du guichet. Elle a trois clapets et un très mauvais caractère. Écoutez-la bien avant d'y toucher."
+          "texte": "L'imprimante est à droite du guichet. Elle a trois clapets et un très mauvais caractère. Écoutez-la bien avant d'y toucher.",
+          "humeur": "severe",
+          "geste": "pointer"
         }
       }
     },
@@ -1687,7 +1734,9 @@
         "a": {
           "qui": "Madame Tampon",
           "texte": "Vous avez calmé l'imprimante ? Personne n'avait réussi depuis le passage à l'euro.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "surprise",
+          "geste": "surpris"
         },
         "b": {
           "qui": "Madame Tampon",
@@ -1695,7 +1744,9 @@
           "effets": [
             "objet:carte_identite"
           ],
-          "suite": "c"
+          "suite": "c",
+          "humeur": "gaie",
+          "geste": "tendre"
         },
         "c": {
           "qui": "Madame Tampon",
@@ -1703,7 +1754,9 @@
           "effets": [
             "objet:sceau_identite"
           ],
-          "suite": "d"
+          "suite": "d",
+          "humeur": "neutre",
+          "geste": "tendre"
         },
         "d": {
           "qui": "René",
@@ -1719,7 +1772,8 @@
       "noeuds": {
         "a": {
           "qui": "Madame Tampon",
-          "texte": "Un certain Clovis Click vous cherche sur la place. Un conseil de fonctionnaire : ne signez rien."
+          "texte": "Un certain Clovis Click vous cherche sur la place. Un conseil de fonctionnaire : ne signez rien.",
+          "humeur": "malice"
         }
       }
     },
@@ -1804,7 +1858,9 @@
         "a": {
           "qui": "Madame Fouace",
           "texte": "Bonjour ! Oh, la belle armure. C'est pour l'animation médiévale du samedi ? Vous êtes en avance de trois jours.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "saluer"
         },
         "b": {
           "qui": "René",
@@ -1832,17 +1888,21 @@
         "d1": {
           "qui": "Madame Fouace",
           "texte": "Une pièce en chocolat ? C'est gentil, mais ça ne passe pas dans le terminal. Sans contact ou rien.",
-          "suite": "e"
+          "suite": "e",
+          "humeur": "gaie"
         },
         "d2": {
           "qui": "Madame Fouace",
           "texte": "Une rente ? Mon banquier me propose déjà un livret. Il rapporte moins qu'une miette.",
-          "suite": "e"
+          "suite": "e",
+          "humeur": "malice"
         },
         "d3": {
           "qui": "Madame Fouace",
           "texte": "Du beurre, de la pâte, et encore du beurre. C'est notre patrimoine à nous.",
-          "suite": "e"
+          "suite": "e",
+          "humeur": "gaie",
+          "geste": "expliquer"
         },
         "e": {
           "qui": "Madame Fouace",
@@ -1851,7 +1911,9 @@
             "objet:croissant",
             "drapeau:vu_boulangere"
           ],
-          "suite": "f"
+          "suite": "f",
+          "humeur": "joie",
+          "geste": "tendre"
         },
         "f": {
           "qui": "René",
@@ -1865,7 +1927,8 @@
         "a": {
           "qui": "Madame Fouace",
           "texte": "Il est encore tiède, votre croissant. Mangez-le, ou offrez-le à quelqu'un qui a faim.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie"
         },
         "b": {
           "qui": "René",
@@ -1879,7 +1942,10 @@
         "a": {
           "qui": "Madame Fouace",
           "texte": "Vous avez donné mon croissant à un pigeon ? Vous nourrissez la concurrence : ils me volent déjà les miettes en terrasse.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "surprise",
+          "geste": "mains_hanches",
+          "case": "UN PIGEON ?!"
         },
         "b": {
           "qui": "René",
@@ -1893,7 +1959,8 @@
         "a": {
           "qui": "Monsieur Vélin",
           "texte": "Entrez, entrez. Ne touchez pas aux reliures avec les gantelets, s'il vous plaît.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "inquiet"
         },
         "b": {
           "qui": "René",
@@ -1912,7 +1979,9 @@
         "c1": {
           "qui": "Monsieur Vélin",
           "texte": "Du roi René ? Rayon classiques, tout en bas. Entre le développement personnel et les mangas. Il s'en vend un tous les deux ans.",
-          "suite": "d1"
+          "suite": "d1",
+          "humeur": "neutre",
+          "geste": "pointer"
         },
         "d1": {
           "qui": "René",
@@ -1922,7 +1991,9 @@
         "c2": {
           "qui": "Monsieur Vélin",
           "texte": "Des histoires de gens ordinaires projetés dans un autre monde. Ça marche très fort. Allez savoir pourquoi.",
-          "suite": "d2"
+          "suite": "d2",
+          "humeur": "malice",
+          "geste": "hausser"
         },
         "d2": {
           "qui": "René",
@@ -1934,7 +2005,8 @@
           "texte": "Revenez pour la dédicace de jeudi. L'auteur ne vient jamais, mais il y a des petits gâteaux.",
           "effets": [
             "drapeau:vu_libraire"
-          ]
+          ],
+          "humeur": "las"
         }
       }
     },
@@ -1944,7 +2016,8 @@
         "a": {
           "qui": "Monsieur Vélin",
           "texte": "Toujours pas vendu, votre Cœur d'amour épris. Je l'ai mis en vitrine, à côté d'un livre de recettes. On verra bien.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie"
         },
         "b": {
           "qui": "René",
@@ -1958,7 +2031,9 @@
         "a": {
           "qui": "Ludo",
           "texte": "Installez-vous où vous voulez, chef. Enfin, sire. Je vous sers quoi ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie",
+          "geste": "servir"
         },
         "b": {
           "qui": "René",
@@ -1977,12 +2052,14 @@
         "c1": {
           "qui": "Ludo",
           "texte": "Mauvais souvenir ? Ça arrive. Je vous mets un café, ça réveille sans vous envoyer ailleurs.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "inquiet"
         },
         "c2": {
           "qui": "Ludo",
           "texte": "Alors un petit noir. Serré, comme le budget de la ville.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice"
         },
         "d": {
           "qui": "René",
@@ -1994,7 +2071,8 @@
           "texte": "Vous réglerez plus tard. Je vous note « le monsieur en armure », je devrais vous retrouver.",
           "effets": [
             "drapeau:vu_cafetier"
-          ]
+          ],
+          "humeur": "gaie"
         }
       }
     },
@@ -2004,7 +2082,8 @@
         "a": {
           "qui": "Ludo",
           "texte": "Votre ardoise court toujours, sire. Un café, deux siècles d'intérêts : je vous fais un prix.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -2018,7 +2097,9 @@
         "a": {
           "qui": "Capucine",
           "texte": "Bonjour ! C'est pour offrir, ou pour vous faire pardonner ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie",
+          "geste": "saluer"
         },
         "b": {
           "qui": "René",
@@ -2037,12 +2118,15 @@
         "c1": {
           "qui": "Capucine",
           "texte": "J'ai des roses d'Anjou, c'est mieux : elles n'ont fait que douze kilomètres. Votre reine appréciera le circuit court.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "gaie"
         },
         "c2": {
           "qui": "Capucine",
           "texte": "Ah non. C'est une plante toxique, on n'y touche pas et on n'en vend pas. Qui vous a parlé de ça ?",
-          "suite": "c3"
+          "suite": "c3",
+          "humeur": "severe",
+          "geste": "bras_croises"
         },
         "c3": {
           "qui": "René",
@@ -2054,7 +2138,9 @@
           "texte": "Tenez, sentez plutôt celle-ci. Ça ne fait voyager que le nez.",
           "effets": [
             "drapeau:vu_fleuriste"
-          ]
+          ],
+          "humeur": "gaie",
+          "geste": "tendre"
         }
       }
     },
@@ -2064,7 +2150,8 @@
         "a": {
           "qui": "Capucine",
           "texte": "Vos roses vous attendent. Je vous les garde au frais, mais pas six siècles.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie"
         },
         "b": {
           "qui": "René",
@@ -2078,7 +2165,9 @@
         "a": {
           "qui": "Monsieur Rillaud",
           "texte": "Bienvenue à l'Épicerie du Roi René ! Rillauds, vins d'Anjou, quernons en chocolat.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "saluer"
         },
         "b": {
           "qui": "René",
@@ -2102,12 +2191,16 @@
         "d1": {
           "qui": "Monsieur Rillaud",
           "texte": "La moitié ? Le fisc m'a déjà pris l'autre. Il vous reste l'enseigne, c'est tout ce que j'ai de royal.",
-          "suite": "e"
+          "suite": "e",
+          "humeur": "las",
+          "geste": "hausser"
         },
         "d2": {
           "qui": "Monsieur Rillaud",
           "texte": "Goûtez-moi ça : du rillaud. Du porc, du sel, de la patience.",
-          "suite": "e"
+          "suite": "e",
+          "humeur": "gaie",
+          "geste": "servir"
         },
         "e": {
           "qui": "René",
@@ -2124,7 +2217,10 @@
         "a": {
           "qui": "Monsieur Rillaud",
           "texte": "Sire ! J'ai ajouté une pancarte : « Fournisseur officiel du roi René, sous réserve qu'il paie un jour. »",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "content",
+          "case": "SIRE !"
         },
         "b": {
           "qui": "René",
@@ -2138,7 +2234,10 @@
         "a": {
           "qui": "Inès",
           "texte": "Waouh. L'armure, c'est du vintage ? Mille quatre cent cinquante, par là ? La patine est dingue.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "surprise",
+          "geste": "surpris",
+          "case": "WAOUH !"
         },
         "b": {
           "qui": "René",
@@ -2157,12 +2256,14 @@
         "c1": {
           "qui": "Inès",
           "texte": "Neuve et déjà culte. Je vous la prends en dépôt-vente quand vous voulez.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice"
         },
         "c2": {
           "qui": "Inès",
           "texte": "J'ai un sweat à capuche gris. Tout le monde en porte, donc personne ne vous verra. Mais la couronne ne passe pas dans la capuche.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "neutre"
         },
         "d": {
           "qui": "René",
@@ -2174,7 +2275,8 @@
           "texte": "Gardez l'armure, alors. Le métal revient très fort cette saison.",
           "effets": [
             "drapeau:vu_vendeuse"
-          ]
+          ],
+          "humeur": "gaie"
         }
       }
     },
@@ -2184,7 +2286,9 @@
         "a": {
           "qui": "Inès",
           "texte": "J'ai parlé de vous à mes abonnés. Ils demandent la marque de l'armure.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie",
+          "geste": "telephone"
         },
         "b": {
           "qui": "René",
@@ -2198,7 +2302,8 @@
         "a": {
           "qui": "Pixel",
           "texte": "Attends. Ça sent le beurre. Tu caches quoi dans ton armure ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "surprise"
         },
         "b": {
           "qui": "René",
@@ -2227,12 +2332,15 @@
             "drapeau:croissant_donne",
             "objet:plume_pixel"
           ],
-          "suite": "e"
+          "suite": "e",
+          "humeur": "joie",
+          "case": "UN ENTIER ?!"
         },
         "e": {
           "qui": "Pixel",
           "texte": "Tiens, prends une plume. Chez les pigeons, c'est un laissez-passer. Montre-la, et aucun de nous ne décorera ta statue pendant une semaine.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "gaie"
         },
         "f": {
           "qui": "René",
@@ -2240,7 +2348,8 @@
         },
         "d2": {
           "qui": "Pixel",
-          "texte": "Radin. Les rois, c'est tous les mêmes. Reviens quand t'auras le cœur plus large que le casque."
+          "texte": "Radin. Les rois, c'est tous les mêmes. Reviens quand t'auras le cœur plus large que le casque.",
+          "humeur": "severe"
         }
       }
     },
@@ -2250,7 +2359,8 @@
         "a": {
           "qui": "Pixel",
           "texte": "J'ai signé le contrat de Clovis avec ma plus belle fiente. Pas la peine de me remercier, un croissant suffira.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -2264,7 +2374,8 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Hé, le cosplay ! Reviens quand tu existeras officiellement. Pas de papiers, pas de partenariat.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -2278,7 +2389,10 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Yo la Couronne ! Clovis Click, quatre millions d'abonnés, zéro jour de congé. T'as vu l'écran ? Toute la place se demande si t'es un filtre.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "saluer",
+          "case": "YO !"
         },
         "b": {
           "qui": "René",
@@ -2288,7 +2402,9 @@
         "c": {
           "qui": "Clovis Click",
           "texte": "Le papier, c'est mort. Moi je te propose mieux : un contrat de parrainage. Tu bois de la Click Water, tu souris, et on va te rendre viral !",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice",
+          "geste": "expliquer"
         },
         "d": {
           "qui": "René",
@@ -2298,7 +2414,9 @@
         "e": {
           "qui": "Clovis Click",
           "texte": "Ha ! Il est bon, il est bon. Deal : tu prouves que t'es vrai. Trois micros-trottoirs avec les gens de la place, en direct. Le public décide.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "joie",
+          "geste": "content"
         },
         "f": {
           "qui": "René",
@@ -2320,12 +2438,15 @@
           "effets": [
             "objet:micro",
             "objectif:Q03.parler_clovis"
-          ]
+          ],
+          "humeur": "joie",
+          "geste": "tendre"
         },
         "h": {
           "qui": "Clovis Click",
           "texte": "Tu poses une question à un inconnu, et au montage tu gardes ce qui t'arrange. Le journalisme, quoi.",
-          "suite": "i"
+          "suite": "i",
+          "humeur": "malice"
         },
         "i": {
           "qui": "René",
@@ -2339,7 +2460,9 @@
       "noeuds": {
         "a": {
           "qui": "Clovis Click",
-          "texte": "Trois passants, trois avis, zéro filtre. Enfin, sauf moi. Allez, go go go, le live n'attend pas !"
+          "texte": "Trois passants, trois avis, zéro filtre. Enfin, sauf moi. Allez, go go go, le live n'attend pas !",
+          "humeur": "joie",
+          "geste": "pointer"
         }
       }
     },
@@ -2349,7 +2472,9 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Les gens t'adorent ! Enfin, l'algorithme hésite. Je prépare ton contrat : en attendant, admire mes pubs. Des chefs-d'œuvre.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "pointer"
         },
         "b": {
           "qui": "René",
@@ -2363,7 +2488,12 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Contrat prêt ! Exclusivité mondiale, droit à l'image pour l'éternité, et un mug offert. Tu signes avec le doigt, là, sur la tablette.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "tendre",
+          "effets": [
+            "decor:contrat"
+          ]
         },
         "b": {
           "qui": "René",
@@ -2401,7 +2531,10 @@
         "l2": {
           "qui": "Clovis Click",
           "texte": "Hé, c'est de la diffamation ! Enfin… c'est écrit dessus, techniquement. Coupez ! Coupez !",
-          "suite": "p"
+          "suite": "p",
+          "humeur": "colere",
+          "geste": "mains",
+          "case": "COUPEZ !"
         },
         "r1": {
           "qui": "René",
@@ -2415,7 +2548,9 @@
         "r2": {
           "qui": "Clovis Click",
           "texte": "Tu refuses en direct ? Mais c'est génial, ça fait un clash ! Attends, je relance la caméra…",
-          "suite": "p"
+          "suite": "p",
+          "humeur": "surprise",
+          "geste": "surpris"
         },
         "t1": {
           "qui": "René",
@@ -2432,7 +2567,8 @@
           "effets": [
             "objet:brouillon_clovis"
           ],
-          "suite": "t3"
+          "suite": "t3",
+          "humeur": "malice"
         },
         "t3": {
           "qui": "René",
@@ -2442,20 +2578,27 @@
         "p": {
           "qui": "Pixel",
           "texte": "Roucou !",
-          "suite": "q"
+          "suite": "q",
+          "humeur": "colere",
+          "case": "ROUCOU !!"
         },
         "q": {
           "qui": "Pixel",
           "texte": "(Un pigeon dodu fond sur l'estrade, se pose sur la tablette et signe le contrat… d'une fiente. L'écran grésille et s'éteint.)",
           "effets": [
-            "drapeau:contrat_interrompu"
+            "drapeau:contrat_interrompu",
+            "decor:contrat_pixels"
           ],
-          "suite": "s"
+          "suite": "s",
+          "humeur": "malice"
         },
         "s": {
           "qui": "Clovis Click",
           "texte": "Non non non ! Mon contrat ! Mon live ! … Bon. On se reverra, la Couronne. Au théâtre, les gens applaudissent quand on leur demande.",
-          "suite": "u"
+          "suite": "u",
+          "humeur": "colere",
+          "geste": "mains_hanches",
+          "case": "NON NON NON !"
         },
         "u": {
           "qui": "René",
@@ -2472,7 +2615,9 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Mes abonnés te réclament. Non je rigole, ils te détestent. Enfin, ils t'adorent en te détestant. C'est le top, en vrai.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice",
+          "geste": "hausser"
         },
         "b": {
           "qui": "René",
@@ -2486,12 +2631,16 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Micro-trottoir numéro un ! Monsieur, ce roi, vrai ou filtre ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "pointer"
         },
         "b": {
           "qui": "Hippolyte",
           "texte": "Vrai ? Allons. L'armure est en polyester, les chaussures ne sont pas de saison, et il sent… le quinzième siècle.",
-          "suite": "c"
+          "suite": "c",
+          "humeur": "severe",
+          "geste": "bras_croises"
         },
         "c": {
           "qui": "René",
@@ -2522,7 +2671,9 @@
         "d2": {
           "qui": "Hippolyte",
           "texte": "… Hum. Il a de la répartie. C'est presque aristocratique.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "surprise",
+          "geste": "col"
         },
         "s": {
           "qui": "René",
@@ -2535,7 +2686,8 @@
         "s2": {
           "qui": "Hippolyte",
           "texte": "Touché. J'ai payé quatre-vingt-dix euros, mais l'idée y est.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "malice"
         },
         "o": {
           "qui": "René",
@@ -2548,14 +2700,17 @@
         "o2": {
           "qui": "Hippolyte",
           "texte": "Voilà. Un homme-sandwich en costume. Je le savais.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "severe"
         },
         "f": {
           "qui": "Clovis Click",
           "texte": "Un de plus ! Hippolyte valide… à moitié. Comme d'habitude.",
           "effets": [
             "objectif:Q03.interviews.snob"
-          ]
+          ],
+          "humeur": "joie",
+          "geste": "content"
         }
       }
     },
@@ -2565,12 +2720,17 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Micro-trottoir deux ! Jeune fille, ton verdict ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "pointer"
         },
         "b": {
           "qui": "Zoé",
           "texte": "Trop bien fait, le cosplay ! T'as imprimé la couronne en 3D ? Par contre ton visage est trop réaliste, ça fait bizarre dans le décor.",
-          "suite": "c"
+          "suite": "c",
+          "humeur": "joie",
+          "geste": "content",
+          "case": "TROP BIEN !"
         },
         "c": {
           "qui": "René",
@@ -2601,7 +2761,8 @@
         "d2": {
           "qui": "Zoé",
           "texte": "Ok, c'est le cosplay le plus investi que j'aie jamais vu. Respect.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "gaie"
         },
         "s": {
           "qui": "René",
@@ -2614,7 +2775,9 @@
         "s2": {
           "qui": "Zoé",
           "texte": "Mdr. Je mets ça en story.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "joie",
+          "geste": "rire"
         },
         "o": {
           "qui": "René",
@@ -2627,14 +2790,17 @@
         "o2": {
           "qui": "Zoé",
           "texte": "Ah… c'est un placement de produit, en fait. Dommage, j'y croyais.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "tristesse"
         },
         "f": {
           "qui": "Clovis Click",
           "texte": "Deux sur trois ! La jeunesse a parlé, enfin, elle a tapé.",
           "effets": [
             "objectif:Q03.interviews.ado"
-          ]
+          ],
+          "humeur": "joie",
+          "geste": "content"
         }
       }
     },
@@ -2644,12 +2810,15 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Micro-trottoir trois, la sagesse ! Madame : filtre, ou pas filtre ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "pointer"
         },
         "b": {
           "qui": "Madame Ardoise",
           "texte": "Filtre ? Jeune homme, j'ai été gardienne au musée pendant trente-cinq ans. Ce profil-là, je l'ai épousseté tous les mardis, sur une médaille.",
-          "suite": "c"
+          "suite": "c",
+          "humeur": "malice"
         },
         "c": {
           "qui": "René",
@@ -2680,7 +2849,9 @@
         "d2": {
           "qui": "Madame Ardoise",
           "texte": "Tout le plaisir est pour moi, Majesté. Revenez me voir quand ce garçon vous aura lâché : j'ai quelque chose pour vous.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "gaie",
+          "geste": "reverence"
         },
         "s": {
           "qui": "René",
@@ -2693,7 +2864,8 @@
         "s2": {
           "qui": "Madame Ardoise",
           "texte": "Il l'a gardé, votre graveur. Mais c'est un beau menton. Revenez me voir tout à l'heure, j'ai quelque chose pour vous.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "gaie"
         },
         "o": {
           "qui": "René",
@@ -2706,14 +2878,17 @@
         "o2": {
           "qui": "Madame Ardoise",
           "texte": "Des abonnés… À mon âge, on s'abonne surtout au journal. Revenez quand même me voir tout à l'heure.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "las"
         },
         "f": {
           "qui": "Clovis Click",
           "texte": "Trois sur trois ! Et le live explose. Reviens sur l'estrade, la Couronne, j'ai un papier pour toi.",
           "effets": [
             "objectif:Q03.interviews.retraitee"
-          ]
+          ],
+          "humeur": "joie",
+          "geste": "content"
         }
       }
     },
@@ -2722,7 +2897,8 @@
       "noeuds": {
         "a": {
           "qui": "Hippolyte",
-          "texte": "Je ne parle pas aux gens costumés. Ni aux gens tout court, d'ailleurs."
+          "texte": "Je ne parle pas aux gens costumés. Ni aux gens tout court, d'ailleurs.",
+          "humeur": "severe"
         }
       }
     },
@@ -2731,7 +2907,9 @@
       "noeuds": {
         "a": {
           "qui": "Hippolyte",
-          "texte": "Ne m'adressez plus la parole en public, on pourrait croire que nous nous connaissons."
+          "texte": "Ne m'adressez plus la parole en public, on pourrait croire que nous nous connaissons.",
+          "humeur": "severe",
+          "geste": "bras_croises"
         }
       }
     },
@@ -2740,7 +2918,9 @@
       "noeuds": {
         "a": {
           "qui": "Zoé",
-          "texte": "Chut, je filme. Ah, c'est toi le gars en armure ? Attends, je change d'angle."
+          "texte": "Chut, je filme. Ah, c'est toi le gars en armure ? Attends, je change d'angle.",
+          "humeur": "neutre",
+          "geste": "telephone"
         }
       }
     },
@@ -2749,7 +2929,9 @@
       "noeuds": {
         "a": {
           "qui": "Zoé",
-          "texte": "T'as gagné mille abonnés pendant que tu parlais. Moi, trois. La vie est injuste."
+          "texte": "T'as gagné mille abonnés pendant que tu parlais. Moi, trois. La vie est injuste.",
+          "humeur": "las",
+          "geste": "hausser"
         }
       }
     },
@@ -2758,7 +2940,8 @@
       "noeuds": {
         "a": {
           "qui": "Madame Ardoise",
-          "texte": "Bonjour, jeune homme. Ce garçon fluo fait un bruit… De mon temps, les crieurs avaient au moins une cloche."
+          "texte": "Bonjour, jeune homme. Ce garçon fluo fait un bruit… De mon temps, les crieurs avaient au moins une cloche.",
+          "humeur": "gaie"
         }
       }
     },
@@ -2767,7 +2950,8 @@
       "noeuds": {
         "a": {
           "qui": "Madame Ardoise",
-          "texte": "Le théâtre ! Et n'oubliez pas Sœur Octave. Dites-lui que vous venez de la part de la dame aux mardis."
+          "texte": "Le théâtre ! Et n'oubliez pas Sœur Octave. Dites-lui que vous venez de la part de la dame aux mardis.",
+          "humeur": "gaie"
         }
       }
     },
@@ -2776,7 +2960,8 @@
       "noeuds": {
         "a": {
           "qui": "Madame Ardoise",
-          "texte": "Finissez donc avec ce garçon fluo, Majesté. Je ne bouge pas : à mon âge, on a appris à attendre."
+          "texte": "Finissez donc avec ce garçon fluo, Majesté. Je ne bouge pas : à mon âge, on a appris à attendre.",
+          "humeur": "malice"
         }
       }
     },
@@ -2786,7 +2971,8 @@
         "a": {
           "qui": "Madame Ardoise",
           "texte": "Ah, vous voilà débarrassé ! J'ai tout vu : un pigeon a mieux négocié que mon notaire.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie"
         },
         "b": {
           "qui": "Madame Ardoise",
@@ -2794,7 +2980,9 @@
           "effets": [
             "objet:invitation_theatre"
           ],
-          "suite": "c"
+          "suite": "c",
+          "humeur": "gaie",
+          "geste": "tendre"
         },
         "c": {
           "qui": "Madame Ardoise",
@@ -2802,7 +2990,8 @@
           "effets": [
             "drapeau:piste_octave"
           ],
-          "suite": "d"
+          "suite": "d",
+          "humeur": "inquiet"
         },
         "d": {
           "qui": "René",
@@ -2819,7 +3008,8 @@
         "a": {
           "qui": "Madame Ardoise",
           "texte": "Ah, vous voilà débarrassé ! J'ai tout vu : un pigeon a mieux négocié que mon notaire.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie"
         },
         "b": {
           "qui": "Madame Ardoise",
@@ -2827,7 +3017,9 @@
           "effets": [
             "objet:invitation_theatre"
           ],
-          "suite": "c"
+          "suite": "c",
+          "humeur": "gaie",
+          "geste": "tendre"
         },
         "c": {
           "qui": "Madame Ardoise",
@@ -2835,7 +3027,8 @@
           "effets": [
             "drapeau:piste_octave"
           ],
-          "suite": "d"
+          "suite": "d",
+          "humeur": "inquiet"
         },
         "d": {
           "qui": "René",
@@ -2847,7 +3040,8 @@
           "texte": "Montrez donc ce papier à Sœur Octave. Elle a une sainte patience, mais pas pour les marchands du temple.",
           "effets": [
             "objectif:Q03.invitation"
-          ]
+          ],
+          "humeur": "severe"
         }
       }
     },
@@ -3160,7 +3354,8 @@
         "a": {
           "qui": "Pixel",
           "texte": "« Ce qu'on ne peut pas dire, on le brode » ? Ça, c'est la Maison d'Adam, place Sainte-Croix. Le bonhomme sculpté sur le coin, il cause, il cause… mais seulement le soir.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -3173,7 +3368,8 @@
       "noeuds": {
         "a": {
           "qui": "Monsieur Rideau",
-          "texte": "Relâche ce soir ! Enfin, relâche forcée : mon acteur principal a disparu. Revenez avec une invitation, on vous trouvera un strapontin."
+          "texte": "Relâche ce soir ! Enfin, relâche forcée : mon acteur principal a disparu. Revenez avec une invitation, on vous trouvera un strapontin.",
+          "humeur": "tristesse"
         }
       }
     },
@@ -3183,12 +3379,17 @@
         "a": {
           "qui": "Monsieur Rideau",
           "texte": "Une invitation de Madame Ardoise ? Elle vous envoie… vous ? Avec cette couronne ? Mais c'est le destin !",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "surprise",
+          "geste": "surpris",
+          "case": "LE DESTIN !"
         },
         "b": {
           "qui": "Monsieur Rideau",
           "texte": "Notre acteur principal s'est volatilisé ce matin. Il devait jouer « Le conseiller qui ne conseillait rien ». La salle est pleine, et ils ont payé.",
-          "suite": "c"
+          "suite": "c",
+          "humeur": "tristesse",
+          "geste": "expliquer"
         },
         "c": {
           "qui": "René",
@@ -3207,7 +3408,8 @@
               "texte": "Sincèrement, en racontant ma vie",
               "vers": "v"
             }
-          ]
+          ],
+          "humeur": "curieux"
         },
         "s": {
           "qui": "Monsieur Rideau",
@@ -3216,7 +3418,9 @@
             "drapeau:methode_satire",
             "objectif:Q04.parler_directeur"
           ],
-          "suite": "e"
+          "suite": "e",
+          "humeur": "joie",
+          "geste": "content"
         },
         "v": {
           "qui": "Monsieur Rideau",
@@ -3225,11 +3429,15 @@
             "drapeau:methode_sincere",
             "objectif:Q04.parler_directeur"
           ],
-          "suite": "e"
+          "suite": "e",
+          "humeur": "inquiet",
+          "geste": "col"
         },
         "e": {
           "qui": "Monsieur Rideau",
-          "texte": "Approchez-vous de la scène quand vous êtes prêt, devant le trou du souffleur. Firmin vous soufflera si vous avez un trou."
+          "texte": "Approchez-vous de la scène quand vous êtes prêt, devant le trou du souffleur. Firmin vous soufflera si vous avez un trou.",
+          "humeur": "gaie",
+          "geste": "pointer"
         }
       }
     },
@@ -3238,7 +3446,9 @@
       "noeuds": {
         "a": {
           "qui": "Monsieur Rideau",
-          "texte": "La salle s'impatiente, Majesté ! Approchez-vous de la scène, devant le trou du souffleur."
+          "texte": "La salle s'impatiente, Majesté ! Approchez-vous de la scène, devant le trou du souffleur.",
+          "humeur": "inquiet",
+          "geste": "pointer"
         }
       }
     },
@@ -3252,7 +3462,10 @@
             "decor:public_rire",
             "decor:public_bravo"
           ],
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "applaudir",
+          "case": "TRIOMPHE !"
         },
         "b": {
           "qui": "René",
@@ -3265,11 +3478,14 @@
         "c": {
           "qui": "Monsieur Rideau",
           "texte": "Faux ? Ce sont mes applaudissements préférés ! … Attendez. Ils reviennent toutes les quatre secondes. Ça sent la machine.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "surprise"
         },
         "d": {
           "qui": "Monsieur Rideau",
-          "texte": "Descendez dans la salle, Majesté. Il faut démêler le vrai du faux."
+          "texte": "Descendez dans la salle, Majesté. Il faut démêler le vrai du faux.",
+          "humeur": "severe",
+          "geste": "pointer"
         }
       }
     },
@@ -3283,7 +3499,10 @@
             "decor:public_larmes",
             "decor:public_bravo"
           ],
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "applaudir",
+          "case": "TRIOMPHE !"
         },
         "b": {
           "qui": "René",
@@ -3296,11 +3515,14 @@
         "c": {
           "qui": "Monsieur Rideau",
           "texte": "Faux ? Ce sont mes applaudissements préférés ! … Attendez. Ils reviennent toutes les quatre secondes. Ça sent la machine.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "surprise"
         },
         "d": {
           "qui": "Monsieur Rideau",
-          "texte": "Descendez dans la salle, Majesté. Il faut démêler le vrai du faux."
+          "texte": "Descendez dans la salle, Majesté. Il faut démêler le vrai du faux.",
+          "humeur": "severe",
+          "geste": "pointer"
         }
       }
     },
@@ -3309,7 +3531,9 @@
       "noeuds": {
         "a": {
           "qui": "Monsieur Rideau",
-          "texte": "Vous entendez ? « Clap clap clap », toutes les quatre secondes. Ça vient du parterre, côté gauche de l'allée."
+          "texte": "Vous entendez ? « Clap clap clap », toutes les quatre secondes. Ça vient du parterre, côté gauche de l'allée.",
+          "humeur": "severe",
+          "geste": "pointer"
         }
       }
     },
@@ -3318,7 +3542,10 @@
       "noeuds": {
         "a": {
           "qui": "Monsieur Rideau",
-          "texte": "Une machine à applaudir dans MA salle ! Allez voir le garçon fluo à la régie, au fond. Moi, je ne réponds plus de mes actes."
+          "texte": "Une machine à applaudir dans MA salle ! Allez voir le garçon fluo à la régie, au fond. Moi, je ne réponds plus de mes actes.",
+          "humeur": "colere",
+          "geste": "mains_hanches",
+          "case": "MA SALLE ?!"
         }
       }
     },
@@ -3331,7 +3558,9 @@
           "effets": [
             "decor:public_bravo"
           ],
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "reverence"
         },
         "b": {
           "qui": "Monsieur Rideau",
@@ -3339,7 +3568,9 @@
           "effets": [
             "objet:sceau_parole"
           ],
-          "suite": "c"
+          "suite": "c",
+          "humeur": "gaie",
+          "geste": "tendre"
         },
         "c": {
           "qui": "René",
@@ -3349,7 +3580,8 @@
         "d": {
           "qui": "Monsieur Rideau",
           "texte": "Il y a une inscription dessus : « Ce qu'on ne peut pas dire, on le brode. » Ça ne veut rien dire pour moi. Mais c'est joliment dit.",
-          "suite": "e"
+          "suite": "e",
+          "humeur": "curieux"
         },
         "e": {
           "qui": "René",
@@ -3366,7 +3598,9 @@
       "noeuds": {
         "a": {
           "qui": "Monsieur Rideau",
-          "texte": "Revenez quand vous voulez. Pour vous, le strapontin est à vie. Enfin, à vie… vous voyez ce que je veux dire."
+          "texte": "Revenez quand vous voulez. Pour vous, le strapontin est à vie. Enfin, à vie… vous voyez ce que je veux dire.",
+          "humeur": "gaie",
+          "geste": "saluer"
         }
       }
     },
@@ -3375,7 +3609,8 @@
       "noeuds": {
         "a": {
           "qui": "Firmin, le souffleur",
-          "texte": "Souffleur depuis trente ans. Chut. Même quand il n'y a pas de pièce, je chuchote. C'est l'habitude."
+          "texte": "Souffleur depuis trente ans. Chut. Même quand il n'y a pas de pièce, je chuchote. C'est l'habitude.",
+          "humeur": "inquiet"
         }
       }
     },
@@ -3385,7 +3620,8 @@
         "a": {
           "qui": "Firmin, le souffleur",
           "texte": "Psst… Dans une pièce, on pose la question, puis on tergiverse, puis on tombe. Dans la vôtre, si elle est sincère : on naît, on vit, on conclut. Toujours dans cet ordre.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -3398,7 +3634,8 @@
       "noeuds": {
         "a": {
           "qui": "Firmin, le souffleur",
-          "texte": "Vous n'avez eu qu'un trou ou deux. Pour un roi, c'est remarquable. Pour un acteur, c'est un miracle."
+          "texte": "Vous n'avez eu qu'un trou ou deux. Pour un roi, c'est remarquable. Pour un acteur, c'est un miracle.",
+          "humeur": "gaie"
         }
       }
     },
@@ -3407,7 +3644,9 @@
       "noeuds": {
         "a": {
           "qui": "Clovis Click",
-          "texte": "Chut, je fais la régie. Enfin, je regarde mes stats dans le noir. C'est pareil."
+          "texte": "Chut, je fais la régie. Enfin, je regarde mes stats dans le noir. C'est pareil.",
+          "humeur": "malice",
+          "geste": "telephone"
         }
       }
     },
@@ -3417,7 +3656,10 @@
         "a": {
           "qui": "Clovis Click",
           "texte": "Ok, ok, c'est moi. Une piste d'applaudissements, deux euros sur internet ! Tout le monde fait ça, la Couronne.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "inquiet",
+          "geste": "mains",
+          "case": "GLOUPS !"
         },
         "b": {
           "qui": "René",
@@ -3430,7 +3672,8 @@
         "c": {
           "qui": "Clovis Click",
           "texte": "… Je peux la réutiliser, celle-là ?",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "curieux"
         },
         "d": {
           "qui": "René",
@@ -3462,7 +3705,8 @@
             "reputation:2",
             "decor:vrai_bravo"
           ],
-          "suite": "g"
+          "suite": "g",
+          "humeur": "tristesse"
         },
         "g": {
           "qui": "René",
@@ -3478,7 +3722,9 @@
       "noeuds": {
         "a": {
           "qui": "Clovis Click",
-          "texte": "Je vais lancer un nouveau format : « vrai public ». Zéro applaudissement enregistré. Révolutionnaire, non ?"
+          "texte": "Je vais lancer un nouveau format : « vrai public ». Zéro applaudissement enregistré. Révolutionnaire, non ?",
+          "humeur": "gaie",
+          "geste": "pointer"
         }
       }
     },
@@ -3512,7 +3758,8 @@
             "decor:poursuite_doree",
             "decor:sur_scene",
             "epreuve:piece_satire"
-          ]
+          ],
+          "humeur": "inquiet"
         },
         "z": {
           "qui": "René",
@@ -3550,7 +3797,8 @@
             "decor:poursuite_doree",
             "decor:sur_scene",
             "epreuve:piece_sincere"
-          ]
+          ],
+          "humeur": "inquiet"
         },
         "z": {
           "qui": "René",
@@ -3760,7 +4008,9 @@
         "a": {
           "qui": "Dédé",
           "texte": "Bienvenue aux Dés Pipés ! Oh là. C'est de la vraie maille, ça ? Vous êtes maître de jeu ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "surpris"
         },
         "b": {
           "qui": "René",
@@ -3779,7 +4029,10 @@
         "c1": {
           "qui": "Dédé",
           "texte": "Roi de Naples ! Personnage de niveau vingt, alors. Et vous restez dans le rôle jusque dans les magasins. Respect.",
-          "suite": "d1"
+          "suite": "d1",
+          "humeur": "joie",
+          "geste": "reverence",
+          "case": "NIVEAU 20 !"
         },
         "d1": {
           "qui": "René",
@@ -3789,7 +4042,9 @@
         "c2": {
           "qui": "Dédé",
           "texte": "Là, sur la table, on conquiert une île en échangeant des moutons. Des amitiés de vingt ans y sont mortes mardi dernier.",
-          "suite": "d2"
+          "suite": "d2",
+          "humeur": "neutre",
+          "geste": "pointer"
         },
         "d2": {
           "qui": "René",
@@ -3799,7 +4054,9 @@
         "e": {
           "qui": "Dédé",
           "texte": "L'épée au mur s'appelle Coup Critique. Cent quarante-neuf euros. Réplique décorative, interdite de port en ville.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "gaie",
+          "geste": "pointer"
         },
         "f": {
           "qui": "René",
@@ -3811,7 +4068,8 @@
           "texte": "Regardez, mais n'y touchez pas quand je range mes boîtes. Je sens ces choses-là. Enfin… presque toujours.",
           "effets": [
             "drapeau:vu_dede"
-          ]
+          ],
+          "humeur": "severe"
         }
       }
     },
@@ -3821,7 +4079,8 @@
         "a": {
           "qui": "Dédé",
           "texte": "Ce soir, initiation. Il nous manque un barde.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie"
         },
         "b": {
           "qui": "René",
@@ -3830,7 +4089,9 @@
         },
         "c": {
           "qui": "Dédé",
-          "texte": "Un barde et un arbitre ! Dix-neuf heures. Apportez des chips."
+          "texte": "Un barde et un arbitre ! Dix-neuf heures. Apportez des chips.",
+          "humeur": "joie",
+          "geste": "content"
         }
       }
     },
@@ -3840,7 +4101,8 @@
         "a": {
           "qui": "Dédé",
           "texte": "Coup Critique vous va bien. Mais rappelez-vous : décorative. Si la police demande, c'est un parapluie.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie"
         },
         "b": {
           "qui": "René",
@@ -3853,7 +4115,8 @@
           "effets": [
             "drapeau:dede_client_vu",
             "drapeau:vu_dede"
-          ]
+          ],
+          "humeur": "tristesse"
         }
       }
     },
@@ -3863,7 +4126,9 @@
         "a": {
           "qui": "Dédé",
           "texte": "On m'a volé Coup Critique. En plein jour ! Vous n'auriez rien vu, vous qui êtes chevalier ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "inquiet",
+          "geste": "mains_hanches"
         },
         "b": {
           "qui": "René",
@@ -3881,11 +4146,14 @@
         },
         "c1": {
           "qui": "Dédé",
-          "texte": "Merci. Vous, au moins, vous avez une tête honnête."
+          "texte": "Merci. Vous, au moins, vous avez une tête honnête.",
+          "humeur": "gaie"
         },
         "c2": {
           "qui": "Dédé",
-          "texte": "Vous savez donc quelque chose ! Non… Je m'égare. Je lis trop de romans noirs."
+          "texte": "Vous savez donc quelque chose ! Non… Je m'égare. Je lis trop de romans noirs.",
+          "humeur": "surprise",
+          "case": "AH HA !"
         }
       }
     },
@@ -3895,7 +4163,9 @@
         "a": {
           "qui": "Dédé",
           "texte": "Cent quarante-neuf euros, au comptoir. Ensuite, on reparlera de courtoisie.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe",
+          "geste": "bras_croises"
         },
         "b": {
           "qui": "René",
@@ -3909,7 +4179,8 @@
         "a": {
           "qui": "Maud",
           "texte": "Bonjour. Nouveautés au milieu. On ne corne pas les pages et on ne mouille pas son doigt.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "neutre"
         },
         "b": {
           "qui": "René",
@@ -3928,7 +4199,8 @@
         "c1": {
           "qui": "Maud",
           "texte": "Ils s'ouvrent dans le bon sens. C'est vous qui êtes à l'envers.",
-          "suite": "d1"
+          "suite": "d1",
+          "humeur": "severe"
         },
         "d1": {
           "qui": "René",
@@ -3938,7 +4210,8 @@
         "c2": {
           "qui": "Maud",
           "texte": "Pour voir venir la fin. Les vôtres sont minuscules. C'est quoi, votre style ? Réaliste ?",
-          "suite": "d2"
+          "suite": "d2",
+          "humeur": "curieux"
         },
         "d2": {
           "qui": "René",
@@ -3948,7 +4221,9 @@
         "e": {
           "qui": "Maud",
           "texte": "Le katana du fond, c'est le Sabre d'Encre. Celui de l'enseigne. Deux cent dix-neuf euros, petit chat compris.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "gaie",
+          "geste": "pointer"
         },
         "f": {
           "qui": "René",
@@ -3960,7 +4235,8 @@
           "texte": "Je vous laisse regarder. J'ai un tome quarante-sept à finir. Ne me dérangez que si ça brûle.",
           "effets": [
             "drapeau:vu_maud"
-          ]
+          ],
+          "humeur": "neutre"
         }
       }
     },
@@ -3970,7 +4246,8 @@
         "a": {
           "qui": "Maud",
           "texte": "Je vous ai mis une série de côté : un roi qui se réveille dans le futur. Vingt-trois tomes.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie"
         },
         "b": {
           "qui": "René",
@@ -3979,7 +4256,8 @@
         },
         "c": {
           "qui": "Maud",
-          "texte": "Je ne raconte jamais la fin. C'est une question d'honneur."
+          "texte": "Je ne raconte jamais la fin. C'est une question d'honneur.",
+          "humeur": "severe"
         }
       }
     },
@@ -3989,7 +4267,8 @@
         "a": {
           "qui": "Maud",
           "texte": "Le Sabre d'Encre vous va bien. On dirait le tome huit, quand le vieux maître sort de sa retraite.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie"
         },
         "b": {
           "qui": "René",
@@ -4002,7 +4281,8 @@
           "effets": [
             "drapeau:maud_client_vu",
             "drapeau:vu_maud"
-          ]
+          ],
+          "humeur": "gaie"
         }
       }
     },
@@ -4012,7 +4292,9 @@
         "a": {
           "qui": "Maud",
           "texte": "Quelqu'un a pris le Sabre d'Encre. Dans mon dos. En plein duel final, en plus.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "colere",
+          "case": "MON SABRE !"
         },
         "b": {
           "qui": "René",
@@ -4030,11 +4312,13 @@
         },
         "c1": {
           "qui": "Maud",
-          "texte": "Celui du tome quarante-sept. Ne me dites rien, je n'ai pas fini."
+          "texte": "Celui du tome quarante-sept. Ne me dites rien, je n'ai pas fini.",
+          "humeur": "inquiet"
         },
         "c2": {
           "qui": "Maud",
-          "texte": "À qui le dites-vous. On ne peut même plus lire tranquille."
+          "texte": "À qui le dites-vous. On ne peut même plus lire tranquille.",
+          "humeur": "las"
         }
       }
     },
@@ -4044,7 +4328,9 @@
         "a": {
           "qui": "Maud",
           "texte": "Deux cent dix-neuf euros. Le chat, lui, vous pardonne. Pas moi.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe",
+          "geste": "bras_croises"
         },
         "b": {
           "qui": "René",
@@ -4058,7 +4344,9 @@
         "a": {
           "qui": "Brigadière Sifflet",
           "texte": "Nom, prénom, profession.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe",
+          "geste": "tamponner"
         },
         "b": {
           "qui": "René",
@@ -4077,17 +4365,21 @@
         "c1": {
           "qui": "Brigadière Sifflet",
           "texte": "Roi. Je n'ai pas la case. Je mets « sans emploi ».",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "severe"
         },
         "c2": {
           "qui": "Brigadière Sifflet",
           "texte": "À un monsieur en armure, sans papiers, avec un casier long comme une rue piétonne.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "severe"
         },
         "d": {
           "qui": "Brigadière Sifflet",
           "texte": "Le Guet municipal est magnanime. Vous payez l'amende, ou vous astiquez les képis. Il y en a quatorze.",
-          "suite": "e"
+          "suite": "e",
+          "humeur": "severe",
+          "geste": "bras_croises"
         },
         "e": {
           "qui": "René",
@@ -4111,7 +4403,8 @@
         "g": {
           "qui": "Brigadière Sifflet",
           "texte": "Elle a expiré en 1480. Avec vous. Alors, ce chiffon ?",
-          "suite": "e2"
+          "suite": "e2",
+          "humeur": "malice"
         },
         "e2": {
           "qui": "René",
@@ -4135,7 +4428,9 @@
           "effets": [
             "guet:amende",
             "drapeau:vu_sifflet"
-          ]
+          ],
+          "humeur": "gaie",
+          "geste": "tamponner"
         },
         "f2": {
           "qui": "Brigadière Sifflet",
@@ -4144,7 +4439,8 @@
           "effets": [
             "guet:corvee",
             "drapeau:vu_sifflet"
-          ]
+          ],
+          "humeur": "severe"
         },
         "h": {
           "qui": "René",
@@ -4158,7 +4454,9 @@
         "a": {
           "qui": "Brigadière Sifflet",
           "texte": "Guet municipal, bonjour. C'est pour une plainte, un objet trouvé, ou vous vous êtes perdu en allant au carnaval ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "neutre",
+          "geste": "mains_hanches"
         },
         "b": {
           "qui": "René",
@@ -4177,12 +4475,14 @@
         "c1": {
           "qui": "Brigadière Sifflet",
           "texte": "Six agents, quatorze képis, huit matraques en mousse. La mousse, c'est depuis l'incident. On ne parle pas de l'incident.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "inquiet"
         },
         "c2": {
           "qui": "Brigadière Sifflet",
           "texte": "Non. On a un parapluie, trois gants gauches et un dentier. Personne n'a réclamé le dentier.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "las"
         },
         "d": {
           "qui": "Brigadière Sifflet",
@@ -4190,7 +4490,9 @@
           "suite": "e",
           "effets": [
             "drapeau:vu_sifflet"
-          ]
+          ],
+          "humeur": "severe",
+          "geste": "pointer"
         },
         "e": {
           "qui": "René",
@@ -4204,7 +4506,9 @@
         "a": {
           "qui": "Brigadière Sifflet",
           "texte": "Tiens donc ! Votre dossier fait cale-porte depuis ce matin. Vous venez le reprendre ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "surprise",
+          "case": "TIENS DONC !"
         },
         "b": {
           "qui": "René",
@@ -4231,7 +4535,8 @@
           "effets": [
             "guet:amende",
             "drapeau:vu_sifflet"
-          ]
+          ],
+          "humeur": "joie"
         },
         "c2": {
           "qui": "Brigadière Sifflet",
@@ -4239,14 +4544,17 @@
           "effets": [
             "guet:corvee",
             "drapeau:vu_sifflet"
-          ]
+          ],
+          "humeur": "severe",
+          "geste": "pointer"
         },
         "c3": {
           "qui": "Brigadière Sifflet",
           "texte": "Passez, passez. Nous aussi, on passera.",
           "effets": [
             "drapeau:vu_sifflet"
-          ]
+          ],
+          "humeur": "malice"
         }
       }
     },
@@ -4256,7 +4564,8 @@
         "a": {
           "qui": "Brigadière Sifflet",
           "texte": "Rien à déclarer ? Alors circulez, il y a tout à voir. Mais dehors.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "b": {
           "qui": "René",
@@ -4270,7 +4579,9 @@
         "a": {
           "qui": "Tonton Griotte",
           "texte": "Psst ! Sire ! Approchez. Pas trop, vous brillez.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "inquiet",
+          "geste": "regarder_autour"
         },
         "b": {
           "qui": "René",
@@ -4289,12 +4600,15 @@
         "c1": {
           "qui": "Tonton Griotte",
           "texte": "On m'appelle Tonton Griotte. Négociant en cerises. Liquides, les cerises.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice"
         },
         "c2": {
           "qui": "Tonton Griotte",
           "texte": "Le manteau n'est pas à vendre. Ce qu'il y a dedans, si. Guignolet maison : sans vignette, sans étiquette, sans questions.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice",
+          "geste": "col"
         },
         "d": {
           "qui": "René",
@@ -4304,7 +4618,8 @@
         "e": {
           "qui": "Tonton Griotte",
           "texte": "Alors n'y touchez pas : livrez-le. Trois bouteilles, trois clients. Une cerise leur flotte au-dessus de la tête, vous ne pouvez pas les rater. Quatre euros la bouteille, et une prime au retour.",
-          "suite": "f"
+          "suite": "f",
+          "humeur": "malice"
         },
         "f": {
           "qui": "René",
@@ -4326,14 +4641,17 @@
           "effets": [
             "trafic:prendre",
             "drapeau:vu_griotte"
-          ]
+          ],
+          "humeur": "inquiet"
         },
         "g2": {
           "qui": "Tonton Griotte",
           "texte": "Comme vous voulez. Je suis là tous les jours. Sauf quand je cours.",
           "effets": [
             "drapeau:vu_griotte"
-          ]
+          ],
+          "humeur": "las",
+          "geste": "hausser"
         }
       }
     },
@@ -4343,7 +4661,9 @@
         "a": {
           "qui": "Tonton Griotte",
           "texte": "Revoilà mon livreur couronné ! Trois bouteilles, mêmes conditions ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "saluer"
         },
         "b": {
           "qui": "René",
@@ -4364,11 +4684,14 @@
           "texte": "Et on ne goûte pas la marchandise !",
           "effets": [
             "trafic:prendre"
-          ]
+          ],
+          "humeur": "severe",
+          "geste": "pointer"
         },
         "c2": {
           "qui": "Tonton Griotte",
-          "texte": "Les cerises attendront. Moi aussi, mais plus nerveusement."
+          "texte": "Les cerises attendront. Moi aussi, mais plus nerveusement.",
+          "humeur": "inquiet"
         }
       }
     },
@@ -4377,7 +4700,8 @@
       "noeuds": {
         "a": {
           "qui": "Tonton Griotte",
-          "texte": "Elles ne vont pas se livrer toutes seules. Cherchez les cerises, évitez les képis."
+          "texte": "Elles ne vont pas se livrer toutes seules. Cherchez les cerises, évitez les képis.",
+          "humeur": "inquiet"
         }
       }
     },
@@ -4390,7 +4714,10 @@
           "suite": "b",
           "effets": [
             "trafic:prime"
-          ]
+          ],
+          "humeur": "joie",
+          "geste": "content",
+          "case": "3 SUR 3 !"
         },
         "b": {
           "qui": "René",
@@ -4404,7 +4731,8 @@
         "a": {
           "qui": "Tonton Griotte",
           "texte": "Il me manque des bouteilles, sire. Et quand il m'en manque, mes amis les Écorcheurs deviennent très tristes.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "b": {
           "qui": "René",
@@ -4426,11 +4754,13 @@
           "texte": "Un client honnête, dans un métier qui ne l'est pas. Je suis ému.",
           "effets": [
             "trafic:payer"
-          ]
+          ],
+          "humeur": "joie"
         },
         "c2": {
           "qui": "Tonton Griotte",
-          "texte": "Plus tard, c'est quand il fait nuit. Marchez vite."
+          "texte": "Plus tard, c'est quand il fait nuit. Marchez vite.",
+          "humeur": "malice"
         }
       }
     },
@@ -4440,7 +4770,8 @@
         "a": {
           "qui": "Josiane Compteur",
           "texte": "Taxi Compteur, bonjour. Vous montez, ou vous attendez le tram comme tout le monde ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "neutre"
         },
         "b": {
           "qui": "René",
@@ -4459,12 +4790,14 @@
         "c1": {
           "qui": "Josiane Compteur",
           "texte": "C'est pour qu'on me voie. J'ai un damier, vous avez une couronne. Chacun son métier.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice"
         },
         "c2": {
           "qui": "Josiane Compteur",
           "texte": "Sous le capot. Ils mangent du sans-plomb, et ça coûte plus cher que l'avoine.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "malice"
         },
         "d": {
           "qui": "Josiane Compteur",
@@ -4472,7 +4805,8 @@
           "suite": "e",
           "effets": [
             "drapeau:vu_josiane"
-          ]
+          ],
+          "humeur": "gaie"
         },
         "e": {
           "qui": "René",
@@ -4491,7 +4825,8 @@
           "texte": "On va où ? Le compteur s'ennuie.",
           "effets": [
             "transport:taxi"
-          ]
+          ],
+          "humeur": "las"
         }
       }
     },
@@ -4503,7 +4838,9 @@
           "texte": "Tiens, la couronne ! Montez, j'ai retiré le siège bébé.",
           "effets": [
             "transport:taxi"
-          ]
+          ],
+          "humeur": "gaie",
+          "geste": "saluer"
         }
       }
     },
@@ -4515,7 +4852,8 @@
           "texte": "Encore à pied ? Vos ancêtres avaient des chevaux. Vous, vous avez moi.",
           "effets": [
             "transport:taxi"
-          ]
+          ],
+          "humeur": "malice"
         }
       }
     },
@@ -4530,7 +4868,8 @@
         "b": {
           "qui": "Josiane Compteur",
           "texte": "Et moi, je viens de vous retrouver. Vous voyez, on s'y fait très bien.",
-          "suite": "c"
+          "suite": "c",
+          "humeur": "malice"
         },
         "c": {
           "qui": "René",
@@ -4543,7 +4882,8 @@
           "effets": [
             "drapeau:ubiquite",
             "transport:taxi"
-          ]
+          ],
+          "humeur": "neutre"
         }
       }
     },
@@ -4553,7 +4893,9 @@
         "a": {
           "qui": "Josiane Compteur",
           "texte": "Avant de claquer ma portière : vous me devez une course, Majesté.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe",
+          "geste": "bras_croises"
         },
         "b": {
           "qui": "René",
@@ -4576,11 +4918,13 @@
           "effets": [
             "transport:rembourser",
             "transport:taxi"
-          ]
+          ],
+          "humeur": "gaie"
         },
         "d": {
           "qui": "Josiane Compteur",
-          "texte": "Plus tard, c'est à pied."
+          "texte": "Plus tard, c'est à pied.",
+          "humeur": "severe"
         }
       }
     },
@@ -4590,7 +4934,8 @@
         "a": {
           "qui": "Josiane Compteur",
           "texte": "On y est ! Ne regardez pas le compteur, regardez la vue.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie"
         },
         "b": {
           "qui": "René",
@@ -4617,21 +4962,25 @@
           "texte": "Au centime près. Un roi qui compte, on aura tout vu.",
           "effets": [
             "transport:payer"
-          ]
+          ],
+          "humeur": "surprise"
         },
         "d": {
           "qui": "Josiane Compteur",
           "texte": "J'écris ça dans mon carnet. Et rappelez-vous : je suis à toutes les stations. À toutes.",
           "effets": [
             "transport:ardoise"
-          ]
+          ],
+          "humeur": "gaie"
         },
         "e": {
           "qui": "Josiane Compteur",
           "texte": "Ah non ! À moi, le guet ! On me vole une course !",
           "effets": [
             "transport:grivelerie"
-          ]
+          ],
+          "humeur": "colere",
+          "case": "AU VOLEUR !"
         }
       }
     },
@@ -4641,7 +4990,9 @@
         "a": {
           "qui": "Anselme Retard",
           "texte": "Bienvenue en gare Saint-Laud, Monsieur. Tous nos trains sont à l'heure. On ne sait pas laquelle.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "gaie",
+          "geste": "saluer"
         },
         "b": {
           "qui": "René",
@@ -4660,12 +5011,15 @@
         "c1": {
           "qui": "Anselme Retard",
           "texte": "Aix ? Correspondance à Tours, à Lyon, et au quinzième siècle. Ne la ratez pas, elle est courte.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "neutre",
+          "geste": "pointer"
         },
         "c2": {
           "qui": "Anselme Retard",
           "texte": "Il part. C'est même son problème : il part, il doute, il revient.",
-          "suite": "d"
+          "suite": "d",
+          "humeur": "tristesse"
         },
         "d": {
           "qui": "Anselme Retard",
@@ -4674,7 +5028,9 @@
           "effets": [
             "transport:ticket",
             "drapeau:vu_chef_gare"
-          ]
+          ],
+          "humeur": "gaie",
+          "geste": "tendre"
         },
         "e": {
           "qui": "René",
@@ -4688,7 +5044,8 @@
         "a": {
           "qui": "Anselme Retard",
           "texte": "Le huit heures douze est parti à huit heures dix. Par prudence.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "las"
         },
         "b": {
           "qui": "René",
@@ -4702,7 +5059,8 @@
         "a": {
           "qui": "Anselme Retard",
           "texte": "Ne montez pas dans le train, s'il vous plaît. Il est fragile, en ce moment.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "inquiet"
         },
         "b": {
           "qui": "René",
@@ -4716,7 +5074,9 @@
         "a": {
           "qui": "Anselme Retard",
           "texte": "On a retrouvé votre valise ! Ah, vous n'en aviez pas ? Alors on a retrouvé une valise.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "joie",
+          "geste": "content"
         },
         "b": {
           "qui": "René",
@@ -4730,7 +5090,8 @@
         "a": {
           "qui": "Madame Poinçon",
           "texte": "Contrôle des titres de transport, Monsieur.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "b": {
           "qui": "René",
@@ -4739,7 +5100,8 @@
         },
         "c": {
           "qui": "Madame Poinçon",
-          "texte": "Un ticket valable… Attendez, j'appelle ma collègue. Elle va vouloir voir ça."
+          "texte": "Un ticket valable… Attendez, j'appelle ma collègue. Elle va vouloir voir ça.",
+          "humeur": "surprise"
         }
       }
     },
@@ -4749,7 +5111,8 @@
         "a": {
           "qui": "Madame Poinçon",
           "texte": "Votre ticket, Monsieur. Le vrai. Pas le parchemin.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "b": {
           "qui": "René",
@@ -4758,7 +5121,8 @@
         },
         "c": {
           "qui": "Madame Poinçon",
-          "texte": "Tout est en ordre. C'est déroutant. Bonne journée."
+          "texte": "Tout est en ordre. C'est déroutant. Bonne journée.",
+          "humeur": "surprise"
         }
       }
     },
@@ -4768,7 +5132,8 @@
         "a": {
           "qui": "Madame Poinçon",
           "texte": "Encore un ticket valable ? Vous allez me mettre au chômage, Majesté.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "surprise"
         },
         "b": {
           "qui": "René",
@@ -4786,17 +5151,20 @@
         "a": {
           "qui": "Madame Poinçon",
           "texte": "Contrôle des titres de transport, Monsieur. Votre titre ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "severe"
         },
         "a2": {
           "qui": "Madame Poinçon",
           "texte": "Encore vous. Toujours une couronne, et toujours pas de ticket.",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "las"
         },
         "a3": {
           "qui": "Madame Poinçon",
           "texte": "Laissez-moi deviner. Le ticket est resté dans l'autre armure ?",
-          "suite": "b"
+          "suite": "b",
+          "humeur": "malice"
         },
         "b": {
           "qui": "René",
@@ -4826,7 +5194,8 @@
         "c": {
           "qui": "Madame Poinçon",
           "texte": "Trois titres, et pas un seul de composté.",
-          "suite": "c2"
+          "suite": "c2",
+          "humeur": "severe"
         },
         "c2": {
           "qui": "René",
@@ -4839,19 +5208,22 @@
           "effets": [
             "drapeau:titres_dits",
             "transport:grace"
-          ]
+          ],
+          "humeur": "malice"
         },
         "d": {
           "qui": "Madame Poinçon",
           "texte": "Voici votre reçu. Encadrez-le : d'habitude, on me le jette.",
           "effets": [
             "transport:amende"
-          ]
+          ],
+          "humeur": "gaie"
         },
         "e": {
           "qui": "Madame Poinçon",
           "texte": "Alors vous allez travailler. Prenez ce micro : vous annoncez les arrêts jusqu'à votre descente.",
-          "suite": "e2"
+          "suite": "e2",
+          "humeur": "severe"
         },
         "e2": {
           "qui": "René",
@@ -4865,7 +5237,8 @@
           "texte": "Derrière moi, il y a une vitre. Et dans la vitre, je vous vois, Majesté.",
           "effets": [
             "transport:fuite"
-          ]
+          ],
+          "humeur": "malice"
         }
       }
     }

@@ -19,6 +19,7 @@ const COULEUR_BUS := 0x2F6F8F
 const VOITURES := ["voiture_citadine", "voiture_berline", "voiture_utilitaire"]
 
 var mat: ShaderMaterial
+var _mat_voitures: ShaderMaterial
 var reglages: Dictionary
 ## Modèles prêts, partagés par tous les quartiers : sorte -> [maillage, forme(s), hauteur du centre].
 var _prets := {}
@@ -27,6 +28,9 @@ var _cheminee: Mesh
 
 func _init(p_mat: ShaderMaterial, p_reglages: Dictionary) -> void:
 	mat = p_mat
+	_mat_voitures = ShaderMaterial.new()
+	_mat_voitures.shader = preload("res://shaders/vehicule.gdshader")
+	_mat_voitures.next_pass = mat.next_pass
 	reglages = p_reglages
 
 
@@ -217,7 +221,7 @@ func preparer() -> void:
 		_prets[type_] = [maillage, modele[1], modele[2]]
 	if Modeles.existe("voiture_citadine"):
 		for genre in VOITURES:
-			_prets[genre] = [Modeles.maillage(genre, {}, -PI * 0.5)]
+			_prets[genre] = [Modeles.vehicule(genre)]
 	var t := Tas.new()
 	t.boite(Vector3(0, 0.75, 0), Vector3(0.8, 1.5, 0.55), Color(1, 1, 1))
 	t.boite(Vector3(0, 1.55, 0), Vector3(0.95, 0.12, 0.7), Color(0.85, 0.85, 0.85))
@@ -280,10 +284,10 @@ func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
 				var tr: Array[Transform3D] = []
 				var te: Array[Color] = []
 				for i in par_genre[g]:
-					tr.append(transfos[i])
+					tr.append(transfos[i] * Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3.ZERO))
 					te.append(teintes[i])
 				if not tr.is_empty():
-					_multimesh_par_morceau(racine, "Mobilier_" + VOITURES[g], _prets[VOITURES[g]][0], tr, te, mat, distance, coin)
+					_multimesh_par_morceau(racine, "Mobilier_" + VOITURES[g], _prets[VOITURES[g]][0], tr, te, _mat_voitures, distance, coin)
 			continue
 		_multimesh_par_morceau(racine, "Mobilier_" + type_, modele[0], transfos, teintes, mat, distance, coin)
 	if reglages.get("cheminees", true):
