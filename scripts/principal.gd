@@ -19,6 +19,8 @@ const PORTES_ARMES := [
 	{"id": "commerce_jeux", "nom": "Jeux Les Dés Pipés", "type": "jeux", "x": 256.99, "z": -83.26, "nx": 0.72, "nz": 0.69},
 	{"id": "commerce_mangas", "nom": "Mangas Au Sabre d'Encre", "type": "mangas", "x": 365.84, "z": -58.78, "nx": -0.73, "nz": -0.69},
 ]
+## Le poste du guet (institution inventée), à l'ouest de la place du Ralliement.
+const PORTE_GUET := {"id": "commerce_guet", "nom": "Poste du Guet", "type": "guet", "x": 282.83, "z": -110.38, "nx": 0.72, "nz": 0.69}
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 const Sons := preload("res://scripts/sons.gd")
@@ -83,6 +85,7 @@ func _ready() -> void:
 	var portes_interieurs: Array = (donnees.get("interieurs", []) as Array).duplicate()
 	portes_interieurs.append(PORTE_THEATRE)
 	portes_interieurs.append_array(PORTES_ARMES)
+	portes_interieurs.append(PORTE_GUET)
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# Musique, ambiances et bruitages (fabriqués par programme, libres de droits).
 	var sons := Sons.new()
@@ -223,6 +226,7 @@ func _commandes() -> void:
 		&"gauche": [KEY_A, KEY_LEFT], &"droite": [KEY_D, KEY_RIGHT],
 		&"sauter": [KEY_SPACE], &"courir": [KEY_SHIFT], &"descendre": [KEY_C, KEY_CTRL],
 		&"interagir": [KEY_E], &"journal": [KEY_J],
+		&"garde": [KEY_R], &"frapper": [], &"parer": [],
 	}
 	for action in touches:
 		if not InputMap.has_action(action):
@@ -244,7 +248,16 @@ func _commandes() -> void:
 		m.axis = axes[action][0]
 		m.axis_value = axes[action][1]
 		InputMap.action_add_event(action, m)
-	var boutons := {&"sauter": JOY_BUTTON_A, &"courir": JOY_BUTTON_LEFT_STICK, &"descendre": JOY_BUTTON_B,
+	# Le combat : la souris (clic gauche, clic droit) ou les gâchettes de la manette.
+	for c in [[&"frapper", MOUSE_BUTTON_LEFT, JOY_AXIS_TRIGGER_RIGHT], [&"parer", MOUSE_BUTTON_RIGHT, JOY_AXIS_TRIGGER_LEFT]]:
+		var clic := InputEventMouseButton.new()
+		clic.button_index = c[1]
+		InputMap.action_add_event(c[0], clic)
+		var gachette := InputEventJoypadMotion.new()
+		gachette.axis = c[2]
+		gachette.axis_value = 1.0
+		InputMap.action_add_event(c[0], gachette)
+	var boutons := {&"garde": JOY_BUTTON_DPAD_UP, &"sauter": JOY_BUTTON_A, &"courir": JOY_BUTTON_LEFT_STICK, &"descendre": JOY_BUTTON_B,
 		&"interagir": JOY_BUTTON_X, &"journal": JOY_BUTTON_BACK}
 	for action in boutons:
 		var b := InputEventJoypadButton.new()
@@ -388,12 +401,12 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris" % Qualite.NOMS[Qualite.actuel()] + lieux
+		l.text = "Angers - centre-ville   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés" % Qualite.NOMS[Qualite.actuel()] + lieux
 	c.add_child(l)
 	add_child(c)
 	aide = c
 	var credits := Label.new()
-	credits.text = "Données © contributeurs OpenStreetMap (ODbL)"
+	credits.text = "Données © contributeurs OpenStreetMap (ODbL)   Voix de synthèse : Piper et Supertonic"
 	credits.add_theme_font_size_override("font_size", 14)
 	credits.anchor_top = 1.0
 	credits.anchor_bottom = 1.0

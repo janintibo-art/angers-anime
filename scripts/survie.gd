@@ -4,13 +4,17 @@ extends CanvasLayer
 ## dans la sauvegarde de l'histoire (rubrique « survie »).
 ##
 ## I : ouvrir le sac. B : acheter ou vendre près d'un commerçant. G : tendre la main à un passant.
-## L'arme portée est gérée par equipement.gd (R, clic gauche), les vols par larcin.gd (E).
+## L'arme portée est gérée par equipement.gd (R, clic gauche), les vols par larcin.gd (E),
+## la police par guet.gd, les bagarres et l'impôt par bagarre.gd, les livraisons par trafic.gd.
 ## Le mode tranquille (dans le sac) arrête la faim et la fatigue pour profiter de l'histoire.
 
 const DONNEES := "res://donnees/survie.json"
 const Sons := preload("res://scripts/sons.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Larcin := preload("res://scripts/larcin.gd")
+const Guet := preload("res://scripts/guet.gd")
+const Bagarre := preload("res://scripts/bagarre.gd")
+const Trafic := preload("res://scripts/trafic.gd")
 ## Points perdus par seconde : environ 35 minutes de jeu pour un ventre vide.
 const FAIM_PAR_S := 0.048
 const FATIGUE_PAR_S := 0.022
@@ -28,6 +32,9 @@ var joueur: CharacterBody3D
 var donnees := {}
 var equipement: Equipement
 var larcin: Larcin
+var guet: Guet
+var bagarre: Bagarre
+var trafic: Trafic
 
 # État sauvegardé. L'argent est compté en centimes.
 var faim := 80.0
@@ -48,7 +55,8 @@ var _passant: Object = null   # le passant à portée de main
 var _prochaine_recherche := 0.0
 var _alerte_faim := false
 var _alerte_energie := false
-var malaise := false
+var malaise := false      # évanoui ou menotté : plus aucune commande ne répond
+var _a_annoncer := ""
 var _jauge_faim: ProgressBar
 var _jauge_energie: ProgressBar
 var _bourse: Label
@@ -80,6 +88,15 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
 	equipement = Equipement.new()
 	add_child(equipement)
 	equipement.preparer(self, histoire, joueur)
+	guet = Guet.new()
+	add_child(guet)
+	guet.preparer(self, histoire, joueur)
+	bagarre = Bagarre.new()
+	add_child(bagarre)
+	bagarre.preparer(self, histoire, joueur)
+	trafic = Trafic.new()
+	add_child(trafic)
+	trafic.preparer(self, histoire, joueur)
 	visible = false
 
 
@@ -88,7 +105,8 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
 func etat() -> Dictionary:
 	return {"faim": snappedf(faim, 0.1), "energie": snappedf(energie, 0.1), "argent": argent,
 		"sac": sac, "ecus_vendus": ecus_vendus, "tranquille": tranquille,
-		"arme": equipement.portee, "pris": larcin.pris, "dettes": larcin.dettes, "delits": larcin.delits}
+		"arme": equipement.portee, "pris": larcin.pris, "dettes": larcin.dettes, "delits": larcin.delits,
+		"trafic": trafic.etat_sauvegarde()}
 
 
 ## Une sauvegarde d'avant la v29 n'a pas cette rubrique : le roi reçoit alors sa bourse de départ.
@@ -110,6 +128,7 @@ func charger(s: Dictionary) -> void:
 	for qui in (s.get("dettes", {}) as Dictionary):
 		larcin.dettes[qui] = int(s["dettes"][qui])
 	larcin.delits = maxi(int(s.get("delits", 0)), 0)
+	trafic.charger(s["trafic"] if s.get("trafic") is Dictionary else {})
 	var arme := String(s.get("arme", ""))
 	equipement.porter(arme if sac.has(arme) else "")
 
@@ -256,6 +275,9 @@ func _s_evanouir() -> void:
 	var noir := create_tween()
 	noir.tween_property(_voile, "color:a", 1.0, 0.9)
 	await noir.finished
+	guet.oublier(false)
+	guet.vider()
+	bagarre.disperser()
 	argent -= argent / 4
 	faim = maxf(faim, 30.0)
 	energie = 45.0
@@ -328,7 +350,7 @@ func _chercher_passant() -> void:
 		return
 	var mieux := PORTEE_MAIN
 	for m in vie.get("mobiles"):
-		if m.sorte != "passant":
+		if m.sorte != "passant" or not (m.noeud as Node3D).visible:
 			continue
 		var d: float = (m.noeud as Node3D).global_position.distance_to(joueur.global_position)
 		if d < mieux:
@@ -351,10 +373,12 @@ func _afficher() -> void:
 	_jauge_energie.get_parent().visible = not tranquille
 	_bourse.text = euros(argent)
 	var action := ""
-	if not ouvert:
-		if _commercant() != "":
+	if not ouvert and not malaise:
+		if bagarre.proposition() != "":
+			action = "G : " + bagarre.proposition()
+		elif _commercant() != "":
 			action = "B : acheter ou vendre"
-		elif _passant_proche() != null:
+		elif _passant_proche() != null and not bagarre.menacant():
 			action = "G : tendre la main"
 	var tactile := _tactile()
 	_aide.visible = action != "" and not tactile
@@ -369,9 +393,11 @@ func _tactile() -> bool:
 
 
 func _agir() -> void:
+	if bagarre.accepter():
+		return
 	if _commercant() != "":
 		ouvrir(_commercant())
-	elif _passant_proche() != null:
+	elif _passant_proche() != null and not bagarre.menacant():
 		mendier(_passant_proche())
 
 
@@ -564,6 +590,41 @@ func _acheter_ici(id: String) -> void:
 	_remplir()
 
 
+## Effets des dialogues qui touchent à la survie : « guet:… » et « trafic:… ». La phrase qui en
+## sort attend la fin de la conversation (le bas de l'écran est caché pendant qu'on parle).
+func effet(e: String) -> void:
+	var m := e.split(":", true, 1)
+	var phrase: String = guet.solder(m[1]) if m[0] == "guet" else trafic.effet(m[1])
+	if phrase != "":
+		_a_annoncer = phrase
+
+
+func apres_dialogue() -> void:
+	if _a_annoncer != "":
+		histoire.annoncer(_a_annoncer, 6.0)
+		_a_annoncer = ""
+
+
+## Conditions « survie:… » des dialogues.
+func condition(nom: String) -> bool:
+	match nom:
+		"solvable":
+			return argent >= guet.amende()
+		"insolvable":
+			return argent < guet.amende()
+		"casier":
+			return larcin.delits > 0
+		"livraison", "prime":
+			return trafic.etat == nom
+		"prime_entiere":
+			return trafic.etat == "prime" and trafic.perdues == 0
+		"dette_griotte":
+			return larcin.dettes.has("griotte")
+		"griotte_payable":
+			return larcin.dettes.has("griotte") and argent >= int(larcin.dettes["griotte"])
+	return false
+
+
 func _payer_ici() -> void:
 	if larcin.payer(boutique):
 		_dire(larcin.call("_phrase", boutique, "paye"))
@@ -586,6 +647,15 @@ func _porter_ici(id: String) -> void:
 ## Les objets qui ne servent à rien, sauf à faire parler le roi : lire un manga, lancer un dé.
 func _utiliser_ici(id: String) -> void:
 	var a := _article(id)
+	if a.has("gorgee"):
+		# La marchandise de Griotte : goûtée, elle n'est plus à vendre.
+		if retirer(id):
+			energie = minf(energie + float(a["gorgee"]), 100.0)
+			trafic.perdre(1)
+			Sons.jouer("boire", -4.0)
+			_dire(String((a["pages"] as Array)[alea.randi() % (a["pages"] as Array).size()]))
+		_remplir()
+		return
 	if a.has("jets"):
 		# Échec critique, mauvais jet, bon jet, réussite critique.
 		var n := alea.randi_range(1, 20)
@@ -640,8 +710,9 @@ func _input(event: InputEvent) -> void:
 		ouvrir()
 	elif touche == KEY_B and _commercant() != "":
 		ouvrir(_commercant())
-	elif touche == KEY_G and _passant_proche() != null:
-		mendier(_passant_proche())
+	elif touche == KEY_G and not malaise:
+		if not bagarre.accepter() and _passant_proche() != null and not bagarre.menacant():
+			mendier(_passant_proche())
 
 
 func _jauge(nom: String) -> ProgressBar:

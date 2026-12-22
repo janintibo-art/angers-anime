@@ -16,6 +16,8 @@ const TIMBRES := {
 	"Capucine": ["aigu", 1.08], "Inès": ["aigu", 1.12], "Firmin, le souffleur": ["grave", 1.3],
 	"Monsieur Rillaud": ["grave", 1.08], "L'imprimante": ["tres_aigu", 0.7],
 	"Dédé": ["grave", 1.15], "Maud": ["aigu", 1.15],
+	"Brigadière Sifflet": ["aigu", 0.95], "Agent du guet": ["moyen", 0.98], "Agente du guet": ["aigu", 1.05],
+	"Tonton Griotte": ["grave", 1.02], "Loubard": ["moyen", 0.88],
 }
 ## Salles du château et de la cathédrale : musique ancienne.
 const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
@@ -261,6 +263,9 @@ func _piste_voulue() -> String:
 		return "musique_theatre"
 	if _dedans in SALLES_ANCIENNES:
 		return "musique_cinematique"
+	var histoire := principal.get_node_or_null("Histoire")
+	if histoire and _dedans == "" and histoire.get("pret") and (histoire.survie.guet.poursuite() or not histoire.survie.bagarre.adversaires.is_empty()):
+		return "musique_poursuite"
 	return "musique_ville_nuit" if int(principal.get("ambiance")) == 2 else "musique_ville_jour"
 
 

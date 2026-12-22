@@ -28,7 +28,7 @@ var joueur: CharacterBody3D
 # État sauvegardé (par survie.gd).
 var pris := {}      # article -> "achat" ou "vol"
 var dettes := {}    # vendeur -> centimes
-var delits := 0     # délits vus par quelqu'un : la police s'en souviendra
+var delits := 0     # délits vus par quelqu'un : l'amende au poste en dépend (guet.gd)
 
 var regard := Regard.LIBRE
 var alea := RandomNumberGenerator.new()
@@ -43,6 +43,7 @@ var _temps := 0.0
 var _prochain_regard := 0.0
 var _prochaine_rumeur := 0.0
 var _oeil_utile := false
+var _colonne: VBoxContainer
 var _oeil: Oeil
 var _mot: Label
 var _barre: ProgressBar
@@ -264,7 +265,7 @@ func _constater(vendeur: String) -> void:
 			continue
 		dettes[vendeur] = int((survie.call("_article", article) as Dictionary).get("prix", 0))
 		histoire.drapeaux["dette_" + vendeur] = true
-		_denoncer()
+		denoncer()
 		survie.equipement.exclamer(histoire.pnj[vendeur], "!!", 2.0)
 		histoire.annoncer("%s\n(Il faudra le payer au comptoir, ou filer.)" % _phrase(vendeur, "reconnu" if portee else "vole"), 6.0)
 		histoire.sauvegarder()
@@ -288,6 +289,24 @@ func payer(vendeur: String) -> bool:
 	histoire.reputation += 1
 	Sons.jouer("pieces", -4.0)
 	return true
+
+
+## Au poste : les armes volées retournent dans leur vitrine, et la dette avec elles.
+func confisquer() -> void:
+	for id in _vitrines():
+		var v: Dictionary = _vitrines()[id]
+		var article := String(v["article"])
+		if String(pris.get(article, "")) != "vol":
+			continue
+		pris.erase(article)
+		histoire.drapeaux.erase("vol_" + article)
+		dettes.erase(String(v["vendeur"]))
+		histoire.drapeaux.erase("dette_" + String(v["vendeur"]))
+		if survie.equipement.portee == article:
+			survie.equipement.porter("")
+		survie.call("retirer", article)
+		if histoire.pnj.has(id):
+			(histoire.pnj[id] as Node3D).visible = true
 
 
 # --- Les voitures garées -----------------------------------------------------------------------
@@ -340,13 +359,13 @@ func _alarme(ou: Vector3, e: Dictionary) -> void:
 	e["essais"] = 0
 	Sons.jouer_ici("alarme", ou + Vector3(0, 1.0, 0), 4.0)
 	joueur.call("geste", "regarder")
-	var vu := false
+	var vu: Object = null
 	for m in survie.equipement.call("_passants_a", VUE_ALARME):
 		_se_tourner(m)
 		survie.equipement.exclamer(m.noeud, "?!")
-		vu = true
-	if vu:
-		_denoncer()
+		vu = m
+	if vu != null or survie.guet.temoin_du_guet(VUE_ALARME):
+		denoncer(1, vu, survie.guet.temoin_du_guet(VUE_ALARME))
 	histoire.annoncer(_au_hasard(_donnees("voiture").get("alarme", [])), 5.0)
 
 
@@ -452,7 +471,7 @@ func _surprendre(vendeur: String) -> void:
 	if int(e["prises"]) < 2:
 		histoire.annoncer(_phrase(vendeur, "surpris"), 4.5)
 		return
-	_denoncer()
+	denoncer()
 	histoire.annoncer(_phrase(vendeur, "dehors"), 5.0)
 	histoire.interieurs.call("sortir")
 	histoire.sauvegarder()
@@ -469,14 +488,18 @@ func _protester() -> void:
 	if m != null:
 		_se_tourner(m)
 		survie.equipement.exclamer(m.noeud, "Hé !")
-	_denoncer()
-	histoire.annoncer(_au_hasard(_donnees("voiture").get("temoin", [])), 5.0)
+	denoncer(1, m, m == null)
+	if m != null:
+		histoire.annoncer(_au_hasard(_donnees("voiture").get("temoin", [])), 5.0)
 	histoire.sauvegarder()
 
 
-func _denoncer() -> void:
+## Un délit est connu de quelqu'un : le casier s'alourdit et le guet s'en mêle.
+## `gravite`, `temoin`, `immediat` : voir signaler() dans guet.gd.
+func denoncer(gravite := 1, temoin: Object = null, immediat := false) -> void:
 	delits += 1
 	histoire.reputation -= 1
+	survie.guet.signaler(gravite, temoin, immediat)
 
 
 func _se_tourner(m: Object) -> void:
@@ -511,15 +534,18 @@ func _regarder() -> void:
 	if en_cours() or devant_voiture:
 		_oeil_utile = true
 		_temoin = _chercher_temoin()
-		if _temoin != null:
+		if _temoin != null or survie.guet.temoin_du_guet():
 			regard = Regard.VU
 
 
 ## Le premier passant qui a le roi sous les yeux : assez près, tourné vers lui, sans mur entre eux.
-func _chercher_temoin() -> Object:
+## `sauf` : la victime, qui a autre chose à faire.
+func _chercher_temoin(sauf: Object = null) -> Object:
 	var espace := joueur.get_world_3d().direct_space_state
 	var cible := joueur.global_position + Vector3(0, 1.5, 0)
 	for m in survie.equipement.call("_passants_a", VUE_PASSANT):
+		if m == sauf or m.geste == "assomme" or not (m.noeud as Node3D).visible:
+			continue
 		var yeux: Vector3 = m.noeud.global_position + Vector3(0, 1.5, 0)
 		var d := cible - yeux
 		if d.length() > 2.0 and (-(m.noeud as Node3D).global_basis.z).normalized().dot(d.normalized()) < 0.3:
@@ -546,6 +572,7 @@ func _process(delta: float) -> void:
 	visible = _oeil_utile and not histoire.occupe()
 	if not visible:
 		return
+	_colonne.offset_top = 14.0 + float(survie.guet.hauteur())
 	var qui := "Personne ne regarde"
 	if String(histoire.interieurs.get("dedans")) != "":
 		var nom := ""
@@ -567,6 +594,7 @@ func _process(delta: float) -> void:
 
 func _interface() -> void:
 	var colonne := VBoxContainer.new()
+	_colonne = colonne
 	colonne.anchor_left = 0.5
 	colonne.anchor_right = 0.5
 	colonne.offset_left = -170

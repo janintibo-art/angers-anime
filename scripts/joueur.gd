@@ -29,10 +29,19 @@ var _tenu := false   # geste en boucle (fouiller) jusqu'à lacher()
 var _fige := 0.0     # secondes pendant lesquelles les commandes de marche sont ignorées
 ## Assis sur un banc : le roi ne bouge plus tant qu'on ne touche pas aux commandes.
 var assis := false
+## Sorte de cachette où il se tient (« massif », « banc »), ou vide ; il est alors « assis ».
+var cachette := ""
 ## Passager du tram : le roi est caché, la caméra suit la rame.
 var passager := false
 ## Affamé ou épuisé (scripts/survie.gd) : on ne peut plus courir.
 var essouffle := false
+## Posture tenue à l'arrêt à la place du repos (« garde », « parer ») ; voir scripts/bagarre.gd.
+var posture := ""
+## Vrai pendant une parade : les pieds ne quittent pas le sol.
+var ancre := false
+## À l'arrêt, le roi reste tourné vers ce point (son adversaire) ; INF : personne.
+var regarde := Vector3.INF
+var _elan := Vector3.ZERO    # recul dû à un coup reçu
 var _epaule := 1.0   # côté de la caméra quand un mur la colle au roi : 1 à droite, -1 à gauche
 var _debout := Vector3.ZERO
 var _forme: CollisionShape3D
@@ -46,7 +55,7 @@ var cam_libre: Camera3D
 
 func _ready() -> void:
 	collision_layer = 2
-	collision_mask = 1
+	collision_mask = 1 | 4   # la ville, et les gens qui se battent (scripts/combattant.gd)
 	floor_max_angle = deg_to_rad(46)
 	floor_snap_length = 0.4
 	safe_margin = 0.02
@@ -160,10 +169,12 @@ func geste(nom: String, fige := 0.0, envers := false) -> void:
 	var anim := corps_visuel.get_meta("anim", null) as AnimationPlayer
 	if anim and anim.has_animation(nom):
 		anim.speed_scale = 1.0
+		if anim.current_animation == nom and not envers:
+			anim.stop(true)   # deux coups de suite : le second repart du début
 		if envers:
 			anim.play_backwards(nom, 0.2)
 		else:
-			anim.play(nom, 0.2)
+			anim.play(nom, 0.2 if fige <= 0.0 or fige > 0.45 else 0.08)
 		_geste = anim.get_animation(nom).length
 		_fige = fige
 		_tenu = false
@@ -182,8 +193,14 @@ func lacher() -> void:
 	_geste = 0.0
 
 
+## Recule sous un coup : une poussée qui s'éteint vite, sans interrompre le geste en cours.
+func pousser(vers: Vector3) -> void:
+	_elan = Vector3(vers.x, 0, vers.z)
+
+
 ## Assoit le roi à l'endroit donné, tourné selon `angle` (rotation du modèle autour de la verticale).
-func asseoir(siege: Vector3, angle: float, debout: Vector3) -> void:
+## `geste` : « assis », « lire » ou « accroupi » ; `baisse` : de combien le modèle descend.
+func asseoir(siege: Vector3, angle: float, debout: Vector3, geste_tenu := "assis", baisse := HAUTEUR_ASSISE) -> void:
 	if assis or passager or camera_libre:
 		return
 	assis = true
@@ -192,11 +209,11 @@ func asseoir(siege: Vector3, angle: float, debout: Vector3) -> void:
 	_forme.disabled = true
 	global_position = siege
 	corps_visuel.rotation.y = angle
-	corps_visuel.position.y = -HAUTEUR_ASSISE
+	corps_visuel.position.y = -baisse
 	var anim := corps_visuel.get_meta("anim", null) as AnimationPlayer
-	if anim and anim.has_animation("assis"):
+	if anim and anim.has_animation(geste_tenu):
 		anim.speed_scale = 1.0
-		anim.play("assis", 0.3)
+		anim.play(geste_tenu, 0.3)
 	_geste = 0.0
 
 
@@ -205,6 +222,7 @@ func se_lever(replacer := true) -> void:
 	if not assis:
 		return
 	assis = false
+	cachette = ""
 	corps_visuel.position.y = 0.0
 	_forme.disabled = false
 	velocity = Vector3.ZERO
@@ -370,7 +388,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	_fige = maxf(_fige - delta, 0.0)
-	var e := Vector2.ZERO if bloque or _fige > 0.0 else _entree()
+	var e := Vector2.ZERO if bloque or ancre or _fige > 0.0 else _entree()
 	var courir: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
 	var vitesse := VITESSE_COURSE if courir and not essouffle else VITESSE_MARCHE
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
@@ -378,12 +396,21 @@ func _physics_process(delta: float) -> void:
 		dir = dir.normalized()
 	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
 	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
-	if is_on_floor() and not bloque and _fige <= 0.0 and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
+	if is_on_floor() and not bloque and not ancre and _fige <= 0.0 and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
 		velocity.y = SAUT
-	move_and_slide()
-	if dir.length() > 0.05:
-		var cible := atan2(-dir.x, -dir.z)
-		corps_visuel.rotation.y = lerp_angle(corps_visuel.rotation.y, cible, 12.0 * delta)
+	if _elan == Vector3.ZERO:
+		move_and_slide()
+	else:
+		var marche := velocity
+		velocity += _elan
+		move_and_slide()
+		velocity = Vector3(marche.x, velocity.y, marche.z)
+		_elan = _elan.move_toward(Vector3.ZERO, 16.0 * delta)
+	var vers := dir
+	if dir.length() <= 0.05 and regarde != Vector3.INF:
+		vers = regarde - global_position
+	if Vector2(vers.x, vers.z).length() > 0.05:
+		corps_visuel.rotation.y = lerp_angle(corps_visuel.rotation.y, atan2(-vers.x, -vers.z), minf(12.0 * delta, 1.0))
 	# Un geste (boire, regarder autour de soi) se joue jusqu'au bout, sauf si l'on repart.
 	var allure := Vector2(velocity.x, velocity.z).length()
 	if _geste > 0.0 and allure < 0.5:
@@ -392,7 +419,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		_geste = 0.0
 		_tenu = false
-		Perso.animer(corps_visuel, allure if is_on_floor() else 0.0)
+		if posture != "" and allure < 0.35 and is_on_floor():
+			Perso.tenir(corps_visuel, posture, 0.15)
+		else:
+			Perso.animer(corps_visuel, allure if is_on_floor() else 0.0)
 	# Filet de sécurité : si on passe sous le sol, on remonte.
 	if global_position.y < -5.0:
 		global_position.y = 2.0

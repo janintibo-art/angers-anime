@@ -6,6 +6,7 @@
   },
   "categories": {
     "arme": "Armes de collection",
+    "contrebande": "Marchandise discrète",
     "manger": "À manger et à boire",
     "tresor": "Trésors de 1456",
     "trouvaille": "Trouvailles à revendre"
@@ -204,6 +205,19 @@
       "poids": 0.4,
       "valeur": 400,
       "texte": "René : « Un dais royal, en réduction. »"
+    },
+    "guignolet": {
+      "nom": "guignolet de contrebande",
+      "categorie": "contrebande",
+      "poids": 0.9,
+      "usage": "Goûter",
+      "gorgee": 15,
+      "texte": "Sans vignette, sans étiquette, sans questions.",
+      "pages": [
+        "René : « Cerise, sucre et regrets. Je reconnais la maison. »",
+        "René : « Une gorgée, pour la science. La bouteille, par politesse. »",
+        "René : « Hélas ! Toujours aussi bon. Toujours aussi imprudent. »"
+      ]
     }
   },
   "boutiques": {
@@ -321,7 +335,8 @@
       "Passante : « Au secours ! Le festival attaque ! »",
       "Passant : « Il est fou ! Il en a une vraie ! »",
       "Passante : « C'est pour la caméra cachée ? Dites-moi que c'est pour la caméra cachée ! »"
-    ]
+    ],
+    "pas_ici_poings": "René : « On ne boxe pas un marchand. On marchande. »"
   },
   "larcin": {
     "vitrines": {
@@ -454,5 +469,138 @@
     "René : « Fort bon. »",
     "René : « Le roi est servi. Il manque les musiciens. »",
     "René : « Cela ne vaut pas un faisan, mais cela se laisse manger. »"
-  ]
+  ],
+  "guet": {
+    "amende": 500,
+    "conseil": "On vous cherche ! Semez-les, puis cachez-vous dans un buisson ou sur un banc (E). Ou battez-vous (R).",
+    "conseil_tactile": "On vous cherche ! Semez-les, puis cachez-vous dans un buisson ou sur un banc. Ou battez-vous.",
+    "sommation": [
+      "Agent du guet : « Halte-là ! Au nom du Guet municipal ! »",
+      "Agente du guet : « Stop ! Vous, là, avec la couronne ! »",
+      "Agent du guet : « Arrêtez-vous ! Je sors de table, je cours mal ! »",
+      "Agente du guet : « Il est là ! Suivez le bruit de casserole ! »"
+    ],
+    "arret": [
+      "Agent du guet : « Je vous arrête. Vous avez le droit de garder la couronne. »",
+      "Agente du guet : « Allez, au poste. Attention à la marche, Majesté. »",
+      "Agent du guet : « Tout ce que vous direz sera raconté à la machine à café. »"
+    ],
+    "oubli": [
+      "Agent du guet : « Plus personne. On rentre, j'ai un rapport à ne pas écrire. »",
+      "Agente du guet : « Comment on perd un type en armure ? Il brillait, pourtant ! »"
+    ],
+    "renforts": [
+      "Agente du guet : « Des renforts ! Le roi nous assomme les collègues ! »"
+    ],
+    "lame": [
+      "Agent du guet : « Monsieur, on range cette épée. C'est un marché, pas une croisade. »",
+      "Agente du guet : « La lame, dans le fourreau. Je compte jusqu'à cinq. »"
+    ],
+    "corvee": "René a astiqué quatorze képis. Le casier est vide, et son honneur aussi.",
+    "cache_massif": [
+      "René : « Un roi ne se cache pas. Il herborise. »",
+      "René : « Chut. Je suis une haie. »"
+    ],
+    "cache_banc": [
+      "René : « Deux trous dans un journal. Mes espions faisaient pareil avec des tapisseries. »",
+      "René : « La météo annonce des képis, puis une éclaircie. »"
+    ],
+    "cache_vu": [
+      "Agente du guet : « On vous a vu, Monsieur. La couronne dépasse. »"
+    ]
+  },
+  "bagarre": {
+    "sommation": [
+      "Loubard : « La bourse, papy. Nous, on est les Écorcheurs. »\nRené : « Encore vous ? On vous avait dissous en 1445 ! »",
+      "Loubard : « File tes sous, le musée. »\nRené : « Le musée vous salue, et garde ses sous. »"
+    ],
+    "sommation_dette": [
+      "Loubard : « Tonton Griotte pleure ses bouteilles. Nous, on essuie les larmes. Et on encaisse. »"
+    ],
+    "paye": [
+      "Loubard : « Merci, chef. Joli costume. »\nRené : « C'est ainsi qu'on finance les guerres. Des deux côtés. »"
+    ],
+    "sans_le_sou": [
+      "Loubard : « T'as rien ? Un roi ? Ça me fait de la peine. Allez, on s'en va. »"
+    ],
+    "refus": [
+      "Loubard : « Ah ! Il veut danser, le monarque ! »",
+      "René : « La bourse, non. La leçon, volontiers. »"
+    ],
+    "victoire": [
+      "Loubard : « Aïe ! Il tape comme un conseil de discipline ! »\nRené : « Ils ont laissé tomber de la monnaie. J'y vois un hommage. »",
+      "René : « Les Écorcheurs ne sont plus ce qu'ils étaient. Les baguettes non plus. »"
+    ],
+    "detrousse": [
+      "Loubard : « Dors bien, Majesté. On garde la monnaie. »"
+    ],
+    "semes": [
+      "Loubard : « Laisse tomber. Il court en armure, j'ai honte pour nous. »"
+    ],
+    "guet_en_vue": [
+      "Loubard : « Le guet ! On décampe ! »"
+    ],
+    "passant_frappe": [
+      "René : « Pardon. Je visais l'époque. »",
+      "Passant : « Il m'a tapé ! Du plat ! C'est encore plus vexant ! »",
+      "Passante : « Je vois des étoiles. Et une couronne. C'est grave ? »"
+    ],
+    "passant_battu": [
+      "René : « Elle se battait mieux que mon connétable. »"
+    ],
+    "passant_gagne": [
+      "Passante : « Et ça, c'est pour la gabelle ! »\nRené : « Que transporte ce sac ? Une enclume ? »"
+    ]
+  },
+  "racket": {
+    "chances": {
+      "paie": 48,
+      "appelle": 20,
+      "rit": 12,
+      "riposte": 8,
+      "fuit": 12
+    },
+    "paie": [
+      "Passant : « Prenez tout ! Sauf la carte de fidélité ! »\nRené : « La gabelle vous remercie. »",
+      "Passante : « C'est une taxe sur quoi ? »\nRené : « Sur le trottoir, madame. »",
+      "Passant : « Vous rendez la monnaie ? »\nRené : « Un impôt ne rend jamais la monnaie. »"
+    ],
+    "appelle": [
+      "Passante : « Allô, le guet ? Un roi me rackette. Oui, un roi. Non, je n'ai pas bu ! »",
+      "Passant : « Au voleur ! Il a une couronne et des poings ! »"
+    ],
+    "rit": [
+      "Passant : « La dîme ? Ha ha ! Excellent ! Et les photos, c'est combien ? »\nRené : « Mon autorité baisse. »",
+      "Passante : « La gabelle ? C'est pour une caméra cachée ? Je suis bien coiffée ? »\nRené : « Mon peuple est joyeux. C'est très gênant. »"
+    ],
+    "riposte": [
+      "Passante : « Moi, monsieur, j'ai fait dix ans de judo et deux divorces. »"
+    ],
+    "fuit": [
+      "René : « On fuit l'impôt. Rien n'a changé. »"
+    ],
+    "deja": [
+      "René : « Celui-ci a déjà payé. Deux fois, ce serait de la politique. »"
+    ]
+  },
+  "trafic": {
+    "prix": 400,
+    "prime": 600,
+    "valeur": 500,
+    "en_civil": 12,
+    "depart": "Trois bouteilles dans le sac. Cherchez les passants qui ont une cerise au-dessus de la tête, et livrez-les loin des képis.",
+    "trop_lourd": "Le sac est trop lourd pour trois bouteilles.",
+    "vendu": [
+      "Passante : « La cerise ? C'est pour mon clafoutis. Un gros clafoutis. »",
+      "Passant : « Chut ! Ma belle-mère croit que c'est du vinaigre. »",
+      "Passant : « Livré en armure ? Le service royal, quoi. »"
+    ],
+    "civil": [
+      "Passant : « Merci bien. Guet municipal, en civil. Belle journée, non ? »\nRené : « Elle l'était. »",
+      "Passante : « Merci. Guet municipal, brigade des fruits rouges. »\nRené : « On ne peut donc plus se fier à une cerise. »"
+    ],
+    "flagrant": [
+      "Agente du guet : « C'est quoi, cette bouteille ? Du sirop ? À d'autres ! »"
+    ]
+  }
 }

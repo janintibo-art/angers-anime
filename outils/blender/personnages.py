@@ -258,6 +258,94 @@ def construire_maillage(p):
         for sx in (1, -1):
             m.tube((sx * 0.092, -0.01, 1.715), (sx * 0.128, -0.01, 1.850), 0.056, 0.0, noir, "tete", 8, 0.55)
             m.tube((sx * 0.092, 0.012, 1.720), (sx * 0.122, 0.010, 1.818), 0.036, 0.0, p.get("accent", 0xF07CA8), "tete", 8, 0.45)
+    elif coiffure == "kepi":
+        # Képi du guet (brigade fictive) : bandeau orange, plateau penché vers l'avant, étoile dorée.
+        drap, bandeau = p.get("accent", 0x3A3F8A), p.get("accent2", 0xE8663C)
+        m.tube((0, -0.012, 1.630), (0, -0.008, 1.690), 0.180, 0.178, bandeau, "tete", 16)
+        m.tube((0, -0.008, 1.690), (0, 0.012, 1.800), 0.178, 0.158, drap, "tete", 16)
+        m.boule((0, 0.012, 1.800), (0.158, 0.158, 0.022), drap, "tete", 16, 6)
+        m.boule((0, 0.160, 1.632), (0.125, 0.105, 0.014), 0x1E1F2A, "tete", 14, 4)
+        for z in (1.632, 1.690):
+            m.tube((0, -0.010, z - 0.004), (0, -0.010, z + 0.004), 0.183, 0.183, 0xF2C94C, "tete", 16)
+        m.boule((0, 0.172, 1.735), (0.030, 0.014, 0.030), 0xF2C94C, "tete", 8, 6)
+        if p.get("chignon_bas"):
+            m.boule((0, -0.165, 1.545), (0.075, 0.065, 0.070), cheveux, "tete", 10, 8)
+        else:
+            for k in range(5):
+                x = -0.11 + k * 0.055
+                m.tube((x, -0.13, 1.52), (x * 1.2, -0.19, 1.43), 0.045, 0.0, cheveux, "tete", 6)
+    elif coiffure == "iroquois":
+        # Crête de loubard, côtés rasés.
+        crete = p.get("accent", 0xF23C8C)
+        for k in range(8):
+            a = 0.62 + k * 0.33
+            y, z = 0.150 * math.cos(a), 0.165 * math.sin(a)
+            m.tube((0, y * 0.88 - 0.012, 1.588 + z * 0.88), (0, y * 1.95 - 0.012, 1.588 + z * 1.95), 0.045, 0.004, crete, "tete", 6)
+    elif coiffure == "casserole":
+        # L'autre loubard porte une casserole en guise de heaume, manche vers l'arrière.
+        acier = p.get("accent", 0xB9C4D8)
+        m.tube((0, -0.012, 1.640), (0, -0.012, 1.790), 0.186, 0.180, acier, "tete", 18)
+        m.tube((0, -0.012, 1.634), (0, -0.012, 1.650), 0.194, 0.194, 0x8E98AE, "tete", 18)
+        m.tube((0, -0.180, 1.715), (0, -0.420, 1.760), 0.020, 0.017, 0x2A2A30, "tete", 8)
+        m.boule((0, -0.430, 1.762), (0.022, 0.022, 0.022), 0x2A2A30, "tete", 8, 6)
+        for k in range(5):
+            x = -0.11 + k * 0.055
+            m.tube((x, -0.13, 1.54), (x * 1.3, -0.20, 1.40), 0.048, 0.0, cheveux, "tete", 6)
+    elif coiffure == "feutre":
+        # Chapeau mou de conspirateur, bord baissé sur les yeux, ruban et deux cerises.
+        feutre = p.get("accent", 0x5A1E2A)
+        m.tube((0, 0.012, 1.655), (0, 0.004, 1.672), 0.285, 0.275, feutre, "tete", 20)
+        m.tube((0, 0.0, 1.668), (0, 0.0, 1.810), 0.178, 0.140, feutre, "tete", 16)
+        for sx in (1, -1):
+            m.boule((sx * 0.055, 0.010, 1.810), (0.072, 0.125, 0.034), feutre, "tete", 10, 6)
+        m.tube((0, 0.0, 1.674), (0, 0.0, 1.710), 0.181, 0.172, p.get("accent2", 0x1E1A22), "tete", 16)
+        for sx in (0.115, 0.158):
+            m.boule((sx, 0.105, 1.700 + 0.018 * (sx > 0.13)), (0.026, 0.026, 0.026), 0xE0243A, "tete", 8, 6)
+            m.tube((sx, 0.105, 1.715), (0.140, 0.100, 1.775), 0.005, 0.004, 0x4F8F3E, "tete", 5)
+        for k in range(5):
+            x = -0.11 + k * 0.055
+            m.tube((x, -0.13, 1.54), (x * 1.2, -0.19, 1.42), 0.045, 0.0, cheveux, "tete", 6)
+    if p.get("uniforme"):
+        # Tunique du guet : col montant, baudrier croisé blanc, deux rangs de boutons, ceinturon.
+        teinte = p["uniforme"]
+        m.tube((0, 0, 1.352), (0, 0, 1.398), 0.062, 0.058, teinte, "torse", 12)
+        m.tube((0, 0, 0.965), (0, 0, 1.000), 0.166, 0.164, 0xF6F4EE, "bassin", 14, 0.74)
+        m.boule((0, 0.122, 0.983), (0.026, 0.010, 0.022), 0xF2C94C, "bassin", 8, 6)
+        for z in (1.09, 1.16, 1.23):
+            for sx in (1, -1):
+                m.boule((sx * (0.050 + 0.10 * (z - 1.05)), 0.106 + 0.05 * (z - 1.09), z), (0.0125, 0.008, 0.0125), 0xF2C94C, "torse", 8, 5)
+        for sx in (1, -1):
+            m.boule((sx * 0.192, 0, 1.355), (0.062, 0.062, 0.018), 0xF2C94C, "torse", 10, 5)
+            m.tube((sx * 0.243, 0.018, 0.815), (sx * 0.246, 0.022, 0.775), 0.047, 0.044, teinte, "avant_bras_" + ("G" if sx > 0 else "D"), 10)
+            m.boule((sx * 0.247, 0.03, 0.742), (0.041, 0.050, 0.061), 0xF6F4EE, "avant_bras_" + ("G" if sx > 0 else "D"), 8, 6)
+    if p.get("sifflet"):
+        # Le sifflet au bout de son cordon, et une écharpe de cheffe en travers du buste.
+        m.tube((0.035, 0.070, 1.385), (0.012, 0.128, 1.215), 0.005, 0.005, 0xF6F4EE, "torse", 5)
+        m.boule((0.010, 0.140, 1.200), (0.024, 0.016, 0.020), 0xF2C94C, "torse", 8, 6)
+        m.tube((0.010, 0.144, 1.206), (0.010, 0.176, 1.214), 0.008, 0.008, 0xF2C94C, "torse", 6)
+        for k in range(7):
+            t0, t1 = k / 7.0, (k + 1) / 7.0
+            a = (0.155 - 0.30 * t0, 0.045 + 0.075 * math.sin(math.pi * t0), 1.335 - 0.32 * t0)
+            b = (0.155 - 0.30 * t1, 0.045 + 0.075 * math.sin(math.pi * t1), 1.335 - 0.32 * t1)
+            m.tube(a, b, 0.030, 0.030, 0xE8663C, "torse", 6, 0.45)
+    if p.get("manteau"):
+        # Long pardessus : le pan descend sous les genoux, col relevé, deux boutons.
+        teinte = p["manteau"]
+        m.tube((0, 0, 0.36), (0, 0, 1.00), 0.240, 0.176, teinte, "bassin", 16, 0.82)
+        for sx in (1, -1):
+            m.boule((sx * 0.075, 0.020, 1.395), (0.050, 0.085, 0.055), teinte, "torse", 10, 6)
+        for z in (1.08, 1.20):
+            m.boule((0.028, 0.112 + 0.05 * (z - 1.08), z), (0.014, 0.008, 0.014), 0x2A1E1A, "torse", 8, 5)
+    if p.get("clous"):
+        # Blouson clouté et collier à pointes.
+        for k in range(9):
+            a = 2 * math.pi * k / 9
+            m.tube((0.058 * math.cos(a), 0.058 * math.sin(a), 1.392), (0.092 * math.cos(a), 0.092 * math.sin(a), 1.398), 0.012, 0.0, 0xD8DCE8, "torse", 5)
+        m.tube((0, 0, 1.378), (0, 0, 1.408), 0.058, 0.056, 0x1E1A22, "torse", 12)
+        for sx in (1, -1):
+            for k in range(3):
+                m.tube((sx * (0.150 + 0.034 * k), 0.02, 1.376 - 0.014 * k), (sx * (0.158 + 0.040 * k), 0.02, 1.420 - 0.016 * k), 0.012, 0.0, 0xD8DCE8, "torse", 5)
+        m.tube((0.02, 0.112, 1.03), (0.05, 0.118, 1.27), 0.006, 0.006, 0xD8DCE8, "torse", 5)
     if p.get("barbe"):
         # Longue barbe en pointe, qui bouge avec la tête.
         m.boule((0, 0.085, 1.450), (0.105, 0.070, 0.062), cheveux, "tete", 12, 8)
@@ -481,6 +569,21 @@ PERSONNAGES = {
                       accent=0xE8B830, col=0xF2F2F2, chaussure=0x1E1A22, iris=0x3A2A22),
     "souffleur": dict(peau=0xFFE0C8, haut=0x26262C, bas=0x26262C, cheveux=0x6B4F3A, coiffure="beret", accent=0x8A2E2E, lunettes=0x3A2A22,
                       col=0x26262C, chaussure=0x1E1A22, iris=0x4A5A6A, manches_courtes=False),
+    # Le guet (brigade fictive et maladroite) : deux agents et la Brigadière Sifflet.
+    "guet_a": dict(peau=0xFFE0C8, haut=0x3A3F8A, bas=0x26284E, cheveux=0x5A3A2A, coiffure="kepi", accent=0x3A3F8A, accent2=0xE8663C,
+                   uniforme=0xE8663C, moustache=True, col=0xE8663C, chaussure=0x1E1A22, iris=0x3A6A4A),
+    "guet_b": dict(peau=0x8E5E3E, haut=0x3A3F8A, bas=0x26284E, cheveux=0x1E1A22, coiffure="kepi", accent=0x3A3F8A, accent2=0xE8663C,
+                   uniforme=0xE8663C, col=0xE8663C, chaussure=0x1E1A22, iris=0x2A1E1A, chignon_bas=True),
+    "brigadiere": dict(peau=0xF2D2B8, haut=0x3A3F8A, bas=0xF6F4EE, cheveux=0xC8502E, coiffure="kepi", accent=0xE8663C, accent2=0x3A3F8A,
+                       uniforme=0xF2C94C, col=0xF2C94C, chaussure=0x1E1A22, iris=0x3A7A6A, chignon_bas=True, sifflet=True),
+    # Les Écorcheurs (fictifs) : deux loubards armés de baguettes rassises.
+    "loubard_a": dict(peau=0xF2C9A5, haut=0x26222E, bas=0x5A6E9A, cheveux=0x4A3A3A, coiffure="iroquois", accent=0xF23C8C, clous=True,
+                      chaussure=0x8A2E2E, iris=0x5A8A3A, col=0x26222E),
+    "loubard_b": dict(peau=0xFFE0C8, haut=0x7A2E2E, bas=0x2A2A30, cheveux=0xD8A83A, coiffure="casserole", accent=0xB9C4D8, clous=True,
+                      chaussure=0x1E1A22, iris=0x3A5A9A, col=0x26222E, barbe=True),
+    # Tonton Griotte (fictif), marchand de guignolet de contrebande.
+    "griotte": dict(peau=0xF2C9A5, haut=0x6B5238, bas=0x2A2A30, cheveux=0x3A2A22, coiffure="feutre", accent=0x5A1E2A, accent2=0x1E1A22,
+                    manteau=0x6B5238, moustache=True, lunettes=0x1E1A22, col=0x6B5238, chaussure=0x1E1A22, iris=0x3A2A22),
     "passant_7": dict(peau=0xC99773, haut=0xF08A4B, bas=0x26303F, cheveux=0x3A4E9A, coiffure="carre", manches_courtes=True, short=True),
 }
 

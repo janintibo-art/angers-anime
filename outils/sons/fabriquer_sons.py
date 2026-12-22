@@ -270,6 +270,67 @@ def medieval():
     return piste[: int(duree * SR)]
 
 
+def poursuite():
+    """Course-poursuite, façon galop de foire : ré mineur, 164 bpm, pompe basse et accordéon,
+    caisse claire aux balais, une flûte moqueuse qui répond. 24 mesures, bouclées sans couture."""
+    bpm, mesures = 164, 24
+    temps = 60 / bpm
+    duree = mesures * 4 * temps
+    piste = np.zeros((int(duree * SR) + SR, 2))
+    # Demi-tons depuis le la 440 : basse, puis notes de l'accord (ré m, sol m, la 7, si b, fa, do).
+    rem, solm, la7 = (-31, [-7, -4, 0]), (-26, [-7, -2, 1]), (-24, [-8, -5, -2])
+    sib, fa, do = (-23, [-7, -4, 1]), (-28, [-4, 0, 3]), (-33, [-5, -2, 3])
+    grille = [rem, rem, solm, la7, rem, sib, la7, rem,
+              fa, do, fa, la7, rem, solm, la7, la7,
+              rem, rem, solm, la7, rem, sib, la7, rem]
+    # Une croche par case ; None : silence.
+    a = [[5, 4, 5, 8, 12, 8, 5, 4], [5, None, 5, None, 8, 5, None, 5], [10, 8, 10, 13, 17, 13, 10, 8], [7, 8, 7, 4, 7, None, 4, None],
+         [5, 4, 5, 8, 12, 8, 5, 4], [13, 12, 13, 8, 5, None, 8, None], [7, 4, 7, 10, 12, 10, 7, 4], [5, None, 8, None, 5, None, None, None]]
+    b = [[8, None, 12, 8, 15, None, 12, None], [7, None, 10, 7, 15, None, 10, None], [8, 10, 12, 13, 15, 13, 12, 10], [12, None, 11, None, 12, None, 7, None],
+         [17, 16, 17, 12, 8, None, 12, None], [13, 12, 13, 10, 5, None, 10, None], [4, 5, 7, 8, 9, 10, 11, 12], [13, None, 12, None, 10, None, 7, None]]
+    r = np.random.default_rng(31)
+    for m in range(mesures):
+        basse, accord = grille[m]
+        t0 = m * 4 * temps
+        quinte = basse + 7 if basse < -26 else basse - 5
+        for k, n in enumerate((basse, quinte, basse, quinte)):
+            poser(piste, corde(note_hz(n + 12), temps * 0.85, 0.75, 0.35, graine=m * 4 + k), t0 + k * temps, -0.1)
+        for k in range(4):
+            for i, n in enumerate(accord):
+                poser(piste, accordeon(note_hz(n + 12), temps * 0.32, 0.13), t0 + (k + 0.5) * temps, -0.35 + 0.1 * i)
+        motif = b[m % 8] if 8 <= m < 16 else a[m % 8]
+        for k, n in enumerate(motif):
+            if n is None:
+                continue
+            tenue = temps * (0.42 if k + 1 < 8 and motif[k + 1] is not None else 0.8)
+            if 8 <= m < 16:
+                poser(piste, flute(note_hz(n), tenue + 0.05, 0.34), t0 + k * 0.5 * temps, 0.3)
+            else:
+                poser(piste, accordeon(note_hz(n), tenue, 0.36), t0 + k * 0.5 * temps, 0.2)
+                if m >= 16:
+                    poser(piste, cloche(note_hz(n + 12), temps * 0.7, 0.10), t0 + k * 0.5 * temps, 0.5)
+        if m % 4 == 3 and m < 16:
+            # La flûte ricane au bout de la phrase.
+            for k, n in enumerate((19, 17, 19, 17)):
+                poser(piste, flute(note_hz(n), temps * 0.24, 0.22), t0 + (3 + 0.25 * k) * temps, 0.6)
+        for k in range(8):
+            fort = 0.24 if k % 2 == 1 else 0.10
+            poser(piste, passe_haut(caisse(0.09, fort * r.uniform(0.85, 1.1), graine=500 + k + m * 8, coupure=7500), 900), t0 + k * 0.5 * temps, 0.35)
+        if m % 8 == 7:
+            for k in range(6):
+                poser(piste, passe_haut(caisse(0.08, 0.10 + 0.03 * k, graine=900 + k + m, coupure=7000), 700), t0 + (3 + k / 6) * temps, 0.2)
+        for k in (0, 2):
+            poser(piste, grosse(64, 0.22, 0.42), t0 + k * temps, 0)
+    # Ce qui dépasse de la fin revient au début, puis un écho circulaire : la boucle ne s'entend pas.
+    n = int(duree * SR)
+    reste = piste[n:].copy()
+    piste = piste[:n]
+    piste[: len(reste)] += reste
+    for retard, force in ((0.065, 0.18), (0.130, 0.10)):
+        piste += np.roll(piste[:, ::-1], int(retard * SR), axis=0) * force
+    return piste
+
+
 # --- Jingles ------------------------------------------------------------------------
 
 def jingle(notes, ecart=0.11, instrument=cloche, tenue=1.2):
@@ -598,6 +659,162 @@ def guet():
     return s
 
 
+# --- Le guet, la bagarre ---------------------------------------------------------------
+
+def sifflet():
+    """Sifflet à roulette : un coup bref, un coup long, et la bille qui tourne dedans."""
+    r = np.random.default_rng(81)
+    morceaux = []
+    for d in (0.15, 0.62):
+        t = t_(d)
+        bille = np.sin(2 * np.pi * 37 * t + 0.6 * np.sin(2 * np.pi * 5 * t))
+        f = 2320 * (1 + 0.013 * bille) * (1 - 0.07 * np.exp(-t * 70))
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        s = np.sin(ph) + 0.55 * np.sin(ph * 1.083) + 0.18 * np.sin(2 * ph)
+        s += passe_haut(r.normal(0, 1, len(t)), 2200) * 0.22
+        s *= 0.66 + 0.34 * bille
+        s *= np.minimum(1, t / 0.012) * np.minimum(1, (d - t) / 0.045)
+        morceaux += [s, np.zeros(int(0.055 * SR))]
+    return np.concatenate(morceaux)
+
+
+def partiels(freqs, duree, chute, graine=0):
+    """Un objet qu'on frappe : des sinus inharmoniques, les aigus s'éteignent plus vite."""
+    t = t_(duree)
+    r = np.random.default_rng(graine)
+    s = np.zeros_like(t)
+    for k, f in enumerate(freqs):
+        s += np.sin(2 * np.pi * f * t + r.uniform(0, 6)) * np.exp(-t * chute * (1 + 0.45 * k)) / (1 + 0.5 * k)
+    return s * np.minimum(1, t / 0.001) * np.minimum(1, (duree - t) / 0.03)
+
+
+def ajouter(s, son, debut):
+    d = int(debut * SR)
+    m = min(len(son), len(s) - d)
+    s[d:d + m] += son[:m]
+
+
+def menottes():
+    """Cric-cric-clac, deux fois."""
+    s = np.zeros(int(0.95 * SR))
+    for main, depart in enumerate((0.02, 0.40)):
+        for k in range(9):
+            cran = partiels((3100 + 90 * k, 5200, 7300), 0.03, 170, graine=k)
+            ajouter(s, cran * 0.35, depart + 0.017 * k)
+        ajouter(s, partiels((1850, 2960, 4420), 0.25, 26, graine=20 + main), depart + 0.17)
+        ajouter(s, caisse(0.03, 0.8, graine=40 + main, coupure=5000), depart + 0.17)
+    return s
+
+
+def grille_fermee():
+    """La porte de la cellule : elle grince, puis elle claque."""
+    s = np.zeros(int(1.9 * SR))
+    t = t_(0.42)
+    f = 610 + 260 * (t / 0.42) ** 2 + 26 * np.sin(2 * np.pi * 23 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    grince = passe_haut(np.sign(np.sin(ph)) * 0.4 + np.sin(2.01 * ph), 500)
+    grince *= np.sin(np.pi * t / 0.42) ** 0.6 * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
+    ajouter(s, passe_bas(grince, 3000) * 0.28, 0.02)
+    ajouter(s, partiels((196, 311, 468, 733, 1090, 1610), 1.35, 3.4, graine=83), 0.47)
+    ajouter(s, grosse(70, 0.35, 1.3), 0.47)
+    ajouter(s, caisse(0.06, 0.9, graine=84, coupure=3500), 0.47)
+    ajouter(s, partiels((2150, 3380), 0.12, 45, graine=85) * 0.4, 0.60)
+    return s
+
+
+def feuillage():
+    """Des branches qu'on écarte pour s'accroupir dedans."""
+    r = np.random.default_rng(86)
+    n = int(0.85 * SR)
+    t = np.arange(n) / SR
+    vent = passe_haut(r.normal(0, 1, n), 2300)
+    bosses = np.zeros(n)
+    for centre, large, force in ((0.12, 0.05, 1.0), (0.27, 0.06, 0.7), (0.42, 0.05, 0.9), (0.62, 0.07, 0.4)):
+        bosses += force * np.exp(-((t - centre) / large) ** 2)
+    s = vent * bosses * (0.75 + 0.25 * r.random(n))
+    for i in (0.10, 0.24, 0.40, 0.44):
+        ajouter(s, caisse(0.018, 1.6, graine=int(i * 100), coupure=3000), i)
+    return s
+
+
+def verre():
+    """Des bouteilles qui se cognent dans un sac."""
+    s = np.zeros(int(0.75 * SR))
+    for k, (i, f) in enumerate(((0.02, 1880), (0.11, 2230), (0.25, 2010))):
+        ajouter(s, partiels((f, f * 2.32, f * 3.94), 0.42, 13, graine=k) * (1.0 - 0.22 * k), i)
+    return s
+
+
+def rire():
+    """Un rire de dessin animé : six « ha » qui dégringolent."""
+    r = np.random.default_rng(87)
+    s = np.zeros(int(1.25 * SR))
+    for k in range(6):
+        d = 0.115
+        t = t_(d)
+        f0 = 245 * (1.12 - 0.055 * k) * (1 + 0.10 * np.sin(np.pi * t / d))
+        ph = np.cumsum(f0) / SR
+        source = 2 * (ph % 1.0) - 1
+        voix = sum(a * (passe_bas(passe_haut(source, f * 0.82), f * 1.18)) for f, a in ((780, 1.0), (1250, 0.7), (2600, 0.25)))
+        voix *= np.sin(np.pi * t / d) ** 0.7
+        souffle = passe_bas(passe_haut(r.normal(0, 1, int(0.045 * SR)), 900), 3200) * 0.10
+        ajouter(s, souffle, 0.02 + 0.185 * k)
+        ajouter(s, voix * (1.0 - 0.09 * k), 0.055 + 0.185 * k)
+    return s
+
+
+def coup_poing():
+    """PAF : un claquement sec sur un gros coussin."""
+    s = np.zeros(int(0.30 * SR))
+    ajouter(s, caisse(0.05, 1.0, graine=88, coupure=3800), 0.0)
+    ajouter(s, passe_haut(caisse(0.018, 0.9, graine=89, coupure=8000), 1500), 0.0)
+    ajouter(s, grosse(92, 0.22, 1.3), 0.004)
+    return s
+
+
+def coup_lame():
+    """BONK : le plat de la lame sur un crâne de dessin animé, entre la casserole et la cloche."""
+    s = np.zeros(int(0.75 * SR))
+    t = t_(0.7)
+    tombe = 1 + 0.10 * np.exp(-t * 28)
+    for k, f in enumerate((388, 655, 1013, 1642)):
+        ph = 2 * np.pi * np.cumsum(f * tombe) / SR
+        s[: len(t)] += np.sin(ph) * np.exp(-t * (7 + 5 * k)) / (1 + 0.55 * k)
+    ajouter(s, grosse(120, 0.12, 0.8), 0.0)
+    ajouter(s, caisse(0.02, 0.7, graine=90, coupure=5000), 0.0)
+    return s
+
+
+def coup_mousse():
+    """BOING : un gros boudin de mousse qui s'écrase et rebondit."""
+    s = np.zeros(int(0.42 * SR))
+    ajouter(s, caisse(0.07, 1.0, graine=91, coupure=1300), 0.0)
+    t = t_(0.36)
+    f = 150 + 85 * np.exp(-t * 9) + 26 * np.sin(2 * np.pi * 17 * t) * np.exp(-t * 5)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    ressort = (np.sin(ph) + 0.35 * np.sin(2 * ph) + 0.12 * np.sin(3 * ph)) * np.exp(-t * 11)
+    ajouter(s, ressort * 0.75, 0.012)
+    return s
+
+
+def parade():
+    """TING : la parade au bon moment, claire et longue."""
+    s = np.zeros(int(1.1 * SR))
+    ajouter(s, partiels((1760, 2794, 4435, 5920), 1.05, 4.2, graine=92), 0.0)
+    ajouter(s, partiels((3520, 5588), 0.7, 7, graine=93) * 0.35, 0.05)
+    ajouter(s, caisse(0.012, 0.8, graine=94, coupure=9000), 0.0)
+    return s
+
+
+def etoiles():
+    """Les petites étoiles tournent autour de la tête."""
+    s = np.zeros(int(2.0 * SR))
+    for k, n in enumerate((19, 26, 22, 28, 24, 31, 26, 22, 19)):
+        ajouter(s, cloche(note_hz(n), 0.7, 0.8 * (1 - 0.07 * k)), 0.02 + 0.135 * k)
+    t = np.arange(len(s)) / SR
+    return s * (0.8 + 0.2 * np.sin(2 * np.pi * 6.5 * t))
+
+
 def main():
     dossier = sys.argv[1] if len(sys.argv) > 1 else "sons"
     voulus = sys.argv[2:]
@@ -609,6 +826,7 @@ def main():
         ("musique_ville_nuit", lambda: ville_nuit(), True, grande),
         ("musique_theatre", lambda: theatre(), True, grande),
         ("musique_cinematique", lambda: medieval(), True, grande),
+        ("musique_poursuite", lambda: poursuite(), True, "volume=0.55"),
         ("jingle_quete", lambda: jingle([0, 4, 7, 12, 16], 0.12), True, reverb),
         ("jingle_objet", lambda: jingle([7, 12, 19], 0.08, tenue=0.9), True, reverb),
         ("jingle_bon", lambda: jingle([12, 19], 0.07, tenue=0.6), True, None),
@@ -633,6 +851,17 @@ def main():
         ("poignee", lambda: cliquetis([0.02, 0.07, 0.24, 0.29], 75), False, None),
         ("fouille", fouille, False, None),
         ("guet", guet, False, reverb),
+        ("sifflet", sifflet, False, reverb),
+        ("menottes", menottes, False, None),
+        ("grille", grille_fermee, False, grande),
+        ("feuillage", feuillage, False, None),
+        ("verre", verre, False, None),
+        ("rire", rire, False, None),
+        ("coup_poing", coup_poing, False, None),
+        ("coup_lame", coup_lame, False, None),
+        ("coup_mousse", coup_mousse, False, None),
+        ("parade", parade, False, reverb),
+        ("etoiles", etoiles, False, reverb),
         ("de", lambda: cliquetis([0.02, 0.15, 0.25, 0.33, 0.39, 0.43], 78, 3400), False, None),
         ("saut", lambda: pas(90) * 0.6, False, None),
         ("atterrissage", lambda: np.concatenate([pas(91) + pas(92), np.zeros(1000)]), False, None),

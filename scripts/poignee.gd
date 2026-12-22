@@ -1,5 +1,5 @@
 extends SkeletonModifier3D
-## Main droite du roi fermée sur la poignée d'une arme. Passe après les animations : la marche,
+## Main du roi fermée sur la poignée d'une arme (la droite), ou en poing (les deux). Passe après les animations : la marche,
 ## la course et le repos restent ceux du modèle, seuls les doigts et le poignet changent.
 ## Les angles viennent du squelette au repos, aucun chiffre n'est propre au modèle.
 
@@ -13,6 +13,7 @@ var prise := 0.0
 ## 0 : le poignet suit l'animation, 1 : la lame est tournée vers l'avant du roi.
 var oriente := 0.0
 
+var _cote := "Right"
 var _main := -1
 var _avant_bras := -1
 var _travers := Vector3.ZERO   # de l'auriculaire vers l'index : le sens de la lame
@@ -22,12 +23,13 @@ var _fermes := {}              # os du doigt -> rotation, poing fermé
 
 
 ## Prépare la prise. Faux si le squelette n'a pas les os attendus.
-func installer(sk: Skeleton3D) -> bool:
-	_main = sk.find_bone(P + "RightHand")
-	_avant_bras = sk.find_bone(P + "RightForeArm")
-	var index := sk.find_bone(P + "RightHandIndex1")
-	var petit := sk.find_bone(P + "RightHandPinky1")
-	var milieu := sk.find_bone(P + "RightHandMiddle1")
+func installer(sk: Skeleton3D, cote := "Right") -> bool:
+	_cote = cote
+	_main = sk.find_bone(P + cote + "Hand")
+	_avant_bras = sk.find_bone(P + cote + "ForeArm")
+	var index := sk.find_bone(P + cote + "HandIndex1")
+	var petit := sk.find_bone(P + cote + "HandPinky1")
+	var milieu := sk.find_bone(P + cote + "HandMiddle1")
 	if _main < 0 or _avant_bras < 0 or index < 0 or petit < 0 or milieu < 0:
 		return false
 	var poignet := sk.get_bone_global_rest(_main)
@@ -35,13 +37,15 @@ func installer(sk: Skeleton3D) -> bool:
 	_doigts = sk.get_bone_global_rest(milieu).origin - poignet.origin
 	_doigts = (_doigts - _travers * _doigts.dot(_travers)).normalized()
 	_paume = _travers.cross(_doigts)
+	# La main gauche est le reflet de la droite : mêmes axes, rotations opposées.
+	var sens := 1.0 if cote == "Right" else -1.0
 	for nom in DOIGTS:
 		for k in 3:
-			_plier(sk, "RightHand%s%d" % [nom, k + 1], _travers, float(DOIGTS[nom][k]))
+			_plier(sk, "%sHand%s%d" % [cote, nom, k + 1], _travers, sens * float(DOIGTS[nom][k]))
 	# Le pouce passe devant la paume, puis se replie sur les autres doigts.
-	_plier(sk, "RightHandThumb1", -_doigts, 0.95)
-	_plier(sk, "RightHandThumb2", (-_travers - _doigts).normalized(), 0.55)
-	_plier(sk, "RightHandThumb3", -_travers, 0.65)
+	_plier(sk, cote + "HandThumb1", -_doigts, sens * 0.95)
+	_plier(sk, cote + "HandThumb2", (-_travers - _doigts).normalized(), sens * 0.55)
+	_plier(sk, cote + "HandThumb3", -_travers, sens * 0.65)
 	return true
 
 

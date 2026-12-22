@@ -1,47 +1,64 @@
-"""Fabrique les voix du jeu avec Piper (synthèse vocale libre), dans sons/voix/<empreinte>.ogg.
+"""Fabrique les voix du jeu par synthèse vocale, dans sons/voix/<empreinte>.ogg.
 
-Usage : python3 outils/voix/fabriquer_voix.py <dossier des voix .onnx> [dossier du projet]
+Usage : python3 outils/voix/fabriquer_voix.py <dossier des modèles> [dossier du projet] [--refaire "Nom;Nom"]
 
-Voix utilisées (https://huggingface.co/rhasspy/piper-voices, fr_FR) :
-  siwis-medium (CC BY 4.0), upmc-medium (CC BY-SA 4.0), mls-medium (CC BY 4.0).
+Seules les répliques sans fichier sont fabriquées ; --refaire refait toutes celles des
+personnages cités. Il faut ffmpeg, et deux moteurs qui tournent sans carte graphique :
+  Piper (pip install piper-tts), modèles fr_FR de https://huggingface.co/rhasspy/piper-voices :
+    siwis-medium (CC BY 4.0) et upmc-medium (CC BY-SA 4.0), fichiers .onnx et .onnx.json.
+    Surtout pas les voix « mls » : sur des phrases courtes, elles parlent un charabia.
+  Supertonic 3 (pip install supertonic), https://huggingface.co/Supertone/supertonic-3
+    (OpenRAIL-M), dans le sous-dossier « supertonic-3 ». Dix timbres, M1 à M5 et F1 à F5,
+    que l'on peut mélanger : « M2+M4 ».
+
 L'empreinte est calculée comme dans scripts/sons.gd : md5("Nom|réplique")[:16].
-Il faut ffmpeg pour l'encodage en ogg.
+Après chaque changement : python3 outils/voix/ecouter_voix.py (reconnaissance vocale).
 """
 import hashlib, io, json, os, re, subprocess, sys, wave
+from concurrent.futures import ProcessPoolExecutor
 
-from piper import PiperVoice, SynthesisConfig
+import numpy as np
 
-# Personnage -> (voix, locuteur, lenteur, hauteur). Hauteur > 1 : voix plus aiguë (et plus rapide).
-# Une liste : plusieurs voix se partagent les répliques (les passants).
+SUPERTONIC = "supertonic-3"
+# Personnage -> (modèle, locuteur ou timbre, lenteur, hauteur). Hauteur > 1 : voix plus aiguë.
+# Une liste : plusieurs voix se partagent les répliques (les agents, les passants…).
 DISTRIBUTION = {
     "Narrateur": ("siwis-medium", None, 1.12, 1.0),
     "René": ("upmc-medium", 1, 1.12, 0.94),
-    "Gaspard": ("mls-medium", 6, 0.95, 1.08),
     "Pixel": ("siwis-medium", None, 0.9, 1.32),
-    "Clovis Click": ("mls-medium", 74, 0.86, 1.05),
-    "Madame Tampon": ("mls-medium", 25, 1.0, 0.97),
-    "Monsieur Rideau": ("mls-medium", 5, 1.05, 1.0),
     "Madame Ardoise": ("upmc-medium", 0, 1.15, 0.96),
-    "Agent d'accueil": ("mls-medium", 65, 1.0, 1.0),
-    "Madame Fouace": ("mls-medium", 59, 1.0, 1.0),
-    "Hippolyte": ("mls-medium", 27, 1.1, 1.0),
-    "Zoé": ("mls-medium", 53, 0.9, 1.04),
-    "Monsieur Vélin": ("mls-medium", 16, 1.05, 1.0),
-    "Ludo": ("mls-medium", 45, 0.95, 1.0),
-    "Capucine": ("mls-medium", 41, 1.0, 1.0),
-    "Inès": ("mls-medium", 44, 0.98, 1.0),
-    "Firmin, le souffleur": ("mls-medium", 52, 1.0, 1.0),
-    "Monsieur Rillaud": ("mls-medium", 13, 1.0, 1.0),
-    "L'imprimante": ("mls-medium", 0, 1.1, 0.8),
-    "Dédé": ("mls-medium", 10, 0.95, 1.0),
-    "Maud": ("mls-medium", 29, 0.95, 1.04),
     "Voix du tram": ("siwis-medium", None, 1.05, 1.0),
-    "Passant": [("mls-medium", l, 0.95, 1.0) for l in (116, 40, 28, 42)],
-    "Passante": [("mls-medium", l, 0.95, 1.0) for l in (113, 23, 48, 95)],
+    "Gaspard": (SUPERTONIC, "M1", 0.95, 1.14),
+    "Clovis Click": (SUPERTONIC, "M1", 0.84, 1.03),
+    "Madame Tampon": (SUPERTONIC, "F3", 0.98, 0.95),
+    "Monsieur Rideau": (SUPERTONIC, "M5", 1.0, 1.0),
+    "Agent d'accueil": (SUPERTONIC, "M4", 0.96, 1.02),
+    "Madame Fouace": (SUPERTONIC, "F5", 0.96, 1.0),
+    "Hippolyte": (SUPERTONIC, "M2", 1.08, 1.12),
+    "Zoé": (SUPERTONIC, "F2", 0.88, 1.05),
+    "Monsieur Vélin": (SUPERTONIC, "M2+M3", 1.08, 0.98),
+    "Ludo": (SUPERTONIC, "M1+M4", 0.92, 1.0),
+    "Capucine": (SUPERTONIC, "F4", 0.96, 1.0),
+    "Inès": (SUPERTONIC, "F1", 0.94, 1.0),
+    "Firmin, le souffleur": (SUPERTONIC, "M3", 1.0, 1.0),
+    "Monsieur Rillaud": (SUPERTONIC, "M3+M5", 0.98, 0.94),
+    "L'imprimante": (SUPERTONIC, "F3", 1.1, 0.9),
+    "Dédé": (SUPERTONIC, "M3", 0.92, 1.06),
+    "Maud": (SUPERTONIC, "F2+F4", 0.92, 1.0),
+    "Brigadière Sifflet": (SUPERTONIC, "F5", 0.92, 0.90),
+    "Agent du guet": [(SUPERTONIC, "M4", 0.90, 0.95), (SUPERTONIC, "M3+M4", 0.90, 1.08)],
+    "Agente du guet": [(SUPERTONIC, "F1", 0.90, 0.95), (SUPERTONIC, "F3+F4", 0.90, 1.0)],
+    "Tonton Griotte": (SUPERTONIC, "M5", 1.02, 0.88),
+    "Loubard": [(SUPERTONIC, "M1", 0.90, 0.88), (SUPERTONIC, "M4", 0.88, 1.12)],
+    "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
+    "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
 }
-DEFAUT = ("mls-medium", 0, 1.0, 1.0)
+DEFAUT = (SUPERTONIC, "M3", 1.0, 1.0)
+# Traitements particuliers (fonctions plus bas) : l'imprimante parle en robot, le souffleur chuchote.
+EFFETS = {"L'imprimante": "robot", "Firmin, le souffleur": "chuchote"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
+TAUX = 22050
 
 
 def empreinte(qui, texte):
@@ -54,6 +71,8 @@ def a_dire(texte):
     t = re.sub(r"(\d+),(\d+) €", r"\1 euros \2", t)
     t = t.replace(" €", " euros").replace(" %", " pour cent").replace("MDR", "mort de rire")
     t = t.replace("…", "...").replace("\n", " ")
+    # Un mot crié en capitales serait épelé lettre par lettre.
+    t = re.sub(r"\b[A-ZÀ-Ý]{4,}\b", lambda m: m.group(0).lower(), t)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -103,33 +122,100 @@ def repliques(projet):
     return list(dict.fromkeys(vues))
 
 
+# --- Moteurs -----------------------------------------------------------------------------
+
+_modeles = {}
+
+
+def _piper(dossier, nom, locuteur, texte, lenteur):
+    from piper import PiperVoice, SynthesisConfig
+    if nom not in _modeles:
+        _modeles[nom] = PiperVoice.load(os.path.join(dossier, "fr_FR-%s.onnx" % nom))
+    tampon = io.BytesIO()
+    with wave.open(tampon, "wb") as w:
+        _modeles[nom].synthesize_wav(texte, w, syn_config=SynthesisConfig(speaker_id=locuteur, length_scale=lenteur))
+    tampon.seek(0)
+    with wave.open(tampon) as w:
+        son = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768
+    return son, _modeles[nom].config.sample_rate
+
+
+def _supertonic(dossier, timbre, texte, lenteur, graine):
+    from supertonic import TTS
+    from supertonic.core import Style
+    if SUPERTONIC not in _modeles:
+        _modeles[SUPERTONIC] = TTS(model=SUPERTONIC, model_dir=os.path.join(dossier, SUPERTONIC),
+                                   auto_download=False, intra_op_num_threads=1)
+    moteur = _modeles[SUPERTONIC]
+    styles = [moteur.get_voice_style(t) for t in timbre.split("+")]
+    style = Style(np.mean([x.ttl for x in styles], axis=0).astype(np.float32),
+                  np.mean([x.dp for x in styles], axis=0).astype(np.float32))
+    np.random.seed(graine % 2 ** 32)   # la même réplique donne toujours le même fichier
+    son, _ = moteur.synthesize(texte, voice_style=style, lang="fr", total_steps=10, speed=1.0 / lenteur)
+    return np.asarray(son, np.float32).reshape(-1), moteur.sample_rate
+
+
+def _rhabiller(son, taux, sorte):
+    """Refait la phase du son, tranche par tranche : nulle, la voix devient celle d'un robot ;
+    tirée au sort sur des tranches très courtes, elle chuchote."""
+    n = int(taux * (0.040 if sorte == "robot" else 0.012)) // 2 * 2
+    pas = n // 4
+    fenetre = np.hanning(n)
+    alea = np.random.default_rng(49)
+    sortie = np.zeros(len(son) + n)
+    for i in range(0, len(son) - n, pas):
+        force = np.abs(np.fft.rfft(son[i:i + n] * fenetre))
+        phase = np.zeros(len(force)) if sorte == "robot" else alea.uniform(0, 2 * np.pi, len(force))
+        tranche = np.fft.irfft(force * np.exp(1j * phase), n)
+        sortie[i:i + n] += (np.fft.fftshift(tranche) if sorte == "robot" else tranche) * fenetre
+    return (sortie / max(np.abs(sortie).max(), 1e-6) * 0.8).astype(np.float32)
+
+
+def fabriquer(travail):
+    dossier, fichier, qui, texte, essai = travail
+    nom, locuteur, lenteur, hauteur = voix_de(qui, texte)
+    # La hauteur se règle en relisant plus vite : la lenteur compense, pour garder le même débit.
+    if nom == SUPERTONIC:
+        son, taux = _supertonic(dossier, locuteur, a_dire(texte), lenteur * hauteur, int(empreinte(qui, texte), 16) + essai)
+    else:
+        son, taux = _piper(dossier, nom, locuteur, a_dire(texte), lenteur * hauteur)
+    if qui in EFFETS:
+        son = _rhabiller(son, taux, EFFETS[qui])
+    filtre = "asetrate=%d,aresample=%d,loudnorm=I=-18:TP=-2" % (int(taux * hauteur), TAUX)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(taux), "-ac", "1", "-i", "-",
+                    "-af", filtre, "-ac", "1", "-ar", str(TAUX), "-c:a", "libvorbis", "-q:a", "2", fichier],
+                   input=son.tobytes(), check=True)
+
+
 def main():
-    dossier_voix = sys.argv[1]
-    projet = sys.argv[2] if len(sys.argv) > 2 else "."
+    args = sys.argv[1:]
+    refaire = set()
+    if "--refaire" in args:
+        i = args.index("--refaire")
+        refaire = set(args[i + 1].split(";"))
+        del args[i:i + 2]
+    dossier = args[0]
+    projet = args[1] if len(args) > 1 else "."
     sortie = os.path.join(projet, "sons/voix")
     os.makedirs(sortie, exist_ok=True)
-    voix = {}
+    # Les répliques que la reconnaissance vocale n'avait pas comprises : un autre tirage.
+    essais = {}
+    carnet = os.path.join(projet, "outils/voix/essais.json")
+    if os.path.exists(carnet):
+        essais = json.load(open(carnet, encoding="utf-8"))
     gardees = set()
+    travaux = []
     for qui, texte in repliques(projet):
-        nom, locuteur, lenteur, hauteur = voix_de(qui, texte)
-        if nom not in voix:
-            voix[nom] = PiperVoice.load(os.path.join(dossier_voix, "fr_FR-%s.onnx" % nom))
-        fichier = os.path.join(sortie, empreinte(qui, texte) + ".ogg")
-        gardees.add(os.path.basename(fichier))
-        if os.path.exists(fichier):
-            continue
-        tampon = io.BytesIO()
-        with wave.open(tampon, "wb") as w:
-            voix[nom].synthesize_wav(a_dire(texte), w, syn_config=SynthesisConfig(
-                speaker_id=locuteur, length_scale=lenteur * hauteur))
-        taux = voix[nom].config.sample_rate
-        filtre = "asetrate=%d,aresample=22050" % int(taux * hauteur)
-        if qui == "L'imprimante":
-            filtre += ",aecho=0.8:0.6:18:0.5"
-        filtre += ",loudnorm=I=-18:TP=-2"
-        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "wav", "-i", "-", "-af", filtre,
-                        "-ac", "1", "-ar", "22050", "-c:a", "libvorbis", "-q:a", "2", fichier],
-                       input=tampon.getvalue(), check=True)
+        nom = empreinte(qui, texte)
+        gardees.add(nom + ".ogg")
+        fichier = os.path.join(sortie, nom + ".ogg")
+        if qui in refaire or nom in refaire or not os.path.exists(fichier):
+            travaux.append((dossier, fichier, qui, texte, int(essais.get(nom, 0))))
+    if travaux:
+        with ProcessPoolExecutor(min(os.cpu_count() or 1, 4)) as equipe:
+            for k, _ in enumerate(equipe.map(fabriquer, travaux), 1):
+                if k % 25 == 0 or k == len(travaux):
+                    print("%d / %d" % (k, len(travaux)), flush=True)
     # On retire les voix des répliques qui n'existent plus.
     for f in os.listdir(sortie):
         if f.endswith(".ogg") and f not in gardees:

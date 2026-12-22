@@ -3,8 +3,12 @@ Sons du jeu « René, ça déraille ! »
 Musique, ambiances et bruitages : fabriqués par programme (outils/sons/fabriquer_sons.py),
 sans aucun enregistrement extérieur. Libres de droits.
 
-Voix (sons/voix) : synthèse vocale Piper (https://github.com/rhasspy/piper, licence MIT),
-fabriquées par outils/voix/fabriquer_voix.py avec ces modèles français :
-- fr_FR siwis medium : corpus SIWIS, Université d'Édimbourg, licence CC BY 4.0
-- fr_FR upmc medium : corpus UPMC Jessica et Pierre (MaryTTS), licence CC BY-SA 4.0
-- fr_FR mls medium : Multilingual LibriSpeech (OpenSLR 94), licence CC BY 4.0
+Voix (sons/voix) : toutes sont des voix de synthèse, fabriquées par ordinateur avec
+outils/voix/fabriquer_voix.py. Aucune personne n'a prêté sa voix à un personnage.
+- René, le narrateur, Pixel, Madame Ardoise et la voix du tram : Piper
+  (https://github.com/rhasspy/piper, licence MIT), modèles français
+  fr_FR siwis medium (corpus SIWIS, Université d'Édimbourg, licence CC BY 4.0) et
+  fr_FR upmc medium (corpus UPMC Jessica et Pierre, MaryTTS, licence CC BY-SA 4.0).
+- Tous les autres personnages : Supertonic 3 (https://huggingface.co/Supertone/supertonic-3,
+  Supertone Inc., code MIT, modèle sous licence OpenRAIL-M : l'éditeur ne réclame aucun droit
+  sur les voix produites, à condition de dire qu'elles viennent d'une machine).

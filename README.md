@@ -63,8 +63,9 @@ PC : ZQSD (ou flèches) marcher, Maj courir, Espace sauter, souris regarder,
 F caméra libre (vol à travers tout, pour visiter), 1 à 9 aller à un lieu,
 Échap libérer la souris. En caméra libre : Espace monter, C descendre.
 
-Pendant l'histoire : E parler, prendre, fouiller, I le sac, B acheter ou vendre, G tendre la main,
-R dégainer ou rengainer, clic gauche frapper, J le journal, N cacher les noms, M couper le son, F1 l'aide.
+Pendant l'histoire : E parler, prendre, fouiller, se cacher, I le sac, B acheter ou vendre, G tendre la main,
+R lever les poings ou dégainer, clic gauche frapper, clic droit parer, G devant un passant poings levés
+pour lever l'impôt, J le journal, N cacher les noms, M couper le son, F1 l'aide.
 
 Manette : stick gauche marcher, stick droit regarder, A sauter, Y caméra libre,
 RB lieu suivant.
@@ -123,11 +124,22 @@ scripts/mobilier.gd    mobilier urbain, cheminées, buissons, fleurs
 scripts/vie.gd         tram, voitures, passants, pigeons
 scripts/qualite.gd     les 4 niveaux de qualité
 scripts/joueur.gd      personnage de test + caméra libre (PC, Android)
+scripts/histoire.gd    quêtes, dialogues, touche E ; textes dans donnees/histoire.json
+scripts/survie.gd      faim, énergie, bourse, sac, boutiques ; réglages dans donnees/survie.json
+scripts/larcin.gd      vols et fouille des voitures ; scripts/equipement.gd : épée et katana
+scripts/guet.gd        la police : rondes, poursuite, cachettes, arrestation
+scripts/bagarre.gd     le combat, l'impôt levé sur les passants, les Écorcheurs
+scripts/trafic.gd      les livraisons de Tonton Griotte
+scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
+scripts/plan.gd        chemins à pied dans la ville (donnees/plan_pietons.json)
+scripts/sons.gd        musique, bruitages et voix
 scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
 scripts/commandes_tactiles.gd  joystick et boutons Android
 shaders/               toon, contours, eau, ciel
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap)
 outils/                téléchargement et conversion des données, export
+outils/plan/           plan des piétons : à refaire si des murs changent
+outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 tests/                 test automatique des collisions et captures
 ```
 

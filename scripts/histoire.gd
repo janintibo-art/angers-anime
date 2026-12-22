@@ -20,6 +20,12 @@ const Tas := preload("res://scripts/maillage.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
+## Tonton Griotte tient boutique entre deux murs, au fond d'une cour au nord du Ralliement.
+## Son bric-à-brac est posé par trafic.gd.
+const IMPASSE := Vector3(317.2, 0.0, -190.6)
+const ENTREE_IMPASSE := Vector3(311.5, 0.0, -196.0)
+## Plus petit massif (échelle du modèle) où un roi tient accroupi.
+const MASSIF_ASSEZ_GRAND := 0.72
 
 ## Mis à vrai par le test des collisions, qui n'a pas besoin de l'histoire.
 static var desactive := false
@@ -63,6 +69,7 @@ var tram_proche: Object = null
 var a_bord: Object = null
 var arret_demande := false
 var _piece_vue := ""
+var _agite := false        # poursuite ou combat : le rappel des touches laisse la place
 var _cap_tram := 0.0
 var _temps := 0.0
 var _derniere_sauvegarde := 0.0
@@ -115,6 +122,7 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	dialogue = Dialogue.new()
 	add_child(dialogue)
 	dialogue.effet.connect(_effet)
+	dialogue.condition = _condition
 	dialogue.termine.connect(_fin_dialogue)
 	epreuve = Epreuve.new()
 	add_child(epreuve)
@@ -227,6 +235,7 @@ func _placer_lieux() -> void:
 		lieux["porte_" + String(id)] = Vector3(float(d["x"]), 0, float(d["z"])) + n * 3.5
 	_construire_guichet()
 	_construire_studio()
+	lieux["griotte"] = IMPASSE
 
 
 # --- Le guichet du BAP ---------------------------------------------------------------
@@ -745,6 +754,8 @@ func _creer_pnj() -> void:
 		if pnj.has(id) or not lieux.has(id):
 			continue
 		_poser_pnj(id, fiches[id], self, lieux[id])
+	if pnj.has("griotte"):
+		_tourner_vers(pnj["griotte"], ENTREE_IMPASSE)   # il surveille la rue
 
 
 ## Les commerçants attendent derrière leur comptoir : on les pose quand leur boutique est bâtie.
@@ -834,7 +845,8 @@ func _alleger(oui: bool) -> void:
 	if aide is CanvasLayer:
 		(aide as CanvasLayer).visible = aide_voulue and not oui
 	for n in (principal.get("ville") as Node3D).find_children("*", "Label3D", true, false):
-		(n as Label3D).visible = not oui and not (noms_caches and n.is_in_group("noms_lieux"))
+		if not n.is_in_group("ecriteaux"):   # ceux-là sont peints sur un mur
+			(n as Label3D).visible = not oui and not (noms_caches and n.is_in_group("noms_lieux"))
 	panneau_objectif.visible = not oui
 
 
@@ -915,7 +927,7 @@ func _finir_quete(id: String) -> void:
 
 
 ## Effets permis dans les dialogues : objectif:Q01.nom[.cle], drapeau:nom, objet:nom, retirer:nom,
-## epreuve:nom, reputation:+N.
+## epreuve:nom, reputation:+N, guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer.
 ## Rien d'autre : le fichier de textes ne peut pas lancer de code.
 func _effet(e: String) -> void:
 	var morceaux := e.split(":", true, 1)
@@ -939,6 +951,8 @@ func _effet(e: String) -> void:
 			objets[morceaux[1]] = true
 		"retirer":
 			objets.erase(morceaux[1])
+		"guet", "trafic":
+			survie.effet(e)
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
 				_epreuve_voulue = morceaux[1]
@@ -956,6 +970,7 @@ func _fin_dialogue() -> void:
 	for cible in _en_attente:
 		accomplir(String(cible[0]), String(cible[1]), String(cible[2]) if cible.size() > 2 else "")
 	_en_attente.clear()
+	survie.apres_dialogue()
 	sauvegarder()
 	if _epreuve_voulue != "":
 		var nom := _epreuve_voulue
@@ -1024,6 +1039,10 @@ func _condition(si: Variant) -> bool:
 			return faits.has(m[1])
 		"pas_fait":
 			return not faits.has(m[1])
+		"survie":
+			return survie.condition(m[1])
+		"pas_survie":
+			return not survie.condition(m[1])
 	return false
 
 
@@ -1066,8 +1085,13 @@ func _ranger_curiosites() -> void:
 		for o in objets_ville[sorte]:
 			_noter(String(sorte), Vector3(float(o[0]), 0, float(o[1])), float(o[2]) if (o as Array).size() > 2 else 0.0)
 	if sortes.has("massif"):
-		for v in principal.get("vegetation") as Array:
-			_noter("massif", Vector3(float(v[0]), 0, float(v[1])))
+		# En qualité légère, un massif sur deux ou trois seulement est planté (mobilier.gd).
+		var part := float(principal.reglages.get("vegetation", 1.0))
+		var massifs := principal.get("vegetation") as Array
+		for i in range(0, massifs.size() if part > 0.0 else 0, maxi(1, int(round(1.0 / maxf(part, 0.01))))):
+			var v: Array = massifs[i]
+			# Quatrième valeur : la taille du buisson, 0 pour un parterre de fleurs (on ne s'y cache pas).
+			_noter("massif", Vector3(float(v[0]), 0, float(v[1])), float(v[2]) if int(v[3]) < 3 else 0.0)
 	if sortes.has("arbre"):
 		for a in principal.get("arbres") as Array:
 			_noter("arbre", Vector3(float(a[0]), 0, float(a[1])))
@@ -1093,6 +1117,9 @@ func _curiosite_proche() -> Array:
 				var d := Vector2(c[1].x - ici.x, c[1].z - ici.z).length()
 				# On compare la distance rapportée au rayon : un petit objet tout proche passe avant un grand.
 				var note := d / float((sortes[c[0]] as Dictionary).get("rayon", 2.2))
+				# Poursuivi, on cherche une cachette, pas un arbre à examiner.
+				if note < 1.0 and _cachette_possible(c[0], c[2]):
+					note *= 0.3
 				if note < 1.0 and note < mieux:
 					mieux = note
 					choix = [c[0], c[1], null, c[2]]
@@ -1101,18 +1128,47 @@ func _curiosite_proche() -> Array:
 		var rayon := float((sortes["passant"] as Dictionary).get("rayon", 2.4))
 		if vie:
 			for m in vie.get("mobiles"):
-				if m.modele == null or m.rame_blender:
+				if m.modele == null or m.rame_blender or not (m.noeud as Node3D).visible:
 					continue
 				var d := (m.noeud as Node3D).global_position.distance_to(ici) / rayon
+				# Un client de Griotte passe avant tout le reste.
+				if d < 1.0 and survie.trafic.est_client(m):
+					return ["client", (m.noeud as Node3D).global_position, m, 0.0]
 				if d < 1.0 and d < mieux:
 					mieux = d
 					choix = ["passant", (m.noeud as Node3D).global_position, m, 0.0]
+	if sortes.has("agent_guet"):
+		var rayon := float((sortes["agent_guet"] as Dictionary).get("rayon", 2.8))
+		for a in survie.guet.en_patrouille():
+			var d: float = a.c.global_position.distance_to(ici) / rayon
+			if d < 1.0 and d < mieux:
+				mieux = d
+				choix = ["agent_guet", a.c.global_position, a.c, 0.0]
 	return choix
+
+
+## Recherché, un banc ou un buisson assez grand devient une cachette.
+func _cachette_proche() -> bool:
+	return not curiosite.is_empty() and _cachette_possible(curiosite[0], curiosite[3])
+
+
+## Poursuivi, une cachette à portée passe avant la conversation ; caché, E sert à en sortir.
+func _se_cacher_d_abord() -> bool:
+	if String(joueur.get("cachette")) != "":
+		return true
+	if not survie.guet.recherche():
+		return false
+	var c := _curiosite_proche()
+	return not c.is_empty() and _cachette_possible(c[0], c[3])
+
+
+func _cachette_possible(sorte: String, taille: float) -> bool:
+	return survie.guet.recherche() and (sorte == "banc" or (sorte == "massif" and taille >= MASSIF_ASSEZ_GRAND))
 
 
 ## Touche E : parler au personnage proche, sinon examiner la curiosité proche.
 func agir() -> bool:
-	if not pret or occupe() or survie.malaise:
+	if not pret or occupe() or survie.malaise or survie.bagarre.a_terre:
 		return false
 	if a_bord != null:
 		if a_bord.pause > 0.0:
@@ -1134,6 +1190,10 @@ func agir() -> bool:
 		return false
 	var sorte := String(curiosite[0])
 	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(sorte, {})
+	if _cachette_proche():
+		return survie.guet.se_cacher(sorte, curiosite[1], float(curiosite[3]))
+	if sorte == "client":
+		return survie.trafic.livrer(curiosite[2])
 	if String(fiche.get("action", "")) == "asseoir":
 		return _s_asseoir(fiche)
 	if String(fiche.get("action", "")) == "fouiller":
@@ -1154,6 +1214,8 @@ func agir() -> bool:
 	if curiosite[2] != null:
 		# Le passant s'arrête un instant pour répondre.
 		curiosite[2].pause = maxf(curiosite[2].pause, 5.0)
+		if sorte == "agent_guet":
+			curiosite[2].regarder(joueur.global_position)
 	var cible: Vector3 = curiosite[1]
 	var d := cible - joueur.global_position
 	if Vector2(d.x, d.z).length() > 0.3:
@@ -1375,6 +1437,10 @@ func _process(delta: float) -> void:
 	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
 	bandeau.visible = not occupe()
+	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
+	if agite != _agite:
+		_agite = agite
+		_rafraichir()
 	if papiers:
 		papiers.emitting = String(objectif_courant("Q02").get("id", "")) == "imprimante"
 	if fmod(_temps, 0.5) < delta:
@@ -1391,8 +1457,10 @@ func _process(delta: float) -> void:
 			if d < minf(mieux, float(fiche_i.get("portee", PORTEE))):
 				mieux = d
 				proche = id
-	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
 	var a_pied: bool = libre and dehors and a_bord == null and not joueur.get("camera_libre")
+	if a_pied and proche != "" and _se_cacher_d_abord():
+		proche = ""
+	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
 	tram_proche = _tram_a_quai() if a_pied and proche == "" and not joueur.get("assis") else null
 	curiosite = _curiosite_proche() if a_pied and proche == "" and tram_proche == null else []
 	var tactile := OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
@@ -1408,9 +1476,11 @@ func _process(delta: float) -> void:
 		var fiche_p: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(proche, {})
 		action = "%s %s" % [String(fiche_p.get("verbe", "parler à")), String(fiche_p.get("nom", proche))]
 	elif joueur.get("assis"):
-		action = "se lever"
+		action = "sortir de sa cachette" if String(joueur.get("cachette")) != "" else "se lever"
 	elif tram_proche != null:
 		action = "monter dans le tram"
+	elif _cachette_proche():
+		action = "se cacher dans le massif" if curiosite[0] == "massif" else "se cacher derrière un journal"
 	elif not curiosite.is_empty():
 		var fiche_c: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(curiosite[0], {})
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
@@ -1534,8 +1604,8 @@ func _interface() -> void:
 	bandeau = _etiquette(24)
 	bandeau.anchor_left = 0.1
 	bandeau.anchor_right = 0.78 if tactile else 0.9   # à gauche des boutons du téléphone
-	bandeau.anchor_top = 0.82
-	bandeau.anchor_bottom = 0.95
+	bandeau.anchor_top = 0.84 if tactile else 0.82      # trois lignes tiennent sous le bouton « Parler »
+	bandeau.anchor_bottom = 0.99 if tactile else 0.95
 	bandeau.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bandeau.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bandeau.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1620,7 +1690,7 @@ func _rafraichir() -> void:
 		if int(o.get("compte", 1)) > 1:
 			ligne += " (%d/%d)" % [_compte(id, o), int(o["compte"])]
 		panneau_objectif.text = "%s\n▸ %s" % [String(_quete(id).get("titre", "")), ligne]
-	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
+	if not _agite and not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
 		if survie.equipement.portee != "":
 			panneau_objectif.text += "\nR : dégainer, rengainer   Clic gauche : frapper"
 		panneau_objectif.text += "\nI : sac   J : journal   N : noms des lieux   M : son   F1 : aide"
@@ -1659,6 +1729,12 @@ func _texte_journal() -> String:
 		t += "Réputation sur la place : %s (%+d)\n" % [_mot_reputation(), reputation]
 	if survie.larcin.delits > 0:
 		t += "Casier de ce siècle : %d délit%s signalé%s\n" % [survie.larcin.delits, "s" if survie.larcin.delits > 1 else "", "s" if survie.larcin.delits > 1 else ""]
+	if survie.trafic.etat == "livraison":
+		t += "Guignolet de contrebande : %d bouteille%s à livrer (les passants à la cerise)\n" % [survie.trafic.restantes(), "s" if survie.trafic.restantes() > 1 else ""]
+	elif survie.trafic.etat == "prime":
+		t += "Tournée finie : Tonton Griotte vous attend dans son impasse\n"
+	if survie.larcin.dettes.has("griotte"):
+		t += "Ardoise chez Tonton Griotte : %s\n" % survie.euros(int(survie.larcin.dettes["griotte"]))
 	var noms: Dictionary = donnees.get("objets", {})
 	var liste := PackedStringArray()
 	for cle in noms:
@@ -1666,7 +1742,8 @@ func _texte_journal() -> String:
 			liste.append(String(noms[cle]))
 	if not liste.is_empty():
 		t += "Objets : %s.\n" % ", ".join(liste)
-	t += "Curiosités de ce siècle examinées : %d sur %d" % [vus.size(), (donnees.get("curiosites", {}) as Dictionary).size()]
+	# Livrer un client n'est pas une curiosité : il ne compte pas.
+	t += "Curiosités de ce siècle examinées : %d sur %d" % [vus.size(), (donnees.get("curiosites", {}) as Dictionary).size() - 1]
 	return t
 
 

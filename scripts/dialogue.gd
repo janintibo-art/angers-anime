@@ -14,6 +14,8 @@ const Sons := preload("res://scripts/sons.gd")
 const VITESSE := 55.0
 
 var ouvert := false
+## Dit si un choix qui porte une règle « si » est proposé (histoire.gd, _condition).
+var condition := Callable()
 var noeuds := {}
 var courant := ""
 var choisi := 0
@@ -100,7 +102,7 @@ func _montrer(id: String) -> void:
 	_aide.add_theme_color_override("font_color", encre)
 	for b in _choix.get_children():
 		b.queue_free()
-	var liste: Array = n.get("choix", [])
+	var liste := _choix_de(n)
 	_texte.text = "" if not liste.is_empty() and String(n.get("texte", "")) == "…" else String(n.get("texte", ""))
 	_texte.visible = _texte.text != ""
 	Sons.dire(String(n.get("qui", "")), _texte.text)
@@ -133,8 +135,14 @@ func _surligner() -> void:
 		(boutons[i] as Button).modulate = Color(1.0, 0.92, 0.6) if i == choisi else Color.WHITE
 
 
+## Les réponses proposées : celles sans règle, et celles dont la règle est vraie.
+func _choix_de(n: Dictionary) -> Array:
+	return (n.get("choix", []) as Array).filter(func(c: Dictionary) -> bool:
+		return not c.has("si") or not condition.is_valid() or condition.call(c["si"]))
+
+
 func a_des_choix() -> bool:
-	return ouvert and not (noeuds.get(courant, {}) as Dictionary).get("choix", []).is_empty()
+	return ouvert and not _choix_de(noeuds.get(courant, {})).is_empty()
 
 
 ## Passe à la réplique suivante (ou finit d'écrire celle en cours).
@@ -158,7 +166,7 @@ func avancer(sans_attendre := false) -> void:
 func choisir(i: int) -> void:
 	if not a_des_choix():
 		return
-	var liste: Array = (noeuds[courant] as Dictionary).get("choix", [])
+	var liste := _choix_de(noeuds[courant])
 	if i < 0 or i >= liste.size():
 		return
 	_montrer(String(liste[i].get("vers", "")))

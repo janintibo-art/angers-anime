@@ -3,10 +3,19 @@
 Utilisation :  python3 outils/blender/roi_gestes.py modeles
 (le dossier doit contenir roi_rene.glb, d'où vient le squelette)
 
-Sortie : roi_rene_gestes.glb, le squelette du roi avec un seul triangle et trois animations :
+Sortie : roi_rene_gestes.glb, le squelette du roi avec un seul triangle et ces animations :
   degainer   la main droite va chercher la poignée à la hanche gauche, puis tire la lame ;
   frapper    un coup en diagonale, de l'épaule droite à la hanche gauche ;
-  fouiller   penché en avant, les deux mains remuent des affaires (en boucle).
+  fouiller   penché en avant, les deux mains remuent des affaires (en boucle) ;
+  garde      les poings levés, ou la lame dressée si l'arme est sortie (en boucle) ;
+  poing_d, poing_g   un direct de chaque main ;
+  parer      l'arme ou les avant-bras en travers du visage (en boucle) ;
+  encaisser  la tête part en arrière ;
+  assomme    assis par terre, il voit des étoiles (en boucle) ;
+  accroupi   caché dans un massif, la tête rentrée (en boucle) ;
+  lire       sur un banc, un journal devant le visage (en boucle) ;
+  arrete     les poignets en avant, l'air vexé (en boucle) ;
+  tendre     il tend une bouteille, ou la main.
 Le jeu ajoute ces animations aux deux versions du roi (scripts/personnage.gd) : on peut donc
 les refaire sans toucher aux gros fichiers. Le roi regarde vers -Y, sa droite est vers -X.
 
@@ -20,7 +29,7 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Quaternion
+from mathutils import Quaternion, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from roi_rene import P, X, Y, Z, ajouter, base, enregistrer, lisse, melange, poser  # noqa: E402
@@ -152,6 +161,125 @@ def jambes(avance, plie=0.0):
             "RightUpLeg": [(X, 0.35 * avance - 0.3 * plie)], "RightLeg": [(X, 0.35 * abs(avance) + 0.6 * plie)]}
 
 
+def bassin(dx=0.0, dy=0.0, dz=0.0):
+    """Déplacement du bassin en mètres, sous la même forme que les rotations pour pouvoir le mélanger."""
+    return {"bassin": [("x", dx), ("y", dy), ("z", dz)]}
+
+
+def enregistrer_mobile(arm, nom, duree, pose_a, pas):
+    """Comme enregistrer(), avec un bassin qui bouge."""
+    action = bpy.data.actions.new(nom)
+    arm.animation_data.action = action
+    hanches = arm.pose.bones[P + "Hips"]
+    vers_os = hanches.bone.matrix_local.to_quaternion().inverted()
+    os_cles = [pb for pb in arm.pose.bones if "Hand" not in pb.name or pb.name.endswith("Hand")]
+    for image in list(range(1, duree + 1, pas)) + [duree + 1]:
+        p = pose_a(image)
+        poser(arm, p)
+        for pb in os_cles:
+            pb.keyframe_insert("rotation_quaternion", frame=image)
+        d = dict(p.get("bassin", [("x", 0.0), ("y", 0.0), ("z", 0.0)]))
+        hanches.location = vers_os @ Vector((d["x"], d["y"], d["z"]))
+        hanches.keyframe_insert("location", frame=image)
+    arm.animation_data.action = None
+    hanches.location = (0, 0, 0)
+    return action
+
+
+def accroupi_de(angle, talon=0.45):
+    """Jambes pliées sous le corps, pieds à plat ou presque ; rend la pose et la descente du bassin."""
+    p = {}
+    for cote, ecart in (("Left", 0.16), ("Right", -0.16)):
+        p[cote + "UpLeg"] = [(X, -angle), (Z, ecart)]
+        p[cote + "Leg"] = [(X, 2.0 * angle)]
+        p[cote + "Foot"] = [(X, -angle * (1.0 - talon))]
+    return {**p, **bassin(0, 0, -0.84 * (1.0 - math.cos(angle)))}
+
+
+def battre(pose, duree, *mouvements):
+    """Pose tenue où quelques os respirent : (os, axe, amplitude, phase), une période par boucle."""
+    def a(image):
+        t = 2 * math.pi * (image - 1) / float(duree)
+        p = {cle: list(v) for cle, v in pose.items()}
+        for os_, axe, amplitude, phase in mouvements:
+            p.setdefault(os_, []).append((axe, amplitude * math.sin(t + phase)))
+        return p
+    return a
+
+
+def combat(droit, gauche, repos, depart):
+    """Garde, directs, parade, coup reçu."""
+    print("garde")
+    c = corps_de(-0.30, 0.16)
+    a, va = droit.chercher((-0.17, -0.36, 1.34), (0.05, -0.38, 0.92), (0.1, -0.92, -0.38), c)
+    b, vb = gauche.chercher((0.13, -0.47, 1.36), (0.0, -0.20, 1.0), None, c)
+    assise = {**jambes(0.42, 0.42), **bassin(0, 0.02, -0.055)}
+    garde = {**repos, **c, **a, **b, **assise}
+    print("poings")
+    c1, c2 = corps_de(0.52, 0.20), corps_de(-0.55, 0.18)
+    d1, _ = droit.chercher((0.00, -0.76, 1.42), (0.9, -0.1, 0.4), None, c1, va)
+    g1, _ = gauche.chercher((0.16, -0.36, 1.40), (0.0, -0.20, 1.0), None, c1, vb)
+    g2, _ = gauche.chercher((-0.02, -0.76, 1.42), (-0.9, -0.1, 0.4), None, c2, vb)
+    d2, _ = droit.chercher((-0.18, -0.34, 1.40), (0.05, -0.38, 0.92), None, c2, va)
+    arme_d, _ = droit.chercher((-0.26, -0.20, 1.36), None, None, corps_de(-0.48, 0.10), va)
+    pousse = {**jambes(0.62, 0.35), **bassin(0, -0.08, -0.060)}
+    direct_d = {**repos, **c1, **d1, **g1, **pousse}
+    direct_g = {**repos, **c2, **g2, **d2, **pousse}
+    recule_d = {**garde, **corps_de(-0.48, 0.10), **arme_d}
+    poing_d = enchainer([(1, garde, False), (3, recule_d, False), (6, direct_d, True), (8, direct_d, False), (14, garde, False)])
+    poing_g = enchainer([(1, garde, False), (5, direct_g, True), (7, direct_g, False), (13, garde, False)])
+    print("parer")
+    c3 = corps_de(0.0, -0.06, 0.16)
+    p1, _ = droit.chercher((-0.20, -0.37, 1.58), (0.93, -0.12, 0.34), (0.0, -0.94, 0.33), c3, va)
+    p2, _ = gauche.chercher((0.17, -0.34, 1.52), (-0.85, -0.10, 0.52), None, c3, vb)
+    pare = {**repos, **c3, **p1, **p2, **jambes(0.30, 0.62), **bassin(0, 0.05, -0.085)}
+    print("encaisser")
+    sonne = {**repos, **corps_de(0.22, -0.55, -0.42), "LeftArm": [(Y, -0.10), (X, -0.75)], "RightArm": [(Y, 0.10), (X, -0.60)],
+             "LeftForeArm": [(X, -0.70)], "RightForeArm": [(X, -0.80)], **jambes(-0.25, 0.25), **bassin(0, 0.07, -0.020)}
+    encaisser = enchainer([(1, garde, False), (3, sonne, False), (6, sonne, False), (13, garde, False)])
+    return [("garde", 28, battre(garde, 28, ("Spine1", X, 0.030, 0.0), ("LeftForeArm", X, 0.06, 0.8), ("RightForeArm", X, 0.05, 2.2),
+                                 ("bassin", "z", 0.010, 1.0)), 2),
+            ("poing_d", 13, poing_d, 1), ("poing_g", 12, poing_g, 1),
+            ("parer", 24, battre(pare, 24, ("Spine1", X, 0.020, 0.0)), 3), ("encaisser", 12, encaisser, 1)]
+
+
+def discretion(droit, gauche, repos, depart):
+    """Se cacher, lire, se faire arrêter, donner, voir des étoiles."""
+    print("lire")
+    d, _ = droit.chercher((-0.315, -0.43, 1.42), (0.15, -0.15, 1.0), None, {})
+    g, _ = gauche.chercher((0.315, -0.43, 1.42), (-0.15, -0.15, 1.0), None, {})
+    assis = {c + "UpLeg": [(X, -1.42)] for c in ("Left", "Right")} | {c + "Leg": [(X, 1.42)] for c in ("Left", "Right")}
+    lire = {**repos, **assis, **d, **g, "Head": [(X, 0.05)]}
+    print("arrêté")
+    c = corps_de(0.0, 0.12, 0.30)
+    d, _ = droit.chercher((-0.06, -0.42, 1.06), (0.9, 0.0, 0.3), None, c)
+    g, _ = gauche.chercher((0.06, -0.42, 1.06), (-0.9, 0.0, 0.3), None, c)
+    arrete = {**repos, **c, **d, **g, **jambes(0.0)}
+    print("tendre")
+    c = corps_de(0.35, 0.16)
+    d, _ = droit.chercher((-0.10, -0.66, 1.18), (0.35, -0.35, 0.87), None, c)
+    donne = {**repos, **c, **d, **jambes(0.22)}
+    tendre = enchainer([(1, depart, False), (9, donne, False), (19, donne, False), (28, depart, False)])
+    # Accroupi dans le feuillage, les mains devant lui pour écarter les branches.
+    cache = {**repos, **accroupi_de(1.16), **corps_de(0.0, 0.55, -0.42),
+             "LeftArm": [(Y, 0.30), (X, -0.95)], "RightArm": [(Y, -0.30), (X, -0.95)],
+             "LeftForeArm": [(X, -1.35)], "RightForeArm": [(X, -1.35)]}
+    # Assis par terre, les jambes devant, appuyé sur les mains.
+    par_terre = {**repos, **corps_de(0.0, -0.22, 0.10), **bassin(0, 0.05, -0.845),
+                 "LeftArm": [(Y, 0.18), (X, 0.42)], "RightArm": [(Y, -0.18), (X, 0.42)],
+                 "LeftForeArm": [(X, -0.10)], "RightForeArm": [(X, -0.10)]}
+    for cote, sg in (("Left", 1.0), ("Right", -1.0)):
+        par_terre[cote + "UpLeg"] = [(X, -1.62), (Z, sg * 0.24)]
+        par_terre[cote + "Leg"] = [(X, 0.22)]
+        par_terre[cote + "Foot"] = [(X, 0.10)]
+    return [("lire", 72, battre(lire, 72, ("Spine1", X, 0.012, 0.0), ("Head", Z, 0.16, 0.0)), 6),
+            ("arrete", 48, battre(arrete, 48, ("Spine1", X, 0.015, 0.0), ("Head", Z, 0.10, 0.0)), 6),
+            ("tendre", 27, tendre, 1),
+            ("accroupi", 96, battre(cache, 96, ("Head", Z, 0.55, 0.0), ("Spine1", X, 0.015, 1.0)), 6),
+            ("assomme", 48, battre(par_terre, 48, ("Spine1", Y, 0.09, 0.0), ("Spine1", X, 0.05, 1.6), ("Head", Y, 0.24, 0.6),
+                                   ("Head", X, 0.18, 2.2)), 3)]
+
+
 def fabriquer(dossier):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(dossier, "roi_rene.glb"))
@@ -221,6 +349,8 @@ def fabriquer(dossier):
 
     actions = [enregistrer(arm, "degainer", 27, degainer, 1), enregistrer(arm, "frapper", 22, frapper, 1),
                enregistrer(arm, "fouiller", 28, fouiller, 2)]
+    for nom, duree, fonction, pas in combat(droit, gauche, repos, depart) + discretion(droit, gauche, repos, depart):
+        actions.append(enregistrer_mobile(arm, nom, duree, fonction, pas))
     poser(arm, {})
     for action in actions:
         piste = arm.animation_data.nla_tracks.new()

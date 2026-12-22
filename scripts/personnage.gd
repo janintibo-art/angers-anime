@@ -6,9 +6,12 @@ extends RefCounted
 const Qualite := preload("res://scripts/qualite.gd")
 const DOSSIER := "res://modeles/"
 ## Animations de la cinématique, jouées une seule fois.
-const UNE_FOIS := ["boire", "vertige", "chute", "regarder", "degainer", "frapper"]
-## Gestes ajoutés sans refaire les deux gros modèles du roi (outils/blender/roi_gestes.py).
+const UNE_FOIS := ["boire", "vertige", "chute", "regarder", "degainer", "frapper", "touche", "siffler", "tendre",
+	"poing_d", "poing_g", "encaisser"]
+## Gestes ajoutés sans refaire les modèles : ceux du roi (outils/blender/roi_gestes.py), et ceux
+## que partagent tous les personnages anime, qui ont le même squelette (outils/blender/gestes.py).
 const GESTES := {"roi_rene": "roi_rene_gestes"}
+const GESTES_ANIME := "anime_gestes"
 
 
 static func existe(nom: String) -> bool:
@@ -91,8 +94,7 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 	var anims := modele.find_children("*", "AnimationPlayer", true, false)
 	if not anims.is_empty():
 		var anim := anims[0] as AnimationPlayer
-		if GESTES.has(nom) and existe(GESTES[nom]):
-			_ajouter_gestes(anim, GESTES[nom])
+		_ajouter_gestes(anim, GESTES.get(nom, GESTES_ANIME))
 		for cle in anim.get_animation_list():
 			anim.get_animation(cle).loop_mode = Animation.LOOP_NONE if cle in UNE_FOIS else Animation.LOOP_LINEAR
 		racine.set_meta("anim", anim)
@@ -104,13 +106,15 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 ## Copie les animations d'un autre fichier du même squelette. Godot a retiré de celui-ci les
 ## pistes qui ne bougent pas : sans elles, les pieds pendraient. On les reprend de « repos ».
 static func _ajouter_gestes(anim: AnimationPlayer, fichier: String) -> void:
+	# La bibliothèque est partagée entre les copies du modèle : une seule fois suffit.
+	if not existe(fichier) or not anim.has_animation("repos") or anim.has_animation("garde"):
+		return
 	var scene := (load(DOSSIER + fichier + ".glb") as PackedScene).instantiate()
 	var source := scene.find_children("*", "AnimationPlayer", true, false)
-	if not source.is_empty() and anim.has_animation("repos"):
+	if not source.is_empty():
 		var repos := anim.get_animation("repos")
 		var gestes := source[0] as AnimationPlayer
 		for cle in gestes.get_animation_list():
-			# La bibliothèque est partagée entre les copies du modèle : une seule fois suffit.
 			if anim.has_animation(cle):
 				continue
 			var g := gestes.get_animation(cle)
@@ -119,6 +123,24 @@ static func _ajouter_gestes(anim: AnimationPlayer, fichier: String) -> void:
 					repos.copy_track(t, g)
 			anim.get_animation_library("").add_animation(cle, g)
 	scene.free()
+
+
+## Joue un geste une fois, depuis le début.
+static func jouer(modele: Node3D, nom: String, fondu := 0.12) -> void:
+	var anim := modele.get_meta("anim", null) as AnimationPlayer
+	if anim and anim.has_animation(nom):
+		anim.speed_scale = 1.0
+		if anim.current_animation == nom:
+			anim.stop(true)   # sinon le même geste, déjà en cours, ne repart pas du début
+		anim.play(nom, fondu)
+
+
+## Garde un geste en boucle (« garde », « assomme »…) ; à rappeler à chaque image sans risque.
+static func tenir(modele: Node3D, nom: String, fondu := 0.2) -> void:
+	var anim := modele.get_meta("anim", null) as AnimationPlayer
+	if anim and anim.has_animation(nom) and anim.current_animation != nom:
+		anim.speed_scale = 1.0
+		anim.play(nom, fondu)
 
 
 ## Joue l'animation qui correspond à la vitesse (m/s) : repos, marche ou course.

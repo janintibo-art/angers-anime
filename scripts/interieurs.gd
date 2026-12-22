@@ -101,6 +101,9 @@ func _porte_exterieure(d: Dictionary) -> void:
 	panneau.outline_modulate = Color(0.15, 0.1, 0.25)
 	panneau.position = base + Vector3(0, 4.1, 0) + n * (1.4 if d.has("grand") else 0.5)
 	principal.ville.add_child(panneau)
+	if String(d.get("type", "")) == "guet":
+		_facade_du_guet(base, n, angle)
+		panneau.position.y = 4.85
 	var zone := Area3D.new()
 	zone.collision_layer = 0
 	zone.collision_mask = 2
@@ -118,6 +121,39 @@ func _porte_exterieure(d: Dictionary) -> void:
 	if d.has("haut"):
 		panneau.text = "Monter\n%s" % d["nom"]
 		_porte_du_haut(d)
+
+
+## Le poste du guet se reconnaît de loin : bandeau bleu et orange, deux lanternes bleues.
+func _facade_du_guet(base: Vector3, n: Vector3, angle: float) -> void:
+	var le_long := Vector3(-n.z, 0, n.x)
+	var nuit := Color(0.20, 0.23, 0.50)
+	var t := Tas.new()
+	t.boite(base + Vector3(0, 3.92, 0) + n * 0.22, Vector3(0.16, 0.72, 4.2), nuit, angle)
+	t.boite(base + Vector3(0, 3.50, 0) + n * 0.24, Vector3(0.20, 0.12, 4.2), Color(0.93, 0.44, 0.22), angle)
+	for cote in [-1.0, 1.0]:
+		var pied: Vector3 = base + le_long * (cote * 1.75) + Vector3(0, 2.75, 0)
+		t.boite(pied + n * 0.22, Vector3(0.44, 0.06, 0.06), nuit, angle)
+		t.boite(pied + n * 0.42 + Vector3(0, 0.44, 0), Vector3(0.34, 0.06, 0.34), nuit, angle)
+		t.boite(pied + n * 0.42 + Vector3(0, 0.02, 0), Vector3(0.30, 0.05, 0.30), nuit, angle)
+		var verre := MeshInstance3D.new()
+		var globe := SphereMesh.new()
+		globe.radius = 0.15
+		globe.height = 0.38
+		globe.radial_segments = 14
+		globe.rings = 7
+		verre.mesh = globe
+		var bleu := StandardMaterial3D.new()
+		bleu.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		bleu.albedo_color = Color(0.42, 0.62, 1.0)
+		verre.material_override = bleu
+		verre.position = pied + n * 0.42 + Vector3(0, 0.23, 0)
+		verre.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		principal.ville.add_child(verre)
+	var mi := MeshInstance3D.new()
+	mi.mesh = t.maillage(false)
+	mi.material_override = mat_exterieur()
+	principal.ville.add_child(mi)
+	Echoppes.ecriteau(principal.ville, "GUET MUNICIPAL", base + Vector3(0, 3.95, 0) + n * 0.32, atan2(n.x, n.z), 118, Color(1.0, 0.93, 0.74))
 
 
 ## En haut de la muraille : l'édicule de l'escalier et sa zone « Descendre ».
@@ -909,6 +945,8 @@ func _commerce(t: Tas, lampes: Array[Vector3], type: String, piece: Node3D) -> v
 		Echoppes.jeux(self, t, piece)
 	elif type == "mangas":
 		Echoppes.mangas(self, t, piece)
+	elif type == "guet":
+		Echoppes.guet(self, t, piece)
 	elif type == "boulangerie":
 		var pains := [Color(0.80, 0.56, 0.28), Color(0.72, 0.46, 0.22), Color(0.88, 0.68, 0.36), Color(0.62, 0.38, 0.20)]
 		_comptoir(t, Vector3(6.2, 0, 3.5), 4.6, Color(0.86, 0.78, 0.62), Color(0.75, 0.88, 0.92))

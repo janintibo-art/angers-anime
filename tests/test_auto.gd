@@ -14,7 +14,11 @@ func _ready() -> void:
 	load("res://scripts/cinematique.gd").desactive = true
 	# L'histoire n'est active que pour son propre test, avec une sauvegarde à part.
 	var Histoire := load("res://scripts/histoire.gd")
-	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule"))
+	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule")
+			or OS.get_cmdline_user_args().has("--delits-seuls"))
+	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls).
+	load("res://scripts/guet.gd").desactive = not OS.get_cmdline_user_args().has("--delits-seuls")
+	load("res://scripts/bagarre.gd").sans_bande = true
 	# --tactile : fait croire à un écran tactile, pour voir les boutons du téléphone.
 	if OS.get_cmdline_user_args().has("--tactile"):
 		Input.emulate_touch_from_mouse = true
@@ -28,6 +32,14 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.has("--histoire-seule"):
 		await _test_histoire()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--delits-seuls"):
+		var hd: Node = await _attendre_histoire()
+		_test_donnees(hd)
+		await load("res://tests/test_delits.gd").new().lancer(self, hd)
+		Histoire.effacer_sauvegarde()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return

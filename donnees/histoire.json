@@ -1026,6 +1026,62 @@
       ],
       "angle": 0.0,
       "dialogues": []
+    },
+    "sifflet": {
+      "nom": "Brigadière Sifflet",
+      "modele": "brigadiere",
+      "hauteur": 1.7,
+      "piece": "commerce_guet",
+      "place": [
+        7.6,
+        2.6
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:arrete",
+          "dialogue": "sifflet_arrestation"
+        },
+        {
+          "si": "survie:casier",
+          "dialogue": "sifflet_casier"
+        },
+        {
+          "si": "drapeau:vu_sifflet",
+          "dialogue": "sifflet_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "sifflet_accueil"
+        }
+      ]
+    },
+    "griotte": {
+      "nom": "Tonton Griotte",
+      "modele": "griotte",
+      "hauteur": 1.75,
+      "dialogues": [
+        {
+          "si": "survie:prime_entiere",
+          "dialogue": "griotte_prime"
+        },
+        {
+          "si": "survie:dette_griotte",
+          "dialogue": "griotte_dette"
+        },
+        {
+          "si": "survie:livraison",
+          "dialogue": "griotte_attend"
+        },
+        {
+          "si": "drapeau:vu_griotte",
+          "dialogue": "griotte_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "griotte_accueil"
+        }
+      ]
     }
   },
   "dialogues": {
@@ -3782,6 +3838,388 @@
           "texte": "Il est donc plus noble que nous deux."
         }
       }
+    },
+    "sifflet_arrestation": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Nom, prénom, profession.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« René. D'Anjou. Roi. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Vous ne savez pas à qui vous parlez. »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Roi. Je n'ai pas la case. Je mets « sans emploi ».",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Brigadière Sifflet",
+          "texte": "À un monsieur en armure, sans papiers, avec un casier long comme une rue piétonne.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Le Guet municipal est magnanime. Vous payez l'amende, ou vous astiquez les képis. Il y en a quatorze.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Voici ma rançon. » (payer l'amende)",
+              "vers": "f1",
+              "si": "survie:solvable"
+            },
+            {
+              "texte": "« Passez-moi le chiffon. » (astiquer les képis)",
+              "vers": "f2"
+            },
+            {
+              "texte": "« J'invoque l'immunité royale ! »",
+              "vers": "g"
+            }
+          ]
+        },
+        "g": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Elle a expiré en 1480. Avec vous. Alors, ce chiffon ?",
+          "suite": "e2"
+        },
+        "e2": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Prenez l'argent, et n'en parlons plus. » (payer l'amende)",
+              "vers": "f1",
+              "si": "survie:solvable"
+            },
+            {
+              "texte": "« Donnez. » (astiquer les képis)",
+              "vers": "f2"
+            }
+          ]
+        },
+        "f1": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Merci. Le reçu est en trois exemplaires. Le guet vous souhaite une bonne récidive.",
+          "suite": "h",
+          "effets": [
+            "guet:amende",
+            "drapeau:vu_sifflet"
+          ]
+        },
+        "f2": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Et que ça brille. Le quatorzième est le mien : je me regarde dedans.",
+          "suite": "h",
+          "effets": [
+            "guet:corvee",
+            "drapeau:vu_sifflet"
+          ]
+        },
+        "h": {
+          "qui": "René",
+          "texte": "J'ai déjà été prisonnier, à Dijon. La tour était froide, mais la soupe était meilleure."
+        }
+      }
+    },
+    "sifflet_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Guet municipal, bonjour. C'est pour une plainte, un objet trouvé, ou vous vous êtes perdu en allant au carnaval ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je viens inspecter la garde. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Auriez-vous retrouvé mon siècle ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Six agents, quatorze képis, huit matraques en mousse. La mousse, c'est depuis l'incident. On ne parle pas de l'incident.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Non. On a un parapluie, trois gants gauches et un dentier. Personne n'a réclamé le dentier.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Un conseil, Majesté : ici, on ne frappe pas les passants, on ne vide pas les voitures, et on ne livre pas de bouteilles. Sinon je siffle.",
+          "suite": "e",
+          "effets": [
+            "drapeau:vu_sifflet"
+          ]
+        },
+        "e": {
+          "qui": "René",
+          "texte": "De mon temps, le guet dormait dès la cloche du soir. Vous avez du café. Voilà donc le progrès."
+        }
+      }
+    },
+    "sifflet_casier": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Tiens donc ! Votre dossier fait cale-porte depuis ce matin. Vous venez le reprendre ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je viens payer. » (payer l'amende)",
+              "vers": "c1",
+              "si": "survie:solvable"
+            },
+            {
+              "texte": "« Où sont les képis ? » (corvée d'astiquage)",
+              "vers": "c2"
+            },
+            {
+              "texte": "« Je ne faisais que passer. »",
+              "vers": "c3"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Un coupable qui se déplace tout seul ! Je vais encadrer le reçu.",
+          "effets": [
+            "guet:amende",
+            "drapeau:vu_sifflet"
+          ]
+        },
+        "c2": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Chiffon à gauche, cirage à droite. Et on ne crache pas dessus.",
+          "effets": [
+            "guet:corvee",
+            "drapeau:vu_sifflet"
+          ]
+        },
+        "c3": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Passez, passez. Nous aussi, on passera.",
+          "effets": [
+            "drapeau:vu_sifflet"
+          ]
+        }
+      }
+    },
+    "sifflet_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Rien à déclarer ? Alors circulez, il y a tout à voir. Mais dehors.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "On me congédie avec le sourire. Mes ministres n'ont jamais su faire cela."
+        }
+      }
+    },
+    "griotte_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tonton Griotte",
+          "texte": "Psst ! Sire ! Approchez. Pas trop, vous brillez.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Qui me hèle dans cette ruelle ? »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Je n'achète pas de manteau. »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Tonton Griotte",
+          "texte": "On m'appelle Tonton Griotte. Négociant en cerises. Liquides, les cerises.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Tonton Griotte",
+          "texte": "Le manteau n'est pas à vendre. Ce qu'il y a dedans, si. Guignolet maison : sans vignette, sans étiquette, sans questions.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Du guignolet ! La dernière fois que j'en ai bu, j'ai perdu six siècles.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Tonton Griotte",
+          "texte": "Alors n'y touchez pas : livrez-le. Trois bouteilles, trois clients. Une cerise leur flotte au-dessus de la tête, vous ne pouvez pas les rater. Quatre euros la bouteille, et une prime au retour.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Un roi contrebandier. Soit. » (prendre les bouteilles)",
+              "vers": "g1"
+            },
+            {
+              "texte": "« Vendez votre poison sans moi. »",
+              "vers": "g2"
+            }
+          ]
+        },
+        "g1": {
+          "qui": "Tonton Griotte",
+          "texte": "Loin des képis, hein ! Et chaque bouteille perdue, vous me la devez. J'ai des amis. Ils ont des baguettes.",
+          "effets": [
+            "trafic:prendre",
+            "drapeau:vu_griotte"
+          ]
+        },
+        "g2": {
+          "qui": "Tonton Griotte",
+          "texte": "Comme vous voulez. Je suis là tous les jours. Sauf quand je cours.",
+          "effets": [
+            "drapeau:vu_griotte"
+          ]
+        }
+      }
+    },
+    "griotte_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tonton Griotte",
+          "texte": "Revoilà mon livreur couronné ! Trois bouteilles, mêmes conditions ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Chargez la mule. » (prendre les bouteilles)",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Pas aujourd'hui. »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Tonton Griotte",
+          "texte": "Et on ne goûte pas la marchandise !",
+          "effets": [
+            "trafic:prendre"
+          ]
+        },
+        "c2": {
+          "qui": "Tonton Griotte",
+          "texte": "Les cerises attendront. Moi aussi, mais plus nerveusement."
+        }
+      }
+    },
+    "griotte_attend": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tonton Griotte",
+          "texte": "Elles ne vont pas se livrer toutes seules. Cherchez les cerises, évitez les képis."
+        }
+      }
+    },
+    "griotte_prime": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tonton Griotte",
+          "texte": "Trois sur trois ! Sire, si on vous rend votre trône, refusez : j'ai besoin de vous ici.",
+          "suite": "b",
+          "effets": [
+            "trafic:prime"
+          ]
+        },
+        "b": {
+          "qui": "René",
+          "texte": "J'ai porté quatre couronnes sans jamais toucher de prime. J'étais bien mal conseillé."
+        }
+      }
+    },
+    "griotte_dette": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tonton Griotte",
+          "texte": "Il me manque des bouteilles, sire. Et quand il m'en manque, mes amis les Écorcheurs deviennent très tristes.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Voilà votre dû. » (payer la dette)",
+              "vers": "c1",
+              "si": "survie:griotte_payable"
+            },
+            {
+              "texte": "« Plus tard. »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Tonton Griotte",
+          "texte": "Un client honnête, dans un métier qui ne l'est pas. Je suis ému.",
+          "effets": [
+            "trafic:payer"
+          ]
+        },
+        "c2": {
+          "qui": "Tonton Griotte",
+          "texte": "Plus tard, c'est quand il fait nuit. Marchez vite."
+        }
+      }
     }
   },
   "objets": {
@@ -4137,6 +4575,22 @@
         "René : « Le trajet fut bref. De mon temps, on aurait eu le temps de composer un rondeau. »",
         "René : « Les portes s'ouvrent toutes seules devant moi. Enfin un peu de protocole. »"
       ]
+    },
+    "agent_guet": {
+      "nom": "l'agent",
+      "rayon": 2.8,
+      "verbe": "saluer",
+      "repliques": [
+        "Agent du guet : « Circulez, Majesté. Et rentrez-moi ce menton. »\nRené : « C'est un menton d'État. »",
+        "Agente du guet : « On patrouille depuis huit heures. On a déjà verbalisé un pigeon. »\nRené : « Je crois que je le connais. »",
+        "Agent du guet : « La matraque est en mousse. Restriction budgétaire. »\nRené : « Mes hallebardiers auraient adoré. »"
+      ]
+    },
+    "client": {
+      "nom": "la bouteille",
+      "rayon": 2.6,
+      "verbe": "livrer",
+      "action": "livrer"
     }
   }
 }

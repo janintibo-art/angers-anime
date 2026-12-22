@@ -59,6 +59,8 @@ class Mobile:
 	var wagons: Array = []
 	var jambes: Array = []
 	var modele: Node3D = null
+	var fiche := ""      # nom du modèle d'un passant
+	var geste := ""      # geste tenu par un passant tant que dure sa pause (« assomme », « telephone »…)
 	var rame_blender := false
 	## Arrêts du tram : distances le long de la ligne où la rame marque une pause.
 	var arrets: PackedFloat32Array = []
@@ -288,6 +290,7 @@ func _passant(chemin: Chemin) -> void:
 		add_child(m.noeud)
 		m.modele = Perso.creer(nom_modele, bool(reglages.get("contours_passants", true)))
 		m.noeud.add_child(m.modele)
+		m.fiche = nom_modele
 		var anim_p := m.modele.get_meta("anim", null) as AnimationPlayer
 		if anim_p:
 			anim_p.seek(alea.randf(), true)
@@ -332,9 +335,12 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 		m.pause -= delta
 		for j in m.jambes:
 			j.rotation.x = 0.0
-		if m.modele:
+		if m.modele and m.geste != "":
+			Perso.tenir(m.modele, m.geste)
+		elif m.modele:
 			Perso.animer(m.modele, 0.0)
 		return
+	m.geste = ""
 	m.d += m.sens * m.vitesse * delta
 	if m.d > m.chemin.longueur - 0.5 or m.d < 0.5:
 		m.d = clampf(m.d, 0.5, m.chemin.longueur - 0.5)
