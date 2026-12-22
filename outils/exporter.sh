@@ -17,10 +17,14 @@ rm -rf addons/godotopenxrvendors
 echo "== Réglages de l'éditeur (SDK Android, Java, clé de signature) =="
 CONFIG="${XDG_CONFIG_HOME:-$HOME/.config}/godot"
 mkdir -p "$CONFIG"
-# Toujours la même clé de test. Avec une clé neuve à chaque export, Android refuse d'installer une
-# version par-dessus la précédente : il faut désinstaller, et la partie sauvegardée part avec.
-# C'est une clé de test ordinaire, sans valeur : pour une boutique, il en faudra une vraie, secrète.
-CLE="$PWD/outils/cle_de_test.keystore"
+# Une clé neuve à chaque export : elle naît sur la machine de GitHub et disparaît avec elle. Le dépôt
+# est public, aucune clé ne doit y être rangée. En échange, Android demande de désinstaller
+# l'ancienne version avant d'installer la nouvelle.
+CLE="$HOME/angers_debug.keystore"
+if [ ! -f "$CLE" ]; then
+  keytool -genkeypair -v -keystore "$CLE" -storepass android -alias androiddebugkey -keypass android \
+    -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+fi
 cat > "$CONFIG/editor_settings-${GODOT_VERSION}.tres" <<EOF
 [gd_resource type="EditorSettings" format=3]
 

@@ -97,9 +97,9 @@ Les 4 fichiers sont compilés par GitHub Actions à chaque envoi sur `main`
 (`.github/workflows/exports.yml` puis `outils/exporter.sh`). On les récupère
 dans l'onglet Releases du dépôt, version « derniere-version ».
 
-Les APK sont toujours signés avec la même clé de test (`outils/cle_de_test.keystore`) :
-une nouvelle version s'installe par-dessus l'ancienne, sans perdre la partie sauvegardée.
-(Les APK d'avant la v32 avaient chacun leur clé : les désinstaller une fois.)
+Chaque APK est signé avec une clé neuve, créée pendant l'export et jamais publiée :
+avant d'installer une nouvelle version, il faut désinstaller l'ancienne (la partie
+sauvegardée est perdue). Aucune clé ne doit être ajoutée à ce dépôt, qui est public.
 Le numéro de version est dans `project.godot` (`config/version`). On le lit dans le
 Menu du téléphone, et dans l'aide affichée au démarrage sur PC.
 
