@@ -79,6 +79,7 @@ func _ready() -> void:
 	_forme = cs
 	corps_visuel = _creer_personnage()
 	add_child(corps_visuel)
+	_ombre = corps_visuel.get_node_or_null("OmbreContact")
 	pivot = Node3D.new()
 	pivot.position.y = 1.55
 	add_child(pivot)
@@ -114,7 +115,7 @@ func _creer_personnage() -> Node3D:
 			return modele
 	var n := Node3D.new()
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.shader = preload("res://shaders/toon_objet.gdshader")
 	var contour := ShaderMaterial.new()
 	contour.shader = preload("res://shaders/contour.gdshader")
 	contour.set_shader_parameter("normales_lissees", false)
@@ -473,11 +474,14 @@ func _physics_process(delta: float) -> void:
 
 
 var _vol := 0.0
+var _ombre: Node3D
 
 
 ## Les pieds au sol, il marche ou court ; en l'air, il saute ; et si la chute dure, il fait des moulinets.
 func _marcher_ou_voler(allure: float, delta: float) -> void:
 	_vol = 0.0 if is_on_floor() else _vol + delta
+	if _ombre:                                  # peinte au sol (Quest, qualité Basse) : pas sous un roi qui saute
+		_ombre.visible = _vol < 0.08
 	if _vol < 0.12:
 		Perso.animer(corps_visuel, allure)
 	else:

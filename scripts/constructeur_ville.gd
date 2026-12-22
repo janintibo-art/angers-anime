@@ -18,22 +18,29 @@ const Relief := preload("res://scripts/relief.gd")
 const Paquet := preload("res://scripts/paquet.gd")
 const Mobilier := preload("res://scripts/mobilier.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
+const SHADER_SOL := preload("res://shaders/toon_sol.gdshader")
+const SHADER_OBJET := preload("res://shaders/toon_objet.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
-const SHADER_EAU := preload("res://shaders/eau.gdshader")
+const Eau := preload("res://scripts/eau.gd")
+const Ombres := preload("res://scripts/ombres.gd")
+const Arbres := preload("res://scripts/arbres.gd")
+const Phares := preload("res://scripts/phares.gd")
+const Monuments := preload("res://scripts/monuments.gd")
 const SHADER_VERRIERE := preload("res://shaders/verriere.gdshader")
 
 var reglages: Dictionary
+var entrees: Array[Vector2] = []           # les portes par où l'on entre (interieurs.gd)
 var mat_bati: ShaderMaterial
 var mat_sol: ShaderMaterial
 var mat_eau: ShaderMaterial
-var mat_arbre: ShaderMaterial
 var mat_objet: ShaderMaterial
 var morceaux := {}
 var mobilier: Mobilier
+var _flaque: PlaneMesh
 ## Coin de la grille des morceaux, et vrai pour un quartier du sud : pas de corniches en relief.
 var coin := Vector2.ZERO
 var leger := false
-var _maillages_arbres := {}
+static var _tronc: CylinderShape3D
 
 
 class Morceau:
@@ -41,6 +48,8 @@ class Morceau:
 	var eau := preload("res://scripts/maillage.gd").new()
 	var collisions := PackedVector3Array()
 	var bornes := PackedVector3Array()      # les murs invisibles : solides, mais on n'y grimpe pas
+	var vitrines: Array[Transform3D] = []   # la nuit, leur lueur sur le trottoir
+	var teintes: Array[Color] = []
 
 
 ## `modele` : un constructeur déjà prêt, dont on partage les matériaux et les modèles.
@@ -50,10 +59,9 @@ func _init(p_reglages: Dictionary = {}, modele: RefCounted = null) -> void:
 		mat_bati = modele.mat_bati
 		mat_sol = modele.mat_sol
 		mat_eau = modele.mat_eau
-		mat_arbre = modele.mat_arbre
 		mat_objet = modele.mat_objet
 		mobilier = modele.mobilier
-		_maillages_arbres = modele._maillages_arbres
+		_flaque = modele._flaque
 		return
 	var distance: float = reglages.get("distance_details", 300.0)
 	var contour := ShaderMaterial.new()
@@ -66,28 +74,28 @@ func _init(p_reglages: Dictionary = {}, modele: RefCounted = null) -> void:
 	mat_bati.set_shader_parameter("volets", reglages.get("volets", true))
 	mat_bati.set_shader_parameter("balcons", reglages.get("balcons", true))
 	mat_bati.set_shader_parameter("matiere", reglages.get("matiere", 1.0))
+	mat_bati.set_shader_parameter("profondeur", reglages.get("profondeur", 0.0))
+	mat_bati.set_shader_parameter("enseignes", preload("res://textures/enseignes.png"))
 	mat_sol = ShaderMaterial.new()
-	mat_sol.shader = SHADER_TOON
+	mat_sol.shader = SHADER_SOL
 	mat_sol.set_shader_parameter("lueur_bord", 0.0)
 	mat_sol.set_shader_parameter("distance_details", distance * 0.6)
 	mat_sol.set_shader_parameter("matiere", reglages.get("matiere", 1.0))
-	mat_eau = ShaderMaterial.new()
-	mat_eau.shader = SHADER_EAU
-	var contour_arbre := ShaderMaterial.new()
-	contour_arbre.shader = SHADER_CONTOUR
-	contour_arbre.set_shader_parameter("couleur_contour", Color(0.12, 0.22, 0.12))
-	contour_arbre.set_shader_parameter("vent", 1.0)
-	mat_arbre = ShaderMaterial.new()
-	mat_arbre.shader = SHADER_TOON
-	mat_arbre.set_shader_parameter("vent", 1.0)
-	mat_arbre.next_pass = contour_arbre
+	mat_eau = Eau.matiere(int(reglages.get("eau", 1)))
 	var contour_objet := ShaderMaterial.new()
 	contour_objet.shader = SHADER_CONTOUR
 	contour_objet.set_shader_parameter("epaisseur_min", 0.012)
 	mat_objet = ShaderMaterial.new()
-	mat_objet.shader = SHADER_TOON
+	mat_objet.shader = SHADER_OBJET
 	mat_objet.next_pass = contour_objet
 	mobilier = Mobilier.new(mat_objet, reglages)
+	var lueur := ShaderMaterial.new()
+	lueur.shader = preload("res://shaders/halo.gdshader")
+	lueur.set_shader_parameter("couleur", Color(1.0, 0.74, 0.40))
+	lueur.set_shader_parameter("force", 0.85)
+	_flaque = PlaneMesh.new()
+	_flaque.size = Vector2.ONE
+	_flaque.material = lueur
 
 
 static func lire_donnees(chemin: String) -> Dictionary:
@@ -113,6 +121,8 @@ func _morceau(x: float, z: float) -> Morceau:
 func construire(donnees: Dictionary) -> Node3D:
 	var racine := Node3D.new()
 	racine.name = "Ville"
+	for e in donnees.get("interieurs", []) + donnees.get("entrees", []):
+		entrees.append(Vector2(e["x"], e["z"]))
 	for p in donnees.get("prismes", []):
 		_prisme(p)
 	for t in donnees.get("toits", []):
@@ -129,6 +139,7 @@ func construire(donnees: Dictionary) -> Node3D:
 	_arbres(racine, donnees.get("arbres", []))
 	mobilier.poser(racine, donnees)
 	_auvents(racine, donnees.get("auvents", []))
+	Monuments.poser(racine, donnees, mat_bati, reglages)
 	_reperes(racine, donnees.get("reperes", []))
 	racine.set_meta("reperes", donnees.get("reperes", []))
 	racine.set_meta("depart", donnees.get("depart", [0, 0]))
@@ -159,6 +170,14 @@ func construire_carre(donnees: Dictionary, p_coin: Vector2, sols: PackedByteArra
 	return racine
 
 
+## Les teintes que les outils donnent aux grilles et aux haies (construire_ville.py, fabriquer_sud.py).
+const GRILLE := 0x59606E
+const HAIES := [0x5E9E45, 0x6DAA4C, 0x4F8F3E, 0x79B255]
+## Les murs de pierre : clôtures et soutènements, puis parapets, margelles et murets, toujours en blocs taillés.
+const CLOTURES := [0xE6DCC8, 0xD5CAB4]
+const MURETS := [0xE2D8C4, 0xCFC2A8, 0xDDD3C0, GRILLE]
+
+
 ## Prisme : [type, couleur, y0, y1, anneaux, triangles, style, famille, côtés, pose]
 ## b = bâtiment/mur visible avec collision, e = eau, x = bloqueur invisible.
 ## `pose` : le niveau du rez-de-chaussée, d'où se comptent y0 et y1 ; ou bien le sol sous chaque coin, pour
@@ -176,10 +195,20 @@ func _prisme(p: Array) -> void:
 	var base: float = 0.0 if suit else float(pose)
 	var premier: Array = anneaux[0]
 	var m := _morceau(premier[0], premier[1])
-	var col := couleur(int(p[1]), int(p[1]) == 0x6B5D63)
+	# Un muret bas de la teinte des grilles est en pierre : en fer, il faisait une grosse barre noire.
+	var col := couleur(0xC4B9A9 if int(p[1]) == GRILLE and y1 <= 0.8 else int(p[1]), int(p[1]) == 0x6B5D63)
 	var cotes: Array = p[8] if p.size() > 8 else []
 	var graine := absi(int(premier[0] * 7.0 + premier[1] * 13.0)) % 500
 	var code := float(style + 256 * (famille + 32 * graine)) if style != 0 else 0.0
+	# Une grille de fer se voit au travers ; une haie est faite de feuilles.
+	var grille := style == 0 and int(p[1]) == GRILLE and y1 > 0.8 and y1 < 1.8
+	if grille:
+		code = 8.0
+	elif style == 0 and y1 < 2.3 and int(p[1]) in HAIES:
+		code = 24.0
+	elif style == 0 and suit and y0 < 0.5 and y1 < 4.5 and (int(p[1]) in CLOTURES or int(p[1]) in MURETS):
+		code = 52.0 + 256.0 * ((4 if int(p[1]) in MURETS else 0) + 32 * graine)
+	var en_pierre := int(code) % 256 == 52
 	var no_mur := 0
 	# Mêmes règles entières que dans toon.gdshader, pour que le relief tombe juste.
 	var h_etage := 3.0 + 0.1 * float(graine % 7)
@@ -234,6 +263,7 @@ func _prisme(p: Array) -> void:
 		var pts: Array[Vector2] = []
 		for i in n_pts:
 			pts.append(points[debut + i])
+		var parcouru := 0.0
 		var normales: Array[Vector2] = []
 		for i in n_pts:
 			var d: Vector2 = pts[(i + 1) % n_pts] - pts[i]
@@ -276,7 +306,13 @@ func _prisme(p: Array) -> void:
 				var oa_haut := Vector3(oa.x, 0.6, oa.y)
 				var ob_haut := Vector3(ob.x, 0.6, ob.y)
 				var cote: int = int(cotes[no_mur]) if no_mur < cotes.size() else 0
-				var u2 := Vector2(code + 2048.0 * cote if style != 0 else 0.0, longueur)
+				if grille:
+					var rien := Vector3.ZERO
+					bati.triangle(ba, bb, hb, normale, col, rien, rien, rien, Vector2.ZERO, Vector2(longueur, 0), Vector2(longueur, 1), Vector2(8, 1))
+					bati.triangle(ba, hb, ha, normale, col, rien, rien, rien, Vector2.ZERO, Vector2(longueur, 1), Vector2(0, 1), Vector2(8, 1))
+					no_mur += 1
+					continue
+				var u2 := Vector2(code + 2048.0 * cote if style != 0 else code, longueur)
 				if pente > 0.0:
 					ha = Vector3(a.x - oa.x * pente, na + y1, a.y - oa.y * pente)
 					hb = Vector3(b.x - ob.x * pente, nb + y1, b.y - ob.y * pente)
@@ -290,6 +326,17 @@ func _prisme(p: Array) -> void:
 				var col_mur := col
 				if filant_mur:
 					col_mur = Color(col.r, col.g, col.b, 0.9 if etage_filant == 1 else 0.8)
+				if en_pierre:
+					# Le dessin des pierres court d'un pan à l'autre, et monte avec la rue.
+					ua.x = parcouru
+					ub.x = parcouru + longueur
+					parcouru = ub.x
+					u2.y = y1
+					bati.triangle(ba, bb, hb, normale, col, oa_bas, ob_bas, ob_haut, Vector2(ua.x, y0), Vector2(ub.x, y0), ub, u2)
+					bati.triangle(ba, hb, ha, normale, col, oa_bas, ob_haut, oa_haut, Vector2(ua.x, y0), ub, ua, u2)
+					haut_contour[a] = oa_haut
+					no_mur += 1
+					continue
 				bati.triangle(ba, bb, hb, normale, col_mur, oa_bas, ob_bas, ob_haut, ua, ub, ub, u2)
 				bati.triangle(ba, hb, ha, normale, col_mur, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
 				if filant_mur and maxf(bati.sol.x, bati.sol.y) < etage_filant * h_etage - 2.3:
@@ -301,12 +348,12 @@ func _prisme(p: Array) -> void:
 					bati.boite(Vector3(milieu_c.x, base + y1 - 0.2, milieu_c.y), Vector3(0.28, 0.3, longueur + 0.28), teinte_c, angle_c)
 				haut_contour[a] = oa_haut
 				if (style & 2) != 0 and cote == 0 and longueur >= 4.0 and y1 - y0 >= 5.5 and y0 < 0.5:
-					_devantures(bati, a, b, nn, longueur, graine * 31 + no_mur * 7)
+					_devantures(m, a, b, nn, longueur, graine, no_mur)
 			no_mur += 1
 		debut += n_pts
 	bati.niveau = base
 	bati.sol = Vector2.ZERO
-	var code_toit := Vector2(float(STYLE_ARDOISE + 8192 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2.ZERO
+	var code_toit := Vector2(float(STYLE_ARDOISE + 8192 * graine), 0) if (style & STYLE_ARDOISE) != 0 else Vector2(24.0 if code == 24.0 else 0.0, 0)
 	# Un volume suspendu (corniche, étage en avancée, mâchicoulis) est fermé par-dessous : en grimpant, René ne
 	# doit pas entrer dedans. Rien à dessiner, le mur du dessous le cache.
 	var ferme := solide and visible and not suit and y0 >= 1.5 and _grand(premier)
@@ -331,7 +378,7 @@ func _prisme(p: Array) -> void:
 			pa = Vector3(a2.x, ya, a2.y)
 			pb = Vector3(b2.x, yb, b2.y)
 			pc = Vector3(c2.x, yc, c2.y)
-		if visible:
+		if visible and not grille:
 			bati.triangle(pa, pb, pc, Vector3.UP, col, haut_contour.get(a, Vector3.UP),
 					haut_contour.get(b, Vector3.UP), haut_contour.get(c, Vector3.UP),
 					Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, code_toit)
@@ -419,53 +466,99 @@ func _balcon(tas: Tas, a: Vector2, b: Vector2, nn: Vector2, longueur: float, y: 
 			tas.triangle(p0, p1 + haut, p0 + haut, sens, noir, zero, zero, zero, Vector2(0, 0), Vector2(l, 1), Vector2(0, 1), u2)
 
 
-const TEINTES_STORE: Array[Color] = [Color(0.80, 0.26, 0.30), Color(0.22, 0.45, 0.66), Color(0.25, 0.55, 0.35),
-		Color(0.95, 0.70, 0.25), Color(0.93, 0.90, 0.84), Color(0.20, 0.22, 0.28), Color(0.55, 0.30, 0.50)]
+## La couleur de chaque métier, dans l'ordre de TEINTES_BOUTIQUE (shaders/toon.gdshaderinc) et de la planche des
+## enseignes (outils/enseignes/fabriquer_enseignes.py).
+const TEINTES_METIER: Array[Color] = [Color(0.78, 0.50, 0.24), Color(0.24, 0.36, 0.52), Color(0.62, 0.17, 0.20),
+		Color(0.90, 0.72, 0.30), Color(0.30, 0.55, 0.32), Color(0.72, 0.44, 0.58), Color(0.22, 0.24, 0.32), Color(0.40, 0.58, 0.62),
+		Color(0.80, 0.36, 0.22), Color(0.18, 0.52, 0.40), Color(0.36, 0.42, 0.50), Color(0.45, 0.30, 0.22), Color(0.42, 0.28, 0.52),
+		Color(0.44, 0.24, 0.22), Color(0.30, 0.48, 0.66), Color(0.24, 0.42, 0.38)]
+const ENSEIGNE := 28
+
+
+## Quel commerce occupe la travée numéro `rang` : la même règle entière que toon.gdshaderinc (`metier`).
+static func _metier(graine: int, rang: int, longueur: float) -> int:
+	return (graine * 7 + rang * 5 + int(longueur)) % 16
+
+
+## Une plaque tournée vers `normale`, qui montre un morceau de la planche des enseignes (`place`), ou des rayures.
+static func _plaque(tas: Tas, centre: Vector3, normale: Vector3, taille: Vector2, col: Color, place: Rect2, mode := 0.0) -> void:
+	var droite := Vector3.UP.cross(normale).normalized() * (taille.x * 0.5)
+	var haut := Vector3(0, taille.y * 0.5, 0)
+	var z := Vector3.ZERO
+	var u2 := Vector2(ENSEIGNE, mode)
+	var g := place.position
+	var d := place.end
+	tas.triangle(centre - droite - haut, centre + droite - haut, centre + droite + haut, normale, col, z, z, z,
+			Vector2(g.x, d.y), d, Vector2(d.x, g.y), u2)
+	tas.triangle(centre - droite - haut, centre + droite + haut, centre - droite + haut, normale, col, z, z, z,
+			Vector2(g.x, d.y), Vector2(d.x, g.y), g, u2)
 
 
 ## Stores bannes et enseignes en drapeau, en vrai relief devant les commerces. Posés au-dessus des têtes
-## (2,5 m et plus), sans collision ; dans une rue en pente, chacun suit le trottoir devant lui.
-func _devantures(tas: Tas, a: Vector2, b: Vector2, nn: Vector2, longueur: float, graine: int) -> void:
+## (2,3 m et plus), sans collision ; dans une rue en pente, chacun suit le trottoir devant lui.
+func _devantures(m: Morceau, a: Vector2, b: Vector2, nn: Vector2, longueur: float, graine: int, no_mur: int) -> void:
 	var n_bout := int(longueur / 4.6)
 	if n_bout < 1:
 		return
+	var tas := m.bati
 	var pas := longueur / n_bout
 	var dir := (b - a) / longueur
 	var dehors := Vector3(nn.x, 0, nn.y)
+	var le_long := Vector3(dir.x, 0, dir.y)
 	var zero := Vector3.ZERO
 	for i in n_bout:
-		var h := absi(graine * 2654435 + i * 40503 + 977) % 1000
-		var col: Color = TEINTES_STORE[h % TEINTES_STORE.size()]
+		var h := absi((graine * 31 + no_mur * 7) * 2654435 + i * 40503 + 977) % 1000
+		var metier := _metier(graine, i, longueur)
+		var col := TEINTES_METIER[metier]
 		var d0 := a + dir * (pas * i + 0.45)
 		var d1 := a + dir * (pas * (i + 1) - 0.45)
-		var devant := a + dir * (pas * (i + 0.5)) + nn * 0.6
-		var sol := Relief.hauteur(devant.x, devant.y)
-		if h < 480:
+		var milieu := a + dir * (pas * (i + 0.5))
+		var sol := Relief.hauteur(milieu.x + nn.x * 0.6, milieu.y + nn.y * 0.6)
+		var devant := milieu + nn * 0.2
+		var couche := Relief.assiette(Basis(Vector3.UP, atan2(nn.x, nn.y)), milieu.x + nn.x, milieu.y + nn.y, 2.0)
+		m.vitrines.append(Transform3D(couche * Basis.from_scale(Vector3(pas + 1.6, 1.0, 6.4)), Vector3(devant.x, sol + 0.17, devant.y)))
+		m.teintes.append(Color(1.0, 0.92, 0.80).lerp(col.lightened(0.4), 0.35))
+		# Une boutique où l'on entre a sa propre devanture (devantures.gd) : rien ne pend devant.
+		if entrees.any(func(e: Vector2) -> bool: return e.distance_to(milieu) < pas * 0.5 + 1.8):
+			continue
+		if h < 430:
 			var portee := 1.0 + float(h % 5) * 0.12
-			var haut := sol + 3.05
+			var haut := sol + 3.12
 			var w0 := Vector3(d0.x, haut, d0.y) + dehors * 0.04
 			var w1 := Vector3(d1.x, haut, d1.y) + dehors * 0.04
 			var f0 := Vector3(d0.x, haut - 0.5, d0.y) + dehors * portee
 			var f1 := Vector3(d1.x, haut - 0.5, d1.y) + dehors * portee
 			var dessus := (dehors * 0.45 + Vector3.UP).normalized()
-			tas.triangle(w0, w1, f1, dessus, col, zero, zero, zero)
-			tas.triangle(w0, f1, f0, dessus, col, zero, zero, zero)
-			tas.triangle(w0, w1, f1, -dessus, col.darkened(0.25), zero, zero, zero)
-			tas.triangle(w0, f1, f0, -dessus, col.darkened(0.25), zero, zero, zero)
-			var bas := Vector3(0, -0.22, 0)
-			var lambrequin := col.lightened(0.25) if (h % 3) == 0 else col
-			tas.triangle(f0, f1, f1 + bas, dehors, lambrequin, zero, zero, zero)
-			tas.triangle(f0, f1 + bas, f0 + bas, dehors, lambrequin, zero, zero, zero)
-			tas.triangle(f0, f1, f1 + bas, -dehors, lambrequin.darkened(0.3), zero, zero, zero)
-			tas.triangle(f0, f1 + bas, f0 + bas, -dehors, lambrequin.darkened(0.3), zero, zero, zero)
-		elif h < 760:
-			# Enseigne en drapeau, perpendiculaire à la façade.
+			# Toile rayée, ou unie d'un seul ton.
+			var u2 := Vector2(ENSEIGNE, 2.0 if h % 3 else 3.0)
+			var l := d0.distance_to(d1)
+			tas.triangle(w0, w1, f1, dessus, col, zero, zero, zero, Vector2.ZERO, Vector2(l, 0), Vector2(l, 1), u2)
+			tas.triangle(w0, f1, f0, dessus, col, zero, zero, zero, Vector2.ZERO, Vector2(l, 1), Vector2(0, 1), u2)
+			var dessous := col.darkened(0.45)
+			tas.triangle(w0, w1, f1, -dessus, dessous, zero, zero, zero)
+			tas.triangle(w0, f1, f0, -dessus, dessous, zero, zero, zero)
+			# Le lambrequin porte le nom de la boutique.
+			var bas := Vector3(0, -0.30, 0)
+			tas.triangle(f0, f1, f1 + bas, dehors, col, zero, zero, zero)
+			tas.triangle(f0, f1 + bas, f0 + bas, dehors, col, zero, zero, zero)
+			tas.triangle(f0, f1, f1 + bas, -dehors, dessous, zero, zero, zero)
+			tas.triangle(f0, f1 + bas, f0 + bas, -dehors, dessous, zero, zero, zero)
+			var large := minf(l - 0.3, 2.45)
+			var no := (graine * 3 + i) % 4
+			_plaque(tas, (f0 + f1) * 0.5 + bas * 0.5 + dehors * 0.012, dehors, Vector2(large, large * 0.109375), col,
+					Rect2(no * 0.25, metier * 0.0546875, 0.25, 0.0546875))
+		elif h < 800:
+			# Enseigne en drapeau, perpendiculaire à la façade, avec le dessin du métier sur ses deux faces.
 			var p := a + dir * (pas * i + 0.5 + float(h % 7) * 0.1)
-			var ronde := (h % 4) == 0
-			var taille := Vector3(0.75, 0.75, 0.08) if ronde else Vector3(0.8, 0.5 + float(h % 3) * 0.25, 0.08)
-			var centre := Vector3(p.x, sol + 3.5 + float(h % 5) * 0.12, p.y) + dehors * (0.15 + taille.x * 0.5)
-			tas.boite(centre, taille, col, atan2(-nn.y, nn.x))
-			tas.boite(Vector3(p.x, centre.y + taille.y * 0.5 + 0.04, p.y) + dehors * 0.45, Vector3(0.9, 0.04, 0.04), Color(0.12, 0.12, 0.16), atan2(-nn.y, nn.x))
+			var cote := 0.72 + 0.08 * float(h % 3)
+			var centre := Vector3(p.x, sol + 3.55 + float(h % 5) * 0.12, p.y) + dehors * (0.18 + cote * 0.5)
+			var angle := atan2(-nn.y, nn.x)
+			tas.boite(centre, Vector3(cote, cote, 0.07), col, angle)
+			var fer := Color(0.12, 0.12, 0.16)
+			tas.boite(Vector3(p.x, centre.y + cote * 0.5 + 0.05, p.y) + dehors * (cote * 0.5 + 0.1), Vector3(cote + 0.25, 0.04, 0.04), fer, angle)
+			var place := Rect2(metier * 0.0625, 0.875, 0.0625, 0.125)
+			for sens in [le_long, -le_long]:
+				_plaque(tas, centre + sens * 0.041, sens, Vector2(cote * 0.9, cote * 0.9), col, place, 1.0)
 
 
 static func _contour(n1: Vector2, n2: Vector2) -> Vector2:
@@ -646,6 +739,15 @@ func _poser_morceaux(racine: Node3D) -> void:
 			_instance(noeud, "Batiments", m.bati.maillage(true), mat_bati, true)
 		if not m.eau.vide():
 			_instance(noeud, "Eau", m.eau.maillage(false), mat_eau, false)
+		if not m.vitrines.is_empty():
+			var lueurs := MultiMeshInstance3D.new()
+			lueurs.name = "LueursVitrines"
+			lueurs.multimesh = Mobilier.lot(_flaque, m.vitrines, m.teintes)
+			lueurs.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			lueurs.visibility_range_end = 170.0
+			lueurs.visible = Phares.allumes
+			lueurs.add_to_group("phares")
+			noeud.add_child(lueurs)
 		_solide(noeud, "Collisions", m.collisions)
 		var bornes := _solide(noeud, "Bornes", m.bornes)
 		if bornes:
@@ -700,89 +802,40 @@ func _instance(parent: Node3D, nom: String, mesh: Mesh, mat: Material, ombre: bo
 ## Fabrique les modèles que tous les quartiers se partagent. À appeler dans le fil principal.
 func preparer_modeles() -> void:
 	mobilier.preparer()
-	if not _maillages_arbres.is_empty():
+	if _tronc:
 		return
-	# Trois espèces : tilleul rond, platane haut à l'écorce claire, conifère.
-	var rond := Tas.new()
-	rond.boule(Vector3(0, 0.0, 0), Vector3(0.22, 2.6, 0.22), couleur(0x8A6A4E), 6, 2, true)
-	rond.boule(Vector3(0, 3.6, 0), Vector3(1.9, 1.7, 1.9), couleur(0xFFFFFF), 10, 7)
-	rond.boule(Vector3(0.9, 3.0, 0.5), Vector3(1.3, 1.2, 1.3), couleur(0xFFFFFF), 8, 6)
-	rond.boule(Vector3(-0.8, 3.1, -0.6), Vector3(1.3, 1.25, 1.3), couleur(0xFFFFFF), 8, 6)
-	rond.boule(Vector3(0.1, 4.7, 0.1), Vector3(1.1, 1.0, 1.1), couleur(0xFFFFFF), 8, 6)
-	var platane := Tas.new()
-	platane.boule(Vector3(0, 0.0, 0), Vector3(0.3, 5.2, 0.3), couleur(0xC9BFA0), 7, 3, true)
-	platane.boule(Vector3(0.0, 4.6, 0.0), Vector3(0.12, 1.6, 0.12), couleur(0xC9BFA0), 6, 1, true)
-	platane.boule(Vector3(0, 7.2, 0), Vector3(2.8, 1.9, 2.8), couleur(0xF4FFF0), 12, 7)
-	platane.boule(Vector3(1.6, 6.4, 0.8), Vector3(1.8, 1.4, 1.8), couleur(0xFFFFFF), 9, 6)
-	platane.boule(Vector3(-1.5, 6.6, -1.0), Vector3(1.9, 1.5, 1.9), couleur(0xFFFFFF), 9, 6)
-	platane.boule(Vector3(-0.3, 8.5, 0.6), Vector3(1.6, 1.2, 1.6), couleur(0xF0FFE8), 9, 6)
-	var conifere := Tas.new()
-	conifere.boule(Vector3(0, 0.0, 0), Vector3(0.18, 1.2, 0.18), couleur(0x7A5A40), 6, 1, true)
-	for k in 4:
-		var yk := 1.4 + k * 1.35
-		var rk := 1.7 - k * 0.38
-		conifere.boule(Vector3(0, yk, 0), Vector3(rk, 1.0, rk), couleur(0xD8F0D0), 9, 4)
-	var especes := [rond, platane, conifere]
-	for sp in 3:
-		var nom_modele: String = ["arbre_tilleul", "arbre_platane", "arbre_conifere"][sp] + ("" if reglages.get("arbres_detailles", true) else "_leger")
-		var modele: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, true) if reglages.get("modeles_blender", true) else null
-		_maillages_arbres[sp] = [modele if modele else (especes[sp] as Tas).maillage(true), modele != null]
-	_maillages_arbres["verts"] = [couleur(0x6DB84E), couleur(0x5AA845), couleur(0x7CC75A), couleur(0x8BCB4F)]
-	_maillages_arbres["conifere"] = [couleur(0x3E8A55), couleur(0x2F7A4A)]
+	Arbres.preparer()
 	var tronc := CylinderShape3D.new()
 	tronc.radius = 0.35
 	tronc.height = 4.0
-	_maillages_arbres["tronc"] = tronc
+	_tronc = tronc
 
 
 func _arbres(racine: Node3D, arbres: Array) -> void:
 	if arbres.is_empty():
 		return
 	preparer_modeles()
-	var par_espece := [[], [], []]
-	for i in arbres.size():
-		var g := absi(int(arbres[i][0] * 3.0) + int(arbres[i][1] * 5.0)) % 100
-		var sp := 0 if g < 55 else (1 if g < 85 else 2)
-		par_espece[sp].append(i)
 	var corps := StaticBody3D.new()
 	corps.name = "ArbresCollision"
 	corps.collision_layer = COUCHE_DECOR
-	var tronc: CylinderShape3D = _maillages_arbres["tronc"]
-	var pieds := PackedFloat32Array()
+	# Un carré de ville à la fois : seuls les arbres qu'on regarde sont dessinés.
+	var carres := {}
 	for a in arbres:
-		pieds.append(Relief.hauteur(a[0], a[1]) - 0.06)
-		ajouter_forme(corps, tronc, Transform3D(Basis(), Vector3(a[0], 2.0 + pieds[pieds.size() - 1], a[1])))
-	for sp in 3:
-		if par_espece[sp].is_empty():
-			continue
-		var de_blender: bool = _maillages_arbres[sp][1]
-		var teintes: Array = _maillages_arbres["conifere" if sp == 2 else "verts"]
-		# Un lot par carré de ville : seuls les arbres qu'on regarde sont dessinés. En un seul lot,
-		# les 2 600 arbres étaient dessinés à chaque image, même dans le dos du joueur.
-		var carres := {}
-		for i in par_espece[sp]:
-			var cle := Vector2i.ZERO if leger else Vector2i(floori(arbres[i][0] / CARRE_ARBRES), floori(arbres[i][1] / CARRE_ARBRES))
-			if not carres.has(cle):
-				carres[cle] = []
-			carres[cle].append(i)
-		for cle in carres:
-			var liste: Array = carres[cle]
+		var pied := Vector3(a[0], Relief.hauteur(a[0], a[1]) - 0.06, a[1])
+		ajouter_forme(corps, _tronc, Transform3D(Basis(), pied + Vector3(0, 2.0, 0)))
+		# Trois espèces : tilleul rond, platane haut à l'écorce claire, conifère.
+		var g := absi(int(a[0] * 3.0) + int(a[1] * 5.0)) % 100
+		var cle := Vector2i.ZERO if leger else Vector2i(floori(a[0] / CARRE_ARBRES), floori(a[1] / CARRE_ARBRES))
+		if not carres.has(cle):
+			carres[cle] = []
+		carres[cle].append([pied, float(a[2]), 0 if g < 55 else (1 if g < 85 else 2), int(a[3])])
+	for cle in carres:
+		Arbres.planter(racine, "Arbres_%d_%d" % [cle.x, cle.y], carres[cle], Mobilier.lot)
+		if Ombres.voulues():
 			var poses: Array[Transform3D] = []
-			var couleurs: Array[Color] = []
-			var donnees := PackedColorArray()
-			for i in liste:
-				var a: Array = arbres[i]
-				var e: float = a[2]
-				poses.append(Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], pieds[i], a[1])))
-				var teinte: Color = teintes[i % 2] if sp == 2 else teintes[int(a[3]) % teintes.size()]
-				couleurs.append(Color.WHITE if de_blender else teinte)
-				donnees.append(teinte if de_blender else Color.WHITE)
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "Arbres_%d_%d_%d" % [sp, cle.x, cle.y]
-			# Couleurs et données ensemble : sur téléphone, sans couleur d'instance, tout deviendrait noir.
-			mmi.multimesh = Mobilier.lot(_maillages_arbres[sp][0], poses, couleurs, donnees)
-			mmi.material_override = mat_arbre
-			racine.add_child(mmi)
+			for a in carres[cle]:
+				poses.append(Transform3D(Basis.from_scale(Vector3.ONE * a[1] * (1.5 if a[2] == 1 else 1.0)), a[0]))
+			Mobilier.ombrer(racine, "OmbresArbres_%d_%d" % [cle.x, cle.y], poses, AABB(Vector3(-1.9, 0, -1.9), Vector3(3.8, 1, 3.8)), 120.0)
 	racine.add_child(corps)
 
 

@@ -50,7 +50,7 @@ var _bouton_coup: Button
 ## Matière des armes : aplats toon et contour fin, comme les objets de la ville.
 static func matiere() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://shaders/toon.gdshader")
+	m.shader = preload("res://shaders/toon_objet.gdshader")
 	m.set_shader_parameter("couleurs_de_blender", true)
 	var contour := ShaderMaterial.new()
 	contour.shader = preload("res://shaders/contour.gdshader")

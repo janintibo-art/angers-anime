@@ -116,6 +116,7 @@ func _test_murs() -> void:
 			part = a.trim_prefix("--part=").split("/")
 	if part[0] == "0":
 		await _test_ponts()
+		await _test_portes()
 	for i in range(int(part[0]), reperes.size(), int(part[1])):
 		for k in 8:
 			await joueur.aller_au_lieu(i)
@@ -238,10 +239,12 @@ func _ranger_les_batis(prismes: Array) -> void:
 				rangement[Vector2i(cx, cz)].append([anneaux, haut])
 
 
-## Les ponts se traversent à pied : jusqu'à la v33, leur tablier faisait une marche où l'on butait.
+## Les ponts se traversent à pied : jusqu'à la v33, leur tablier faisait une marche où l'on butait. Et l'on entre
+## au château par la porte de la Ville, restée murée jusqu'à la v36.
 func _test_ponts() -> void:
-	for pont in [["de Verdun", Vector3(-125, 0.1, -252), Vector3(-160, 0, -286)], ["de Verdun, au retour", Vector3(-236, 0.1, -360), Vector3(-200, 0, -325)],
-			["de la Basse-Chaîne", Vector3(-630, 0.1, -40), Vector3(-560, 0, 5)]]:
+	for pont in [["pont de Verdun", Vector3(-125, 0.1, -252), Vector3(-160, 0, -286), 30.0], ["pont de Verdun, au retour", Vector3(-236, 0.1, -360), Vector3(-200, 0, -325), 30.0],
+			["pont de la Basse-Chaîne", Vector3(-630, 0.1, -40), Vector3(-560, 0, 5), 30.0],
+			["porte de la Ville", Vector3(-226.1, 0.1, -1.3), Vector3(-240.8, 0, 12.2), 18.0]]:
 		joueur.global_position = Relief.au_sol(pont[1], 0.1)
 		joueur.velocity = Vector3.ZERO
 		var dir: Vector3 = ((pont[2] - pont[1]) * Vector3(1, 0, 1)).normalized()
@@ -254,10 +257,37 @@ func _test_ponts() -> void:
 		Input.action_release(&"avant")
 		Input.action_release(&"courir")
 		var fait: float = (joueur.global_position - pont[1]).dot(dir)
-		if fait < 30.0:
+		if fait < pont[3]:
 			echecs += 1
-			print("ECHEC pont %s : le roi s'arrête au bout de %.1f m" % [pont[0], fait])
+			print("ECHEC %s : le roi s'arrête au bout de %.1f m (%s)" % [pont[0], fait, joueur.global_position])
 	print("ponts testes")
+
+
+## Devant chaque porte où l'on entre, on marche tout droit : rien ne doit arrêter le roi avant le seuil.
+func _test_portes() -> void:
+	var inter: Node3D = principal.get_node("Interieurs")
+	for id in inter.portes:
+		var d: Dictionary = inter.portes[id]
+		var n := Vector3(d["nx"], 0, d["nz"]).normalized()
+		var seuil := Vector3(d["x"], 0, d["z"])
+		joueur.global_position = Relief.au_sol(seuil + n * 4.5, 0.1)
+		joueur.velocity = Vector3.ZERO
+		joueur.lacet = atan2(n.x, n.z)
+		await get_tree().physics_frame
+		Input.action_press(&"avant")
+		var arrive := false
+		var reste := Vector3.ZERO
+		for f in 200:
+			await get_tree().physics_frame
+			reste = (joueur.global_position - seuil) * Vector3(1, 0, 1)
+			if reste.dot(n) < 1.4 and reste.cross(n).length() < 0.9:
+				arrive = true
+				break
+		Input.action_release(&"avant")
+		if not arrive:
+			echecs += 1
+			print("ECHEC porte %s : le roi s'arrête à %.1f m du seuil (%s)" % [id, reste.length(), joueur.global_position])
+	print("portes testees")
 
 
 ## Entre dans chaque intérieur, y court dans 8 directions et vérifie que le joueur

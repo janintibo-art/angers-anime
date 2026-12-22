@@ -1,13 +1,12 @@
-"""Fabrique le décor modelé avec Blender : arbres, voitures, tram. Export glTF.
+"""Fabrique le décor modelé avec Blender : voitures, tram. Export glTF. (Les arbres : outils/arbres/fabriquer_arbres.py.)
 
 Utilisation :  python3 outils/blender/decor.py modeles
 (ou, avec Blender installé :  blender -b -P outils/blender/decor.py -- modeles)
 
 Conventions lues par le jeu (scripts/modeles.gd) :
-- couleurs de sommet ; le blanc pur (feuillage, carrosserie) est teinté par le jeu ;
+- couleurs de sommet ; le blanc pur (carrosserie) est teinté par le jeu ;
 - le magenta pur marque la bande de couleur de la ligne de tram ;
-- l'avant des véhicules regarde +Y dans Blender, donc -Z dans Godot ;
-- sur les arbres, tout ce qui dépasse 2,2 m bouge avec le vent.
+- l'avant des véhicules regarde +Y dans Blender, donc -Z dans Godot.
 """
 import math
 import os
@@ -15,7 +14,7 @@ import sys
 
 import bpy
 import bmesh
-from mathutils import Matrix, Vector, noise
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from personnages import Modele, lin  # noqa: E402
@@ -39,78 +38,6 @@ def peindre(m, sommets, couleur, lisse=True, ombre=None):
                 l[m.couleur] = (c[0] * t, c[1] * t, c[2] * t, 1.0)
             else:
                 l[m.couleur] = c
-
-
-def touffe(m, centre, rayons, graine, finesse=2, relief=0.16):
-    """Masse de feuillage : icosphère bosselée, plus sombre en dessous."""
-    r = bmesh.ops.create_icosphere(m.bm, subdivisions=finesse, radius=1.0)
-    c = Vector(centre)
-    for v in r["verts"]:
-        d = v.co.normalized()
-        bosse = 1.0 + relief * noise.noise(d * 2.3 + Vector((graine * 3.1, graine * 1.7, graine * 0.9)))
-        v.co = c + Vector((d.x * rayons[0], d.y * rayons[1], d.z * rayons[2])) * bosse
-    peindre(m, r["verts"], BLANC, True, (centre[2] - rayons[2], centre[2] + rayons[2] * 0.4, 0.80))
-
-
-def tronc(m, points, rayons, couleur, segs=7):
-    for k in range(len(points) - 1):
-        m.tube(points[k], points[k + 1], rayons[k], rayons[k + 1], couleur, "racine", segs)
-
-
-def arbre(espece, detail):
-    m = Modele()
-    f = 3 if detail else 2
-    g = 2
-    if espece == "tilleul":
-        ecorce = 0x8A6A4E
-        tronc(m, [(0, 0, 0), (0, 0, 0.35), (0.03, 0, 1.5), (0, 0.02, 2.7)], [0.34, 0.22, 0.18, 0.15], ecorce)
-        if detail:
-            m.tube((0, 0.02, 2.2), (0.9, 0.4, 3.3), 0.09, 0.05, ecorce, "racine", 5)
-            m.tube((0, 0.02, 2.3), (-0.8, -0.5, 3.3), 0.09, 0.05, ecorce, "racine", 5)
-        touffe(m, (0, 0, 3.7), (1.95, 1.95, 1.6), 1, f)
-        touffe(m, (0.95, 0.5, 3.05), (1.3, 1.3, 1.05), 2, g)
-        touffe(m, (-0.85, -0.6, 3.1), (1.3, 1.3, 1.1), 3, g)
-        touffe(m, (0.1, 0.1, 4.8), (1.2, 1.2, 0.95), 4, g)
-        if detail:
-            touffe(m, (-0.7, 0.9, 3.5), (1.05, 1.05, 0.9), 5, g)
-            touffe(m, (0.6, -0.95, 3.6), (1.0, 1.0, 0.85), 6, g)
-    elif espece == "platane":
-        ecorce = 0xC9BFA0
-        tronc(m, [(0, 0, 0), (0, 0, 0.4), (0.05, 0, 2.6), (0, 0.05, 5.4)], [0.44, 0.30, 0.25, 0.17], ecorce, 8)
-        for k, (dx, dy, dz) in enumerate([(1.7, 0.8, 6.5), (-1.6, -1.0, 6.7), (-0.4, 1.3, 7.0), (0.5, -1.4, 6.3)][: 4 if detail else 2]):
-            m.tube((0, 0.03, 4.3 + 0.25 * k), (dx, dy, dz), 0.12, 0.05, ecorce, "racine", 5)
-        if detail:
-            # Plaques d'écorce claire, typiques du platane.
-            for k in range(5):
-                a = k * 2.4
-                m.boule((0.25 * math.cos(a), 0.25 * math.sin(a), 0.9 + k * 0.75), (0.09, 0.09, 0.22), 0xE6E0C8, "racine", 6, 4)
-        touffe(m, (0, 0, 7.3), (2.9, 2.9, 1.85), 11, f)
-        touffe(m, (1.7, 0.8, 6.5), (1.85, 1.85, 1.3), 12, g)
-        touffe(m, (-1.6, -1.0, 6.7), (1.95, 1.95, 1.4), 13, g)
-        touffe(m, (-0.3, 0.6, 8.6), (1.7, 1.7, 1.15), 14, g)
-        if detail:
-            touffe(m, (-0.4, 1.9, 6.6), (1.5, 1.5, 1.1), 15, g)
-            touffe(m, (0.5, -1.9, 6.4), (1.5, 1.5, 1.1), 16, g)
-    else:
-        ecorce = 0x7A5A40
-        tronc(m, [(0, 0, 0), (0, 0, 0.3), (0, 0, 1.6)], [0.26, 0.17, 0.13], ecorce, 6)
-        etages = 6 if detail else 4
-        for k in range(etages):
-            t = k / (etages - 1)
-            z0 = 1.25 + t * 4.3
-            rayon = 1.85 - t * 1.35
-            hauteur = 1.75 - t * 0.5
-            segs = 10 if detail else 8
-            r = bmesh.ops.create_cone(m.bm, cap_ends=True, cap_tris=True, segments=segs, radius1=rayon, radius2=0.03, depth=hauteur)
-            for v in r["verts"]:
-                v.co.z += z0 + hauteur / 2
-                if v.co.z < z0 + 0.01 and v.co.xy.length > 0.1:
-                    i = round(math.atan2(v.co.y, v.co.x) / (2 * math.pi / segs))
-                    if (i + k) % 2 == 0:
-                        v.co.xy *= 1.14
-                        v.co.z -= 0.28
-            peindre(m, r["verts"], BLANC, True, (z0 - 0.3, z0 + hauteur * 0.6, 0.74))
-    return m
 
 
 def bloc(m, centre, taille, couleur, arrondi=0.0, deformer=None, lisse=False, segments=1):
@@ -295,9 +222,6 @@ def exporter(m, nom, dossier, souder=True):
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     dossier = args[0] if args else "modeles"
-    for espece in ("tilleul", "platane", "conifere"):
-        print("arbre", espece, exporter(arbre(espece, True), f"arbre_{espece}", dossier), "triangles,",
-              exporter(arbre(espece, False), f"arbre_{espece}_leger", dossier), "en version légère")
     for genre in ("citadine", "berline", "utilitaire"):
         print("voiture", genre, exporter(voiture(genre), f"voiture_{genre}", dossier), "triangles")
     for genre in ("tete", "milieu"):

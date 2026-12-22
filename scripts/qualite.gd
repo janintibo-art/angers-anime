@@ -53,6 +53,7 @@ static func reglages() -> Dictionary:
 				"distance_quartiers": 260.0, "distance_horizon": 1300.0,
 				"trams": 2, "bus": 1, "oiseaux": 1, "ssao": false, "lueur": false, "brume_volumetrique": false,
 				"volets": false, "balcons": false, "arbres_detailles": false, "matiere": 0.0,
+				"herbe": 11.0, "herbe_maille": 1.25,
 			}
 		MOYENNE:
 			return {
@@ -61,7 +62,8 @@ static func reglages() -> Dictionary:
 				"vegetation": 0.5, "cheminees": true, "passants": 40, "voitures": 12,
 				"distance_quartiers": 400.0, "distance_horizon": 2000.0,
 				"trams": 2, "bus": 1, "oiseaux": 2, "ssao": false, "lueur": false, "brume_volumetrique": false,
-				"volets": true, "balcons": false, "arbres_detailles": false,
+				"volets": true, "balcons": false, "arbres_detailles": false, "profondeur": 45.0,
+				"herbe": 20.0, "herbe_maille": 0.95,
 			}
 		HAUTE:
 			return {
@@ -70,7 +72,8 @@ static func reglages() -> Dictionary:
 				"vegetation": 1.0, "cheminees": true, "passants": 90, "voitures": 22,
 				"distance_quartiers": 560.0, "distance_horizon": 2400.0,
 				"trams": 3, "bus": 2, "oiseaux": 3, "ssao": false, "lueur": true, "brume_volumetrique": false,
-				"volets": true, "balcons": true, "smaa": true, "roi_hd": true,
+				"volets": true, "balcons": true, "smaa": true, "roi_hd": true, "eau": 2, "profondeur": 90.0,
+				"lampes": 5, "herbe": 28.0, "herbe_maille": 0.8,
 			}
 		_:
 			return {
@@ -79,5 +82,6 @@ static func reglages() -> Dictionary:
 				"vegetation": 1.0, "cheminees": true, "passants": 160, "voitures": 36,
 				"distance_quartiers": 800.0, "distance_horizon": 2500.0,
 				"trams": 3, "bus": 2, "oiseaux": 4, "ssao": true, "lueur": true, "brume_volumetrique": true,
-				"volets": true, "balcons": true, "smaa": true, "roi_hd": true, "ssil": true, "flou_lointain": true,
+				"volets": true, "balcons": true, "smaa": true, "roi_hd": true, "eau": 2, "profondeur": 140.0, "ssil": true, "flou_lointain": true,
+				"lampes": 10, "herbe": 38.0, "herbe_maille": 0.7,
 			}

@@ -11,12 +11,15 @@ const Constructeur := preload("res://scripts/constructeur_ville.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Paquet := preload("res://scripts/paquet.gd")
+const Eau := preload("res://scripts/eau.gd")
 const FICHIER := "res://donnees/sud.bin"
 ## Un carré qu'on quitte reste en place sur cette distance : on ne le rebâtit pas à chaque demi-tour.
 const SURSIS := 150.0
 ## Au-dessus de cette altitude, le joueur est dans une salle : la ville attend.
 ## Secondes entre deux coups d'œil quand il n'y a plus rien à bâtir autour du joueur.
 const REPOS := 0.3
+## Ce qu'une image accorde au menu décor qui entre ou qui sort, en millionièmes de seconde.
+const POIGNEE := 600
 
 ## Un carré vient d'entrer dans la scène en entier, ou va en sortir.
 signal pose(cle: Vector2i, donnees: Dictionary)
@@ -205,15 +208,20 @@ func _recevoir() -> void:
 
 # --- Faire entrer, faire sortir ---------------------------------------------------------
 
-## Un morceau par image : ni le dessin ni la physique ne marquent d'arrêt.
+## Un gros morceau par image, ou une poignée d'arbres, de massifs et de bancs : ni le dessin ni la physique ne
+## marquent d'arrêt.
 func _faire_entrer() -> void:
 	if _entrants.is_empty():
 		return
 	var c := _entrants[0]
 	if c.fabrique.get_child_count() > 0:
-		var n := c.fabrique.get_child(0)
-		c.fabrique.remove_child(n)
-		c.noeud.add_child(n)
+		var fin := Time.get_ticks_usec() + POIGNEE
+		while c.fabrique.get_child_count() > 0:
+			var n := c.fabrique.get_child(0)
+			c.fabrique.remove_child(n)
+			c.noeud.add_child(n)
+			if not n is MultiMeshInstance3D or Time.get_ticks_usec() > fin:
+				break
 		return
 	c.fabrique.free()
 	c.fabrique = null
@@ -228,11 +236,17 @@ func _faire_sortir() -> void:
 	if _sortants.is_empty():
 		return
 	var n: Node = _sortants[0]
-	if n.get_child_count() > 0:
-		n.get_child(n.get_child_count() - 1).free()
-	else:
+	if n.get_child_count() == 0:
 		n.free()
 		_sortants.pop_front()
+		return
+	var fin := Time.get_ticks_usec() + POIGNEE
+	while n.get_child_count() > 0:
+		var dernier := n.get_child(n.get_child_count() - 1)
+		var leger := dernier is MultiMeshInstance3D
+		dernier.free()
+		if not leger or Time.get_ticks_usec() > fin:
+			break
 
 
 func _ecarter(ici: Vector2) -> void:
@@ -379,9 +393,13 @@ func _fabriquer_silhouette(c: Carre) -> void:
 				t.triangle(pan[0], pan[2], pan[3], nrm, tuile, z, z, z)
 	# Le terrain, les bois et l'eau vus de loin arrivent déjà drapés.
 	var maillages: Array = [t.maillage(false)] if not t.vide() else []
+	var eau: Mesh = null
 	var sols := _paquet.octets("sols_loin", "%d_%d" % [c.case.x, c.case.y])
 	if not sols.is_empty():
-		maillages.append(Paquet.nappe(sols, 0, false)[0])
+		var nappe: Array = Paquet.nappe(sols, 0, false, Tas.couleur(Eau.REPERE))
+		maillages.append(nappe[0])
+		eau = nappe[2]
+		maillages.append(eau)
 	var racine := Node3D.new()
 	racine.name = "Loin_%d_%d" % [c.case.x, c.case.y]
 	for m in maillages:
@@ -389,7 +407,7 @@ func _fabriquer_silhouette(c: Carre) -> void:
 			continue
 		var mi := MeshInstance3D.new()
 		mi.mesh = m
-		mi.material_override = _mat_loin
+		mi.material_override = modele.mat_eau if m == eau else _mat_loin
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		racine.add_child(mi)
 	c.fabrique = racine

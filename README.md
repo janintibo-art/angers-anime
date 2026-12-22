@@ -19,10 +19,11 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 
 ## Le style anime
 
-- `shaders/toon.gdshader` : ombrage en aplats (lumière franche, ombre bleutée).
-- `shaders/contour.gdshader` : contours noirs autour des bâtiments, des arbres et du personnage.
-- `shaders/eau.gdshader` : la Maine avec des reflets dessinés.
-- `shaders/ciel.gdshader` : ciel bleu avec nuages façon dessin animé.
+- `shaders/toon.gdshaderinc` : tout le dessin de la ville, en aplats (lumière franche, ombre bleutée). Quatre petits
+  shaders s'en servent, chacun avec ses morceaux : `toon` (murs), `toon_sol`, `toon_arbre`, `toon_objet`.
+- `shaders/contour.gdshader` : le trait d'encre autour des bâtiments et des personnages, plus fin au loin.
+- `shaders/eau.gdshaderinc` : la Maine, ses rives, ses rides, le reflet des quais (et un vrai miroir sur PC).
+- `shaders/ciel.gdshader` : un panorama de cumulus peint par `outils/ciel/peindre_nuages.py`.
 
 ## Les niveaux de qualité
 
@@ -38,13 +39,19 @@ Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra
 
 ## Les détails de la ville
 
-- Façades dessinées par le shader : fenêtres à petits bois, volets, linteaux, corniches,
-  balcons en fer forgé, vitrines avec stores rayés dans les rues commerçantes,
-  lucarnes dans les combles en ardoise, vitraux des églises, rangs d'ardoises, pavés, asphalte.
+- Façades dessinées par le shader : fenêtres creusées dans le mur avec une pièce derrière la vitre, petits bois,
+  volets, linteaux, corniches, balcons en fer forgé, lierre sur quelques vieux murs, lucarnes dans les combles en
+  ardoise, vitraux des églises, rangs d'ardoises, dallages, bordures de trottoir et caniveaux.
+- Soixante-quatre enseignes inventées, une vitrine garnie par métier, des stores ; les huit boutiques où l'on entre
+  ont une vraie devanture en relief (`scripts/devantures.gd`).
+- Monuments sculptés (`scripts/monuments.gd`) : cathédrale, Grand Théâtre, château, Maison d'Adam.
+- 4 137 plaques de rue lisibles, avec les vrais noms d'OpenStreetMap (`scripts/plaques.gd`).
+- Tilleuls, platanes, sapins, cèdres et quelques cerisiers (`scripts/arbres.gd`) ; herbe, pâquerettes et feuilles
+  qui tombent autour du roi (`scripts/herbe.gd`).
 - Mobilier aux vrais emplacements OpenStreetMap : lampadaires, bancs, poubelles,
   arceaux vélo, bornes incendie, potelets, feux, abribus, poteaux du tram, statues,
   fontaines, boîtes aux lettres, passages piétons, marquages au sol.
-- Cheminées sur les toits, buissons et massifs de fleurs dans les parcs.
+- Cheminées sur les toits, buissons, massifs de fleurs, haies taillées et grilles de fer.
 - La gare Saint-Laud : façade, quais, train, taxis, gare routière, distributeurs de tickets.
 - La vie : le tram roule sur ses vraies voies et s'arrête aux stations, un bus fait sa ligne
   avec 17 arrêts, des taxis attendent à 7 stations, des voitures circulent, des passants marchent sur les trottoirs et les places, les arbres bougent
@@ -175,12 +182,17 @@ scripts/plan.gd        chemins à pied dans la ville (donnees/plan_pietons.json)
 scripts/sons.gd        musique, bruitages et voix
 scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
 scripts/commandes_tactiles.gd  joystick et boutons du téléphone
-shaders/               toon, contours, eau, ciel
+scripts/monuments.gd   cathédrale, théâtre, château, Maison d'Adam ; scripts/devantures.gd : les portes où l'on entre
+scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles ; scripts/plaques.gd : noms des rues
+scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
+shaders/               toon et ses variantes, contours, eau, ciel, halos, ombres peintes
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap)
+donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
+outils/eau/, arbres/, plaques/, enseignes/, ciel/   ce qui fabrique rives, arbres et pelouses, plaques, enseignes, nuages
 outils/ajouter_secteur.py  ajoute un quartier à la ville ; outils/transports/ : lignes et arrêts
 tests/                 tests automatiques : collisions (--murs-seuls, --interieurs-seuls), histoire
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
@@ -189,5 +201,5 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Relief : IGN, RGE ALTI, Licence Ouverte 2.0, tuiles
-Mapterhorn. Godot © Juan Linietsky,
+Mapterhorn. Polices : voir `polices/CREDITS.txt`. Sons et voix : voir `sons/CREDITS.txt`. Godot © Juan Linietsky,
 Ariel Manzur et contributeurs, licence MIT.

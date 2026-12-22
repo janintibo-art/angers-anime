@@ -57,7 +57,7 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 		contour.set_shader_parameter("epaisseur_min", 0.007)
 		contour.set_shader_parameter("epaisseur_max", 0.2)
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.shader = preload("res://shaders/toon_objet.gdshader")
 	mat.set_shader_parameter("couleurs_de_blender", true)
 	mat.next_pass = contour
 	# Le roi René est le seul personnage réaliste de la ville : il garde ses matières d'origine
@@ -91,6 +91,7 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 		racine = Node3D.new()
 		racine.name = nom
 		racine.add_child(modele)
+	preload("res://scripts/ombres.gd").sous(racine, Vector2(0.95, 0.80))
 	var anims := modele.find_children("*", "AnimationPlayer", true, false)
 	if not anims.is_empty():
 		var anim := anims[0] as AnimationPlayer

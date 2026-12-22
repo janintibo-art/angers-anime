@@ -118,7 +118,7 @@ func installer() -> void:
 		arrets.append({"sorte": String(p[0]), "nom": String(p[1]), "ou": ou})
 		_plaque(ville, _nom_affiche(String(p[1])), ou, float(p[4]), p[0] == "bus")
 	# Moteur coupé : seule la lanterne du toit reste allumée la nuit.
-	var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: Tas.couleur(JAUNE_TAXI)}, 0.0, 0, Modeles.lumieres([Modeles.LANTERNE]))
+	var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: Tas.couleur(JAUNE_TAXI)}, 0.0, Modeles.lumieres([Modeles.LANTERNE]))
 	for t in Reseau.donnees().get("taxis", []):
 		var rang := 0
 		for g in t[4]:

@@ -7,7 +7,10 @@ extends Node3D
 const Tas := preload("res://scripts/maillage.gd")
 const Echoppes := preload("res://scripts/echoppes.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Devantures := preload("res://scripts/devantures.gd")
 const ALTITUDE := 500.0
+## Les portes du château, sous un arc de tuffeau (devantures.gd).
+const EN_PIERRE := ["chapelle", "logis", "apocalypse", "ronde"]
 
 ## Mis à vrai par le test automatique des murs, pour que les portes ne téléportent pas.
 static var desactive := false
@@ -65,31 +68,32 @@ func _porte_exterieure(d: Dictionary) -> void:
 	var n := Vector3(d["nx"], 0, d["nz"]).normalized()
 	var angle := atan2(-n.z, n.x)
 	var base := Vector3(d["x"], Relief.hauteur(d["x"] + n.x * 0.7, d["z"] + n.z * 0.7), d["z"])
+	var type := String(d.get("type", ""))
+	var boutique := Devantures.METIERS.has(type)
 	var t := Tas.new()
-	t.boite(base + Vector3(0, 1.7, 0) + n * 0.1, Vector3(0.36, 3.4, 2.5), Color(0.93, 0.89, 0.78), angle)
-	t.boite(base + Vector3(0, 1.45, 0) + n * 0.24, Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16), angle)
-	t.boite(base + Vector3(0, 1.45, 0) + n * 0.32, Vector3(0.04, 2.9, 0.06), Color(0.16, 0.12, 0.12), angle)
-	t.boite(base + Vector3(0, -0.12, 0) + n * 0.7, Vector3(1.2, 0.36, 2.6), Color(0.80, 0.76, 0.68), angle)
+	if boutique or type == "guet" or EN_PIERRE.has(d["id"]):
+		Devantures.batir(principal.ville, d, base, Vector2(n.x, n.z))
+	else:
+		t.boite(base + Vector3(0, 1.7, 0) + n * 0.1, Vector3(0.36, 3.4, 2.5), Color(0.93, 0.89, 0.78), angle)
+		t.boite(base + Vector3(0, 1.45, 0) + n * 0.24, Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16), angle)
+		t.boite(base + Vector3(0, 1.45, 0) + n * 0.32, Vector3(0.04, 2.9, 0.06), Color(0.16, 0.12, 0.12), angle)
+		if not d.has("grand"):
+			t.boite(base + Vector3(0, -0.12, 0) + n * 0.7, Vector3(1.2, 0.36, 2.6), Color(0.80, 0.76, 0.68), angle)
 	if d.has("grand"):
-		# Grand portail : ébrasement de pierre, deux vantaux, tympan en arc brisé.
+		# Grand portail : les deux vantaux. La pierre sculptée tout autour est dans monuments.gd.
 		var le_long := Vector3(-n.z, 0, n.x)
-		var pierre := Color(0.93, 0.89, 0.78)
 		for cote in [-1.0, 1.0]:
-			t.boite(base + le_long * (cote * 2.5) + Vector3(0, 3.0, 0) + n * 0.3, Vector3(0.9, 6.0, 0.9), pierre, angle)
-			t.boite(base + le_long * (cote * 1.05) + Vector3(0, 2.2, 0) + n * 0.26, Vector3(0.16, 4.4, 1.9), Color(0.42, 0.25, 0.16), angle)
-			for k in 5:
-				var f := (k + 0.5) / 5.0
-				t.boite(base + le_long * (cote * 2.4 * (1.0 - f * f)) + Vector3(0, 6.0 + 2.6 * f, 0) + n * 0.3,
-						Vector3(0.8, 0.6, 1.2 + 1.0 * f), pierre.darkened(0.04 * (k % 2)), angle)
-		t.boite(base + Vector3(0, 5.2, 0) + n * 0.2, Vector3(0.3, 1.6, 4.2), Color(0.80, 0.70, 0.52), angle)
-		t.boite(base + Vector3(0, 4.3, 0) + n * 0.32, Vector3(0.5, 0.3, 4.4), pierre.darkened(0.08), angle)
-		t.boite(base + Vector3(0, 2.2, 0) + n * 0.3, Vector3(0.3, 4.4, 0.3), pierre, angle)
-	var mi := MeshInstance3D.new()
-	mi.mesh = t.maillage(false)
-	mi.material_override = mat_exterieur()
-	principal.ville.add_child(mi)
+			t.boite(base + le_long * (cote * 1.42) + Vector3(0, 2.2, 0) + n * 0.26, Vector3(0.16, 4.4, 2.6), Color(0.42, 0.25, 0.16), angle)
+			for y in [0.7, 2.2, 3.7]:
+				t.boite(base + le_long * (cote * 1.42) + Vector3(0, y, 0) + n * 0.36, Vector3(0.05, 0.14, 2.4), Color(0.16, 0.12, 0.12), angle)
+	if not t.vide():
+		var mi := MeshInstance3D.new()
+		mi.mesh = t.maillage(false)
+		mi.material_override = mat_exterieur()
+		principal.ville.add_child(mi)
 	var panneau := Label3D.new()
-	panneau.text = "Entrer\n%s" % d["nom"]
+	# Le nom d'une boutique est déjà sur sa devanture.
+	panneau.text = "Entrer" if boutique or type == "guet" else "Entrer\n%s" % d["nom"]
 	panneau.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	panneau.font_size = 40
 	panneau.outline_size = 10
@@ -102,7 +106,7 @@ func _porte_exterieure(d: Dictionary) -> void:
 	panneau.outline_modulate = Color(0.15, 0.1, 0.25)
 	panneau.position = base + Vector3(0, 4.1, 0) + n * (1.4 if d.has("grand") else 0.5)
 	principal.ville.add_child(panneau)
-	if String(d.get("type", "")) == "guet":
+	if type == "guet":
 		_facade_du_guet(base, n, angle)
 		panneau.position.y = 4.85
 	var zone := Area3D.new()

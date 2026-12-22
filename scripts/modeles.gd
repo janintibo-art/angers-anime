@@ -101,10 +101,8 @@ static func _lineaire(hex: int) -> Color:
 ## Maillage prêt pour le shader toon, ou null si le modèle manque.
 ## `remplacements` : couleur repère -> couleur voulue (blanc = carrosserie, magenta = ligne de tram).
 ## `angle` tourne le modèle autour de la verticale.
-## `arbre` : marque les faces neutres (blanc ou gris : le feuillage) par UV.x = 1. Le shader leur
-## donne la teinte de chaque arbre, sans toucher au tronc.
 ## `eclaires` : les couleurs qui s'allument la nuit (voir `lumieres`).
-static func maillage(nom: String, remplacements := {}, angle := 0.0, arbre := false, eclaires := {}) -> ArrayMesh:
+static func maillage(nom: String, remplacements := {}, angle := 0.0, eclaires := {}) -> ArrayMesh:
 	var brut := _lire(nom)
 	if brut.is_empty():
 		return null
@@ -148,13 +146,6 @@ static func maillage(nom: String, remplacements := {}, angle := 0.0, arbre := fa
 	var uv := PackedVector2Array()
 	uv.resize(v.size())
 	arrays[Mesh.ARRAY_TEX_UV2] = uv
-	if arbre:
-		uv = uv.duplicate()
-		var peint: PackedColorArray = brut[2]
-		for i in peint.size():
-			var p := peint[i]
-			if maxf(p.r, maxf(p.g, p.b)) - minf(p.r, minf(p.g, p.b)) < 0.03:
-				uv[i].x = 1.0
 	arrays[Mesh.ARRAY_TEX_UV] = uv
 	var idx: PackedInt32Array = brut[3]
 	arrays[Mesh.ARRAY_INDEX] = idx

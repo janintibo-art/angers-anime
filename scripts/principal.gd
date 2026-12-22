@@ -11,8 +11,12 @@ const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Secteurs := preload("res://scripts/secteurs.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Eau := preload("res://scripts/eau.gd")
 const Vie := preload("res://scripts/vie.gd")
 const Phares := preload("res://scripts/phares.gd")
+const Lampes := preload("res://scripts/lampes.gd")
+const Herbe := preload("res://scripts/herbe.gd")
+const Plaques := preload("res://scripts/plaques.gd")
 const Gare := preload("res://scripts/gare.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
 ## Façade du Grand Théâtre côté place du Ralliement (relevée sur le contour OpenStreetMap du bâtiment).
@@ -28,6 +32,8 @@ const PORTE_GUET := {"id": "commerce_guet", "nom": "Poste du Guet", "type": "gue
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 const Sons := preload("res://scripts/sons.gd")
+## La couleur que prend tout ce qui est à l'ombre : bleue le jour, mauve au couchant, profonde la nuit.
+const TEINTES_OMBRE: Array[Color] = [Color(0.66, 0.68, 0.90), Color(0.64, 0.53, 0.78), Color(0.58, 0.64, 0.95)]
 
 var en_vr := false
 var ville: Node3D
@@ -37,7 +43,11 @@ var soleil: DirectionalLight3D
 var reglages: Dictionary
 var env: Environment
 var mat_ciel: ShaderMaterial
+var mat_eau: ShaderMaterial
 var halos: Node3D
+var lampes: Lampes
+var herbe: Herbe
+var plaques: Plaques
 var _lueurs: Array[Mesh] = []
 var aide: CanvasLayer
 var _dernier_retour := -100000
@@ -66,7 +76,9 @@ func _ready() -> void:
 	var debut := Time.get_ticks_msec()
 	var donnees := Constructeur.lire_donnees(DONNEES)
 	var constructeur := Constructeur.new(reglages)
+	donnees["entrees"] = PORTES_ARMES + [PORTE_GUET]
 	ville = constructeur.construire(donnees)
+	mat_eau = constructeur.mat_eau
 	add_child(ville)
 	# Les quartiers du sud, jusqu'à Mûrs-Érigné, se bâtissent autour du joueur à mesure qu'il avance.
 	secteurs = Secteurs.new()
@@ -86,6 +98,19 @@ func _ready() -> void:
 		ville.add_child(gare)
 		gare.construire(donnees["gare"])
 	print("Ville construite en %d ms" % (Time.get_ticks_msec() - debut))
+	if int(reglages.get("lampes", 0)) > 0:
+		lampes = Lampes.new()
+		lampes.name = "Lampes"
+		add_child(lampes)
+		lampes.preparer(int(reglages["lampes"]))
+	herbe = Herbe.new()
+	herbe.name = "Herbe"
+	add_child(herbe)
+	herbe.preparer(float(reglages.get("herbe", 20.0)), float(reglages.get("herbe_maille", 1.1)))
+	plaques = Plaques.new()
+	plaques.name = "Plaques"
+	add_child(plaques)
+	plaques.preparer(constructeur.mat_objet)
 	_halos(donnees.get("objets", {}).get("lampadaire", []))
 	statues = donnees.get("objets", {}).get("statue", [])
 	voitures_garees = donnees.get("objets", {}).get("voiture_garee", [])
@@ -101,6 +126,8 @@ func _ready() -> void:
 	_appliquer_ambiance()
 	_placer_joueur()
 	secteurs.joueur = get_node("Joueur")
+	if lampes:
+		lampes.joueur = get_node("Joueur")
 	vie.joueur = get_node("Joueur")
 	if gare:
 		gare.joueur = vie.joueur
@@ -204,7 +231,7 @@ func _appliquer_ambiance() -> void:
 			env.ambient_light_energy = 0.55 if fp else 0.42
 			env.fog_light_color = Color(0.10, 0.13, 0.27)
 			env.fog_density = 0.0009
-			_ciel(Color(0.02, 0.04, 0.12), Color(0.10, 0.15, 0.32), Color(0.05, 0.06, 0.12), Color(0.30, 0.35, 0.52), Color(0.11, 0.14, 0.27), 1.0, Color(0.95, 0.97, 1.0))
+			_ciel(Color(0.02, 0.04, 0.12), Color(0.10, 0.15, 0.32), Color(0.05, 0.06, 0.12), Color(0.24, 0.29, 0.48), Color(0.08, 0.11, 0.24), 1.0, Color(0.95, 0.97, 1.0))
 		_:
 			soleil.rotation_degrees = Vector3(-48, -35, 0)
 			soleil.light_color = Color(1.0, 0.97, 0.9)
@@ -219,9 +246,13 @@ func _appliquer_ambiance() -> void:
 		env.glow_intensity = lerpf(0.35, 0.9, nuit)
 		env.glow_hdr_threshold = lerpf(1.05, 0.9, nuit)
 	RenderingServer.global_shader_parameter_set("nuit", nuit)
+	Eau.regler(mat_eau, ambiance, soleil)
 	preload("res://scripts/personnage.gd").eclairer_realistes(nuit)
+	RenderingServer.global_shader_parameter_set("teinte_ombre", TEINTES_OMBRE[clampi(ambiance, 0, 2)])
 	if halos:
 		halos.visible = nuit > 0.0
+	if lampes:
+		lampes.allumees = nuit > 0.5
 	Phares.regler(get_tree(), nuit > 0.0)
 
 
@@ -247,6 +278,8 @@ func _quartier_retire(case: Vector2i, _d: Dictionary) -> void:
 	var h := halos.get_node_or_null("Halos_%d_%d" % [case.x, case.y]) if halos else null
 	if h:
 		h.queue_free()
+	if lampes:
+		lampes.retirer("Halos_%d_%d" % [case.x, case.y])
 	(get_node("Vie") as Vie).oublier_quartier(case)
 	if histoire:
 		histoire.oublier_quartier(case)
@@ -302,26 +335,28 @@ func _halos(lampadaires: Array, nom := "Centre") -> void:
 	var groupe := Node3D.new()
 	groupe.name = nom
 	halos.add_child(groupe)
-	for sorte in 2:
-		var mesh: Mesh = _lueurs[sorte]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.mesh = mesh
-		mm.instance_count = lampadaires.size()
-		for i in lampadaires.size():
-			var l: Array = lampadaires[i]
-			var tete := Basis(Vector3.UP, float(l[2])) * Vector3(0.7, 0.0, 0.0)
-			var p := Vector3(l[0], Relief.hauteur(l[0], l[1]) + 3.5, l[1]) + tete
-			if sorte == 0:
-				# La flaque se couche sur la rue.
-				p.y = Relief.hauteur(p.x, p.z) + 0.18
-				mm.set_instance_transform(i, Transform3D(Relief.assiette(Basis(), p.x, p.z, 4.0), p))
-			else:
-				mm.set_instance_transform(i, Transform3D(Basis(), p))
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		groupe.add_child(mmi)
+	# Un lot par carré de 240 m : seuls ceux qu'on regarde sont dessinés.
+	var carres := {}
+	var tetes := PackedVector3Array()
+	for l in lampadaires:
+		var tete := Basis(Vector3.UP, float(l[2])) * Vector3(0.7, 0.0, 0.0)
+		var p := Vector3(l[0], Relief.hauteur(l[0], l[1]) + 3.5, l[1]) + tete
+		tetes.append(p)
+		var cle := Vector2i(floori(p.x / 240.0), floori(p.z / 240.0))
+		if not carres.has(cle):
+			carres[cle] = [[] as Array[Transform3D], [] as Array[Transform3D]]
+		# La flaque se couche sur la rue.
+		carres[cle][0].append(Transform3D(Relief.assiette(Basis(), p.x, p.z, 4.0), Vector3(p.x, Relief.hauteur(p.x, p.z) + 0.18, p.z)))
+		carres[cle][1].append(Transform3D(Basis(), p))
+	for cle in carres:
+		for sorte in 2:
+			var mmi := MultiMeshInstance3D.new()
+			mmi.multimesh = Constructeur.Mobilier.lot(_lueurs[sorte], carres[cle][sorte], [] as Array[Color])
+			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = 420.0 if sorte == 0 else 900.0
+			groupe.add_child(mmi)
+	if lampes:
+		lampes.ajouter(nom, tetes)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -399,6 +434,7 @@ func _environnement() -> void:
 	var ciel := Sky.new()
 	mat_ciel = ShaderMaterial.new()
 	mat_ciel.shader = preload("res://shaders/ciel.gdshader")
+	mat_ciel.set_shader_parameter("nuages", preload("res://textures/nuages.png"))
 	ciel.sky_material = mat_ciel
 	env = Environment.new()
 	env.background_mode = Environment.BG_SKY

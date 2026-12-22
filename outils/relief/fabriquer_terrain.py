@@ -45,6 +45,9 @@ X0, Z0, NX, NZ = -1600.0, -800.0, 960, 1920
 MAXI = {"rue": 0.09, "tram": 0.06, "rail": 0.012, "pieton": 0.45}      # pente permise
 TOLERANCE = (0.30, 0.40, 0.70)      # écart permis au relevé : dans les rues, près des maisons, ailleurs
 RAIDEUR = {"rue": 8.0, "tram": 12.0, "rail": 60.0, "pieton": 2.0}      # goût pour les pentes régulières
+# Une pente régulière de l'un à l'autre, sur cette demi-largeur. La porte de la Ville du château : le relevé ne voit
+# pas le sol sous la muraille, et le passait d'un coup du niveau de la rue à celui de la cour, trop raide à pied.
+RAMPES = [((-229.3, 1.6), (-239.3, 10.9), 5.5)]
 
 
 def releve(chemin):
@@ -351,6 +354,15 @@ def main():
         G = G + (doux_ - G) * (1 - doux(0.4, 1.1, np.abs(G - doux_))) * doux(2, 9, d_rue)
     tol = np.where(d_rue < 8, TOLERANCE[0], np.where(d_bati < 10, TOLERANCE[1], TOLERANCE[2]))
     tol = np.where(d_terre > 8, 20.0, tol)
+    gx, gz = np.meshgrid(X0 + np.arange(G.shape[1]) * PAS, Z0 + np.arange(G.shape[0]) * PAS)
+    for a, b, large in RAMPES:
+        ha, hb = map_coordinates(G, [[(q[1] - Z0) / PAS for q in (a, b)], [(q[0] - X0) / PAS for q in (a, b)]], order=1)
+        long = math.dist(a, b)
+        vx, vz = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+        u, v = (gx - a[0]) * vx + (gz - a[1]) * vz, np.abs((gz - a[1]) * vx - (gx - a[0]) * vz)
+        G = G + (ha + (hb - ha) * np.clip(u / long, 0, 1) - G) * np.where((u >= 0) & (u <= long), 1 - doux(large, large + 4.0, v), 0.0)
+        tol = np.where((v < large + 4) & (u > -6) & (u < long + 6), 0.05, tol)
+        dire("rampe", round(float(ha), 1), "à", round(float(hb), 1), "sur", round(long, 1), "m")
     G, tri = rtin.simplifier(np.round(G * 64) / 64, tol)
     dire("grille", G.shape, round(float(G.min()), 2), round(float(G.max()), 2), "triangles", len(tri))
     np.savez(sortie, h=G.astype(np.float32), tri=tri.astype(np.int16), fin=H.astype(np.float32), eaux=np.array(eaux), x0=X0, z0=Z0, pas=PAS, zero=ZERO)

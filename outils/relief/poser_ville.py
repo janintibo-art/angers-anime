@@ -41,7 +41,8 @@ BLOC = 160.0                  # les sols du sud sont rangés par quarts de carr�
 MURAILLE = 0x6B5D63
 CHATEAU = box(-420, -80, -200, 160)
 NIVEAU_CHATEAU = 18.0         # pied des tours : le chemin de ronde est 30 m plus haut, 17 m au-dessus de la cour
-SCHISTES = [0x91868E, 0xA0959B, 0x82788A, 0xAA9E9F, 0x988A88]
+EAU_LOIN = 0x4FA6DC            # la couleur des nappes d'eau dans les données (scripts/eau.gd, REPERE)
+SCHISTE, ROCHE = 0x968B92, 40  # les falaises : leur teinte, et le style que toon.gdshader peint en blocs de schiste
 PIERRE, TERRE = 0xCDC2AE, 0xA39274
 NATURE = {0x86C95E, 0x9CCB74, 0xA6CB72, 0x98C763, 0xEEDDA8, 0xA9C08C, 0xB4C795, 0x6FA850, 0xA9C06C, 0xC3BE7E, 0xB9CF74, 0xA2CE6C, 0x98C864, 0xC6CFAE, 0x86B858}
 EN_PENTE = 256                # « famille » d'un pavage qui suit le relief : toon.gdshader dessine des marches là où il est raide
@@ -49,6 +50,12 @@ MOELLON = 1 + 256 * (6 + 8)   # mur de moellons aveugle, le même code que pour 
 # Les couches de sol se recouvrent, à deux centimètres près. Le terrain solide est au niveau des rues : on
 # marche sur ce qu'on voit (à plat, les couches allaient de 0 à 21 cm et les pieds s'y enfonçaient).
 BALLAST_GARE = 0xBDB1A2
+ROUTE = 64                    # le style des chaussées
+BORDURE, PIERRES = 0xF0ECE2, 48   # la bordure de trottoir et son caniveau : leur teinte, et le style qui les peint
+PASSAGE = 0xF4F1E8            # les bandes des passages piétons, qui s'arrêtent au caniveau
+CANIVEAU = 0.34               # sa largeur, prise sur la chaussée
+FINESSE_BORD = 4.0            # la distance au bord est écrite quatre fois plus grande, pour tenir dans les mêmes arrondis
+DIRECTIONS = 128              # le demi-tour des bordures, en autant de directions
 COUCHES = {0.0: -0.06, 0.02: -0.05, 0.04: -0.04, 0.05: -0.035, 0.08: -0.02}
 
 r2 = lambda v: round(float(v), 2)
@@ -139,8 +146,48 @@ class Nappe:
 
 # --- Sols -----------------------------------------------------------------------------------------------
 
-def nappes(T, couches, cases):
-    """couches : [forme, couleur, hauteur au-dessus du sol, style]. Rend une nappe par case, où cases(x, z) nomme la case."""
+def bords_de_rue(d, zone):
+    """Le bord des chaussées d'un morceau de ville, en segments ; sans les coupures droites entre deux morceaux."""
+    routes = unary_union([plat.polygone(p[4]) for p in d["prismes"] if p[0] == "s" and p[6] == ROUTE])
+    x0, z0, x1, z1 = zone.bounds
+    segments = []
+    for g in plat.morceaux(routes):
+        for r in [g.exterior, *g.interiors]:
+            c = np.asarray(r.coords)
+            segments.append(np.stack([c[:-1], c[1:]], 1))
+    if not segments:
+        return routes, None
+    s = np.concatenate(segments)
+    coupe = np.zeros(len(s), bool)
+    for axe, v in ((0, x0), (0, x1), (1, z0), (1, z1)):
+        coupe |= (np.abs(s[:, :, axe] - v) < 0.05).all(1)
+    return routes, shapely.STRtree(shapely.linestrings(s[~coupe])) if (~coupe).any() else None
+
+
+def caniveaux(couches, routes, zone):
+    """Élargit la bordure de trottoir d'un caniveau pris sur la chaussée, et y arrête les passages piétons."""
+    bordures = [c for c in couches if c[1] == BORDURE]
+    if not bordures or routes.is_empty:
+        return couches
+    pierre = unary_union([c[0].buffer(0) for c in bordures])
+    # Au-delà de la zone, la chaussée continue : pas de caniveau en travers de la rue à la coupure.
+    suite = unary_union([routes, zone.buffer(3).difference(zone)])
+    rigole = routes.difference(suite.buffer(-CANIVEAU, join_style="mitre", mitre_limit=2.0))
+    rigole = rigole.intersection(pierre.buffer(CANIVEAU + 0.02, quad_segs=1)).simplify(0.02)
+    tout = unary_union([pierre.buffer(0.004), rigole.buffer(0.004)]).buffer(-0.004)
+    res = [c for c in couches if c[1] not in (BORDURE, PASSAGE)]
+    res += [(q, BORDURE, bordures[0][2], PIERRES) for q in plat.morceaux(tout) if q.area > 0.02]
+    shapely.prepare(rigole)
+    for g, *reste in [c for c in couches if c[1] == PASSAGE]:
+        res += [(q, *reste) for q in plat.morceaux(g.difference(rigole) if rigole.intersects(g) else g) if q.area > 0.02]
+    return res
+
+
+def nappes(T, couches, cases, bords=None):
+    """couches : [forme, couleur, hauteur au-dessus du sol, style]. Rend une nappe par case, où cases(x, z) nomme la case.
+
+    bords : la chaussée et ses bords (bords_de_rue) ; les bordures de trottoir en reçoivent la distance, négative
+    du côté de la chaussée, et la direction : le shader y peint la pierre, sa face et le caniveau."""
     res = {}
     if not couches:
         return res
@@ -155,13 +202,25 @@ def nappes(T, couches, cases):
     pietons = np.isin(teinte, list(plat.PIETON | plat.PAVE))
     style = np.where(pietons, 128 + EN_PENTE, style)
     raide = np.round(T.entre(x.ravel(), z.ravel(), T.raideur)[0].reshape(-1, 3) * 64) / 64 * pietons[:, None]
-    # Un sol naturel trop raide est de la roche nue : des facettes de schiste.
+    # Un sol naturel trop raide est de la roche nue : le dessin des blocs et des fissures est dans le shader.
     roc = (np.isin(teinte, list(NATURE)) & (pente > 0.62)) | ((teinte == 0xC8C3BA) & (pente > 0.75))
-    plate = np.column_stack([-T.gx[k], np.ones(len(k)), -T.gz[k]])
-    plate = np.round(plate / np.linalg.norm(plate, axis=1, keepdims=True) * 64) / 64
-    n[roc] = plate[roc][:, None]
-    teinte = np.where(roc, np.array(SCHISTES)[(k * 7919 % 9973) % 5], teinte)
-    style = np.where(roc, 0, style)
+    teinte = np.where(roc, SCHISTE, teinte)
+    style = np.where(roc, ROCHE, style)
+    b = np.flatnonzero(style == PIERRES)
+    if len(b) and bords is not None and bords[1] is not None:
+        pts = shapely.points(x[b].ravel(), z[b].ravel())
+        loin = np.zeros(len(pts))
+        (i, _), dist = bords[1].query_nearest(pts, return_distance=True, all_matches=False)
+        loin[i] = dist
+        shapely.prepare(bords[0])
+        loin = np.where(shapely.contains(bords[0], pts), -loin, loin).reshape(-1, 3)
+        raide[b] = np.round(np.clip(loin, -0.5, 0.5) * FINESSE_BORD * 64) / 64
+        milieux = shapely.points(x[b].mean(1), z[b].mean(1))
+        (i, qui), _ = bords[1].query_nearest(milieux, return_distance=True, all_matches=False)
+        s = shapely.get_coordinates(bords[1].geometries[qui]).reshape(-1, 2, 2)
+        vers = np.zeros(len(b))
+        vers[i] = np.arctan2(s[:, 1, 1] - s[:, 0, 1], s[:, 1, 0] - s[:, 0, 0])
+        style[b] = PIERRES + 256 * (np.round(vers / math.pi * DIRECTIONS).astype(int) % DIRECTIONS)
     couleurs = {int(t): lineaire(int(t)) for t in np.unique(teinte)}
     c = np.array([couleurs[int(t)] for t in teinte])
     p = np.stack([x, y, z], -1)
@@ -381,6 +440,45 @@ def murs(p):
     return res
 
 
+def en_triangles(anneaux):
+    """Les triangles qui remplissent un contour et ses trous."""
+    tout = np.array([v for a in anneaux for v in a], float).reshape(-1, 2)
+    fins = np.cumsum([len(a) // 2 for a in anneaux]).astype(np.uint32)
+    return [int(v) for v in draper.mapbox_earcut.triangulate_float64(tout, fins)]
+
+
+def ouvrir_le_chateau(prismes):
+    """Sur la carte, la voie d'accès du château s'arrête un peu avant la face de la muraille : la porte de la Ville
+    restait murée par 1,40 m de pierre. Le passage est prolongé ; l'autre moitié de la muraille va en fin de liste."""
+    def contour(g):
+        g = shapely.geometry.polygon.orient(g.simplify(0.05), 1.0)      # le sens que le jeu attend
+        return [[r2(v) for c in r.coords[:-1] for v in c] for r in [g.exterior, *g.interiors]]
+
+    voutes = [p for p in prismes if p[1] == MURAILLE and 2 < p[2] < 10 and p[3] > 20]
+    j = next(j for j, p in enumerate(prismes) if p[1] == MURAILLE and p[2] < 0.5 and p[3] > 20)
+    for voute in voutes:
+        a = np.array(voute[4][0]).reshape(-1, 2)
+        longs = sorted(range(4), key=lambda i: -math.dist(a[i], a[(i + 1) % 4]))
+        i = longs[0]
+        d = (a[(i + 1) % 4] - a[i]) / math.dist(a[i], a[(i + 1) % 4]) * 1.6
+        q = [a[i] - d, a[(i + 1) % 4] + d, a[(i + 2) % 4] + d, a[(i + 3) % 4] - d]
+        long = Polygon(q)
+        mur = plat.polygone(prismes[j][4])
+        reste = [g for g in plat.morceaux(mur.difference(long)) if g.area > 1]
+        if len(reste) < 2:
+            continue                                              # la porte des Champs reste close
+        dessus = max(plat.morceaux(long.intersection(unary_union([mur, Polygon(a).buffer(0.03)]))), key=lambda g: g.area)
+        voute[4] = contour(dessus)
+        voute[5] = en_triangles(voute[4])
+        mur = prismes[j]
+        for n, g in enumerate(sorted(reste, key=lambda g: -g.area)):
+            neuf = mur[:4] + [contour(g), en_triangles(contour(g))] + mur[6:]
+            if n:
+                prismes.append(neuf)
+            else:
+                prismes[j] = neuf
+
+
 def genre(p, g):
     if p[0] == "x":
         return "borne"
@@ -491,10 +589,49 @@ class Bati:
                 q[2], q[3] = -2, 90
                 res.append(q[:9] + [0])
             elif sorte == "bati":
-                res.append(q[:9] + [float(self.niveaux[rang[i]])])
+                niveau = float(self.niveaux[rang[i]])
+                q[2] = self._passage(i, g, q, niveau)
+                res.append(q[:9] + [niveau])
             else:
                 res.append(suivre(self.T, q, sorte))
         return [q for q in res if q]
+
+
+    def _passage(self, i, g, p, niveau):
+        """Une porte de ville, un porche : le sol monte dessous, la voûte monte avec lui."""
+        if p[2] < 2.0:
+            return p[2]
+        c = g.representative_point()
+        for k in self.arbre.query(c, predicate="intersects"):
+            autre = self.no[int(k)]
+            if autre != i and self.prismes[autre][2] < 0.5:
+                return p[2]                                       # il est posé sur une maison, rien ne passe dessous
+        x, z = np.array([q for a in p[4] for q in zip(a[0::2], a[1::2])] + [(c.x, c.y)]).T
+        haut = float(self.T.y(x, z).max())
+        libre = niveau + p[2] - haut
+        voulu = min(p[2], 5.2) if p[1] == MURAILLE else 3.0
+        if libre >= voulu or haut + voulu > niveau + p[3] - 0.8:
+            return p[2]
+        return r2(haut + voulu - niveau)
+
+
+def au_plus_pres(anneaux):
+    """Comme `en_triangles`, mais chaque triangle relie des coins voisins : sur une pente, un long triangle posé en
+    travers du faîte passait devant la face du mur et la cachait."""
+    g = Polygon(anneaux[0], anneaux[1:])
+    if g.is_valid:
+        ou = {}
+        for k, q in enumerate(q for a in anneaux for q in a):
+            ou.setdefault(q, k)
+        tri = []
+        for t in shapely.constrained_delaunay_triangles(g).geoms:
+            a, b, c = [ou.get(q) for q in list(t.exterior.coords)[:3]]
+            if None in (a, b, c):
+                break
+            tri += [a, b, c] if t.exterior.is_ccw else [a, c, b]
+        else:
+            return tri
+    return en_triangles([[v for q in a for v in q] for a in anneaux])
 
 
 def suivre(T, p, sorte):
@@ -527,8 +664,8 @@ def suivre(T, p, sorte):
             neuf += [(r2(xa + (xb - xa) * t[k]), r2(za + (zb - za) * t[k])) for k in garde[1:]]
         anneaux.append(neuf)
     tout = np.array([q for a in anneaux for q in a], float)
-    tri = draper.mapbox_earcut.triangulate_float64(tout, np.cumsum([len(a) for a in anneaux]).astype(np.uint32))
-    if not len(tri):
+    tri = au_plus_pres(anneaux)
+    if not tri:
         return None
     sol = T.y(tout[:, 0], tout[:, 1])
     y0, y1 = p[2], p[3]
@@ -544,7 +681,7 @@ def suivre(T, p, sorte):
         sol, y0 = sommet - y1, float((bas - sommet).min()) + y1 - 0.5
     elif y0 < 0.5:
         y0 = -0.35
-    return [p[0], p[1], r2(y0), y1, [[v for q in a for v in q] for a in anneaux], [int(v) for v in tri], p[6], p[7], p[8] if len(tout) * 2 == sum(len(a) for a in p[4]) else [],
+    return [p[0], p[1], r2(y0), y1, [[v for q in a for v in q] for a in anneaux], tri, p[6], p[7], p[8] if len(tout) * 2 == sum(len(a) for a in p[4]) else [],
             [r2(v) for v in sol]]
 
 
@@ -704,8 +841,14 @@ def silhouette(TL, d, case):
         for a in [g.exterior, *g.interiors]:
             # L'anneau tourne dans le sens direct : le dehors est à (dz, −dx).
             rideau(np.asarray(shapely.segmentize(a, 40).coords), -1.0, haut, couleur, 0.75)
-    sol = max(d["s"], key=lambda s: len(s[3]))[0] if d["s"] else 0xA9C08C
-    rideau(np.asarray(shapely.segmentize(box(x0, z0, x0 + COTE, z0 + COTE).exterior, 20).coords), -5.0, 0.0, sol, 0.9, True)
+    # La jupe cache les fentes entre deux carrés. Rien sur l'eau, qui est partout au même niveau, ni sous le centre.
+    secs = [s for s in d["s"] if s[0] != EAU_LOIN]
+    sol = max(secs, key=lambda s: len(s[3]))[0] if secs else 0xA9C08C
+    mouille = unary_union([plat.polygone(s[2]) for s in d["s"] if s[0] == EAU_LOIN] + [plat.CENTRE.buffer(-1)])
+    tour = np.asarray(shapely.segmentize(box(x0, z0, x0 + COTE, z0 + COTE).exterior, 20).coords)
+    for a, b in zip(tour[:-1], tour[1:]):
+        if not mouille.contains(Point((a + b) / 2)):
+            rideau(np.array([a, b]), -5.0, 0.0, sol, 0.9, True)
     for b in d["b"]:
         x, z = x0 + b[0] * 0.1, z0 + b[1] * 0.1
         r = min(b[2], b[3]) * 0.1
@@ -742,8 +885,10 @@ def travailler(tache):
             i, j = (int(v) for v in cle.split("_"))
             zone = box(-960 if i == 0 else 0, -960 if j == 0 else 160, 0 if i == 0 else 960, 160 if j == 0 else 960)
             terre, _ = lire_couches(EAU, CENTRE, plat.CENTRE, True)
+            bords = bords_de_rue(CENTRE, plat.CENTRE)
+            terre = caniveaux(terre, bords[0], plat.CENTRE)
             terre = [(q, *c[1:]) for c in terre if c[0].intersects(zone) for q in plat.morceaux(c[0] if zone.contains(c[0]) else c[0].intersection(zone)) if q.area > 0.003]
-            sols = nappes(T, terre, cases_du_monde)
+            sols = nappes(T, terre, cases_du_monde, bords)
             cx, cz = zone.centroid.x, zone.centroid.y
             dedans = lambda k: k[0] == 0 and zone.contains(Point((k[1] + 0.5) * BLOC, (k[2] + 0.5) * BLOC))
             cases = sorted(k for k in set(sols) | set(OUVRAGES) if dedans(k))
@@ -754,8 +899,10 @@ def travailler(tache):
             zone = box(x0, z0, x0 + COTE, z0 + COTE)
             d = SUD.lire("carres", cle)
             terre, pontons = lire_couches(EAU, d, zone, False)
+            bords = bords_de_rue(d, zone)
+            terre = caniveaux(terre, bords[0], zone)
             quart = lambda x, z: np.column_stack([np.ones(len(x)), np.full(len(x), i), np.full(len(x), j), np.asarray(x) >= x0 + BLOC, np.asarray(z) >= z0 + BLOC]).astype(int)
-            sols = nappes(T, terre, quart)
+            sols = nappes(T, terre, quart, bords)
             d = convertir(T, EAU, d, pontons, [a for a in AUTRES if zone.contains(a[1].centroid)])
             cases = [(1, i, j, u, v) for u in (0, 1) for v in (0, 1)]
             return tache, presser(en_json(d)), presser(struct.pack("<I", 4) + assembler(cases, sols, OUVRAGES)), sum(len(v) for s in sols.values() for v in s.p) // 3
@@ -783,6 +930,7 @@ def main():
     debut = time.time()
     dire = lambda *a: print("%5.1f s " % (time.time() - debut), *a, flush=True)
     T, CENTRE, SUD = draper.ouvrir(terrain), plat.lire_centre(centre), plat.Sud(sud)
+    ouvrir_le_chateau(CENTRE["prismes"])
     eaux, tabliers = [], []
     for liste in [CENTRE["prismes"]] + [SUD.lire("carres", c)["prismes"] for c in SUD.table["carres"]]:
         for p in liste:

@@ -8,6 +8,8 @@ extends RefCounted
 const Modeles := preload("res://scripts/modeles.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Ombres := preload("res://scripts/ombres.gd")
+const Arbres := preload("res://scripts/arbres.gd")
 const TAILLE_MORCEAU := 160.0
 ## Le mobilier est posé sur le trottoir dessiné, un doigt au-dessus du sol solide.
 const PIED := 0.03
@@ -17,20 +19,15 @@ const COULEUR_BUS := 0x2F6F8F
 const VOITURES := ["voiture_citadine", "voiture_berline", "voiture_utilitaire"]
 
 var mat: ShaderMaterial
-var mat_vegetation: ShaderMaterial
 var reglages: Dictionary
 ## Modèles prêts, partagés par tous les quartiers : sorte -> [maillage, forme(s), hauteur du centre].
 var _prets := {}
 var _cheminee: Mesh
-var _buisson: Mesh
-var _fleurs: Mesh
 
 
 func _init(p_mat: ShaderMaterial, p_reglages: Dictionary) -> void:
 	mat = p_mat
 	reglages = p_reglages
-	mat_vegetation = p_mat.duplicate(true)
-	mat_vegetation.set_shader_parameter("vent", 0.0)
 
 
 static func c(hex: int) -> Color:
@@ -227,17 +224,7 @@ func preparer() -> void:
 	t.boule(Vector3(-0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
 	t.boule(Vector3(0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
 	_cheminee = t.maillage(true)
-	var buisson := Tas.new()
-	buisson.boule(Vector3(0, 0.45, 0), Vector3(0.7, 0.55, 0.7), Color(1, 1, 1), 8, 5)
-	buisson.boule(Vector3(0.4, 0.35, 0.2), Vector3(0.45, 0.4, 0.45), Color(0.9, 0.95, 0.9), 7, 4)
-	_buisson = buisson.maillage(true)
-	var fleurs := Tas.new()
-	fleurs.boule(Vector3(0, 0.12, 0), Vector3(0.55, 0.16, 0.55), c(0x5FA845), 8, 3)
-	for k in 7:
-		var a := TAU * k / 7.0
-		fleurs.boule(Vector3(cos(a) * 0.32, 0.28, sin(a) * 0.32), Vector3(0.11, 0.09, 0.11), Color(1, 1, 1), 6, 3)
-	fleurs.boule(Vector3(0, 0.3, 0), Vector3(0.12, 0.1, 0.12), Color(1, 1, 1), 6, 3)
-	_fleurs = fleurs.maillage(false)
+	Arbres.preparer()
 
 
 var _toit_abribus := _boite(Vector3(3.4, 0.12, 1.6))
@@ -332,28 +319,30 @@ func _vegetation(racine: Node3D, corps: StaticBody3D, liste: Array, distance: fl
 	var part: float = reglages.get("vegetation", 1.0)
 	if liste.is_empty() or part <= 0.0:
 		return
-	var verts := [c(0x5E9E45), c(0x6FB14F), c(0x4F8F3E)]
+	var verts := [c(0x6CAE50), c(0x7CBC59), c(0x5E9F4C)]
 	var couleurs_fleurs := [c(0xF28BB0), c(0xF5D547), c(0xFFFFFF), c(0xE6534B), c(0xB88AE6)]
-	var tb: Array[Transform3D] = []
-	var cb: Array[Color] = []
-	var tf: Array[Transform3D] = []
-	var cf: Array[Color] = []
 	var pas := maxi(1, int(round(1.0 / part)))
 	var forme := _cylindre(0.55, 1.0)
+	# Par carré de ville : les buissons, puis les fleurs ; chacun avec ses poses et ses teintes.
+	var carres := {}
 	for i in range(0, liste.size(), pas):
 		var v: Array = liste[i]
 		var e: float = v[2]
 		var sol := Relief.hauteur(v[0], v[1])
-		var t := Transform3D(Basis(Vector3.UP, float(i) * 2.3).scaled(Vector3(e, e, e)), Vector3(v[0], sol - 0.04, v[1]))
-		if int(v[3]) < 3:
-			tb.append(t)
-			cb.append(verts[int(v[3]) % 3])
+		var fleur := int(v[3]) >= 3
+		var cle := Vector3i(floori((v[0] - coin.x) / TAILLE_MORCEAU), floori((v[1] - coin.y) / TAILLE_MORCEAU), int(fleur))
+		if not carres.has(cle):
+			carres[cle] = [[] as Array[Transform3D], [] as Array[Color]]
+		carres[cle][0].append(Transform3D(Basis(Vector3.UP, float(i) * 2.3).scaled(Vector3(e, e, e)), Vector3(v[0], sol - 0.04, v[1])))
+		carres[cle][1].append(couleurs_fleurs[i % couleurs_fleurs.size()] if fleur else verts[int(v[3]) % 3])
+		if not fleur:
 			_forme(corps, forme, Transform3D(Basis(), Vector3(v[0], sol + 0.5, v[1])))
-		else:
-			tf.append(t)
-			cf.append(couleurs_fleurs[i % couleurs_fleurs.size()])
-	_multimesh_par_morceau(racine, "Buissons", _buisson, tb, cb, mat_vegetation, distance, coin)
-	_multimesh_par_morceau(racine, "Fleurs", _fleurs, tf, cf, mat_vegetation, distance * 0.6, coin, false)
+	for cle in carres:
+		var fleur: bool = cle.z == 1
+		var nom := "%s_%d_%d" % ["Fleurs" if fleur else "Buissons", cle.x, cle.y]
+		Arbres.semer(racine, nom, "massif" if fleur else "buisson", carres[cle][0], carres[cle][1], distance * (0.6 if fleur else 1.0), lot)
+		if not fleur and Ombres.voulues():
+			ombrer(racine, "Ombres_" + nom, carres[cle][0], AABB(Vector3(-0.8, 0, -0.7), Vector3(1.6, 1, 1.4)), minf(distance, 70.0))
 
 
 func _multimesh_par_morceau(racine: Node3D, nom: String, maillage: Mesh, transfos: Array[Transform3D],
@@ -381,6 +370,18 @@ func _multimesh_par_morceau(racine: Node3D, nom: String, maillage: Mesh, transfo
 		mmi.visibility_range_end_margin = 20.0
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		racine.add_child(mmi)
+		if ombre and nom != "Cheminees" and Ombres.voulues():
+			ombrer(racine, "Ombres_" + mmi.name, poses, maillage.get_aabb(), minf(distance, 70.0))
+
+
+## L'ombre de contact peinte sous chaque objet d'un lot (Quest).
+static func ombrer(racine: Node3D, nom: String, poses: Array[Transform3D], boite: AABB, portee: float) -> void:
+	var mmi := MultiMeshInstance3D.new()
+	mmi.name = nom
+	mmi.multimesh = lot(Ombres.tache(), Ombres.sous_un_lot(poses, boite), [] as Array[Color])
+	mmi.visibility_range_end = portee
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	racine.add_child(mmi)
 
 
 ## Un lot d'objets identiques, rempli d'un seul coup : bien plus rapide qu'un appel par objet, surtout

@@ -430,7 +430,7 @@ func _construire_guichet() -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = t.maillage(true)
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.shader = preload("res://shaders/toon_objet.gdshader")
 	mi.material_override = mat
 	guichet.add_child(mi)
 	var corps := StaticBody3D.new()
@@ -561,7 +561,7 @@ func _construire_studio() -> void:
 	var mi := MeshInstance3D.new()
 	mi.mesh = t.maillage(true)
 	var mat := ShaderMaterial.new()
-	mat.shader = preload("res://shaders/toon.gdshader")
+	mat.shader = preload("res://shaders/toon_objet.gdshader")
 	mi.material_override = mat
 	studio.add_child(mi)
 	var corps := StaticBody3D.new()

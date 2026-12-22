@@ -66,7 +66,7 @@ func _init(p_reglages: Dictionary) -> void:
 	_mat.set_shader_parameter("matiere", reglages.get("matiere", 1.0))
 	_mat.next_pass = contour
 	_mat_sol = ShaderMaterial.new()
-	_mat_sol.shader = preload("res://shaders/toon.gdshader")
+	_mat_sol.shader = preload("res://shaders/toon_sol.gdshader")
 	_mat_sol.set_shader_parameter("lueur_bord", 0.0)
 	_mat_sol.set_shader_parameter("matiere", reglages.get("matiere", 1.0))
 
@@ -798,8 +798,8 @@ func _train(plat: Array) -> void:
 	_trajet = Vie.Chemin.new(plat, 0.0)
 	var teinte := {Modeles.MAGENTA: c(COULEUR_TRAIN)}
 	var allume := Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true)
-	var tete := Modeles.maillage("transport_train_tete", teinte, 0.0, 0, allume)
-	var suite := Modeles.maillage("transport_train_milieu", teinte, 0.0, 0, allume)
+	var tete := Modeles.maillage("transport_train_tete", teinte, 0.0, allume)
+	var suite := Modeles.maillage("transport_train_milieu", teinte, 0.0, allume)
 	if tete == null or suite == null:
 		return
 	var forme := BoxShape3D.new()

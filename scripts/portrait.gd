@@ -102,5 +102,5 @@ func _objet(t: Tas) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = t.maillage(false)
 	mi.material_override = ShaderMaterial.new()
-	(mi.material_override as ShaderMaterial).shader = preload("res://shaders/toon.gdshader")
+	(mi.material_override as ShaderMaterial).shader = preload("res://shaders/toon_objet.gdshader")
 	return mi

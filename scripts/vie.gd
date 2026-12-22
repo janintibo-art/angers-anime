@@ -11,8 +11,9 @@ const Modeles := preload("res://scripts/modeles.gd")
 const Reseau := preload("res://scripts/reseau.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Phares := preload("res://scripts/phares.gd")
+const Ombres := preload("res://scripts/ombres.gd")
 const Relief := preload("res://scripts/relief.gd")
-const SHADER_TOON := preload("res://shaders/toon.gdshader")
+const SHADER_TOON := preload("res://shaders/toon_objet.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 
 ## Temps passé par le tram et le bus à chaque arrêt, portes ouvertes (secondes).
@@ -265,8 +266,8 @@ func _tram(chemin: Chemin, i: int, service: Dictionary) -> void:
 	var mesh := t.maillage(true)
 	var teinte_ligne := {Modeles.MAGENTA: couleur_ligne}
 	var allume := Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true)
-	var mesh_tete: ArrayMesh = Modeles.maillage("tram_tete", teinte_ligne, 0.0, 0, allume)
-	var mesh_milieu: ArrayMesh = Modeles.maillage("tram_milieu", teinte_ligne, 0.0, 0, allume)
+	var mesh_tete: ArrayMesh = Modeles.maillage("tram_tete", teinte_ligne, 0.0, allume)
+	var mesh_milieu: ArrayMesh = Modeles.maillage("tram_milieu", teinte_ligne, 0.0, allume)
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(2.4, 3.2, 10.0)
 	for k in 3:
@@ -285,6 +286,7 @@ func _tram(chemin: Chemin, i: int, service: Dictionary) -> void:
 			_instance(mesh, w)
 		var corps := _corps(forme, 1.7)
 		m.wagons.append([w, corps, retourne])
+		Ombres.sous(w, Vector2(3.4, 11.4))
 	mobiles.append(m)
 
 
@@ -620,7 +622,7 @@ func _bus(cle: String, i: int, nombre: int) -> void:
 	m.pause = 5.0
 	var n := Node3D.new()
 	add_child(n)
-	var mesh: ArrayMesh = Modeles.maillage("transport_bus", {Modeles.BLANC: c(0xF6F1E4), Modeles.MAGENTA: c(COULEUR_BUS)}, 0.0, 0,
+	var mesh: ArrayMesh = Modeles.maillage("transport_bus", {Modeles.BLANC: c(0xF6F1E4), Modeles.MAGENTA: c(COULEUR_BUS)}, 0.0,
 			Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true))
 	if mesh:
 		Phares.poser(n, Phares.feux_de("transport_bus"), m.demi, reglages.get("distance_vie", 300.0))
@@ -633,6 +635,7 @@ func _bus(cle: String, i: int, nombre: int) -> void:
 		t.boite(Vector3(0, 0.8, 0), Vector3(2.6, 0.3, 11.04), c(COULEUR_BUS))
 		mesh = t.maillage(true)
 	_instance(mesh, n)
+	Ombres.sous(n, Vector2(3.6, 12.6))
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(2.55, 2.8, 11.0)
 	m.wagons.append([n, _corps(forme, 1.6), false])
@@ -700,11 +703,12 @@ func taxi(trajet: RefCounted) -> Mobile:
 		m.vitesse = 16.0
 		m.noeud = Node3D.new()
 		add_child(m.noeud)
-		var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: c(0xF2B632)}, 0.0, 0,
+		var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: c(0xF2B632)}, 0.0,
 				Modeles.lumieres([Modeles.PHARE, Modeles.FEU, Modeles.LANTERNE]))
 		if mesh:
 			_instance(mesh, m.noeud)
 			Phares.poser(m.noeud, Phares.feux_de("transport_taxi", 1.1), 2.2, reglages.get("distance_vie", 300.0))
+			Ombres.sous(m.noeud, Vector2(2.6, 5.4))
 		var forme := BoxShape3D.new()
 		forme.size = Vector3(1.8, 1.4, 4.4)
 		m.corps = _corps(forme, 0.7)
@@ -780,9 +784,10 @@ func _voiture(chemin: Chemin) -> void:
 	m.noeud = Node3D.new()
 	add_child(m.noeud)
 	var genre: String = ["voiture_citadine", "voiture_berline", "voiture_citadine", "voiture_utilitaire", "voiture_berline"][alea.randi() % 5]
-	var mesh_blender: ArrayMesh = Modeles.maillage(genre, {Modeles.BLANC: carrosserie}, 0.0, 0, Modeles.lumieres([Modeles.PHARE, Modeles.FEU]))
+	var mesh_blender: ArrayMesh = Modeles.maillage(genre, {Modeles.BLANC: carrosserie}, 0.0, Modeles.lumieres([Modeles.PHARE, Modeles.FEU]))
 	_instance(mesh_blender if mesh_blender else t.maillage(true), m.noeud)
 	Phares.poser(m.noeud, Phares.feux_de(genre, 1.0), m.demi, float(reglages.get("distance_vie", 300.0)) * 0.7)
+	Ombres.sous(m.noeud, Vector2(2.6, 5.2))
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(1.8, 1.4, 4.2)
 	m.corps = _corps(forme, 0.7)
