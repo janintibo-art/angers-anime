@@ -1,10 +1,13 @@
 extends RefCounted
-## Le réseau de transports (donnees/reseau.json, fabriqué par outils/transports/fabriquer_reseau.py) :
-## graphe des rues avec leurs sens uniques, boucle du bus, lignes de tram, stations de taxis.
+## Le réseau de transports (donnees/reseau.json, fabriqué par outils/transports/fabriquer_reseau.py,
+## puis prolongé jusqu'à Mûrs-Érigné par etendre_reseau.py) : graphe des rues avec leurs sens uniques,
+## boucles des bus, lignes de tram, stations de taxis.
 ## Calcule des trajets qu'un véhicule peut suivre : à droite de la chaussée, virages arrondis,
 ## vitesse réduite dans les courbes.
 
 const FICHIER := "res://donnees/reseau.json"
+## Les rues sont rangées par cases de cette taille (mètres) : on ne regarde que celles d'à côté.
+const CASE := 80.0
 ## Accélération et freinage des véhicules (m/s²), et ce qu'ils supportent dans les virages.
 const ELAN := 1.3
 const FREIN := 2.0
@@ -13,7 +16,9 @@ const ALLURE_MIN := 2.4
 
 static var _donnees := {}
 static var _graphe: Graphe = null
-static var _bus: Trajet = null
+static var _bus := {}            # clé de la ligne -> Trajet
+static var _cases := {}          # case -> rues qui la traversent (rang dans « rues »)
+static var _milieux := {}        # case -> rues dont le milieu s'y trouve
 
 
 ## Plus court chemin dans le graphe : le coût d'une rue dépend de sa taille.
@@ -43,6 +48,7 @@ class Trajet:
 	var allure := PackedFloat32Array()
 	var longueur := 0.0
 	var ferme := false
+	var ligne := ""        # la ligne de bus dont c'est la boucle
 
 	func _rang(i: int) -> int:
 		return posmod(i, points.size()) if ferme else clampi(i, 0, points.size() - 1)
@@ -111,6 +117,40 @@ static func graphe() -> Graphe:
 	return _graphe
 
 
+static func _case(x: float, z: float) -> Vector2i:
+	return Vector2i(floori(x / CASE), floori(z / CASE))
+
+
+## Range les rues par cases, une fois pour toutes. Une rue figure aussi dans les cases que seul le bord
+## de sa chaussée touche.
+static func _ranger_les_rues() -> void:
+	if not _cases.is_empty():
+		return
+	var rues: Array = donnees()["rues"]
+	for k in rues.size():
+		var r: Array = rues[k]
+		var bord := float(r[3]) * 0.5 + 1.0
+		for i in range(11, r.size(), 2):
+			var a := _case(minf(r[i - 2], r[i]) - bord, minf(r[i - 1], r[i + 1]) - bord)
+			var b := _case(maxf(r[i - 2], r[i]) + bord, maxf(r[i - 1], r[i + 1]) + bord)
+			for x in range(a.x, b.x + 1):
+				for z in range(a.y, b.y + 1):
+					var c := Vector2i(x, z)
+					if not _cases.has(c):
+						_cases[c] = PackedInt32Array()
+					var la: PackedInt32Array = _cases[c]
+					if la.is_empty() or la[-1] != k:
+						la.append(k)
+						_cases[c] = la
+		var m := 9 + ((r.size() - 9) / 4) * 2
+		var milieu := _case(r[m], r[m + 1])
+		if not _milieux.has(milieu):
+			_milieux[milieu] = PackedInt32Array()
+		var ici: PackedInt32Array = _milieux[milieu]
+		ici.append(k)
+		_milieux[milieu] = ici
+
+
 static func longueur_de(signee: int) -> float:
 	return _longueur(donnees()["rues"][absi(signee) - 1])
 
@@ -168,34 +208,48 @@ static func itineraire(depart: int, arrivee: int) -> PackedInt32Array:
 ## La rue la plus proche d'un point et la distance le long de cette rue : [rue signée, distance].
 ## Dans une rue à double sens, on prend le côté du trottoir où se trouve le point.
 static func rue_proche(p: Vector2) -> Array:
+	_ranger_les_rues()
 	var rues: Array = donnees()["rues"]
 	var mieux := INF
 	var res := [1, 0.0]
-	for k in rues.size():
-		var r: Array = rues[k]
-		if float(r[5]) > 8.0:
-			continue   # le parvis de la gare est réservé à sa station
-		var avant := 0.0
-		for i in range(11, r.size(), 2):
-			var a := Vector2(r[i - 2], r[i - 1])
-			var b := Vector2(r[i], r[i + 1])
-			var q := Geometry2D.get_closest_point_to_segment(p, a, b)
-			var d := p.distance_squared_to(q)
-			if d < mieux:
-				mieux = d
-				var sens := int(r[2])
-				if sens == 0:
-					sens = 1 if (b - a).cross(p - q) >= 0.0 else -1
-				res = [(k + 1) * sens, avant + a.distance_to(q)]
-			avant += a.distance_to(b)
-		if int(res[0]) == -(k + 1):
-			res[1] = avant - float(res[1])
+	var ici := _case(p.x, p.y)
+	var vues := {}
+	for anneau in 40:
+		# Plus aucune case plus lointaine ne peut contenir une rue plus proche.
+		if mieux < pow(maxf(anneau - 1, 0) * CASE, 2):
+			break
+		for x in range(ici.x - anneau, ici.x + anneau + 1):
+			for z in range(ici.y - anneau, ici.y + anneau + 1):
+				if maxi(absi(x - ici.x), absi(z - ici.y)) != anneau:
+					continue
+				for k in _cases.get(Vector2i(x, z), PackedInt32Array()):
+					var r: Array = rues[k]
+					if vues.has(k) or float(r[5]) > 8.0:
+						continue   # le parvis de la gare est réservé à sa station, et rien ne passe dans les ruelles
+					vues[k] = true
+					var avant := 0.0
+					for i in range(11, r.size(), 2):
+						var a := Vector2(r[i - 2], r[i - 1])
+						var b := Vector2(r[i], r[i + 1])
+						var q := Geometry2D.get_closest_point_to_segment(p, a, b)
+						var d := p.distance_squared_to(q)
+						if d < mieux:
+							mieux = d
+							var sens := int(r[2])
+							if sens == 0:
+								sens = 1 if (b - a).cross(p - q) >= 0.0 else -1
+							res = [(k + 1) * sens, avant + a.distance_to(q)]
+						avant += a.distance_to(b)
+					if int(res[0]) == -(k + 1):
+						res[1] = avant - float(res[1])
 	return res
 
 
-## Ce point est-il sur la chaussée d'une rue, ou à moins de `marge` mètres d'elle ?
+## Ce point est-il sur la chaussée d'une rue, ou à moins de `marge` mètres d'elle (un mètre au plus) ?
 static func sur_la_chaussee(p: Vector2, marge := 0.3) -> bool:
-	for r in donnees()["rues"]:
+	_ranger_les_rues()
+	for k in _cases.get(_case(p.x, p.y), PackedInt32Array()):
+		var r: Array = donnees()["rues"][k]
 		var demi := float(r[3]) * 0.5 + marge
 		for i in range(11, r.size(), 2):
 			var a := Vector2(r[i - 2], r[i - 1])
@@ -223,27 +277,45 @@ static func _place(signee: int, demi: float, range_au_trottoir := false) -> floa
 	return clampf(place, -gauche, droite)
 
 
-## Trajet d'une station (ou d'un point de dépose) à l'autre. Chaque bout : [rue signée, distance].
-static func course(depart: Array, arrivee: Array) -> Trajet:
+## Les rues d'une course, d'une station (ou d'un point de dépose) à l'autre. Chaque bout : [rue signée, distance].
+static func _rues_de_la_course(depart: Array, arrivee: Array) -> PackedInt32Array:
 	var liste := PackedInt32Array([int(depart[0])])
 	if int(depart[0]) != int(arrivee[0]) or float(arrivee[1]) < float(depart[1]) + 4.0:
 		liste.append_array(itineraire(int(depart[0]), int(arrivee[0])))
 		liste.append(int(arrivee[0]))
-	return tracer(liste, float(depart[1]), float(arrivee[1]), false, 0.95)
+	return liste
+
+
+static func course(depart: Array, arrivee: Array) -> Trajet:
+	return tracer(_rues_de_la_course(depart, arrivee), float(depart[1]), float(arrivee[1]), false, 0.95)
+
+
+## Mètres à parcourir pour cette course, sans la tracer.
+static func longueur_de_la_course(depart: Array, arrivee: Array) -> float:
+	var res := float(arrivee[1]) - float(depart[1])
+	var liste := _rues_de_la_course(depart, arrivee)
+	for n in liste.size() - 1:
+		res += longueur_de(liste[n])
+	return res
 
 
 ## Rues dont le milieu se trouve entre r0 et r1 mètres d'un point (numéros à partir de 1).
 static func rues_autour(p: Vector2, r0: float, r1: float) -> PackedInt32Array:
+	_ranger_les_rues()
 	var res := PackedInt32Array()
 	var rues: Array = donnees()["rues"]
-	for k in rues.size():
-		var r: Array = rues[k]
-		if float(r[5]) > 8.0:
-			continue
-		var i := 9 + ((r.size() - 9) / 4) * 2
-		var d := p.distance_squared_to(Vector2(r[i], r[i + 1]))
-		if d > r0 * r0 and d < r1 * r1:
-			res.append(k + 1)
+	var a := _case(p.x - r1, p.y - r1)
+	var b := _case(p.x + r1, p.y + r1)
+	for x in range(a.x, b.x + 1):
+		for z in range(a.y, b.y + 1):
+			for k in _milieux.get(Vector2i(x, z), PackedInt32Array()):
+				var r: Array = rues[k]
+				if float(r[5]) > 8.0:
+					continue
+				var i := 9 + ((r.size() - 9) / 4) * 2
+				var d := p.distance_squared_to(Vector2(r[i], r[i + 1]))
+				if d > r0 * r0 and d < r1 * r1:
+					res.append(k + 1)
 	return res
 
 
@@ -396,24 +468,31 @@ static func _echantillonner(pts: PackedVector2Array, n1: PackedFloat32Array, n2:
 
 
 ## Moyenne glissante sur 2 r + 1 points ; aux bouts d'un trajet ouvert, la fenêtre se resserre.
+## Les sommes sont en double précision : au bout de vingt kilomètres, un Vector2 se tromperait de cent mètres.
 static func _lisser(pts: PackedVector2Array, r: int, ferme: bool) -> PackedVector2Array:
 	var nb := pts.size()
-	var somme := PackedVector2Array()
-	somme.resize(nb + 1)
+	var sx := PackedFloat64Array()
+	var sy := PackedFloat64Array()
+	sx.resize(nb + 1)
+	sy.resize(nb + 1)
 	for i in nb:
-		somme[i + 1] = somme[i] + pts[i]
+		sx[i + 1] = sx[i] + pts[i].x
+		sy[i + 1] = sy[i] + pts[i].y
 	var res := PackedVector2Array()
 	res.resize(nb)
 	for i in nb:
 		var k := r if ferme else mini(r, mini(i, nb - 1 - i))
 		var a := i - k
 		var b := i + k + 1
-		var s := somme[mini(b, nb)] - somme[maxi(a, 0)]
+		var x := sx[mini(b, nb)] - sx[maxi(a, 0)]
+		var y := sy[mini(b, nb)] - sy[maxi(a, 0)]
 		if a < 0:
-			s += somme[nb] - somme[nb + a]
+			x += sx[nb] - sx[nb + a]
+			y += sy[nb] - sy[nb + a]
 		if b > nb:
-			s += somme[b - nb]
-		res[i] = s / float(2 * k + 1)
+			x += sx[b - nb]
+			y += sy[b - nb]
+		res[i] = Vector2(x, y) / float(2 * k + 1)
 	return res
 
 
@@ -446,26 +525,38 @@ static func _virage(pts: PackedVector2Array, i: int, k: int, ferme: bool) -> flo
 	return avant.angle_to(apres)
 
 
-## La boucle du bus, calculée une seule fois.
-static func boucle_du_bus() -> Trajet:
-	if _bus == null:
+## Les lignes de bus, par leur clé dans donnees/reseau.json : la grande boucle du centre et celle du sud.
+static func lignes_de_bus() -> PackedStringArray:
+	var res := PackedStringArray()
+	for cle in ["bus", "bus_sud"]:
+		if not (donnees().get(cle, {}) as Dictionary).is_empty():
+			res.append(cle)
+	return res
+
+
+## La boucle d'une ligne de bus, calculée une seule fois.
+static func boucle_du_bus(cle := "bus") -> Trajet:
+	if not _bus.has(cle):
 		var liste := PackedInt32Array()
-		for n in (donnees().get("bus", {}) as Dictionary).get("boucle", []):
+		for n in (donnees().get(cle, {}) as Dictionary).get("boucle", []):
 			liste.append(int(n))
-		_bus = tracer(liste, 0.0, 0.0, true, 1.28)
-	return _bus
+		var t := tracer(liste, 0.0, 0.0, true, 1.28)
+		t.ligne = cle
+		_bus[cle] = t
+	return _bus[cle]
 
 
-## Les arrêts du bus, dans l'ordre de la tournée : nom, place du trottoir, distance sur la boucle.
+## Les arrêts d'une ligne de bus, dans l'ordre de la tournée : nom, place du trottoir, distance sur la boucle.
 static func arrets_du_bus(boucle: Trajet) -> Array:
-	var fiche: Dictionary = donnees().get("bus", {})
+	var fiche: Dictionary = donnees().get(boucle.ligne, {})
 	var avant := PackedFloat32Array([0.0])
 	for n in fiche.get("boucle", []):
 		avant.append(avant[-1] + _longueur(donnees()["rues"][absi(int(n)) - 1]))
 	var res := []
 	for a in fiche.get("arrets", []):
 		var ou := Vector2(a[1], a[2])
-		var d := boucle.projeter(ou, (avant[int(a[3])] + float(a[4])) * boucle.longueur / avant[-1], 25.0)
+		# Les virages arrondis raccourcissent la boucle : plus elle est longue, plus on cherche large.
+		var d := boucle.projeter(ou, (avant[int(a[3])] + float(a[4])) * boucle.longueur / avant[-1], maxf(25.0, boucle.longueur * 0.004))
 		var p: Vector3 = boucle.a(d)[0]
 		res.append({"nom": String(a[0]), "trottoir": Vector3(ou.x, 0.0, ou.y), "d": d, "ecart": ou.distance_to(Vector2(p.x, p.z))})
 	return res

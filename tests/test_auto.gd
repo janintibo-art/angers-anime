@@ -16,10 +16,11 @@ func _ready() -> void:
 	var Histoire := load("res://scripts/histoire.gd")
 	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule")
 			or OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--tactile-seul")
-			or OS.get_cmdline_user_args().has("--transports-seuls"))
+			or OS.get_cmdline_user_args().has("--transports-seuls") or OS.get_cmdline_user_args().has("--sud-seul"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
-	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls"))
+	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
+			or OS.get_cmdline_user_args().has("--sud-seul"))
 	load("res://scripts/bagarre.gd").sans_bande = true
 	# --tactile : fait croire à un écran tactile, pour voir les boutons du téléphone.
 	if OS.get_cmdline_user_args().has("--tactile"):
@@ -49,6 +50,12 @@ func _ready() -> void:
 		var ht: Node = await _attendre_histoire()
 		_test_donnees(ht)
 		await load("res://tests/test_transports.gd").new().lancer(self, ht)
+		Histoire.effacer_sauvegarde()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--sud-seul"):
+		await load("res://tests/test_sud.gd").new().lancer(self, await _attendre_histoire())
 		Histoire.effacer_sauvegarde()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
@@ -94,7 +101,6 @@ func _ready() -> void:
 ## avec un rayon vertical qu'on n'est pas à l'intérieur d'un bâtiment.
 func _test_murs() -> void:
 	var reperes: Array = joueur.reperes
-	var espace := joueur.get_world_3d().direct_space_state
 	var part := PackedStringArray(["0", "1"])
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--part="):
@@ -103,37 +109,99 @@ func _test_murs() -> void:
 		await _test_ponts()
 	for i in range(int(part[0]), reperes.size(), int(part[1])):
 		for k in 8:
-			joueur.aller_au_lieu(i)
+			await joueur.aller_au_lieu(i)
 			await get_tree().physics_frame
-			var depart := joueur.global_position
-			var angle := TAU * k / 8.0
-			joueur.lacet = angle
-			Input.action_press(&"avant")
-			Input.action_press(&"courir")
-			for f in 150:
-				await get_tree().physics_frame
-			Input.action_release(&"avant")
-			Input.action_release(&"courir")
-			var p := joueur.global_position
-			var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 120, 0), p + Vector3(0, 1.0, 0), 1)
-			var touche := espace.intersect_ray(rayon)
-			var dedans := false
-			if not touche.is_empty():
-				# Un toit au-dessus : on vérifie qu'on n'est pas sous un porche ouvert.
-				var q := PhysicsShapeQueryParameters3D.new()
-				var s := SphereShape3D.new()
-				s.radius = 0.2
-				q.shape = s
-				q.transform = Transform3D(Basis(), p + Vector3(0, 1.0, 0))
-				q.collision_mask = 1
-				dedans = not espace.intersect_shape(q, 1).is_empty()
-			var limites: Array = principal.ville.get_meta("limites")
-			var hors: bool = p.x < limites[0] - 1 or p.x > limites[2] + 1 or p.z < limites[1] - 1 or p.z > limites[3] + 1
-			var dans_eau: bool = _sur_eau(p)
-			if dedans or hors or p.y < -0.5 or dans_eau:
+			if k == 0 and _dans_un_batiment(joueur.global_position):
 				echecs += 1
-				print("ECHEC lieu %s dir %d : %s dedans=%s hors=%s eau=%s" % [reperes[i][0], k, p, dedans, hors, dans_eau])
+				print("ECHEC lieu %s : le roi arrive dans un bâtiment (%s)" % [reperes[i][0], joueur.global_position])
+			await _foncer(reperes[i][0], k)
 		print("lieu teste : %s" % reperes[i][0])
+
+
+## Le joueur court droit devant lui.
+func _courir(secondes: float) -> void:
+	Input.action_press(&"avant")
+	Input.action_press(&"courir")
+	for f in int(secondes * 60.0):
+		await get_tree().physics_frame
+	Input.action_release(&"avant")
+	Input.action_release(&"courir")
+
+
+## Court dans la direction `k` (sur huit) depuis l'endroit où il est, et vérifie où cela mène :
+## ni dans un mur, ni dans l'eau, ni hors de la carte.
+func _foncer(nom: String, k: int) -> void:
+	joueur.lacet = TAU * k / 8.0
+	await _courir(2.5)
+	var espace := joueur.get_world_3d().direct_space_state
+	var p := joueur.global_position
+	var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 120, 0), p + Vector3(0, 1.0, 0), 1)
+	var touche := espace.intersect_ray(rayon)
+	var dedans := false
+	if not touche.is_empty():
+		# Un toit au-dessus : on vérifie qu'on n'est pas sous un porche ouvert.
+		var q := PhysicsShapeQueryParameters3D.new()
+		var s := SphereShape3D.new()
+		s.radius = 0.2
+		q.shape = s
+		q.transform = Transform3D(Basis(), p + Vector3(0, 1.0, 0))
+		q.collision_mask = 1
+		dedans = not espace.intersect_shape(q, 1).is_empty()
+	dedans = dedans or _dans_un_batiment(p)
+	var limites: Array = principal.ville.get_meta("limites")
+	var hors: bool = p.x < limites[0] - 1 or p.x > limites[2] + 1 or p.z < limites[1] - 1 or p.z > limites[3] + 1
+	hors = hors and not principal.dans_le_sud(p)
+	var dans_eau: bool = _sur_eau(p)
+	if dedans or hors or p.y < -0.5 or dans_eau:
+		echecs += 1
+		print("ECHEC lieu %s dir %d : %s dedans=%s hors=%s eau=%s" % [nom, k, p, dedans, hors, dans_eau])
+
+
+const CASE_BATIS := 40.0
+var _batis := {}        # case de 40 m : anneaux des bâtiments qui la touchent
+var _batis_lus := {}    # le centre et les quartiers du sud déjà rangés
+
+## Lit le plan au lieu d'interroger la physique : enfermé dans un bâtiment creux, le roi ne touche aucun mur.
+func _dans_un_batiment(p: Vector3) -> bool:
+	if not _batis_lus.has("centre"):
+		_batis_lus["centre"] = true
+		_ranger_les_batis(JSON.parse_string(FileAccess.get_file_as_string("res://donnees/angers_centre.json")).get("prismes", []))
+	if principal.dans_le_sud(p):
+		for case in principal.secteurs.carres:
+			if not _batis_lus.has(case) and principal.secteurs.carres[case].entier:
+				_batis_lus[case] = true
+				_ranger_les_batis(principal.secteurs._lire("carres", case).get("prismes", []))
+	var ici := Vector2(p.x, p.z)
+	for anneaux in _batis.get(Vector2i((ici / CASE_BATIS).floor()), []):
+		var dans := Geometry2D.is_point_in_polygon(ici, anneaux[0])
+		for k in range(1, anneaux.size()):
+			dans = dans and not Geometry2D.is_point_in_polygon(ici, anneaux[k])   # une cour : on y est dehors
+		if dans:
+			return true
+	return false
+
+
+func _ranger_les_batis(prismes: Array) -> void:
+	for pr in prismes:
+		# Les murets, les ponts et les étages au-dessus d'un passage n'enferment personne.
+		if pr[0] != "b" or pr[2] > 1.0 or pr[3] < 2.5:
+			continue
+		var anneaux: Array[PackedVector2Array] = []
+		for plat in pr[4]:
+			var pts := PackedVector2Array()
+			for i in range(0, plat.size(), 2):
+				pts.append(Vector2(plat[i], plat[i + 1]))
+			anneaux.append(pts)
+		var boite := Rect2(anneaux[0][0], Vector2.ZERO)
+		for pt in anneaux[0]:
+			boite = boite.expand(pt)
+		var a := Vector2i((boite.position / CASE_BATIS).floor())
+		var b := Vector2i((boite.end / CASE_BATIS).floor())
+		for cx in range(a.x, b.x + 1):
+			for cz in range(a.y, b.y + 1):
+				if not _batis.has(Vector2i(cx, cz)):
+					_batis[Vector2i(cx, cz)] = []
+				_batis[Vector2i(cx, cz)].append(anneaux)
 
 
 ## Les ponts se traversent à pied : jusqu'à la v33, leur tablier faisait une marche où l'on butait.
@@ -678,7 +746,8 @@ func _test_histoire() -> void:
 		if m.modele != null and not m.rame_blender:
 			await _aller(m.noeud.global_position + Vector3(1.2, 0, 0), 0.0, 3)
 			_verifier(not h.curiosite.is_empty() and h.curiosite[0] == "passant", "le passant n'est pas proposé")
-			_verifier(h.agir() and m.pause >= 4.0, "saluer le passant ne l'arrête pas")
+			var salue: Object = h.curiosite[2] if h.curiosite.size() > 2 else null      # un autre passe parfois plus près
+			_verifier(h.agir() and salue != null and salue.pause >= 4.0, "saluer le passant ne l'arrête pas")
 			await _image("12_passant")
 			break
 	var fontaine: Array = principal.objets_ville["fontaine"][0]

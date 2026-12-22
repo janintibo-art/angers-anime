@@ -113,7 +113,7 @@ def repliques(projet):
                 vues.append((qui, texte))
     survie = json.load(open(os.path.join(projet, "donnees/survie.json"), encoding="utf-8"))
     transports = json.load(open(os.path.join(projet, "donnees/transports.json"), encoding="utf-8"))
-    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), survie, transports]))
+    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), survie, transports]))
     # Les arrêts : la voix du tram les annonce tous, et le roi aussi quand on lui confie le micro.
     reseau = json.load(open(os.path.join(projet, "donnees/reseau.json"), encoding="utf-8"))
     for nom in dict.fromkeys(p[1].removesuffix(", retour") for p in reseau["poteaux"]):

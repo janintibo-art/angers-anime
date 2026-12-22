@@ -11,10 +11,16 @@ const TAILLE_MORCEAU := 160.0
 ## Poteaux d'arrêt, distributeurs et bornes ont leur modèle à eux, aux couleurs de la compagnie.
 const TRANSPORTS := {"poteau_bus": "transport_poteau_bus", "distributeur": "transport_distributeur", "borne_taxi": "transport_borne_taxi"}
 const COULEUR_BUS := 0x2F6F8F
+const VOITURES := ["voiture_citadine", "voiture_berline", "voiture_utilitaire"]
 
 var mat: ShaderMaterial
 var mat_vegetation: ShaderMaterial
 var reglages: Dictionary
+## Modèles prêts, partagés par tous les quartiers : sorte -> [maillage, forme(s), hauteur du centre].
+var _prets := {}
+var _cheminee: Mesh
+var _buisson: Mesh
+var _fleurs: Mesh
 
 
 func _init(p_mat: ShaderMaterial, p_reglages: Dictionary) -> void:
@@ -170,6 +176,14 @@ func _modeles() -> Dictionary:
 	t.boule(Vector3.ZERO, Vector3(0.05, 2.9, 0.05), gris, 8, 1, true)
 	t.boite(Vector3(0, 2.78, 0), Vector3(0.92, 0.34, 0.18), c(0xF2B632))
 	m["borne_taxi"] = [t, _cylindre(0.19, 3.0), 1.5]
+	# Panneau d'entrée de ville : blanc bordé de rouge. Le nom est écrit par transports.gd.
+	t = Tas.new()
+	for x in [-0.85, 0.85]:
+		t.boule(Vector3(x, -0.1, 0.05), Vector3(0.045, 2.1, 0.045), gris, 8, 1, true)
+	t.boite(Vector3(0, 1.82, 0), Vector3(2.42, 0.62, 0.05), c(0xC8302C))
+	t.boite(Vector3(0, 1.82, -0.02), Vector3(2.26, 0.46, 0.05), c(0xF7F5EE))
+	t.boite(Vector3(0, 1.82, 0.03), Vector3(2.42, 0.62, 0.02), c(0x9AA0AE))      # le dos, gris
+	m["panneau_ville"] = [t, _boite(Vector3(2.4, 2.2, 0.16)), 1.1]
 	return m
 
 
@@ -186,17 +200,12 @@ static func _boite(taille: Vector3) -> Shape3D:
 	return s
 
 
-func poser(racine: Node3D, donnees: Dictionary) -> void:
-	var distance: float = reglages.get("distance_objets", 300.0)
+## Fabrique une fois pour toutes les modèles du mobilier. À appeler dans le fil principal.
+func preparer() -> void:
+	if not _prets.is_empty():
+		return
 	var modeles := _modeles()
-	var objets: Dictionary = donnees.get("objets", {})
-	var corps := StaticBody3D.new()
-	corps.name = "MobilierCollision"
-	corps.collision_layer = 1
-	racine.add_child(corps)
-	for type_ in objets:
-		if not modeles.has(type_):
-			continue
+	for type_ in modeles:
 		var modele: Array = modeles[type_]
 		# Le modèle Blender (modeles/mobilier_<type>.glb) remplace la forme simple quand il existe.
 		var maillage: Mesh = null
@@ -204,6 +213,41 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 			maillage = Modeles.maillage(TRANSPORTS[type_], {Modeles.MAGENTA: c(COULEUR_BUS)}) if TRANSPORTS.has(type_) else Modeles.maillage("mobilier_" + type_)
 		if maillage == null:
 			maillage = (modele[0] as Tas).maillage(true)
+		_prets[type_] = [maillage, modele[1], modele[2]]
+	if Modeles.existe("voiture_citadine"):
+		for genre in VOITURES:
+			_prets[genre] = [Modeles.maillage(genre, {}, -PI * 0.5)]
+	var t := Tas.new()
+	t.boite(Vector3(0, 0.75, 0), Vector3(0.8, 1.5, 0.55), Color(1, 1, 1))
+	t.boite(Vector3(0, 1.55, 0), Vector3(0.95, 0.12, 0.7), Color(0.85, 0.85, 0.85))
+	t.boule(Vector3(-0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
+	t.boule(Vector3(0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
+	_cheminee = t.maillage(true)
+	var buisson := Tas.new()
+	buisson.boule(Vector3(0, 0.45, 0), Vector3(0.7, 0.55, 0.7), Color(1, 1, 1), 8, 5)
+	buisson.boule(Vector3(0.4, 0.35, 0.2), Vector3(0.45, 0.4, 0.45), Color(0.9, 0.95, 0.9), 7, 4)
+	_buisson = buisson.maillage(true)
+	var fleurs := Tas.new()
+	fleurs.boule(Vector3(0, 0.12, 0), Vector3(0.55, 0.16, 0.55), c(0x5FA845), 8, 3)
+	for k in 7:
+		var a := TAU * k / 7.0
+		fleurs.boule(Vector3(cos(a) * 0.32, 0.28, sin(a) * 0.32), Vector3(0.11, 0.09, 0.11), Color(1, 1, 1), 6, 3)
+	fleurs.boule(Vector3(0, 0.3, 0), Vector3(0.12, 0.1, 0.12), Color(1, 1, 1), 6, 3)
+	_fleurs = fleurs.maillage(false)
+
+
+## `coin` : le coin de la grille des lots (celui du carré, pour un quartier du sud).
+func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
+	preparer()
+	var distance: float = reglages.get("distance_objets", 300.0)
+	var objets: Dictionary = donnees.get("objets", {})
+	var corps := StaticBody3D.new()
+	corps.name = "MobilierCollision"
+	corps.collision_layer = 1
+	for type_ in objets:
+		if not _prets.has(type_):
+			continue
+		var modele: Array = _prets[type_]
 		var liste: Array = objets[type_]
 		var transfos: Array[Transform3D] = []
 		var teintes: Array[Color] = []
@@ -218,13 +262,9 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 			transfos.append(t)
 			# Une forme, ou plusieurs avec leur place dans le modèle.
 			for f in (modele[1] if modele[1] is Array else [[modele[1], Vector3(0, modele[2], 0)]]):
-				var cs := CollisionShape3D.new()
-				cs.shape = f[0]
-				cs.transform = Transform3D(b, Vector3(o[0], 0, o[1]) + b * (f[1] as Vector3))
-				corps.add_child(cs)
-		if type_ == "voiture_garee" and Modeles.existe("voiture_citadine"):
+				_forme(corps, f[0], Transform3D(b, Vector3(o[0], 0, o[1]) + b * (f[1] as Vector3)))
+		if type_ == "voiture_garee" and _prets.has(VOITURES[0]):
 			# Trois carrosseries modelées dans Blender, réparties selon la place de stationnement.
-			var genres := ["voiture_citadine", "voiture_berline", "voiture_utilitaire"]
 			var par_genre := [[], [], []]
 			for i in liste.size():
 				var h := absi(int(liste[i][0] * 13.0 + liste[i][1] * 29.0)) % 10
@@ -235,24 +275,25 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 				for i in par_genre[g]:
 					tr.append(transfos[i])
 					te.append(teintes[i])
-				var mesh_g: ArrayMesh = Modeles.maillage(genres[g], {}, -PI * 0.5)
-				if mesh_g and not tr.is_empty():
-					_multimesh_par_morceau(racine, "Mobilier_" + genres[g], mesh_g, tr, te, mat, distance)
+				if not tr.is_empty():
+					_multimesh_par_morceau(racine, "Mobilier_" + VOITURES[g], _prets[VOITURES[g]][0], tr, te, mat, distance, coin)
 			continue
-		_multimesh_par_morceau(racine, "Mobilier_" + type_, maillage, transfos, teintes, mat, distance)
+		_multimesh_par_morceau(racine, "Mobilier_" + type_, modele[0], transfos, teintes, mat, distance, coin)
 	if reglages.get("cheminees", true):
-		_cheminees(racine, donnees.get("cheminees", []), distance)
-	_vegetation(racine, corps, donnees.get("vegetation", []), distance)
+		_cheminees(racine, donnees.get("cheminees", []), distance, coin)
+	_vegetation(racine, corps, donnees.get("vegetation", []), distance, coin)
+	racine.add_child(corps)
 
 
-func _cheminees(racine: Node3D, liste: Array, distance: float) -> void:
+static func _forme(corps: CollisionObject3D, forme: Shape3D, place: Transform3D) -> void:
+	var proprietaire := corps.create_shape_owner(corps)
+	corps.shape_owner_set_transform(proprietaire, place)
+	corps.shape_owner_add_shape(proprietaire, forme)
+
+
+func _cheminees(racine: Node3D, liste: Array, distance: float, coin: Vector2) -> void:
 	if liste.is_empty():
 		return
-	var t := Tas.new()
-	t.boite(Vector3(0, 0.75, 0), Vector3(0.8, 1.5, 0.55), Color(1, 1, 1))
-	t.boite(Vector3(0, 1.55, 0), Vector3(0.95, 0.12, 0.7), Color(0.85, 0.85, 0.85))
-	t.boule(Vector3(-0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
-	t.boule(Vector3(0.18, 1.6, 0), Vector3(0.1, 0.35, 0.1), c(0xB8643F), 6, 1, true)
 	var couleurs := [c(0xE8DCC3), c(0xC97A55), c(0xD9CDB5)]
 	var transfos: Array[Transform3D] = []
 	var teintes: Array[Color] = []
@@ -260,22 +301,13 @@ func _cheminees(racine: Node3D, liste: Array, distance: float) -> void:
 		var ch: Array = liste[i]
 		transfos.append(Transform3D(Basis(Vector3.UP, ch[3]), Vector3(ch[0], ch[2] - 0.6, ch[1])))
 		teintes.append(couleurs[i % couleurs.size()])
-	_multimesh_par_morceau(racine, "Cheminees", t.maillage(true), transfos, teintes, mat, distance)
+	_multimesh_par_morceau(racine, "Cheminees", _cheminee, transfos, teintes, mat, distance, coin)
 
 
-func _vegetation(racine: Node3D, corps: StaticBody3D, liste: Array, distance: float) -> void:
+func _vegetation(racine: Node3D, corps: StaticBody3D, liste: Array, distance: float, coin: Vector2) -> void:
 	var part: float = reglages.get("vegetation", 1.0)
 	if liste.is_empty() or part <= 0.0:
 		return
-	var buisson := Tas.new()
-	buisson.boule(Vector3(0, 0.45, 0), Vector3(0.7, 0.55, 0.7), Color(1, 1, 1), 8, 5)
-	buisson.boule(Vector3(0.4, 0.35, 0.2), Vector3(0.45, 0.4, 0.45), Color(0.9, 0.95, 0.9), 7, 4)
-	var fleurs := Tas.new()
-	fleurs.boule(Vector3(0, 0.12, 0), Vector3(0.55, 0.16, 0.55), c(0x5FA845), 8, 3)
-	for k in 7:
-		var a := TAU * k / 7.0
-		fleurs.boule(Vector3(cos(a) * 0.32, 0.28, sin(a) * 0.32), Vector3(0.11, 0.09, 0.11), Color(1, 1, 1), 6, 3)
-	fleurs.boule(Vector3(0, 0.3, 0), Vector3(0.12, 0.1, 0.12), Color(1, 1, 1), 6, 3)
 	var verts := [c(0x5E9E45), c(0x6FB14F), c(0x4F8F3E)]
 	var couleurs_fleurs := [c(0xF28BB0), c(0xF5D547), c(0xFFFFFF), c(0xE6534B), c(0xB88AE6)]
 	var tb: Array[Transform3D] = []
@@ -291,42 +323,60 @@ func _vegetation(racine: Node3D, corps: StaticBody3D, liste: Array, distance: fl
 		if int(v[3]) < 3:
 			tb.append(t)
 			cb.append(verts[int(v[3]) % 3])
-			var cs := CollisionShape3D.new()
-			cs.shape = forme
-			cs.position = Vector3(v[0], 0.5, v[1])
-			corps.add_child(cs)
+			_forme(corps, forme, Transform3D(Basis(), Vector3(v[0], 0.5, v[1])))
 		else:
 			tf.append(t)
 			cf.append(couleurs_fleurs[i % couleurs_fleurs.size()])
-	_multimesh_par_morceau(racine, "Buissons", buisson.maillage(true), tb, cb, mat_vegetation, distance)
-	_multimesh_par_morceau(racine, "Fleurs", fleurs.maillage(false), tf, cf, mat_vegetation, distance * 0.6, false)
+	_multimesh_par_morceau(racine, "Buissons", _buisson, tb, cb, mat_vegetation, distance, coin)
+	_multimesh_par_morceau(racine, "Fleurs", _fleurs, tf, cf, mat_vegetation, distance * 0.6, coin, false)
 
 
 func _multimesh_par_morceau(racine: Node3D, nom: String, maillage: Mesh, transfos: Array[Transform3D],
-		teintes: Array[Color], materiau: Material, distance: float, ombre := true) -> void:
+		teintes: Array[Color], materiau: Material, distance: float, coin: Vector2, ombre := true) -> void:
 	var groupes := {}
 	for i in transfos.size():
 		var p := transfos[i].origin
-		var cle := Vector2i(floori(p.x / TAILLE_MORCEAU), floori(p.z / TAILLE_MORCEAU))
+		var cle := Vector2i(floori((p.x - coin.x) / TAILLE_MORCEAU), floori((p.z - coin.y) / TAILLE_MORCEAU))
 		if not groupes.has(cle):
 			groupes[cle] = []
 		groupes[cle].append(i)
 	for cle in groupes:
 		var indices: Array = groupes[cle]
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = not teintes.is_empty()
-		mm.mesh = maillage
-		mm.instance_count = indices.size()
-		for k in indices.size():
-			mm.set_instance_transform(k, transfos[indices[k]])
+		var poses: Array[Transform3D] = []
+		var couleurs: Array[Color] = []
+		for k in indices:
+			poses.append(transfos[k])
 			if not teintes.is_empty():
-				mm.set_instance_color(k, teintes[indices[k]])
+				couleurs.append(teintes[k])
 		var mmi := MultiMeshInstance3D.new()
 		mmi.name = "%s_%d_%d" % [nom, cle.x, cle.y]
-		mmi.multimesh = mm
+		mmi.multimesh = lot(maillage, poses, couleurs)
 		mmi.material_override = materiau
 		mmi.visibility_range_end = distance
 		mmi.visibility_range_end_margin = 20.0
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if ombre else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		racine.add_child(mmi)
+
+
+## Un lot d'objets identiques, rempli d'un seul coup : bien plus rapide qu'un appel par objet, surtout
+## depuis un autre fil. `donnees` : une valeur de plus par objet, lue par le shader (teinte des arbres).
+static func lot(maillage: Mesh, poses: Array[Transform3D], teintes: Array[Color], donnees := PackedColorArray()) -> MultiMesh:
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.use_colors = not teintes.is_empty()
+	mm.use_custom_data = not donnees.is_empty()
+	mm.mesh = maillage
+	mm.instance_count = poses.size()
+	var plein := PackedFloat32Array()
+	for k in poses.size():
+		var b := poses[k].basis
+		var p := poses[k].origin
+		plein.append_array([b.x.x, b.y.x, b.z.x, p.x, b.x.y, b.y.y, b.z.y, p.y, b.x.z, b.y.z, b.z.z, p.z])
+		if not teintes.is_empty():
+			var t := teintes[k]
+			plein.append_array([t.r, t.g, t.b, t.a])
+		if not donnees.is_empty():
+			var d := donnees[k]
+			plein.append_array([d.r, d.g, d.b, d.a])
+	mm.buffer = plein
+	return mm

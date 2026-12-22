@@ -335,7 +335,8 @@
     "faim": "René : « Mon ventre réclame audience. »\n(La boulangerie, le café et l'épicerie vendent de quoi manger. Un écu ancien se revend à la librairie.)",
     "energie": "René : « Mes jambes abdiquent. »\n(Un banc, un café ou une fontaine les remettront d'aplomb.)",
     "malaise": "René s'est évanoui… Des passants l'ont ramené près de sa statue. Quelqu'un lui a laissé un quignon, et sa bourse est plus légère.",
-    "bienvenue": "René : « Ma bourse contient douze écus de mon temps. Reste à trouver qui en voudra. »"
+    "bienvenue": "René : « Ma bourse contient douze écus de mon temps. Reste à trouver qui en voudra. »",
+    "malaise_sud": "René s'est évanoui… On l'a assis à l'arrêt « %s ». Quelqu'un lui a laissé un quignon, et sa bourse est plus légère."
   },
   "armes": {
     "pas_ici": "René : « On ne dégaine pas chez les marchands. Cela fait monter les prix. »",
@@ -515,6 +516,18 @@
     ],
     "cache_vu": [
       "Agente du guet : « On vous a vu, Monsieur. La couronne dépasse. »"
+    ],
+    "limite": [
+      "Agente du guet : « Stop ! Après ce trottoir, c'est une autre paperasse. On rentre. »",
+      "Agent du guet : « Il a franchi la limite. Au-delà, c'est la campagne, et je suis allergique. »"
+    ],
+    "hors": [
+      "Un passant : « Allô, le Guet ? Ah, vous ne sortez pas du centre… Alors je vous écris une carte postale. »",
+      "Un passant : « Le Guet ne vient pas jusqu'ici. Il y a trop de ponts. Je vais leur envoyer une lettre. »"
+    ],
+    "courrier": [
+      "Agent du guet : « Une carte postale du sud ! Joli pont. Et derrière, une plainte contre un roi. »",
+      "Agente du guet : « Du courrier pour nous. « Un homme à couronne… » Tiens, le voilà ! »"
     ]
   },
   "bagarre": {

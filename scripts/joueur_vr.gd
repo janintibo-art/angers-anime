@@ -4,12 +4,15 @@ extends CharacterBody3D
 ## Bouton B/Y : lieu suivant. Le corps suit la tête : si on marche
 ## physiquement dans un mur, le monde est repoussé et la tête reste dehors.
 
+const Secteurs := preload("res://scripts/secteurs.gd")
 const VITESSE := 3.2
 const VITESSE_COURSE := 6.5
 const CRAN := deg_to_rad(30)
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var reperes: Array = []
+## Bâtit les quartiers autour d'un point avant qu'on y arrive ; vrai s'il a fallu en bâtir (principal.gd).
+var batir: Callable
 var origine: XROrigin3D
 var tete: XRCamera3D
 var main_g: XRController3D
@@ -69,10 +72,14 @@ func aller_au_lieu(i: int) -> void:
 		return
 	var r: Array = reperes[i]
 	var cible := Vector3(r[1], 0, r[2])
+	if batir.is_valid() and batir.call(cible):
+		await get_tree().physics_frame
+		await get_tree().physics_frame
 	for rayon in [0.0, 12.0, 20.0, 30.0, 45.0, 60.0]:
 		for k in 12:
 			var a := TAU * k / 12.0
 			var p: Vector3 = cible + Vector3(cos(a), 0, sin(a)) * rayon
+			p.y = Secteurs.relief(get_world_3d(), p)
 			if _place_libre(p):
 				global_position = p + Vector3(0, 0.1, 0)
 				velocity = Vector3.ZERO

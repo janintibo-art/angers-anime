@@ -4,7 +4,7 @@ render_mode cull_back, specular_disabled;
 // Ombrage toon (aplats) + détails dessinés des façades.
 // UV  : x = position le long du mur (m), y = hauteur du haut du mur (m)
 // UV2 : x = style + 256 * (famille + 8 * (cote + 4 * graine)), y = longueur du mur (m)
-// Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi, 6 moellon.
+// Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi, 6 moellon, 7 barre d'habitation.
 // Côtés : 0 rue, 1 pignon aveugle, 2 cour.
 // Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 12 face de lucarne (seul), 20 tenture d'intérieur (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
 
@@ -134,6 +134,94 @@ vec3 moellon(vec2 p, float graine) {
 	return mix(pierre, vec3(0.80, 0.75, 0.66), joint * 0.9);
 }
 
+// Barre d'habitation des années 60 : fenêtres à volets roulants, loggias habitées, cages d'escalier.
+// p : place dans la travée (0 à 1), lieu : numéro de travée et d'étage. Rend la couleur, et dans .a
+// ce qui s'allume la nuit.
+vec4 barre(vec2 p, vec2 lieu, float travees, float graine, vec3 c) {
+	float genre = floor(hash1(graine * 27.1) * 3.0);
+	float kt = hash1(graine * 8.3);
+	vec3 touche = kt < 0.25 ? vec3(0.95, 0.66, 0.40) : (kt < 0.5 ? vec3(0.44, 0.68, 0.74) : (kt < 0.75 ? vec3(0.88, 0.50, 0.46) : vec3(0.64, 0.74, 0.48)));
+	float g = hash2(lieu + graine * 1.7);
+	vec3 res = c * ((p.y < 0.025 || p.x < 0.012) ? 0.84 : 1.0);
+	float feu = 0.0;
+	bool allume = hash1(g * 7.7 + graine) > 0.45;
+	vec3 lampe = vec3(1.0, 0.80, 0.48) * (0.8 + 0.3 * hash1(g * 3.1));
+	bool escalier = travees >= 4.0 && mod(lieu.x, 6.0) == 2.0;
+	bool loggia = !escalier && lieu.y >= 1.0 && (genre == 2.0 || (genre == 1.0 && mod(lieu.x, 2.0) < 0.5));
+	if (escalier) {
+		if (lieu.y < 1.0) {
+			// Entrée : auvent de béton, porte vitrée, rangée de boîtes aux lettres.
+			if (p.y > 0.80 && p.y < 0.88) {
+				res = c * 0.70;
+			} else if (abs(p.x - 0.5) < 0.30 && p.y < 0.76) {
+				res = abs(abs(p.x - 0.5) - 0.15) < 0.125 && p.y > 0.05 && p.y < 0.72 ? mix(vitre(vec2(p.x * 2.0, p.y), g), lampe, nuit * 0.8) : touche * 0.7;
+				feu = 1.0;
+			} else if (p.x > 0.84 && p.x < 0.96 && p.y > 0.34 && p.y < 0.56) {
+				res = vec3(0.66, 0.68, 0.70) * (0.85 + 0.15 * step(0.12, fract(p.y * 18.0)));
+			}
+		} else {
+			// Pavés de verre de la cage d'escalier.
+			res = touche;
+			if (abs(p.x - 0.5) < 0.2) {
+				vec2 carreau = fract(vec2(p.x * 12.0, p.y * 11.0));
+				res = vec3(0.70, 0.82, 0.86) * (0.84 + 0.16 * step(0.14, min(carreau.x, carreau.y)));
+				res = mix(res, vec3(1.0, 0.86, 0.60), nuit * 0.6);
+				feu = 0.7;
+			}
+		}
+	} else if (loggia && p.x > 0.05 && p.x < 0.95 && p.y > 0.03 && p.y < 0.93) {
+		res = c * 0.56;
+		if (p.x > 0.2 && p.x < 0.8 && p.y < 0.84) {
+			res = vitre(vec2(fract(p.x * 3.3), p.y), g) * 0.72;
+			res = mix(res, allume ? lampe : res * 0.25, nuit);
+			feu = allume ? 1.0 : 0.0;
+		}
+		if (g > 0.72 && p.y > 0.50 && p.y < 0.74 - 0.05 * hash1(floor(p.x * 7.0) + g * 90.0) && fract(p.x * 7.0) > 0.14) {
+			// Du linge qui sèche.
+			float kl = hash1(floor(p.x * 7.0) * 3.3 + g * 40.0);
+			res = kl < 0.3 ? vec3(0.96, 0.95, 0.92) : (kl < 0.55 ? vec3(0.90, 0.42, 0.42) : (kl < 0.8 ? vec3(0.42, 0.62, 0.82) : vec3(0.97, 0.80, 0.42)));
+			feu = 0.0;
+		}
+		if (p.y < 0.36) {
+			// Garde-corps : panneau de couleur ou barreaux.
+			bool plein = hash1(graine * 9.1) > 0.35;
+			if (plein || p.y > 0.33 || fract(p.x * 16.0) < 0.22) {
+				res = plein ? touche * (p.y > 0.33 ? 0.82 : 1.0) : vec3(0.90, 0.90, 0.88);
+				feu = 0.0;
+			}
+		} else if (g < 0.22 && p.y < 0.43 + 0.05 * hash1(floor(p.x * 13.0) + g * 50.0)) {
+			res = mix(vec3(0.30, 0.58, 0.30), vec3(0.94, 0.42, 0.48), step(0.72, hash1(floor(p.x * 26.0) + g * 70.0)));
+			feu = 0.0;
+		}
+	} else if (!loggia) {
+		if (genre == 0.0 && mod(lieu.x, 3.0) == 1.0 && lieu.y >= 1.0) {
+			res = mix(res, touche, 0.85);
+		}
+		float large = lieu.y < 1.0 ? 0.18 : 0.27;
+		float dx = abs(p.x - 0.5);
+		if (dx < large && p.y > 0.31 && p.y < 0.82) {
+			// Le volet roulant est plus ou moins baissé.
+			float baisse = g < 0.16 ? 0.0 : (g < 0.45 ? 0.66 - 0.3 * hash1(g * 21.0) : 1.0);
+			float yv = (p.y - 0.31) / 0.51;
+			if (yv > baisse) {
+				res = vec3(0.93, 0.92, 0.88) * (0.88 + 0.12 * step(0.25, fract(yv * 13.0)));
+			} else if (dx > large - 0.03 || dx < 0.014 || yv < 0.07 || yv > 0.94) {
+				res = vec3(0.97, 0.97, 0.96);
+			} else {
+				res = vitre(vec2(p.x * 2.0, yv), g);
+				if (g > 0.6 && dx > large * (0.9 - 0.45 * yv)) {
+					res = mix(res, vec3(0.97, 0.94, 0.88), 0.8);
+				}
+				res = mix(res, allume ? lampe : res * 0.25, nuit);
+				feu = allume ? 1.0 : 0.0;
+			}
+		} else if (dx < large + 0.03 && p.y > 0.27 && p.y <= 0.31) {
+			res = c * 0.78;
+		}
+	}
+	return vec4(res, feu);
+}
+
 void vertex() {
 	// Le code du mur est transmis sans interpolation : interpolé, il perdait en
 	// précision sur les murs vus de biais et les détails se mélangeaient.
@@ -163,6 +251,8 @@ void fragment() {
 		c = 0.94 * pow(c, vec3(1.0 / 1.8));
 	}
 	float lum = 0.0;
+	// Ce que couvre un pixel sur le mur, en mètres (hors de tout branchement : le téléphone l'exige).
+	vec2 large_pixel = vec2(fwidth(UV.x), fwidth(pos_monde.y));
 	// Véhicules : une opacité de 0,60 brille la nuit de sa propre couleur (phares, feux, lanterne) ;
 	// 0,68 est une vitre, éclairée du dedans (modeles.gd, `lumieres`).
 	float eclat = 0.0;
@@ -276,7 +366,24 @@ void fragment() {
 		}
 	}
 	float proche = 1.0 - smoothstep(distance_details * 0.7, distance_details, distance_vue);
+	float lueur_loin = 0.0;
 
+	if (proche < 1.0 && vertical > 0.5 && (style & 1) != 0 && cote != 1) {
+		// De loin, une façade garde la trace de ses fenêtres, allumées la nuit : elles se fondent
+		// dans le mur avant de scintiller.
+		vec2 q = vec2(UV.x / 3.0, (pos_monde.y - niveau_sol) / 3.1);
+		float net = 1.0 - smoothstep(0.25, 0.7, max(large_pixel.x / 3.0, large_pixel.y / 3.1));
+		vec2 demi = famille == 3 ? vec2(0.47, 0.29) : vec2(0.23, 0.27);
+		vec2 bord = max(large_pixel / vec2(6.0, 6.2), vec2(0.01));
+		vec2 e = 1.0 - smoothstep(demi - bord, demi + bord, abs(fract(q) - vec2(0.5, 0.56)));
+		float dessous = step(pos_monde.y, UV.y - 0.7);
+		float fenetre = mix(famille == 3 ? 0.54 : 0.25, e.x * e.y, net) * dessous;
+		float allume = mix(0.45, step(0.55, hash2(floor(q) + graine)), net);
+		vec3 loin = mix(c, c * vec3(0.48, 0.60, 0.78), fenetre * 0.9);
+		loin = mix(loin, vec3(1.0, 0.80, 0.48), nuit * fenetre * allume);
+		lueur_loin = fenetre * allume * (1.0 - proche);
+		c = mix(loin, c, proche);
+	}
 	if (style != 0 && proche > 0.0) {
 		vec3 detail = c;
 		float y = pos_monde.y - niveau_sol;
@@ -307,11 +414,12 @@ void fragment() {
 			if (famille == 3) { cellule = 1.6; h_etage = 3.4; }
 			if (famille == 4) { cellule = 3.6; h_etage = 4.3; cintre = true; avec_volets = false; }
 			if (famille == 6) { largeur_f = min(largeur_f, 0.38); }
+			if (famille == 7) { cellule = 3.1; h_etage = 2.8; }
 			// Caractère propre à chaque immeuble : type de fenêtre, décor et appareil de pierre.
 			float type_f = float((int(graine) / 7) % 4);
 			float decor = floor(hash1(graine * 25.9) * 4.0);
 			float appareil = floor(hash1(graine * 26.3) * 4.0);
-			if (famille == 1 || famille == 3 || famille == 4) {
+			if (famille == 1 || famille == 3 || famille == 4 || famille == 7) {
 				type_f = 0.0;
 			}
 			if (type_f == 3.0) { largeur_f = min(largeur_f * 1.4, 0.6); cellule *= 1.2; avec_volets = false; }
@@ -414,6 +522,10 @@ void fragment() {
 				if (fx < 0.035) {
 					detail = c * 0.9;
 				}
+			} else if (dans && famille == 7) {
+				vec4 b = barre(vec2(fx, fy), vec2(idx, etage), n, graine, c);
+				detail = b.rgb;
+				lum = b.a;
 			} else if (dans && famille == 3) {
 				// Moderne : bandeaux vitrés et allèges colorées.
 				vec3 allege = mix(vec3(0.85, 0.88, 0.92), mix(vec3(0.30, 0.62, 0.66), vec3(0.93, 0.56, 0.30), step(0.5, hash1(graine * 8.3))), step(0.55, hash1(graine * 9.1)));
@@ -604,7 +716,7 @@ void fragment() {
 			}
 			// Lumière : façade plus sombre au pied, plus claire en haut, ombre sous la corniche et sous le balcon.
 			detail *= mix(0.90, 1.04, smoothstep(0.0, 9.0, y));
-			if (cote != 1 && famille != 3 && y > y_haut - 0.95 && y < y_haut - 0.35) {
+			if (cote != 1 && famille != 3 && famille != 7 && y > y_haut - 0.95 && y < y_haut - 0.35) {
 				detail *= mix(0.80, 1.0, (y_haut - 0.35 - y) / 0.6);
 			}
 			if (filant && y < etage_filant * h_etage - 0.14 && y > etage_filant * h_etage - 0.75) {
@@ -747,7 +859,7 @@ void fragment() {
 	// Pas de reflet du ciel sur les aplats : sous Forward+, il voilait toute la ville d'un blanc bleuté.
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
-	EMISSION = c * (lum * proche * nuit * 0.75 + eclat * 0.8);
+	EMISSION = c * ((lum * proche + lueur_loin) * nuit * 0.75 + eclat * 0.8);
 }
 
 void light() {

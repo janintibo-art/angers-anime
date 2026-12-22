@@ -217,7 +217,8 @@ def tournee(rues, suite):
     return boucle, places[:-1], poses
 
 
-GABARITS = {"abribus": (3.4, 1.6), "terrasse": (3.2, 1.6), "voiture_garee": (4.2, 1.9), "banc": (1.8, 0.7), "arceau": (0.9, 0.3)}
+GABARITS = {"abribus": (3.4, 1.6), "terrasse": (3.2, 1.6), "voiture_garee": (4.2, 1.9), "banc": (1.8, 0.7), "arceau": (0.9, 0.3),
+            "panneau_ville": (2.6, 0.3)}
 RAYONS = {"lampadaire": 0.2, "borne_incendie": 0.25, "poubelle": 0.35, "potelet": 0.15, "statue": 1.0, "feu": 0.2,
           "boite_lettres": 0.35, "fontaine": 0.3, "poteau_tram": 0.25}
 A_PART = ("poteau_bus", "distributeur", "borne_taxi")     # posés ensuite, hors des passages, par placer_stations.py

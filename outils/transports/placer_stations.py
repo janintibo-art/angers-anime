@@ -18,7 +18,6 @@ from shapely.strtree import STRtree
 import fabriquer_reseau as fr
 from degager_trajets import balayer
 
-AUTOUR = 45.0
 TAXIS_GARES = {"gare": 3}       # trois taxis en file devant la gare, un seul ailleurs
 
 
@@ -107,6 +106,81 @@ def pas(debut, fin, saut):
     return [debut + saut * k for k in range(n + 1)]
 
 
+def rue(reseau, signee):
+    """La fiche d'une rue et son axe, dans le sens où on la parcourt."""
+    r = reseau["rues"][abs(signee) - 1]
+    points = list(zip(r[9::2], r[10::2]))
+    return r, LineString(points if signee > 0 else points[::-1])
+
+
+def poser_un_poteau(terrain, ligne, large, d, nom):
+    """[x, z, angle] d'un poteau de bus : le bus s'arrête le milieu devant l'arrêt, le poteau se dresse près de la porte avant."""
+    rond = lambda px, pz, ux, uz: Point(px, pz).buffer(0.32)
+    m = chercher(terrain, ligne, d + 4.2, pas(-7, 3, 0.5), pas(large + 0.7, large + 4.0, 0.3), [1], rond, 0.45, large + 0.9)
+    # À défaut : plus loin de la porte, ou au bord d'une chaussée voisine.
+    m = m or chercher(terrain, ligne, d + 4.2, pas(-14, 8, 0.5), pas(large + 0.4, large + 6.0, 0.3), [1], rond, 0.3, large + 0.9)
+    # Rue étroite : plaqué contre la façade, juste hors du passage du bus.
+    m = m or chercher(terrain, ligne, d + 4.2, pas(-16, 10, 0.5), pas(2.6, large + 6.0, 0.1), [1],
+                      lambda px, pz, ux, uz: Point(px, pz).buffer(0.17), 0.06, large + 0.9, True)
+    if m is None:
+        sys.exit("Pas de place pour le poteau de " + nom)
+    terrain.ajouts.append(Point(m[1], m[2]).buffer(0.32))
+    print("poteau %-32s à %.1f du milieu du bus" % (nom, math.dist((m[1], m[2]), ligne.interpolate(d).coords[0])))
+    return [fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle_vers(m[3], m[4])]
+
+
+def poser_un_distributeur(terrain, ligne, d, nom):
+    """[x, z, angle] d'un distributeur de tickets, sur le quai, à portée des portes du tram."""
+    m = None
+    for ecarts, reculs, marge, chaussee in ((pas(-13, 13, 0.5), pas(2.5, 4.6, 0.3), 0.3, False), (pas(-15, 15, 0.5), pas(2.5, 7.0, 0.3), 0.15, True)):
+        for sens in (1, -1):
+            # La machine, et un bon mètre devant l'écran pour s'y tenir.
+            c = chercher(terrain, ligne, d, ecarts, reculs, [1, -1],
+                         lambda px, pz, ux, uz: rectangle(px + ux * sens * 0.6, pz + uz * sens * 0.6, ux, uz, 1.9, 0.9), marge, 3.0, chaussee)
+            if c and (m is None or c[0] < m[0]):
+                m, face = c, sens
+        if m:
+            break
+    if m is None:
+        sys.exit("Pas de place pour le distributeur de " + nom)
+    terrain.ajouts.append(rectangle(m[1], m[2], m[3], m[4], 0.7, 0.9))
+    print("distributeur %-20s à %.1f des rails" % (nom, ligne.distance(Point(m[1], m[2]))))
+    return [fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle_vers(m[3] * face, m[4] * face)]
+
+
+def poser_une_station(terrain, ligne, large, d, nom, combien=1, deux_cotes=False):
+    """Les taxis garés le long du trottoir de droite, et leur borne à côté du premier : (taxis, borne, distance)."""
+    gares = []
+    for k in range(combien):
+        voiture = lambda px, pz, ux, uz: rectangle(px, pz, ux, uz, 4.5, 1.95)
+        m = chercher(terrain, ligne, d + 1.5 - 6.2 * k, pas(-14, 14, 0.5), pas(1.9, large + 4.4, 0.2), [1, -1] if deux_cotes else [1],
+                     voiture, 0.3, max(large - 0.4, 2.6), True, True)
+        m = m or chercher(terrain, ligne, d, pas(-45, 45, 0.5), pas(1.9, large + 9.0, 0.2), [1, -1], voiture, 0.2, max(large - 0.4, 2.6), True)
+        if m is None:
+            print("  pas de place pour le taxi n°", k + 1, "à", nom)
+            break
+        gares.append([fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle_vers(m[3], m[4])])
+        terrain.ajouts.append(rectangle(m[1], m[2], m[3], m[4], 4.5, 1.95))
+        if k == 0:
+            premier = m
+    if not gares:
+        sys.exit("Aucune place de taxi à " + nom)
+    # La borne : côté trottoir de la première voiture, vers l'avant.
+    _, x, z, ux, uz, cote = premier
+    axe = LineString([(x - ux * 9, z - uz * 9), (x + ux * 9, z + uz * 9)])
+    b = chercher(terrain, axe, 9 + 1.2, pas(-5, 5, 0.4), pas(1.5, 4.0, 0.25), [cote, -cote],
+                 lambda px, pz, vx, vz: Point(px, pz).buffer(0.3), 0.4, 1.7)
+    if b is None:
+        b = chercher(terrain, axe, 9 + 1.2, pas(-7, 7, 0.4), pas(1.5, 6.0, 0.25), [cote, -cote],
+                     lambda px, pz, vx, vz: Point(px, pz).buffer(0.3), 0.3, 1.7, True)
+    if b is None:
+        sys.exit("Pas de place pour la borne de " + nom)
+    terrain.ajouts.append(Point(b[1], b[2]).buffer(0.3))
+    print("taxi %-38s à %.1f de l'axe, borne à %.1f de la voiture" % (nom, ligne.distance(Point(x, z)), math.dist((x, z), (b[1], b[2]))))
+    # La course finit là où le premier taxi est garé.
+    return gares, [fr.cv.r2(b[1]), fr.cv.r2(b[2]), angle_vers(ux, uz)], round(ligne.project(Point(x, z)), 2)
+
+
 def main():
     trajets = json.load(open(sys.argv[1]))
     ville = json.load(open(sys.argv[2]))
@@ -114,97 +188,26 @@ def main():
     for sorte in ("poteau_bus", "distributeur", "borne_taxi"):
         ville["objets"].pop(sorte, None)
     terrain = Terrain(ville, reseau, trajets)
-    rues = reseau["rues"]
     poteaux, objets = [], {"poteau_bus": [], "distributeur": [], "borne_taxi": []}
-
-    def rue(signee):
-        r = rues[abs(signee) - 1]
-        points = list(zip(r[9::2], r[10::2]))
-        return r, LineString(points if signee > 0 else points[::-1])
-
-    # Le bus s'arrête le milieu devant l'arrêt : son poteau se dresse près de la porte avant.
     for nom, x, z, rang, d in reseau["bus"]["arrets"]:
-        r, ligne = rue(reseau["bus"]["boucle"][rang])
-        large = r[3] / 2
-        rond = lambda px, pz, ux, uz: Point(px, pz).buffer(0.32)
-        m = chercher(terrain, ligne, d + 4.2, pas(-7, 3, 0.5), pas(large + 0.7, large + 4.0, 0.3), [1], rond, 0.45, large + 0.9)
-        # À défaut : plus loin de la porte, ou au bord d'une chaussée voisine.
-        m = m or chercher(terrain, ligne, d + 4.2, pas(-14, 8, 0.5), pas(large + 0.4, large + 6.0, 0.3), [1], rond, 0.3, large + 0.9)
-        # Rue étroite : plaqué contre la façade, juste hors du passage du bus.
-        m = m or chercher(terrain, ligne, d + 4.2, pas(-16, 10, 0.5), pas(2.6, large + 6.0, 0.1), [1],
-                          lambda px, pz, ux, uz: Point(px, pz).buffer(0.17), 0.06, large + 0.9, True)
-        if m is None:
-            sys.exit("Pas de place pour le poteau de " + nom)
-        angle = angle_vers(m[3], m[4])
-        poteaux.append(["bus", nom, fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle])
-        objets["poteau_bus"].append([fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle])
-        terrain.ajouts.append(Point(m[1], m[2]).buffer(0.32))
-        print("poteau %-26s à %.1f du milieu du bus" % (nom, math.dist((m[1], m[2]), ligne.interpolate(d).coords[0])))
-
-    # Un distributeur par arrêt de tram, sur le quai, à portée des portes.
+        r, ligne = rue(reseau, reseau["bus"]["boucle"][rang])
+        objets["poteau_bus"].append(poser_un_poteau(terrain, ligne, r[3] / 2, d, nom))
+        poteaux.append(["bus", nom] + objets["poteau_bus"][-1])
     faits = {}
     for l in reseau["tram"]:
         ligne = LineString(list(zip(l["points"][0::2], l["points"][1::2])))
         for nom, d in l["arrets"]:
             if nom in faits and faits[nom].distance(ligne.interpolate(d)) < 60:
-                continue
-            m = None
-            for ecarts, reculs, marge, chaussee in ((pas(-13, 13, 0.5), pas(2.5, 4.6, 0.3), 0.3, False), (pas(-15, 15, 0.5), pas(2.5, 7.0, 0.3), 0.15, True)):
-                for sens in (1, -1):
-                    # La machine, et un bon mètre devant l'écran pour s'y tenir.
-                    c = chercher(terrain, ligne, d, ecarts, reculs, [1, -1],
-                                 lambda px, pz, ux, uz: rectangle(px + ux * sens * 0.6, pz + uz * sens * 0.6, ux, uz, 1.9, 0.9), marge, 3.0, chaussee)
-                    if c and (m is None or c[0] < m[0]):
-                        m, face = c, sens
-                if m:
-                    break
-            if m is None:
-                sys.exit("Pas de place pour le distributeur de " + nom)
-            faits[nom] = Point(m[1], m[2])
-            angle = angle_vers(m[3] * face, m[4] * face)
-            poteaux.append(["tram", nom, fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle])
-            objets["distributeur"].append([fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle])
-            terrain.ajouts.append(rectangle(m[1], m[2], m[3], m[4], 0.7, 0.9))
-            print("distributeur %-20s à %.1f des rails" % (nom, ligne.distance(Point(m[1], m[2]))))
-
-    # Les taxis garés, le long du trottoir de droite, et leur borne à côté de la première voiture.
+                continue                             # un seul distributeur pour les deux voies
+            objets["distributeur"].append(poser_un_distributeur(terrain, ligne, d, nom))
+            faits[nom] = Point(objets["distributeur"][-1][:2])
+            poteaux.append(["tram", nom] + objets["distributeur"][-1])
     for t in reseau["taxis"]:
         cle, nom, signee, d = t[:4]
-        del t[4:]
-        r, ligne = rue(signee)
-        large = r[3] / 2
-        gares = []
-        for k in range(TAXIS_GARES.get(cle, 1)):
-            voiture = lambda px, pz, ux, uz: rectangle(px, pz, ux, uz, 4.5, 1.95)
-            m = chercher(terrain, ligne, d + 1.5 - 6.2 * k, pas(-14, 14, 0.5), pas(1.9, large + 4.4, 0.2), [1, -1] if cle == "gare" else [1],
-                         voiture, 0.3, max(large - 0.4, 2.6), True, True)
-            m = m or chercher(terrain, ligne, d, pas(-45, 45, 0.5), pas(1.9, large + 9.0, 0.2), [1, -1], voiture, 0.2, max(large - 0.4, 2.6), True)
-            if m is None:
-                print("  pas de place pour le taxi n°", k + 1, "à", nom)
-                break
-            gares.append([fr.cv.r2(m[1]), fr.cv.r2(m[2]), angle_vers(m[3], m[4])])
-            terrain.ajouts.append(rectangle(m[1], m[2], m[3], m[4], 4.5, 1.95))
-            if k == 0:
-                premier = m
-        if not gares:
-            sys.exit("Aucune place de taxi à " + nom)
-        # La borne : côté trottoir de la première voiture, vers l'avant.
-        _, x, z, ux, uz, cote = premier
-        axe = LineString([(x - ux * 9, z - uz * 9), (x + ux * 9, z + uz * 9)])
-        b = chercher(terrain, axe, 9 + 1.2, pas(-5, 5, 0.4), pas(1.5, 4.0, 0.25), [cote, -cote],
-                     lambda px, pz, vx, vz: Point(px, pz).buffer(0.3), 0.4, 1.7)
-        if b is None:
-            b = chercher(terrain, axe, 9 + 1.2, pas(-7, 7, 0.4), pas(1.5, 6.0, 0.25), [cote, -cote],
-                         lambda px, pz, vx, vz: Point(px, pz).buffer(0.3), 0.3, 1.7, True)
-        if b is None:
-            sys.exit("Pas de place pour la borne de " + nom)
-        borne = [fr.cv.r2(b[1]), fr.cv.r2(b[2]), angle_vers(ux, uz)]
+        r, ligne = rue(reseau, signee)
+        gares, borne, ou = poser_une_station(terrain, ligne, r[3] / 2, d, nom, TAXIS_GARES.get(cle, 1), cle == "gare")
         objets["borne_taxi"].append(borne)
-        terrain.ajouts.append(Point(b[1], b[2]).buffer(0.3))
-        t[3] = round(ligne.project(Point(x, z)), 2)      # la course finit là où le taxi est garé
-        t += [gares, borne]
-        print("taxi %-38s à %.1f de l'axe, borne à %.1f de la voiture" % (nom, ligne.distance(Point(x, z)), math.dist((x, z), (b[1], b[2]))))
-
+        t[3:] = [ou, gares, borne]
     reseau["poteaux"] = poteaux
     ville["objets"].update(objets)
     for chemin, contenu in ((sys.argv[2], ville), (sys.argv[3], reseau)):

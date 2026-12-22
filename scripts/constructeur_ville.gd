@@ -3,11 +3,15 @@ extends RefCounted
 ## (données OpenStreetMap converties par outils/construire_ville.py).
 ## Chaque morceau de 160 m reçoit ses maillages et ses collisions.
 ## Le niveau de qualité (scripts/qualite.gd) règle la quantité de détails.
+## Les quartiers du sud sont au même format, un carré de 320 m à la fois : `construire_carre`.
 
 const Modeles := preload("res://scripts/modeles.gd")
 const TAILLE_MORCEAU := 160.0
 const CARRE_ARBRES := 240.0
 const COUCHE_DECOR := 1
+## Toute la carte et ses lointains (x, z), et la limite nord des silhouettes de secteurs.gd.
+const MONDE := Rect2(-3040, -2600, 7680, 12730)
+const HORIZON_NORD := -750.0
 const STYLE_ARDOISE := 32
 
 const Tas := preload("res://scripts/maillage.gd")
@@ -24,6 +28,12 @@ var mat_eau: ShaderMaterial
 var mat_arbre: ShaderMaterial
 var mat_objet: ShaderMaterial
 var morceaux := {}
+var mobilier: Mobilier
+## Coin de la grille des morceaux, et vrai pour un quartier du sud : pas de corniches en relief,
+## et les toits, hors d'atteinte, n'arrêtent rien.
+var coin := Vector2.ZERO
+var leger := false
+var _maillages_arbres := {}
 
 
 class Morceau:
@@ -31,10 +41,21 @@ class Morceau:
 	var sol := preload("res://scripts/maillage.gd").new()
 	var eau := preload("res://scripts/maillage.gd").new()
 	var collisions := PackedVector3Array()
+	var relief := PackedVector3Array()      # une colline : on marche dessus, on n'est jamais « dedans »
 
 
-func _init(p_reglages: Dictionary = {}) -> void:
+## `modele` : un constructeur déjà prêt, dont on partage les matériaux et les modèles.
+func _init(p_reglages: Dictionary = {}, modele: RefCounted = null) -> void:
 	reglages = p_reglages
+	if modele:
+		mat_bati = modele.mat_bati
+		mat_sol = modele.mat_sol
+		mat_eau = modele.mat_eau
+		mat_arbre = modele.mat_arbre
+		mat_objet = modele.mat_objet
+		mobilier = modele.mobilier
+		_maillages_arbres = modele._maillages_arbres
+		return
 	var distance: float = reglages.get("distance_details", 300.0)
 	var contour := ShaderMaterial.new()
 	contour.shader = SHADER_CONTOUR
@@ -66,6 +87,7 @@ func _init(p_reglages: Dictionary = {}) -> void:
 	mat_objet = ShaderMaterial.new()
 	mat_objet.shader = SHADER_TOON
 	mat_objet.next_pass = contour_objet
+	mobilier = Mobilier.new(mat_objet, reglages)
 
 
 static func lire_donnees(chemin: String) -> Dictionary:
@@ -82,7 +104,7 @@ static func couleur(hex: int, bandes := false) -> Color:
 
 
 func _morceau(x: float, z: float) -> Morceau:
-	var cle := Vector2i(floori(x / TAILLE_MORCEAU), floori(z / TAILLE_MORCEAU))
+	var cle := Vector2i(floori((x - coin.x) / TAILLE_MORCEAU), floori((z - coin.y) / TAILLE_MORCEAU))
 	if not morceaux.has(cle):
 		morceaux[cle] = Morceau.new()
 	return morceaux[cle]
@@ -100,7 +122,6 @@ func construire(donnees: Dictionary) -> Node3D:
 	_poser_morceaux(racine)
 	_sol(racine, donnees.get("limites", [-800, -600, 800, 600]))
 	_arbres(racine, donnees.get("arbres", []))
-	var mobilier := Mobilier.new(mat_objet, reglages)
 	mobilier.poser(racine, donnees)
 	_auvents(racine, donnees.get("auvents", []))
 	_reperes(racine, donnees.get("reperes", []))
@@ -108,6 +129,29 @@ func construire(donnees: Dictionary) -> Node3D:
 	racine.set_meta("depart", donnees.get("depart", [0, 0]))
 	racine.set_meta("limites", donnees.get("limites", [-800, -600, 800, 600]))
 	racine.set_meta("lignes", donnees.get("lignes", {}))
+	return racine
+
+
+## Un carré des quartiers du sud, sous un nœud que personne ne voit encore. Peut tourner dans un
+## fil à part (scripts/secteurs.gd) : rien ici ne touche à l'arbre de la scène.
+func construire_carre(donnees: Dictionary, p_coin: Vector2) -> Node3D:
+	coin = p_coin
+	leger = true
+	morceaux.clear()
+	var racine := Node3D.new()
+	for p in donnees.get("prismes", []):
+		_prisme(p)
+	for t in donnees.get("toits", []):
+		_toit(t)
+	for t in donnees.get("toitures", []):
+		_toiture(t)
+	for f in donnees.get("fleches", []):
+		_fleche(f)
+	for f in donnees.get("facettes", []):
+		_facettes(int(f[0]), f[1], int(f[2]))
+	_poser_morceaux(racine)
+	_arbres(racine, donnees.get("arbres", []))
+	mobilier.poser(racine, donnees, coin)
 	return racine
 
 
@@ -219,7 +263,7 @@ func _prisme(p: Array) -> void:
 				m.bati.triangle(ba, hb, ha, normale, col_mur, oa_bas, ob_haut, oa_haut, ua, ub, ua, u2)
 				if filant_mur:
 					_balcon(m.bati, a, b, nn, longueur, etage_filant * h_etage, col)
-				if (style & 1) != 0 and cote != 1 and famille != 3 and y0 < 0.5 and longueur > 1.5 and y1 > 5.0:
+				if not leger and (style & 1) != 0 and cote != 1 and famille != 3 and y0 < 0.5 and longueur > 1.5 and y1 > 5.0:
 					var angle_c := atan2(-nn.y, nn.x)
 					var milieu_c := (a + b) * 0.5 + nn * 0.14
 					var teinte_c := Color(col.r * 0.9, col.g * 0.9, col.b * 0.9)
@@ -432,16 +476,91 @@ func _toit(t: Array) -> void:
 			if nrm.dot(milieu - c3) < 0:
 				nrm = -nrm
 			m.bati.triangle(a, b, g1, nrm, col, oa, ob, o_faite, z, z, z, u2)
-			m.collisions.append_array([a, b, g1])
+			if not leger:
+				m.collisions.append_array([a, b, g1])
 		else:
 			var nrm2 := (b - a).cross(g2 - a).normalized()
 			if nrm2.dot(milieu - c3) < 0:
 				nrm2 = -nrm2
 			m.bati.triangle(a, b, g2, nrm2, col, oa, ob, o_faite, z, z, z, u2)
 			m.bati.triangle(a, g2, g1, nrm2, col, oa, o_faite, o_faite, z, z, z, u2)
-			m.collisions.append_array([a, b, g2, a, g2, g1])
+			if not leger:
+				m.collisions.append_array([a, b, g2, a, g2, g1])
 	m.bati.triangle(sommets[0], sommets[1], sommets[2], Vector3.DOWN, col, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN)
 	m.bati.triangle(sommets[0], sommets[2], sommets[3], Vector3.DOWN, col, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN)
+
+
+## Toit à pans calculé par outils/fabriquer_sud.py : [couleur, couleur du mur, y, nombre de coins,
+## [x, z, hauteur...], triangles des pans, triangles des pignons, graine]. Les coins viennent d'abord.
+func _toiture(t: Array) -> void:
+	var col := couleur(int(t[0]))
+	var col_mur := couleur(int(t[1]))
+	var y0: float = t[2]
+	var nb: int = int(t[3])
+	var plat: Array = t[4]
+	var pts := PackedVector3Array()
+	var centre := Vector3.ZERO
+	for i in range(0, plat.size(), 3):
+		pts.append(Vector3(plat[i], y0 + float(plat[i + 2]), plat[i + 1]))
+	for i in nb:
+		centre += pts[i] / nb
+	var contours := PackedVector3Array()
+	for i in pts.size():
+		contours.append(_contour_toit(pts[i], centre) if i < nb else Vector3.UP)
+	var m := _morceau(centre.x, centre.z)
+	var z := Vector2.ZERO
+	var u2 := Vector2(float(STYLE_ARDOISE + 8192 * int(t[7])), 0)
+	var pans: Array = t[5]
+	for i in range(0, pans.size(), 3):
+		var a: int = pans[i]
+		var b: int = pans[i + 1]
+		var c: int = pans[i + 2]
+		var nrm := (pts[b] - pts[a]).cross(pts[c] - pts[a]).normalized()
+		if nrm.y < 0.0:
+			nrm = -nrm
+		m.bati.triangle(pts[a], pts[b], pts[c], nrm, col, contours[a], contours[b], contours[c], z, z, z, u2)
+	var pignons: Array = t[6]
+	for i in range(0, pignons.size(), 3):
+		var a: int = pignons[i]
+		var b: int = pignons[i + 1]
+		var c: int = pignons[i + 2]
+		var nrm := (pts[b] - pts[a]).cross(Vector3.UP).normalized()
+		if nrm.dot(pts[a] - centre) < 0.0:
+			nrm = -nrm
+		m.bati.triangle(pts[a], pts[b], pts[c], nrm, col_mur, contours[a], contours[b], Vector3.UP)
+	# Le dessous du débord, qu'on voit depuis le trottoir.
+	var bas := PackedVector2Array()
+	for i in nb:
+		bas.append(Vector2(pts[i].x, pts[i].z))
+	var tris := Geometry2D.triangulate_polygon(bas)
+	for i in range(0, tris.size(), 3):
+		m.bati.triangle(pts[tris[i]], pts[tris[i + 1]], pts[tris[i + 2]], Vector3.DOWN, col_mur, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN)
+
+
+## Relief (la Roche de Mûrs) : [x, y, z] pour chacun des trois coins de chaque triangle. Sortes : 0 une
+## falaise, qui garde ses arêtes ; 1 une prairie, lissée ; 2 un chemin posé dessus, lissé et sans collision
+## (son bord, haut de quelques centimètres, arrêterait le roi dans la pente).
+func _facettes(teinte: int, plat: Array, sorte: int) -> void:
+	var lisse := sorte > 0
+	var col := couleur(teinte)
+	var normales := {}
+	var pts := PackedVector3Array()
+	for i in range(0, plat.size(), 3):
+		pts.append(Vector3(plat[i], plat[i + 1], plat[i + 2]))
+	if lisse:
+		for i in range(0, pts.size(), 3):
+			var nrm := (pts[i + 1] - pts[i]).cross(pts[i + 2] - pts[i])
+			for k in 3:
+				normales[pts[i + k]] = (normales.get(pts[i + k], Vector3.ZERO) as Vector3) + nrm
+	for i in range(0, pts.size(), 3):
+		var nrm := (pts[i + 1] - pts[i]).cross(pts[i + 2] - pts[i]).normalized()
+		var m := _morceau((pts[i].x + pts[i + 1].x + pts[i + 2].x) / 3.0, (pts[i].z + pts[i + 1].z + pts[i + 2].z) / 3.0)
+		# Godot montre la face dont les coins tournent dans le sens des aiguilles d'une montre.
+		for k in [0, 2, 1]:
+			var p := pts[i + k]
+			m.sol.point(p, (normales[p] as Vector3).normalized() if lisse else nrm, col, Vector3.UP)
+			if sorte != 2:
+				m.relief.append(p)
 
 
 static func _contour_toit(p: Vector3, centre: Vector3) -> Vector3:
@@ -475,15 +594,24 @@ func _fleche(f: Array) -> void:
 		var oa := Vector3(cos(a0), 0.3, sin(a0))
 		var ob := Vector3(cos(a1), 0.3, sin(a1))
 		m.bati.triangle(pa, pb, pointe, nrm, col, oa, ob, Vector3.UP, zz, zz, zz, u2)
-		m.collisions.append_array([pa, pb, pointe])
+		if not leger:
+			m.collisions.append_array([pa, pb, pointe])
+	if f.size() > 7:
+		# Une girouette et son fanion, sur un toit qui n'est pas celui d'une église.
+		m.bati.boite(pointe + Vector3(0, 1.0, 0), Vector3(0.1, 2.0, 0.1), couleur(0x3A3D48))
+		m.bati.boite(pointe + Vector3(0.65, 1.6, 0), Vector3(1.3, 0.7, 0.05), couleur(0x2F4A9A))
+		m.bati.boite(pointe + Vector3(0.65, 1.6, 0), Vector3(1.3, 0.16, 0.07), couleur(0xE8C04C))
+		return
 	# Petite croix dorée au sommet.
 	m.bati.boite(pointe + Vector3(0, 1.2, 0), Vector3(0.18, 2.4, 0.18), couleur(0xE2B84A))
 	m.bati.boite(pointe + Vector3(0, 1.7, 0), Vector3(1.1, 0.18, 0.18), couleur(0xE2B84A))
 
 
 func _poser_morceaux(racine: Node3D) -> void:
-	for cle in morceaux:
+	for cle in morceaux.keys():
 		var m: Morceau = morceaux[cle]
+		# Rien à garder ici : les sommets du centre pèsent 110 Mo, et le constructeur reste en vie.
+		morceaux.erase(cle)
 		var noeud := Node3D.new()
 		noeud.name = "Morceau_%d_%d" % [cle.x, cle.y]
 		racine.add_child(noeud)
@@ -493,17 +621,31 @@ func _poser_morceaux(racine: Node3D) -> void:
 			_instance(noeud, "Sol", m.sol.maillage(false), mat_sol, false)
 		if not m.eau.vide():
 			_instance(noeud, "Eau", m.eau.maillage(false), mat_eau, false)
-		if not m.collisions.is_empty():
-			var corps := StaticBody3D.new()
-			corps.name = "Collisions"
-			corps.collision_layer = COUCHE_DECOR
-			var forme := ConcavePolygonShape3D.new()
-			forme.backface_collision = true
-			forme.set_faces(m.collisions)
-			var cs := CollisionShape3D.new()
-			cs.shape = forme
-			corps.add_child(cs)
-			noeud.add_child(corps)
+		_solide(noeud, "Collisions", m.collisions)
+		var colline := _solide(noeud, "Relief", m.relief)
+		if colline:
+			colline.add_to_group("relief")
+
+
+func _solide(parent: Node3D, nom: String, faces: PackedVector3Array) -> StaticBody3D:
+	if faces.is_empty():
+		return null
+	var corps := StaticBody3D.new()
+	corps.name = nom
+	corps.collision_layer = COUCHE_DECOR
+	var forme := ConcavePolygonShape3D.new()
+	forme.backface_collision = true
+	forme.set_faces(faces)
+	ajouter_forme(corps, forme, Transform3D.IDENTITY)
+	parent.add_child(corps)
+	return corps
+
+
+## Donne une forme de plus à un corps, sans créer de nœud : la ville en compte des milliers.
+static func ajouter_forme(corps: CollisionObject3D, forme: Shape3D, place: Transform3D) -> void:
+	var proprietaire := corps.create_shape_owner(corps)
+	corps.shape_owner_set_transform(proprietaire, place)
+	corps.shape_owner_add_shape(proprietaire, forme)
 
 
 func _instance(parent: Node3D, nom: String, mesh: Mesh, mat: Material, ombre: bool) -> MeshInstance3D:
@@ -516,15 +658,13 @@ func _instance(parent: Node3D, nom: String, mesh: Mesh, mat: Material, ombre: bo
 	return mi
 
 
+## Le pavé du centre, et un seul grand sol solide sous toute la carte, quartiers du sud compris.
 func _sol(racine: Node3D, limites: Array) -> void:
 	var minx: float = limites[0]
 	var minz: float = limites[1]
 	var maxx: float = limites[2]
 	var maxz: float = limites[3]
-	var centre := Vector3((minx + maxx) * 0.5, 0, (minz + maxz) * 0.5)
-	var taille := Vector2(maxx - minx, maxz - minz)
 	var tas := Tas.new()
-	var marge := 900.0
 	var col_ville := couleur(0xC8C3BA)
 	var col_loin := couleur(0xA9C08C)
 	var coins := [
@@ -533,10 +673,11 @@ func _sol(racine: Node3D, limites: Array) -> void:
 	var zz := Vector2.ZERO
 	tas.triangle(coins[0], coins[1], coins[2], Vector3.UP, col_ville, Vector3.UP, Vector3.UP, Vector3.UP, zz, zz, zz, paves)
 	tas.triangle(coins[0], coins[2], coins[3], Vector3.UP, col_ville, Vector3.UP, Vector3.UP, Vector3.UP, zz, zz, zz, paves)
-	var a := Vector3(minx - marge, -0.05, minz - marge)
-	var b := Vector3(maxx + marge, -0.05, minz - marge)
-	var c := Vector3(maxx + marge, -0.05, maxz + marge)
-	var d := Vector3(minx - marge, -0.05, maxz + marge)
+	# Au nord des silhouettes (scripts/secteurs.gd), il n'y a plus que la campagne.
+	var a := Vector3(MONDE.position.x, -0.05, MONDE.position.y)
+	var b := Vector3(MONDE.end.x, -0.05, MONDE.position.y)
+	var c := Vector3(MONDE.end.x, -0.05, HORIZON_NORD)
+	var d := Vector3(MONDE.position.x, -0.05, HORIZON_NORD)
 	tas.triangle(a, b, c, Vector3.UP, col_loin, Vector3.UP, Vector3.UP, Vector3.UP)
 	tas.triangle(a, c, d, Vector3.UP, col_loin, Vector3.UP, Vector3.UP, Vector3.UP)
 	_instance(racine, "Sol", tas.maillage(false), mat_sol, false)
@@ -544,16 +685,15 @@ func _sol(racine: Node3D, limites: Array) -> void:
 	corps.name = "SolCollision"
 	corps.collision_layer = COUCHE_DECOR
 	var forme := BoxShape3D.new()
-	forme.size = Vector3(taille.x + 200, 2, taille.y + 200)
-	var cs := CollisionShape3D.new()
-	cs.shape = forme
-	cs.position = centre + Vector3(0, -1, 0)
-	corps.add_child(cs)
+	forme.size = Vector3(MONDE.size.x, 2, MONDE.size.y)
+	ajouter_forme(corps, forme, Transform3D(Basis(), Vector3(MONDE.get_center().x, -1, MONDE.get_center().y)))
 	racine.add_child(corps)
 
 
-func _arbres(racine: Node3D, arbres: Array) -> void:
-	if arbres.is_empty():
+## Fabrique les modèles que tous les quartiers se partagent. À appeler dans le fil principal.
+func preparer_modeles() -> void:
+	mobilier.preparer()
+	if not _maillages_arbres.is_empty():
 		return
 	# Trois espèces : tilleul rond, platane haut à l'écorce claire, conifère.
 	var rond := Tas.new()
@@ -576,8 +716,27 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 		var rk := 1.7 - k * 0.38
 		conifere.boule(Vector3(0, yk, 0), Vector3(rk, 1.0, rk), couleur(0xD8F0D0), 9, 4)
 	var especes := [rond, platane, conifere]
-	var verts := [couleur(0x6DB84E), couleur(0x5AA845), couleur(0x7CC75A), couleur(0x8BCB4F)]
-	var vert_conifere := [couleur(0x3E8A55), couleur(0x2F7A4A)]
+	for sp in 3:
+		var nom_modele: String = ["arbre_tilleul", "arbre_platane", "arbre_conifere"][sp] + ("" if reglages.get("arbres_detailles", true) else "_leger")
+		var modele: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, true) if reglages.get("modeles_blender", true) else null
+		_maillages_arbres[sp] = [modele if modele else (especes[sp] as Tas).maillage(true), modele != null]
+	_maillages_arbres["verts"] = [couleur(0x6DB84E), couleur(0x5AA845), couleur(0x7CC75A), couleur(0x8BCB4F)]
+	_maillages_arbres["conifere"] = [couleur(0x3E8A55), couleur(0x2F7A4A)]
+	var tronc := CylinderShape3D.new()
+	tronc.radius = 0.35
+	tronc.height = 4.0
+	_maillages_arbres["tronc"] = tronc
+
+
+## Un arbre planté sur la Roche de Mûrs a sa hauteur en cinquième.
+static func _pied(arbre: Array) -> float:
+	return float(arbre[4]) if arbre.size() > 4 else 0.0
+
+
+func _arbres(racine: Node3D, arbres: Array) -> void:
+	if arbres.is_empty():
+		return
+	preparer_modeles()
 	var par_espece := [[], [], []]
 	for i in arbres.size():
 		var g := absi(int(arbres[i][0] * 3.0) + int(arbres[i][1] * 5.0)) % 100
@@ -586,47 +745,38 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 	var corps := StaticBody3D.new()
 	corps.name = "ArbresCollision"
 	corps.collision_layer = COUCHE_DECOR
-	var tronc := CylinderShape3D.new()
-	tronc.radius = 0.35
-	tronc.height = 4.0
+	var tronc: CylinderShape3D = _maillages_arbres["tronc"]
+	for a in arbres:
+		ajouter_forme(corps, tronc, Transform3D(Basis(), Vector3(a[0], 2.0 + _pied(a), a[1])))
 	for sp in 3:
 		if par_espece[sp].is_empty():
 			continue
-		var nom_modele: String = ["arbre_tilleul", "arbre_platane", "arbre_conifere"][sp] + ("" if reglages.get("arbres_detailles", true) else "_leger")
-		var modele: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, true) if reglages.get("modeles_blender", true) else null
-		var maillage: Mesh = modele if modele else (especes[sp] as Tas).maillage(true)
+		var de_blender: bool = _maillages_arbres[sp][1]
+		var teintes: Array = _maillages_arbres["conifere" if sp == 2 else "verts"]
 		# Un lot par carré de ville : seuls les arbres qu'on regarde sont dessinés. En un seul lot,
 		# les 2 600 arbres étaient dessinés à chaque image, même dans le dos du joueur.
 		var carres := {}
 		for i in par_espece[sp]:
-			var cle := Vector2i(floori(arbres[i][0] / CARRE_ARBRES), floori(arbres[i][1] / CARRE_ARBRES))
+			var cle := Vector2i.ZERO if leger else Vector2i(floori(arbres[i][0] / CARRE_ARBRES), floori(arbres[i][1] / CARRE_ARBRES))
 			if not carres.has(cle):
 				carres[cle] = []
 			carres[cle].append(i)
 		for cle in carres:
 			var liste: Array = carres[cle]
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			# Les deux ensemble : sur téléphone, sans couleur d'instance, tout deviendrait noir.
-			mm.use_colors = true
-			mm.use_custom_data = true
-			mm.mesh = maillage
-			mm.instance_count = liste.size()
-			for k in liste.size():
-				var i: int = liste[k]
+			var poses: Array[Transform3D] = []
+			var couleurs: Array[Color] = []
+			var donnees := PackedColorArray()
+			for i in liste:
 				var a: Array = arbres[i]
 				var e: float = a[2]
-				mm.set_instance_transform(k, Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], 0, a[1])))
-				var teinte: Color = vert_conifere[i % 2] if sp == 2 else verts[int(a[3]) % verts.size()]
-				mm.set_instance_color(k, Color.WHITE if modele else teinte)
-				mm.set_instance_custom_data(k, teinte if modele else Color.WHITE)
-				var cs := CollisionShape3D.new()
-				cs.shape = tronc
-				cs.position = Vector3(a[0], 2.0, a[1])
-				corps.add_child(cs)
+				poses.append(Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], _pied(a), a[1])))
+				var teinte: Color = teintes[i % 2] if sp == 2 else teintes[int(a[3]) % teintes.size()]
+				couleurs.append(Color.WHITE if de_blender else teinte)
+				donnees.append(teinte if de_blender else Color.WHITE)
 			var mmi := MultiMeshInstance3D.new()
 			mmi.name = "Arbres_%d_%d_%d" % [sp, cle.x, cle.y]
-			mmi.multimesh = mm
+			# Couleurs et données ensemble : sur téléphone, sans couleur d'instance, tout deviendrait noir.
+			mmi.multimesh = Mobilier.lot(_maillages_arbres[sp][0], poses, couleurs, donnees)
 			mmi.material_override = mat_arbre
 			racine.add_child(mmi)
 	racine.add_child(corps)

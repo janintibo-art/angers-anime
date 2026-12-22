@@ -41,6 +41,11 @@ static func centre(c: Vector2i) -> Vector3:
 	return Vector3(c.x + 0.5, 0.0, c.y + 0.5)
 
 
+## Le plan ne connaît que le centre : au sud, on marche au jugé.
+static func couvre(x: float, z: float) -> bool:
+	return charger() and x >= _x0 and z >= _z0 and x < _x0 + _largeur and z < _z0 + _hauteur
+
+
 ## Vrai si un piéton tient debout au milieu de la case.
 static func libre(c: Vector2i) -> bool:
 	var x := c.x - _x0
@@ -69,8 +74,10 @@ static func libre_pres_de(c: Vector2i, rayon := 6) -> Variant:
 	return null
 
 
-## Vrai si l'on va tout droit de l'un à l'autre sans quitter les cases libres.
+## Vrai si l'on va tout droit de l'un à l'autre sans quitter les cases libres. Hors du plan, on essaie.
 static func ligne_libre(a: Vector2, b: Vector2) -> bool:
+	if not couvre(a.x, a.y) or not couvre(b.x, b.y):
+		return true
 	var d := b - a
 	var longueur := d.length()
 	if longueur < 0.01:

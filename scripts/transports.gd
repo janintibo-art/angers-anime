@@ -7,7 +7,11 @@ extends CanvasLayer
 ##
 ## Près d'un poteau ou d'un distributeur, E ouvre la fiche de l'arrêt : prochains passages, tickets.
 ## « Attendre » passe le temps d'un écran noir jusqu'à ce que le véhicule soit là. À bord, E demande
-## l'arrêt puis descend, et B ferme les yeux jusqu'à l'arrêt suivant.
+## l'arrêt puis descend, et B ferme les yeux jusqu'à l'arrêt qu'on choisit.
+##
+## Le bus 1480 et le tram R vont maintenant jusqu'à Mûrs-Érigné et La Roseraie : leur tour dure plus
+## d'une demi-heure. Personne n'attend autant : quand le prochain passage est trop loin, vie.gd avance
+## un véhicule hors de vue.
 
 const Reseau := preload("res://scripts/reseau.gd")
 const Modeles := preload("res://scripts/modeles.gd")
@@ -21,6 +25,10 @@ const JAUNE_TAXI := 0xF2B632
 const AMBRE := Color(1.0, 0.74, 0.28)
 ## Longueur du bras de la caméra et hauteur du roi au-dessus du sol, pour chaque sorte de véhicule.
 const VUES := {"bus": [11.0, 2.4], "tram": [9.0, 2.2], "taxi": [6.8, 0.7]}
+## Au-delà de cette attente (secondes), un véhicule plus proche prend le service.
+const PATIENCE := 240.0
+## Quand on ferme les yeux, combien d'arrêts d'avance on peut choisir.
+const REVEILS := 14
 
 var survie: CanvasLayer
 var histoire: Node3D
@@ -64,6 +72,7 @@ var _suite := ""                  # ce que la fin de la conversation déclenche
 var _ici := -1                    # station la plus proche
 var _course := {}                 # {prix, station, vers}
 var _prochaine_ronde := 0.0
+var _faction := 0
 var _voile: ColorRect
 var _phrase: Label
 var _girouette: PanelContainer
@@ -109,19 +118,21 @@ func installer() -> void:
 	# Moteur coupé : seule la lanterne du toit reste allumée la nuit.
 	var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: Tas.couleur(JAUNE_TAXI)}, 0.0, 0, Modeles.lumieres([Modeles.LANTERNE]))
 	for t in Reseau.donnees().get("taxis", []):
-		if (t as Array).size() < 6:
-			continue
 		var rang := 0
 		for g in t[4]:
 			var ou := Vector3(g[0], 0, g[1])
 			var gare := _garer_un_taxi(ville, mesh, ou, -float(g[2]))
 			if rang == 0:
+				# Au sud, les murs ne sont pas encore bâtis : l'outil a cherché lui-même où elle tient debout.
+				var place := Vector3(t[6][0], 0, t[6][1]) if (t as Array).size() > 6 else _place_de_josiane(ou, -float(g[2]), Vector3(t[5][0], 0, t[5][1]))
 				stations.append({"id": String(t[0]), "nom": String(t[1]), "bout": [int(t[2]), float(t[3])], "ou": ou,
-					"noeud": gare[0], "forme": gare[1], "josiane": _place_de_josiane(ou, -float(g[2]), Vector3(t[5][0], 0, t[5][1]))})
+					"noeud": gare[0], "forme": gare[1], "josiane": place})
 			rang += 1
 	if not stations.is_empty():
 		_ici = _station_proche()
 		histoire.lieux["josiane"] = stations[_ici]["josiane"]
+	for p in Reseau.donnees().get("panneaux", []):
+		_nom_de_ville(ville, String(p[0]), Vector3(p[1], 0, p[2]), float(p[3]))
 	var gare: Node3D = histoire.principal.gare
 	if gare:
 		histoire.lieux["chef_gare"] = gare.poste_du_chef
@@ -151,6 +162,23 @@ func _plaque(ville: Node3D, nom: String, ou: Vector3, angle: float, poteau: bool
 		l.translate_object_local(Vector3(0, 0, 0.052 if poteau else 0.335))
 		if not poteau:
 			break
+
+
+## Le nom d'une commune sur son panneau d'entrée (le panneau lui-même est du mobilier).
+func _nom_de_ville(ville: Node3D, nom: String, ou: Vector3, angle: float) -> void:
+	var l := Label3D.new()
+	l.text = nom
+	l.font_size = 96
+	l.outline_size = 0
+	l.pixel_size = minf(0.0034, 2.05 / maxf(ThemeDB.fallback_font.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x, 1.0))
+	l.modulate = Color(0.08, 0.08, 0.10)
+	l.position = Vector3(ou.x, 1.98, ou.z)
+	l.rotation.y = -angle + PI
+	l.double_sided = false
+	l.visibility_range_end = 90.0
+	l.add_to_group("ecriteaux")
+	ville.add_child(l)
+	l.translate_object_local(Vector3(0, 0, 0.055))
 
 
 func _garer_un_taxi(ville: Node3D, mesh: ArrayMesh, ou: Vector3, angle: float) -> Array:
@@ -263,14 +291,36 @@ func passages(arret: Dictionary) -> Array:
 		for sens in ([0.0] if m.sorte == "bus" else [1.0, -1.0]):
 			if sens != 0.0 and n == (m.noms.size() - 1 if sens > 0.0 else 0):
 				continue        # c'est le terminus : personne ne monte pour là-bas
-			var vers := "" if sens == 0.0 else String(m.noms[m.noms.size() - 1 if sens > 0.0 else 0])
+			var vers: String = vie.destination(m, n) if sens == 0.0 else String(m.noms[m.noms.size() - 1 if sens > 0.0 else 0])
 			var cle := "%s|%s" % [m.ligne, vers]
-			var attente: float = vie.attente(m, n, sens)
 			if not res.has(cle):
-				res[cle] = {"ligne": m.ligne, "vers": vers, "sorte": m.sorte, "attente": attente, "choix": []}
-			res[cle]["attente"] = minf(res[cle]["attente"], attente)
+				res[cle] = {"ligne": m.ligne, "vers": vers, "sorte": m.sorte, "attente": INF, "choix": []}
 			(res[cle]["choix"] as Array).append([m, n, sens])
+			res[cle]["attente"] = minf(res[cle]["attente"], vie.attente(m, n, sens))
+	_presser(res.values())
 	return res.values()
+
+
+## Le prochain passage est trop loin : le premier véhicule libre de la ligne prend le service, hors de vue.
+## Celui qui dessert déjà bientôt l'autre direction reste où il est. On n'attend jamais plus de PATIENCE.
+func _presser(liste: Array) -> void:
+	var pris := []
+	liste.sort_custom(func(a, b): return a["attente"] < b["attente"])
+	for p in liste:
+		var choix: Array = (p["choix"] as Array).duplicate()
+		choix.sort_custom(func(a, b): return vie.attente(a[0], a[1], a[2]) < vie.attente(b[0], b[1], b[2]))
+		if p["attente"] <= PATIENCE or p["vers"] == "":
+			pris.append(choix[0][0])
+			continue
+		for c in choix:
+			if c[0] != _attendu and not c[0] in pris and vie.rapprocher(c[0], c[1], c[2]):
+				pris.append(c[0])
+				p["attente"] = minf(p["attente"], vie.attente(c[0], c[1], c[2]))
+				break
+		if p["attente"] > PATIENCE:
+			# Tous sont en vue : celui-ci fera demi-tour pendant l'écran noir (attendre).
+			p["attente"] = PATIENCE
+			p["detour"] = choix[-1]
 
 
 static func duree(secondes: float) -> String:
@@ -294,7 +344,7 @@ func _fiche(arret: Dictionary) -> void:
 		survie.section("Prochains passages")
 		var liste := passages(arret)
 		for p in liste:
-			var nom := "Bus %s, la grande boucle" % p["ligne"] if p["sorte"] == "bus" else "Tram %s, direction %s" % [p["ligne"], p["vers"]]
+			var nom := "Bus %s, la grande boucle" % p["ligne"] if p["vers"] == "" else "%s %s, direction %s" % ["Bus" if p["sorte"] == "bus" else "Tram", p["ligne"], p["vers"]]
 			survie.ligne("%s\n     %s" % [nom, _escales(p)], "Attendre %s" % duree(p["attente"]) if p["attente"] > 0.0 else "Il est là", attendre.bind(p))
 		if liste.is_empty():
 			survie.section("Plus rien ne passe. Le conducteur non plus.")
@@ -344,6 +394,10 @@ func attendre(p: Dictionary) -> void:
 	var passe := {"t": 0.0}
 	if _servi(p) == null:
 		await _ellipse(_au_tour("attente", _rubrique("phrases").get("attente", [])) % duree(p["attente"]), func() -> bool:
+			if p.has("detour"):
+				passe.t += PATIENCE * 0.5
+				vie.rapprocher(p["detour"][0], p["detour"][1], p["detour"][2], true)
+				p.erase("detour")
 			passe.t += vie.avancer_le_temps(30.0, func() -> bool: return _servi(p) != null)
 			return _servi(p) != null or passe.t > 1800.0)
 	_attendu = _servi(p)
@@ -381,10 +435,10 @@ func a_quai() -> Object:
 	return choix
 
 
-## « le tram R, direction Le Quai », « le bus 1409 ».
-static func nom_du(m: Object) -> String:
+## « le tram R, direction Le Quai », « le bus 1409 », « le bus 1480, direction Mûrs-Érigné ».
+func nom_du(m: Object) -> String:
 	if m.sorte == "bus":
-		return "le bus %s" % m.ligne
+		return "le bus %s" % m.ligne if m.terminus < 0 else "le bus %s, direction %s" % [m.ligne, vie.destination(m)]
 	return "le tram %s, direction %s" % [m.ligne, m.noms[m.noms.size() - 1 if m.sens > 0.0 else 0]]
 
 
@@ -475,6 +529,26 @@ func agir() -> bool:
 	return true
 
 
+## Le roi s'est évanoui loin du centre : on l'a assis à l'arrêt le plus proche. Rend le nom de l'arrêt.
+func secourir() -> String:
+	var mieux := {}
+	for a in arrets:
+		if mieux.is_empty() or (a["ou"] as Vector3).distance_squared_to(joueur.global_position) < (mieux["ou"] as Vector3).distance_squared_to(joueur.global_position):
+			mieux = a
+	if mieux.is_empty():
+		return ""
+	joueur.global_position = mieux["ou"] + Vector3(0, 0.1, 0)
+	histoire.principal.arriver()
+	await get_tree().physics_frame       # les murs tout neufs ne comptent qu'au prochain pas de la physique
+	await get_tree().physics_frame
+	for rayon in [1.0, 1.4, 2.0, 3.0]:
+		for p in _autour(mieux["ou"], rayon):
+			if joueur.call("_place_libre", p) and not Reseau.sur_la_chaussee(Vector2(p.x, p.z)):
+				joueur.global_position = p + Vector3(0, 0.1, 0)
+				return _nom_affiche(mieux["nom"])
+	return _nom_affiche(mieux["nom"])
+
+
 ## Pose le roi sur un trottoir libre à côté du véhicule : jamais sur les rails, et hors de la
 ## chaussée si possible.
 func descendre() -> bool:
@@ -558,15 +632,57 @@ func _trottoir() -> Vector3:
 func proposition() -> String:
 	if a_bord == null or occupe or fuite or histoire.occupe():
 		return ""
-	if a_bord.sorte == "taxi" and (a_bord.arrive or a_bord.halte < INF) or a_bord.sorte != "taxi" and a_bord.pause > 0.0:
+	if a_bord.sorte == "taxi" and (a_bord.arrive or a_bord.halte < INF):
 		return ""
-	if Tactile.actif():
-		return "fermer les yeux"       # la girouette dit déjà où l'on va
-	return "fermer les yeux jusqu'à " + ("l'arrivée" if a_bord.sorte == "taxi" else "« %s »" % _nom_affiche(vie.prochain_nom(a_bord)))
+	return "fermer les yeux" + (" jusqu'à l'arrivée" if a_bord.sorte == "taxi" and not Tactile.actif() else "")
 
 
-func fermer_les_yeux() -> void:
+## La touche B à bord : dormir jusqu'où ? En taxi, jusqu'au bout.
+func choisir_le_reveil() -> void:
 	if proposition() == "":
+		return
+	if a_bord.sorte == "taxi":
+		fermer_les_yeux()
+		return
+	survie.ouvrir_panneau(func() -> void:
+		survie.titrer(String(_rubrique("phrases").get("reveil", "")))
+		var passe := {}
+		var d := 0.0
+		for n in _prochains(a_bord):
+			d += vie.attente(a_bord, n) if passe.is_empty() else _entre(a_bord, passe["n"], n)
+			passe["n"] = n
+			survie.ligne("%s\n     %s" % [_nom_affiche(a_bord.noms[n]), duree(d)], "Me réveiller là", _dormir_jusqu_a.bind(n)))
+
+
+func _dormir_jusqu_a(n: int) -> void:
+	survie.fermer()
+	fermer_les_yeux(n)
+
+
+## Les arrêts à venir, jusqu'au terminus de la ligne ou au bout du tour.
+func _prochains(m: Object) -> Array:
+	var res := []
+	var n: int = vie._prochain_arret(m)
+	while n >= 0 and res.size() < mini(REVEILS, m.arrets.size() - 1):
+		res.append(n)
+		if m.sorte == "tram":
+			n += int(m.sens)
+			if n >= m.arrets.size():
+				break
+		else:
+			n = (n + 1) % m.arrets.size()
+	return res
+
+
+## Secondes de trajet d'un arrêt au suivant, celle de l'arrêt comprise.
+func _entre(m: Object, de: int, vers: int) -> float:
+	var metres := absf(m.arrets[vers] - m.arrets[de]) if m.sorte == "tram" else fposmod(m.arrets[vers] - m.arrets[de], m.chemin.longueur)
+	return metres / 9.0 + 9.0
+
+
+## Dort jusqu'à l'arrêt `jusque` (par défaut, le prochain), ou jusqu'à la fin de la course.
+func fermer_les_yeux(jusque := -1) -> void:
+	if proposition() == "" or a_bord.sorte != "taxi" and jusque < 0 and a_bord.pause > 0.0:
 		return
 	var m := a_bord
 	var phrase := _au_tour("sommeil", _rubrique("phrases").get("sommeil", []))
@@ -578,9 +694,10 @@ func fermer_les_yeux() -> void:
 			return true)
 		return
 	var passe := {"t": 0.0}
+	var reveil := func() -> bool: return m.pause > 0.0 and (jusque < 0 or m.arret == jusque)
 	await _ellipse(phrase, func() -> bool:
-		passe.t += vie.avancer_le_temps(30.0, func() -> bool: return m.pause > 0.0)
-		return m.pause > 0.0 or passe.t > 900.0)
+		passe.t += vie.avancer_le_temps(30.0, reveil)
+		return reveil.call() or passe.t > 3000.0)
 	survie.laisser_passer(passe.t)
 	m.pause = maxf(m.pause, 7.0)
 	_roulait = false
@@ -599,10 +716,11 @@ func _ellipse(phrase: String, faire: Callable) -> void:
 	await _noircir(1.0)
 	while is_inside_tree() and not faire.call():
 		await get_tree().process_frame
-	if phrase != "" and is_inside_tree():
-		await get_tree().create_timer(1.6).timeout
 	if a_bord != null:
 		_suivre(0.0)
+	histoire.principal.arriver()       # le quartier où l'on se réveille n'est peut-être pas bâti
+	if phrase != "" and is_inside_tree():
+		await get_tree().create_timer(1.6).timeout
 	await _noircir(0.0)
 	_voile.visible = false
 	occupe = false
@@ -679,16 +797,17 @@ func destinations() -> Array:
 		var r := Reseau.rue_proche(Vector2(but.x, but.z))
 		if r.is_empty() or but.distance_to(joueur.global_position) < 120.0 or but.y > 30.0:
 			continue
-		var t := Reseau.course(depart, r)
-		if t.longueur > 60.0:
-			res.append({"nom": String(_rubrique("taxi").get("quete", "")), "trajet": t, "station": -1, "prix": prix(t.longueur)})
+		var l := Reseau.longueur_de_la_course(depart, r)
+		if l > 60.0:
+			res.append({"nom": String(_rubrique("taxi").get("quete", "")), "bout": r, "longueur": l, "station": -1, "prix": prix(l)})
 		break
+	var autres := []
 	for i in stations.size():
-		if i == _ici:
-			continue
-		var t := Reseau.course(depart, stations[i]["bout"])
-		res.append({"nom": String(stations[i]["nom"]), "trajet": t, "station": i, "prix": prix(t.longueur)})
-	return res
+		if i != _ici:
+			var l := Reseau.longueur_de_la_course(depart, stations[i]["bout"])
+			autres.append({"nom": String(stations[i]["nom"]), "bout": stations[i]["bout"], "longueur": l, "station": i, "prix": prix(l)})
+	autres.sort_custom(func(a, b): return a["longueur"] < b["longueur"])
+	return res + autres
 
 
 func _choisir_la_course() -> void:
@@ -700,9 +819,13 @@ func _choisir_la_course() -> void:
 		survie.section("Emmenez-moi à…")
 		for d in liste:
 			var nom := String(d["nom"])
-			survie.ligne("%s\n     %d m" % [nom[0].to_upper() + nom.substr(1), roundi((d["trajet"] as RefCounted).longueur / 10.0) * 10],
+			survie.ligne("%s\n     %s" % [nom[0].to_upper() + nom.substr(1), distance(d["longueur"])],
 				"Partir %s" % survie.euros(d["prix"]), partir.bind(d))
 		survie.ligne(String(_rubrique("phrases").get("loin", "")), "", Callable()))
+
+
+static func distance(metres: float) -> String:
+	return "%d m" % (roundi(metres / 10.0) * 10) if metres < 1000.0 else ("%.1f km" % (metres / 1000.0)).replace(".", ",")
 
 
 func partir(d: Dictionary) -> void:
@@ -710,12 +833,14 @@ func partir(d: Dictionary) -> void:
 	if survie.guet.recherche():
 		histoire.annoncer(String(_rubrique("phrases").get("recherche", "")), 4.0)
 		return
-	_course = {"prix": d["prix"], "station": d["station"], "de": _ici, "vers": d["nom"], "longueur": (d["trajet"] as RefCounted).longueur}
+	_course = {"prix": d["prix"], "station": d["station"], "de": _ici, "vers": d["nom"], "longueur": d["longueur"]}
 	await _ellipse("", func() -> bool:
+		var trajet := Reseau.course(stations[_ici]["bout"], d["bout"])
+		_course["longueur"] = trajet.longueur
 		_garer(_ici, false)
 		_garer(d["station"], false)
 		_josiane_visible(false)
-		var m: Object = vie.taxi(d["trajet"])
+		var m: Object = vie.taxi(trajet)
 		Sons.suivre(m)
 		_embarquer(m)
 		valide = true
@@ -888,6 +1013,13 @@ func _process(delta: float) -> void:
 		if ici != _ici and not histoire.occupe():
 			_ici = ici
 			_placer_josiane()
+		# Même sans lire la fiche, celui qui patiente à un arrêt finit par voir venir quelque chose.
+		_faction += 1
+		if _faction % 16 == 0:
+			for a in arrets:
+				if (a["ou"] as Vector3).distance_to(joueur.global_position) < 25.0:
+					passages(a)
+					break
 	_annoncer_en_gare(delta)
 
 
@@ -984,12 +1116,14 @@ func _afficher() -> void:
 		return
 	if a_bord.sorte == "taxi":
 		var fait := clampf(a_bord.d / maxf(float(_course.get("longueur", 1.0)), 1.0), 0.0, 1.0)
-		_texte.text = "TAXI COMPTEUR\nVers %s : %d m\nCompteur : %s" % [String(_course.get("vers", "")).to_lower() if int(_course.get("station", -1)) < 0 else String(_course.get("vers", "")),
-			maxi(roundi((float(_course.get("longueur", 0.0)) - a_bord.d) / 10.0) * 10, 0), survie.euros(mini(prix(a_bord.d), int(_course.get("prix", 0))) if fait < 1.0 else int(_course.get("prix", 0)))]
+		_texte.text = "TAXI COMPTEUR\nVers %s : %s\nCompteur : %s" % [String(_course.get("vers", "")).to_lower() if int(_course.get("station", -1)) < 0 else String(_course.get("vers", "")),
+			distance(maxf(float(_course.get("longueur", 0.0)) - a_bord.d, 0.0)), survie.euros(mini(prix(a_bord.d), int(_course.get("prix", 0))) if fait < 1.0 else int(_course.get("prix", 0)))]
 		return
 	var entete := "BUS %s" % a_bord.ligne if a_bord.sorte == "bus" else "TRAM %s" % a_bord.ligne
 	if a_bord.sorte == "tram":
 		entete += "  vers %s" % String(a_bord.noms[a_bord.noms.size() - 1 if a_bord.sens > 0.0 else 0])
+	elif a_bord.terminus >= 0:
+		entete += "  vers %s" % vie.destination(a_bord)
 	var corps: String
 	if a_bord.pause > 0.0 and a_bord.arret >= 0:
 		corps = "Arrêt : %s" % _nom_affiche(a_bord.noms[a_bord.arret])

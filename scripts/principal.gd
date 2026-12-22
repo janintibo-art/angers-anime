@@ -9,6 +9,7 @@ const Joueur := preload("res://scripts/joueur.gd")
 const JoueurVR := preload("res://scripts/joueur_vr.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
+const Secteurs := preload("res://scripts/secteurs.gd")
 const Vie := preload("res://scripts/vie.gd")
 const Phares := preload("res://scripts/phares.gd")
 const Gare := preload("res://scripts/gare.gd")
@@ -29,12 +30,14 @@ const Sons := preload("res://scripts/sons.gd")
 
 var en_vr := false
 var ville: Node3D
+var secteurs: Node3D
 var gare: Node3D
 var soleil: DirectionalLight3D
 var reglages: Dictionary
 var env: Environment
 var mat_ciel: ShaderMaterial
 var halos: Node3D
+var _lueurs: Array[Mesh] = []
 var aide: CanvasLayer
 var _dernier_retour := -100000
 var tactile: CanvasLayer
@@ -61,8 +64,16 @@ func _ready() -> void:
 	_environnement()
 	var debut := Time.get_ticks_msec()
 	var donnees := Constructeur.lire_donnees(DONNEES)
-	ville = Constructeur.new(reglages).construire(donnees)
+	var constructeur := Constructeur.new(reglages)
+	ville = constructeur.construire(donnees)
 	add_child(ville)
+	# Les quartiers du sud, jusqu'à Mûrs-Érigné, se bâtissent autour du joueur à mesure qu'il avance.
+	secteurs = Secteurs.new()
+	secteurs.name = "Secteurs"
+	add_child(secteurs)
+	if secteurs.preparer(reglages, constructeur):
+		secteurs.pose.connect(_quartier_pose)
+		secteurs.retire.connect(_quartier_retire)
 	var vie := Vie.new(reglages)
 	vie.name = "Vie"
 	add_child(vie)
@@ -88,6 +99,7 @@ func _ready() -> void:
 				ambiance = maxi(["jour", "doree", "nuit"].find(a.trim_prefix("--ambiance=").to_lower()), 0)
 	_appliquer_ambiance()
 	_placer_joueur()
+	secteurs.joueur = get_node("Joueur")
 	vie.joueur = get_node("Joueur")
 	if gare:
 		gare.joueur = vie.joueur
@@ -222,29 +234,75 @@ func _ciel(haut: Color, horizon: Color, bas: Color, clair: Color, ombre: Color, 
 	mat_ciel.set_shader_parameter("couleur_astre", astre)
 
 
+## Un quartier du sud vient d'être bâti autour du joueur : ses lampadaires, et ce qu'on y touche.
+func _quartier_pose(case: Vector2i, d: Dictionary) -> void:
+	_halos((d.get("objets", {}) as Dictionary).get("lampadaire", []), "Halos_%d_%d" % [case.x, case.y])
+	(get_node("Vie") as Vie).ranger_quartier(case, d)
+	if histoire:
+		histoire.ranger_quartier(case, d)
+
+
+func _quartier_retire(case: Vector2i, _d: Dictionary) -> void:
+	var h := halos.get_node_or_null("Halos_%d_%d" % [case.x, case.y]) if halos else null
+	if h:
+		h.queue_free()
+	(get_node("Vie") as Vie).oublier_quartier(case)
+	if histoire:
+		histoire.oublier_quartier(case)
+
+
+## Vrai dans les quartiers du sud, bâtis à mesure (scripts/secteurs.gd).
+func dans_le_sud(p: Vector3) -> bool:
+	return p.y < Secteurs.ALTITUDE_SALLES and (secteurs.table["carres"] as Dictionary).has("%d_%d" % [secteurs.case_de(p).x, secteurs.case_de(p).y]) if secteurs and not secteurs.table.is_empty() else false
+
+
+func _batir_un_lieu(p: Vector3) -> bool:
+	if secteurs.pret(p, 120.0):
+		return false
+	secteurs.batir(p, 120.0)
+	return true
+
+
+## Le joueur vient d'arriver d'un coup quelque part (taxi, somme à bord, partie reprise) : le quartier se
+## bâtit sans attendre et la rue se peuple. À appeler pendant un écran noir.
+func arriver() -> void:
+	var p := (get_node("Joueur") as Node3D).global_position
+	if p.y < Secteurs.ALTITUDE_SALLES:
+		secteurs.batir(p, minf(secteurs.portee, 170.0))
+		(get_node("Vie") as Vie).repeupler()
+
+
 ## Halos des lampadaires : une flaque de lumière au sol et une lueur autour de chaque lanterne.
-func _halos(lampadaires: Array) -> void:
+func _halos(lampadaires: Array, nom := "Centre") -> void:
 	if lampadaires.is_empty():
 		return
-	halos = Node3D.new()
-	halos.name = "Halos"
-	add_child(halos)
-	var shader_halo := preload("res://shaders/halo.gdshader")
+	if halos == null:
+		halos = Node3D.new()
+		halos.name = "Halos"
+		halos.visible = ambiance == 2 or ambiance == 1
+		add_child(halos)
+		var shader_halo := preload("res://shaders/halo.gdshader")
+		for sorte in 2:
+			var mat := ShaderMaterial.new()
+			mat.shader = shader_halo
+			mat.set_shader_parameter("face_camera", sorte == 1)
+			mat.set_shader_parameter("force", 0.42 if sorte == 0 else 0.9)
+			var mesh: Mesh
+			if sorte == 0:
+				var plan := PlaneMesh.new()
+				plan.size = Vector2(11, 11)
+				mesh = plan
+			else:
+				var carre := QuadMesh.new()
+				carre.size = Vector2(1.7, 1.7)
+				mesh = carre
+			mesh.surface_set_material(0, mat)
+			_lueurs.append(mesh)
+	var groupe := Node3D.new()
+	groupe.name = nom
+	halos.add_child(groupe)
 	for sorte in 2:
-		var mat := ShaderMaterial.new()
-		mat.shader = shader_halo
-		mat.set_shader_parameter("face_camera", sorte == 1)
-		mat.set_shader_parameter("force", 0.42 if sorte == 0 else 0.9)
-		var mesh: Mesh
-		if sorte == 0:
-			var plan := PlaneMesh.new()
-			plan.size = Vector2(11, 11)
-			mesh = plan
-		else:
-			var carre := QuadMesh.new()
-			carre.size = Vector2(1.7, 1.7)
-			mesh = carre
-		mesh.surface_set_material(0, mat)
+		var mesh: Mesh = _lueurs[sorte]
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = mesh
@@ -257,7 +315,7 @@ func _halos(lampadaires: Array) -> void:
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		halos.add_child(mmi)
+		groupe.add_child(mmi)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -422,6 +480,7 @@ func _placer_joueur() -> void:
 		j = Joueur.new()
 	j.name = "Joueur"
 	j.reperes = reperes
+	j.batir = _batir_un_lieu
 	add_child(j)
 	j.global_position = Vector3(depart[0], 0.2, depart[1])
 	if not en_vr and Tactile.actif():

@@ -22,6 +22,8 @@ const FREIN := 1.5
 const COULEUR_BUS := 0x2F6F8F
 ## Secondes d'attente derrière un véhicule arrêté avant de forcer le passage (un bus s'arrête 9 s).
 const PATIENCE := 14.0
+## Les chemins des passants sont rangés par cases de cette taille (mètres).
+const CASE := 80.0
 
 var reglages: Dictionary
 var mat: ShaderMaterial
@@ -34,10 +36,15 @@ var joueur: Node3D = null
 var a_bord: Object = null
 ## Vrai pendant avancer_le_temps() : on ne regarde plus ce qui gêne devant.
 var _presse := false
-## Les voitures sont réparties autour de ce point, puis autour du joueur.
+## Voitures et passants sont répartis autour de ce point, puis autour du joueur.
 var centre_vie := Vector3.ZERO
 var _tour_recyclage := 1.0
 var _rang_recyclage := 0
+var _route: Route = null     # celle que calcule le fil
+var _tache := -1
+## Case -> [[Chemin, distance]] : où peut apparaître un passant, dans le centre et les quartiers en place.
+var _sentiers := {}
+var _des_quartiers := {}     # carré du sud -> cases où il a ajouté des chemins
 
 
 class Chemin:
@@ -94,13 +101,40 @@ class Mobile:
 	var regard := 0.0
 	var gene := 0.0              # temps passé bloqué derrière un autre véhicule
 	var humeur := 0.0            # temps passé devant le roi, avant de klaxonner
+	var terminus := -1           # bus qui va et vient : rang de l'arrêt où il fait demi-tour
+	var bouts: PackedStringArray = []     # ce qu'annonce sa girouette à l'aller et au retour
+	var girouette: Label3D = null
 	var voie_unique := Vector2.ZERO
 	var tient_voie := false
 	var arrive := false          # taxi : course terminée
-	var halte := INF             # taxi : là où le passager demande à descendre, avant l'arrivée
+	var halte := INF             # taxi : là où le passager demande à descendre ; voiture : là où elle prend le trajet suivant
 	var repos := Vector2(1.0, 5.0)     # passant : durée de ses pauses au bout de son chemin
 	var tics: PackedStringArray = []   # passant : gestes qu'il fait en attendant
 	var rue := 0                 # voiture : la rue où finit son trajet
+	var suite: Route = null      # voiture : le trajet d'après, préparé d'avance
+
+
+## Un trajet de voiture au hasard des carrefours. Il se calcule dans un fil à part, un à la fois : ces
+## cinq à dix millisecondes (bien plus sur un téléphone) feraient sauter une image.
+class Route:
+	var voiture: Mobile
+	var depart := 0              # la rue d'où elle part, et celle où elle arrive
+	var arrivee := 0
+	var graine := 0
+	var enchaine := false        # elle s'y engagera au bout de son trajet ; sinon elle y est posée aussitôt
+	var chemin: Reseau.Trajet
+
+	func calculer() -> void:
+		var hasard := RandomNumberGenerator.new()
+		hasard.seed = graine
+		var liste := Reseau.promenade(depart, 700.0, hasard)
+		arrivee = liste[-1]
+		chemin = Reseau.tracer(liste, Reseau.longueur_de(depart) * 0.5 - raccord(depart), Reseau.longueur_de(arrivee) * 0.5 + raccord(arrivee), false, 0.95, false)
+
+	## Deux trajets qui se suivent ont ces quelques mètres en commun, de part et d'autre du milieu de
+	## leur rue : la voiture passe de l'un à l'autre sans saut.
+	static func raccord(rue: int) -> float:
+		return minf(3.0, Reseau.longueur_de(rue) * 0.5)
 
 
 func _init(p_reglages: Dictionary) -> void:
@@ -128,14 +162,19 @@ func peupler(lignes: Dictionary, reperes: Array) -> void:
 		trams.sort_custom(func(x, y): return x.longueur > y.longueur)
 		for i in mini(int(reglages.get("trams", 2)), trams.size()):
 			_tram(trams[i], i, {})
-	for i in mini(int(reglages.get("trams", 2)), services.size()):
+	# Toutes les lignes roulent, même sur un petit téléphone : sinon trois arrêts n'auraient aucun passage.
+	for i in services.size():
 		_tram(Chemin.new(services[i]["points"]), i, services[i])
-	if not (Reseau.donnees().get("bus", {}) as Dictionary).is_empty():
-		for i in int(reglages.get("bus", 1)):
-			_bus(i)
+	for cle in Reseau.lignes_de_bus():
+		# Sur la longue ligne du sud, un bus de plus : il y en a un dans chaque sens.
+		var nombre := int(reglages.get("bus", 1)) + (1 if cle == "bus_sud" else 0)
+		for i in nombre:
+			_bus(cle, i, nombre)
 	if not routes.is_empty():
 		for i in int(reglages.get("voitures", 10)):
 			_voiture(routes[alea.randi() % routes.size()])
+	for ch in pietons:
+		_ranger_un_sentier(ch)
 	if not pietons.is_empty():
 		for i in int(reglages.get("passants", 30)):
 			_passant(pietons[alea.randi() % pietons.size()])
@@ -478,6 +517,57 @@ func attente(m: Mobile, n: int, sens := 0.0) -> float:
 	return maxf(m.pause, 0.0) + reste / (9.0 if m.sorte == "tram" else 8.8) + DUREE_ARRET * floorf(reste / 330.0)
 
 
+## Où va ce bus quand il quitte l'arrêt n (par défaut, l'endroit où il se trouve) ; vide s'il tourne en rond.
+func destination(m: Mobile, n := -1) -> String:
+	if m.terminus < 0:
+		return ""
+	if n < 0:
+		n = posmod(_prochain_arret(m) - 1, m.arrets.size())
+	return m.bouts[0] if n < m.terminus else m.bouts[1]
+
+
+## Un bus ou un tram d'une longue ligne est à l'autre bout de la carte : on l'avance, hors de vue, à un
+## arrêt ou deux d'ici. Rend faux si ce n'est pas possible sans que cela se voie. `ecran_noir` : personne
+## ne regarde.
+func rapprocher(m: Mobile, n: int, sens := 0.0, ecran_noir := false) -> bool:
+	if m == a_bord or joueur == null or not ecran_noir and _visible(_places(m)[0]):
+		return false
+	var i := n
+	var s := -1.0 if sens < 0.0 else 1.0
+	for k in 4:
+		var avant := i - int(s)
+		if sens == 0.0:
+			avant = posmod(avant, m.arrets.size())
+		elif avant < 0 or avant >= m.arrets.size():
+			s = -s                       # elle vient de l'autre côté et fera demi-tour au terminus
+			avant = i - int(s)
+		i = avant
+		var ou: Vector3 = m.chemin.a(m.arrets[i])[0]
+		if not ecran_noir and (ou.distance_to(joueur.global_position) < 240.0 or _visible(ou)):
+			continue
+		if m.sorte == "bus" and mobiles.any(func(x): return x != m and x.sorte in ["bus", "tram"] and (_places(x)[0] as Vector3).distance_to(ou) < 30.0):
+			continue
+		m.sens = s
+		m.d = m.arrets[i]
+		m.arret = i
+		m.allure = 0.0
+		m.pause = 3.0
+		m.tient_voie = false
+		if m.sorte == "tram":
+			_poser_tram(m)
+		else:
+			_annoncer(m)
+			_poser_bus(m)
+		return true
+	return false
+
+
+## Ce point est-il à l'image, et assez près pour qu'on remarque ce qui y apparaît ?
+func _visible(p: Vector3) -> bool:
+	var camera := get_viewport().get_camera_3d()
+	return camera != null and camera.global_position.distance_to(p) < float(reglages.get("distance_vie", 300.0)) * 1.1 and camera.is_position_in_frustum(p + Vector3(0, 1.5, 0))
+
+
 ## Fait rouler trams et bus sans attendre et sans rien devant eux, jusqu'à ce que `fini` soit vrai
 ## ou que `secondes` soient passées : le roi patiente à l'arrêt, ou somnole à bord. Rend le temps passé.
 func avancer_le_temps(secondes: float, fini: Callable) -> float:
@@ -502,18 +592,22 @@ func avancer_le_temps(secondes: float, fini: Callable) -> float:
 
 # --- Bus -------------------------------------------------------------------
 
-func _bus(i: int) -> void:
+## `cle` : la ligne, dans donnees/reseau.json.
+func _bus(cle: String, i: int, nombre: int) -> void:
+	var fiche: Dictionary = Reseau.donnees()[cle]
 	var m := Mobile.new()
 	m.sorte = "bus"
-	m.chemin = Reseau.boucle_du_bus()
-	m.vitesse = 12.0
+	m.chemin = Reseau.boucle_du_bus(cle)
+	m.vitesse = 12.0 if cle == "bus" else 14.0
 	m.demi = 5.5
-	m.ligne = String((Reseau.donnees()["bus"] as Dictionary).get("ligne", "1409"))
+	m.ligne = String(fiche.get("ligne", "1409"))
+	m.terminus = int(fiche.get("terminus", -1))
+	m.bouts = PackedStringArray(fiche.get("bouts", []))
 	for a in Reseau.arrets_du_bus(m.chemin):
 		m.noms.append(a["nom"])
 		m.arrets.append(a["d"])
 	# Les bus se partagent la boucle ; le premier attend devant la gare.
-	m.arret = (i * m.arrets.size() / maxi(int(reglages.get("bus", 1)), 1)) % maxi(m.arrets.size(), 1)
+	m.arret = (i * m.arrets.size() / maxi(nombre, 1)) % maxi(m.arrets.size(), 1)
 	m.d = m.arrets[m.arret]
 	m.pause = 5.0
 	var n := Node3D.new()
@@ -522,7 +616,8 @@ func _bus(i: int) -> void:
 			Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true))
 	if mesh:
 		Phares.poser(n, Phares.feux_de("transport_bus"), m.demi, reglages.get("distance_vie", 300.0))
-		_girouette(n, "%s  TOURNE EN ROND" % m.ligne)
+		m.girouette = _girouette(n)
+		_annoncer(m)
 	else:
 		var t := Tas.new()
 		t.boite(Vector3(0, 1.7, 0), Vector3(2.55, 2.7, 11.0), c(0xF6F1E4))
@@ -537,13 +632,11 @@ func _bus(i: int) -> void:
 	mobiles.append(m)
 
 
-## L'afficheur ambré au-dessus du pare-brise : c'est une ligne en boucle.
-func _girouette(parent: Node3D, texte: String) -> void:
+## L'afficheur ambré au-dessus du pare-brise.
+func _girouette(parent: Node3D) -> Label3D:
 	var l := Label3D.new()
-	l.text = texte
 	l.font_size = 64
 	l.outline_size = 0
-	l.pixel_size = 1.72 / maxf(ThemeDB.fallback_font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x, 1.0)
 	l.modulate = Color(1.0, 0.70, 0.18)
 	l.position = Vector3(0, 2.78, -5.415)
 	l.rotation.y = PI
@@ -551,6 +644,17 @@ func _girouette(parent: Node3D, texte: String) -> void:
 	l.visibility_range_end = 90.0
 	l.add_to_group("ecriteaux")
 	parent.add_child(l)
+	return l
+
+
+## Écrit sur la girouette où va le bus : la ligne du centre tourne en rond, celle du sud va et vient.
+func _annoncer(m: Mobile) -> void:
+	if m.girouette == null:
+		return
+	var texte := "%s  %s" % [m.ligne, destination(m).to_upper() if m.terminus >= 0 else "TOURNE EN ROND"]
+	if m.girouette.text != texte:
+		m.girouette.text = texte
+		m.girouette.pixel_size = 1.72 / maxf(ThemeDB.fallback_font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x, 1.0)
 
 
 func _bouger_bus(m: Mobile, delta: float) -> void:
@@ -562,6 +666,8 @@ func _mener_bus(m: Mobile, delta: float) -> void:
 	if m.pause > 0.0:
 		m.allure = 0.0
 		m.pause -= delta
+		if m.pause <= 0.0:
+			_annoncer(m)
 	else:
 		_avancer(m, delta)
 
@@ -680,7 +786,7 @@ func _voiture(chemin: Chemin) -> void:
 ## Une rue de départ pour une voiture : autour du joueur s'il y en a un, hors de sa vue.
 func _rue_au_hasard(_m: Mobile) -> int:
 	var centre := Vector2(centre_vie.x, centre_vie.z)
-	var portee := minf(float(reglages.get("distance_vie", 300.0)), 260.0)
+	var portee := _portee()
 	var liste := Reseau.rues_autour(centre, 0.0 if joueur == null else portee * 0.62, portee * 1.05)
 	var camera := get_viewport().get_camera_3d() if joueur else null
 	for essai in 12:
@@ -701,37 +807,190 @@ func _rue_au_hasard(_m: Mobile) -> int:
 	return 0
 
 
-## Un nouveau trajet au hasard des carrefours, qui commence au milieu de `rue`.
-func _nouvelle_route(m: Mobile, rue: int) -> void:
+func _route_depuis(m: Mobile, rue: int) -> Route:
 	if rue == 0:
 		rue = m.rue
 		if rue == 0:
 			rue = 1 + alea.randi() % (Reseau.donnees()["rues"] as Array).size()
 			rue *= 1 if int(Reseau.donnees()["rues"][rue - 1][2]) >= 0 else -1
-	var liste := Reseau.promenade(rue, 700.0, alea)
-	m.rue = liste[-1]
-	m.chemin = Reseau.tracer(liste, Reseau.longueur_de(rue) * 0.5, Reseau.longueur_de(m.rue) * 0.5, false, 0.95, false)
-	m.d = 0.0
+	var r := Route.new()
+	r.voiture = m
+	r.depart = rue
+	r.graine = alea.randi()
+	return r
+
+
+## Un nouveau trajet, qui commence au milieu de `rue`, calculé sur-le-champ.
+func _nouvelle_route(m: Mobile, rue: int) -> void:
+	var r := _route_depuis(m, rue)
+	r.calculer()
+	_prendre(r)
+
+
+func _prendre(r: Route) -> void:
+	var m := r.voiture
+	m.rue = r.arrivee
+	m.chemin = r.chemin
+	m.suite = null
+	m.d = Route.raccord(r.depart)
+	m.halte = m.chemin.longueur - Route.raccord(r.arrivee)
 	m.sens = 1.0
 	m.noeud.global_transform = _sur_essieux(m, 2.6)
 
 
-## La ville se peuple autour du joueur : une voiture trop loin de lui repart d'une rue voisine.
+## Le même, dans le fil à part. Une seule route à la fois : rend faux s'il est occupé.
+func _demander_route(m: Mobile, rue: int, enchaine: bool) -> bool:
+	if _route != null:
+		return false
+	Reseau.graphe()              # bâti ici s'il manquait : le fil ne fait que lire
+	_route = _route_depuis(m, rue)
+	_route.enchaine = enchaine
+	_tache = WorkerThreadPool.add_task(_route.calculer, false, "Route")
+	return true
+
+
+func _recevoir_route() -> void:
+	if _route == null or not WorkerThreadPool.is_task_completed(_tache):
+		return
+	var r := _finir_la_route()
+	if not r.enchaine:
+		_prendre(r)
+	elif r.depart == r.voiture.rue:      # sinon elle a changé de quartier entre-temps
+		r.voiture.suite = r
+
+
+func _finir_la_route() -> Route:
+	WorkerThreadPool.wait_for_task_completion(_tache)
+	var r := _route
+	_route = null
+	_tache = -1
+	return r
+
+
+func _exit_tree() -> void:
+	if _route != null:
+		_finir_la_route()
+
+
+## Jusqu'où l'on fait vivre la rue autour du joueur.
+func _portee() -> float:
+	return minf(float(reglages.get("distance_vie", 300.0)), 260.0)
+
+
+## La ville se peuple autour du joueur : une voiture ou un passant trop loin de lui repart d'une rue voisine.
 func _recycler(delta: float) -> void:
 	_tour_recyclage -= delta
 	if joueur == null or _tour_recyclage > 0.0 or joueur.global_position.y > 60.0:
 		return
 	_tour_recyclage = 0.25
 	centre_vie = joueur.global_position
-	_rang_recyclage = (_rang_recyclage + 1) % maxi(mobiles.size(), 1)
-	var m: Mobile = mobiles[_rang_recyclage]
-	if m.sorte != "voiture" or not (m.chemin is Reseau.Trajet):
-		return
-	var loin := minf(float(reglages.get("distance_vie", 300.0)), 260.0) * 1.15 + 25.0
-	if m.noeud.global_position.distance_to(centre_vie) > loin:
+	# Un passant ne coûte rien à déplacer ; une voiture demande un nouveau trajet : une à la fois.
+	for k in mini(6, mobiles.size()):
+		_rang_recyclage = (_rang_recyclage + 1) % mobiles.size()
+		var m: Mobile = mobiles[_rang_recyclage]
+		if not _trop_loin(m):
+			continue
+		if m.sorte != "voiture":
+			_deplacer(m)
+			continue
+		if _route != null:
+			_rang_recyclage = posmod(_rang_recyclage - 1, mobiles.size())      # le fil est pris : à son tour
+			break
+		var rue := _rue_au_hasard(m)
+		if rue != 0:
+			_demander_route(m, rue, false)
+			break
+
+
+func _trop_loin(m: Mobile) -> bool:
+	if m.sorte == "voiture":
+		return m.chemin is Reseau.Trajet and m.noeud.global_position.distance_to(centre_vie) > _portee() * 1.15 + 25.0
+	# Les figurants de la gare, eux, restent sur leur quai.
+	return m.sorte == "passant" and m.tics.is_empty() and m.noeud.global_position.distance_to(centre_vie) > _portee() * 1.15 + 25.0
+
+
+func _deplacer(m: Mobile) -> bool:
+	if m.sorte == "voiture":
 		var rue := _rue_au_hasard(m)
 		if rue != 0:
 			_nouvelle_route(m, rue)
+		return rue != 0
+	var s := _sentier_au_hasard()
+	if s.is_empty():
+		return false
+	m.chemin = s[0]
+	m.d = clampf(float(s[1]) + alea.randf_range(-12.0, 12.0), 0.5, m.chemin.longueur - 0.5)
+	m.sens = 1.0 if alea.randf() < 0.5 else -1.0
+	m.pause = 0.0
+	m.geste = ""
+	_bouger_passant(m, 0.0)
+	return true
+
+
+## Le joueur arrive d'un coup dans un autre quartier : tout le monde l'y rejoint, pendant l'écran noir.
+func repeupler() -> void:
+	if joueur == null:
+		return
+	centre_vie = joueur.global_position
+	if _route != null:
+		_finir_la_route()
+	for m in mobiles:
+		if _trop_loin(m):
+			_deplacer(m)
+
+
+## Un bout de trottoir autour du joueur, hors de sa vue : [chemin, distance], ou un tableau vide.
+func _sentier_au_hasard() -> Array:
+	var portee := _portee()
+	for essai in 10:
+		var angle := alea.randf() * TAU
+		var p := centre_vie + Vector3(cos(angle), 0, sin(angle)) * alea.randf_range(portee * 0.3, portee * 1.05)
+		var liste: Array = _sentiers.get(_case(p), [])
+		if liste.is_empty():
+			continue
+		var s: Array = liste[alea.randi() % liste.size()]
+		if not _visible(s[0].a(s[1])[0]):
+			return s
+	return []
+
+
+static func _case(p: Vector3) -> Vector2i:
+	return Vector2i(floori(p.x / CASE), floori(p.z / CASE))
+
+
+## Un long chemin est noté dans chaque case qu'il traverse. Rend les cases touchées.
+func _ranger_un_sentier(ch: Chemin) -> Array:
+	var res := []
+	var d := minf(20.0, ch.longueur * 0.5)
+	while d < ch.longueur:
+		var case := _case(ch.a(d)[0])
+		if not _sentiers.has(case):
+			_sentiers[case] = []
+		(_sentiers[case] as Array).append([ch, d])
+		res.append(case)
+		d += 60.0
+	return res
+
+
+## Un quartier du sud entre dans la scène, ou en sort (scripts/secteurs.gd) : ses trottoirs avec lui.
+func ranger_quartier(carre: Vector2i, donnees: Dictionary) -> void:
+	if _des_quartiers.has(carre):
+		return
+	var cases := {}
+	var chemins := _chemins((donnees.get("lignes", {}) as Dictionary).get("pieton", []), 30.0)
+	for ch in chemins:
+		for case in _ranger_un_sentier(ch):
+			cases[case] = true
+	_des_quartiers[carre] = [cases.keys(), chemins]
+
+
+func oublier_quartier(carre: Vector2i) -> void:
+	if not _des_quartiers.has(carre):
+		return
+	var a_lui: Array = _des_quartiers[carre][1]
+	for case in _des_quartiers[carre][0]:
+		_sentiers[case] = (_sentiers[case] as Array).filter(func(s): return not s[0] in a_lui)
+	_des_quartiers.erase(carre)
 
 
 func _bouger_voiture(m: Mobile, delta: float) -> void:
@@ -740,8 +999,13 @@ func _bouger_voiture(m: Mobile, delta: float) -> void:
 		var cible := minf(vmax, sqrt(2.0 * FREIN * maxf(_libre_devant(m, delta), 0.0)))
 		m.allure = move_toward(m.allure, cible, delta * (2.2 if cible > m.allure else 6.0))
 		m.d += m.allure * delta
-		if m.d >= m.chemin.longueur - 0.5:
-			_nouvelle_route(m, m.rue)
+		if m.d >= m.halte:
+			if m.suite != null:
+				_prendre(m.suite)
+			else:
+				_nouvelle_route(m, m.rue)
+		elif m.suite == null and m.d > m.chemin.longueur - 120.0:
+			_demander_route(m, m.rue, true)
 		m.noeud.global_transform = _sur_essieux(m, 2.6)
 		m.corps.global_transform = m.noeud.global_transform
 		return
@@ -916,6 +1180,7 @@ func _bouger_oiseaux(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_recevoir_route()
 	_recycler(delta)
 	for m in mobiles:
 		# Les passants modelés dans Blender n'ont pas de jambes séparées : avant la v28, ils

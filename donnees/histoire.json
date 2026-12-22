@@ -171,6 +171,28 @@
       "texte": "René : « Un palais à colonnes pour les comédiens. De mon temps, ils jouaient sur une charrette, et on leur lançait des navets. »"
     }
   },
+  "domaine": {
+    "titre": "Le tour du domaine",
+    "indice": "C'est au sud : le tram R jusqu'à La Roseraie, le bus 1480 jusqu'à Mûrs-Érigné, ou Josiane.",
+    "hauteurs": {
+      "La Roche de Mûrs": 20
+    },
+    "en_bas": "René : « Il faut monter là-haut. Un roi ne regarde pas son domaine par en dessous. »",
+    "prime": 2500,
+    "fin": "René : « Dix lieux, trois rivières, et pas un seul cheval. Le tour du domaine est fait : qu'on m'apporte une chaise. »\nUn promeneur, ravi de la visite, lui glisse %s.",
+    "lieux": {
+      "La Roseraie": "René : « La Roseraie ! On m'annonce des roses, on me livre des tours. Au moins, personne ne les a taillées. »",
+      "Église de la Madeleine": "René : « La Madeleine. Une église qui porte le nom d'un gâteau : enfin quelqu'un qui pense au goûter. »",
+      "Pont Bourguignon": "René : « Pont Bourguignon ? Le duc de Bourgogne m'a jeté en prison, et c'est à lui qu'on donne un pont ! »",
+      "Église Saint-Aubin": "René : « Saint Aubin a une tour au centre et une église ici. Moi, j'ai une statue, et des pigeons. »",
+      "Château des Ponts-de-Cé": "René : « Mon château des Ponts-de-Cé ! J'y venais l'été, pour fuir les impôts. C'est moi qui les levais, mais tout de même. »",
+      "Pont Dumnacus": "René : « Voilà donc la Loire. Un fleuve large, un fleuve lent, et personne n'ose lui dire de ranger son lit. »",
+      "Église Saint-Maurille": "René : « Saint Maurille perdit ses clés dans la mer, et un poisson les lui rendit. Moi, j'ai perdu cinq siècles, et pas une truite ne bouge. »",
+      "Pont du Louet": "René : « Encore un pont, encore de l'eau. C'est la Loire qui repasse, sous un faux nom. »",
+      "Église d'Érigné": "René : « Érigné ! Le clocher est droit, la rue est calme. On s'ennuie ici avec beaucoup de dignité. »",
+      "La Roche de Mûrs": "René : « De cette roche, on voit tout mon domaine. Ils ont construit partout, et personne ne m'a demandé la permission. »"
+    }
+  },
   "pnj": {
     "pixel": {
       "nom": "Pixel",
@@ -5095,6 +5117,14 @@
       "rayon": 2.4,
       "action": "arret",
       "passe_avant": true
+    },
+    "panneau_ville": {
+      "nom": "le panneau",
+      "rayon": 2.6,
+      "repliques": [
+        "René : « Ils écrivent le nom de la ville à l'entrée. Sans doute pour les habitants qui rentrent tard. »",
+        "René : « Et si je retournais ce panneau ? Une ville de prise, sans déranger personne. »"
+      ]
     },
     "borne_taxi": {
       "nom": "la borne de taxis",

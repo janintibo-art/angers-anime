@@ -16,11 +16,14 @@ const Cinematique := preload("res://scripts/cinematique.gd")
 const Epreuve := preload("res://scripts/epreuve.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Survie := preload("res://scripts/survie.gd")
+const Domaine := preload("res://scripts/domaine.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Reseau := preload("res://scripts/reseau.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
+const CASE_LIGNES := 40.0
 ## Tonton Griotte tient boutique entre deux murs, au fond d'une cour au nord du Ralliement.
 ## Son bric-à-brac est posé par trafic.gd.
 const IMPASSE := Vector3(317.2, 0.0, -190.6)
@@ -40,6 +43,7 @@ var donnees := {}
 var dialogue: Dialogue
 var epreuve: Epreuve
 var survie: Survie
+var domaine: Domaine
 var pret := false
 
 # État sauvegardé.
@@ -54,7 +58,10 @@ var lieux := {}       # id -> Vector3 (repères et cibles des objectifs)
 var balises := {}     # id -> MeshInstance3D
 var proche := ""
 var orientations := {}  # id -> angle (personnages qui ne se tournent pas vers le joueur)
-var grille := {}      # case de 8 m -> liste de [sorte, position]
+var grille := {}         # case de 8 m -> liste de [sorte, position, angle]
+var quartiers := {}      # quartiers du sud en place : case -> ce qu'on y a rangé dans la grille
+var _notes: Variant = null      # ce qu'on range pour un quartier, afin de pouvoir l'oublier
+var _segments := {}      # sorte de ligne -> {case de 40 m -> [[début, fin]]}
 var curiosite := []   # [sorte, position, passant ou null] à portée, ou vide
 var _tour := {}       # sorte -> numéro de la prochaine réplique
 var papiers: CPUParticles3D
@@ -82,6 +89,7 @@ var invite: Label
 var bandeau: Label
 var journal: PanelContainer
 var texte_journal: Label
+var _defile_journal: ScrollContainer
 var bouton_parler: Button
 var doigts: CanvasLayer    # les commandes tactiles, ou rien sur PC
 var _action := ""          # ce que ferait la touche E ici
@@ -136,6 +144,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	survie = Survie.new()
 	add_child(survie)
 	survie.preparer(self, joueur)
+	domaine = Domaine.new()
+	domaine.name = "Domaine"
+	add_child(domaine)
+	domaine.preparer(self, joueur)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -165,6 +177,7 @@ func _demarrer() -> void:
 		if pos.size() == 3:
 			joueur.global_position = Vector3(pos[0], pos[1], pos[2])
 			joueur.set("lacet", float(s.get("lacet", 0.0)))
+			principal.arriver()
 		else:
 			_au_reveil()
 		joueur.velocity = Vector3.ZERO
@@ -251,18 +264,38 @@ func _placer_lieux() -> void:
 
 # --- Le guichet du BAP ---------------------------------------------------------------
 
-## Distance d'un point aux lignes d'une sorte (« tram », « route », « pieton ») de la carte.
+## Distance d'un point aux lignes d'une sorte (« tram », « route », « pieton ») de la carte ; INF au-delà
+## de quarante mètres.
 func _distance_lignes(p: Vector2, sorte: String) -> float:
+	if not _segments.has(sorte):
+		_ranger_les_lignes(sorte)
 	var mieux := INF
-	for ligne in ((principal.get("ville") as Node3D).get_meta("lignes", {}) as Dictionary).get(sorte, []):
-		var l: Array = ligne
-		for k in range(0, l.size() - 3, 2):
+	var ici := Vector2i(floori(p.x / CASE_LIGNES), floori(p.y / CASE_LIGNES))
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for s in _segments[sorte].get(ici + Vector2i(dx, dz), []):
+				mieux = minf(mieux, Geometry2D.get_closest_point_to_segment(p, s[0], s[1]).distance_squared_to(p))
+	return sqrt(mieux) if mieux < CASE_LIGNES * CASE_LIGNES else INF
+
+
+## Range les lignes par cases, une fois pour toutes. Les rails du sud ne sont que dans le réseau de transports.
+func _ranger_les_lignes(sorte: String) -> void:
+	var lignes: Array = (((principal.get("ville") as Node3D).get_meta("lignes", {}) as Dictionary).get(sorte, []) as Array).duplicate()
+	if sorte == "tram":
+		for l in Reseau.donnees().get("tram", []):
+			lignes.append(l["points"])
+	var cases := {}
+	for l in lignes:
+		for k in range(0, (l as Array).size() - 3, 2):
 			var a := Vector2(float(l[k]), float(l[k + 1]))
 			var b := Vector2(float(l[k + 2]), float(l[k + 3]))
-			if minf(a.x, b.x) - 40.0 > p.x or maxf(a.x, b.x) + 40.0 < p.x or minf(a.y, b.y) - 40.0 > p.y or maxf(a.y, b.y) + 40.0 < p.y:
-				continue
-			mieux = minf(mieux, Geometry2D.get_closest_point_to_segment(p, a, b).distance_to(p))
-	return mieux
+			for x in range(floori(minf(a.x, b.x) / CASE_LIGNES), floori(maxf(a.x, b.x) / CASE_LIGNES) + 1):
+				for z in range(floori(minf(a.y, b.y) / CASE_LIGNES), floori(maxf(a.y, b.y) / CASE_LIGNES) + 1):
+					var case := Vector2i(x, z)
+					if not cases.has(case):
+						cases[case] = []
+					(cases[case] as Array).append([a, b])
+	_segments[sorte] = cases
 
 
 ## Cherche autour de `centre` (le Ralliement) un emplacement dégagé, loin des rails et des rues,
@@ -1091,7 +1124,37 @@ func parler(id := "") -> bool:
 ## Range les objets de la carte dans une grille de cases de 8 m, pour trouver vite le plus proche.
 func _ranger_curiosites() -> void:
 	var sortes: Dictionary = donnees.get("curiosites", {})
-	var objets_ville: Dictionary = principal.get("objets_ville") as Dictionary
+	_ranger_objets(principal.get("objets_ville") as Dictionary, principal.get("vegetation") as Array, principal.get("arbres") as Array)
+	# Ce que la gare construit elle-même : horloges, heurtoirs, bancs des quais, bus endormis.
+	if principal.get("gare"):
+		for c in principal.gare.curiosites:
+			if sortes.has(c[0]):
+				_noter(String(c[0]), c[1], float(c[2]))
+	# Les quartiers du sud déjà bâtis, quand la partie commence là-bas.
+	var secteurs: Node = principal.get("secteurs")
+	for case in (secteurs.carres if secteurs else {}):
+		if secteurs.carres[case].entier:
+			ranger_quartier(case, secteurs.carres[case].donnees)
+
+
+## Un quartier du sud entre dans la scène (scripts/secteurs.gd), ou en sort.
+func ranger_quartier(case: Vector2i, d: Dictionary) -> void:
+	if quartiers.has(case):
+		return
+	_notes = []
+	_ranger_objets(d.get("objets", {}), d.get("vegetation", []), d.get("arbres", []))
+	quartiers[case] = _notes
+	_notes = null
+
+
+func oublier_quartier(case: Vector2i) -> void:
+	for n in quartiers.get(case, []):
+		(grille[n[0]] as Array).erase(n[1])
+	quartiers.erase(case)
+
+
+func _ranger_objets(objets_ville: Dictionary, massifs: Array, arbres: Array) -> void:
+	var sortes: Dictionary = donnees.get("curiosites", {})
 	for sorte in objets_ville:
 		if not sortes.has(sorte):
 			continue
@@ -1100,26 +1163,23 @@ func _ranger_curiosites() -> void:
 	if sortes.has("massif"):
 		# En qualité légère, un massif sur deux ou trois seulement est planté (mobilier.gd).
 		var part := float(principal.reglages.get("vegetation", 1.0))
-		var massifs := principal.get("vegetation") as Array
 		for i in range(0, massifs.size() if part > 0.0 else 0, maxi(1, int(round(1.0 / maxf(part, 0.01))))):
 			var v: Array = massifs[i]
 			# Quatrième valeur : la taille du buisson, 0 pour un parterre de fleurs (on ne s'y cache pas).
 			_noter("massif", Vector3(float(v[0]), 0, float(v[1])), float(v[2]) if int(v[3]) < 3 else 0.0)
 	if sortes.has("arbre"):
-		for a in principal.get("arbres") as Array:
-			_noter("arbre", Vector3(float(a[0]), 0, float(a[1])))
-	# Ce que la gare construit elle-même : horloges, heurtoirs, bancs des quais, bus endormis.
-	if principal.get("gare"):
-		for c in principal.gare.curiosites:
-			if sortes.has(c[0]):
-				_noter(String(c[0]), c[1], float(c[2]))
+		for a in arbres:
+			_noter("arbre", Vector3(float(a[0]), float(a[4]) if (a as Array).size() > 4 else 0.0, float(a[1])))
 
 
 func _noter(sorte: String, p: Vector3, angle := 0.0) -> void:
 	var case := Vector2i(floori(p.x / 8.0), floori(p.z / 8.0))
 	if not grille.has(case):
 		grille[case] = []
-	(grille[case] as Array).append([sorte, p, angle])
+	var note := [sorte, p, angle]
+	(grille[case] as Array).append(note)
+	if _notes != null:
+		(_notes as Array).append([case, note])
 
 
 ## La curiosité à portée la plus proche : [sorte, position, passant ou null, angle], ou un tableau vide.
@@ -1625,8 +1685,13 @@ func _interface() -> void:
 	texte_journal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texte_journal.add_theme_font_size_override("font_size", 22)
 	texte_journal.add_theme_color_override("font_color", Color(0.20, 0.13, 0.10))
-	texte_journal.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	colonne.add_child(texte_journal)
+	texte_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	# Le journal s'allonge avec la partie : il défile, au doigt ou à la molette.
+	_defile_journal = ScrollContainer.new()
+	_defile_journal.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_defile_journal.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	colonne.add_child(_defile_journal)
+	_defile_journal.add_child(texte_journal)
 	var bas := HBoxContainer.new()
 	bas.alignment = BoxContainer.ALIGNMENT_END
 	bas.add_theme_constant_override("separation", 14)
@@ -1687,6 +1752,7 @@ func _texte_journal() -> String:
 			t += "    %s %s\n" % ["☑" if fait else "☐", ligne]
 		if q.get("a_suivre", false) and courant.is_empty():
 			t += "    À suivre dans une prochaine version.\n"
+	t += domaine.journal()
 	var sceaux := 0
 	for cle in donnees.get("sceaux", []):
 		if objets.has(cle):
@@ -1718,6 +1784,7 @@ func basculer_journal() -> void:
 	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert:
 		return
 	journal.visible = not journal.visible
+	_defile_journal.scroll_vertical = 0
 	Sons.jouer("papier", -4.0)
 	bouton_nouvelle.text = "Recommencer l'histoire"
 	joueur.set("bloque", journal.visible)

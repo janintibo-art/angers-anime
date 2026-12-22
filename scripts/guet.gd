@@ -6,6 +6,9 @@ extends CanvasLayer
 ## Les képis en haut de l'écran donnent le niveau de recherche (0 à 3) ; la barre dessous se vide
 ## pendant qu'on oublie le roi. Textes, vitesses et amendes : rubrique « guet » de donnees/survie.json.
 ## Les agents sont des combattants (combattant.gd) ; quand le roi se défend, bagarre.gd les mène.
+##
+## Leur juridiction s'arrête au bord du centre (celui du plan des piétons). Au sud, personne n'accourt,
+## mais les témoins écrivent : le courrier attend le roi à son retour.
 
 const Plan := preload("res://scripts/plan.gd")
 const Combattant := preload("res://scripts/combattant.gd")
@@ -31,6 +34,8 @@ const DUREE_FLAIR := 1.0
 ## Hauteur du haut de la couronne quand le roi est accroupi.
 const COURONNE := 1.34
 const VAGUES := 2
+## Secondes entre le retour du roi au centre et l'arrivée du courrier de ses méfaits au sud.
+const COURRIER := 9.0
 
 ## Mis à vrai par les tests qui ne portent pas sur la police.
 static var desactive := false
@@ -63,6 +68,8 @@ var _prise := 0.0
 var _avertissement := 0.0
 var _suivant := 0           # alterne les deux modèles d'agents
 var _vu_se_cacher := false
+var _courrier := 0           # gravité des délits commis hors du centre
+var _courrier_dans := 0.0
 var _journal_tenu: MeshInstance3D
 var _kepis: Kepis
 var _fleches: Fleches
@@ -176,12 +183,46 @@ func poursuite() -> bool:
 	return niveau > 0 and not arrestation and (vu or _depuis_vu < 6.0)
 
 
+## Au-delà du centre, le guet n'a plus ni plan ni paperasse. Les salles, elles, sont toutes au centre.
+func hors_du_centre() -> bool:
+	var p := joueur.global_position
+	return p.y < 60.0 and not Plan.couvre(p.x, p.z)
+
+
+## Le roi vient de franchir la limite, képis aux trousses : ils s'arrêtent net.
+func _a_la_limite() -> void:
+	oublier(false)
+	Sons.jouer("sifflet", -10.0)
+	histoire.annoncer(_phrase("limite"), 6.0)
+
+
+## De retour au centre après des méfaits au sud : une carte postale est arrivée au poste avant lui.
+func _lire_le_courrier(delta: float) -> void:
+	if _courrier == 0 or niveau > 0 or histoire.a_bord != null or _dedans() != "":
+		return
+	_courrier_dans -= delta
+	if _courrier_dans <= 0.0:
+		var gravite := mini(_courrier, 2)
+		_courrier = 0
+		signaler(gravite)
+		histoire.annoncer(_phrase("courrier"), 6.0)
+
+
 # --- Alerte -------------------------------------------------------------------------------
 
 ## Un délit est connu. `gravite` : 1 larcin, 2 coup ou flagrant délit, 3 tout le poste.
 ## `temoin` : le passant qui téléphone, ou null. `immediat` : un agent l'a vu faire.
 func signaler(gravite: int, temoin: Object = null, immediat := false) -> void:
 	if desactive or arrestation or histoire.a_bord != null:
+		return
+	if hors_du_centre():
+		_courrier = maxi(_courrier, gravite)
+		_courrier_dans = COURRIER
+		if temoin != null and temoin.get("modele") != null:
+			temoin.pause = maxf(temoin.pause, 6.0)
+			temoin.geste = "telephone"
+			histoire.call("_tourner_vers", temoin.noeud, joueur.global_position)
+		histoire.annoncer(_phrase("hors"), 6.0)
 		return
 	if _dedans() != "":
 		# Vol en boutique : le commerçant appelle, et le guet attendra devant la porte.
@@ -322,6 +363,7 @@ func vider() -> void:
 	for a in agents.duplicate():
 		_retirer(a)
 	_a_venir = 0
+	_courrier = 0
 
 
 func _faire_venir() -> void:
@@ -733,12 +775,17 @@ func _physics_process(delta: float) -> void:
 	if niveau > 0 and _dedans() == POSTE:
 		_se_livrer()
 		return
-	if _dedans() == "" and histoire.a_bord == null:
-		plan.suivre(joueur.global_position)
+	var hors := hors_du_centre()
+	if hors and niveau > 0:
+		_a_la_limite()
 	if String(joueur.get("cachette")) == "":
 		_vu_se_cacher = false
-	_faire_venir()
-	_faire_les_rondes()
+	if not hors:
+		if _dedans() == "" and histoire.a_bord == null:
+			plan.suivre(joueur.global_position)
+		_faire_venir()
+		_faire_les_rondes()
+		_lire_le_courrier(delta)
 	_regarder(delta)
 	_surveiller_les_lames(delta)
 	_mener(delta)

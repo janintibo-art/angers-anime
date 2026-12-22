@@ -43,19 +43,42 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs (en trois parts), intérieurs, téléphone =="
-# Lancés ensemble, chacun avec son dossier de sauvegardes. Un seul raté arrête l'export.
+echo "== Essais : murs, intérieurs, téléphone, transports, sud =="
+# Quatre à la fois, chacun avec son dossier de sauvegardes. Un seul raté arrête l'export.
+ESSAIS=(
+  "murs_0 --murs-seuls --part=0/3 --qualite=basse"
+  "murs_1 --murs-seuls --part=1/3 --qualite=basse"
+  "murs_2 --murs-seuls --part=2/3 --qualite=basse"
+  "murs_du_sud_0 --sud-seul --parties=murs --part=0/2 --qualite=basse"
+  "murs_du_sud_1 --sud-seul --parties=murs --part=1/2 --qualite=basse"
+  "arrets --transports-seuls --parties=arrets --qualite=moyenne"
+  "sud --sud-seul --parties=quartiers,bords,bus,tram,domaine --qualite=moyenne"
+  "telephone --tactile-seul --qualite=moyenne"
+  "interieurs --interieurs-seuls"
+)
+LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {
-  local nom="$1"; shift
+  local nom="$1" code; shift
   mkdir -p "/tmp/essais/$nom"
-  XDG_DATA_HOME="/tmp/essais/$nom" "$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn -- "$@" > "/tmp/essais/$nom.log" 2>&1 || true
+  for fois in 1 2; do
+    code=0
+    XDG_DATA_HOME="/tmp/essais/$nom" timeout -k 10 "$LIMITE" "$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn -- "$@" > "/tmp/essais/$nom.log" 2>&1 || code=$?
+    # Un essai va bien plus vite que le temps réel : il arrive, très rarement, que le fil du son de Godot
+    # s'y perde et arrête le programme. Ce n'est pas un essai raté, on le relance une fois. De même s'il
+    # se fige : l'export ne doit pas attendre une heure.
+    if [ "$code" != 124 ] && [ "$code" != 137 ] && ! grep -q "handle_crash" "/tmp/essais/$nom.log"; then return 0; fi
+    echo "$nom : le moteur s'est arrêté ou figé tout seul (essai $fois)"
+  done
 }
 if [ "${SANS_TEST:-0}" != "1" ]; then
-  for k in 0 1 2; do essai "murs_$k" --murs-seuls "--part=$k/3" & done
-  { essai interieurs --interieurs-seuls; essai telephone --tactile-seul; } &
+  for e in "${ESSAIS[@]}"; do
+    while [ "$(jobs -rp | wc -l)" -ge 4 ]; do wait -n || true; done
+    essai $e &
+  done
   wait
   rate=0
-  for nom in murs_0 murs_1 murs_2 interieurs telephone; do
+  for e in "${ESSAIS[@]}"; do
+    nom="${e%% *}"
     echo "-- $nom"
     grep -E "ECHEC|TESTS" "/tmp/essais/$nom.log" || true
     grep -q "TESTS TERMINES, echecs = 0" "/tmp/essais/$nom.log" || { echo "Essai raté : $nom"; tail -5 "/tmp/essais/$nom.log"; rate=1; }

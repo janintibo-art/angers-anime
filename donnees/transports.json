@@ -223,7 +223,8 @@
     "arret": "Arrêt demandé. On vous dépose à « %s ».",
     "impossible": "Impossible de descendre ici : pas de trottoir libre. Essayez au prochain arrêt.",
     "loin": "La carte s'arrête là. Même Josiane n'y va pas.",
-    "applaudi": "Un voyageur a applaudi. Il s'était trompé d'arrêt, mais merci."
+    "applaudi": "Un voyageur a applaudi. Il s'était trompé d'arrêt, mais merci.",
+    "reveil": "Dormir jusqu'où ?\nLe conducteur, lui, reste éveillé. En principe."
   },
   "taxi": {
     "prise": 300,
@@ -238,7 +239,10 @@
       "Josiane Compteur : « La gare ? J'y dépose des gens. Je n'en ai jamais vu revenir. »",
       "Josiane Compteur : « Attention à la couronne. La dernière a rayé le plafond. »",
       "Josiane Compteur : « On m'a demandé Cholet, une fois. J'ai fait semblant d'être en panne. »",
-      "René : « Cette femme crie sur les autres carrosses, et ils lui obéissent. Je prends des notes. »"
+      "René : « Cette femme crie sur les autres carrosses, et ils lui obéissent. Je prends des notes. »",
+      "Josiane Compteur : « Mûrs-Érigné ? Mûrs, c'est fait. Érigné, on attend encore. »",
+      "Josiane Compteur : « Aux Ponts-de-Cé, il y a des ponts. Cé, par contre, personne ne l'a jamais vu. »",
+      "René : « Et ce grand fleuve, comment se nomme-t-il ? »\nJosiane Compteur : « La Loire. C'est la Maine, mais sûre d'elle. »"
     ]
   }
 }

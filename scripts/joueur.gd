@@ -15,12 +15,15 @@ const SENSIBILITE := 0.0025
 const HAUTEUR_ASSISE := 0.33
 const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Secteurs := preload("res://scripts/secteurs.gd")
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
 var tangage := -0.25
 var camera_libre := false
 var reperes: Array = []
+## Bâtit les quartiers autour d'un point avant qu'on y arrive ; vrai s'il a fallu en bâtir (principal.gd).
+var batir: Callable
 var tactile: Node = null
 ## Vrai pendant un dialogue ou quand le journal est ouvert : le roi ne bouge plus.
 var bloque := false
@@ -279,6 +282,10 @@ func aller_au_lieu(i: int) -> void:
 	se_lever(false)
 	var r: Array = reperes[i]
 	var cible := Vector3(r[1], 0, r[2])
+	if batir.is_valid() and batir.call(cible):
+		# Les murs tout neufs ne comptent qu'au prochain pas de la physique.
+		await get_tree().physics_frame
+		await get_tree().physics_frame
 	if camera_libre:
 		cam_libre.global_position = cible + Vector3(0, 60, 90)
 		cam_libre.look_at(cible + Vector3(0, r[3] * 0.4, 0))
@@ -288,6 +295,7 @@ func aller_au_lieu(i: int) -> void:
 		for k in 12:
 			var a := TAU * k / 12.0
 			var p: Vector3 = cible + Vector3(cos(a), 0, sin(a)) * rayon
+			p.y = Secteurs.relief(get_world_3d(), p)
 			if _place_libre(p):
 				global_position = p + Vector3(0, 0.1, 0)
 				velocity = Vector3.ZERO

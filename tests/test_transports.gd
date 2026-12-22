@@ -2,6 +2,7 @@ extends RefCounted
 ## Tests des transports (v34) : arrêts, bus, tram, contrôle des tickets, taxi, gare, sauvegarde.
 ## Appelé par test_auto.gd avec --transports-seuls ; à lancer avec « --headless --fixed-fps 60 ».
 ## --parties=arrets,bus,tram,controle,taxi,courses,gare,sauvegarde : seulement celles-là.
+## --arrets=Molière,La_Roseraie : la partie « arrets » s'en tient à ces arrêts-là.
 
 const Reseau := preload("res://scripts/reseau.gd")
 const Sons := preload("res://scripts/sons.gd")
@@ -60,7 +61,15 @@ func _table_rase() -> void:
 	await _attendre(0.3)
 
 
+## Bâtit le quartier où l'on va poser le roi, s'il est au sud.
+func _batir(p: Vector3) -> void:
+	if t.principal._batir_un_lieu(p):
+		await t.get_tree().physics_frame
+		await t.get_tree().physics_frame
+
+
 func _poser_le_roi(p: Vector3) -> void:
+	await _batir(p)
 	joueur.global_position = p + Vector3(0, 0.12, 0)
 	joueur.velocity = Vector3.ZERO
 	await _attendre(0.12)
@@ -106,6 +115,7 @@ func _au_sec(quoi: String) -> void:
 	# Des quais et des trottoirs mordent sur la largeur officielle de la rue : on tolère un bord.
 	t._verifier(not Reseau.sur_la_chaussee(p, -1.6), "%s : le roi descend au milieu de la chaussée" % quoi)
 	t._verifier(await _jusqu_a(joueur.is_on_floor, 1.5), "%s : le roi ne touche pas le sol" % quoi)
+	t._verifier(not t._dans_un_batiment(joueur.global_position), "%s : le roi descend dans un bâtiment" % quoi)
 
 
 func _repondre(reponse: Variant) -> void:
@@ -116,24 +126,39 @@ func _repondre(reponse: Variant) -> void:
 
 ## Chaque poteau et chaque distributeur se consulte ; à chaque arrêt, on monte et on descend.
 func _arrets() -> void:
-	t._verifier(tr_.arrets.size() == 28, "%d arrêts au lieu de 28" % tr_.arrets.size())
+	t._verifier(tr_.arrets.size() == 61, "%d arrêts au lieu de 61" % tr_.arrets.size())
+	var voulus := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--arrets="):
+			voulus = a.trim_prefix("--arrets=").replace("_", " ").split(",")
 	for a in tr_.arrets:
+		if not voulus.is_empty() and not a["nom"] in voulus:
+			continue
+		await _batir(a["ou"])
 		await _poser_le_roi(_a_cote(a["ou"]))
 		var sorte := "poteau_bus" if a["sorte"] == "bus" else "distributeur"
 		t._verifier(not h.curiosite.is_empty() and h.curiosite[0] == sorte or h.vehicule_proche != null, "arrêt %s : rien à consulter (%s)" % [a["nom"], h.curiosite])
 		var liste: Array = tr_.passages(a)
-		t._verifier(liste.size() == 1 if a["sorte"] == "bus" else liste.size() >= 1, "arrêt %s : %d passages" % [a["nom"], liste.size()])
+		# « Les Gares » est aussi le départ du 1480.
+		t._verifier(liste.size() == (2 if a["nom"] == "Les Gares" else 1) if a["sorte"] == "bus" else liste.size() >= 1, "arrêt %s : %d passages" % [a["nom"], liste.size()])
 		for p in liste:
-			t._verifier(p["attente"] >= 0.0 and p["attente"] < 900.0, "arrêt %s : %.0f s d'attente" % [a["nom"], p["attente"]])
+			t._verifier(p["attente"] >= 0.0 and p["attente"] < 700.0, "arrêt %s : %.0f s d'attente" % [a["nom"], p["attente"]])
 	for sorte in ["bus", "tram"]:
-		var trottoirs: Array = Reseau.arrets_du_bus(_mobile("bus").chemin) if sorte == "bus" else []
-		for rang in (1 if sorte == "bus" else 2):
-			var m := _mobile(sorte, rang)
-			if m == null:
-				continue
+		# Un bus de chaque ligne, et les deux rames de la ligne R.
+		var a_essayer: Array = []
+		if sorte == "bus":
+			for ligne in ["1409", "1480"]:
+				a_essayer.append(vie.mobiles.filter(func(x): return x.sorte == "bus" and x.ligne == ligne)[0])
+		else:
+			a_essayer = [_mobile("tram", 0), _mobile("tram", 1)]
+		for m in a_essayer:
+			var trottoirs: Array = Reseau.arrets_du_bus(m.chemin) if sorte == "bus" else []
 			for n in m.arrets.size():
+				if not voulus.is_empty() and not m.noms[n] in voulus:
+					continue
 				var nom := "%s, %s" % [sorte, m.noms[n]]
 				await _a_l_arret(m, n)
+				await _batir((m.wagons[m.wagons.size() / 2][0] as Node3D).global_position)
 				var ou := Vector3.ZERO
 				if sorte == "bus":
 					ou = trottoirs[n]["trottoir"]
@@ -150,6 +175,9 @@ func _arrets() -> void:
 				await _au_sec(nom)
 				var voiture: Node3D = m.wagons[m.wagons.size() / 2][0]
 				t._verifier(voiture.global_position.distance_to(joueur.global_position) < 14.5, "%s : le roi descend à %.0f m" % [nom, voiture.global_position.distance_to(joueur.global_position)])
+			# Il s'en va : au terminus, l'autre rame a besoin de la place.
+			m.d = m.arrets[0]
+			m.pause = 0.05
 
 
 ## Le voyage en bus de bout en bout : la fiche de l'arrêt, le ticket, l'attente, le trajet.
@@ -204,9 +232,11 @@ func _tram() -> void:
 		await _attendre(0.1)
 		t._verifier(h.vehicule_proche == m and h.agir() and not tr_.valide, "on ne monte pas dans le tram attendu, ou on composte un ticket qu'on n'a pas")
 		m.pause = 0.05
+		# Elle attend parfois que l'autre rame ait libéré la voie unique.
+		t._verifier(await _jusqu_a(func(): return m.pause <= 0.0, 90.0), "le tram ne repart pas")
 		await _attendre(1.0)
 		var vise: String = vie.prochain_nom(m)
-		t._verifier(tr_.proposition().contains(tr_._nom_affiche(vise)), "fermer les yeux n'est pas proposé")
+		t._verifier(tr_.proposition() == "fermer les yeux", "fermer les yeux n'est pas proposé")
 		tr_.controle = true          # pas de contrôle pendant cet essai
 		await tr_.fermer_les_yeux()
 		t._verifier(m.pause > 0.0 and m.noms[m.arret] == vise and h.a_bord == m, "le roi se réveille ailleurs qu'à %s" % vise)
@@ -300,7 +330,7 @@ func _prendre_josiane(rang: int) -> bool:
 
 ## Une course payée, une course écourtée, une ardoise remboursée, une course volée.
 func _taxi() -> void:
-	t._verifier(tr_.stations.size() == 7, "%d stations de taxis" % tr_.stations.size())
+	t._verifier(tr_.stations.size() == 12, "%d stations de taxis" % tr_.stations.size())
 	t._verifier(await _prendre_josiane(0), "Josiane ne répond pas")
 	await _repondre(0)
 	t._verifier(await _jusqu_a(func(): return s.ouvert, 1.0), "la liste des destinations ne s'ouvre pas")
@@ -342,27 +372,39 @@ func _taxi() -> void:
 	await _repondre(0)
 	t._verifier(tr_.dette == 0 and s.argent == 5000 - du, "la dette n'est pas remboursée")
 	await _jusqu_a(func(): return s.ouvert, 1.0)
-	# Partir sans payer.
-	await tr_.partir(tr_.destinations()[-1])
-	await tr_.fermer_les_yeux()
-	await _jusqu_a(func(): return h.dialogue.ouvert, 12.0)
-	await _repondre(1)
-	await _jusqu_a(func(): return h.a_bord == null and not tr_.occupe, 4.0)
-	await _attendre(0.2)
-	t._verifier(s.guet.niveau >= 1 and s.argent == 5000 - du, "voler une course n'attire personne")
-	s.guet.oublier(false)
-	s.guet.vider()
-	# Elle finit par être partout à la fois.
+	# Partir sans payer : au centre, le guet accourt ; au sud, il attendra le courrier.
+	for au_sud in [false, true]:
+		var liste_: Array = tr_.destinations().filter(func(d): return t.principal.dans_le_sud(tr_.stations[d["station"]]["ou"]) == au_sud)
+		await tr_.partir(liste_[-1])
+		await tr_.fermer_les_yeux()
+		await _jusqu_a(func(): return h.dialogue.ouvert, 12.0)
+		await _repondre(1)
+		await _jusqu_a(func(): return h.a_bord == null and not tr_.occupe, 4.0)
+		await _attendre(0.2)
+		t._verifier(s.argent == 5000 - du, "une course volée coûte %d" % (5000 - du - s.argent))
+		if au_sud:
+			t._verifier(s.guet.niveau == 0 and s.guet._courrier >= 1, "le guet accourt au sud, ou personne n'écrit")
+		else:
+			t._verifier(s.guet.niveau >= 1, "voler une course n'attire personne")
+		s.guet.oublier(false)
+		s.guet.vider()
+		if not au_sud:
+			await _prendre_josiane(3)
+			await _repondre(0)
+			await _jusqu_a(func(): return s.ouvert, 1.0)
+	# Elle finit par être partout à la fois. Le roi ne s'en étonne qu'une fois.
+	h.drapeaux.erase("ubiquite")
 	await _prendre_josiane(5)
 	t._verifier(String(h.dialogue.noeuds["a"]["texte"]).contains("autre bout"), "le roi ne s'étonne pas de revoir Josiane")
 	await _repondre(0)
 	s.fermer()
 
 
-## Les 42 courses d'une station à l'autre : le roi trouve toujours un trottoir à l'arrivée.
+## Les 132 courses d'une station à l'autre : le roi trouve toujours un trottoir à l'arrivée.
 func _courses() -> void:
-	for a in tr_.stations.size():
-		for b in tr_.stations.size():
+	for b in tr_.stations.size():
+		await _batir(tr_.stations[b]["ou"])
+		for a in tr_.stations.size():
 			if a == b:
 				continue
 			var trajet := Reseau.course(tr_.stations[a]["bout"], tr_.stations[b]["bout"])
@@ -378,6 +420,8 @@ func _courses() -> void:
 			vie.ranger_taxi()
 			await _au_sec(nom)
 	tr_._course = {}
+	if h.dialogue.ouvert:
+		h.dialogue.fermer()      # Josiane, qui réclame encore la dernière course
 
 
 ## La gare : le chef et ses excuses, tout ce qu'on y examine, le train, les annonces.

@@ -233,6 +233,15 @@ func _panneaux() -> void:
 	await _attendre(0.2)
 	await _toucher_bouton("Journal")
 	t._verifier(h.journal.visible, "téléphone : le journal ne s'ouvre pas")
+	h.texte_journal.text += "\nEncore une ligne.".repeat(30)
+	await _attendre(0.1)
+	defile = h._defile_journal
+	ici = defile.get_global_transform_with_canvas() * (defile.size * Vector2(0.3, 0.8))
+	_poser(0, ici)
+	await _glisser(0, ici, ici - Vector2(0, 250), 10)
+	_lever(0, ici - Vector2(0, 250))
+	await _attendre(0.2)
+	t._verifier(defile.scroll_vertical > 50, "téléphone : le journal ne défile pas")
 	await _toucher_bouton("Fermer")
 	t._verifier(not h.journal.visible, "téléphone : le journal ne se ferme pas")
 
@@ -356,9 +365,18 @@ func _bus() -> void:
 		return
 	t._verifier(await _jusqu_a(func() -> bool: return _bouton("Arrêt") != null, 40.0), "téléphone : pas de bouton pour demander l'arrêt")
 	t._verifier(_bouton("Sauter") == null, "téléphone : « Sauter » reste affiché dans le bus")
+	# On choisit où se réveiller : ici, deux arrêts plus loin.
 	await _toucher_quand("Fermer les yeux")
 	await _attendre(0.2)
-	t._verifier(await _jusqu_a(func() -> bool: return not tr_.occupe and _bouton("Descendre") != null, 15.0), "téléphone : dormir ne mène pas à l'arrêt suivant")
+	var reveils: Array = _boutons().filter(func(b: Control) -> bool: return (s._liste as Node).is_ancestor_of(b))
+	t._verifier(s.ouvert and reveils.size() >= 3, "téléphone : on ne choisit pas où se réveiller (%d arrêts)" % reveils.size())
+	if reveils.size() < 3:
+		return
+	var vise: String = h.a_bord.noms[(h.principal.get_node("Vie")._prochain_arret(h.a_bord) + 1) % h.a_bord.noms.size()]
+	await _appuyer(_milieu(reveils[1]))
+	await _attendre(0.2)
+	t._verifier(await _jusqu_a(func() -> bool: return not tr_.occupe and _bouton("Descendre") != null, 15.0), "téléphone : dormir ne mène pas à l'arrêt choisi")
+	t._verifier(h.a_bord != null and h.a_bord.noms[h.a_bord.arret] == vise, "téléphone : réveillé ailleurs qu'à %s" % vise)
 	await _toucher_quand("Descendre")
 	t._verifier(await _jusqu_a(func() -> bool: return h.a_bord == null, 2.0), "téléphone : on ne descend pas du bus")
 	t._verifier(await _jusqu_a(func() -> bool: return _bouton("Sauter") != null, 2.0), "téléphone : « Sauter » ne revient pas à la descente")

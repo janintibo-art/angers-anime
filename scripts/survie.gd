@@ -300,9 +300,13 @@ func _s_evanouir() -> void:
 	faim = maxf(faim, 30.0)
 	energie = 45.0
 	ajouter("quignon")
-	histoire.call("_au_reveil")
+	# Au sud du centre, le Ralliement est trop loin : un passant l'assoit au prochain arrêt.
+	var arret: String = await transports.secourir() if histoire.principal.dans_le_sud(joueur.global_position) else ""
+	if arret == "":
+		histoire.call("_au_reveil")
 	joueur.velocity = Vector3.ZERO
-	histoire.annoncer(String((donnees.get("alertes", {}) as Dictionary).get("malaise", "")), 7.0)
+	var alertes: Dictionary = donnees.get("alertes", {})
+	histoire.annoncer(String(alertes.get("malaise", "")) if arret == "" else String(alertes.get("malaise_sud", "%s")) % arret, 7.0)
 	var jour := create_tween()
 	jour.tween_interval(0.6)
 	jour.tween_property(_voile, "color:a", 0.0, 1.2)
@@ -455,7 +459,7 @@ func _agir() -> void:
 	elif _passant_proche() != null and not bagarre.menacant():
 		mendier(_passant_proche())
 	else:
-		transports.fermer_les_yeux()
+		transports.choisir_le_reveil()
 
 
 ## Ouvre le sac, ou la boutique d'un commerçant.
@@ -794,7 +798,7 @@ func _input(event: InputEvent) -> void:
 	elif touche == KEY_B and _commercant() != "":
 		ouvrir(_commercant())
 	elif touche == KEY_B:
-		transports.fermer_les_yeux()
+		transports.choisir_le_reveil()
 	elif touche == KEY_G and not malaise:
 		if not bagarre.accepter() and _passant_proche() != null and not bagarre.menacant():
 			mendier(_passant_proche())
