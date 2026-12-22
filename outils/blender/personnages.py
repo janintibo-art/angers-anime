@@ -231,6 +231,39 @@ def construire_maillage(p):
         m.boule((0, -0.12, 1.72), (0.085, 0.08, 0.075), cheveux, "tete", 10, 8)
         for sx in (1, -1):
             m.tube((sx * 0.02, -0.15, 1.70), (sx * 0.10, -0.13, 1.79), 0.008, 0.006, p.get("accent2", 0xC8A040), "tete", 5)
+    elif coiffure == "magicien":
+        # Dédé Vingtfaces : chapeau de magicien étoilé à la pointe pliée, mèches sur la nuque.
+        feutre, etoile = p.get("accent", 0x2D3A7A), p.get("accent2", 0xF2C94C)
+        m.tube((0, -0.02, 1.665), (0, -0.02, 1.690), 0.285, 0.275, feutre, "tete", 18)
+        m.tube((0, -0.02, 1.685), (0, -0.03, 1.930), 0.172, 0.085, feutre, "tete", 14)
+        m.boule((0, -0.03, 1.930), (0.085, 0.085, 0.070), feutre, "tete", 12, 8)
+        m.tube((0, -0.03, 1.940), (0.075, -0.09, 2.080), 0.078, 0.038, feutre, "tete", 10)
+        m.tube((0.075, -0.09, 2.080), (0.175, -0.11, 2.075), 0.040, 0.0, feutre, "tete", 8)
+        m.tube((0, -0.02, 1.690), (0, -0.022, 1.725), 0.176, 0.166, etoile, "tete", 14)
+        for a, z in ((1.2, 1.79), (1.95, 1.86), (2.7, 1.78), (0.35, 1.83), (4.2, 1.80), (5.1, 1.87)):
+            r = 0.172 - (z - 1.685) * 0.355
+            m.boule((r * math.cos(a), -0.024 + r * math.sin(a), z), (0.020, 0.020, 0.020), etoile, "tete", 6, 4)
+        for k in range(6):
+            x = -0.125 + k * 0.05
+            m.tube((x, -0.12, 1.56), (x * 1.25, -0.18, 1.38 - 0.02 * (k % 2)), 0.05, 0.0, cheveux, "tete", 6)
+    elif coiffure == "chat":
+        # Maud Trame : carré court et serre-tête à oreilles de chat.
+        m.boule((0, -0.03, 1.50), (0.176, 0.168, 0.125), cheveux, "tete", 14, 8, garder=lambda co: co.y < 0.075)
+        for sx in (1, -1):
+            m.tube((sx * 0.150, 0.045, 1.60), (sx * 0.158, 0.070, 1.40), 0.045, 0.012, cheveux, "tete", 6, 0.7)
+        noir = 0x24202E
+        for k in range(10):
+            a0, a1 = math.pi * k / 10, math.pi * (k + 1) / 10
+            m.tube((0.176 * math.cos(a0), -0.01, 1.575 + 0.185 * math.sin(a0)), (0.176 * math.cos(a1), -0.01, 1.575 + 0.185 * math.sin(a1)), 0.012, 0.012, noir, "tete", 5)
+        for sx in (1, -1):
+            m.tube((sx * 0.092, -0.01, 1.715), (sx * 0.128, -0.01, 1.850), 0.056, 0.0, noir, "tete", 8, 0.55)
+            m.tube((sx * 0.092, 0.012, 1.720), (sx * 0.122, 0.010, 1.818), 0.036, 0.0, p.get("accent", 0xF07CA8), "tete", 8, 0.45)
+    if p.get("barbe"):
+        # Longue barbe en pointe, qui bouge avec la tête.
+        m.boule((0, 0.085, 1.450), (0.105, 0.070, 0.062), cheveux, "tete", 12, 8)
+        m.tube((0, 0.095, 1.455), (0, 0.150, 1.235), 0.088, 0.0, cheveux, "tete", 10, 0.62)
+        for sx in (1, -1):
+            m.tube((sx * 0.055, 0.090, 1.450), (sx * 0.060, 0.135, 1.300), 0.045, 0.0, cheveux, "tete", 7, 0.7)
     if p.get("perche"):
         # Perche à selfie tenue dans la main droite, téléphone au bout.
         m.tube((-0.247, 0.04, 0.745), (-0.30, 0.55, 1.55), 0.012, 0.010, 0x2A2A30, "avant_bras_D", 6)
@@ -252,6 +285,15 @@ def construire_maillage(p):
         for sx in (1, -1):
             m.tube((sx * 0.062, 0.148, 1.545), (sx * 0.062, 0.156, 1.545), 0.047, 0.047, p["lunettes"], "tete", 12)
         m.tube((-0.02, 0.152, 1.545), (0.02, 0.152, 1.545), 0.008, 0.008, p["lunettes"], "tete", 5)
+    if p.get("montures"):
+        # Lunettes à verres clairs : un cercle fin autour de chaque œil, qui reste visible.
+        for sx in (1, -1):
+            for k in range(12):
+                a0, a1 = 2 * math.pi * k / 12, 2 * math.pi * (k + 1) / 12
+                m.tube((sx * 0.062 + 0.050 * math.cos(a0), 0.156, 1.550 + 0.052 * math.sin(a0)),
+                       (sx * 0.062 + 0.050 * math.cos(a1), 0.156, 1.550 + 0.052 * math.sin(a1)), 0.0062, 0.0062, p["montures"], "tete", 5)
+            m.tube((sx * 0.111, 0.152, 1.555), (sx * 0.150, 0.030, 1.560), 0.006, 0.006, p["montures"], "tete", 5)
+        m.tube((-0.014, 0.158, 1.555), (0.014, 0.158, 1.555), 0.006, 0.006, p["montures"], "tete", 5)
     if p.get("moustache"):
         for sx in (1, -1):
             m.tube((0, 0.148, 1.497), (sx * 0.055, 0.14, 1.487), 0.014, 0.004, cheveux, "tete", 6)
@@ -420,6 +462,11 @@ PERSONNAGES = {
                     tablier=0x3F7A4A, manches_courtes=True, iris=0x2A1E1A),
     "vendeuse": dict(peau=0xF2D2B8, haut=0x26262C, bas=0x26262C, cheveux=0x3A4E9A, coiffure="queue", accent=0xE8B830,
                      lunettes=0xE8B830, jupe=True, chaussette=0x26262C, col=0xF2F2F2, iris=0x5A7A9A),
+    # Les deux vendeurs (fictifs) chez qui le roi trouve de quoi s'armer.
+    "rolistre": dict(peau=0xF2C9A5, haut=0x6A2E6E, bas=0x3A3A48, cheveux=0x9A7048, coiffure="magicien", accent=0x2D3F8A, accent2=0xF2C94C,
+                     barbe=True, moustache=True, montures=0xE0B040, col=0xF2E6D0, chaussure=0x4A2A20, iris=0x3A6A4A),
+    "mangaka": dict(peau=0xFFE0C8, haut=0x2E2A3E, bas=0xF07CA8, cheveux=0x3C8CE0, coiffure="chat", accent=0xF07CA8, montures=0xD83A3A,
+                    jupe=True, chaussette=0x2E2A3E, col=0xF6F4EE, chaussure=0xF2F2F2, iris=0x8A3BB0),
     # Quête Q03 (fictifs) : Clovis Click l'influenceur, et les trois passants interviewés.
     "clovis": dict(peau=0xF6D6BE, haut=0xF2F2F2, bas=0x26262C, cheveux=0x1E1A22, coiffure="houppe", accent=0x3CF0C8, accent2=0xF26BD0,
                    col=0xF26BD0, chaussure=0xF2F2F2, iris=0x3CC8F0, perche=True, lunettes=0xF26BD0),

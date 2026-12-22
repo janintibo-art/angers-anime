@@ -926,6 +926,106 @@
       ],
       "verbe": "regarder",
       "objet": true
+    },
+    "dede": {
+      "nom": "Dédé Vingtfaces",
+      "modele": "rolistre",
+      "hauteur": 1.75,
+      "piece": "commerce_jeux",
+      "place": [
+        7.9,
+        5.4
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:dette_dede",
+          "dialogue": "dede_fache"
+        },
+        {
+          "si": "drapeau:vol_epee",
+          "dialogue": "dede_doute"
+        },
+        {
+          "si": [
+            "drapeau:achat_epee",
+            "pas_drapeau:dede_client_vu"
+          ],
+          "dialogue": "dede_client"
+        },
+        {
+          "si": "drapeau:vu_dede",
+          "dialogue": "dede_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "dede_accueil"
+        }
+      ]
+    },
+    "maud": {
+      "nom": "Maud Trame",
+      "modele": "mangaka",
+      "hauteur": 1.7,
+      "piece": "commerce_mangas",
+      "place": [
+        7.9,
+        1.7
+      ],
+      "angle": 1.5708,
+      "dialogues": [
+        {
+          "si": "drapeau:dette_maud",
+          "dialogue": "maud_fache"
+        },
+        {
+          "si": "drapeau:vol_katana",
+          "dialogue": "maud_doute"
+        },
+        {
+          "si": [
+            "drapeau:achat_katana",
+            "pas_drapeau:maud_client_vu"
+          ],
+          "dialogue": "maud_client"
+        },
+        {
+          "si": "drapeau:vu_maud",
+          "dialogue": "maud_encore"
+        },
+        {
+          "si": "",
+          "dialogue": "maud_accueil"
+        }
+      ]
+    },
+    "epee_exposee": {
+      "nom": "l'épée sans payer",
+      "objet": true,
+      "verbe": "décrocher",
+      "hauteur": 1.7,
+      "portee": 1.9,
+      "piece": "commerce_jeux",
+      "place": [
+        4.55,
+        0.7
+      ],
+      "angle": 0.0,
+      "dialogues": []
+    },
+    "katana_expose": {
+      "nom": "le katana sans payer",
+      "objet": true,
+      "verbe": "prendre",
+      "hauteur": 1.2,
+      "portee": 1.9,
+      "piece": "commerce_mangas",
+      "place": [
+        4.6,
+        6.0
+      ],
+      "angle": 0.0,
+      "dialogues": []
     }
   },
   "dialogues": {
@@ -1131,7 +1231,8 @@
       "noeuds": {
         "a": {
           "qui": "Pixel",
-          "texte": "T'as des papiers, maintenant ? La classe. Méfie-toi du type au sourire fluo sur la place du Ralliement : il vend même l'air qu'on respire."
+          "texte": "T'as des papiers, maintenant ? La classe. Méfie-toi du type au sourire fluo sur la place du Ralliement : il vend même l'air qu'on respire.",
+          "suite": "b"
         },
         "b": {
           "qui": "René",
@@ -1879,7 +1980,8 @@
       "noeuds": {
         "a": {
           "qui": "Pixel",
-          "texte": "J'ai signé le contrat de Clovis avec ma plus belle fiente. Pas la peine de me remercier, un croissant suffira."
+          "texte": "J'ai signé le contrat de Clovis avec ma plus belle fiente. Pas la peine de me remercier, un croissant suffira.",
+          "suite": "b"
         },
         "b": {
           "qui": "René",
@@ -1892,7 +1994,8 @@
       "noeuds": {
         "a": {
           "qui": "Clovis Click",
-          "texte": "Hé, le cosplay ! Reviens quand tu existeras officiellement. Pas de papiers, pas de partenariat."
+          "texte": "Hé, le cosplay ! Reviens quand tu existeras officiellement. Pas de papiers, pas de partenariat.",
+          "suite": "b"
         },
         "b": {
           "qui": "René",
@@ -2099,7 +2202,8 @@
       "noeuds": {
         "a": {
           "qui": "Clovis Click",
-          "texte": "Mes abonnés te réclament. Non je rigole, ils te détestent. Enfin, ils t'adorent en te détestant. C'est le top, en vrai."
+          "texte": "Mes abonnés te réclament. Non je rigole, ils te détestent. Enfin, ils t'adorent en te détestant. C'est le top, en vrai.",
+          "suite": "b"
         },
         "b": {
           "qui": "René",
@@ -3011,7 +3115,8 @@
       "noeuds": {
         "a": {
           "qui": "Firmin, le souffleur",
-          "texte": "Psst… Dans une pièce, on pose la question, puis on tergiverse, puis on tombe. Dans la vôtre, si elle est sincère : on naît, on vit, on conclut. Toujours dans cet ordre."
+          "texte": "Psst… Dans une pièce, on pose la question, puis on tergiverse, puis on tombe. Dans la vôtre, si elle est sincère : on naît, on vit, on conclut. Toujours dans cet ordre.",
+          "suite": "b"
         },
         "b": {
           "qui": "René",
@@ -3379,6 +3484,304 @@
           "texte": "Un trône vide est toujours une invitation. Méfions-nous des invitations."
         }
       }
+    },
+    "dede_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dédé",
+          "texte": "Bienvenue aux Dés Pipés ! Oh là. C'est de la vraie maille, ça ? Vous êtes maître de jeu ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je suis maître tout court. Duc d'Anjou, roi de Naples. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« À quoi joue-t-on, céans ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Dédé",
+          "texte": "Roi de Naples ! Personnage de niveau vingt, alors. Et vous restez dans le rôle jusque dans les magasins. Respect.",
+          "suite": "d1"
+        },
+        "d1": {
+          "qui": "René",
+          "texte": "Vingt ? J'ai quarante-sept ans, mon ami.",
+          "suite": "e"
+        },
+        "c2": {
+          "qui": "Dédé",
+          "texte": "Là, sur la table, on conquiert une île en échangeant des moutons. Des amitiés de vingt ans y sont mortes mardi dernier.",
+          "suite": "d2"
+        },
+        "d2": {
+          "qui": "René",
+          "texte": "J'ai fait cela en vrai, avec Naples. Les moutons étaient mieux gardés.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Dédé",
+          "texte": "L'épée au mur s'appelle Coup Critique. Cent quarante-neuf euros. Réplique décorative, interdite de port en ville.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "Une épée qu'on ne porte pas. Et vos chaises, on s'assied dessus, ou c'est décoratif aussi ?",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Dédé",
+          "texte": "Regardez, mais n'y touchez pas quand je range mes boîtes. Je sens ces choses-là. Enfin… presque toujours.",
+          "effets": [
+            "drapeau:vu_dede"
+          ]
+        }
+      }
+    },
+    "dede_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dédé",
+          "texte": "Ce soir, initiation. Il nous manque un barde.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "J'ai écrit des poèmes, et un traité sur les tournois.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Dédé",
+          "texte": "Un barde et un arbitre ! Dix-neuf heures. Apportez des chips."
+        }
+      }
+    },
+    "dede_client": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dédé",
+          "texte": "Coup Critique vous va bien. Mais rappelez-vous : décorative. Si la police demande, c'est un parapluie.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Un parapluie. Bien. Et s'il pleut ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Dédé",
+          "texte": "Alors là, échec critique.",
+          "effets": [
+            "drapeau:dede_client_vu",
+            "drapeau:vu_dede"
+          ]
+        }
+      }
+    },
+    "dede_doute": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dédé",
+          "texte": "On m'a volé Coup Critique. En plein jour ! Vous n'auriez rien vu, vous qui êtes chevalier ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Rien. Mais je compatis. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Un roi ne dénonce personne. »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Dédé",
+          "texte": "Merci. Vous, au moins, vous avez une tête honnête."
+        },
+        "c2": {
+          "qui": "Dédé",
+          "texte": "Vous savez donc quelque chose ! Non… Je m'égare. Je lis trop de romans noirs."
+        }
+      }
+    },
+    "dede_fache": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dédé",
+          "texte": "Cent quarante-neuf euros, au comptoir. Ensuite, on reparlera de courtoisie.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "L'addition arrive toujours plus vite que les renforts."
+        }
+      }
+    },
+    "maud_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maud",
+          "texte": "Bonjour. Nouveautés au milieu. On ne corne pas les pages et on ne mouille pas son doigt.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Vos livres s'ouvrent à l'envers. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Pourquoi ont-ils tous de si grands yeux ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Maud",
+          "texte": "Ils s'ouvrent dans le bon sens. C'est vous qui êtes à l'envers.",
+          "suite": "d1"
+        },
+        "d1": {
+          "qui": "René",
+          "texte": "C'est ce que disait mon confesseur.",
+          "suite": "e"
+        },
+        "c2": {
+          "qui": "Maud",
+          "texte": "Pour voir venir la fin. Les vôtres sont minuscules. C'est quoi, votre style ? Réaliste ?",
+          "suite": "d2"
+        },
+        "d2": {
+          "qui": "René",
+          "texte": "On me le reproche beaucoup, depuis mon réveil.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Maud",
+          "texte": "Le katana du fond, c'est le Sabre d'Encre. Celui de l'enseigne. Deux cent dix-neuf euros, petit chat compris.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "Une lame courbe, un fourreau laqué, et un chat. Vos forgerons ont de l'humour.",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Maud",
+          "texte": "Je vous laisse regarder. J'ai un tome quarante-sept à finir. Ne me dérangez que si ça brûle.",
+          "effets": [
+            "drapeau:vu_maud"
+          ]
+        }
+      }
+    },
+    "maud_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maud",
+          "texte": "Je vous ai mis une série de côté : un roi qui se réveille dans le futur. Vingt-trois tomes.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Et il rentre chez lui, à la fin ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Maud",
+          "texte": "Je ne raconte jamais la fin. C'est une question d'honneur."
+        }
+      }
+    },
+    "maud_client": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maud",
+          "texte": "Le Sabre d'Encre vous va bien. On dirait le tome huit, quand le vieux maître sort de sa retraite.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Vieux ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Maud",
+          "texte": "C'est le meilleur personnage.",
+          "effets": [
+            "drapeau:maud_client_vu",
+            "drapeau:vu_maud"
+          ]
+        }
+      }
+    },
+    "maud_doute": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maud",
+          "texte": "Quelqu'un a pris le Sabre d'Encre. Dans mon dos. En plein duel final, en plus.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Quel duel ? »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Quelle époque… »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Maud",
+          "texte": "Celui du tome quarante-sept. Ne me dites rien, je n'ai pas fini."
+        },
+        "c2": {
+          "qui": "Maud",
+          "texte": "À qui le dites-vous. On ne peut même plus lire tranquille."
+        }
+      }
+    },
+    "maud_fache": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maud",
+          "texte": "Deux cent dix-neuf euros. Le chat, lui, vous pardonne. Pas moi.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Il est donc plus noble que nous deux."
+        }
+      }
     }
   },
   "objets": {
@@ -3685,13 +4088,10 @@
       ]
     },
     "voiture_garee": {
-      "nom": "le carrosse sans chevaux",
+      "nom": "la portière du carrosse",
       "rayon": 3.0,
-      "repliques": [
-        "René : « Je frappe à la vitre. Pas de cocher, pas de chevaux. Où met-on le foin ? »",
-        "René : « Du fer peint, des roues molles, et une odeur d'enfer. Pourtant tout le monde en veut un. »",
-        "René : « Il dort au bord de la rue comme un gros chien. Je ne le réveillerai pas. »"
-      ]
+      "verbe": "essayer",
+      "action": "fouiller"
     },
     "arbre": {
       "nom": "l'arbre",

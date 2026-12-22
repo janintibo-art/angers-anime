@@ -590,7 +590,7 @@ func _mot_reputation() -> String:
 		return "respecté"
 	if reputation >= 0:
 		return "intrigant"
-	return "« un peu vendu »"
+	return "« un peu voyou »" if survie.larcin.delits > 0 else "« un peu vendu »"
 
 
 ## Au-dessus des passants proches du studio, des compteurs d'abonnés s'allument pendant Q03.
@@ -1120,8 +1120,11 @@ func agir() -> bool:
 		arret_demande = true
 		annoncer("Arrêt demandé. Le tram vous déposera au prochain arrêt.", 4.0)
 		return true
+	if survie.larcin.en_cours():
+		survie.larcin.arreter()
+		return true
 	if proche != "":
-		return parler()
+		return survie.larcin.decrocher(proche) or parler()
 	if joueur.get("assis"):
 		joueur.call("se_lever")
 		return true
@@ -1133,6 +1136,10 @@ func agir() -> bool:
 	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(sorte, {})
 	if String(fiche.get("action", "")) == "asseoir":
 		return _s_asseoir(fiche)
+	if String(fiche.get("action", "")) == "fouiller":
+		survie.larcin.essayer_voiture(curiosite[1])
+		_examinee(sorte)
+		return true
 	var repliques: Array = fiche.get("repliques", [])
 	if repliques.is_empty():
 		return false
@@ -1153,11 +1160,16 @@ func agir() -> bool:
 		(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-d.x, -d.z)
 	if fiche.has("geste"):
 		joueur.call("geste", String(fiche["geste"]))
+	_examinee(sorte)
+	return true
+
+
+## Première fois qu'on examine cette sorte de chose : le journal les compte.
+func _examinee(sorte: String) -> void:
 	if not vus.has(sorte):
 		vus[sorte] = true
 		_rafraichir()
 		sauvegarder()
-	return true
 
 
 ## S'assoit sur le banc proche, face à la rue. On se relève en bougeant ou en rappuyant sur E.
@@ -1177,10 +1189,7 @@ func _s_asseoir(fiche: Dictionary) -> bool:
 		var n := int(_tour.get("banc", 0))
 		_tour["banc"] = n + 1
 		annoncer(String(repliques[n % repliques.size()]), 5.5)
-	if not vus.has("banc"):
-		vus["banc"] = true
-		_rafraichir()
-		sauvegarder()
+	_examinee("banc")
 	return true
 
 
@@ -1354,6 +1363,7 @@ func _process(delta: float) -> void:
 	if piece != _piece_vue:
 		_piece_vue = piece
 		_peupler(piece)
+		survie.larcin.garnir(piece)
 		# Un objectif qui demande d'entrer quelque part.
 		var q_id := quete_active()
 		if piece != "" and String(objectif_courant(q_id).get("piece", "")) == piece:
@@ -1374,8 +1384,11 @@ func _process(delta: float) -> void:
 	var mieux := PORTEE
 	if libre and a_bord == null:
 		for id in pnj:
+			if not (pnj[id] as Node3D).visible:
+				continue   # l'arme n'est plus sur son mur
 			var d := (pnj[id] as Node3D).global_position.distance_to(joueur.global_position)
-			if d < mieux:
+			var fiche_i: Dictionary = (donnees["pnj"] as Dictionary).get(id, {})
+			if d < minf(mieux, float(fiche_i.get("portee", PORTEE))):
 				mieux = d
 				proche = id
 	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
@@ -1389,6 +1402,8 @@ func _process(delta: float) -> void:
 			action = "descendre du tram"
 		else:
 			action = "(arrêt demandé)" if arret_demande else "demander l'arrêt"
+	elif survie.larcin.en_cours():
+		action = survie.larcin.verbe_arret()
 	elif proche != "":
 		var fiche_p: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(proche, {})
 		action = "%s %s" % [String(fiche_p.get("verbe", "parler à")), String(fiche_p.get("nom", proche))]
@@ -1606,6 +1621,8 @@ func _rafraichir() -> void:
 			ligne += " (%d/%d)" % [_compte(id, o), int(o["compte"])]
 		panneau_objectif.text = "%s\n▸ %s" % [String(_quete(id).get("titre", "")), ligne]
 	if not (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()):
+		if survie.equipement.portee != "":
+			panneau_objectif.text += "\nR : dégainer, rengainer   Clic gauche : frapper"
 		panneau_objectif.text += "\nI : sac   J : journal   N : noms des lieux   M : son   F1 : aide"
 	texte_journal.text = _texte_journal()
 	_maj_studio()
@@ -1640,6 +1657,8 @@ func _texte_journal() -> String:
 	t += "\nSceaux temporels : %d sur %d\n" % [sceaux, (donnees.get("sceaux", []) as Array).size()]
 	if quetes.has("Q03"):
 		t += "Réputation sur la place : %s (%+d)\n" % [_mot_reputation(), reputation]
+	if survie.larcin.delits > 0:
+		t += "Casier de ce siècle : %d délit%s signalé%s\n" % [survie.larcin.delits, "s" if survie.larcin.delits > 1 else "", "s" if survie.larcin.delits > 1 else ""]
 	var noms: Dictionary = donnees.get("objets", {})
 	var liste := PackedStringArray()
 	for cle in noms:
@@ -1683,6 +1702,7 @@ func annoncer(phrase: String, duree := 4.0) -> void:
 	if phrase == "":
 		return
 	bandeau.text = phrase
+	Sons.dire_annonce(phrase)
 	# Une nouvelle phrase remplace la précédente : sans cela, la fin de l'ancienne effaçait la nouvelle.
 	if _tween_bandeau:
 		_tween_bandeau.kill()

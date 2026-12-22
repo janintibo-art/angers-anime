@@ -5,6 +5,7 @@ extends Node3D
 ## chargement couvre le passage, et la pièce n'est construite qu'à la première visite.
 
 const Tas := preload("res://scripts/maillage.gd")
+const Echoppes := preload("res://scripts/echoppes.gd")
 const ALTITUDE := 500.0
 
 ## Mis à vrai par le test automatique des murs, pour que les portes ne téléportent pas.
@@ -291,7 +292,7 @@ func _construire(id: String) -> Node3D:
 		_logis_royal(t, lampes)
 	elif id.begins_with("commerce"):
 		milieu = 3.5
-		_commerce(t, lampes, String(portes[id].get("type", "boutique")))
+		_commerce(t, lampes, String(portes[id].get("type", "boutique")), piece)
 	elif id == "cathedrale":
 		milieu = 20.0
 		_cathedrale(t, lampes)
@@ -881,12 +882,14 @@ func _table_ronde(t: Tas, x: float, z: float, bois: Color) -> void:
 
 
 ## Petit commerce de 9 m sur 7 : vitrine côté rue, comptoir, rayons selon le métier.
-func _commerce(t: Tas, lampes: Array[Vector3], type: String) -> void:
+func _commerce(t: Tas, lampes: Array[Vector3], type: String, piece: Node3D) -> void:
 	var h := 3.3
 	var murs := {"boulangerie": Color(0.96, 0.90, 0.74), "librairie": Color(0.80, 0.84, 0.76), "cafe": Color(0.86, 0.72, 0.58),
 			"fleuriste": Color(0.90, 0.94, 0.88), "epicerie": Color(0.94, 0.88, 0.76), "boutique": Color(0.92, 0.90, 0.92)}
 	var sols := {"boulangerie": Color(0.72, 0.60, 0.50), "librairie": Color(0.55, 0.40, 0.28), "cafe": Color(0.42, 0.32, 0.26),
 			"fleuriste": Color(0.62, 0.64, 0.62), "epicerie": Color(0.70, 0.62, 0.52), "boutique": Color(0.66, 0.60, 0.56)}
+	murs.merge(Echoppes.MURS)
+	sols.merge(Echoppes.SOLS)
 	var mur: Color = murs.get(type, Color(0.92, 0.90, 0.86))
 	var contour := PackedVector2Array([Vector2(0, 0), Vector2(9, 0), Vector2(9, 7), Vector2(0, 7)])
 	_salle(t, contour, h, mur, sols.get(type, Color(0.6, 0.55, 0.5)), Color(0.95, 0.94, 0.90))
@@ -902,7 +905,11 @@ func _commerce(t: Tas, lampes: Array[Vector3], type: String) -> void:
 		lampes.append(Vector3(x, h - 0.9, 3.5))
 	var bois := Color(0.55, 0.40, 0.27)
 	var blanc := Color(0.96, 0.95, 0.92)
-	if type == "boulangerie":
+	if type == "jeux":
+		Echoppes.jeux(self, t, piece)
+	elif type == "mangas":
+		Echoppes.mangas(self, t, piece)
+	elif type == "boulangerie":
 		var pains := [Color(0.80, 0.56, 0.28), Color(0.72, 0.46, 0.22), Color(0.88, 0.68, 0.36), Color(0.62, 0.38, 0.20)]
 		_comptoir(t, Vector3(6.2, 0, 3.5), 4.6, Color(0.86, 0.78, 0.62), Color(0.75, 0.88, 0.92))
 		for k in 9:

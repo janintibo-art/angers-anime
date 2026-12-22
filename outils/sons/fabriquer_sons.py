@@ -498,6 +498,106 @@ def pieces():
     return s
 
 
+def lame(sortir=True):
+    """Une lame qui glisse dans son fourreau : le chant du métal monte quand elle sort,
+    descend et se ferme d'un petit choc quand elle rentre."""
+    r = np.random.default_rng(71 if sortir else 72)
+    duree = 0.95 if sortir else 0.5
+    t = t_(duree)
+    n = len(t)
+    glisse = 0.26 if sortir else 0.30
+    x = np.clip(t / glisse, 0, 1)
+    frotte = passe_haut(r.normal(0, 1, n), 2600) * np.where(t < glisse, np.sin(np.pi * x) ** 0.7, 0) * 0.5
+    chant = np.zeros(n)
+    for k, f in enumerate((2350, 3480, 4710, 6240)):
+        glissement = f * (0.86 + 0.14 * x) if sortir else f * (1.0 - 0.16 * x)
+        phase = 2 * np.pi * np.cumsum(glissement) / SR
+        force = x ** 1.5 * np.exp(-np.maximum(0, t - glisse) * (5 + 2.2 * k)) if sortir else (1 - x) * 0.5
+        chant += np.sin(phase + k) * force / (k + 1.6)
+    s = frotte + chant * 0.6
+    if not sortir:
+        i = int(glisse * SR)
+        m = n - i
+        s[i:] += passe_bas(r.normal(0, 1, m), 1800) * np.exp(-np.arange(m) / SR * 45) * 1.6
+    return s * np.minimum(1.0, (n - np.arange(n)) / (0.03 * SR))
+
+
+def fendre():
+    """L'air fendu par la lame : un souffle dont la hauteur monte puis retombe."""
+    r = np.random.default_rng(73)
+    t = t_(0.42)
+    n = len(t)
+    b = r.normal(0, 1, n)
+    grave, moyen, clair = passe_bas(b, 700), passe_bas(passe_haut(b, 700), 1900), passe_haut(b, 2400)
+    x = t / t[-1]
+    bosse = np.exp(-((x - 0.42) / 0.17) ** 2)
+    pointe = np.exp(-((x - 0.45) / 0.09) ** 2)
+    return grave * bosse * 0.9 + moyen * bosse * 1.2 + clair * pointe * 0.7
+
+
+def alarme():
+    """Alarme de voiture de dessin animé : deux notes qui se chamaillent, puis un klaxon vexé."""
+    morceaux = []
+    for k in range(7):
+        t = t_(0.24)
+        f = 940 if k % 2 == 0 else 700
+        s = sum(np.sin(2 * np.pi * f * h * t) / h for h in (1, 3, 5))
+        morceaux.append(s * np.minimum(1, np.minimum(t, t[-1] - t) / 0.008))
+    morceaux.append(np.zeros(int(0.12 * SR)))
+    for d in (0.16, 0.5):
+        t = t_(d)
+        s = sum(np.sin(2 * np.pi * f * h * t) / h for f in (392, 494) for h in (1, 2, 3, 4))
+        morceaux.append(s * 0.8 * np.minimum(1, np.minimum(t, t[-1] - t) / 0.01))
+        morceaux.append(np.zeros(int(0.08 * SR)))
+    return passe_bas(np.concatenate(morceaux), 4200)
+
+
+def cliquetis(instants, graine, coupure=2600, creux=0.0):
+    """Une suite de petits chocs mécaniques ; `creux` ajoute un coup sourd au dernier."""
+    r = np.random.default_rng(graine)
+    s = np.zeros(int((instants[-1] + 0.35) * SR))
+    for i in instants:
+        m = int(0.05 * SR)
+        choc = passe_bas(r.normal(0, 1, m), coupure) * np.exp(-np.arange(m) / SR * 130)
+        choc += np.sin(2 * np.pi * (1250 + 500 * r.random()) * np.arange(m) / SR) * np.exp(-np.arange(m) / SR * 95) * 0.4
+        d = int(i * SR)
+        s[d:d + m] += choc * (0.7 + 0.3 * r.random())
+    if creux:
+        coup = grosse(82, 0.26, creux)
+        d = int(instants[-1] * SR)
+        s[d:d + len(coup)] += coup[:len(s) - d]
+    return s
+
+
+def fouille():
+    """Une main qui farfouille : tissu froissé, bricoles qui s'entrechoquent."""
+    r = np.random.default_rng(76)
+    n = int(0.7 * SR)
+    t = np.arange(n) / SR
+    froisse = passe_bas(passe_haut(r.normal(0, 1, n), 500), 3200)
+    vagues = np.zeros(n)
+    for centre in (0.10, 0.27, 0.47):
+        vagues += np.exp(-((t - centre) / 0.055) ** 2) * (0.6 + 0.4 * r.random())
+    s = froisse * vagues
+    petit = cliquetis([0.06, 0.18, 0.33, 0.36], 77, 4200) * 0.35
+    m = min(n, len(petit))
+    s[:m] += petit[:m]
+    return s * np.minimum(1.0, (n - np.arange(n)) / (0.05 * SR))
+
+
+def guet():
+    """« ! » : deux cordes pincées qui grincent ensemble, on vient de se faire voir."""
+    s = np.zeros(int(0.8 * SR))
+    for k, (note, force) in enumerate(((3, 1.0), (9, 0.9), (14, 0.8))):
+        son = corde(note_hz(note), 0.7, force, 0.55, graine=80 + k)
+        d = int(0.018 * k * SR)
+        m = min(len(son), len(s) - d)
+        s[d:d + m] += son[:m]
+    coup = grosse(110, 0.2, 0.5)
+    s[:len(coup)] += coup
+    return s
+
+
 def main():
     dossier = sys.argv[1] if len(sys.argv) > 1 else "sons"
     voulus = sys.argv[2:]
@@ -525,6 +625,15 @@ def main():
         ("papier", papier, False, None),
         ("manger", manger, False, None),
         ("pieces", pieces, False, None),
+        ("degainer", lambda: lame(True), False, reverb),
+        ("rengainer", lambda: lame(False), False, None),
+        ("fendre", fendre, False, None),
+        ("alarme", alarme, False, reverb),
+        ("portiere", lambda: cliquetis([0.02, 0.06, 0.19], 74, 2000, 0.9), False, None),
+        ("poignee", lambda: cliquetis([0.02, 0.07, 0.24, 0.29], 75), False, None),
+        ("fouille", fouille, False, None),
+        ("guet", guet, False, reverb),
+        ("de", lambda: cliquetis([0.02, 0.15, 0.25, 0.33, 0.39, 0.43], 78, 3400), False, None),
         ("saut", lambda: pas(90) * 0.6, False, None),
         ("atterrissage", lambda: np.concatenate([pas(91) + pas(92), np.zeros(1000)]), False, None),
     ]

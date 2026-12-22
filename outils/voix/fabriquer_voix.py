@@ -12,6 +12,7 @@ import hashlib, io, json, os, re, subprocess, sys, wave
 from piper import PiperVoice, SynthesisConfig
 
 # Personnage -> (voix, locuteur, lenteur, hauteur). Hauteur > 1 : voix plus aiguë (et plus rapide).
+# Une liste : plusieurs voix se partagent les répliques (les passants).
 DISTRIBUTION = {
     "Narrateur": ("siwis-medium", None, 1.12, 1.0),
     "René": ("upmc-medium", 1, 1.12, 0.94),
@@ -32,8 +33,15 @@ DISTRIBUTION = {
     "Firmin, le souffleur": ("mls-medium", 52, 1.0, 1.0),
     "Monsieur Rillaud": ("mls-medium", 13, 1.0, 1.0),
     "L'imprimante": ("mls-medium", 0, 1.1, 0.8),
+    "Dédé": ("mls-medium", 10, 0.95, 1.0),
+    "Maud": ("mls-medium", 29, 0.95, 1.04),
+    "Voix du tram": ("siwis-medium", None, 1.05, 1.0),
+    "Passant": [("mls-medium", l, 0.95, 1.0) for l in (116, 40, 28, 42)],
+    "Passante": [("mls-medium", l, 0.95, 1.0) for l in (113, 23, 48, 95)],
 }
 DEFAUT = ("mls-medium", 0, 1.0, 1.0)
+# Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
+ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
 
 
 def empreinte(qui, texte):
@@ -49,6 +57,25 @@ def a_dire(texte):
     return re.sub(r"\s+", " ", t).strip()
 
 
+def voix_de(qui, texte):
+    v = DISTRIBUTION.get(qui, DEFAUT)
+    if isinstance(v, list):
+        return v[int(empreinte(qui, texte), 16) % len(v)]
+    return v
+
+
+def annonces(objet):
+    """Les répliques des phrases affichées en bas de l'écran, où qu'elles soient dans les données."""
+    if isinstance(objet, str):
+        for ligne in objet.split("\n"):
+            m = ANNONCE.match(ligne)
+            if m and m.group(1) in DISTRIBUTION:
+                yield (m.group(1), m.group(2))
+    elif isinstance(objet, (dict, list)):
+        for o in (objet.values() if isinstance(objet, dict) else objet):
+            yield from annonces(o)
+
+
 def repliques(projet):
     d = json.load(open(os.path.join(projet, "donnees/histoire.json"), encoding="utf-8"))
     vues = []
@@ -59,6 +86,8 @@ def repliques(projet):
                 continue
             if texte.strip() and texte != "…":
                 vues.append((qui, texte))
+    survie = json.load(open(os.path.join(projet, "donnees/survie.json"), encoding="utf-8"))
+    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), survie]))
     # La cinématique d'ouverture : « Nom : « réplique » », ou une phrase de narrateur.
     cine = open(os.path.join(projet, "scripts/cinematique.gd"), encoding="utf-8").read()
     for phrase in re.findall(r'_dire\("((?:[^"\\]|\\.)+)"\)', cine):
@@ -82,7 +111,7 @@ def main():
     voix = {}
     gardees = set()
     for qui, texte in repliques(projet):
-        nom, locuteur, lenteur, hauteur = DISTRIBUTION.get(qui, DEFAUT)
+        nom, locuteur, lenteur, hauteur = voix_de(qui, texte)
         if nom not in voix:
             voix[nom] = PiperVoice.load(os.path.join(dossier_voix, "fr_FR-%s.onnx" % nom))
         fichier = os.path.join(sortie, empreinte(qui, texte) + ".ogg")

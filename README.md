@@ -63,6 +63,9 @@ PC : ZQSD (ou flèches) marcher, Maj courir, Espace sauter, souris regarder,
 F caméra libre (vol à travers tout, pour visiter), 1 à 9 aller à un lieu,
 Échap libérer la souris. En caméra libre : Espace monter, C descendre.
 
+Pendant l'histoire : E parler, prendre, fouiller, I le sac, B acheter ou vendre, G tendre la main,
+R dégainer ou rengainer, clic gauche frapper, J le journal, N cacher les noms, M couper le son, F1 l'aide.
+
 Manette : stick gauche marcher, stick droit regarder, A sauter, Y caméra libre,
 RB lieu suivant.
 

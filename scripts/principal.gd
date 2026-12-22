@@ -13,6 +13,12 @@ const Vie := preload("res://scripts/vie.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
 ## Façade du Grand Théâtre côté place du Ralliement (relevée sur le contour OpenStreetMap du bâtiment).
 const PORTE_THEATRE := {"id": "theatre", "nom": "Grand Théâtre", "x": 287.0, "z": -54.1, "nx": 0.68, "nz": -0.74}
+## Les deux boutiques (inventées) où trouver une arme, à une minute à pied du Ralliement. Portes
+## choisies comme les autres commerces : mur droit, rue piétonne dégagée, loin du mobilier.
+const PORTES_ARMES := [
+	{"id": "commerce_jeux", "nom": "Jeux Les Dés Pipés", "type": "jeux", "x": 256.99, "z": -83.26, "nx": 0.72, "nz": 0.69},
+	{"id": "commerce_mangas", "nom": "Mangas Au Sabre d'Encre", "type": "mangas", "x": 365.84, "z": -58.78, "nx": -0.73, "nz": -0.69},
+]
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 const Sons := preload("res://scripts/sons.gd")
@@ -72,9 +78,11 @@ func _ready() -> void:
 	var interieurs := Interieurs.new()
 	interieurs.name = "Interieurs"
 	add_child(interieurs)
-	# La porte du Grand Théâtre (salle inventée), sur la façade qui donne sur le Ralliement.
+	# La porte du Grand Théâtre (salle inventée), sur la façade qui donne sur le Ralliement,
+	# et les deux boutiques d'armes de collection.
 	var portes_interieurs: Array = (donnees.get("interieurs", []) as Array).duplicate()
 	portes_interieurs.append(PORTE_THEATRE)
+	portes_interieurs.append_array(PORTES_ARMES)
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# Musique, ambiances et bruitages (fabriqués par programme, libres de droits).
 	var sons := Sons.new()

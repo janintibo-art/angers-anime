@@ -6,7 +6,9 @@ extends RefCounted
 const Qualite := preload("res://scripts/qualite.gd")
 const DOSSIER := "res://modeles/"
 ## Animations de la cinématique, jouées une seule fois.
-const UNE_FOIS := ["boire", "vertige", "chute", "regarder"]
+const UNE_FOIS := ["boire", "vertige", "chute", "regarder", "degainer", "frapper"]
+## Gestes ajoutés sans refaire les deux gros modèles du roi (outils/blender/roi_gestes.py).
+const GESTES := {"roi_rene": "roi_rene_gestes"}
 
 
 static func existe(nom: String) -> bool:
@@ -89,12 +91,34 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 	var anims := modele.find_children("*", "AnimationPlayer", true, false)
 	if not anims.is_empty():
 		var anim := anims[0] as AnimationPlayer
+		if GESTES.has(nom) and existe(GESTES[nom]):
+			_ajouter_gestes(anim, GESTES[nom])
 		for cle in anim.get_animation_list():
 			anim.get_animation(cle).loop_mode = Animation.LOOP_NONE if cle in UNE_FOIS else Animation.LOOP_LINEAR
 		racine.set_meta("anim", anim)
 		if anim.has_animation("repos"):
 			anim.play("repos")
 	return racine
+
+
+## Copie les animations d'un autre fichier du même squelette. Godot a retiré de celui-ci les
+## pistes qui ne bougent pas : sans elles, les pieds pendraient. On les reprend de « repos ».
+static func _ajouter_gestes(anim: AnimationPlayer, fichier: String) -> void:
+	var scene := (load(DOSSIER + fichier + ".glb") as PackedScene).instantiate()
+	var source := scene.find_children("*", "AnimationPlayer", true, false)
+	if not source.is_empty() and anim.has_animation("repos"):
+		var repos := anim.get_animation("repos")
+		var gestes := source[0] as AnimationPlayer
+		for cle in gestes.get_animation_list():
+			# La bibliothèque est partagée entre les copies du modèle : une seule fois suffit.
+			if anim.has_animation(cle):
+				continue
+			var g := gestes.get_animation(cle)
+			for t in repos.get_track_count():
+				if g.find_track(repos.track_get_path(t), repos.track_get_type(t)) < 0:
+					repos.copy_track(t, g)
+			anim.get_animation_library("").add_animation(cle, g)
+	scene.free()
 
 
 ## Joue l'animation qui correspond à la vitesse (m/s) : repos, marche ou course.

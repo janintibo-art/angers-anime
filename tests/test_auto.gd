@@ -955,7 +955,41 @@ func _test_sons() -> void:
 
 
 ## Survie : bourse, achat, repas, revente, poubelle, manche, malaise, sauvegarde.
+## Les données se tiennent : chaque réplique peut être atteinte, chaque article existe.
+func _test_donnees(h: Node) -> void:
+	var dialogues: Dictionary = h.donnees["dialogues"]
+	for nom in dialogues:
+		var noeuds: Dictionary = dialogues[nom]["noeuds"]
+		var vus := {}
+		var pile := [String(dialogues[nom]["debut"])]
+		while not pile.is_empty():
+			var cle: String = pile.pop_back()
+			if vus.has(cle):
+				continue
+			vus[cle] = true
+			_verifier(noeuds.has(cle), "dialogue %s : réplique %s absente" % [nom, cle])
+			var n: Dictionary = noeuds.get(cle, {})
+			if n.has("suite"):
+				pile.append(String(n["suite"]))
+			for c in n.get("choix", []):
+				pile.append(String(c["vers"]))
+		_verifier(vus.size() == noeuds.size(), "dialogue %s : %d réplique(s) jamais dite(s)" % [nom, noeuds.size() - vus.size()])
+	for id in h.donnees["pnj"]:
+		for d in h.donnees["pnj"][id].get("dialogues", []):
+			_verifier(dialogues.has(d["dialogue"]), "%s : dialogue %s absent" % [id, d["dialogue"]])
+	var s: Dictionary = h.survie.donnees
+	for qui in s["boutiques"]:
+		var b: Dictionary = s["boutiques"][qui]
+		for id in b["vend"]:
+			_verifier(int(h.survie._article(id).get("prix", 0)) > 0, "%s vend %s sans prix" % [qui, id])
+		for id in b["achete"]:
+			_verifier(int(h.survie._article(id).get("valeur", 0)) > 0, "%s rachète %s sans valeur" % [qui, id])
+	for id in (s["poubelle"]["trouve"] as Array) + (s["voiture"]["trouve"] as Array):
+		_verifier(id in ["", "monnaie"] or not h.survie._article(id).is_empty(), "butin inconnu : %s" % id)
+
+
 func _test_survie(h: Node) -> void:
+	_test_donnees(h)
 	var s = h.survie
 	s.charger({})
 	_verifier(int(s.sac.get("ecu", 0)) == 12 and s.argent == 0, "la bourse de départ est fausse")
@@ -1035,6 +1069,8 @@ func _test_survie(h: Node) -> void:
 	var garde: Dictionary = h._lire_sauvegarde().get("survie", {})
 	_verifier(int(garde.get("argent", -1)) == s.argent and (garde.get("sac", {}) as Dictionary).has("ecu"), "la survie n'est pas sauvegardée")
 	print("survie testee, bourse %s" % s.euros(s.argent))
+	await _test_equipement(h)
+	await _test_voitures(h)
 
 
 ## Vues de la survie : jauges près d'un passant, poubelle, jauges basses, roi la nuit.
@@ -1069,6 +1105,14 @@ func _captures_survie(h: Node, volets: PackedStringArray) -> void:
 		await _captures_rue(h)
 	if "nuit" in volets:
 		await _captures_nuit()
+	if "echoppes" in volets:
+		await _captures_echoppes(h)
+	if "portes" in volets:
+		await _captures_portes(h)
+	if "larcin" in volets:
+		await _captures_larcin(h)
+	if "arme" in volets:
+		await _captures_arme(h)
 
 
 func _captures_rue(h: Node) -> void:
@@ -1115,3 +1159,341 @@ func _captures_nuit() -> void:
 		joueur.corps_visuel.rotation.y = joueur.lacet + float(vue[1])
 		await _image("40_nuit_" + String(vue[0]))
 	joueur.set_physics_process(true)
+
+
+## Place le roi dans une boutique, à un point local de la pièce, la caméra tournée vers `vers`.
+func _dans_la_boutique(h: Node, piece: String, ou: Vector2, vers: Vector2, images := 40) -> void:
+	if String(h.interieurs.dedans) != piece:
+		h.interieurs.entrer_direct(piece)
+		for f in 4:
+			await get_tree().process_frame
+	await _aller_salle(h.interieurs.pieces[piece], Vector3(ou.x, 0, ou.y), Vector3(vers.x, 0, vers.y))
+	joueur.corps_visuel.rotation.y = joueur.lacet
+	for f in images:
+		await get_tree().physics_frame
+
+
+## Les deux boutiques d'armes : vue depuis la porte, le mur de l'arme, le comptoir.
+func _captures_echoppes(h: Node) -> void:
+	for v in [["commerce_jeux", "entree", Vector2(2.2, 3.4), Vector2(9, 3.0)], ["commerce_jeux", "epee", Vector2(4.4, 2.6), Vector2(4.6, 0)],
+			["commerce_jeux", "comptoir", Vector2(5.4, 4.2), Vector2(7.9, 5.4)], ["commerce_jeux", "retour", Vector2(7.6, 2.6), Vector2(0, 5.4)],
+			["commerce_mangas", "entree", Vector2(2.2, 3.6), Vector2(9, 3.8)], ["commerce_mangas", "katana", Vector2(4.4, 4.9), Vector2(4.6, 7)],
+			["commerce_mangas", "comptoir", Vector2(5.6, 2.3), Vector2(7.9, 1.6)], ["commerce_mangas", "retour", Vector2(7.4, 5.0), Vector2(0, 2.0)]]:
+		await _dans_la_boutique(h, v[0], v[2], v[3])
+		await _image("41_%s_%s" % [String(v[0]).trim_prefix("commerce_"), v[1]])
+	h.interieurs.sortir_direct(true)
+
+
+## Les deux portes dans la rue.
+func _captures_portes(h: Node) -> void:
+	for id in ["commerce_jeux", "commerce_mangas"]:
+		var d: Dictionary = h.interieurs.portes[id]
+		var n := Vector3(float(d["nx"]), 0, float(d["nz"])).normalized()
+		joueur.global_position = Vector3(float(d["x"]), 0.3, float(d["z"])) + n * 4.5
+		joueur.velocity = Vector3.ZERO
+		joueur.lacet = atan2(n.x, n.z)
+		joueur.tangage = -0.05
+		for f in 40:
+			await get_tree().physics_frame
+		await _image("42_porte_" + id)
+
+
+## Le vol à l'étalage : le vendeur de dos, puis qui se retourne ; les étals, la dette, une voiture.
+func _captures_larcin(h: Node) -> void:
+	var s = h.survie
+	for v in [["commerce_jeux", "dede", Vector2(4.2, 1.25), Vector2(5.9, 0.2)], ["commerce_mangas", "maud", Vector2(4.9, 5.55), Vector2(6.6, 6.6)]]:
+		await _dans_la_boutique(h, v[0], v[2], v[3], 10)
+		_tourner_le_dos(h, v[1])
+		for f in 12:
+			await get_tree().physics_frame
+		await get_tree().process_frame
+		h.agir()
+		await get_tree().create_timer(1.4).timeout
+		await _image("43_vol_" + String(v[1]))
+		s.larcin._vendeurs[v[1]].merge({"dos": false, "depuis": 1.0}, true)
+		await get_tree().create_timer(0.5).timeout
+		await _image("44_surpris_" + String(v[1]))
+		s.larcin.arreter()
+		s.ouvrir(v[1])
+		await _image("45_etal_" + String(v[1]))
+		s.fermer()
+	s.larcin.dettes["maud"] = 21900
+	s.ouvrir("maud")
+	await _image("46_dette")
+	s.fermer()
+	s.larcin.dettes.clear()
+	h.interieurs.sortir_direct(true)
+	if await _aller_a_une_voiture(h, false):
+		h.agir()
+		await get_tree().create_timer(0.8).timeout
+		await _image("47_voiture")
+		s.larcin.arreter()
+
+
+## Le vendeur tourne le dos pour un bon moment.
+func _tourner_le_dos(h: Node, id: String, reste := 30.0) -> void:
+	h.survie.larcin._vendeurs[id] = {"dos": true, "reste": reste, "mefiance": 0.0, "prises": 0, "depuis": 1.0}
+	h.pnj[id].rotation.y = float(h.donnees["pnj"][id]["angle"]) + PI
+
+
+## Place le roi contre une voiture garée du centre, fermée ou ouverte, sans alarme.
+func _aller_a_une_voiture(h: Node, fermee: bool) -> bool:
+	var essais := 0
+	for case in h.grille:
+		for c in h.grille[case]:
+			var p: Vector3 = c[1]
+			if c[0] != "voiture_garee" or h.survie.larcin.fermee(p) != fermee or h.survie.larcin._caractere(p, 1) < 20:
+				continue
+			for k in 4:
+				var ici := p + Vector3(cos(k * PI / 2.0 + 0.4), 0, sin(k * PI / 2.0 + 0.4)) * 1.75
+				if not joueur._place_libre(ici):
+					continue
+				essais += 1
+				await _aller(ici, 0.0, 12)
+				joueur.lacet = atan2(ici.x - p.x, ici.z - p.z) + 0.5
+				await get_tree().process_frame
+				await get_tree().process_frame
+				if not h.curiosite.is_empty() and h.curiosite[0] == "voiture_garee" and (h.curiosite[1] as Vector3).distance_to(p) < 0.1:
+					return true
+			if essais > 40:
+				return false
+	return false
+
+
+## Le roi armé : l'arme à la ceinture, dégainée, le coup, et la réaction des passants.
+func _captures_arme(h: Node) -> void:
+	var s = h.survie
+	var e = s.equipement
+	for arme in ["epee", "katana"]:
+		s.ajouter(arme)
+		e.porter(arme)
+		joueur.aller_au_lieu(5)
+		joueur.bras.spring_length = 2.6
+		joueur.tangage = -0.10
+		for f in 30:
+			await get_tree().physics_frame
+		joueur.corps_visuel.rotation.y = joueur.lacet + PI * 0.80
+		await _image("48_ceinture_" + arme)
+		e.basculer()
+		await get_tree().create_timer(1.6).timeout
+		joueur.corps_visuel.rotation.y = joueur.lacet + PI * 1.15
+		await _image("49_degainee_" + arme)
+		# Au ralenti : sinon le coup est fini avant que l'image soit prise.
+		Engine.time_scale = 0.12
+		var pose: float = joueur.lacet
+		for vue in [["a", 2.6, 0.14], ["b", 2.6, 0.10]]:
+			joueur.lacet = pose
+			if vue[0] == "a":
+				e.frapper()
+			joueur.lacet = pose + float(vue[1])
+			await get_tree().create_timer(float(vue[2])).timeout
+			await _image("50_frapper_%s_%s" % [arme, vue[0]])
+		Engine.time_scale = 1.0
+		e._rengainer_vite()
+	joueur.bras.spring_length = 4.5
+	for m in principal.get_node("Vie").mobiles:
+		if m.sorte != "passant" or m.modele == null:
+			continue
+		var devant: Vector3 = -m.noeud.global_basis.z.normalized()
+		joueur.global_position = m.noeud.global_position + devant * 4.0 + Vector3(0, 0.2, 0)
+		joueur.lacet = atan2(devant.x, devant.z) + 0.35
+		joueur.tangage = -0.1
+		for f in 6:
+			await get_tree().physics_frame
+		e._changer(true)
+		Engine.time_scale = 0.3
+		await get_tree().create_timer(0.3).timeout
+		await _image("51_passants")
+		await get_tree().create_timer(0.8).timeout
+		e.frapper()
+		await get_tree().create_timer(0.42).timeout
+		await _image("52_cri")
+		Engine.time_scale = 1.0
+		break
+	for id in ["gps", "lunettes", "de20", "manga"]:
+		s.ajouter(id)
+	s.ouvrir()
+	s._utiliser_ici("de20")
+	await _image("53_sac_armes")
+	s.fermer()
+
+
+## Attend, en temps du jeu.
+func _patienter(secondes: float) -> void:
+	await get_tree().create_timer(secondes).timeout
+	await get_tree().process_frame
+
+
+## Oublie les armes et les vols, sans toucher au reste de la partie.
+func _sans_armes(h: Node, survie: Dictionary) -> void:
+	for cle in h.drapeaux.keys():
+		for mot in ["achat_", "vol_", "dette_", "dede_client", "maud_client"]:
+			if String(cle).begins_with(mot):
+				h.drapeaux.erase(cle)
+	h.survie.charger(survie)
+
+
+## Les armes : achat, port, dégainer, coup ; vol réussi, vol vu, dette, renvoi ; sauvegarde.
+func _test_equipement(h: Node) -> void:
+	var s = h.survie
+	var e = s.equipement
+	var l = s.larcin
+	_sans_armes(h, {"argent": 40000})
+	await _dans_la_boutique(h, "commerce_jeux", Vector2(4.4, 1.3), Vector2(4.5, 0), 5)
+	var mur: Node3D = h.pnj.get("epee_exposee")
+	_verifier(h.pnj.has("dede") and mur != null and mur.visible and mur.get_child_count() >= 3, "l'épée ou son vendeur manque aux Dés Pipés")
+	_verifier(h.proche == "epee_exposee", "l'épée au mur n'est pas à portée (%s)" % h.proche)
+	s.ouvrir("dede")
+	s._acheter_ici("epee")
+	s.fermer()
+	_verifier(s.argent == 40000 - 14900 and s.sac.has("epee") and e.portee == "epee" and l.pris.get("epee", "") == "achat", "l'achat de l'épée est faux")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(not mur.visible and h.proche != "epee_exposee" and not s.acheter("epee"), "l'épée achetée reste au mur")
+	e.basculer()
+	await _patienter(0.8)
+	_verifier(not e.degainee, "on dégaine dans une boutique")
+	h.interieurs.sortir_direct(true)
+	await _aller(h.lieux["reveil"], 0.0, 30)
+	e.basculer()
+	await _patienter(1.3)
+	_verifier(e.degainee and e._en_main.visible and not e._au_cote[2].visible and e._au_cote[1].visible, "l'épée ne passe pas dans la main")
+	var avant: Vector3 = joueur.global_position
+	e.frapper()
+	_verifier(e._coup > 0.0, "le coup ne part pas")
+	await _patienter(1.2)
+	_verifier(joueur.global_position.distance_to(avant) < 0.3, "frapper déplace le roi")
+	h.basculer_journal()
+	await get_tree().process_frame
+	await get_tree().process_frame
+	_verifier(not e.degainee, "la lame reste sortie devant le journal")
+	h.basculer_journal()
+	# Un passant frôlé s'enfuit en criant, une seule fois, puis retrouve son allure.
+	var m = principal.get_node("Vie").mobiles.filter(func(x): return x.sorte == "passant" and x.modele != null)[0]
+	var allure: float = m.vitesse
+	_verifier(e.effrayer(m) and not e.effrayer(m) and e.effrayer(m, "Aaah !", true) and not e.effrayer(m, "Aaah !", true), "la peur d'un passant est mal comptée")
+	_verifier(m.vitesse > allure * 2.0 and m.vitesse < allure * 2.5, "le passant effrayé ne court pas")
+	await _patienter(5.3)
+	_verifier(is_equal_approx(m.vitesse, allure), "le passant garde son allure de fuite")
+	h.sauvegarder()
+	var lu: Dictionary = h._lire_sauvegarde().get("survie", {})
+	_verifier(lu.get("arme", "") == "epee" and (lu.get("pris", {}) as Dictionary).get("epee", "") == "achat", "l'arme n'est pas sauvegardée")
+	s.charger(lu)
+	_verifier(e.portee == "epee" and l.pris.has("epee"), "l'arme n'est pas relue")
+
+	# Le vol : on ne prend rien sous les yeux de la vendeuse ; de dos, on y arrive.
+	_sans_armes(h, {})
+	var reputation: int = h.reputation
+	await _dans_la_boutique(h, "commerce_mangas", Vector2(4.6, 5.5), Vector2(4.6, 7), 5)
+	_verifier(h.proche == "katana_expose" and (h.pnj["katana_expose"] as Node3D).visible, "le katana n'est pas à portée (%s)" % h.proche)
+	l._vendeurs["maud"].merge({"dos": false, "reste": 30.0, "depuis": 2.0}, true)
+	_verifier(h.agir() and not l.en_cours(), "on vole sous les yeux de la vendeuse")
+	_tourner_le_dos(h, "maud")
+	_verifier(h.agir() and l.en_cours(), "le vol ne commence pas")
+	await _patienter(1.0)
+	_verifier(l.en_cours() and l.regard == 0, "le vol s'arrête tout seul (regard %d)" % l.regard)
+	_verifier(h.agir() and not l.en_cours(), "on ne peut pas renoncer au vol")
+	h.agir()
+	await _patienter(3.2)
+	_verifier(l._oeil_utile, "l'œil disparaît alors qu'il faut filer")
+	_verifier(l.pris.get("katana", "") == "vol" and s.sac.has("katana") and not (h.pnj["katana_expose"] as Node3D).visible, "le vol n'aboutit pas")
+	_verifier(l.dettes.is_empty() and h.reputation == reputation, "un vol discret laisse déjà une trace")
+	l._vendeurs["maud"].merge({"dos": false, "reste": 30.0, "depuis": 0.0}, true)
+	await _patienter(1.2)
+	_verifier(l.dettes.get("maud", 0) == 21900 and l.delits == 1 and h.reputation == reputation - 1, "la vendeuse ne voit pas que le katana manque")
+	_verifier(h._texte_journal().contains("Casier"), "le journal ne parle pas du délit")
+	s.ouvrir("maud")
+	s._payer_ici()
+	_verifier(l.dettes.has("maud"), "on paie sans argent")
+	s.argent = 22000
+	s._payer_ici()
+	s.fermer()
+	_verifier(l.dettes.is_empty() and s.argent == 100 and l.pris["katana"] == "achat" and l.delits == 0 and h.reputation == reputation, "payer sa dette ne l'efface pas")
+
+	# Vol parfait, puis retour avec l'arme volée à la ceinture : elle est reconnue.
+	_sans_armes(h, {})
+	h.interieurs.sortir_direct(true)
+	await _patienter(0.1)
+	await _dans_la_boutique(h, "commerce_mangas", Vector2(4.6, 5.5), Vector2(4.6, 7), 5)
+	_verifier((h.pnj["katana_expose"] as Node3D).visible, "le katana ne revient pas dans une nouvelle partie")
+	_tourner_le_dos(h, "maud")
+	h.agir()
+	await _patienter(4.0)
+	h.interieurs.sortir_direct(true)
+	await _patienter(0.2)
+	_verifier(l.pris.get("katana", "") == "vol" and l.delits == 0, "le vol parfait est dénoncé")
+	await _dans_la_boutique(h, "commerce_mangas", Vector2(5.4, 2.2), Vector2(7.9, 1.7), 5)
+	await _patienter(1.0)
+	_verifier(l.dettes.is_empty() and h.parler("maud"), "le vol est découvert sans preuve")
+	_verifier(h.dialogue.ouvert, "la vendeuse volée ne dit rien")
+	await _derouler(h, 0)
+	e.porter("katana")
+	await _patienter(1.0)
+	_verifier(l.dettes.has("maud"), "la vendeuse ne reconnaît pas son katana")
+
+	# Pris deux fois la main dans le sac : dehors.
+	_sans_armes(h, {})
+	h.interieurs.sortir_direct(true)
+	await _patienter(0.1)
+	load("res://scripts/interieurs.gd").desactive = false
+	await _dans_la_boutique(h, "commerce_jeux", Vector2(4.4, 1.3), Vector2(4.5, 0), 5)
+	for essai in 2:
+		_verifier(String(h.interieurs.dedans) == "commerce_jeux", "renvoyé trop tôt")
+		var prises: int = l._vendeurs["dede"]["prises"]
+		_tourner_le_dos(h, "dede")
+		l._vendeurs["dede"]["prises"] = prises
+		h.agir()
+		await _patienter(0.4)
+		l._vendeurs["dede"].merge({"dos": false, "depuis": 1.0}, true)
+		await _patienter(0.4)
+		_verifier(not l.en_cours() and not s.sac.has("epee"), "le vol continue sous les yeux du vendeur")
+	await _patienter(1.6)
+	_verifier(String(h.interieurs.dedans) == "" and l.delits == 1, "le voleur maladroit n'est pas mis dehors (%s, %d)" % [h.interieurs.dedans, l.delits])
+	load("res://scripts/interieurs.gd").desactive = true
+	_sans_armes(h, {})
+	print("equipement teste")
+
+
+## Les voitures garées : fermée, puis alarme ; ouverte, butin et délai ; un passant qui voit tout.
+func _test_voitures(h: Node) -> void:
+	var s = h.survie
+	var l = s.larcin
+	if not await _aller_a_une_voiture(h, true):
+		_verifier(false, "aucune voiture fermée à portée")
+		return
+	for essai in 3:
+		_verifier(h.agir() and not l.en_cours(), "une voiture fermée s'ouvre")
+	_verifier(h.bandeau.text in s.donnees["voiture"]["alarme"], "insister ne déclenche pas l'alarme (%s)" % h.bandeau.text)
+	if not await _aller_a_une_voiture(h, false):
+		_verifier(false, "aucune voiture ouverte à portée")
+		return
+	# Personne autour : les passants attendent ailleurs, le temps du test.
+	var vie: Node = principal.get_node("Vie")
+	vie.process_mode = Node.PROCESS_MODE_DISABLED
+	for m in vie.mobiles:
+		if m.sorte == "passant":
+			m.noeud.global_position += Vector3(0, 500, 0)
+	var bourse: int = s.argent + s.sac.size() * 1000
+	_verifier(h.agir() and l.en_cours(), "la voiture ouverte ne se fouille pas")
+	await _patienter(3.2)
+	var rien: bool = h.bandeau.text in s.donnees["voiture"]["rien"]
+	_verifier(not l.en_cours() and (rien or s.argent + s.sac.size() * 1000 != bourse or h.bandeau.text.contains("Trouvé")), "fouiller la voiture ne donne rien (%s)" % h.bandeau.text)
+	h.agir()
+	_verifier(h.bandeau.text == String(s.donnees["voiture"]["deja"]), "la même voiture se fouille sans fin")
+	l._voitures.clear()
+	var delits: int = l.delits
+	h.agir()
+	await _patienter(0.4)
+	_verifier(l.en_cours() and l.regard == 0, "vu alors qu'il n'y a personne")
+	for m in vie.mobiles:
+		if m.sorte == "passant" and m.modele != null:
+			# Un passant du côté dégagé, tourné vers le roi.
+			var cote: Vector3 = joueur.global_position - (h.curiosite[1] as Vector3)
+			cote.y = 0
+			m.noeud.global_position = joueur.global_position + cote.normalized() * 1.9
+			h._tourner_vers(m.noeud, joueur.global_position)
+			break
+	await _patienter(1.2)
+	_verifier(not l.en_cours() and l.delits == delits + 1 and h.bandeau.text in s.donnees["voiture"]["temoin"], "le témoin ne dit rien (%s, délits %d)" % [h.bandeau.text, l.delits])
+	vie.process_mode = Node.PROCESS_MODE_INHERIT
+	print("voitures testees")

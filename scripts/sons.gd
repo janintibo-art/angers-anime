@@ -15,6 +15,7 @@ const TIMBRES := {
 	"Zoé": ["tres_aigu", 0.95], "Monsieur Vélin": ["grave", 1.2], "Ludo": ["moyen", 1.0],
 	"Capucine": ["aigu", 1.08], "Inès": ["aigu", 1.12], "Firmin, le souffleur": ["grave", 1.3],
 	"Monsieur Rillaud": ["grave", 1.08], "L'imprimante": ["tres_aigu", 0.7],
+	"Dédé": ["grave", 1.15], "Maud": ["aigu", 1.15],
 }
 ## Salles du château et de la cathédrale : musique ancienne.
 const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
@@ -41,6 +42,8 @@ var _vitesse_y := 0.0
 var _dedans := ""
 var _pigeon := 12.0
 var _parole := false
+var _a_dire := []                                          # répliques d'une annonce, à dire à la suite
+var _replique := RegEx.create_from_string("^([^«»:]+) : « (.+) »")   # la même que dans fabriquer_voix.py
 var alea := RandomNumberGenerator.new()
 
 
@@ -80,6 +83,7 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 		_bruits.append(b)
 	_voix = AudioStreamPlayer.new()
 	_voix.bus = "Voix"
+	_voix.finished.connect(_ligne_suivante)
 	add_child(_voix)
 	_sources_fixes()
 
@@ -169,13 +173,40 @@ static func empreinte(qui: String, texte: String) -> String:
 ## `babil` faux pour la voix off : rien plutôt qu'un babil.
 static func dire(qui: String, texte: String, babil := true) -> void:
 	if instance:
+		instance._a_dire.clear()
 		instance._dire(qui, texte, babil)
 
 
 static func taire() -> void:
 	if instance:
+		instance._a_dire.clear()
 		instance._voix.stop()
 		instance._babil_reste = 0.0
+
+
+## Une phrase affichée en bas de l'écran : chaque ligne « Nom : « réplique » » est dite par la
+## voix de ce personnage, l'une après l'autre. Pas de babil : sans voix enregistrée, on se tait.
+static func dire_annonce(phrase: String) -> void:
+	if instance:
+		instance._dire_annonce(phrase)
+
+
+func _dire_annonce(phrase: String) -> void:
+	var lignes := []
+	for ligne in phrase.split("\n"):
+		var m := _replique.search(ligne)
+		if m:
+			lignes.append([m.get_string(1), m.get_string(2)])
+	if lignes.is_empty():
+		return
+	_a_dire = lignes
+	_ligne_suivante()
+
+
+func _ligne_suivante() -> void:
+	if not _a_dire.is_empty():
+		var l: Array = _a_dire.pop_front()
+		_dire(l[0], l[1], false)
 
 
 func _dire(qui: String, texte: String, babil: bool) -> void:

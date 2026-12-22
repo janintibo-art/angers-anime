@@ -25,6 +25,8 @@ var tactile: Node = null
 ## Vrai pendant un dialogue ou quand le journal est ouvert : le roi ne bouge plus.
 var bloque := false
 var _geste := 0.0
+var _tenu := false   # geste en boucle (fouiller) jusqu'à lacher()
+var _fige := 0.0     # secondes pendant lesquelles les commandes de marche sont ignorées
 ## Assis sur un banc : le roi ne bouge plus tant qu'on ne touche pas aux commandes.
 var assis := false
 ## Passager du tram : le roi est caché, la caméra suit la rame.
@@ -153,14 +155,31 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Joue une fois une animation du personnage (« boire », « regarder »), s'il la possède.
-func geste(nom: String) -> void:
+## `fige` : secondes pendant lesquelles le roi ne marche pas ; `envers` : à reculons (rengainer).
+func geste(nom: String, fige := 0.0, envers := false) -> void:
 	var anim := corps_visuel.get_meta("anim", null) as AnimationPlayer
 	if anim and anim.has_animation(nom):
 		anim.speed_scale = 1.0
-		anim.play(nom, 0.2)
+		if envers:
+			anim.play_backwards(nom, 0.2)
+		else:
+			anim.play(nom, 0.2)
 		_geste = anim.get_animation(nom).length
+		_fige = fige
+		_tenu = false
 	if nom == "boire":
 		Sons.jouer("boire", -4.0)
+
+
+## Garde un geste en boucle (« fouiller ») jusqu'à lacher(), ou jusqu'à ce que le roi reparte.
+func tenir(nom: String) -> void:
+	geste(nom)
+	_tenu = _geste > 0.0
+
+
+func lacher() -> void:
+	_tenu = false
+	_geste = 0.0
 
 
 ## Assoit le roi à l'endroit donné, tourné selon `angle` (rotation du modèle autour de la verticale).
@@ -350,7 +369,8 @@ func _physics_process(delta: float) -> void:
 		velocity.z = 0
 		move_and_slide()
 		return
-	var e := Vector2.ZERO if bloque else _entree()
+	_fige = maxf(_fige - delta, 0.0)
+	var e := Vector2.ZERO if bloque or _fige > 0.0 else _entree()
 	var courir: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
 	var vitesse := VITESSE_COURSE if courir and not essouffle else VITESSE_MARCHE
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
@@ -358,7 +378,7 @@ func _physics_process(delta: float) -> void:
 		dir = dir.normalized()
 	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
 	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
-	if is_on_floor() and not bloque and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
+	if is_on_floor() and not bloque and _fige <= 0.0 and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
 		velocity.y = SAUT
 	move_and_slide()
 	if dir.length() > 0.05:
@@ -367,9 +387,11 @@ func _physics_process(delta: float) -> void:
 	# Un geste (boire, regarder autour de soi) se joue jusqu'au bout, sauf si l'on repart.
 	var allure := Vector2(velocity.x, velocity.z).length()
 	if _geste > 0.0 and allure < 0.5:
-		_geste -= delta
+		if not _tenu:
+			_geste -= delta
 	else:
 		_geste = 0.0
+		_tenu = false
 		Perso.animer(corps_visuel, allure if is_on_floor() else 0.0)
 	# Filet de sécurité : si on passe sous le sol, on remonte.
 	if global_position.y < -5.0:

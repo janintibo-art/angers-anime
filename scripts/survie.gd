@@ -4,10 +4,13 @@ extends CanvasLayer
 ## dans la sauvegarde de l'histoire (rubrique « survie »).
 ##
 ## I : ouvrir le sac. B : acheter ou vendre près d'un commerçant. G : tendre la main à un passant.
+## L'arme portée est gérée par equipement.gd (R, clic gauche), les vols par larcin.gd (E).
 ## Le mode tranquille (dans le sac) arrête la faim et la fatigue pour profiter de l'histoire.
 
 const DONNEES := "res://donnees/survie.json"
 const Sons := preload("res://scripts/sons.gd")
+const Equipement := preload("res://scripts/equipement.gd")
+const Larcin := preload("res://scripts/larcin.gd")
 ## Points perdus par seconde : environ 35 minutes de jeu pour un ventre vide.
 const FAIM_PAR_S := 0.048
 const FATIGUE_PAR_S := 0.022
@@ -23,6 +26,8 @@ const PORTEE_MAIN := 2.4
 var histoire: Node3D
 var joueur: CharacterBody3D
 var donnees := {}
+var equipement: Equipement
+var larcin: Larcin
 
 # État sauvegardé. L'argent est compté en centimes.
 var faim := 80.0
@@ -69,6 +74,12 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
 	if lu is Dictionary:
 		donnees = lu
 	_interface()
+	larcin = Larcin.new()
+	add_child(larcin)
+	larcin.preparer(self, histoire, joueur)
+	equipement = Equipement.new()
+	add_child(equipement)
+	equipement.preparer(self, histoire, joueur)
 	visible = false
 
 
@@ -76,7 +87,8 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
 
 func etat() -> Dictionary:
 	return {"faim": snappedf(faim, 0.1), "energie": snappedf(energie, 0.1), "argent": argent,
-		"sac": sac, "ecus_vendus": ecus_vendus, "tranquille": tranquille}
+		"sac": sac, "ecus_vendus": ecus_vendus, "tranquille": tranquille,
+		"arme": equipement.portee, "pris": larcin.pris, "dettes": larcin.dettes, "delits": larcin.delits}
 
 
 ## Une sauvegarde d'avant la v29 n'a pas cette rubrique : le roi reçoit alors sa bourse de départ.
@@ -91,6 +103,15 @@ func charger(s: Dictionary) -> void:
 	for id in lu:
 		if not _article(id).is_empty() and int(lu[id]) > 0:
 			sac[id] = int(lu[id])
+	larcin.pris = {}
+	for id in (s.get("pris", {}) as Dictionary):
+		larcin.pris[id] = String(s["pris"][id])
+	larcin.dettes = {}
+	for qui in (s.get("dettes", {}) as Dictionary):
+		larcin.dettes[qui] = int(s["dettes"][qui])
+	larcin.delits = maxi(int(s.get("delits", 0)), 0)
+	var arme := String(s.get("arme", ""))
+	equipement.porter(arme if sac.has(arme) else "")
 
 
 func _article(id: String) -> Dictionary:
@@ -144,7 +165,7 @@ func consommer(id: String) -> bool:
 
 func acheter(id: String) -> bool:
 	var prix := int(_article(id).get("prix", 0))
-	if prix <= 0:
+	if prix <= 0 or larcin.pris.has(id):
 		return false
 	if argent < prix:
 		_dire("Il manque %s." % euros(prix - argent))
@@ -154,6 +175,8 @@ func acheter(id: String) -> bool:
 		return false
 	argent -= prix
 	Sons.jouer("pieces", -8.0)
+	if String(_article(id).get("categorie", "")) == "arme":
+		larcin.retirer_de_la_vitrine(id, "achat")
 	return true
 
 
@@ -418,6 +441,7 @@ func fermer() -> void:
 
 func _dire(phrase: String) -> void:
 	_retour.text = phrase
+	Sons.dire_annonce(phrase)
 
 
 func _vider_liste() -> void:
@@ -433,14 +457,20 @@ func _remplir() -> void:
 	if boutique != "":
 		var b: Dictionary = (donnees.get("boutiques", {}) as Dictionary).get(boutique, {})
 		_titre.text = "%s\nBourse : %s" % [String(b.get("titre", "")), euros(argent)]
-		var vend: Array = b.get("vend", [])
+		if larcin.dettes.has(boutique):
+			_section("%s ne vous sert plus : l'arme n'a pas été payée." % String(histoire.donnees["pnj"][boutique]["nom"]))
+			_ligne("Dette", "Payer %s" % euros(int(larcin.dettes[boutique])), _payer_ici)
+			return
+		var vend: Array = (b.get("vend", []) as Array).filter(func(id): return not larcin.pris.has(id))
 		if not vend.is_empty():
 			_section("À vendre")
 		for id in vend:
-			_ligne("%s  (%s)" % [String(_article(id)["nom"]), _effets(id)], "Acheter %s" % euros(int(_article(id)["prix"])), _acheter_ici.bind(id))
+			_ligne("%s  %s" % [String(_article(id)["nom"]), _effets(id)], "Acheter %s" % euros(int(_article(id)["prix"])), _acheter_ici.bind(id))
 		var achete: Array = b.get("achete", [])
 		if not achete.is_empty():
-			_section("Il vous rachète")
+			_section("Vous pouvez y vendre")
+			if b.has("mot"):
+				_ligne(String(b["mot"]), "", Callable())
 			var rien := true
 			for id in achete:
 				if int(sac.get(id, 0)) > 0:
@@ -459,10 +489,16 @@ func _remplir() -> void:
 		for id in ids:
 			var nom := "%s  × %d" % [String(_article(id)["nom"]), int(sac[id])]
 			if cat == "manger":
-				_ligne("%s  (%s)" % [nom, _effets(id)], "Consommer", _consommer_ici.bind(id))
+				_ligne("%s  %s" % [nom, _effets(id)], "Consommer", _consommer_ici.bind(id))
+			elif cat == "arme":
+				var portee: bool = equipement.portee == id
+				_ligne("%s%s\n     %s" % [String(_article(id)["nom"]), "  (à la ceinture)" if portee else "", String(_article(id).get("texte", ""))],
+						"Ranger" if portee else "Porter", _porter_ici.bind("" if portee else id))
 			else:
 				var ou := _acheteurs(id)
-				_ligne(nom + ("" if ou == "" else "\n     se revend chez %s" % ou), "Jeter", _jeter_ici.bind(id))
+				var usage := String(_article(id).get("usage", ""))
+				_ligne(nom + ("" if ou == "" else "\n     se revend chez %s" % ou), "Jeter" if usage == "" else usage,
+						_jeter_ici.bind(id) if usage == "" else _utiliser_ici.bind(id))
 	# Les objets de l'histoire ne pèsent rien et ne se jettent pas.
 	var noms: Dictionary = histoire.donnees.get("objets", {})
 	var quete := noms.keys().filter(func(cle): return histoire.objets.has(cle))
@@ -487,7 +523,9 @@ func _acheteurs(id: String) -> String:
 
 func _effets(id: String) -> String:
 	var a := _article(id)
-	return "faim +%d, énergie +%d" % [int(a.get("faim", 0)), int(a.get("energie", 0))]
+	if a.has("faim"):
+		return "(faim +%d, énergie +%d)" % [int(a["faim"]), int(a.get("energie", 0))]
+	return "" if not a.has("texte") else "\n     %s" % String(a["texte"])
 
 
 func _section(texte: String) -> void:
@@ -521,7 +559,44 @@ func _ligne(texte: String, bouton: String, action: Callable) -> void:
 func _acheter_ici(id: String) -> void:
 	if acheter(id):
 		_dire("Acheté : %s." % String(_article(id)["nom"]))
+		if String(_article(id).get("categorie", "")) == "arme" and equipement.portee == "":
+			_porter_ici(id)
 	_remplir()
+
+
+func _payer_ici() -> void:
+	if larcin.payer(boutique):
+		_dire(larcin.call("_phrase", boutique, "paye"))
+	else:
+		_dire("Il manque %s." % euros(int(larcin.dettes.get(boutique, 0)) - argent))
+	_remplir()
+
+
+func _porter_ici(id: String) -> void:
+	equipement.porter(id)
+	Sons.jouer("rengainer", -8.0)
+	if id == "":
+		_dire("L'arme est rangée dans le sac.")
+	else:
+		_dire("À la ceinture : %s.%s" % [String(_article(id)["nom"]), "" if _tactile() else "  R : dégainer.  Clic gauche : frapper."])
+	histoire.call("_rafraichir")
+	_remplir()
+
+
+## Les objets qui ne servent à rien, sauf à faire parler le roi : lire un manga, lancer un dé.
+func _utiliser_ici(id: String) -> void:
+	var a := _article(id)
+	if a.has("jets"):
+		# Échec critique, mauvais jet, bon jet, réussite critique.
+		var n := alea.randi_range(1, 20)
+		var rang := 0 if n == 1 else (3 if n == 20 else (1 if n <= 10 else 2))
+		var titre: String = ["1. Échec critique !", str(n) + ".", str(n) + ".", "20. Réussite critique !"][rang]
+		Sons.jouer("de", -6.0)
+		_dire("%s\n%s" % [titre, String((a["jets"] as Array)[rang])])
+		return
+	var pages: Array = a.get("pages", [""])
+	Sons.jouer("papier", -4.0)
+	_dire(String(pages[alea.randi() % pages.size()]))
 
 
 func _vendre_ici(id: String) -> void:
@@ -533,7 +608,8 @@ func _vendre_ici(id: String) -> void:
 
 func _consommer_ici(id: String) -> void:
 	if consommer(id):
-		_dire("René : « Fort bon. »")
+		var mots: Array = donnees.get("repas", [""])
+		_dire(String(mots[alea.randi() % mots.size()]))
 	_remplir()
 
 
@@ -578,6 +654,14 @@ func _jauge(nom: String) -> ProgressBar:
 	var p := ProgressBar.new()
 	p.custom_minimum_size = Vector2(170, 16)
 	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	_habiller_barre(p)
+	h.add_child(p)
+	_etat.add_child(h)
+	return p
+
+
+## Barre arrondie sur fond sombre ; sa couleur se règle avec `modulate`.
+func _habiller_barre(p: ProgressBar) -> void:
 	p.show_percentage = false
 	var fond := StyleBoxFlat.new()
 	fond.bg_color = Color(0.08, 0.06, 0.14, 0.6)
@@ -587,9 +671,6 @@ func _jauge(nom: String) -> ProgressBar:
 	plein.set_corner_radius_all(7)
 	p.add_theme_stylebox_override("background", fond)
 	p.add_theme_stylebox_override("fill", plein)
-	h.add_child(p)
-	_etat.add_child(h)
-	return p
 
 
 func _ecrire(l: Label, taille: int) -> void:

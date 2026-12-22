@@ -5,6 +5,7 @@
     "ecu": 12
   },
   "categories": {
+    "arme": "Armes de collection",
     "manger": "À manger et à boire",
     "tresor": "Trésors de 1456",
     "trouvaille": "Trouvailles à revendre"
@@ -105,6 +106,104 @@
       "categorie": "trouvaille",
       "poids": 0.1,
       "valeur": 260
+    },
+    "epee": {
+      "nom": "épée « Coup Critique »",
+      "categorie": "arme",
+      "poids": 1.8,
+      "prix": 14900,
+      "modele": "arme_epee",
+      "texte": "Réplique de collection, pommeau à vingt faces. Décorative, dit l'étiquette."
+    },
+    "katana": {
+      "nom": "katana « Sabre d'Encre »",
+      "categorie": "arme",
+      "poids": 1.3,
+      "prix": 21900,
+      "modele": "arme_katana",
+      "texte": "Lame de vitrine, fourreau laqué. Le petit chat n'est pas affûté non plus."
+    },
+    "chips": {
+      "nom": "paquet de chips",
+      "categorie": "manger",
+      "poids": 0.1,
+      "prix": 150,
+      "faim": 14,
+      "energie": 3
+    },
+    "onigiri": {
+      "nom": "onigiri au thon",
+      "categorie": "manger",
+      "poids": 0.15,
+      "prix": 250,
+      "faim": 24,
+      "energie": 5
+    },
+    "limonade": {
+      "nom": "limonade à la bille",
+      "categorie": "manger",
+      "poids": 0.3,
+      "prix": 290,
+      "faim": 3,
+      "energie": 18
+    },
+    "de20": {
+      "nom": "dé à vingt faces",
+      "categorie": "trouvaille",
+      "poids": 0.02,
+      "prix": 150,
+      "valeur": 40,
+      "usage": "Lancer",
+      "texte": "Consulté avant chaque décision royale.",
+      "jets": [
+        "René : « La couronne glisse. Mauvais présage. »",
+        "René : « Le destin boude. Je le comprends. »",
+        "René : « Honorable. Mes astrologues demandaient bien plus cher. »",
+        "René : « Naples est à moi ! »"
+      ]
+    },
+    "manga": {
+      "nom": "manga, tome 3",
+      "categorie": "trouvaille",
+      "poids": 0.2,
+      "prix": 690,
+      "valeur": 200,
+      "usage": "Lire",
+      "texte": "Se lit à l'envers. Comme un règne.",
+      "pages": [
+        "René : « Il crie le nom de son coup avant de le porter. Quelle courtoisie. »",
+        "René : « Trois pages pour une seule larme. Je connais des trouvères plus pressés. »",
+        "René : « Le héros mange autant que mon connétable. Je l'aime bien. »",
+        "René : « Ah. C'était la fin. Je l'ai donc lu de travers. »"
+      ]
+    },
+    "gps": {
+      "nom": "GPS qui parle",
+      "categorie": "trouvaille",
+      "poids": 0.3,
+      "valeur": 2400,
+      "texte": "René : « Une dame y habite. Elle me prie de faire demi-tour. »"
+    },
+    "autoradio": {
+      "nom": "autoradio",
+      "categorie": "trouvaille",
+      "poids": 1.2,
+      "valeur": 1800,
+      "texte": "René : « Une boîte à ménestrels. Muette, sans son carrosse. »"
+    },
+    "lunettes": {
+      "nom": "lunettes de soleil",
+      "categorie": "trouvaille",
+      "poids": 0.05,
+      "valeur": 700,
+      "texte": "René : « Deux vitraux noirs, pour ne plus voir le siècle. »"
+    },
+    "parapluie": {
+      "nom": "parapluie pliant",
+      "categorie": "trouvaille",
+      "poids": 0.4,
+      "valeur": 400,
+      "texte": "René : « Un dais royal, en réduction. »"
     }
   },
   "boutiques": {
@@ -125,8 +224,14 @@
         "tartine",
         "eau"
       ],
-      "achete": [],
-      "lieu": "café"
+      "achete": [
+        "gps",
+        "autoradio",
+        "lunettes",
+        "parapluie"
+      ],
+      "lieu": "café",
+      "mot": "Ludo ne demande jamais d'où ça vient."
     },
     "epicier": {
       "titre": "Épicerie du Roi René",
@@ -150,6 +255,31 @@
         "figurine"
       ],
       "lieu": "librairie"
+    },
+    "dede": {
+      "titre": "Jeux Les Dés Pipés",
+      "vend": [
+        "epee",
+        "de20",
+        "chips"
+      ],
+      "achete": [
+        "figurine"
+      ],
+      "lieu": "jeux de société"
+    },
+    "maud": {
+      "titre": "Mangas Au Sabre d'Encre",
+      "vend": [
+        "katana",
+        "manga",
+        "onigiri",
+        "limonade"
+      ],
+      "achete": [
+        "manga"
+      ],
+      "lieu": "mangas"
     }
   },
   "poubelle": {
@@ -184,5 +314,145 @@
     "energie": "René : « Mes jambes abdiquent. »\n(Un banc, un café ou une fontaine les remettront d'aplomb.)",
     "malaise": "René s'est évanoui… Des passants l'ont ramené près de sa statue. Quelqu'un lui a laissé un quignon, et sa bourse est plus légère.",
     "bienvenue": "René : « Ma bourse contient douze écus de mon temps. Reste à trouver qui en voudra. »"
-  }
+  },
+  "armes": {
+    "pas_ici": "René : « On ne dégaine pas chez les marchands. Cela fait monter les prix. »",
+    "cris": [
+      "Passante : « Au secours ! Le festival attaque ! »",
+      "Passant : « Il est fou ! Il en a une vraie ! »",
+      "Passante : « C'est pour la caméra cachée ? Dites-moi que c'est pour la caméra cachée ! »"
+    ]
+  },
+  "larcin": {
+    "vitrines": {
+      "epee_exposee": {
+        "article": "epee",
+        "vendeur": "dede",
+        "duree": 3.2,
+        "fil": -1,
+        "arme": [
+          4.19,
+          1.885,
+          0.18
+        ],
+        "fourreau": [
+          4.19,
+          1.578,
+          0.18
+        ],
+        "etiquette": [
+          4.55,
+          1.28,
+          0.14,
+          0.0
+        ]
+      },
+      "katana_expose": {
+        "article": "katana",
+        "vendeur": "maud",
+        "duree": 3.6,
+        "fil": 1,
+        "arme": [
+          4.31,
+          1.075,
+          6.55
+        ],
+        "fourreau": [
+          4.31,
+          0.865,
+          6.55
+        ],
+        "etiquette": [
+          4.6,
+          0.42,
+          6.218,
+          3.14159
+        ]
+      }
+    },
+    "vendeurs": {
+      "dede": {
+        "surpris": [
+          "Dédé : « Hep ! On touche avec les yeux. Votre jet de discrétion est raté. »",
+          "Dédé : « Je vous vois, Majesté. Et l'armure, je l'entends. »"
+        ],
+        "prise": [
+          "René : « Réquisition royale. Discrète, mais royale. »"
+        ],
+        "vole": "Dédé : « Mon épée ! Cent quarante-neuf euros de destin ! Au voleur ! »",
+        "reconnu": "Dédé : « C'est MON épée, à votre ceinture ! Je reconnaîtrais ce pommeau entre mille ! »",
+        "dehors": "Dédé : « Échec critique. Dehors ! Et tirez la porte, il y a des courants d'air. »",
+        "paye": "Dédé : « Bon. On relance le dé et on oublie. Mais je vous garde à l'œil. »"
+      },
+      "maud": {
+        "surpris": [
+          "Maud : « On repose le sabre. J'ai quatre oreilles, j'entends tout. »",
+          "Maud : « Vous êtes en plein milieu de la case. On ne voit que vous. »"
+        ],
+        "prise": [
+          "René : « Je l'emprunte à la postérité. Elle a tout son temps. »"
+        ],
+        "vole": "Maud : « Le Sabre d'Encre ! Il a pris le Sabre d'Encre ! Comme dans le tome douze ! »",
+        "reconnu": "Maud : « Le petit chat, là, à votre ceinture. C'est le mien. Deux cent dix-neuf euros. »",
+        "dehors": "Maud : « Dehors ! Fin du chapitre. »",
+        "paye": "Maud : « Merci. Je vous remets dans la liste des gentils. Au crayon. »"
+      }
+    },
+    "indices": {
+      "commerce_jeux": "Passant : « Ils ont une épée au mur, aux Dés Pipés. Personne n'ose demander le prix. »",
+      "commerce_mangas": "Passante : « T'as vu le katana, Au Sabre d'Encre ? La vendeuse lit tellement qu'elle tourne le dos à sa boutique. »"
+    }
+  },
+  "voiture": {
+    "fermees": 45,
+    "alarmes": 14,
+    "fermee": [
+      "René : « Je frappe à la vitre. Pas de cocher, pas de chevaux. Où met-on le foin ? »",
+      "René : « Verrouillé. De mon temps, un carrosse fermait avec un rideau. »",
+      "René : « Il dort au bord de la rue comme un gros chien. Je ne le réveillerai pas. »",
+      "René : « La poignée résiste à un roi. Ce siècle manque de manières. »"
+    ],
+    "ouverte": [
+      "René : « Tiens ! On a laissé ce carrosse ouvert. »",
+      "René : « Je ne vole pas. Je perçois l'impôt. »",
+      "René : « Voyons ce que cachent les sujets sous leurs sièges. »"
+    ],
+    "rien": [
+      "René : « Des miettes, un ticket, et un sapin en carton. Il sent mauvais. »",
+      "René : « Rien. Ce carrosse est plus pauvre que moi. »"
+    ],
+    "monnaie": "René : « De la monnaie dans un gobelet. La gabelle est bien rentrée. »",
+    "deja": "René : « J'ai déjà perçu l'impôt sur ce carrosse. »",
+    "alarme": [
+      "René : « Il hurle ! Couché, la bête ! Couché ! »",
+      "René : « Ce carrosse appelle sa mère. Partons dignement, mais vite. »"
+    ],
+    "temoin": [
+      "Passante : « Eh ! C'est votre voiture, ça ? »\nRené : « Non, madame. C'est mon royaume. »",
+      "Passant : « Je filme, hein ! »\nRené : « Prenez mon profil gauche. »",
+      "Passante : « Mais il fouille la voiture, lui ! »\nRené : « Contrôle royal. Circulez. »"
+    ],
+    "trouve": [
+      "gps",
+      "autoradio",
+      "lunettes",
+      "lunettes",
+      "parapluie",
+      "parapluie",
+      "manga",
+      "chips",
+      "livre",
+      "canette",
+      "monnaie",
+      "monnaie",
+      "monnaie",
+      "",
+      ""
+    ]
+  },
+  "repas": [
+    "René : « Fort bon. »",
+    "René : « Le roi est servi. Il manque les musiciens. »",
+    "René : « Cela ne vaut pas un faisan, mais cela se laisse manger. »"
+  ]
 }
