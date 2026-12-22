@@ -6,9 +6,9 @@ Le centre-ville d'Angers (49000) en 3D, style anime japonais, sous Godot 4.8.
 ## Ce qu'il y a dans la ville
 
 - Le plan réel vient d'OpenStreetMap (données récupérées via Overture Maps, licence ODbL) :
-  7 500 bâtiments, rues, places, la Maine, ponts, parcs, 2 400 arbres, murs et haies.
-- Zone : environ 1,6 km sur 1,2 km autour du château et de la cathédrale,
-  avec la Doutre de l'autre côté de la Maine.
+  bâtiments, rues, places, la Maine, ponts, parcs, 2 600 arbres, murs et haies.
+- Zone : environ 1,6 km sur 1,5 km autour du château et de la cathédrale,
+  avec la Doutre de l'autre côté de la Maine et, au sud, le quartier de la gare.
 - Château d'Angers avec ses tours rayées schiste et tuffeau, cathédrale Saint-Maurice
   avec ses deux flèches, place du Ralliement, Grand Théâtre, tour Saint-Aubin.
 - Street View sert seulement de référence visuelle : aucune image n'est copiée.
@@ -42,8 +42,9 @@ Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra
   arceaux vélo, bornes incendie, potelets, feux, abribus, poteaux du tram, statues,
   fontaines, boîtes aux lettres, passages piétons, marquages au sol.
 - Cheminées sur les toits, buissons et massifs de fleurs dans les parcs.
-- La vie : le tram roule sur ses vraies voies et s'arrête aux terminus, des voitures
-  circulent, des passants marchent sur les trottoirs et les places, les arbres bougent
+- La gare Saint-Laud : façade, quais, train, taxis, gare routière, distributeurs de tickets.
+- La vie : le tram roule sur ses vraies voies et s'arrête aux stations, un bus fait sa ligne
+  avec 17 arrêts, des taxis attendent à 7 stations, des voitures circulent, des passants marchent sur les trottoirs et les places, les arbres bougent
   dans le vent, des pigeons tournent au-dessus du château, de la cathédrale et du Ralliement.
   Le tram, les voitures et les passants sont solides.
 
@@ -66,6 +67,11 @@ F caméra libre (vol à travers tout, pour visiter), 1 à 9 aller à un lieu,
 Pendant l'histoire : E parler, prendre, fouiller, se cacher, I le sac, B acheter ou vendre, G tendre la main,
 R lever les poings ou dégainer, clic gauche frapper, clic droit parer, G devant un passant poings levés
 pour lever l'impôt, J le journal, N cacher les noms, M couper le son, F1 l'aide.
+
+Tram, bus et taxis : E devant un poteau ou un distributeur ouvre la fiche de l'arrêt (prochains
+passages, tickets, « Attendre »), E à la porte monte, E à bord demande l'arrêt puis descend, B ferme
+les yeux jusqu'à l'arrêt suivant. Sans ticket, gare à la contrôleuse. Le taxi se prend en parlant à
+Josiane Compteur, à n'importe quelle station.
 
 Manette : stick gauche marcher, stick droit regarder, A sauter, Y caméra libre,
 RB lieu suivant.
@@ -140,6 +146,11 @@ scripts/larcin.gd      vols et fouille des voitures ; scripts/equipement.gd : é
 scripts/guet.gd        la police : rondes, poursuite, cachettes, arrestation
 scripts/bagarre.gd     le combat, l'impôt levé sur les passants, les Écorcheurs
 scripts/trafic.gd      les livraisons de Tonton Griotte
+scripts/transports.gd  attendre, monter, payer, frauder, descendre ; taxis ; textes et prix dans donnees/transports.json
+scripts/reseau.gd      trajets et arrêts du tram, du bus et des taxis (donnees/reseau.json)
+scripts/gare.gd        la gare Saint-Laud : bâtiment, quais, train, gare routière
+scripts/phares.gd      phares et feux des véhicules, la nuit
+scripts/portrait.gd    décor derrière les personnages qui parlent à bord
 scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/plan.gd        chemins à pied dans la ville (donnees/plan_pietons.json)
 scripts/sons.gd        musique, bruitages et voix
@@ -150,7 +161,9 @@ donnees/angers_centre.json     la ville (générée depuis OpenStreetMap)
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
-tests/                 tests automatiques : collisions, histoire (--histoire-seule), délits (--delits-seuls),
+outils/ajouter_secteur.py  ajoute un quartier à la ville ; outils/transports/ : lignes et arrêts
+tests/                 tests automatiques : collisions (--murs-seuls, --interieurs-seuls), histoire
+                       (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
                        téléphone (--tactile-seul : tout le jeu au doigt, lancé par GitHub avant l'export)
 ```
 

@@ -139,6 +139,10 @@ void vertex() {
 	// précision sur les murs vus de biais et les détails se mélangeaient.
 	code_plat = UV2.x;
 	pos_monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	if (vent > 0.0) {
+		// Arbres : chacun a sa teinte de vert, que seul le feuillage prend (UV.x vaut 0 sur le tronc).
+		COLOR.rgb *= mix(vec3(1.0), INSTANCE_CUSTOM.rgb, UV.x);
+	}
 	if (vent > 0.0 && VERTEX.y > 2.2) {
 		vec3 base = MODEL_MATRIX[3].xyz;
 		float t = TIME * 1.4 + base.x * 0.13 + base.z * 0.11;
@@ -159,6 +163,15 @@ void fragment() {
 		c = 0.94 * pow(c, vec3(1.0 / 1.8));
 	}
 	float lum = 0.0;
+	// Véhicules : une opacité de 0,60 brille la nuit de sa propre couleur (phares, feux, lanterne) ;
+	// 0,68 est une vitre, éclairée du dedans (modeles.gd, `lumieres`).
+	float eclat = 0.0;
+	if (COLOR.a > 0.55 && COLOR.a < 0.72) {
+		eclat = nuit;
+		if (COLOR.a > 0.64) {
+			c = mix(c, vec3(1.0, 0.80, 0.50), nuit);
+		}
+	}
 	if (COLOR.a < 0.5 && vertical > 0.5) {
 		// Château : moellons de schiste sombre, assises de tuffeau clair, meurtrières.
 		float pres = 1.0 - smoothstep(180.0, 320.0, distance_vue);
@@ -734,7 +747,7 @@ void fragment() {
 	// Pas de reflet du ciel sur les aplats : sous Forward+, il voilait toute la ville d'un blanc bleuté.
 	SPECULAR = 0.0;
 	ROUGHNESS = 1.0;
-	EMISSION = c * lum * proche * nuit * 0.75;
+	EMISSION = c * (lum * proche * nuit * 0.75 + eclat * 0.8);
 }
 
 void light() {

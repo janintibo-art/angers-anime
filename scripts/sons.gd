@@ -18,7 +18,10 @@ const TIMBRES := {
 	"Dédé": ["grave", 1.15], "Maud": ["aigu", 1.15],
 	"Brigadière Sifflet": ["aigu", 0.95], "Agent du guet": ["moyen", 0.98], "Agente du guet": ["aigu", 1.05],
 	"Tonton Griotte": ["grave", 1.02], "Loubard": ["moyen", 0.88],
+	"Josiane Compteur": ["aigu", 0.90], "Madame Poinçon": ["aigu", 1.02], "Anselme Retard": ["grave", 1.18],
 }
+## Bruit de roulement de chaque véhicule, et la distance où il s'entend encore bien.
+const ROULEMENTS := {"tram": ["tram_roulement", 9.0], "bus": ["moteur_bus", 7.0], "taxi": ["moteur_taxi", 5.0]}
 ## Salles du château et de la cathédrale : musique ancienne.
 const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
 
@@ -37,7 +40,9 @@ var _babil_reste := 0.0
 var _babil_timbre := ""
 var _babil_hauteur := 1.0
 var _cache := {}
-var _trams: Array = []
+var _vehicules: Array = []         # [véhicule, son de roulement, à l'arrêt]
+var _train: AudioStreamPlayer3D    # le train de la gare, qui roule de temps en temps
+var _humeur_du_train := ""
 var _pas := 0.0
 var _au_sol := true
 var _vitesse_y := 0.0
@@ -95,17 +100,17 @@ func _sources_fixes() -> void:
 	var vie := principal.get_node_or_null("Vie")
 	if vie:
 		for m in vie.get("mobiles"):
-			if m.wagons.is_empty():
-				continue
-			var p := AudioStreamPlayer3D.new()
-			p.stream = _son("tram_roulement", true)
-			p.bus = "Bruits"
-			p.unit_size = 9.0
-			p.max_distance = 90.0
-			p.volume_db = -40.0
-			(m.wagons[mini(1, m.wagons.size() - 1)][0] as Node3D).add_child(p)
-			p.play(alea.randf() * 3.0)
-			_trams.append([m, p, m.pause > 0.0])
+			_suivre(m)
+	var gare: Node3D = principal.get("gare")
+	if gare and gare.milieu_du_train() != Vector3.INF:
+		_train = AudioStreamPlayer3D.new()
+		_train.stream = _son("train_roulement", true)
+		_train.bus = "Bruits"
+		_train.unit_size = 14.0
+		_train.max_distance = 160.0
+		_train.volume_db = -60.0
+		add_child(_train)
+		_humeur_du_train = gare.humeur
 	for f in (principal.get("objets_ville") as Dictionary).get("fontaine", []):
 		var p := AudioStreamPlayer3D.new()
 		p.stream = _son("fontaine", true)
@@ -116,6 +121,27 @@ func _sources_fixes() -> void:
 		add_child(p)
 		p.global_position = Vector3(float(f[0]), 0.8, float(f[1]))
 		p.play(alea.randf() * 4.0)
+
+
+## Le bruit de roulement d'un tram, d'un bus ou d'un taxi, attaché au véhicule.
+static func suivre(m: Object) -> void:
+	if instance:
+		instance._suivre(m)
+
+
+func _suivre(m: Object) -> void:
+	if m.wagons.is_empty() or _vehicules.any(func(v: Array) -> bool: return v[0] == m):
+		return
+	var bruit: Array = ROULEMENTS.get(m.sorte, ROULEMENTS["tram"])
+	var p := AudioStreamPlayer3D.new()
+	p.stream = _son(bruit[0], true)
+	p.bus = "Bruits"
+	p.unit_size = bruit[1]
+	p.max_distance = 90.0
+	p.volume_db = -40.0
+	(m.wagons[m.wagons.size() / 2][0] as Node3D).add_child(p)
+	p.play(alea.randf() * 3.0)
+	_vehicules.append([m, p, m.pause > 0.0])
 
 
 func _son(nom: String, boucle := false) -> AudioStream:
@@ -153,15 +179,22 @@ func _jouer(nom: String, volume: float, hauteur: float) -> void:
 
 
 ## Bruitage placé dans l'espace (le haut-parleur du théâtre…).
-static func jouer_ici(nom: String, ou: Vector3, volume := 0.0) -> void:
-	if instance == null or instance._son(nom) == null:
+## `portee` : distance où le bruit garde toute sa force ; un klaxon porte plus loin qu'un pas.
+static func jouer_ici(nom: String, ou: Vector3, volume := 0.0, portee := 6.0) -> void:
+	if instance:
+		instance._jouer_ici(nom, ou, volume, portee)
+
+
+func _jouer_ici(nom: String, ou: Vector3, volume: float, portee: float) -> void:
+	var s := _son(nom)
+	if s == null:
 		return
 	var p := AudioStreamPlayer3D.new()
-	p.stream = instance._son(nom)
+	p.stream = s
 	p.bus = "Bruits"
 	p.volume_db = volume
-	p.unit_size = 6.0
-	instance.add_child(p)
+	p.unit_size = portee
+	add_child(p)
 	p.global_position = ou
 	p.finished.connect(p.queue_free)
 	p.play()
@@ -177,6 +210,11 @@ static func dire(qui: String, texte: String, babil := true) -> void:
 	if instance:
 		instance._a_dire.clear()
 		instance._dire(qui, texte, babil)
+
+
+## Une voix se fait-elle entendre ?
+static func parle() -> bool:
+	return instance != null and (instance._voix.playing or not instance._a_dire.is_empty())
 
 
 static func taire() -> void:
@@ -308,25 +346,54 @@ func _process(delta: float) -> void:
 	_fondre(delta)
 	_babiller()
 	_pas_du_roi(delta)
-	for t in _trams:
-		var arrete: bool = t[0].pause > 0.0
+	for t in _vehicules:
+		var m: Object = t[0]
+		var arrete: bool = m.pause > 0.0 or m.arrive
 		var p: AudioStreamPlayer3D = t[1]
-		p.volume_db = move_toward(p.volume_db, -40.0 if arrete else 0.0, delta * 30.0)
-		if t[2] and not arrete:
-			# Départ de la rame : un coup de cloche.
+		if m.sorte == "tram":
+			p.volume_db = move_toward(p.volume_db, -40.0 if arrete else 0.0, delta * 30.0)
+		else:
+			# Un moteur tourne au ralenti à l'arrêt, et monte avec l'allure ; un taxi rangé se tait.
+			var garee: bool = m.sorte == "taxi" and not m.noeud.visible
+			p.volume_db = move_toward(p.volume_db, -60.0 if garee else (-14.0 if arrete else -6.0), delta * 30.0)
+			p.pitch_scale = move_toward(p.pitch_scale, 0.72 + 0.05 * float(m.allure), delta * 0.6)
+		if t[2] and not arrete and m.sorte != "taxi":
+			# Départ : un coup de cloche pour la rame, les portes pour le bus.
 			var c := AudioStreamPlayer3D.new()
-			c.stream = _son("tram_cloche")
+			c.stream = _son("tram_cloche" if m.sorte == "tram" else "portes")
 			c.bus = "Bruits"
 			c.unit_size = 10.0
 			p.get_parent().add_child(c)
 			c.finished.connect(c.queue_free)
 			c.play()
 		t[2] = arrete
+	_entendre_le_train(delta)
 	_pigeon -= delta
 	if _pigeon <= 0.0:
 		_pigeon = alea.randf_range(14.0, 30.0)
 		if _dedans == "" and int(principal.get("ambiance")) != 2:
 			_jouer("pigeon_%d" % alea.randi_range(0, 2), -16.0, alea.randf_range(0.9, 1.1))
+
+
+## Le train de la gare : deux notes d'avertisseur quand il se décide, puis les bogies sur les joints.
+func _entendre_le_train(delta: float) -> void:
+	if _train == null:
+		return
+	var gare: Node3D = principal.get("gare")
+	var allure: float = gare.allure
+	var roule := allure > 0.2
+	if roule:
+		_train.global_position = gare.milieu_du_train() + Vector3(0, 1.0, 0)
+		_train.pitch_scale = 0.62 + 0.04 * allure
+		if not _train.playing:
+			_train.play()
+	elif _train.volume_db < -55.0 and _train.playing:
+		_train.stop()
+	_train.volume_db = move_toward(_train.volume_db, -2.0 if roule else -60.0, delta * 24.0)
+	if gare.humeur != _humeur_du_train:
+		_humeur_du_train = gare.humeur
+		if _humeur_du_train in ["part", "revient"]:
+			_jouer_ici("train_depart", gare.milieu_du_train() + Vector3(0, 2.0, 0), -2.0, 16.0)
 
 
 ## Pas sur la pierre dehors et dans le château, sur le bois au théâtre et dans les boutiques.

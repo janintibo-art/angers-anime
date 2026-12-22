@@ -162,7 +162,7 @@ func _ecouter_la_rue() -> void:
 
 ## Accroche l'arme et son fourreau au mur (ou au présentoir), avec l'étiquette du prix.
 func _exposer(n: Node3D, v: Dictionary) -> void:
-	var article: Dictionary = survie.call("_article", v["article"])
+	var article: Dictionary = survie.call("article", v["article"])
 	var modele := String(article.get("modele", ""))
 	var mat := Equipement.matiere()
 	# Lame à l'horizontale vers +X ; `fil` : 1 tranchant vers le haut, -1 vers le bas.
@@ -263,7 +263,7 @@ func _constater(vendeur: String) -> void:
 		var portee: bool = String(survie.equipement.portee) == article
 		if not portee and String(_vendeurs[vendeur].get("vole", "")) != article:
 			continue
-		dettes[vendeur] = int((survie.call("_article", article) as Dictionary).get("prix", 0))
+		dettes[vendeur] = int((survie.call("article", article) as Dictionary).get("prix", 0))
 		histoire.drapeaux["dette_" + vendeur] = true
 		denoncer()
 		survie.equipement.exclamer(histoire.pnj[vendeur], "!!", 2.0)
@@ -381,7 +381,7 @@ func _butin(ou: Vector3) -> void:
 	elif id == "":
 		histoire.annoncer(_au_hasard(f.get("rien", [])), 4.5)
 	else:
-		var a: Dictionary = survie.call("_article", id)
+		var a: Dictionary = survie.call("article", id)
 		if not survie.call("ajouter", id):
 			histoire.annoncer("Le sac est trop lourd pour : %s." % String(a["nom"]), 4.0)
 			return

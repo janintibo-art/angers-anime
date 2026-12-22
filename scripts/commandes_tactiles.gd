@@ -29,7 +29,7 @@ const NUIT := Color(0.09, 0.06, 0.17)
 const SAUT_VALABLE := 250
 ## Quand le premier mot ne suffit pas à dire l'action.
 const RACCOURCIS := {"demander l'arrêt": "Arrêt", "(arrêt demandé)": "Arrêt", "tendre la main": "Mendier",
-	"lever l'impôt": "L'impôt", "montrer une bourse vide": "Payer", "revenir au roi": "Revenir"}
+	"lever l'impôt": "L'impôt", "montrer une bourse vide": "Payer", "revenir au roi": "Revenir", "fermer les yeux": "Dormir"}
 
 ## Mis à vrai par le test du tactile, qui tourne sans écran.
 static var force := false
@@ -46,6 +46,8 @@ var _regard := Vector2.ZERO
 var _saut_a := -100000
 var _fond: Panel
 var _bouton: Panel
+var _sauter: Button
+var _voyage := false          # à bord : ni marche ni saut
 var _action: Button
 var _etiquettes: VBoxContainer
 var _menu: GridContainer
@@ -68,7 +70,7 @@ func _ready() -> void:
 	zone.set_anchors_preset(Control.PRESET_FULL_RECT)
 	zone.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(zone)
-	bouton_rond("Sauter", 140, Vector2(-108, -108), func() -> void: _saut_a = Time.get_ticks_msec())
+	_sauter = bouton_rond("Sauter", 140, Vector2(-108, -108), func() -> void: _saut_a = Time.get_ticks_msec())
 	_action = bouton_rond("Action", 164, Vector2(-276, -120), func() -> void: action_demandee.emit())
 	_action.visible = false   # tant que l'histoire n'est pas prête, il n'y a rien à faire
 	# Ce qu'on peut faire ici, en toutes lettres, au-dessus des deux ronds.
@@ -266,7 +268,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
-			if event.position.x < get_viewport().get_visible_rect().size.x * 0.45 and _doigt_joystick == -1:
+			if not _voyage and event.position.x < get_viewport().get_visible_rect().size.x * 0.45 and _doigt_joystick == -1:
 				_doigt_joystick = event.index
 				_centre = event.position
 				_dir = Vector2.ZERO
@@ -321,6 +323,16 @@ func montrer(oui: bool) -> void:
 		return
 	visible = oui
 	_menu.visible = false
+	relacher()
+
+
+## Dans un bus, un tram ou un taxi, tout l'écran sert à regarder : le joystick et « Sauter » s'en vont.
+func voyager(oui: bool) -> void:
+	if oui == _voyage:
+		return
+	_voyage = oui
+	for c in [_fond, _bouton, _sauter]:
+		(c as Control).visible = not oui
 	relacher()
 
 

@@ -31,7 +31,7 @@ var _fige := 0.0     # secondes pendant lesquelles les commandes de marche sont 
 var assis := false
 ## Sorte de cachette où il se tient (« massif », « banc »), ou vide ; il est alors « assis ».
 var cachette := ""
-## Passager du tram : le roi est caché, la caméra suit la rame.
+## Passager d'un tram, d'un bus ou d'un taxi : le roi est caché, la caméra suit le véhicule.
 var passager := false
 ## Affamé ou épuisé (scripts/survie.gd) : on ne peut plus courir.
 var essouffle := false
@@ -308,8 +308,11 @@ func _place_libre(p: Vector3) -> bool:
 	q.collision_mask = 1
 	if not espace.intersect_shape(q, 1).is_empty():
 		return false
-	# Il doit y avoir du sol dessous et rien au-dessus (pas dans un bâtiment).
-	var haut := PhysicsRayQueryParameters3D.create(p + Vector3(0, 80, 0), p + Vector3(0, 2.5, 0), 1)
+	# Il doit y avoir du sol dessous et rien au-dessus (pas dans un bâtiment) ; sous un auvent, on est dehors.
+	var auvents: Array[RID] = []
+	for a in get_tree().get_nodes_in_group("auvents"):
+		auvents.append((a as CollisionObject3D).get_rid())
+	var haut := PhysicsRayQueryParameters3D.create(p + Vector3(0, 80, 0), p + Vector3(0, 2.5, 0), 1, auvents)
 	return espace.intersect_ray(haut).is_empty()
 
 

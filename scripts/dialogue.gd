@@ -11,12 +11,15 @@ signal termine
 
 const Sons := preload("res://scripts/sons.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Portrait := preload("res://scripts/portrait.gd")
 
 const VITESSE := 55.0
 
 var ouvert := false
 ## Dit si un choix qui porte une règle « si » est proposé (histoire.gd, _condition).
 var condition := Callable()
+## Remplace les montants d'une réponse, comme « {amende} », par leur valeur (transports.gd).
+var montants := Callable()
 var noeuds := {}
 var courant := ""
 var choisi := 0
@@ -29,6 +32,7 @@ var _aide: Label
 var _style_pnj: StyleBoxFlat
 var _style_roi: StyleBoxFlat
 var _ecriture: Tween
+var _portrait: Portrait
 
 
 func _ready() -> void:
@@ -64,6 +68,14 @@ func _ready() -> void:
 	_aide.add_theme_font_size_override("font_size", 20 if Tactile.actif() else 15)
 	_aide.modulate.a = 0.7
 	colonne.add_child(_aide)
+	_portrait = Portrait.new()
+	add_child(_portrait)
+
+
+## Le portrait repose sur la boîte, qui grandit vers le haut avec les longues réponses.
+func _process(_delta: float) -> void:
+	if _portrait.visible:
+		_portrait.position = Vector2(_cadre.position.x + 20.0, maxf(_cadre.position.y - _portrait.size.y + 4.0, 8.0))
 
 
 func _style(fond: Color, bord: Color, epaisseur: int, rayon: int) -> StyleBoxFlat:
@@ -76,9 +88,11 @@ func _style(fond: Color, bord: Color, epaisseur: int, rayon: int) -> StyleBoxFla
 	return s
 
 
-## Lance un dialogue : `d` vient de donnees/histoire.json ({"debut", "noeuds"}).
-func ouvrir(d: Dictionary) -> void:
+## Lance un dialogue : `d` vient de donnees/histoire.json ({"debut", "noeuds"}). `visage` : le modèle
+## de la personne qui parle, quand elle n'est pas debout devant le roi (dans un bus, un taxi).
+func ouvrir(d: Dictionary, visage := "") -> void:
 	noeuds = d.get("noeuds", {})
+	_portrait.montrer(visage)
 	ouvert = true
 	visible = true
 	if not OS.has_feature("mobile"):
@@ -111,7 +125,8 @@ func _montrer(id: String) -> void:
 	choisi = 0
 	for i in liste.size():
 		var b := Button.new()
-		b.text = "%d.  %s" % [i + 1, String(liste[i].get("texte", ""))]
+		var reponse := String(liste[i].get("texte", ""))
+		b.text = "%d.  %s" % [i + 1, montants.call(reponse) if montants.is_valid() else reponse]
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		b.add_theme_font_size_override("font_size", 25 if Tactile.actif() else 23)
@@ -179,6 +194,7 @@ func fermer() -> void:
 		return
 	ouvert = false
 	visible = false
+	_portrait.montrer("")
 	Sons.taire()
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = _souris

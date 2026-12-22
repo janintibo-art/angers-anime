@@ -31,7 +31,7 @@ Y_EAU = 0.10
 Y_ROUTE = 0.12
 Y_PIETON = 0.16
 Y_TRAM = 0.20
-Y_PONT = 0.22
+Y_PONT = 0.11         # juste au-dessus de l'eau : la chaussée et les trottoirs passent dessus
 
 TUFFEAU = [0xEFE6D2, 0xE8DCC3, 0xF3ECDC, 0xE2D6C0, 0xECE0CC, 0xF1E9D8, 0xE9DDBE, 0xDCD3C2, 0xF5F0E6, 0xE6D4B4, 0xD9CDB8, 0xEDE3DA]
 PASTEL = [0xF2DAD2, 0xF2E6BF, 0xDDE4EA, 0xE6EDD8, 0xEADCEA]
@@ -387,7 +387,7 @@ def construire(dossier):
             bord = p.exterior.intersection(eau_u.buffer(-0.8))
             for seg in getattr(bord, "geoms", [bord]):
                 if seg.length > 1:
-                    s.prisme("b", 0xCFC2A8, Y_PONT, 1.1, seg.buffer(0.25, cap_style="flat"), simplifier=0.1)
+                    s.prisme("b", 0xCFC2A8, 0.0, 1.1, seg.buffer(0.25, cap_style="flat"), simplifier=0.1)
 
     # --- Bâtiments -----------------------------------------------------------
     batiments = lire(dossier, "buildings")

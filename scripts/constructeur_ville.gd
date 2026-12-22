@@ -6,6 +6,7 @@ extends RefCounted
 
 const Modeles := preload("res://scripts/modeles.gd")
 const TAILLE_MORCEAU := 160.0
+const CARRE_ARBRES := 240.0
 const COUCHE_DECOR := 1
 const STYLE_ARDOISE := 32
 
@@ -14,6 +15,7 @@ const Mobilier := preload("res://scripts/mobilier.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 const SHADER_EAU := preload("res://shaders/eau.gdshader")
+const SHADER_VERRIERE := preload("res://shaders/verriere.gdshader")
 
 var reglages: Dictionary
 var mat_bati: ShaderMaterial
@@ -100,6 +102,7 @@ func construire(donnees: Dictionary) -> Node3D:
 	_arbres(racine, donnees.get("arbres", []))
 	var mobilier := Mobilier.new(mat_objet, reglages)
 	mobilier.poser(racine, donnees)
+	_auvents(racine, donnees.get("auvents", []))
 	_reperes(racine, donnees.get("reperes", []))
 	racine.set_meta("reperes", donnees.get("reperes", []))
 	racine.set_meta("depart", donnees.get("depart", [0, 0]))
@@ -157,6 +160,8 @@ func _prisme(p: Array) -> void:
 		return
 
 	var visible := type_ != "x"
+	# Un tablier de pont n'est pas un mur : on marche dessus comme sur le reste du sol.
+	var solide := y1 > 0.3
 	var haut_contour := {}
 	# Comble mansardé : le haut des murs d'ardoise rentre vers l'intérieur (brisis incliné).
 	var pente := 0.0
@@ -185,7 +190,8 @@ func _prisme(p: Array) -> void:
 			var bb := Vector3(b.x, y0, b.y)
 			var ha := Vector3(a.x, y1, a.y)
 			var hb := Vector3(b.x, y1, b.y)
-			m.collisions.append_array([ba, hb, bb, ba, ha, hb])
+			if solide:
+				m.collisions.append_array([ba, hb, bb, ba, ha, hb])
 			if visible:
 				var longueur := a.distance_to(b)
 				var oa := _contour(normales[(i - 1 + n_pts) % n_pts], nn)
@@ -230,7 +236,8 @@ func _prisme(p: Array) -> void:
 		var pa := Vector3(a.x, y1, a.y)
 		var pb := Vector3(b.x, y1, b.y)
 		var pc := Vector3(c.x, y1, c.y)
-		m.collisions.append_array([pa, pb, pc])
+		if solide:
+			m.collisions.append_array([pa, pb, pc])
 		if pente > 0.0:
 			var a2: Vector2 = haut_pos.get(a, a)
 			var b2: Vector2 = haut_pos.get(b, b)
@@ -583,50 +590,162 @@ func _arbres(racine: Node3D, arbres: Array) -> void:
 	tronc.radius = 0.35
 	tronc.height = 4.0
 	for sp in 3:
-		var liste: Array = par_espece[sp]
-		if liste.is_empty():
+		if par_espece[sp].is_empty():
 			continue
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		mm.use_colors = true
 		var nom_modele: String = ["arbre_tilleul", "arbre_platane", "arbre_conifere"][sp] + ("" if reglages.get("arbres_detailles", true) else "_leger")
-		var maillage_blender: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, 1) if reglages.get("modeles_blender", true) else null
-		var maillage_tronc: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, 2) if maillage_blender else null
-		var mm_tronc: MultiMesh = null
-		if maillage_tronc:
-			# Les troncs sont à part, sans la teinte verte donnée à chaque feuillage.
-			mm_tronc = MultiMesh.new()
-			mm_tronc.transform_format = MultiMesh.TRANSFORM_3D
-			mm_tronc.mesh = maillage_tronc
-			mm_tronc.instance_count = liste.size()
-		mm.mesh = maillage_blender if maillage_blender else (especes[sp] as Tas).maillage(true)
-		mm.instance_count = liste.size()
-		for k in liste.size():
-			var i: int = liste[k]
-			var a: Array = arbres[i]
-			var e: float = a[2]
-			var t := Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], 0, a[1]))
-			mm.set_instance_transform(k, t)
-			if mm_tronc:
-				mm_tronc.set_instance_transform(k, t)
-			var teinte: Color = vert_conifere[i % 2] if sp == 2 else verts[int(a[3]) % verts.size()]
-			mm.set_instance_color(k, teinte)
-			var cs := CollisionShape3D.new()
-			cs.shape = tronc
-			cs.position = Vector3(a[0], 2.0, a[1])
-			corps.add_child(cs)
-		var mmi := MultiMeshInstance3D.new()
-		mmi.name = "Arbres_%d" % sp
-		mmi.multimesh = mm
-		mmi.material_override = mat_arbre
-		racine.add_child(mmi)
-		if mm_tronc:
-			var mmi_t := MultiMeshInstance3D.new()
-			mmi_t.name = "Troncs_%d" % sp
-			mmi_t.multimesh = mm_tronc
-			mmi_t.material_override = mat_arbre
-			racine.add_child(mmi_t)
+		var modele: ArrayMesh = Modeles.maillage(nom_modele, {}, 0.0, true) if reglages.get("modeles_blender", true) else null
+		var maillage: Mesh = modele if modele else (especes[sp] as Tas).maillage(true)
+		# Un lot par carré de ville : seuls les arbres qu'on regarde sont dessinés. En un seul lot,
+		# les 2 600 arbres étaient dessinés à chaque image, même dans le dos du joueur.
+		var carres := {}
+		for i in par_espece[sp]:
+			var cle := Vector2i(floori(arbres[i][0] / CARRE_ARBRES), floori(arbres[i][1] / CARRE_ARBRES))
+			if not carres.has(cle):
+				carres[cle] = []
+			carres[cle].append(i)
+		for cle in carres:
+			var liste: Array = carres[cle]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			# Les deux ensemble : sur téléphone, sans couleur d'instance, tout deviendrait noir.
+			mm.use_colors = true
+			mm.use_custom_data = true
+			mm.mesh = maillage
+			mm.instance_count = liste.size()
+			for k in liste.size():
+				var i: int = liste[k]
+				var a: Array = arbres[i]
+				var e: float = a[2]
+				mm.set_instance_transform(k, Transform3D(Basis().rotated(Vector3.UP, float(i) * 1.7).scaled(Vector3(e, e, e)), Vector3(a[0], 0, a[1])))
+				var teinte: Color = vert_conifere[i % 2] if sp == 2 else verts[int(a[3]) % verts.size()]
+				mm.set_instance_color(k, Color.WHITE if modele else teinte)
+				mm.set_instance_custom_data(k, teinte if modele else Color.WHITE)
+				var cs := CollisionShape3D.new()
+				cs.shape = tronc
+				cs.position = Vector3(a[0], 2.0, a[1])
+				corps.add_child(cs)
+			var mmi := MultiMeshInstance3D.new()
+			mmi.name = "Arbres_%d_%d_%d" % [sp, cle.x, cle.y]
+			mmi.multimesh = mm
+			mmi.material_override = mat_arbre
+			racine.add_child(mmi)
 	racine.add_child(corps)
+
+
+## Auvents : un toit sur des poteaux, sous lequel on passe (quais, gares routières, verrières du
+## Ralliement). Chacun : {sorte, hauteur, contour [x, z...], poteaux [x, z...]}. Les toits ont
+## leur propre corps physique, groupe « auvents » : le plan des piétons ne les prend pas pour des murs.
+func _auvents(racine: Node3D, liste: Array) -> void:
+	if liste.is_empty():
+		return
+	var toits := StaticBody3D.new()
+	toits.name = "Auvents"
+	toits.collision_layer = COUCHE_DECOR
+	toits.add_to_group("auvents")
+	racine.add_child(toits)
+	var pieds := StaticBody3D.new()
+	pieds.name = "PoteauxAuvents"
+	pieds.collision_layer = COUCHE_DECOR
+	racine.add_child(pieds)
+	var mat_verre := ShaderMaterial.new()
+	mat_verre.shader = SHADER_VERRIERE
+	for a in liste:
+		var t := Tas.new()
+		var verre := Tas.new()
+		_auvent(a, t, verre, toits, pieds)
+		_instance(racine, "Auvent", t.maillage(true), mat_objet, true)
+		if not verre.vide():
+			_instance(racine, "Verriere", verre.maillage(false), mat_verre, false)
+
+
+func _auvent(a: Dictionary, t: Tas, verre: Tas, toits: StaticBody3D, pieds: StaticBody3D) -> void:
+	var sorte: String = a["sorte"]
+	var h: float = a["hauteur"]
+	var pts := PackedVector2Array()
+	var plat: Array = a["contour"]
+	for i in range(0, plat.size(), 2):
+		pts.append(Vector2(plat[i], plat[i + 1]))
+	var aire := 0.0
+	for i in pts.size():
+		aire += pts[i].cross(pts[(i + 1) % pts.size()])
+	if aire < 0.0:
+		pts.reverse()
+	var acier := couleur(0x46566B)
+	var bandeau := acier if sorte == "verriere" else couleur(0xF4F1E8)
+	var filet := couleur(0x2F8F8A) if sorte == "quai" else couleur(0xF2B632)
+	var epais := 0.18 if sorte == "verriere" else 0.30
+	# Bandeau de rive, et l'axe du toit : son plus long côté.
+	var axe := Vector2.RIGHT
+	var mieux := 0.0
+	for i in pts.size():
+		var p := pts[i]
+		var q := pts[(i + 1) % pts.size()]
+		var d := q - p
+		var l := d.length()
+		if l < 0.05:
+			continue
+		if l > mieux:
+			mieux = l
+			axe = d / l
+		var nn := Vector2(d.y, -d.x) / l
+		var milieu := (p + q) * 0.5
+		var angle := atan2(-nn.y, nn.x)
+		t.boite(Vector3(milieu.x, h + epais * 0.5, milieu.y), Vector3(0.14, epais, l + 0.14), bandeau, angle)
+		if sorte != "verriere":
+			t.boite(Vector3(milieu.x, h + epais * 0.36, milieu.y), Vector3(0.18, 0.08, l + 0.18), filet, angle)
+	var faces := PackedVector3Array()
+	var tris := Geometry2D.triangulate_polygon(pts)
+	for i in range(0, tris.size(), 3):
+		var c := [pts[tris[i]], pts[tris[i + 1]], pts[tris[i + 2]]]
+		var bas: Array[Vector3] = []
+		for k in 3:
+			bas.append(Vector3(c[k].x, h, c[k].y))
+		faces.append_array(bas)
+		var haut := Vector3(0, epais - 0.03, 0)
+		var z := Vector3.ZERO
+		if sorte == "verriere":
+			verre.triangle(bas[0] + haut, bas[1] + haut, bas[2] + haut, Vector3.UP, Color.WHITE, z, z, z)
+		else:
+			t.triangle(bas[0] + haut, bas[1] + haut, bas[2] + haut, Vector3.UP, couleur(0x97A1AE), z, z, z)
+			t.triangle(bas[0], bas[1], bas[2], Vector3.DOWN, couleur(0xE4E8EC), z, z, z)
+	var travers := Vector2(-axe.y, axe.x)
+	var angle_axe := atan2(-axe.y, axe.x)
+	var centre := Vector2.ZERO
+	for p in pts:
+		centre += p / pts.size()
+	# Pannes d'acier en travers, tous les deux ou trois mètres.
+	var demi := 0.0
+	for p in pts:
+		demi = maxf(demi, absf((p - centre).dot(axe)))
+	var pas := 1.9 if sorte == "verriere" else 3.0
+	for k in range(-ceili(demi / pas), ceili(demi / pas) + 1):
+		var m := centre + axe * (k * pas)
+		for trait_ in Geometry2D.intersect_polyline_with_polygon(PackedVector2Array([m - travers * 60.0, m + travers * 60.0]), pts):
+			var p: Vector2 = trait_[0]
+			var q: Vector2 = trait_[trait_.size() - 1]
+			var c := (p + q) * 0.5
+			t.boite(Vector3(c.x, h + (0.04 if sorte == "verriere" else -0.05), c.y), Vector3(0.08, 0.12, p.distance_to(q)), acier if sorte == "verriere" else couleur(0xC4CBD4), angle_axe)
+	var forme := ConcavePolygonShape3D.new()
+	forme.backface_collision = true
+	forme.set_faces(faces)
+	var cs := CollisionShape3D.new()
+	cs.shape = forme
+	toits.add_child(cs)
+	var tube := CylinderShape3D.new()
+	tube.radius = 0.15
+	tube.height = h
+	var poteaux: Array = a.get("poteaux", [])
+	for i in range(0, poteaux.size(), 2):
+		var pied := Vector3(poteaux[i], 0.0, poteaux[i + 1])
+		t.boule(pied, Vector3(0.11, h, 0.11), acier, 10, 1, true)
+		t.boule(pied, Vector3(0.20, 0.55, 0.20), acier, 10, 1, true)
+		for s in [1.0, -1.0]:
+			var bras: Vector3 = Vector3(travers.x, 0, travers.y) * s
+			t.barre(pied + Vector3(0, h - 1.25, 0), pied + bras * 1.5 + Vector3(0, h - 0.04, 0), 0.055, acier)
+		var c2 := CollisionShape3D.new()
+		c2.shape = tube
+		c2.position = pied + Vector3(0, h * 0.5, 0)
+		pieds.add_child(c2)
 
 
 func _reperes(racine: Node3D, reperes: Array) -> void:

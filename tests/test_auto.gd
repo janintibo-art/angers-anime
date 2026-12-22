@@ -15,10 +15,11 @@ func _ready() -> void:
 	# L'histoire n'est active que pour son propre test, avec une sauvegarde à part.
 	var Histoire := load("res://scripts/histoire.gd")
 	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule")
-			or OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--tactile-seul"))
+			or OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--tactile-seul")
+			or OS.get_cmdline_user_args().has("--transports-seuls"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
-	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls).
-	load("res://scripts/guet.gd").desactive = not OS.get_cmdline_user_args().has("--delits-seuls")
+	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
+	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls"))
 	load("res://scripts/bagarre.gd").sans_bande = true
 	# --tactile : fait croire à un écran tactile, pour voir les boutons du téléphone.
 	if OS.get_cmdline_user_args().has("--tactile"):
@@ -40,6 +41,14 @@ func _ready() -> void:
 		var hd: Node = await _attendre_histoire()
 		_test_donnees(hd)
 		await load("res://tests/test_delits.gd").new().lancer(self, hd)
+		Histoire.effacer_sauvegarde()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--transports-seuls"):
+		var ht: Node = await _attendre_histoire()
+		_test_donnees(ht)
+		await load("res://tests/test_transports.gd").new().lancer(self, ht)
 		Histoire.effacer_sauvegarde()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
@@ -66,6 +75,7 @@ func _ready() -> void:
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
 	# --murs-seuls et --interieurs-seuls : les deux moitiés du test, à lancer en parallèle.
+	# --part=0/3 : un tiers des lieux seulement, pour partager les murs entre trois processus.
 	# Avec « --fixed-fps 60 » (option de Godot), le test tourne plus vite que le temps réel.
 	if args.has("--interieurs-seuls"):
 		await _test_interieurs()
@@ -85,7 +95,13 @@ func _ready() -> void:
 func _test_murs() -> void:
 	var reperes: Array = joueur.reperes
 	var espace := joueur.get_world_3d().direct_space_state
-	for i in reperes.size():
+	var part := PackedStringArray(["0", "1"])
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--part="):
+			part = a.trim_prefix("--part=").split("/")
+	if part[0] == "0":
+		await _test_ponts()
+	for i in range(int(part[0]), reperes.size(), int(part[1])):
 		for k in 8:
 			joueur.aller_au_lieu(i)
 			await get_tree().physics_frame
@@ -118,6 +134,28 @@ func _test_murs() -> void:
 				echecs += 1
 				print("ECHEC lieu %s dir %d : %s dedans=%s hors=%s eau=%s" % [reperes[i][0], k, p, dedans, hors, dans_eau])
 		print("lieu teste : %s" % reperes[i][0])
+
+
+## Les ponts se traversent à pied : jusqu'à la v33, leur tablier faisait une marche où l'on butait.
+func _test_ponts() -> void:
+	for pont in [["de Verdun", Vector3(-125, 0.1, -252), Vector3(-160, 0, -286)], ["de Verdun, au retour", Vector3(-236, 0.1, -360), Vector3(-200, 0, -325)],
+			["de la Basse-Chaîne", Vector3(-630, 0.1, -40), Vector3(-560, 0, 5)]]:
+		joueur.global_position = pont[1]
+		joueur.velocity = Vector3.ZERO
+		var dir: Vector3 = ((pont[2] - pont[1]) * Vector3(1, 0, 1)).normalized()
+		joueur.lacet = atan2(-dir.x, -dir.z)
+		await get_tree().physics_frame
+		Input.action_press(&"avant")
+		Input.action_press(&"courir")
+		for f in 300:
+			await get_tree().physics_frame
+		Input.action_release(&"avant")
+		Input.action_release(&"courir")
+		var fait: float = (joueur.global_position - pont[1]).dot(dir)
+		if fait < 30.0:
+			echecs += 1
+			print("ECHEC pont %s : le roi s'arrête au bout de %.1f m" % [pont[0], fait])
+	print("ponts testes")
 
 
 func _sur_eau(p: Vector3) -> bool:
@@ -227,13 +265,13 @@ func _captures() -> void:
 	# Décor modelé dans Blender : arbres, voitures garées, voiture en marche, tram.
 	var cibles := []
 	for sp in 3:
-		var mmi_a := principal.ville.find_child("Arbres_%d" % sp, true, false) as MultiMeshInstance3D
-		if mmi_a:
-			var meilleur := Vector3.ZERO
-			for k in mini(mmi_a.multimesh.instance_count, 400):
+		var meilleur := Vector3.ZERO
+		for mmi_a: MultiMeshInstance3D in principal.ville.find_children("Arbres_%d_*" % sp, "MultiMeshInstance3D", true, false):
+			for k in mmi_a.multimesh.instance_count:
 				var o := mmi_a.multimesh.get_instance_transform(k).origin
 				if meilleur == Vector3.ZERO or o.distance_to(Vector3(315, 0, -75)) < meilleur.distance_to(Vector3(315, 0, -75)):
 					meilleur = o
+		if meilleur != Vector3.ZERO:
 			cibles.append(["arbre_%d" % sp, meilleur + Vector3(0, 1.8, 0), 14.0])
 	for n_v in principal.ville.find_children("Mobilier_voiture_*", "MultiMeshInstance3D", true, false):
 		if cibles.size() < 6:
@@ -661,19 +699,19 @@ func _test_histoire() -> void:
 		var quai: Vector3 = rame.global_position + rame.global_basis.x * 2.6
 		quai.y = rame.global_position.y - 0.15
 		await _aller(quai, 0.0, 6)
-		_verifier(h.tram_proche == tram, "le tram arrêté n'est pas proposé")
+		_verifier(h.vehicule_proche == tram, "le tram arrêté n'est pas proposé")
 		joueur.lacet = atan2(joueur.global_position.x - rame.global_position.x, joueur.global_position.z - rame.global_position.z)
 		await _image("14_tram_quai")
 		_verifier(h.agir() and h.a_bord == tram and joueur.passager, "monter dans le tram ne marche pas")
 		var depart: Vector3 = rame.global_position
 		tram.pause = 0.0
-		for f in 120:
+		for f in 240:
 			await get_tree().physics_frame
 		_verifier(rame.global_position.distance_to(depart) > 5.0, "le tram ne repart pas")
 		_verifier(Vector2(joueur.global_position.x - rame.global_position.x, joueur.global_position.z - rame.global_position.z).length() < 0.5, "le roi ne suit pas le tram")
 		_verifier(h.quete_active() == "Q03" and h.vus.has("tram"), "le voyage en tram dérègle les quêtes")
 		await _image("15_tram_voyage")
-		_verifier(h.agir() and h.arret_demande and h.a_bord == tram, "demander l'arrêt ne marche pas")
+		_verifier(h.agir() and h.survie.transports.arret_demande and h.a_bord == tram, "demander l'arrêt ne marche pas")
 		tram.pause = 8.0
 		for f in 12:
 			await get_tree().physics_frame
@@ -707,7 +745,7 @@ func _test_histoire() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 		_verifier(h.proche == id, "%s n'est pas à portée de voix (%s)" % [id, h.proche])
-		_verifier(h.curiosite.is_empty() and h.tram_proche == null, "une curiosité de la rue est proposée dans une boutique")
+		_verifier(h.curiosite.is_empty() and h.vehicule_proche == null, "une curiosité de la rue est proposée dans une boutique")
 		await _image("17_%s_avant" % id)
 		_verifier(h.parler(id), "%s ne répond pas" % id)
 		await _derouler(h, 0, "18_%s" % id)
@@ -970,7 +1008,7 @@ func _test_sons() -> void:
 	for nom in ["musique_ville_jour", "musique_theatre", "ambiance_ville", "pas_pierre_0", "jingle_quete", "babil_moyen_0", "pigeon_0"]:
 		_verifier(sons._son(nom) != null, "son introuvable : " + nom)
 	_verifier(sons._son("voix/" + sons.empreinte("René", "Par saint Maurice… ceci n'est pas mon Angers.")) != null, "voix de René introuvable")
-	print("sons : piste %s, %d rames sonores" % [sons._piste, sons._trams.size()])
+	print("sons : piste %s, %d véhicules sonores" % [sons._piste, sons._vehicules.size()])
 
 
 ## Survie : bourse, achat, repas, revente, poubelle, manche, malaise, sauvegarde.
@@ -980,7 +1018,7 @@ func _test_donnees(h: Node) -> void:
 	for nom in dialogues:
 		var noeuds: Dictionary = dialogues[nom]["noeuds"]
 		var vus := {}
-		var pile := [String(dialogues[nom]["debut"])]
+		var pile: Array = [String(dialogues[nom]["debut"])] + (dialogues[nom] as Dictionary).get("encore", [])
 		while not pile.is_empty():
 			var cle: String = pile.pop_back()
 			if vus.has(cle):
@@ -1000,11 +1038,11 @@ func _test_donnees(h: Node) -> void:
 	for qui in s["boutiques"]:
 		var b: Dictionary = s["boutiques"][qui]
 		for id in b["vend"]:
-			_verifier(int(h.survie._article(id).get("prix", 0)) > 0, "%s vend %s sans prix" % [qui, id])
+			_verifier(int(h.survie.article(id).get("prix", 0)) > 0, "%s vend %s sans prix" % [qui, id])
 		for id in b["achete"]:
-			_verifier(int(h.survie._article(id).get("valeur", 0)) > 0, "%s rachète %s sans valeur" % [qui, id])
+			_verifier(int(h.survie.article(id).get("valeur", 0)) > 0, "%s rachète %s sans valeur" % [qui, id])
 	for id in (s["poubelle"]["trouve"] as Array) + (s["voiture"]["trouve"] as Array):
-		_verifier(id in ["", "monnaie"] or not h.survie._article(id).is_empty(), "butin inconnu : %s" % id)
+		_verifier(id in ["", "monnaie"] or not h.survie.article(id).is_empty(), "butin inconnu : %s" % id)
 
 
 func _test_survie(h: Node) -> void:

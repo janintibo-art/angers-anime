@@ -8,7 +8,8 @@ extends SceneTree
 ## automatique compare le plan aux murs et prévient s'il n'est plus à jour.
 ##
 ## Une case est libre si une capsule du gabarit d'un piéton n'y touche rien et s'il n'y a pas de
-## toit au-dessus. Les poches fermées de moins de 25 cases sont effacées. Format : une ligne de
+## toit au-dessus (les auvents ne comptent pas : on passe dessous). Sur les quais de la gare, le sol
+## est plus haut ; au bord, la case du bas est fermée, et l'on monte par les rampes. Les poches fermées de moins de 25 cases sont effacées. Format : une ligne de
 ## bits par mètre de z, compressée (deflate) puis écrite en base64.
 
 const SORTIE := "res://donnees/plan_pietons.json"
@@ -39,7 +40,15 @@ func _fabriquer() -> void:
 	var largeur := ceili((float(limites[2]) - x0) / 8.0) * 8
 	var hauteur := ceili(float(limites[3])) - z0
 	var espace := principal.get_world_3d().direct_space_state
+	var gare: Node3D = principal.get("gare")
+	var train: Array[RID] = []
+	if gare:
+		train = gare.corps_du_train()
+	var dessus: Array[RID] = train.duplicate()
+	for a in get_nodes_in_group("auvents"):
+		dessus.append((a as CollisionObject3D).get_rid())
 	var q := PhysicsShapeQueryParameters3D.new()
+	q.exclude = train
 	var capsule := CapsuleShape3D.new()
 	capsule.radius = RAYON
 	capsule.height = 1.8
@@ -48,14 +57,18 @@ func _fabriquer() -> void:
 	var debut := Time.get_ticks_msec()
 	var libre := PackedByteArray()
 	libre.resize(largeur * hauteur)
+	var sols := PackedFloat32Array()
+	sols.resize(largeur * hauteur)
 	for z in hauteur:
 		for x in largeur:
 			var p := Vector3(x0 + x + 0.5, 0.0, z0 + z + 0.5)
-			var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 90, 0), p + Vector3(0, 2.2, 0), 1)
+			p.y = gare.hauteur_du_sol(p) if gare else 0.0
+			sols[z * largeur + x] = p.y
+			var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 90, 0), p + Vector3(0, 2.2, 0), 1, dessus)
 			if not espace.intersect_ray(rayon).is_empty():
 				continue
 			# Il faut aussi un sol : la carte s'arrête au bord.
-			rayon = PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p + Vector3(0, -0.6, 0), 1)
+			rayon = PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p + Vector3(0, -0.6, 0), 1, train)
 			if espace.intersect_ray(rayon).is_empty():
 				continue
 			q.transform = Transform3D(Basis(), p + Vector3(0, 1.08, 0))
@@ -63,6 +76,7 @@ func _fabriquer() -> void:
 				libre[z * largeur + x] = 1
 		if z % 200 == 0:
 			print("  ligne %d sur %d" % [z, hauteur])
+	_fermer_les_marches(libre, sols, largeur, hauteur)
 	var total := libre.count(1)
 	_effacer_poches(libre, largeur, hauteur)
 	var garde := libre.count(1)
@@ -79,6 +93,18 @@ func _fabriquer() -> void:
 	print("plan : %d x %d cases, %d libres (%d dans des poches), %d Ko, %d s" % [largeur, hauteur, garde, total - garde,
 		texte.length() / 1024, (Time.get_ticks_msec() - debut) / 1000])
 	quit()
+
+
+## Le bord d'un quai ne se franchit pas à pied : la case du bas est fermée.
+func _fermer_les_marches(libre: PackedByteArray, sols: PackedFloat32Array, largeur: int, hauteur: int) -> void:
+	for z in range(1, hauteur - 1):
+		for x in range(1, largeur - 1):
+			var i := z * largeur + x
+			if libre[i] == 0 or sols[i] == 0.0:
+				continue
+			for v in [-1, 1, -largeur, largeur, -largeur - 1, -largeur + 1, largeur - 1, largeur + 1]:
+				if sols[i] - sols[i + v] > 0.25:
+					libre[i + v] = 0
 
 
 ## Inondation, sans récursivité : chaque poche trop petite est rebouchée.

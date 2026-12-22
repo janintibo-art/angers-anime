@@ -120,6 +120,20 @@ func boule(centre: Vector3, rayon: Vector3, col: Color, segs: int, anneaux: int,
 			triangle(a, b, haut, Vector3.UP, col, Vector3.UP, Vector3.UP, Vector3.UP)
 
 
+## Barre ronde entre deux points quelconques (bras d'un auvent, aiguille, câble).
+func barre(a: Vector3, b: Vector3, rayon: float, col: Color, segs := 6) -> void:
+	var axe := (b - a).normalized()
+	var u := axe.cross(Vector3.UP if absf(axe.y) < 0.9 else Vector3.RIGHT).normalized()
+	var w := axe.cross(u)
+	for i in segs:
+		var n0 := u * cos(TAU * i / segs) + w * sin(TAU * i / segs)
+		var n1 := u * cos(TAU * (i + 1) / segs) + w * sin(TAU * (i + 1) / segs)
+		_tri_lisse([a + n0 * rayon, n0], [a + n1 * rayon, n1], [b + n1 * rayon, n1], col)
+		_tri_lisse([a + n0 * rayon, n0], [b + n1 * rayon, n1], [b + n0 * rayon, n0], col)
+		for bout in [[a, -axe], [b, axe]]:
+			triangle(bout[0], bout[0] + n0 * rayon, bout[0] + n1 * rayon, bout[1], col, bout[1], n0, n1)
+
+
 func _tri_lisse(a: Array, b: Array, c3: Array, col: Color) -> void:
 	var face: Vector3 = (a[1] + b[1] + c3[1]).normalized()
 	var pa: Vector3 = a[0]

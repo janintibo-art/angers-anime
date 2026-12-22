@@ -65,13 +65,14 @@ var _compteurs := {}  # passant (Mobile) -> Label3D de ses abonnés
 var _via_porte := {}  # cibles montrées par la porte de leur bâtiment (le personnage est dedans)
 var _prochain_faux := 0.0
 var _epreuve_voulue := ""
-## Le tram arrêté à portée (on peut y monter), celui où l'on voyage, et l'arrêt demandé.
-var tram_proche: Object = null
-var a_bord: Object = null
-var arret_demande := false
+## Le tram ou le bus arrêté à portée : on peut y monter (scripts/transports.gd).
+var vehicule_proche: Object = null
+## Le tram, le bus ou le taxi où voyage le roi, ou null.
+var a_bord: Object:
+	get:
+		return survie.transports.a_bord if survie and survie.transports else null
 var _piece_vue := ""
 var _agite := false        # poursuite ou combat : le rappel des touches laisse la place
-var _cap_tram := 0.0
 var _temps := 0.0
 var _derniere_sauvegarde := 0.0
 
@@ -135,6 +136,7 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	survie = Survie.new()
 	add_child(survie)
 	survie.preparer(self, joueur)
+	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
 	_demarrer()
@@ -155,6 +157,7 @@ func _demarrer() -> void:
 	vus = s.get("curiosites", {})
 	reputation = int(s.get("reputation", 0))
 	survie.charger(s.get("survie", {}))
+	survie.transports.installer()
 	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
 	if cine == null:
@@ -935,7 +938,8 @@ func _finir_quete(id: String) -> void:
 
 
 ## Effets permis dans les dialogues : objectif:Q01.nom[.cle], drapeau:nom, objet:nom, retirer:nom,
-## epreuve:nom, reputation:+N, guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer.
+## epreuve:nom, reputation:+N, guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer,
+## transport:… (voir transports.gd).
 ## Rien d'autre : le fichier de textes ne peut pas lancer de code.
 func _effet(e: String) -> void:
 	var morceaux := e.split(":", true, 1)
@@ -959,7 +963,7 @@ func _effet(e: String) -> void:
 			objets[morceaux[1]] = true
 		"retirer":
 			objets.erase(morceaux[1])
-		"guet", "trafic":
+		"guet", "trafic", "transport":
 			survie.effet(e)
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
@@ -1010,7 +1014,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve ou le journal occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or journal.visible or survie.ouvert
+	return dialogue.ouvert or epreuve.ouverte or journal.visible or survie.ouvert or survie.transports.occupe
 
 
 ## Condition d'un dialogue : une règle, ou une liste de règles qui doivent toutes être vraies.
@@ -1057,7 +1061,7 @@ func _condition(si: Variant) -> bool:
 
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide).
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert:
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe:
 		return false
 	if id == "":
 		id = proche
@@ -1104,6 +1108,11 @@ func _ranger_curiosites() -> void:
 	if sortes.has("arbre"):
 		for a in principal.get("arbres") as Array:
 			_noter("arbre", Vector3(float(a[0]), 0, float(a[1])))
+	# Ce que la gare construit elle-même : horloges, heurtoirs, bancs des quais, bus endormis.
+	if principal.get("gare"):
+		for c in principal.gare.curiosites:
+			if sortes.has(c[0]):
+				_noter(String(c[0]), c[1], float(c[2]))
 
 
 func _noter(sorte: String, p: Vector3, angle := 0.0) -> void:
@@ -1125,7 +1134,10 @@ func _curiosite_proche() -> Array:
 			for c in grille.get(case + Vector2i(dx, dz), []):
 				var d := Vector2(c[1].x - ici.x, c[1].z - ici.z).length()
 				# On compare la distance rapportée au rayon : un petit objet tout proche passe avant un grand.
-				var note := d / float((sortes[c[0]] as Dictionary).get("rayon", 2.2))
+				var fiche: Dictionary = sortes[c[0]]
+				var note := d / float(fiche.get("rayon", 2.2))
+				if note < 1.0 and fiche.get("passe_avant", false):
+					note *= 0.4        # un arrêt de bus sert plus que l'arbre d'à côté
 				# Poursuivi, on cherche une cachette, pas un arbre à examiner.
 				if note < 1.0 and _cachette_possible(c[0], c[2]):
 					note *= 0.3
@@ -1153,6 +1165,11 @@ func _curiosite_proche() -> Array:
 			if d < 1.0 and d < mieux:
 				mieux = d
 				choix = ["agent_guet", a.c.global_position, a.c, 0.0]
+	# Le train est long et il bouge : on cherche son flanc, pas son milieu.
+	if sortes.has("train") and principal.get("gare") and mieux > 0.6:
+		var flanc: Vector3 = principal.gare.flanc_du_train(ici, float((sortes["train"] as Dictionary).get("rayon", 1.2)))
+		if flanc != Vector3.INF:
+			return ["train", flanc, null, 0.0]
 	return choix
 
 
@@ -1180,11 +1197,7 @@ func agir() -> bool:
 	if not pret or occupe() or survie.malaise or survie.bagarre.a_terre:
 		return false
 	if a_bord != null:
-		if a_bord.pause > 0.0:
-			return descendre()
-		arret_demande = true
-		annoncer("Arrêt demandé. Le tram vous déposera au prochain arrêt.", 4.0)
-		return true
+		return survie.transports.agir()
 	if survie.larcin.en_cours():
 		survie.larcin.arreter()
 		return true
@@ -1193,8 +1206,8 @@ func agir() -> bool:
 	if joueur.get("assis"):
 		joueur.call("se_lever")
 		return true
-	if tram_proche != null:
-		return monter()
+	if vehicule_proche != null:
+		return survie.transports.monter(vehicule_proche)
 	if curiosite.is_empty():
 		return false
 	var sorte := String(curiosite[0])
@@ -1209,6 +1222,9 @@ func agir() -> bool:
 		survie.larcin.essayer_voiture(curiosite[1])
 		_examinee(sorte)
 		return true
+	if String(fiche.get("action", "")) == "arret":
+		_examinee(sorte)
+		return survie.transports.ouvrir_arret(curiosite[1])
 	var repliques: Array = fiche.get("repliques", [])
 	if repliques.is_empty():
 		return false
@@ -1262,104 +1278,6 @@ func _s_asseoir(fiche: Dictionary) -> bool:
 		annoncer(String(repliques[n % repliques.size()]), 5.5)
 	_examinee("banc")
 	return true
-
-
-# --- Le tram : on monte à l'arrêt, on descend à un autre ---------------------------
-
-## Le tram arrêté le long duquel se tient le joueur, ou null.
-func _tram_a_quai() -> Object:
-	var vie := principal.get_node_or_null("Vie")
-	if vie == null or not (donnees.get("curiosites", {}) as Dictionary).has("tram"):
-		return null
-	for m in vie.get("mobiles"):
-		if (m.wagons as Array).is_empty() or m.pause < 0.8:
-			continue
-		for w in m.wagons:
-			var p: Vector3 = (w[0] as Node3D).global_transform.affine_inverse() * joueur.global_position
-			if absf(p.x) < 3.8 and absf(p.z) < 5.6 and absf(p.y) < 2.0:
-				return m
-	return null
-
-
-func monter() -> bool:
-	if tram_proche == null or a_bord != null:
-		return false
-	a_bord = tram_proche
-	tram_proche = null
-	arret_demande = false
-	joueur.call("embarquer", true)
-	Sons.jouer("tram_cloche", -4.0)
-	_suivre_tram()
-	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get("tram", {})
-	var repliques: Array = fiche.get("repliques", [])
-	if not repliques.is_empty():
-		var n := int(_tour.get("tram", 0))
-		_tour["tram"] = n + 1
-		annoncer(String(repliques[n % repliques.size()]), 6.0)
-	if not vus.has("tram"):
-		vus["tram"] = true
-		_rafraichir()
-	return true
-
-
-## Pose le roi sur le trottoir, à côté de la rame : jamais sur les rails, et hors de la chaussée si possible.
-func descendre() -> bool:
-	if a_bord == null:
-		return false
-	var w: Node3D = a_bord.wagons[1][0]
-	var axe := w.global_basis.z
-	var cote := w.global_basis.x
-	for strict in [true, false]:
-		for lateral in [3.0, 3.8, 4.8, 6.0, 7.5]:
-			for long in [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0]:
-				for s in [1.0, -1.0]:
-					var p: Vector3 = w.global_position + cote * s * lateral + axe * long
-					p.y = w.global_position.y - 0.15
-					var plan := Vector2(p.x, p.z)
-					if _distance_lignes(plan, "tram") < 2.2 or (strict and _distance_lignes(plan, "route") < 3.2):
-						continue
-					if not joueur.call("_place_libre", p):
-						continue
-					a_bord = null
-					arret_demande = false
-					joueur.call("embarquer", false)
-					joueur.global_position = p + Vector3(0, 0.1, 0)
-					joueur.set("lacet", atan2(p.x - w.global_position.x, p.z - w.global_position.z))
-					var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get("tram", {})
-					var sorties: Array = fiche.get("descente", [])
-					if not sorties.is_empty():
-						annoncer(String(sorties[int(_tour.get("tram", 0)) % sorties.size()]), 5.0)
-					sauvegarder()
-					return true
-	annoncer("Impossible de descendre ici : pas de trottoir libre. Essayez au prochain arrêt.", 4.0)
-	return false
-
-
-## Le roi suit la rame ; la caméra reste derrière elle dans les virages, et le joueur
-## garde la main pour regarder ailleurs (son écart par rapport au cap est conservé).
-func _suivre_tram(delta := 0.0) -> void:
-	var w: Node3D = a_bord.wagons[1][0]
-	joueur.global_position = w.global_position + Vector3(0, 2.2, 0)
-	joueur.velocity = Vector3.ZERO
-	var sens: Vector3 = (a_bord.chemin.a(a_bord.d)[1] as Vector3) * float(a_bord.sens)
-	var cap := atan2(-sens.x, -sens.z)
-	if delta <= 0.0:
-		_cap_tram = cap
-		joueur.set("lacet", cap)
-		joueur.set("tangage", -0.32)
-		return
-	var ecart := float(joueur.get("lacet")) - _cap_tram
-	_cap_tram = lerp_angle(_cap_tram, cap, minf(1.0, 1.6 * delta))
-	joueur.set("lacet", _cap_tram + ecart)
-
-
-func _physics_process(delta: float) -> void:
-	if a_bord == null:
-		return
-	_suivre_tram(delta)
-	if arret_demande and a_bord.pause > 0.0 and not occupe():
-		arret_demande = false
-		descendre()
 
 
 # --- Balises, repères à l'écran, déroulement ---------------------------------------
@@ -1470,15 +1388,12 @@ func _process(delta: float) -> void:
 	if a_pied and proche != "" and _se_cacher_d_abord():
 		proche = ""
 	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
-	tram_proche = _tram_a_quai() if a_pied and proche == "" and not joueur.get("assis") else null
-	curiosite = _curiosite_proche() if a_pied and proche == "" and tram_proche == null else []
+	vehicule_proche = survie.transports.a_quai() if a_pied and proche == "" and not joueur.get("assis") else null
+	curiosite = _curiosite_proche() if a_pied and proche == "" and vehicule_proche == null else []
 	var tactile := Tactile.actif()
 	var action := ""
 	if a_bord != null:
-		if a_bord.pause > 0.0:
-			action = "descendre du tram"
-		else:
-			action = "(arrêt demandé)" if arret_demande else "demander l'arrêt"
+		action = survie.transports.verbe()
 	elif survie.larcin.en_cours():
 		action = survie.larcin.verbe_arret()
 	elif proche != "":
@@ -1486,8 +1401,8 @@ func _process(delta: float) -> void:
 		action = "%s %s" % [String(fiche_p.get("verbe", "parler à")), String(fiche_p.get("nom", proche))]
 	elif joueur.get("assis"):
 		action = "sortir de sa cachette" if String(joueur.get("cachette")) != "" else "se lever"
-	elif tram_proche != null:
-		action = "monter dans le tram"
+	elif vehicule_proche != null:
+		action = "monter dans %s" % survie.transports.nom_du(vehicule_proche)
 	elif _cachette_proche():
 		action = "se cacher dans le massif" if curiosite[0] == "massif" else "se cacher derrière un journal"
 	elif not curiosite.is_empty():
@@ -1507,6 +1422,7 @@ func _process(delta: float) -> void:
 		if joueur.get("camera_libre"):
 			_action = "revenir au roi"
 		doigts.montrer(libre and not occupe())
+		doigts.voyager(a_bord != null and not joueur.get("camera_libre"))
 		doigts.proposer(_action if _action != "" else survie.seconde_action(), survie.equipement.frappe_au_doigt() and not joueur.get("camera_libre"))
 	# Pixel sautille sur place.
 	if pnj.has("pixel") and (pnj["pixel"] as Node3D).has_meta("modele"):

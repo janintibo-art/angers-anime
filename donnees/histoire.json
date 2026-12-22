@@ -1082,6 +1082,76 @@
           "dialogue": "griotte_accueil"
         }
       ]
+    },
+    "josiane": {
+      "nom": "Josiane Compteur",
+      "modele": "chauffeuse",
+      "hauteur": 1.7,
+      "verbe": "prendre le taxi de",
+      "dialogues": [
+        {
+          "si": "survie:dette_josiane",
+          "dialogue": "josiane_dette"
+        },
+        {
+          "si": [
+            "survie:ubiquite",
+            "pas_drapeau:ubiquite"
+          ],
+          "dialogue": "josiane_ubiquite"
+        },
+        {
+          "si": [
+            "drapeau:vu_josiane",
+            "survie:tour_2"
+          ],
+          "dialogue": "josiane_encore_2"
+        },
+        {
+          "si": [
+            "drapeau:vu_josiane",
+            "survie:tour_1"
+          ],
+          "dialogue": "josiane_encore_1"
+        },
+        {
+          "si": "drapeau:vu_josiane",
+          "dialogue": "josiane_encore_0"
+        },
+        {
+          "si": "",
+          "dialogue": "josiane_accueil"
+        }
+      ]
+    },
+    "chef_gare": {
+      "nom": "Anselme Retard",
+      "modele": "chef_gare",
+      "hauteur": 1.8,
+      "dialogues": [
+        {
+          "si": [
+            "drapeau:vu_chef_gare",
+            "survie:tour_2"
+          ],
+          "dialogue": "chef_encore_2"
+        },
+        {
+          "si": [
+            "drapeau:vu_chef_gare",
+            "survie:tour_1"
+          ],
+          "dialogue": "chef_encore_1"
+        },
+        {
+          "si": "drapeau:vu_chef_gare",
+          "dialogue": "chef_encore_0"
+        },
+        {
+          "si": "",
+          "dialogue": "chef_accueil"
+        }
+      ]
     }
   },
   "dialogues": {
@@ -4220,6 +4290,441 @@
           "texte": "Plus tard, c'est quand il fait nuit. Marchez vite."
         }
       }
+    },
+    "josiane_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Josiane Compteur",
+          "texte": "Taxi Compteur, bonjour. Vous montez, ou vous attendez le tram comme tout le monde ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Ce damier, est-ce l'écu de votre famille ? »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Où sont vos chevaux, ma brave ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Josiane Compteur",
+          "texte": "C'est pour qu'on me voie. J'ai un damier, vous avez une couronne. Chacun son métier.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Josiane Compteur",
+          "texte": "Sous le capot. Ils mangent du sans-plomb, et ça coûte plus cher que l'avoine.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Josiane Compteur",
+          "texte": "Je suis à toutes les stations de la ville. Ne me demandez pas comment. On paie à l'arrivée.",
+          "suite": "e",
+          "effets": [
+            "drapeau:vu_josiane"
+          ]
+        },
+        "e": {
+          "qui": "René",
+          "texte": "À la cour, les gens qui étaient partout à la fois s'appelaient des espions. Allons-y.",
+          "effets": [
+            "transport:taxi"
+          ]
+        }
+      }
+    },
+    "josiane_encore_0": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Josiane Compteur",
+          "texte": "On va où ? Le compteur s'ennuie.",
+          "effets": [
+            "transport:taxi"
+          ]
+        }
+      }
+    },
+    "josiane_encore_1": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Josiane Compteur",
+          "texte": "Tiens, la couronne ! Montez, j'ai retiré le siège bébé.",
+          "effets": [
+            "transport:taxi"
+          ]
+        }
+      }
+    },
+    "josiane_encore_2": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Josiane Compteur",
+          "texte": "Encore à pied ? Vos ancêtres avaient des chevaux. Vous, vous avez moi.",
+          "effets": [
+            "transport:taxi"
+          ]
+        }
+      }
+    },
+    "josiane_ubiquite": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Madame, je viens de vous quitter à l'autre bout de la ville.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Josiane Compteur",
+          "texte": "Et moi, je viens de vous retrouver. Vous voyez, on s'y fait très bien.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "Avez-vous une sœur ?",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Josiane Compteur",
+          "texte": "Non. J'ai des raccourcis. On va où ?",
+          "effets": [
+            "drapeau:ubiquite",
+            "transport:taxi"
+          ]
+        }
+      }
+    },
+    "josiane_dette": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Josiane Compteur",
+          "texte": "Avant de claquer ma portière : vous me devez une course, Majesté.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Voici votre dû. » ({dette})",
+              "vers": "c",
+              "si": "survie:dette_payable"
+            },
+            {
+              "texte": "« Plus tard. »",
+              "vers": "d"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Josiane Compteur",
+          "texte": "Le compte est bon. Je ne suis pas rancunière. Le compteur, si. On va où ?",
+          "effets": [
+            "transport:rembourser",
+            "transport:taxi"
+          ]
+        },
+        "d": {
+          "qui": "Josiane Compteur",
+          "texte": "Plus tard, c'est à pied."
+        }
+      }
+    },
+    "taxi_arrivee": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Josiane Compteur",
+          "texte": "On y est ! Ne regardez pas le compteur, regardez la vue.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Voici, madame. » ({course})",
+              "vers": "c",
+              "si": "survie:course_payable"
+            },
+            {
+              "texte": "« Il me manque de quoi vous payer. »",
+              "vers": "d",
+              "si": "pas_survie:course_payable"
+            },
+            {
+              "texte": "Filer sans payer",
+              "vers": "e"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Josiane Compteur",
+          "texte": "Au centime près. Un roi qui compte, on aura tout vu.",
+          "effets": [
+            "transport:payer"
+          ]
+        },
+        "d": {
+          "qui": "Josiane Compteur",
+          "texte": "J'écris ça dans mon carnet. Et rappelez-vous : je suis à toutes les stations. À toutes.",
+          "effets": [
+            "transport:ardoise"
+          ]
+        },
+        "e": {
+          "qui": "Josiane Compteur",
+          "texte": "Ah non ! À moi, le guet ! On me vole une course !",
+          "effets": [
+            "transport:grivelerie"
+          ]
+        }
+      }
+    },
+    "chef_accueil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Anselme Retard",
+          "texte": "Bienvenue en gare Saint-Laud, Monsieur. Tous nos trains sont à l'heure. On ne sait pas laquelle.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je vais en Provence. J'y ai des terres. »",
+              "vers": "c1"
+            },
+            {
+              "texte": "« Quand part celui qui est à quai ? »",
+              "vers": "c2"
+            }
+          ]
+        },
+        "c1": {
+          "qui": "Anselme Retard",
+          "texte": "Aix ? Correspondance à Tours, à Lyon, et au quinzième siècle. Ne la ratez pas, elle est courte.",
+          "suite": "d"
+        },
+        "c2": {
+          "qui": "Anselme Retard",
+          "texte": "Il part. C'est même son problème : il part, il doute, il revient.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Anselme Retard",
+          "texte": "Tenez, un ticket de bus, avec nos excuses. Les excuses, j'en ai trois cartons.",
+          "suite": "e",
+          "effets": [
+            "transport:ticket",
+            "drapeau:vu_chef_gare"
+          ]
+        },
+        "e": {
+          "qui": "René",
+          "texte": "Une maison qui s'excuse d'avance. J'aurais dû y penser."
+        }
+      }
+    },
+    "chef_encore_0": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Anselme Retard",
+          "texte": "Le huit heures douze est parti à huit heures dix. Par prudence.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "De mon temps, on partait quand le roi était prêt. C'était rarement à huit heures."
+        }
+      }
+    },
+    "chef_encore_1": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Anselme Retard",
+          "texte": "Ne montez pas dans le train, s'il vous plaît. Il est fragile, en ce moment.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Je n'y songeais pas. J'ai connu des chevaux dans cet état."
+        }
+      }
+    },
+    "chef_encore_2": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Anselme Retard",
+          "texte": "On a retrouvé votre valise ! Ah, vous n'en aviez pas ? Alors on a retrouvé une valise.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Gardez-la. Elle a peut-être un royaume, elle aussi."
+        }
+      }
+    },
+    "controle_valide_0": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Poinçon",
+          "texte": "Contrôle des titres de transport, Monsieur.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Voici, madame. Composté de ma main.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Madame Poinçon",
+          "texte": "Un ticket valable… Attendez, j'appelle ma collègue. Elle va vouloir voir ça."
+        }
+      }
+    },
+    "controle_valide_1": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Poinçon",
+          "texte": "Votre ticket, Monsieur. Le vrai. Pas le parchemin.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Le voici. Il est plus petit que le parchemin, mais il ouvre plus de portes.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Madame Poinçon",
+          "texte": "Tout est en ordre. C'est déroutant. Bonne journée."
+        }
+      }
+    },
+    "controle_valide_2": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Madame Poinçon",
+          "texte": "Encore un ticket valable ? Vous allez me mettre au chômage, Majesté.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Un roi honnête ruine toujours quelqu'un, madame."
+        }
+      }
+    },
+    "controle_fraude": {
+      "debut": "a",
+      "encore": [
+        "a2",
+        "a3"
+      ],
+      "noeuds": {
+        "a": {
+          "qui": "Madame Poinçon",
+          "texte": "Contrôle des titres de transport, Monsieur. Votre titre ?",
+          "suite": "b"
+        },
+        "a2": {
+          "qui": "Madame Poinçon",
+          "texte": "Encore vous. Toujours une couronne, et toujours pas de ticket.",
+          "suite": "b"
+        },
+        "a3": {
+          "qui": "Madame Poinçon",
+          "texte": "Laissez-moi deviner. Le ticket est resté dans l'autre armure ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Mes titres ? Duc d'Anjou, comte de Provence, roi de Sicile. »",
+              "vers": "c",
+              "si": "pas_drapeau:titres_dits"
+            },
+            {
+              "texte": "« Je paie l'amende. » ({amende})",
+              "vers": "d",
+              "si": "survie:amende_payable"
+            },
+            {
+              "texte": "« Ma bourse est vide, madame. »",
+              "vers": "e",
+              "si": "pas_survie:amende_payable"
+            },
+            {
+              "texte": "« Regardez, derrière vous ! » (filer au prochain arrêt)",
+              "vers": "f"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Madame Poinçon",
+          "texte": "Trois titres, et pas un seul de composté.",
+          "suite": "c2"
+        },
+        "c2": {
+          "qui": "René",
+          "texte": "J'ai aussi Jérusalem.",
+          "suite": "c3"
+        },
+        "c3": {
+          "qui": "Madame Poinçon",
+          "texte": "Alors, pour Jérusalem, je ferme les yeux. Une fois. La prochaine, c'est l'amende, croisade ou pas.",
+          "effets": [
+            "drapeau:titres_dits",
+            "transport:grace"
+          ]
+        },
+        "d": {
+          "qui": "Madame Poinçon",
+          "texte": "Voici votre reçu. Encadrez-le : d'habitude, on me le jette.",
+          "effets": [
+            "transport:amende"
+          ]
+        },
+        "e": {
+          "qui": "Madame Poinçon",
+          "texte": "Alors vous allez travailler. Prenez ce micro : vous annoncez les arrêts jusqu'à votre descente.",
+          "suite": "e2"
+        },
+        "e2": {
+          "qui": "René",
+          "texte": "Moi, héraut d'un omnibus ? Soit. Donnez-moi ce sceptre bruyant.",
+          "effets": [
+            "transport:micro"
+          ]
+        },
+        "f": {
+          "qui": "Madame Poinçon",
+          "texte": "Derrière moi, il y a une vitre. Et dans la vitre, je vous vois, Majesté.",
+          "effets": [
+            "transport:fuite"
+          ]
+        }
+      }
     }
   },
   "objets": {
@@ -4561,21 +5066,6 @@
         "René : « Un buisson taillé au carré. Même la verdure obéit au règlement, ici. »"
       ]
     },
-    "tram": {
-      "nom": "le tram",
-      "verbe": "monter dans",
-      "rayon": 1.0,
-      "repliques": [
-        "René : « Un carrosse long comme une procession, et pas un cheval. Qui donc tire ? »\nVoix du tram : « Attention à la fermeture des portes. »",
-        "René : « Personne ne se lève quand j'entre. Ce siècle voyage assis et malpoli. »",
-        "René : « Cela glisse sans cahot. Mes vertèbres royales approuvent. »"
-      ],
-      "descente": [
-        "René : « Me voilà rendu, sans avoir payé l'octroi. Filons dignement. »",
-        "René : « Le trajet fut bref. De mon temps, on aurait eu le temps de composer un rondeau. »",
-        "René : « Les portes s'ouvrent toutes seules devant moi. Enfin un peu de protocole. »"
-      ]
-    },
     "agent_guet": {
       "nom": "l'agent",
       "rayon": 2.8,
@@ -4591,6 +5081,91 @@
       "rayon": 2.6,
       "verbe": "livrer",
       "action": "livrer"
+    },
+    "poteau_bus": {
+      "nom": "l'arrêt de bus",
+      "verbe": "consulter",
+      "rayon": 2.4,
+      "action": "arret",
+      "passe_avant": true
+    },
+    "distributeur": {
+      "nom": "le distributeur de tickets",
+      "verbe": "utiliser",
+      "rayon": 2.4,
+      "action": "arret",
+      "passe_avant": true
+    },
+    "borne_taxi": {
+      "nom": "la borne de taxis",
+      "rayon": 1.6,
+      "repliques": [
+        "René : « Une lanterne jaune au sommet d'un piquet. On y attend une dame qui est déjà là. »",
+        "René : « Station de taxis. J'ai connu des stations plus longues, à genoux et sur la pierre. »"
+      ],
+      "passe_avant": true
+    },
+    "heurtoir": {
+      "nom": "le heurtoir",
+      "rayon": 2.4,
+      "repliques": [
+        "René : « Un bélier rouge, tourné vers les rails. Qui donc assiège-t-on ici ? »",
+        "René : « Les rails s'arrêtent net, contre un tampon. Madame Tampon a donc de la famille. »"
+      ]
+    },
+    "chariot": {
+      "nom": "les bagages oubliés",
+      "rayon": 1.8,
+      "repliques": [
+        "René : « Trois malles sans propriétaire. J'ai perdu Naples avec moins de bagages. »",
+        "René : « Personne ne garde ces coffres. Dans mon siècle, ils auraient déjà changé de famille. »"
+      ]
+    },
+    "horloge": {
+      "nom": "l'horloge de la gare",
+      "rayon": 2.6,
+      "geste": "regarder",
+      "repliques": [
+        "René : « La seule chose exacte de cette gare. On l'a accrochée très haut, pour qu'elle ne contamine pas le reste. »",
+        "René : « Une horloge à l'heure, et personne pour la croire. »"
+      ]
+    },
+    "departs": {
+      "nom": "le panneau des départs",
+      "verbe": "lire",
+      "rayon": 3.4,
+      "geste": "regarder",
+      "repliques": [
+        "René : « Saumur, Aix, Naples, Jérusalem… Ce tableau connaît toutes mes terres, et n'en dessert aucune. »",
+        "René : « Complet depuis 1456. Voilà donc pourquoi personne n'est venu me chercher. »"
+      ]
+    },
+    "bus_gare": {
+      "nom": "le bus endormi",
+      "rayon": 3.6,
+      "repliques": [
+        "René : « Un carrosse garé, portes closes. Le cocher a laissé un mot : « Je reviens. » Le mot a jauni. »",
+        "René : « Celui-ci ne va nulle part, et il y va très bien. »"
+      ]
+    },
+    "train": {
+      "nom": "le train",
+      "verbe": "monter dans",
+      "rayon": 1.0,
+      "repliques": [
+        "Voix de la gare : « Ce train est complet depuis 1456. »\nRené : « J'étais donc attendu. »",
+        "René : « Il part, il hésite, il revient. J'ai mené des campagnes comme ça. »",
+        "René : « Les portes restent closes. Mes propres ponts-levis étaient plus aimables. »"
+      ]
+    },
+    "tram": {
+      "nom": "le tram"
+    },
+    "bus": {
+      "nom": "le bus"
+    },
+    "taxi": {
+      "nom": "le taxi"
     }
   }
 }

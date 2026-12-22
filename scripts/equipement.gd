@@ -118,7 +118,7 @@ func porter(id: String) -> void:
 	if _poignee == null:
 		return
 	if id != "":
-		var modele := String((survie.call("_article", id) as Dictionary).get("modele", ""))
+		var modele := String((survie.call("article", id) as Dictionary).get("modele", ""))
 		_au_cote[1].mesh = Modeles.maillage(modele + "_fourreau")
 		_au_cote[2].mesh = Modeles.maillage(modele)
 		_en_main.mesh = _au_cote[2].mesh

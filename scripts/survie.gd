@@ -5,7 +5,8 @@ extends CanvasLayer
 ##
 ## I : ouvrir le sac. B : acheter ou vendre près d'un commerçant. G : tendre la main à un passant.
 ## L'arme portée est gérée par equipement.gd (R, clic gauche), les vols par larcin.gd (E),
-## la police par guet.gd, les bagarres et l'impôt par bagarre.gd, les livraisons par trafic.gd.
+## la police par guet.gd, les bagarres et l'impôt par bagarre.gd, les livraisons par trafic.gd,
+## les bus, trams et taxis par transports.gd.
 ## Le mode tranquille (dans le sac) arrête la faim et la fatigue pour profiter de l'histoire.
 
 const DONNEES := "res://donnees/survie.json"
@@ -15,6 +16,7 @@ const Larcin := preload("res://scripts/larcin.gd")
 const Guet := preload("res://scripts/guet.gd")
 const Bagarre := preload("res://scripts/bagarre.gd")
 const Trafic := preload("res://scripts/trafic.gd")
+const Transports := preload("res://scripts/transports.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 ## Points perdus par seconde : environ 35 minutes de jeu pour un ventre vide.
 const FAIM_PAR_S := 0.048
@@ -36,6 +38,7 @@ var larcin: Larcin
 var guet: Guet
 var bagarre: Bagarre
 var trafic: Trafic
+var transports: Transports
 
 # État sauvegardé. L'argent est compté en centimes.
 var faim := 80.0
@@ -69,6 +72,7 @@ var _panneau: PanelContainer
 var _titre: Label
 var _liste: VBoxContainer
 var _retour: Label
+var _remplisseur := Callable()   # écrit le contenu du panneau ouvert
 var _mode: Button
 var _voile: ColorRect
 var _etiquette: Label3D   # le nom du commerçant, caché pendant l'achat
@@ -98,6 +102,9 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
 	trafic = Trafic.new()
 	add_child(trafic)
 	trafic.preparer(self, histoire, joueur)
+	transports = Transports.new()
+	add_child(transports)
+	transports.preparer(self, histoire, joueur)
 	visible = false
 
 
@@ -107,7 +114,7 @@ func etat() -> Dictionary:
 	return {"faim": snappedf(faim, 0.1), "energie": snappedf(energie, 0.1), "argent": argent,
 		"sac": sac, "ecus_vendus": ecus_vendus, "tranquille": tranquille,
 		"arme": equipement.portee, "pris": larcin.pris, "dettes": larcin.dettes, "delits": larcin.delits,
-		"trafic": trafic.etat_sauvegarde()}
+		"trafic": trafic.etat_sauvegarde(), "transports": transports.etat_sauvegarde()}
 
 
 ## Une sauvegarde d'avant la v29 n'a pas cette rubrique : le roi reçoit alors sa bourse de départ.
@@ -120,7 +127,7 @@ func charger(s: Dictionary) -> void:
 	sac = {}
 	var lu: Dictionary = s.get("sac", donnees.get("depart", {}))
 	for id in lu:
-		if not _article(id).is_empty() and int(lu[id]) > 0:
+		if not article(id).is_empty() and int(lu[id]) > 0:
 			sac[id] = int(lu[id])
 	larcin.pris = {}
 	for id in (s.get("pris", {}) as Dictionary):
@@ -130,11 +137,12 @@ func charger(s: Dictionary) -> void:
 		larcin.dettes[qui] = int(s["dettes"][qui])
 	larcin.delits = maxi(int(s.get("delits", 0)), 0)
 	trafic.charger(s["trafic"] if s.get("trafic") is Dictionary else {})
+	transports.charger(s["transports"] if s.get("transports") is Dictionary else {})
 	var arme := String(s.get("arme", ""))
 	equipement.porter(arme if sac.has(arme) else "")
 
 
-func _article(id: String) -> Dictionary:
+func article(id: String) -> Dictionary:
 	return (donnees.get("articles", {}) as Dictionary).get(id, {})
 
 
@@ -145,13 +153,13 @@ static func euros(centimes: int) -> String:
 func poids() -> float:
 	var total := 0.0
 	for id in sac:
-		total += float(_article(id).get("poids", 0.0)) * int(sac[id])
+		total += float(article(id).get("poids", 0.0)) * int(sac[id])
 	return total
 
 
 ## Met un article dans le sac ; faux s'il est trop lourd.
 func ajouter(id: String) -> bool:
-	if poids() + float(_article(id).get("poids", 0.0)) > float(donnees.get("poids_max", 12.0)):
+	if poids() + float(article(id).get("poids", 0.0)) > float(donnees.get("poids_max", 12.0)):
 		return false
 	sac[id] = int(sac.get(id, 0)) + 1
 	return true
@@ -174,7 +182,7 @@ func bienvenue() -> String:
 # --- Actions ----------------------------------------------------------------------
 
 func consommer(id: String) -> bool:
-	var a := _article(id)
+	var a := article(id)
 	if String(a.get("categorie", "")) != "manger" or not retirer(id):
 		return false
 	faim = minf(faim + float(a.get("faim", 0.0)), 100.0)
@@ -184,25 +192,25 @@ func consommer(id: String) -> bool:
 
 
 func acheter(id: String) -> bool:
-	var prix := int(_article(id).get("prix", 0))
+	var prix := int(article(id).get("prix", 0))
 	if prix <= 0 or larcin.pris.has(id):
 		return false
 	if argent < prix:
-		_dire("Il manque %s." % euros(prix - argent))
+		dire("Il manque %s." % euros(prix - argent))
 		return false
 	if not ajouter(id):
-		_dire("Le sac est trop lourd.")
+		dire("Le sac est trop lourd.")
 		return false
 	argent -= prix
 	Sons.jouer("pieces", -8.0)
-	if String(_article(id).get("categorie", "")) == "arme":
+	if String(article(id).get("categorie", "")) == "arme":
 		larcin.retirer_de_la_vitrine(id, "achat")
 	return true
 
 
 ## Le collectionneur paie de moins en moins cher : le dixième écu d'un même roi intrigue moins.
 func prix_revente(id: String) -> int:
-	var valeur := int(_article(id).get("valeur", 0))
+	var valeur := int(article(id).get("valeur", 0))
 	if id == "ecu":
 		return maxi(int(valeur * pow(0.93, ecus_vendus)), 1500)
 	return valeur
@@ -231,8 +239,8 @@ func fouiller(ou: Vector3) -> String:
 	if id == "":
 		return String(f.get("rien", ""))
 	if not ajouter(id):
-		return "Le sac est trop lourd pour : %s." % String(_article(id)["nom"])
-	return "%s\nTrouvé : %s." % [String(f.get("texte", "")), String(_article(id)["nom"])]
+		return "Le sac est trop lourd pour : %s." % String(article(id)["nom"])
+	return "%s\nTrouvé : %s." % [String(f.get("texte", "")), String(article(id)["nom"])]
 
 
 ## L'eau des fontaines est gratuite et redonne un peu d'énergie.
@@ -266,6 +274,15 @@ func mendier(passant: Object) -> bool:
 		Sons.jouer("pieces", -6.0)
 	histoire.annoncer(phrase, 4.0)
 	return donne
+
+
+## Du temps passe d'un coup (attendre le bus, dormir dans le tram) : le ventre se creuse, les jambes
+## se reposent, mais on ne s'évanouit pas pendant ce temps-là.
+func laisser_passer(secondes: float) -> void:
+	if tranquille:
+		return
+	faim = maxf(faim - FAIM_PAR_S * secondes, minf(faim, 5.0))
+	energie = minf(energie + REPOS_DEBOUT * secondes, 100.0)
 
 
 ## Ventre vide et jambes coupées : l'écran s'assombrit, et le roi se réveille près de sa statue.
@@ -381,6 +398,8 @@ func _afficher() -> void:
 			action = "B : acheter ou vendre"
 		elif _passant_proche() != null and not bagarre.menacant():
 			action = "G : tendre la main"
+		elif transports.proposition() != "":
+			action = "B : " + transports.proposition()
 	var tactile := _tactile()
 	_aide.visible = action != "" and not tactile
 	_aide.text = action
@@ -414,6 +433,11 @@ func bouton_tactile(sorte: String, texte: String, action: Callable, place: Varia
 	return b
 
 
+## Pose un cadre sous les jauges (la girouette du bus).
+func sous_les_jauges(cadre: Control) -> void:
+	_etat.add_child(cadre)
+
+
 func ecarter(gauche: float) -> void:
 	_etat.position.x = 16.0 + gauche
 
@@ -430,14 +454,23 @@ func _agir() -> void:
 		ouvrir(_commercant())
 	elif _passant_proche() != null and not bagarre.menacant():
 		mendier(_passant_proche())
+	else:
+		transports.fermer_les_yeux()
 
 
 ## Ouvre le sac, ou la boutique d'un commerçant.
 func ouvrir(chez := "") -> void:
+	ouvrir_panneau(_remplir, chez)
+
+
+## Ouvre le panneau de parchemin ; `remplir` y écrit avec titrer(), section() et ligne(), et sera
+## rappelé par rafraichir() après chaque achat. Faux si l'écran est déjà pris.
+func ouvrir_panneau(remplir: Callable, chez := "") -> bool:
 	if ouvert or histoire.occupe() or not histoire.get("pret") or malaise:
-		return
+		return false
 	ouvert = true
 	boutique = chez
+	_remplisseur = remplir
 	joueur.set("bloque", true)
 	joueur.velocity = Vector3.ZERO
 	_retour.text = ""
@@ -451,7 +484,8 @@ func ouvrir(chez := "") -> void:
 	Sons.jouer("papier", -4.0)
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	_remplir()
+	rafraichir()
+	return true
 
 
 ## Le commerçant de face, à gauche de l'écran. La caméra se place devant son comptoir,
@@ -496,7 +530,7 @@ func fermer() -> void:
 	histoire.sauvegarder()
 
 
-func _dire(phrase: String) -> void:
+func dire(phrase: String) -> void:
 	_retour.text = phrase
 	Sons.dire_annonce(phrase)
 
@@ -507,64 +541,74 @@ func _vider_liste() -> void:
 		n.queue_free()
 
 
-func _remplir() -> void:
+## Réécrit le contenu du panneau ouvert.
+func rafraichir() -> void:
 	_vider_liste()
+	_mode.visible = false
+	_remplisseur.call()
+
+
+func titrer(texte: String) -> void:
+	_titre.text = texte
+
+
+func _remplir() -> void:
 	_mode.text = "Mode tranquille : %s" % ("oui" if tranquille else "non")
 	_mode.visible = boutique == ""
 	if boutique != "":
 		var b: Dictionary = (donnees.get("boutiques", {}) as Dictionary).get(boutique, {})
 		_titre.text = "%s\nBourse : %s" % [String(b.get("titre", "")), euros(argent)]
 		if larcin.dettes.has(boutique):
-			_section("%s ne vous sert plus : l'arme n'a pas été payée." % String(histoire.donnees["pnj"][boutique]["nom"]))
-			_ligne("Dette", "Payer %s" % euros(int(larcin.dettes[boutique])), _payer_ici)
+			section("%s ne vous sert plus : l'arme n'a pas été payée." % String(histoire.donnees["pnj"][boutique]["nom"]))
+			ligne("Dette", "Payer %s" % euros(int(larcin.dettes[boutique])), _payer_ici)
 			return
 		var vend: Array = (b.get("vend", []) as Array).filter(func(id): return not larcin.pris.has(id))
 		if not vend.is_empty():
-			_section("À vendre")
+			section("À vendre")
 		for id in vend:
-			_ligne("%s  %s" % [String(_article(id)["nom"]), _effets(id)], "Acheter %s" % euros(int(_article(id)["prix"])), _acheter_ici.bind(id))
+			ligne("%s  %s" % [String(article(id)["nom"]), _effets(id)], "Acheter %s" % euros(int(article(id)["prix"])), _acheter_ici.bind(id))
 		var achete: Array = b.get("achete", [])
 		if not achete.is_empty():
-			_section("Vous pouvez y vendre")
+			section("Vous pouvez y vendre")
 			if b.has("mot"):
-				_ligne(String(b["mot"]), "", Callable())
+				ligne(String(b["mot"]), "", Callable())
 			var rien := true
 			for id in achete:
 				if int(sac.get(id, 0)) > 0:
 					rien = false
-					_ligne("%s  × %d" % [String(_article(id)["nom"]), int(sac[id])], "Vendre %s" % euros(prix_revente(id)), _vendre_ici.bind(id))
+					ligne("%s  × %d" % [String(article(id)["nom"]), int(sac[id])], "Vendre %s" % euros(prix_revente(id)), _vendre_ici.bind(id))
 			if rien:
-				_section("Rien dans votre sac ne l'intéresse.")
+				section("Rien dans votre sac ne l'intéresse.")
 		return
 	_titre.text = "Le sac du roi   %s / %.0f kg\nBourse : %s" % [("%.1f" % poids()).replace(".", ","), float(donnees.get("poids_max", 12.0)), euros(argent)]
 	var categories: Dictionary = donnees.get("categories", {})
 	for cat in categories:
-		var ids := sac.keys().filter(func(id): return String(_article(id).get("categorie", "")) == cat)
+		var ids := sac.keys().filter(func(id): return String(article(id).get("categorie", "")) == cat)
 		if ids.is_empty():
 			continue
-		_section(String(categories[cat]))
+		section(String(categories[cat]))
 		for id in ids:
-			var nom := "%s  × %d" % [String(_article(id)["nom"]), int(sac[id])]
+			var nom := "%s  × %d" % [String(article(id)["nom"]), int(sac[id])]
 			if cat == "manger":
-				_ligne("%s  %s" % [nom, _effets(id)], "Consommer", _consommer_ici.bind(id))
+				ligne("%s  %s" % [nom, _effets(id)], "Consommer", _consommer_ici.bind(id))
 			elif cat == "arme":
 				var portee: bool = equipement.portee == id
-				_ligne("%s%s\n     %s" % [String(_article(id)["nom"]), "  (à la ceinture)" if portee else "", String(_article(id).get("texte", ""))],
+				ligne("%s%s\n     %s" % [String(article(id)["nom"]), "  (à la ceinture)" if portee else "", String(article(id).get("texte", ""))],
 						"Ranger" if portee else "Porter", _porter_ici.bind("" if portee else id))
 			else:
 				var ou := _acheteurs(id)
-				var usage := String(_article(id).get("usage", ""))
-				_ligne(nom + ("" if ou == "" else "\n     se revend chez %s" % ou), "Jeter" if usage == "" else usage,
+				var usage := String(article(id).get("usage", ""))
+				ligne(nom + ("" if ou == "" else "\n     se revend chez %s" % ou), "Jeter" if usage == "" else usage,
 						_jeter_ici.bind(id) if usage == "" else _utiliser_ici.bind(id))
 	# Les objets de l'histoire ne pèsent rien et ne se jettent pas.
 	var noms: Dictionary = histoire.donnees.get("objets", {})
 	var quete := noms.keys().filter(func(cle): return histoire.objets.has(cle))
 	if not quete.is_empty():
-		_section("Objets de l'histoire")
+		section("Objets de l'histoire")
 		for cle in quete:
-			_ligne(String(noms[cle]), "", Callable())
+			ligne(String(noms[cle]), "", Callable())
 	if _liste.get_child_count() == 0:
-		_section("Le sac est vide.")
+		section("Le sac est vide.")
 
 
 ## Les commerçants qui rachètent cet article, pour savoir où aller.
@@ -579,13 +623,13 @@ func _acheteurs(id: String) -> String:
 
 
 func _effets(id: String) -> String:
-	var a := _article(id)
+	var a := article(id)
 	if a.has("faim"):
 		return "(faim +%d, énergie +%d)" % [int(a["faim"]), int(a.get("energie", 0))]
 	return "" if not a.has("texte") else "\n     %s" % String(a["texte"])
 
 
-func _section(texte: String) -> void:
+func section(texte: String) -> void:
 	var l := Label.new()
 	l.text = texte
 	l.add_theme_font_size_override("font_size", 21)
@@ -593,7 +637,7 @@ func _section(texte: String) -> void:
 	_liste.add_child(l)
 
 
-func _ligne(texte: String, bouton: String, action: Callable) -> void:
+func ligne(texte: String, bouton: String, action: Callable) -> void:
 	var h := HBoxContainer.new()
 	var l := Label.new()
 	l.text = texte
@@ -615,22 +659,30 @@ func _ligne(texte: String, bouton: String, action: Callable) -> void:
 
 func _acheter_ici(id: String) -> void:
 	if acheter(id):
-		_dire("Acheté : %s." % String(_article(id)["nom"]))
-		if String(_article(id).get("categorie", "")) == "arme" and equipement.portee == "":
+		dire("Acheté : %s." % String(article(id)["nom"]))
+		if String(article(id).get("categorie", "")) == "arme" and equipement.portee == "":
 			_porter_ici(id)
-	_remplir()
+	rafraichir()
 
 
-## Effets des dialogues qui touchent à la survie : « guet:… » et « trafic:… ». La phrase qui en
-## sort attend la fin de la conversation (le bas de l'écran est caché pendant qu'on parle).
+## Effets des dialogues qui touchent à la survie : « guet:… », « trafic:… » et « transport:… ». La
+## phrase qui en sort attend la fin de la conversation (le bas de l'écran est caché pendant qu'on parle).
 func effet(e: String) -> void:
 	var m := e.split(":", true, 1)
-	var phrase: String = guet.solder(m[1]) if m[0] == "guet" else trafic.effet(m[1])
+	var phrase := ""
+	match m[0]:
+		"guet":
+			phrase = guet.solder(m[1])
+		"trafic":
+			phrase = trafic.effet(m[1])
+		"transport":
+			transports.effet(m[1])
 	if phrase != "":
 		_a_annoncer = phrase
 
 
 func apres_dialogue() -> void:
+	transports.apres_dialogue()
 	if _a_annoncer != "":
 		histoire.annoncer(_a_annoncer, 6.0)
 		_a_annoncer = ""
@@ -653,39 +705,39 @@ func condition(nom: String) -> bool:
 			return larcin.dettes.has("griotte")
 		"griotte_payable":
 			return larcin.dettes.has("griotte") and argent >= int(larcin.dettes["griotte"])
-	return false
+	return transports.condition(nom)
 
 
 func _payer_ici() -> void:
 	if larcin.payer(boutique):
-		_dire(larcin.call("_phrase", boutique, "paye"))
+		dire(larcin.call("_phrase", boutique, "paye"))
 	else:
-		_dire("Il manque %s." % euros(int(larcin.dettes.get(boutique, 0)) - argent))
-	_remplir()
+		dire("Il manque %s." % euros(int(larcin.dettes.get(boutique, 0)) - argent))
+	rafraichir()
 
 
 func _porter_ici(id: String) -> void:
 	equipement.porter(id)
 	Sons.jouer("rengainer", -8.0)
 	if id == "":
-		_dire("L'arme est rangée dans le sac.")
+		dire("L'arme est rangée dans le sac.")
 	else:
-		_dire("À la ceinture : %s.%s" % [String(_article(id)["nom"]), "" if _tactile() else "  R : dégainer.  Clic gauche : frapper."])
+		dire("À la ceinture : %s.%s" % [String(article(id)["nom"]), "" if _tactile() else "  R : dégainer.  Clic gauche : frapper."])
 	histoire.call("_rafraichir")
-	_remplir()
+	rafraichir()
 
 
 ## Les objets qui ne servent à rien, sauf à faire parler le roi : lire un manga, lancer un dé.
 func _utiliser_ici(id: String) -> void:
-	var a := _article(id)
+	var a := article(id)
 	if a.has("gorgee"):
 		# La marchandise de Griotte : goûtée, elle n'est plus à vendre.
 		if retirer(id):
 			energie = minf(energie + float(a["gorgee"]), 100.0)
 			trafic.perdre(1)
 			Sons.jouer("boire", -4.0)
-			_dire(String((a["pages"] as Array)[alea.randi() % (a["pages"] as Array).size()]))
-		_remplir()
+			dire(String((a["pages"] as Array)[alea.randi() % (a["pages"] as Array).size()]))
+		rafraichir()
 		return
 	if a.has("jets"):
 		# Échec critique, mauvais jet, bon jet, réussite critique.
@@ -693,37 +745,37 @@ func _utiliser_ici(id: String) -> void:
 		var rang := 0 if n == 1 else (3 if n == 20 else (1 if n <= 10 else 2))
 		var titre: String = ["1. Échec critique !", str(n) + ".", str(n) + ".", "20. Réussite critique !"][rang]
 		Sons.jouer("de", -6.0)
-		_dire("%s\n%s" % [titre, String((a["jets"] as Array)[rang])])
+		dire("%s\n%s" % [titre, String((a["jets"] as Array)[rang])])
 		return
 	var pages: Array = a.get("pages", [""])
 	Sons.jouer("papier", -4.0)
-	_dire(String(pages[alea.randi() % pages.size()]))
+	dire(String(pages[alea.randi() % pages.size()]))
 
 
 func _vendre_ici(id: String) -> void:
 	var prix := prix_revente(id)
 	if vendre(id):
-		_dire("Vendu %s." % euros(prix))
-	_remplir()
+		dire("Vendu %s." % euros(prix))
+	rafraichir()
 
 
 func _consommer_ici(id: String) -> void:
 	if consommer(id):
 		var mots: Array = donnees.get("repas", [""])
-		_dire(String(mots[alea.randi() % mots.size()]))
-	_remplir()
+		dire(String(mots[alea.randi() % mots.size()]))
+	rafraichir()
 
 
 func _jeter_ici(id: String) -> void:
 	if retirer(id):
-		_dire("Jeté : %s." % String(_article(id)["nom"]))
-	_remplir()
+		dire("Jeté : %s." % String(article(id)["nom"]))
+	rafraichir()
 
 
 func _changer_mode() -> void:
 	tranquille = not tranquille
-	_dire("La faim et la fatigue sont arrêtées." if tranquille else "La faim et la fatigue comptent à nouveau.")
-	_remplir()
+	dire("La faim et la fatigue sont arrêtées." if tranquille else "La faim et la fatigue comptent à nouveau.")
+	rafraichir()
 
 
 func _input(event: InputEvent) -> void:
@@ -741,6 +793,8 @@ func _input(event: InputEvent) -> void:
 		ouvrir()
 	elif touche == KEY_B and _commercant() != "":
 		ouvrir(_commercant())
+	elif touche == KEY_B:
+		transports.fermer_les_yeux()
 	elif touche == KEY_G and not malaise:
 		if not bagarre.accepter() and _passant_proche() != null and not bagarre.menacant():
 			mendier(_passant_proche())

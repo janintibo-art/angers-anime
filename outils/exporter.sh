@@ -43,13 +43,24 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Test des collisions =="
+echo "== Essais : murs (en trois parts), intérieurs, téléphone =="
+# Lancés ensemble, chacun avec son dossier de sauvegardes. Un seul raté arrête l'export.
+essai() {
+  local nom="$1"; shift
+  mkdir -p "/tmp/essais/$nom"
+  XDG_DATA_HOME="/tmp/essais/$nom" "$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn -- "$@" > "/tmp/essais/$nom.log" 2>&1 || true
+}
 if [ "${SANS_TEST:-0}" != "1" ]; then
-"$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn 2>&1 | tee /tmp/test_auto.log | grep -E "ECHEC|lieu teste|TESTS" || true
-grep -q "TESTS TERMINES, echecs = 0" /tmp/test_auto.log || { echo "Le test des collisions a échoué"; exit 1; }
-echo "== Test du téléphone (tout au doigt) =="
-"$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn -- --tactile-seul 2>&1 | tee /tmp/test_tactile.log | grep -E "ECHEC|tactile :|TESTS" || true
-grep -q "TESTS TERMINES, echecs = 0" /tmp/test_tactile.log || { echo "Le test du téléphone a échoué"; exit 1; }
+  for k in 0 1 2; do essai "murs_$k" --murs-seuls "--part=$k/3" & done
+  { essai interieurs --interieurs-seuls; essai telephone --tactile-seul; } &
+  wait
+  rate=0
+  for nom in murs_0 murs_1 murs_2 interieurs telephone; do
+    echo "-- $nom"
+    grep -E "ECHEC|TESTS" "/tmp/essais/$nom.log" || true
+    grep -q "TESTS TERMINES, echecs = 0" "/tmp/essais/$nom.log" || { echo "Essai raté : $nom"; tail -5 "/tmp/essais/$nom.log"; rate=1; }
+  done
+  [ "$rate" = 0 ] || exit 1
 fi
 
 echo "== Modèle de compilation Android (pour le Quest) =="

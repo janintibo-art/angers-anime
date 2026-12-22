@@ -3,6 +3,7 @@ extends RefCounted
 ## aux coordonnées des boutons. Jusqu'à la v31, les dialogues n'écoutaient que la souris et le
 ## clavier : sur un téléphone, on restait bloqué à la première réplique.
 ## Appelé par test_auto.gd avec --tactile-seul (à lancer avec « --headless --fixed-fps 60 »).
+## --parties=boutons,marcher,parler,panneaux,combat,menu,epreuve,bus,controle,taxi,retour : seulement celles-là.
 
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 
@@ -23,10 +24,17 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	if d == null:
 		return
 	h.drapeaux["guet_explique"] = true
-	for partie in [_place_des_boutons, _marcher, _parler, _panneaux, _combat, _menu, _epreuve, _retour]:
-		await _attendre(0.2)
-		await partie.call()
-		print("tactile : %s teste" % partie.get_method())
+	var parties := {"boutons": _place_des_boutons, "marcher": _marcher, "parler": _parler, "panneaux": _panneaux, "combat": _combat,
+		"menu": _menu, "epreuve": _epreuve, "bus": _bus, "controle": _controle, "taxi": _taxi, "retour": _retour}
+	var voulues := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--parties="):
+			voulues = a.trim_prefix("--parties=").split(",")
+	for nom in parties:
+		if voulues.is_empty() or nom in voulues:
+			await _attendre(0.2)
+			await (parties[nom] as Callable).call()
+			print("tactile : %s teste" % nom)
 
 
 # --- Les doigts -----------------------------------------------------------------------------
@@ -281,6 +289,126 @@ func _epreuve() -> void:
 		await _attendre(0.1)
 	t._verifier(fini.size() == 1 and fini[0][1], "téléphone : le classement ne se fait pas au doigt")
 	h.dialogue.fermer()
+
+
+func _jusqu_a(condition: Callable, secondes: float) -> bool:
+	for f in int(secondes * 60.0):
+		if condition.call():
+			return true
+		await t.get_tree().physics_frame
+	return condition.call()
+
+
+## Attend qu'un bouton paraisse, vérifie sa place, et le touche.
+func _toucher_quand(debut: String, secondes := 3.0) -> bool:
+	await _jusqu_a(func() -> bool: return _bouton(debut) != null, secondes)
+	_a_sa_place("« %s »" % debut)
+	return await _toucher_bouton(debut)
+
+
+## Aucun bouton hors de l'écran, aucun sur un autre. Ce qui défile dans un panneau ne compte pas.
+func _a_sa_place(quand: String) -> void:
+	var ecran := t.get_viewport().get_visible_rect()
+	var vus := _boutons().filter(func(b: Control) -> bool: return not (s._liste as Node).is_ancestor_of(b))
+	for i in vus.size():
+		t._verifier(ecran.encloses(_place(vus[i])), "téléphone, %s : « %s » sort de l'écran" % [quand, vus[i].text])
+		for k in i:
+			t._verifier(not _place(vus[i]).grow(-2).intersects(_place(vus[k])), "téléphone, %s : « %s » sur « %s »" % [quand, vus[i].text, vus[k].text])
+
+
+## Répond au doigt : la réponse dont le texte contient `voulue`, ou la première.
+func _repondre(voulue: String) -> void:
+	var bas := Vector2(t.get_viewport().get_visible_rect().size * Vector2(0.5, 0.8))
+	for i in 40:
+		if not h.dialogue.ouvert:
+			return
+		await _attendre(0.1)
+		if not h.dialogue.a_des_choix():
+			await _appuyer(bas)
+			continue
+		var choix: Array = h.dialogue._choix.get_children().filter(func(b: Node) -> bool: return not b.is_queued_for_deletion())
+		var bon: Button = choix[0]
+		for b in choix:
+			if String(b.text).contains(voulue):
+				bon = b
+		await _appuyer(_milieu(bon))
+	t._verifier(false, "téléphone : la conversation ne finit pas (« %s »)" % voulue)
+
+
+## Consulter un arrêt, attendre, monter, dormir, demander l'arrêt et descendre, sans clavier.
+func _bus() -> void:
+	var tr_: CanvasLayer = s.transports
+	s.argent = 3000
+	var arret: Dictionary = tr_.arrets.filter(func(a): return a["nom"] == "Château" and a["sorte"] == "bus")[0]
+	joueur.global_position = arret["ou"] + Vector3(1.2, 0.15, 0)
+	await _attendre(0.4)
+	if h.vehicule_proche != null:      # un bus est justement là : on le laisse partir
+		await _jusqu_a(func() -> bool: return h.vehicule_proche == null, 30.0)
+	await _toucher_quand("Consulter")
+	t._verifier(s.ouvert, "téléphone : la fiche de l'arrêt ne s'ouvre pas")
+	await _toucher_quand("Acheter")
+	t._verifier(int(s.sac.get("ticket", 0)) == 1, "téléphone : le ticket ne s'achète pas")
+	await _toucher_quand("Attendre")
+	t._verifier(await _jusqu_a(func() -> bool: return not tr_.occupe and _bouton("Monter") != null, 12.0), "téléphone : le bus attendu ne se propose pas")
+	await _toucher_quand("Monter")
+	t._verifier(h.a_bord != null, "téléphone : on ne monte pas dans le bus")
+	if h.a_bord == null:
+		return
+	t._verifier(await _jusqu_a(func() -> bool: return _bouton("Arrêt") != null, 40.0), "téléphone : pas de bouton pour demander l'arrêt")
+	t._verifier(_bouton("Sauter") == null, "téléphone : « Sauter » reste affiché dans le bus")
+	await _toucher_quand("Fermer les yeux")
+	await _attendre(0.2)
+	t._verifier(await _jusqu_a(func() -> bool: return not tr_.occupe and _bouton("Descendre") != null, 15.0), "téléphone : dormir ne mène pas à l'arrêt suivant")
+	await _toucher_quand("Descendre")
+	t._verifier(await _jusqu_a(func() -> bool: return h.a_bord == null, 2.0), "téléphone : on ne descend pas du bus")
+	t._verifier(await _jusqu_a(func() -> bool: return _bouton("Sauter") != null, 2.0), "téléphone : « Sauter » ne revient pas à la descente")
+
+
+## Madame Poinçon à bord : le visage tient dans l'écran au-dessus du texte, et l'on répond au doigt.
+func _controle() -> void:
+	var tr_: CanvasLayer = s.transports
+	var m: Object = null
+	for x in h.principal.get_node("Vie").mobiles:
+		if x.sorte == "bus":
+			m = x
+	tr_.monter(m)
+	await _attendre(0.2)
+	var avant := t.get_window().size
+	for taille in [Vector2i(1680, 720), Vector2i(1024, 768), Vector2i(1280, 720)]:
+		t.get_window().size = taille
+		tr_.controle = false
+		tr_._controler()
+		await _attendre(0.4)
+		var visage := _place(h.dialogue._portrait)
+		t._verifier(t.get_viewport().get_visible_rect().encloses(visage), "téléphone %s : le visage sort de l'écran (%s)" % [taille, visage])
+		t._verifier(not visage.grow(-4).intersects(_place(h.dialogue._cadre)), "téléphone %s : le visage passe sur le texte" % taille)
+		await _repondre("bourse est vide" if s.argent < 800 else "paie")
+		t._verifier(h.a_bord == m and not joueur.bloque, "téléphone %s : le contrôle bloque le roi" % taille)
+	t.get_window().size = avant
+	tr_.descendre()
+	await _attendre(0.4)
+
+
+func _taxi() -> void:
+	var tr_: CanvasLayer = s.transports
+	s.argent = 5000
+	var st: Dictionary = tr_.stations[0]
+	joueur.global_position = st["josiane"] + Vector3(1.2, 0.15, 0)
+	await _attendre(1.0)
+	await _toucher_quand("Prendre")
+	t._verifier(h.dialogue.ouvert, "téléphone : Josiane ne répond pas")
+	await _repondre("")
+	t._verifier(await _jusqu_a(func() -> bool: return s.ouvert, 2.0), "téléphone : pas de liste de destinations")
+	var courses: Array = _boutons().filter(func(b: Control) -> bool: return (s._liste as Node).is_ancestor_of(b))
+	t._verifier(courses.size() >= 6, "téléphone : %d destinations" % courses.size())
+	await _appuyer(_milieu(courses[0]))
+	t._verifier(await _jusqu_a(func() -> bool: return h.a_bord != null and not tr_.occupe, 4.0), "téléphone : le taxi ne part pas")
+	await _toucher_quand("Fermer les yeux", 6.0)
+	t._verifier(await _jusqu_a(func() -> bool: return h.dialogue.ouvert, 15.0), "téléphone : le taxi n'arrive pas")
+	await _repondre("Voici")
+	t._verifier(await _jusqu_a(func() -> bool: return h.a_bord == null and not tr_.occupe, 4.0), "téléphone : la course ne finit pas")
+	t._verifier(s.argent < 5000, "téléphone : la course n'est pas payée")
+	await _attendre(0.5)
 
 
 ## Le bouton Retour d'Android referme d'abord ce qui est ouvert, et prévient avant de quitter.

@@ -126,6 +126,8 @@ func _plan() -> void:
 	for m in t.principal.get_node("Vie").mobiles:   # ce qui bouge n'est pas un mur
 		if m.corps:
 			exclus.append((m.corps as CollisionObject3D).get_rid())
+	var gare: Node3D = t.principal.gare
+	exclus.append_array(gare.corps_du_train())
 	q.exclude = exclus
 	var alea := RandomNumberGenerator.new()
 	alea.seed = 49
@@ -136,7 +138,7 @@ func _plan() -> void:
 		if not Plan.libre(c):
 			continue
 		libres += 1
-		q.transform = Transform3D(Basis(), Plan.centre(c) + Vector3(0, 1.05, 0))
+		q.transform = Transform3D(Basis(), Plan.centre(c) + Vector3(0, 1.05 + gare.hauteur_du_sol(Plan.centre(c)), 0))
 		if not espace.intersect_shape(q, 1).is_empty():
 			fausses += 1
 	print("plan des rues : %d cases libres essayées, %d dans un mur" % [libres, fausses])

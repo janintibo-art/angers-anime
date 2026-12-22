@@ -110,12 +110,12 @@ def construire_maillage(p):
     if jupe:
         m.tube((0, 0, 0.60), (0, 0, 0.99), 0.27, 0.135, bas, "bassin", 14, 0.85)
     # Jambes.
-    jambe = peau if jupe or p.get("short") else bas
+    jambe = p.get("collants", peau) if jupe or p.get("short") else bas
     for cote, sx in (("G", 1.0), ("D", -1.0)):
         x = sx * 0.09
-        m.membre((x, 0, 0.88), (x, 0, 0.47), 0.086, 0.064, bas if not jupe else peau, "cuisse_" + cote)
+        m.membre((x, 0, 0.88), (x, 0, 0.47), 0.086, 0.064, bas if not jupe else jambe, "cuisse_" + cote)
         m.membre((x, 0, 0.47), (x, 0, 0.08), 0.064, 0.046, jambe, "tibia_" + cote)
-        if jupe or p.get("short"):
+        if (jupe or p.get("short")) and not p.get("collants"):
             m.tube((x, 0, 0.09), (x, 0, 0.30 if jupe else 0.16), 0.05, 0.056, p.get("chaussette", 0xF2F2F2), "tibia_" + cote)
         m.boule((x, 0.045, 0.05), (0.066, 0.13, 0.05), chaussure, "pied_" + cote, 10, 6)
         m.boule((x, 0.0, 0.085), (0.056, 0.07, 0.05), chaussure, "pied_" + cote, 10, 6)
@@ -305,6 +305,77 @@ def construire_maillage(p):
         for k in range(5):
             x = -0.11 + k * 0.055
             m.tube((x, -0.13, 1.54), (x * 1.2, -0.19, 1.42), 0.045, 0.0, cheveux, "tete", 6)
+    elif coiffure == "damier":
+        # Josiane Compteur : casquette de chauffeuse à damier, boucles rousses qui débordent, créoles.
+        toile = p.get("accent", 0xF2B632)
+        m.boule((0, -0.020, 1.700), (0.196, 0.200, 0.072), toile, "tete", 18, 8)
+        m.boule((0, -0.020, 1.760), (0.022, 0.022, 0.014), 0x1E1A22, "tete", 8, 4)
+        for k in range(20):
+            for r in range(2):
+                a = math.tau * (k + 0.5) / 20
+                m.boule((0.178 * math.cos(a), -0.014 + 0.180 * math.sin(a), 1.640 + 0.026 * r), (0.029, 0.029, 0.0135),
+                        0x1E1A22 if (k + r) % 2 else 0xF7F5EE, "tete", 6, 4)
+        m.boule((0, 0.158, 1.632), (0.128, 0.098, 0.013), 0x1E1A22, "tete", 14, 4)
+        for k in range(11):
+            x, y = 0.165 * math.cos(math.pi + math.pi * k / 10.0), -0.045 - 0.135 * math.sin(math.pi * k / 10.0)
+            for z, r in ((1.585, 0.050), (1.515, 0.054), (1.445, 0.046)):
+                m.boule((x * (1.0 + 0.05 * (k % 2)), y, z + 0.012 * (k % 3)), (r, r, r), cheveux, "tete", 8, 6)
+        for sx in (1, -1):
+            m.boule((sx * 0.150, 0.055, 1.580), (0.038, 0.040, 0.050), cheveux, "tete", 8, 6)
+            for k in range(10):
+                a0, a1 = math.tau * k / 10, math.tau * (k + 1) / 10
+                m.tube((sx * 0.166, 0.030 + 0.030 * math.cos(a0), 1.470 + 0.030 * math.sin(a0)),
+                       (sx * 0.166, 0.030 + 0.030 * math.cos(a1), 1.470 + 0.030 * math.sin(a1)), 0.0055, 0.0055, 0xF2C94C, "tete", 5)
+    elif coiffure == "calot":
+        # Madame Poinçon : calot de contrôleuse posé de biais, carré noir taillé à la règle.
+        m.boule((0, -0.030, 1.500), (0.178, 0.170, 0.130), cheveux, "tete", 16, 8, garder=lambda co: co.y < 0.070)
+        for sx in (1, -1):
+            m.tube((sx * 0.150, 0.045, 1.600), (sx * 0.162, 0.072, 1.415), 0.046, 0.030, cheveux, "tete", 6, 0.6)
+        drap, lisere = p.get("accent", 0x2F6F8F), p.get("accent2", 0xE9C46A)
+        rot = Matrix.Rotation(math.radians(-9), 4, "Y")
+        m.boule((0.030, -0.015, 1.735), (0.100, 0.190, 0.085), drap, "tete", 16, 8, rot=rot, garder=lambda co: co.z > 1.690)
+        m.boule((0.030, -0.015, 1.700), (0.112, 0.200, 0.020), lisere, "tete", 16, 5, rot=rot)
+        m.boule((0.016, 0.165, 1.745), (0.024, 0.014, 0.024), lisere, "tete", 8, 6)
+    if p.get("sacoche"):
+        # Sacoche de contrôleuse en bandoulière, et la pince à poinçonner dans la main droite.
+        cuir = p["sacoche"]
+        for k in range(6):
+            t0, t1 = k / 6.0, (k + 1) / 6.0
+            a = (0.150 - 0.330 * t0, 0.060 + 0.070 * math.sin(math.pi * t0), 1.340 - 0.400 * t0)
+            b = (0.150 - 0.330 * t1, 0.060 + 0.070 * math.sin(math.pi * t1), 1.340 - 0.400 * t1)
+            m.tube(a, b, 0.017, 0.017, cuir, "torse", 6, 0.5)
+        m.boule((-0.225, 0.020, 0.865), (0.050, 0.100, 0.085), cuir, "bassin", 10, 8)
+        m.boule((-0.262, 0.020, 0.890), (0.020, 0.085, 0.050), 0x4A3428, "bassin", 8, 6)
+        m.boule((-0.280, 0.020, 0.870), (0.008, 0.014, 0.014), 0xF2C94C, "bassin", 6, 4)
+        for s in (1, -1):
+            m.tube((-0.247 + 0.012 * s, 0.045, 0.735), (-0.247 + 0.030 * s, 0.100, 0.640), 0.009, 0.010, 0xC8CCD8, "avant_bras_D", 6)
+        m.tube((-0.247, 0.045, 0.745), (-0.247, 0.140, 0.790), 0.020, 0.012, 0xC8CCD8, "avant_bras_D", 8)
+        # Un ticket rose dans l'autre main.
+        m.boule((0.250, 0.075, 0.735), (0.004, 0.045, 0.030), 0xF6A8C0, "avant_bras_G", 6, 4)
+    if p.get("guidon"):
+        # Le guidon du départ : un disque rouge cerclé de blanc au bout d'un manche, et la montre à gousset.
+        m.tube((-0.247, 0.040, 0.640), (-0.247, 0.095, 0.900), 0.011, 0.011, 0x6B4F3A, "avant_bras_D", 6)
+        m.tube((-0.247, 0.093, 1.000), (-0.247, 0.107, 1.000), 0.115, 0.115, 0xF6F4EE, "avant_bras_D", 18)
+        m.tube((-0.247, 0.088, 1.000), (-0.247, 0.112, 1.000), 0.088, 0.088, 0xD8342E, "avant_bras_D", 18)
+        for k in range(5):
+            t0, t1 = k / 5.0, (k + 1) / 5.0
+            m.tube((0.010 + 0.070 * t0, 0.128 - 0.004 * k, 1.180 - 0.030 * math.sin(math.pi * t0)),
+                   (0.010 + 0.070 * t1, 0.124 - 0.004 * k, 1.180 - 0.030 * math.sin(math.pi * t1)), 0.0045, 0.0045, 0xF2C94C, "torse", 5)
+        m.tube((0.083, 0.106, 1.165), (0.083, 0.124, 1.165), 0.026, 0.026, 0xF2C94C, "torse", 12)
+        m.tube((0.083, 0.120, 1.165), (0.083, 0.128, 1.165), 0.020, 0.020, 0xF6F4EE, "torse", 12)
+    if p.get("bacchantes"):
+        # Grande moustache blanche en guidon de vélo.
+        for sx in (1, -1):
+            m.tube((0, 0.150, 1.497), (sx * 0.062, 0.146, 1.480), 0.022, 0.017, cheveux, "tete", 8)
+            m.tube((sx * 0.060, 0.146, 1.480), (sx * 0.105, 0.128, 1.512), 0.017, 0.003, cheveux, "tete", 7)
+    if p.get("fourrure"):
+        # Col en fausse fourrure du blouson, fermeture à glissière, mitaines.
+        for k in range(12):
+            a = math.tau * k / 12
+            m.boule((0.095 * math.cos(a), 0.080 * math.sin(a), 1.365 + 0.006 * (k % 2)), (0.040, 0.040, 0.034), p["fourrure"], "torse", 8, 5)
+        m.tube((0, 0.118, 1.02), (0, 0.120, 1.31), 0.007, 0.007, 0xE8E4D8, "torse", 5)
+        for sx in (1, -1):
+            m.boule((sx * 0.247, 0.028, 0.760), (0.041, 0.049, 0.046), 0x1E1A22, "avant_bras_" + ("G" if sx > 0 else "D"), 8, 6)
     if p.get("uniforme"):
         # Tunique du guet : col montant, baudrier croisé blanc, deux rangs de boutons, ceinturon.
         teinte = p["uniforme"]
@@ -584,6 +655,13 @@ PERSONNAGES = {
     # Tonton Griotte (fictif), marchand de guignolet de contrebande.
     "griotte": dict(peau=0xF2C9A5, haut=0x6B5238, bas=0x2A2A30, cheveux=0x3A2A22, coiffure="feutre", accent=0x5A1E2A, accent2=0x1E1A22,
                     manteau=0x6B5238, moustache=True, lunettes=0x1E1A22, col=0x6B5238, chaussure=0x1E1A22, iris=0x3A2A22),
+    # Les transports (fictifs) : la chauffeuse de taxi, la contrôleuse du CAHOT et le chef de gare.
+    "chauffeuse": dict(peau=0xF2C9A5, haut=0x7A4A2E, bas=0x2D3550, cheveux=0xD8602E, coiffure="damier", accent=0xF2B632, fourrure=0xF0DDB8,
+                       chaussure=0xC8322E, iris=0x3A7A4A, col=0xF6F4EE),
+    "controleuse": dict(peau=0xE8B890, haut=0x2F6F8F, bas=0x26303F, cheveux=0x1E1A22, coiffure="calot", accent=0x2F6F8F, accent2=0xE9C46A,
+                        sacoche=0x8A4B32, montures=0xE0B040, jupe=True, collants=0x3A3450, col=0xF6F4EE, chaussure=0x1E1A22, iris=0x6A4A2A),
+    "chef_gare": dict(peau=0xF2D2B8, haut=0x26324E, bas=0x26324E, cheveux=0xE6E6EA, coiffure="kepi", accent=0xB8282E, accent2=0x26324E,
+                      manteau=0x26324E, bacchantes=True, guidon=True, col=0xF6F4EE, chaussure=0x1E1A22, iris=0x4A6A8A),
     "passant_7": dict(peau=0xC99773, haut=0xF08A4B, bas=0x26303F, cheveux=0x3A4E9A, coiffure="carre", manches_courtes=True, short=True),
 }
 

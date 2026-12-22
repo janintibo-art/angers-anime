@@ -8,6 +8,9 @@ extends RefCounted
 const Modeles := preload("res://scripts/modeles.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const TAILLE_MORCEAU := 160.0
+## Poteaux d'arrêt, distributeurs et bornes ont leur modèle à eux, aux couleurs de la compagnie.
+const TRANSPORTS := {"poteau_bus": "transport_poteau_bus", "distributeur": "transport_distributeur", "borne_taxi": "transport_borne_taxi"}
+const COULEUR_BUS := 0x2F6F8F
 
 var mat: ShaderMaterial
 var mat_vegetation: ShaderMaterial
@@ -25,7 +28,7 @@ static func c(hex: int) -> Color:
 	return Tas.couleur(hex)
 
 
-## Chaque modèle : maillage + forme de collision (ou null) + hauteur du centre de la forme.
+## Chaque modèle : maillage + forme de collision (ou liste de [forme, centre]) + hauteur du centre de la forme.
 func _modeles() -> Dictionary:
 	var m := {}
 	var vert_fonce := c(0x2F4A3F)
@@ -80,7 +83,10 @@ func _modeles() -> Dictionary:
 		t.boite(Vector3(x, 1.25, -0.72), Vector3(0.09, 2.5, 0.09), cadre)
 	t.boite(Vector3(0, 0.45, -0.5), Vector3(2.4, 0.08, 0.35), c(0xB07A4E))
 	t.boite(Vector3(1.2, 1.6, 0.6), Vector3(0.6, 0.6, 0.05), c(0xF2C14E))
-	m["abribus"] = [t, _boite(Vector3(3.4, 2.6, 1.6)), 1.3]
+	# On s'abrite dessous : seuls le fond, les deux côtés, le banc et le poteau arrêtent.
+	m["abribus"] = [t, [
+		[_boite(Vector3(3.4, 2.5, 0.12)), Vector3(0, 1.25, -0.72)], [_boite(Vector3(0.10, 2.5, 1.44)), Vector3(-1.65, 1.25, 0)],
+		[_boite(Vector3(0.12, 2.5, 1.44)), Vector3(1.66, 1.25, 0)], [_boite(Vector3(2.4, 0.5, 0.40)), Vector3(-0.2, 0.25, -0.50)]], 0.0]
 	t = Tas.new()
 	t.boule(Vector3.ZERO, Vector3(0.13, 7.2, 0.13), c(0x9AA0AB), 8, 1, true)
 	t.boite(Vector3(1.4, 6.6, 0), Vector3(2.8, 0.08, 0.08), c(0x9AA0AB))
@@ -153,6 +159,17 @@ func _modeles() -> Dictionary:
 			t.boule(Vector3(x, 0.33, z), Vector3(0.34, 0.34, 0.13), noir, 10, 5)
 			t.boule(Vector3(x, 0.33, z + 0.05 * signf(z)), Vector3(0.18, 0.18, 0.1), c(0xB8BCC6), 8, 4)
 	m["voiture_garee"] = [t, _boite(Vector3(4.1, 1.45, 1.8)), 0.72]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.04, 2.9, 0.04), gris, 8, 1, true)
+	t.boite(Vector3(0, 2.7, 0), Vector3(0.6, 0.6, 0.08), c(COULEUR_BUS))
+	m["poteau_bus"] = [t, _cylindre(0.17, 3.0), 1.5]
+	t = Tas.new()
+	t.boite(Vector3(0, 0.9, 0), Vector3(0.84, 1.8, 0.62), c(0x2F5D8C))
+	m["distributeur"] = [t, _boite(Vector3(0.9, 1.9, 0.68)), 0.95]
+	t = Tas.new()
+	t.boule(Vector3.ZERO, Vector3(0.05, 2.9, 0.05), gris, 8, 1, true)
+	t.boite(Vector3(0, 2.78, 0), Vector3(0.92, 0.34, 0.18), c(0xF2B632))
+	m["borne_taxi"] = [t, _cylindre(0.19, 3.0), 1.5]
 	return m
 
 
@@ -182,7 +199,9 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 			continue
 		var modele: Array = modeles[type_]
 		# Le modèle Blender (modeles/mobilier_<type>.glb) remplace la forme simple quand il existe.
-		var maillage: Mesh = Modeles.maillage("mobilier_" + type_) if reglages.get("modeles_blender", true) else null
+		var maillage: Mesh = null
+		if reglages.get("modeles_blender", true):
+			maillage = Modeles.maillage(TRANSPORTS[type_], {Modeles.MAGENTA: c(COULEUR_BUS)}) if TRANSPORTS.has(type_) else Modeles.maillage("mobilier_" + type_)
 		if maillage == null:
 			maillage = (modele[0] as Tas).maillage(true)
 		var liste: Array = objets[type_]
@@ -197,10 +216,11 @@ func poser(racine: Node3D, donnees: Dictionary) -> void:
 			var b := Basis(Vector3.UP, -angle)
 			var t := Transform3D(b, Vector3(o[0], 0.16, o[1]))
 			transfos.append(t)
-			if modele[1] != null:
+			# Une forme, ou plusieurs avec leur place dans le modèle.
+			for f in (modele[1] if modele[1] is Array else [[modele[1], Vector3(0, modele[2], 0)]]):
 				var cs := CollisionShape3D.new()
-				cs.shape = modele[1]
-				cs.transform = Transform3D(b, Vector3(o[0], modele[2], o[1]))
+				cs.shape = f[0]
+				cs.transform = Transform3D(b, Vector3(o[0], 0, o[1]) + b * (f[1] as Vector3))
 				corps.add_child(cs)
 		if type_ == "voiture_garee" and Modeles.existe("voiture_citadine"):
 			# Trois carrosseries modelées dans Blender, réparties selon la place de stationnement.

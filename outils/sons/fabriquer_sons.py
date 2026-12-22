@@ -426,6 +426,107 @@ def cloche_tram():
     return s
 
 
+def moteur(duree, tour, harmoniques, grain, graine):
+    """Moteur bouclable : `tour` allumages par seconde, chacun un peu différent, sur un souffle."""
+    fondu = 0.5
+    n = int((duree + fondu) * SR)
+    t = np.arange(n) / SR
+    r = np.random.default_rng(graine)
+    tour = round(tour * duree) / duree          # un nombre entier de tours : la boucle ne saute pas
+    s = np.zeros(n)
+    for h, force in enumerate(harmoniques, 1):
+        s += force * np.sin(2 * np.pi * tour * h * t + r.uniform(0, 6.28))
+    # Chaque allumage frappe plus ou moins fort : c'est ce qui fait « moteur » et pas « orgue ».
+    coups = 0.75 + 0.25 * r.uniform(-1, 1, int(tour * duree) + 1)
+    s *= coups[(np.arange(n) * tour / SR).astype(int) % int(tour * duree)]
+    s = passe_bas(np.tanh(1.6 * s), 900)
+    souffle = passe_bas(passe_haut(bruit_rose(n, graine + 1), 120), 1500)
+    souffle /= np.max(np.abs(souffle))
+    return boucle_douce(s / np.max(np.abs(s)) + grain * souffle * (0.7 + 0.3 * np.sin(2 * np.pi * tour * t)), fondu)
+
+
+def portes_pneumatiques():
+    """Portes de bus : un soupir d'air comprimé, puis les deux battants."""
+    n = int(1.15 * SR)
+    t = np.arange(n) / SR
+    air = passe_haut(np.random.default_rng(501).normal(0, 1, n), 1500)
+    s = 0.22 * air * np.minimum(1, t / 0.03) * np.exp(-np.maximum(0, t - 0.25) * 5.5)
+    ajouter(s, grosse(95, 0.25, 0.8), 0.62)
+    ajouter(s, cliquetis([0.0, 0.05], 502, 1800, 0.6)[: int(0.3 * SR)] * 0.5, 0.63)
+    ajouter(s, 0.10 * air[: int(0.18 * SR)] * np.linspace(1, 0, int(0.18 * SR)), 0.80)
+    return s
+
+
+def bip(notes, longueur=0.09, ecart=0.13):
+    """Un composteur content de lui : petits bips francs."""
+    s = np.zeros(int((ecart * len(notes) + 0.25) * SR))
+    for k, f in enumerate(notes):
+        t = t_(longueur)
+        v = np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * 2 * f * t) + 0.15 * np.sin(2 * np.pi * 3 * f * t)
+        ajouter(s, v * np.minimum(1, t / 0.004) * np.minimum(1, (longueur - t) / 0.012), k * ecart)
+    return s
+
+
+def timbre_arret():
+    """Arrêt demandé : une seule note de timbre, un peu fêlée."""
+    s = np.zeros(int(1.0 * SR))
+    ajouter(s, cloche(932, 0.9, 0.8), 0.0)
+    ajouter(s, cloche(941, 0.7, 0.35), 0.012)
+    return s
+
+
+def carillon_gare():
+    """Quatre notes d'annonce, à nous : elles montent, hésitent, et la dernière retombe un peu faux."""
+    s = np.zeros(int(2.4 * SR))
+    for k, (n, faux) in enumerate(((2, 1.0), (9, 1.0), (5, 1.0), (-3, 0.982))):
+        f = note_hz(n) * faux
+        t = t_(1.25)
+        v = (np.sin(2 * np.pi * f * t) + 0.30 * np.sin(2 * np.pi * 4 * f * t) * np.exp(-t * 9)) * np.exp(-t * 2.6)
+        v *= 1 + 0.18 * np.sin(2 * np.pi * 5.2 * t)
+        ajouter(s, v * np.minimum(1, t / 0.004) * 0.5, k * 0.34)
+    return s
+
+
+def klaxon():
+    """Avertisseur à deux tons, bref et vexé."""
+    s = np.zeros(int(0.75 * SR))
+    for debut, longueur in ((0.0, 0.16), (0.24, 0.42)):
+        t = t_(longueur)
+        v = sum(np.tanh(3 * np.sin(2 * np.pi * f * t + 0.4 * np.sin(2 * np.pi * f * 2 * t))) for f in (392, 494))
+        ajouter(s, passe_bas(v, 2600) * np.minimum(1, t / 0.008) * np.minimum(1, (longueur - t) / 0.03) * 0.4, debut)
+    return s
+
+
+def train_avertisseur():
+    """Le train part : deux notes graves qui se cherchent, avec du souffle."""
+    n = int(2.2 * SR)
+    s = np.zeros(n)
+    for debut, longueur, f in ((0.0, 0.6, 277.0), (0.62, 1.3, 220.0)):
+        t = t_(longueur)
+        g = f * (1 - 0.03 * np.exp(-t * 14))
+        ph = 2 * np.pi * np.cumsum(g) / SR
+        v = sum(np.sin(h * ph) / h ** 1.1 for h in range(1, 8))
+        v += 0.12 * passe_haut(np.random.default_rng(int(f)).normal(0, 1, len(t)), 900)
+        ajouter(s, v * np.minimum(1, t / 0.05) * np.minimum(1, (longueur - t) / 0.18) * 0.4, debut)
+    return s
+
+
+def roulement_train():
+    """Une rame qui avance au pas : grondement, et les bogies sur les joints, deux par deux."""
+    duree, fondu = 8.0, 0.5
+    n = int((duree + fondu) * SR)
+    t = np.arange(n) / SR
+    s = passe_bas(bruit_rose(n, 511), 240) * 0.9 + 0.10 * np.sin(2 * np.pi * 41 * t) + 0.05 * np.sin(2 * np.pi * 410 * t)
+    for k in range(5):
+        for d, force in ((0.0, 0.45), (0.17, 0.38), (0.74, 0.42), (0.91, 0.34)):
+            i = int((k * 1.7 + d) * SR)
+            c = grosse(105, 0.14, force)
+            c = c + 0.06 * force * passe_haut(np.random.default_rng(k * 7 + 3).normal(0, 1, len(c)), 1800) * np.exp(-t_(0.14)[: len(c)] * 60)
+            fin = min(n, i + len(c))
+            s[i:fin] += c[: fin - i]
+    return boucle_douce(s, fondu)
+
+
 def roucoulement(graine):
     r = np.random.default_rng(graine)
     morceaux = []
@@ -835,6 +936,15 @@ def main():
         ("ambiance_salle", ambiance_salle, False, grande),
         ("tram_roulement", roulement_tram, False, None),
         ("tram_cloche", cloche_tram, False, reverb),
+        ("moteur_bus", lambda: moteur(6.0, 38, (1, 0.8, 0.5, 0.45, 0.2, 0.15), 0.35, 601), False, None),
+        ("moteur_taxi", lambda: moteur(5.0, 62, (1, 0.45, 0.4, 0.15, 0.1), 0.22, 603), False, None),
+        ("portes", portes_pneumatiques, False, None),
+        ("ticket", lambda: bip((1480, 1976)), False, None),
+        ("arret_demande", timbre_arret, False, None),
+        ("carillon_gare", carillon_gare, False, grande),
+        ("klaxon", klaxon, False, reverb),
+        ("train_depart", train_avertisseur, False, grande),
+        ("train_roulement", roulement_train, False, None),
         ("fontaine", fontaine, False, None),
         ("porte", porte, False, reverb),
         ("applaudissements", lambda: applaudissements(False), False, grande),

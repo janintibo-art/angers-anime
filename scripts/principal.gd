@@ -10,6 +10,8 @@ const JoueurVR := preload("res://scripts/joueur_vr.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Vie := preload("res://scripts/vie.gd")
+const Phares := preload("res://scripts/phares.gd")
+const Gare := preload("res://scripts/gare.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
 ## Façade du Grand Théâtre côté place du Ralliement (relevée sur le contour OpenStreetMap du bâtiment).
 const PORTE_THEATRE := {"id": "theatre", "nom": "Grand Théâtre", "x": 287.0, "z": -54.1, "nx": 0.68, "nz": -0.74}
@@ -27,6 +29,7 @@ const Sons := preload("res://scripts/sons.gd")
 
 var en_vr := false
 var ville: Node3D
+var gare: Node3D
 var soleil: DirectionalLight3D
 var reglages: Dictionary
 var env: Environment
@@ -63,7 +66,13 @@ func _ready() -> void:
 	var vie := Vie.new(reglages)
 	vie.name = "Vie"
 	add_child(vie)
+	var depart: Array = donnees.get("depart", [0, 0])
+	vie.centre_vie = Vector3(depart[0], 0.0, depart[1])
 	vie.peupler(ville.get_meta("lignes", {}), ville.get_meta("reperes", []))
+	if donnees.has("gare"):
+		gare = Gare.new(reglages)
+		ville.add_child(gare)
+		gare.construire(donnees["gare"])
 	print("Ville construite en %d ms" % (Time.get_ticks_msec() - debut))
 	_halos(donnees.get("objets", {}).get("lampadaire", []))
 	statues = donnees.get("objets", {}).get("statue", [])
@@ -79,6 +88,9 @@ func _ready() -> void:
 				ambiance = maxi(["jour", "doree", "nuit"].find(a.trim_prefix("--ambiance=").to_lower()), 0)
 	_appliquer_ambiance()
 	_placer_joueur()
+	vie.joueur = get_node("Joueur")
+	if gare:
+		gare.joueur = vie.joueur
 	var interieurs := Interieurs.new()
 	interieurs.name = "Interieurs"
 	add_child(interieurs)
@@ -197,6 +209,7 @@ func _appliquer_ambiance() -> void:
 	preload("res://scripts/personnage.gd").eclairer_realistes(nuit)
 	if halos:
 		halos.visible = nuit > 0.0
+	Phares.regler(get_tree(), nuit > 0.0)
 
 
 func _ciel(haut: Color, horizon: Color, bas: Color, clair: Color, ombre: Color, etoiles: float, astre: Color) -> void:
@@ -437,7 +450,7 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville, version %s   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés" % [ProjectSettings.get_setting("application/config/version", "?"), Qualite.NOMS[Qualite.actuel()]] + lieux
+		l.text = "Angers - centre-ville, version %s   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés\nTram, bus, taxis : E à l'arrêt pour les horaires et les tickets, E à la porte pour monter, E à bord pour descendre" % [ProjectSettings.get_setting("application/config/version", "?"), Qualite.NOMS[Qualite.actuel()]] + lieux
 	c.add_child(l)
 	add_child(c)
 	aide = c

@@ -50,7 +50,7 @@ static func reglages() -> Dictionary:
 				"ombres": false, "taille_ombres": 1024, "msaa": Viewport.MSAA_4X,
 				"distance_details": 70.0, "distance_objets": 110.0, "distance_vie": 90.0,
 				"vegetation": 0.25, "cheminees": false, "passants": 18, "voitures": 6,
-				"trams": 2, "oiseaux": 1, "ssao": false, "lueur": false, "brume_volumetrique": false,
+				"trams": 2, "bus": 1, "oiseaux": 1, "ssao": false, "lueur": false, "brume_volumetrique": false,
 				"volets": false, "balcons": false, "arbres_detailles": false, "matiere": 0.0,
 			}
 		MOYENNE:
@@ -58,7 +58,7 @@ static func reglages() -> Dictionary:
 				"ombres": true, "taille_ombres": 2048, "msaa": Viewport.MSAA_2X,
 				"distance_details": 140.0, "distance_objets": 200.0, "distance_vie": 160.0,
 				"vegetation": 0.5, "cheminees": true, "passants": 40, "voitures": 12,
-				"trams": 2, "oiseaux": 2, "ssao": false, "lueur": false, "brume_volumetrique": false,
+				"trams": 2, "bus": 1, "oiseaux": 2, "ssao": false, "lueur": false, "brume_volumetrique": false,
 				"volets": true, "balcons": false, "arbres_detailles": false,
 			}
 		HAUTE:
@@ -66,7 +66,7 @@ static func reglages() -> Dictionary:
 				"ombres": true, "taille_ombres": 4096, "msaa": Viewport.MSAA_4X,
 				"distance_details": 260.0, "distance_objets": 320.0, "distance_vie": 260.0,
 				"vegetation": 1.0, "cheminees": true, "passants": 90, "voitures": 22,
-				"trams": 3, "oiseaux": 3, "ssao": false, "lueur": true, "brume_volumetrique": false,
+				"trams": 3, "bus": 2, "oiseaux": 3, "ssao": false, "lueur": true, "brume_volumetrique": false,
 				"volets": true, "balcons": true, "smaa": true, "roi_hd": true,
 			}
 		_:
@@ -74,6 +74,6 @@ static func reglages() -> Dictionary:
 				"ombres": true, "taille_ombres": 8192, "msaa": Viewport.MSAA_4X,
 				"distance_details": 450.0, "distance_objets": 600.0, "distance_vie": 450.0,
 				"vegetation": 1.0, "cheminees": true, "passants": 160, "voitures": 36,
-				"trams": 3, "oiseaux": 4, "ssao": true, "lueur": true, "brume_volumetrique": true,
+				"trams": 3, "bus": 2, "oiseaux": 4, "ssao": true, "lueur": true, "brume_volumetrique": true,
 				"volets": true, "balcons": true, "smaa": true, "roi_hd": true, "ssil": true, "flou_lointain": true,
 			}

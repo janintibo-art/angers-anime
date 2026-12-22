@@ -189,7 +189,7 @@ func commencer() -> String:
 	if etat != "":
 		return ""
 	var place := float(survie.donnees.get("poids_max", 12.0)) - float(survie.call("poids"))
-	if place < BOUTEILLES * float((survie.call("_article", ARTICLE) as Dictionary).get("poids", 0.8)):
+	if place < BOUTEILLES * float((survie.call("article", ARTICLE) as Dictionary).get("poids", 0.8)):
 		return _phrase("trop_lourd")
 	for k in BOUTEILLES:
 		survie.call("ajouter", ARTICLE)

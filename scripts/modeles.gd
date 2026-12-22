@@ -6,6 +6,12 @@ extends RefCounted
 const DOSSIER := "res://modeles/"
 const BLANC := Color(1, 1, 1)
 const MAGENTA := Color(1, 0, 1)
+## Couleurs que tous les véhicules partagent (outils/blender/decor.py et transports.py).
+const PHARE := 0xFFF8DC
+const FEU := 0xC8302C
+const LANTERNE := 0xFFF1BE
+const VITRE := 0x2B3A52
+const REFLET := 0x4A5D7E
 
 static var _cache := {}
 
@@ -72,12 +78,33 @@ static func _lire(nom: String) -> Array:
 	return res
 
 
+static func meme_couleur(a: Color, b: Color) -> bool:
+	return absf(a.r - b.r) < 0.007 and absf(a.g - b.g) < 0.007 and absf(a.b - b.b) < 0.007
+
+
+## Ce qui s'allume la nuit : couleur du modèle -> opacité, que lit toon.gdshader (0,60 : brille de sa
+## propre couleur ; 0,68 : vitre éclairée du dedans).
+static func lumieres(teintes: Array, vitres := false) -> Dictionary:
+	var res := {}
+	for t in teintes:
+		res[_lineaire(t)] = 0.60
+	if vitres:
+		res[_lineaire(VITRE)] = 0.68
+		res[_lineaire(REFLET)] = 0.68
+	return res
+
+
+static func _lineaire(hex: int) -> Color:
+	return Color8((hex >> 16) & 255, (hex >> 8) & 255, hex & 255).srgb_to_linear()
+
+
 ## Maillage prêt pour le shader toon, ou null si le modèle manque.
 ## `remplacements` : couleur repère -> couleur voulue (blanc = carrosserie, magenta = ligne de tram).
 ## `angle` tourne le modèle autour de la verticale.
-## `partie` : 0 tout, 1 seulement les faces neutres (blanc ou gris : feuillage à teinter),
-## 2 seulement les faces colorées (troncs, qui ne doivent pas prendre la teinte du feuillage).
-static func maillage(nom: String, remplacements := {}, angle := 0.0, partie := 0) -> ArrayMesh:
+## `arbre` : marque les faces neutres (blanc ou gris : le feuillage) par UV.x = 1. Le shader leur
+## donne la teinte de chaque arbre, sans toucher au tronc.
+## `eclaires` : les couleurs qui s'allument la nuit (voir `lumieres`).
+static func maillage(nom: String, remplacements := {}, angle := 0.0, arbre := false, eclaires := {}) -> ArrayMesh:
 	var brut := _lire(nom)
 	if brut.is_empty():
 		return null
@@ -105,6 +132,14 @@ static func maillage(nom: String, remplacements := {}, angle := 0.0, partie := 0
 				if absf(c[i].r - r.r) < 0.02 and absf(c[i].g - r.g) < 0.02 and absf(c[i].b - r.b) < 0.02:
 					c[i] = remplacements[repere]
 					break
+	if not eclaires.is_empty():
+		c = c.duplicate()
+		var origine: PackedColorArray = brut[2]
+		for i in c.size():
+			for teinte in eclaires:
+				if meme_couleur(origine[i], teinte):
+					c[i].a = eclaires[teinte]
+					break
 	var arrays := []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = v
@@ -112,22 +147,16 @@ static func maillage(nom: String, remplacements := {}, angle := 0.0, partie := 0
 	arrays[Mesh.ARRAY_COLOR] = c
 	var uv := PackedVector2Array()
 	uv.resize(v.size())
-	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_TEX_UV2] = uv
+	if arbre:
+		uv = uv.duplicate()
+		var peint: PackedColorArray = brut[2]
+		for i in peint.size():
+			var p := peint[i]
+			if maxf(p.r, maxf(p.g, p.b)) - minf(p.r, minf(p.g, p.b)) < 0.03:
+				uv[i].x = 1.0
+	arrays[Mesh.ARRAY_TEX_UV] = uv
 	var idx: PackedInt32Array = brut[3]
-	if partie != 0:
-		var garde := PackedInt32Array()
-		var cb: PackedColorArray = brut[2]
-		for i in range(0, idx.size(), 3):
-			var col := cb[idx[i]]
-			var neutre := maxf(col.r, maxf(col.g, col.b)) - minf(col.r, minf(col.g, col.b)) < 0.03
-			if neutre == (partie == 1):
-				garde.append(idx[i])
-				garde.append(idx[i + 1])
-				garde.append(idx[i + 2])
-		idx = garde
-		if idx.is_empty():
-			return null
 	arrays[Mesh.ARRAY_INDEX] = idx
 	arrays[Mesh.ARRAY_CUSTOM0] = lisse
 	var m := ArrayMesh.new()

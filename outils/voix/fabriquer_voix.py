@@ -49,6 +49,10 @@ DISTRIBUTION = {
     "Agent du guet": [(SUPERTONIC, "M4", 0.90, 0.95), (SUPERTONIC, "M3+M4", 0.90, 1.08)],
     "Agente du guet": [(SUPERTONIC, "F1", 0.90, 0.95), (SUPERTONIC, "F3+F4", 0.90, 1.0)],
     "Tonton Griotte": (SUPERTONIC, "M5", 1.02, 0.88),
+    "Josiane Compteur": (SUPERTONIC, "F2+F5", 0.90, 0.93),
+    "Madame Poinçon": (SUPERTONIC, "F1+F3", 1.02, 0.93),
+    "Anselme Retard": (SUPERTONIC, "M2+M5", 1.12, 0.95),
+    "Voix de la gare": (SUPERTONIC, "F1+F4", 1.02, 1.03),
     "Loubard": [(SUPERTONIC, "M1", 0.90, 0.88), (SUPERTONIC, "M4", 0.88, 1.12)],
     "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
     "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
@@ -56,6 +60,8 @@ DISTRIBUTION = {
 DEFAUT = (SUPERTONIC, "M3", 1.0, 1.0)
 # Traitements particuliers (fonctions plus bas) : l'imprimante parle en robot, le souffleur chuchote.
 EFFETS = {"L'imprimante": "robot", "Firmin, le souffleur": "chuchote"}
+# Filtres de ffmpeg : la gare parle dans ses haut-parleurs, et le quai lui répond.
+FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|170:0.22|0.12,"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
 TAUX = 22050
@@ -106,7 +112,13 @@ def repliques(projet):
             if texte.strip() and texte != "…":
                 vues.append((qui, texte))
     survie = json.load(open(os.path.join(projet, "donnees/survie.json"), encoding="utf-8"))
-    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), survie]))
+    transports = json.load(open(os.path.join(projet, "donnees/transports.json"), encoding="utf-8"))
+    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), survie, transports]))
+    # Les arrêts : la voix du tram les annonce tous, et le roi aussi quand on lui confie le micro.
+    reseau = json.load(open(os.path.join(projet, "donnees/reseau.json"), encoding="utf-8"))
+    for nom in dict.fromkeys(p[1].removesuffix(", retour") for p in reseau["poteaux"]):
+        vues.append(("Voix du tram", transports["reseau"]["annonce"] % nom))
+        vues.append(("René", transports["reseau"]["annonce_roi"] % nom))
     # La cinématique d'ouverture : « Nom : « réplique » », ou une phrase de narrateur.
     cine = open(os.path.join(projet, "scripts/cinematique.gd"), encoding="utf-8").read()
     for phrase in re.findall(r'_dire\("((?:[^"\\]|\\.)+)"\)', cine):
@@ -181,7 +193,7 @@ def fabriquer(travail):
         son, taux = _piper(dossier, nom, locuteur, a_dire(texte), lenteur * hauteur)
     if qui in EFFETS:
         son = _rhabiller(son, taux, EFFETS[qui])
-    filtre = "asetrate=%d,aresample=%d,loudnorm=I=-18:TP=-2" % (int(taux * hauteur), TAUX)
+    filtre = "asetrate=%d,aresample=%d,%sloudnorm=I=-18:TP=-2" % (int(taux * hauteur), TAUX, FILTRES.get(qui, ""))
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "f32le", "-ar", str(taux), "-ac", "1", "-i", "-",
                     "-af", filtre, "-ac", "1", "-ar", str(TAUX), "-c:a", "libvorbis", "-q:a", "2", fichier],
                    input=son.tobytes(), check=True)

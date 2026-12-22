@@ -1,0 +1,244 @@
+{
+  "version": 1,
+  "gare": {
+    "titre": "DÉPARTS, EN PRINCIPE",
+    "departs": [
+      [
+        "CHOLET",
+        "retard : 40 min ou 40 ans"
+      ],
+      [
+        "SAUMUR",
+        "parti en avance, désolé"
+      ],
+      [
+        "MÛRS-ÉRIGNÉ",
+        "voie en construction"
+      ],
+      [
+        "PARIS",
+        "complet depuis 1456"
+      ],
+      [
+        "NANTES",
+        "retrouvé à Brest"
+      ],
+      [
+        "LE MANS",
+        "tourne en rond depuis hier"
+      ],
+      [
+        "TRÉLAZÉ",
+        "une ardoise sur la voie"
+      ],
+      [
+        "NAPLES",
+        "correspondance perdue en 1442"
+      ],
+      [
+        "TARASCON",
+        "tarasque sur la voie"
+      ],
+      [
+        "AIX",
+        "terminus en 1480"
+      ],
+      [
+        "SEGRÉ",
+        "conducteur parti déjeuner"
+      ],
+      [
+        "LA FLÈCHE",
+        "n'est jamais revenu"
+      ],
+      [
+        "JÉRUSALEM",
+        "trône réservé, train non"
+      ],
+      [
+        "TOURS",
+        "fait des tours"
+      ],
+      [
+        "CHÂTEAUBRIANT",
+        "saignant ou à point ?"
+      ]
+    ],
+    "panneaux": [
+      {
+        "x": 26.0,
+        "z": 661.8,
+        "tourne": 97,
+        "texte": "Quai 1\nVoies A et B",
+        "large": 2.4
+      },
+      {
+        "x": 27.6,
+        "z": 677.0,
+        "tourne": 97,
+        "texte": "Quai 2\nVoies C et D",
+        "large": 2.4
+      },
+      {
+        "x": 28.2,
+        "z": 697.6,
+        "tourne": 97,
+        "texte": "Quai 3\nVoies perdues",
+        "large": 2.4
+      },
+      {
+        "x": 36.6,
+        "z": 659.4,
+        "y": 0.0,
+        "tourne": 180,
+        "texte": "← Trains, si tout va bien\nTram →",
+        "large": 3.6
+      },
+      {
+        "x": -241.6,
+        "z": 700.6,
+        "y": 0.0,
+        "tourne": 160,
+        "texte": "Accès aux quais\nBilletterie : de l'autre côté",
+        "large": 3.8
+      },
+      {
+        "x": -104.0,
+        "z": 686.0,
+        "tourne": 173,
+        "texte": "ANGERS SAINT-LAUD",
+        "large": 3.4
+      },
+      {
+        "x": -84.0,
+        "z": 695.4,
+        "tourne": 173,
+        "texte": "ANGERS SAINT-LAUD",
+        "large": 3.4
+      },
+      {
+        "x": -92.0,
+        "z": 709.6,
+        "tourne": 173,
+        "texte": "ANGERS SAINT-LAUD",
+        "large": 3.4
+      }
+    ],
+    "bus_gares": [
+      [
+        -252.87,
+        619.95,
+        -2.79
+      ],
+      [
+        -243.05,
+        609.79,
+        0.351
+      ],
+      [
+        -189.33,
+        643.83,
+        0.889
+      ],
+      [
+        -167.5,
+        640.84,
+        0.889
+      ],
+      [
+        -146.37,
+        637.24,
+        0.889
+      ]
+    ],
+    "enseignes_quai": [
+      "SALLE D'ATTENTE (LONGUE)",
+      "BUFFET, FERMÉ DEPUIS 1987",
+      "OBJETS PERDUS, RETROUVÉS, REPERDUS",
+      "CHEF DE GARE : FRAPPER FORT",
+      "SORTIE, PAR LE TRAM"
+    ],
+    "annonces": [
+      "Voix de la gare : « Votre attention, s'il vous plaît. Le train pour Cholet est à quai. Il ne sait pas lequel. »",
+      "Voix de la gare : « Le train de huit heures douze partira à l'heure. Nous vous prions de nous en excuser. »",
+      "Voix de la gare : « Un roi a été trouvé sur le quai numéro un. Son propriétaire est prié de se présenter à l'accueil. »",
+      "Voix de la gare : « Éloignez-vous de la bordure du quai. Le train est timide. »",
+      "Voix de la gare : « Le buffet de la gare est fermé depuis mille neuf cent quatre-vingt-sept. Merci de ne plus insister. »",
+      "Voix de la gare : « Le train au départ est complet. Le train à l'arrivée aussi. C'est le même. »"
+    ],
+    "train": {
+      "part": "Voix de la gare : « Le train pour Saumur part. Prenez-le en photo. »",
+      "revient": "Voix de la gare : « Le train pour Saumur a réfléchi. Il revient. »"
+    }
+  },
+  "reseau": {
+    "nom": "CAHOT",
+    "sens": "Compagnie Angevine des Honorables Omnibus et Tramways",
+    "devise": "On vous secoue, mais on arrive.",
+    "ticket": 160,
+    "amende": 800,
+    "chance_controle": 0.35,
+    "annonce": "Prochain arrêt : %s.",
+    "annonce_roi": "Oyez, bonnes gens ! Prochain arrêt : %s !"
+  },
+  "bus": {
+    "montee": [
+      "René : « Un carrosse pour quarante personnes, et le cocher ne salue pas. »",
+      "René : « Cela sent le plastique et la soupe. Voilà donc l'odeur du progrès. »",
+      "René : « On me secoue. Mes gens faisaient pareil avec les pommiers. »"
+    ],
+    "descente": [
+      "René : « Rendu à bon port, et sans perdre un seul éperon. »",
+      "René : « J'ai voyagé debout contre un inconnu. Nous n'avons pas échangé nos noms. »",
+      "René : « Mes vertèbres demandent l'asile politique. »"
+    ]
+  },
+  "tram": {
+    "montee": [
+      "René : « Un carrosse long comme une procession, et pas un cheval. Qui donc tire ? »",
+      "René : « Personne ne se lève quand j'entre. Ce siècle voyage assis et malpoli. »",
+      "René : « Cela glisse sans cahot. Mes vertèbres royales approuvent. »"
+    ],
+    "descente": [
+      "René : « Le trajet fut bref. De mon temps, on aurait eu le temps de composer un rondeau. »",
+      "René : « Les portes s'ouvrent toutes seules devant moi. Enfin un peu de protocole. »",
+      "René : « Je descends. Que le serpent de fer poursuive sans moi. »"
+    ]
+  },
+  "phrases": {
+    "composte": "Bip ! Ticket composté. Il vous en reste %d.",
+    "dernier": "Bip ! Votre dernier ticket est composté.",
+    "sans_ticket": "Vous voyagez sans ticket. Personne n'a rien vu. Pour l'instant.",
+    "attente": [
+      "René attend %s, très droit. Le banc est pris par un sac.",
+      "René attend %s. Il compte trois pigeons et un huissier.",
+      "René attend %s. Personne ne lui parle : c'est l'usage."
+    ],
+    "sommeil": [
+      "René ferme les yeux. Il ronfle en latin.",
+      "René s'assoupit contre la vitre. Elle gardera une trace de couronne.",
+      "René ferme les yeux. Il rêve de chevaux."
+    ],
+    "recherche": "Pas le temps d'attendre : on vous cherche !",
+    "arret": "Arrêt demandé. On vous dépose à « %s ».",
+    "impossible": "Impossible de descendre ici : pas de trottoir libre. Essayez au prochain arrêt.",
+    "loin": "La carte s'arrête là. Même Josiane n'y va pas.",
+    "applaudi": "Un voyageur a applaudi. Il s'était trompé d'arrêt, mais merci."
+  },
+  "taxi": {
+    "prise": 300,
+    "kilometre": 160,
+    "titre": "Taxi Compteur\nJosiane Compteur au volant",
+    "quete": "Là où m'attend ma quête",
+    "bavardages": [
+      "Josiane Compteur : « Le compteur tourne même à l'arrêt. C'est sa philosophie. »",
+      "René : « Où donc est le cheval ? »\nJosiane Compteur : « Devant. Il y en a cent dix, ils sont très serrés. »",
+      "Josiane Compteur : « Le tram passe toutes les dix minutes. Moi aussi, mais je choisis où. »",
+      "Josiane Compteur : « J'ai déposé un huissier, ce matin. Il n'a pas laissé de pourboire. Il a laissé un papier. »",
+      "Josiane Compteur : « La gare ? J'y dépose des gens. Je n'en ai jamais vu revenir. »",
+      "Josiane Compteur : « Attention à la couronne. La dernière a rayé le plafond. »",
+      "Josiane Compteur : « On m'a demandé Cholet, une fois. J'ai fait semblant d'être en panne. »",
+      "René : « Cette femme crie sur les autres carrosses, et ils lui obéissent. Je prends des notes. »"
+    ]
+  }
+}

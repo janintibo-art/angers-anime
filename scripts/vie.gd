@@ -1,23 +1,43 @@
 extends Node3D
-## La vie dans la ville : tram sur ses vraies lignes, voitures dans les rues,
-## passants sur les trottoirs et places, pigeons qui tournent au-dessus des lieux.
-## Le tram, les voitures et les passants sont solides (le joueur ne les traverse pas).
+## La vie dans la ville : trams et bus sur leurs vraies lignes, voitures qui suivent les rues
+## (à droite, sens uniques compris) et tournent aux carrefours, passants sur les trottoirs et
+## places, pigeons qui tournent au-dessus des lieux. Les véhicules et les passants sont solides,
+## et les véhicules freinent quand le joueur est devant eux.
 ## Le nombre de chacun dépend du niveau de qualité.
 
 const Tas := preload("res://scripts/maillage.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Modeles := preload("res://scripts/modeles.gd")
+const Reseau := preload("res://scripts/reseau.gd")
+const Sons := preload("res://scripts/sons.gd")
+const Phares := preload("res://scripts/phares.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 
-## Temps passé par le tram à chaque arrêt, portes ouvertes (secondes).
+## Temps passé par le tram et le bus à chaque arrêt, portes ouvertes (secondes).
 const DUREE_ARRET := 9.0
+## Démarrage et freinage du tram et du bus (m/s²).
+const ELAN := 1.1
+const FREIN := 1.5
+const COULEUR_BUS := 0x2F6F8F
+## Secondes d'attente derrière un véhicule arrêté avant de forcer le passage (un bus s'arrête 9 s).
+const PATIENCE := 14.0
 
 var reglages: Dictionary
 var mat: ShaderMaterial
 var alea := RandomNumberGenerator.new()
 var mobiles: Array = []
 var oiseaux: Array = []
+## Le joueur, pour que les véhicules freinent devant lui (donné par principal.gd).
+var joueur: Node3D = null
+## Le véhicule où il voyage : celui-là ne freine pas pour son passager.
+var a_bord: Object = null
+## Vrai pendant avancer_le_temps() : on ne regarde plus ce qui gêne devant.
+var _presse := false
+## Les voitures sont réparties autour de ce point, puis autour du joueur.
+var centre_vie := Vector3.ZERO
+var _tour_recyclage := 1.0
+var _rang_recyclage := 0
 
 
 class Chemin:
@@ -46,25 +66,41 @@ class Chemin:
 
 
 class Mobile:
-	## "tram", "voiture" ou "passant" : la sorte décide du mouvement, pas les pièces du modèle.
+	## "tram", "bus", "taxi", "voiture" ou "passant" : la sorte décide du mouvement, pas les pièces du modèle.
 	var sorte := ""
 	var noeud: Node3D
 	var corps: AnimatableBody3D
-	var chemin: Chemin
+	var chemin: RefCounted      # Chemin, ou Reseau.Trajet pour ce qui roule dans les rues
 	var d := 0.0
 	var sens := 1.0
 	var vitesse := 1.0
 	var decalage := 0.0
 	var pause := 0.0
-	var wagons: Array = []
+	var wagons: Array = []      # tram et bus : [modèle, corps, retourné]
 	var jambes: Array = []
 	var modele: Node3D = null
 	var fiche := ""      # nom du modèle d'un passant
 	var geste := ""      # geste tenu par un passant tant que dure sa pause (« assomme », « telephone »…)
 	var rame_blender := false
-	## Arrêts du tram : distances le long de la ligne où la rame marque une pause.
-	var arrets: PackedFloat32Array = []
 	var phase := 0.0
+	## Tram et bus : la ligne, la place de chaque arrêt le long du trajet, et son nom.
+	var ligne := ""
+	var arrets: PackedFloat32Array = []
+	var noms: PackedStringArray = []
+	var arret := -1              # l'arrêt où se trouve le véhicule, ou le dernier desservi
+	var allure := 0.0            # vitesse du moment
+	var demi := 2.2              # demi-longueur
+	var libre := 100.0           # mètres libres devant, revus plusieurs fois par seconde
+	var regard := 0.0
+	var gene := 0.0              # temps passé bloqué derrière un autre véhicule
+	var humeur := 0.0            # temps passé devant le roi, avant de klaxonner
+	var voie_unique := Vector2.ZERO
+	var tient_voie := false
+	var arrive := false          # taxi : course terminée
+	var halte := INF             # taxi : là où le passager demande à descendre, avant l'arrivée
+	var repos := Vector2(1.0, 5.0)     # passant : durée de ses pauses au bout de son chemin
+	var tics: PackedStringArray = []   # passant : gestes qu'il fait en attendant
+	var rue := 0                 # voiture : la rue où finit son trajet
 
 
 func _init(p_reglages: Dictionary) -> void:
@@ -87,9 +123,16 @@ func peupler(lignes: Dictionary, reperes: Array) -> void:
 	var trams := _chemins(lignes.get("tram", []), 80.0)
 	var routes := _chemins(lignes.get("route", []), 80.0)
 	var pietons := _chemins(lignes.get("pieton", []), 40.0)
-	trams.sort_custom(func(x, y): return x.longueur > y.longueur)
-	for i in mini(int(reglages.get("trams", 2)), trams.size()):
-		_tram(trams[i], i)
+	var services: Array = Reseau.donnees().get("tram", [])
+	if services.is_empty():
+		trams.sort_custom(func(x, y): return x.longueur > y.longueur)
+		for i in mini(int(reglages.get("trams", 2)), trams.size()):
+			_tram(trams[i], i, {})
+	for i in mini(int(reglages.get("trams", 2)), services.size()):
+		_tram(Chemin.new(services[i]["points"]), i, services[i])
+	if not (Reseau.donnees().get("bus", {}) as Dictionary).is_empty():
+		for i in int(reglages.get("bus", 1)):
+			_bus(i)
 	if not routes.is_empty():
 		for i in int(reglages.get("voitures", 10)):
 			_voiture(routes[alea.randi() % routes.size()])
@@ -139,20 +182,34 @@ func _corps(forme: Shape3D, hauteur: float) -> AnimatableBody3D:
 
 # --- Tram ------------------------------------------------------------------
 
-func _tram(chemin: Chemin, i: int) -> void:
+## `service` : la fiche de la ligne dans donnees/reseau.json (arrêts nommés, voie unique).
+func _tram(chemin: Chemin, i: int, service: Dictionary) -> void:
 	var m := Mobile.new()
 	m.sorte = "tram"
 	m.chemin = chemin
-	m.vitesse = 9.0
-	m.d = chemin.longueur * (0.3 + 0.4 * i)
+	m.vitesse = 11.0
+	m.demi = 15.6
+	m.ligne = String(service.get("nom", ""))
 	m.sens = 1.0 if i % 2 == 0 else -1.0
-	# Un arrêt tous les 300 m environ, entre les deux terminus.
-	var nb := maxi(1, roundi(chemin.longueur / 300.0))
-	for k in range(1, nb):
-		m.arrets.append(chemin.longueur * k / nb)
+	for a in service.get("arrets", []):
+		m.noms.append(String(a[0]))
+		m.arrets.append(float(a[1]))
+	var voie: Array = service.get("voie_unique", [])
+	if voie.size() == 2:
+		m.voie_unique = Vector2(voie[0], voie[1])
+	if m.arrets.is_empty():
+		# Un arrêt tous les 300 m environ, et les deux terminus.
+		var nb := maxi(1, roundi(chemin.longueur / 300.0))
+		for k in nb + 1:
+			m.arrets.append(clampf(chemin.longueur * k / nb, 18.0, chemin.longueur - 18.0))
+			m.noms.append("")
+	# La première rame attend au terminus du Quai, la deuxième à la gare : elles se croisent en ville.
+	m.arret = 0 if m.sens > 0.0 else m.arrets.size() - 1
+	m.d = m.arrets[m.arret]
+	m.pause = 2.0 + 3.0 * i
 	var t := Tas.new()
 	var blanc := c(0xF4F4F2)
-	var couleur_ligne := c(0x3FA7A0) if i % 2 == 0 else c(0xE0567A)
+	var couleur_ligne := c(0xE0567A) if m.ligne == "E" or (m.ligne == "" and i % 2 == 1) else c(0x3FA7A0)
 	t.boite(Vector3(0, 1.75, 0), Vector3(2.4, 2.9, 10.0), blanc)
 	t.boite(Vector3(0, 2.15, 0), Vector3(2.44, 1.0, 9.4), c(0x2C3E58))
 	t.boite(Vector3(0, 0.75, 0), Vector3(2.44, 0.35, 10.04), couleur_ligne)
@@ -160,8 +217,9 @@ func _tram(chemin: Chemin, i: int) -> void:
 	t.boite(Vector3(0, 3.65, 0), Vector3(0.1, 0.5, 1.4), c(0x50545C))
 	var mesh := t.maillage(true)
 	var teinte_ligne := {Modeles.MAGENTA: couleur_ligne}
-	var mesh_tete: ArrayMesh = Modeles.maillage("tram_tete", teinte_ligne)
-	var mesh_milieu: ArrayMesh = Modeles.maillage("tram_milieu", teinte_ligne)
+	var allume := Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true)
+	var mesh_tete: ArrayMesh = Modeles.maillage("tram_tete", teinte_ligne, 0.0, 0, allume)
+	var mesh_milieu: ArrayMesh = Modeles.maillage("tram_milieu", teinte_ligne, 0.0, 0, allume)
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(2.4, 3.2, 10.0)
 	for k in 3:
@@ -174,6 +232,8 @@ func _tram(chemin: Chemin, i: int) -> void:
 			mi_w.position.y = -0.15
 			retourne = k == 2
 			m.rame_blender = true
+			if k != 1:
+				Phares.poser(w, Phares.feux_de("tram_tete", 1.3), 5.0 if k == 0 else 0.0, reglages.get("distance_vie", 300.0))
 		else:
 			_instance(mesh, w)
 		var corps := _corps(forme, 1.7)
@@ -182,33 +242,390 @@ func _tram(chemin: Chemin, i: int) -> void:
 
 
 func _bouger_tram(m: Mobile, delta: float) -> void:
+	_mener_tram(m, delta)
+	_poser_tram(m)
+
+
+## `m.d` est la place du wagon du milieu : au terminus, la rame repart dans l'autre sens sans bouger.
+func _mener_tram(m: Mobile, delta: float) -> void:
 	if m.pause > 0.0:
+		m.allure = 0.0
+		m.pause -= delta
+		if m.pause <= 0.0:
+			m.tient_voie = false
+			if _prochain_arret(m) < 0:
+				m.sens = -m.sens
+			if _voie_unique_devant(m):
+				if mobiles.any(func(x): return x != m and x.sorte == "tram" and x.tient_voie):
+					m.pause = 0.9        # portes ouvertes, elle laisse passer l'autre rame
+				else:
+					m.tient_voie = true
+	else:
+		_avancer(m, delta)
+
+
+func _poser_tram(m: Mobile) -> void:
+	for k in m.wagons.size():
+		var dk := m.d + m.sens * (1 - k) * 10.4
+		# Chaque voiture repose sur deux bogies : elle s'inscrit doucement dans les courbes.
+		var av: Vector3 = m.chemin.a(dk + m.sens * 3.4)[0]
+		var ar: Vector3 = m.chemin.a(dk - m.sens * 3.4)[0]
+		var dir := (av - ar).normalized() if av.distance_squared_to(ar) > 0.01 else (m.chemin.a(dk)[1] as Vector3) * m.sens
+		var p := (av + ar) * 0.5 + Vector3(0, 0.15, 0)
+		var t := Transform3D(Basis.looking_at(dir, Vector3.UP), p)
+		(m.wagons[k][1] as AnimatableBody3D).global_transform = t
+		if m.rame_blender and m.wagons[k][2]:
+			t = Transform3D(Basis.looking_at(-dir, Vector3.UP), p)
+		(m.wagons[k][0] as Node3D).global_transform = t
+
+
+# --- Rouler : arrêts, élan, freinage -----------------------------------------
+
+## Le prochain arrêt dans le sens de la marche, ou -1 au terminus.
+func _prochain_arret(m: Mobile) -> int:
+	if m.arrets.is_empty():
+		return -1
+	if m.chemin is Reseau.Trajet:
+		if not m.chemin.ferme:
+			return -1
+		for i in m.arrets.size():
+			if m.arrets[i] > m.d + 0.01:
+				return i
+		return 0
+	if m.sens > 0.0:
+		for i in m.arrets.size():
+			if m.arrets[i] > m.d + 0.01:
+				return i
+	else:
+		for i in range(m.arrets.size() - 1, -1, -1):
+			if m.arrets[i] < m.d - 0.01:
+				return i
+	return -1
+
+
+## Mètres à parcourir jusqu'à l'arrêt n.
+func distance_arret(m: Mobile, n: int) -> float:
+	if m.chemin is Reseau.Trajet and m.chemin.ferme:
+		return fposmod(m.arrets[n] - m.d, m.chemin.longueur)
+	return absf(m.arrets[n] - m.d)
+
+
+## Nom du prochain arrêt, pour l'affichage à bord.
+func prochain_nom(m: Mobile) -> String:
+	var n := _prochain_arret(m)
+	return m.noms[n] if n >= 0 and n < m.noms.size() else ""
+
+
+## Le tronçon de voie unique commence-t-il avant le prochain arrêt ?
+func _voie_unique_devant(m: Mobile) -> bool:
+	if m.voie_unique == Vector2.ZERO:
+		return false
+	var n := _prochain_arret(m)
+	if n < 0:
+		return false
+	var a := minf(m.d, m.arrets[n])
+	var b := maxf(m.d, m.arrets[n])
+	return a < m.voie_unique.y and b > m.voie_unique.x
+
+
+## Avance vers le prochain arrêt : élan, allure permise, freinage, et personne sous les roues.
+func _avancer(m: Mobile, delta: float) -> void:
+	var n := _prochain_arret(m)
+	var reste := distance_arret(m, n) if n >= 0 else INF
+	var bout := minf(m.chemin.longueur, m.halte)
+	var vmax := m.vitesse
+	if m.chemin is Reseau.Trajet:
+		vmax = minf(vmax, m.chemin.allure_a(m.d) * (1.25 if m.sorte == "taxi" else 1.0))
+		if not m.chemin.ferme:
+			reste = minf(reste, bout - m.d)
+	var libre := _libre_devant(m, delta)
+	var cible := minf(vmax, sqrt(2.0 * FREIN * maxf(minf(reste, libre), 0.0)))
+	if libre > 1.0:
+		cible = maxf(cible, 0.35)
+	m.allure = move_toward(m.allure, cible, delta * (ELAN * (1.6 if m.sorte == "taxi" else 1.0) if cible > m.allure else FREIN * 3.0))
+	var pas := m.allure * delta
+	if pas >= reste - 0.02:
+		m.allure = 0.0
+		if n >= 0:
+			m.d = m.arrets[n]
+			m.arret = n
+			m.pause = DUREE_ARRET
+		else:
+			m.d = maxf(bout, m.d)
+			m.arrive = true
+		return
+	m.d += m.sens * pas
+	if m.chemin is Reseau.Trajet and m.chemin.ferme:
+		m.d = fposmod(m.d, m.chemin.longueur)
+
+
+## Mètres libres devant un véhicule. Le joueur arrête tout le monde ; derrière un autre véhicule,
+## on patiente, puis on finit par passer : deux voitures nez à nez ne bloquent pas la rue.
+func _libre_devant(m: Mobile, delta: float) -> float:
+	if _presse:
+		m.gene = 0.0
+		return 100.0
+	m.libre -= m.allure * delta
+	m.regard -= delta
+	if m.regard > 0.0:
+		return m.libre
+	m.regard = 0.12
+	var jusque := m.allure * m.allure / (2.0 * FREIN) + 7.0
+	var r: Array = m.chemin.a(m.d + m.sens * m.demi)
+	var nez: Vector3 = r[0]
+	var dir: Vector3 = (r[1] as Vector3) * m.sens
+	var droite := dir.cross(Vector3.UP)
+	if m.decalage != 0.0:
+		nez += droite * m.decalage
+	var large := 1.35 if m.sorte in ["tram", "bus"] else 1.0
+	m.libre = 100.0
+	if joueur and m != a_bord and a_bord == null and joueur.visible:
+		var v := joueur.global_position - nez
+		var long := v.dot(dir)
+		if long > -1.5 and long < jusque and absf(v.dot(droite)) < large + 0.45 and absf(v.y) < 2.4:
+			m.libre = maxf(long - 1.6, 0.0)
+			m.gene = 0.0
+			_s_impatienter(m, nez)
+			return m.libre
+	m.humeur = 0.0
+	if m.sorte == "tram":
+		return m.libre       # sur ses rails, il a la priorité
+	var bouche := false
+	var avant_moi := true
+	if m.gene < PATIENCE:
+		for x in mobiles:
+			if x == m:
+				avant_moi = false
+				continue
+			if x.sorte == "passant" or x.noeud == null and x.wagons.is_empty():
+				continue
+			# Aux carrefours, un ordre fixe décide qui passe : personne ne s'attend l'un l'autre.
+			if x.sorte == "voiture" and not avant_moi and (-x.noeud.global_basis.z).dot(dir) < 0.5:
+				continue
+			for p in _places(x):
+				var v: Vector3 = p - nez
+				var long := v.dot(dir)
+				var rayon := 4.6 if x.sorte == "tram" else (2.8 if x.sorte == "bus" else 2.1)
+				if long > 0.0 and long < jusque + rayon and absf(v.dot(droite)) < large + 1.15:
+					var l := maxf(long - rayon - 1.8, 0.0)
+					if l < m.libre:
+						m.libre = l
+						bouche = l < 0.5
+	m.gene = m.gene + 0.12 if bouche or m.gene >= PATIENCE else 0.0
+	if m.gene > PATIENCE + 3.0:
+		m.gene = 0.0
+	return m.libre
+
+
+## Le roi reste planté devant : au bout de deux secondes, on klaxonne ; puis on s'énerve de temps en temps.
+func _s_impatienter(m: Mobile, nez: Vector3) -> void:
+	if m.allure > 0.6 or m.libre > 6.0:
+		return
+	m.humeur += 0.12
+	if m.humeur < 2.0:
+		return
+	m.humeur = -randf_range(2.0, 6.0)
+	if m.sorte == "tram":
+		Sons.jouer_ici("tram_cloche", nez + Vector3(0, 1.5, 0), 0.0, 10.0)
+	else:
+		Sons.jouer_ici("klaxon", nez + Vector3(0, 0.8, 0), -4.0 if m.sorte == "voiture" else -1.0, 9.0)
+
+
+## Les points qui représentent un véhicule long : ses trois voitures pour un tram, ses deux bouts pour un bus.
+func _places(x: Mobile) -> Array:
+	match x.sorte:
+		"tram":
+			return [(x.wagons[0][0] as Node3D).global_position, (x.wagons[1][0] as Node3D).global_position, (x.wagons[2][0] as Node3D).global_position]
+		"bus":
+			var n: Node3D = x.wagons[0][0]
+			return [n.global_position + n.global_basis.z * 2.7, n.global_position - n.global_basis.z * 2.7]
+	return [x.noeud.global_position] if x.noeud and x.noeud.visible else []
+
+
+## Place un véhicule sur ses deux essieux, distants de `empattement`.
+func _sur_essieux(m: Mobile, empattement: float) -> Transform3D:
+	var av: Vector3 = m.chemin.a(m.d + m.sens * empattement * 0.5)[0]
+	var ar: Vector3 = m.chemin.a(m.d - m.sens * empattement * 0.5)[0]
+	var dir := av - ar
+	if dir.length_squared() < 0.04:
+		dir = (m.chemin.a(m.d)[1] as Vector3) * m.sens
+	return Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP), (av + ar) * 0.5 + Vector3(0, 0.12, 0))
+
+
+# --- Attendre ----------------------------------------------------------------
+
+## Le véhicule est-il à l'arrêt n, portes ouvertes ? `sens` : la direction voulue d'un tram, ou 0.
+func dessert(m: Mobile, n: int, sens := 0.0) -> bool:
+	if m.arret != n or m.pause <= 0.0 or distance_arret(m, n) > 0.5:
+		return false
+	return sens == 0.0 or m.sens == sens or n == (m.arrets.size() - 1 if m.sens > 0.0 else 0)
+
+
+## Secondes d'attente, à peu près, avant que le véhicule ne serve l'arrêt n dans la direction voulue.
+func attente(m: Mobile, n: int, sens := 0.0) -> float:
+	if dessert(m, n, sens):
+		return 0.0
+	var reste := distance_arret(m, n)
+	if m.sorte == "tram" and sens != 0.0:
+		var bout: float = m.arrets[-1] if m.sens > 0.0 else m.arrets[0]
+		var debut: float = m.arrets[0] if m.sens > 0.0 else m.arrets[-1]
+		if sens != m.sens:
+			reste = absf(bout - m.d) + absf(bout - m.arrets[n])
+		elif (m.arrets[n] - m.d) * m.sens < 0.0:
+			reste = absf(bout - m.d) + absf(bout - debut) + absf(debut - m.arrets[n])
+	elif reste < 0.5:
+		reste = m.chemin.longueur        # le bus vient de partir : un tour complet
+	return maxf(m.pause, 0.0) + reste / (9.0 if m.sorte == "tram" else 8.8) + DUREE_ARRET * floorf(reste / 330.0)
+
+
+## Fait rouler trams et bus sans attendre et sans rien devant eux, jusqu'à ce que `fini` soit vrai
+## ou que `secondes` soient passées : le roi patiente à l'arrêt, ou somnole à bord. Rend le temps passé.
+func avancer_le_temps(secondes: float, fini: Callable) -> float:
+	const PAS := 0.1
+	var t := 0.0
+	_presse = true
+	while t < secondes and not fini.call():
+		for m in mobiles:
+			if m.sorte == "tram":
+				_mener_tram(m, PAS)
+			elif m.sorte == "bus":
+				_mener_bus(m, PAS)
+		t += PAS
+	_presse = false
+	for m in mobiles:
+		if m.sorte == "tram":
+			_poser_tram(m)
+		elif m.sorte == "bus":
+			_poser_bus(m)
+	return t
+
+
+# --- Bus -------------------------------------------------------------------
+
+func _bus(i: int) -> void:
+	var m := Mobile.new()
+	m.sorte = "bus"
+	m.chemin = Reseau.boucle_du_bus()
+	m.vitesse = 12.0
+	m.demi = 5.5
+	m.ligne = String((Reseau.donnees()["bus"] as Dictionary).get("ligne", "1409"))
+	for a in Reseau.arrets_du_bus(m.chemin):
+		m.noms.append(a["nom"])
+		m.arrets.append(a["d"])
+	# Les bus se partagent la boucle ; le premier attend devant la gare.
+	m.arret = (i * m.arrets.size() / maxi(int(reglages.get("bus", 1)), 1)) % maxi(m.arrets.size(), 1)
+	m.d = m.arrets[m.arret]
+	m.pause = 5.0
+	var n := Node3D.new()
+	add_child(n)
+	var mesh: ArrayMesh = Modeles.maillage("transport_bus", {Modeles.BLANC: c(0xF6F1E4), Modeles.MAGENTA: c(COULEUR_BUS)}, 0.0, 0,
+			Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true))
+	if mesh:
+		Phares.poser(n, Phares.feux_de("transport_bus"), m.demi, reglages.get("distance_vie", 300.0))
+		_girouette(n, "%s  TOURNE EN ROND" % m.ligne)
+	else:
+		var t := Tas.new()
+		t.boite(Vector3(0, 1.7, 0), Vector3(2.55, 2.7, 11.0), c(0xF6F1E4))
+		t.boite(Vector3(0, 2.0, 0), Vector3(2.6, 1.1, 10.4), c(0x2B3A52))
+		t.boite(Vector3(0, 0.8, 0), Vector3(2.6, 0.3, 11.04), c(COULEUR_BUS))
+		mesh = t.maillage(true)
+	_instance(mesh, n)
+	var forme := BoxShape3D.new()
+	forme.size = Vector3(2.55, 2.8, 11.0)
+	m.wagons.append([n, _corps(forme, 1.6), false])
+	m.noeud = n
+	mobiles.append(m)
+
+
+## L'afficheur ambré au-dessus du pare-brise : c'est une ligne en boucle.
+func _girouette(parent: Node3D, texte: String) -> void:
+	var l := Label3D.new()
+	l.text = texte
+	l.font_size = 64
+	l.outline_size = 0
+	l.pixel_size = 1.72 / maxf(ThemeDB.fallback_font.get_string_size(texte, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x, 1.0)
+	l.modulate = Color(1.0, 0.70, 0.18)
+	l.position = Vector3(0, 2.78, -5.415)
+	l.rotation.y = PI
+	l.double_sided = false
+	l.visibility_range_end = 90.0
+	l.add_to_group("ecriteaux")
+	parent.add_child(l)
+
+
+func _bouger_bus(m: Mobile, delta: float) -> void:
+	_mener_bus(m, delta)
+	_poser_bus(m)
+
+
+func _mener_bus(m: Mobile, delta: float) -> void:
+	if m.pause > 0.0:
+		m.allure = 0.0
 		m.pause -= delta
 	else:
-		var avant := m.d
-		m.d += m.sens * m.vitesse * delta
-		for a in m.arrets:
-			# La rame s'arrête pile sur l'arrêt qu'elle vient de franchir.
-			if (m.sens > 0.0 and avant < a and m.d >= a) or (m.sens < 0.0 and avant > a and m.d <= a):
-				m.d = a
-				m.pause = DUREE_ARRET
-		if m.d > m.chemin.longueur - 16.0 or m.d < 16.0:
-			m.d = clampf(m.d, 16.0, m.chemin.longueur - 16.0)
-			m.sens = -m.sens
-			m.pause = DUREE_ARRET
-	for k in m.wagons.size():
-		var dk := m.d - m.sens * k * 10.4
-		var r: Array = m.chemin.a(dk)
-		var p: Vector3 = r[0]
-		var dir: Vector3 = r[1]
-		var t := Transform3D(Basis.looking_at(dir, Vector3.UP), p + Vector3(0, 0.15, 0))
-		if m.rame_blender:
-			var vers: Vector3 = dir * m.sens * (-1.0 if m.wagons[k][2] else 1.0)
-			(m.wagons[k][0] as Node3D).global_transform = Transform3D(Basis.looking_at(vers, Vector3.UP), p + Vector3(0, 0.15, 0))
-			(m.wagons[k][1] as AnimatableBody3D).global_transform = t
-			continue
-		(m.wagons[k][0] as Node3D).global_transform = t
-		(m.wagons[k][1] as AnimatableBody3D).global_transform = t
+		_avancer(m, delta)
+
+
+func _poser_bus(m: Mobile) -> void:
+	var t := _sur_essieux(m, 6.0)
+	m.noeud.global_transform = t
+	(m.wagons[0][1] as AnimatableBody3D).global_transform = t
+
+
+# --- Taxi ------------------------------------------------------------------
+
+## Le taxi qui emmène le joueur. Un seul suffit : ceux des stations sont garés (scripts/transports.gd).
+func taxi(trajet: RefCounted) -> Mobile:
+	var m: Mobile = null
+	for x in mobiles:
+		if x.sorte == "taxi":
+			m = x
+	if m == null:
+		m = Mobile.new()
+		m.sorte = "taxi"
+		m.vitesse = 16.0
+		m.noeud = Node3D.new()
+		add_child(m.noeud)
+		var mesh: ArrayMesh = Modeles.maillage("transport_taxi", {Modeles.BLANC: c(0xF2B632)}, 0.0, 0,
+				Modeles.lumieres([Modeles.PHARE, Modeles.FEU, Modeles.LANTERNE]))
+		if mesh:
+			_instance(mesh, m.noeud)
+			Phares.poser(m.noeud, Phares.feux_de("transport_taxi", 1.1), 2.2, reglages.get("distance_vie", 300.0))
+		var forme := BoxShape3D.new()
+		forme.size = Vector3(1.8, 1.4, 4.4)
+		m.corps = _corps(forme, 0.7)
+		m.wagons.append([m.noeud, m.corps, false])
+		mobiles.append(m)
+	m.chemin = trajet
+	m.d = 0.0
+	m.allure = 0.0
+	m.arrive = false
+	m.halte = INF
+	m.pause = 0.8
+	m.gene = 0.0
+	m.noeud.visible = true
+	(m.corps.get_child(0) as CollisionShape3D).disabled = false
+	m.noeud.global_transform = _sur_essieux(m, 2.7)
+	return m
+
+
+func ranger_taxi() -> void:
+	for x in mobiles:
+		if x.sorte == "taxi":
+			x.arrive = true
+			x.noeud.visible = false
+			(x.corps.get_child(0) as CollisionShape3D).disabled = true
+
+
+func _bouger_taxi(m: Mobile, delta: float) -> void:
+	if not m.noeud.visible:
+		return
+	if m.pause > 0.0:
+		m.pause -= delta
+	elif not m.arrive:
+		_avancer(m, delta)
+	m.noeud.global_transform = _sur_essieux(m, 2.7)
+	m.corps.global_transform = m.noeud.global_transform
 
 
 # --- Voitures --------------------------------------------------------------
@@ -216,11 +633,15 @@ func _bouger_tram(m: Mobile, delta: float) -> void:
 func _voiture(chemin: Chemin) -> void:
 	var m := Mobile.new()
 	m.sorte = "voiture"
-	m.chemin = chemin
-	m.vitesse = alea.randf_range(6.5, 9.5)
-	m.d = alea.randf_range(5.0, chemin.longueur - 5.0)
-	m.sens = 1.0 if alea.randf() < 0.5 else -1.0
-	m.decalage = 1.7
+	m.demi = 2.1
+	if (Reseau.donnees().get("rues", []) as Array).is_empty():
+		m.chemin = chemin
+		m.vitesse = alea.randf_range(6.5, 9.5)
+		m.d = alea.randf_range(5.0, chemin.longueur - 5.0)
+		m.sens = 1.0 if alea.randf() < 0.5 else -1.0
+		m.decalage = 1.7
+	else:
+		m.vitesse = alea.randf_range(0.78, 1.0)      # part de l'allure permise : chacun son caractère
 	var couleurs := [0xF4F4F2, 0xC9CED6, 0x6E7480, 0x3A3D48, 0x2F4A78, 0xB8443E, 0xE8E0CC, 0x9FB7CC, 0x3F6B58, 0xD9A441]
 	var t := Tas.new()
 	var carrosserie := c(couleurs[alea.randi() % couleurs.size()])
@@ -245,15 +666,85 @@ func _voiture(chemin: Chemin) -> void:
 	m.noeud = Node3D.new()
 	add_child(m.noeud)
 	var genre: String = ["voiture_citadine", "voiture_berline", "voiture_citadine", "voiture_utilitaire", "voiture_berline"][alea.randi() % 5]
-	var mesh_blender: ArrayMesh = Modeles.maillage(genre, {Modeles.BLANC: carrosserie})
+	var mesh_blender: ArrayMesh = Modeles.maillage(genre, {Modeles.BLANC: carrosserie}, 0.0, 0, Modeles.lumieres([Modeles.PHARE, Modeles.FEU]))
 	_instance(mesh_blender if mesh_blender else t.maillage(true), m.noeud)
+	Phares.poser(m.noeud, Phares.feux_de(genre, 1.0), m.demi, float(reglages.get("distance_vie", 300.0)) * 0.7)
 	var forme := BoxShape3D.new()
 	forme.size = Vector3(1.8, 1.4, 4.2)
 	m.corps = _corps(forme, 0.7)
 	mobiles.append(m)
+	if m.chemin == null:
+		_nouvelle_route(m, _rue_au_hasard(m))
+
+
+## Une rue de départ pour une voiture : autour du joueur s'il y en a un, hors de sa vue.
+func _rue_au_hasard(_m: Mobile) -> int:
+	var centre := Vector2(centre_vie.x, centre_vie.z)
+	var portee := minf(float(reglages.get("distance_vie", 300.0)), 260.0)
+	var liste := Reseau.rues_autour(centre, 0.0 if joueur == null else portee * 0.62, portee * 1.05)
+	var camera := get_viewport().get_camera_3d() if joueur else null
+	for essai in 12:
+		if liste.is_empty():
+			break
+		var k := liste[alea.randi() % liste.size()]
+		var sens := int(Reseau.donnees()["rues"][k - 1][2])
+		if sens == 0:
+			sens = 1 if alea.randf() < 0.5 else -1
+		var pts := Reseau.points_de(k * sens)
+		var p := pts[pts.size() / 2]
+		var ou := Vector3(p.x, 1.0, p.y)
+		if camera and camera.is_position_in_frustum(ou) and camera.global_position.distance_to(ou) < portee * 0.9:
+			continue
+		if mobiles.any(func(x): return x.sorte != "passant" and x.noeud != null and x.noeud.global_position.distance_squared_to(ou) < 200.0):
+			continue
+		return k * sens
+	return 0
+
+
+## Un nouveau trajet au hasard des carrefours, qui commence au milieu de `rue`.
+func _nouvelle_route(m: Mobile, rue: int) -> void:
+	if rue == 0:
+		rue = m.rue
+		if rue == 0:
+			rue = 1 + alea.randi() % (Reseau.donnees()["rues"] as Array).size()
+			rue *= 1 if int(Reseau.donnees()["rues"][rue - 1][2]) >= 0 else -1
+	var liste := Reseau.promenade(rue, 700.0, alea)
+	m.rue = liste[-1]
+	m.chemin = Reseau.tracer(liste, Reseau.longueur_de(rue) * 0.5, Reseau.longueur_de(m.rue) * 0.5, false, 0.95, false)
+	m.d = 0.0
+	m.sens = 1.0
+	m.noeud.global_transform = _sur_essieux(m, 2.6)
+
+
+## La ville se peuple autour du joueur : une voiture trop loin de lui repart d'une rue voisine.
+func _recycler(delta: float) -> void:
+	_tour_recyclage -= delta
+	if joueur == null or _tour_recyclage > 0.0 or joueur.global_position.y > 60.0:
+		return
+	_tour_recyclage = 0.25
+	centre_vie = joueur.global_position
+	_rang_recyclage = (_rang_recyclage + 1) % maxi(mobiles.size(), 1)
+	var m: Mobile = mobiles[_rang_recyclage]
+	if m.sorte != "voiture" or not (m.chemin is Reseau.Trajet):
+		return
+	var loin := minf(float(reglages.get("distance_vie", 300.0)), 260.0) * 1.15 + 25.0
+	if m.noeud.global_position.distance_to(centre_vie) > loin:
+		var rue := _rue_au_hasard(m)
+		if rue != 0:
+			_nouvelle_route(m, rue)
 
 
 func _bouger_voiture(m: Mobile, delta: float) -> void:
+	if m.chemin is Reseau.Trajet:
+		var vmax: float = m.vitesse * m.chemin.allure_a(m.d)
+		var cible := minf(vmax, sqrt(2.0 * FREIN * maxf(_libre_devant(m, delta), 0.0)))
+		m.allure = move_toward(m.allure, cible, delta * (2.2 if cible > m.allure else 6.0))
+		m.d += m.allure * delta
+		if m.d >= m.chemin.longueur - 0.5:
+			_nouvelle_route(m, m.rue)
+		m.noeud.global_transform = _sur_essieux(m, 2.6)
+		m.corps.global_transform = m.noeud.global_transform
+		return
 	m.d += m.sens * m.vitesse * delta
 	if m.d > m.chemin.longueur - 3.0 or m.d < 3.0:
 		m.d = clampf(m.d, 3.0, m.chemin.longueur - 3.0)
@@ -330,6 +821,22 @@ func _passant(chemin: Chemin) -> void:
 	mobiles.append(m)
 
 
+## Quelqu'un qui attend sur place (un quai, un arrêt) : il fait quelques pas, puis s'arrête longtemps.
+func figurant(de: Vector3, vers: Vector3, gestes: PackedStringArray) -> Mobile:
+	var chemin := Chemin.new([de.x, de.z, vers.x, vers.z])
+	for i in chemin.points.size():
+		chemin.points[i].y = de.y - 0.16     # un passant marche 16 cm au-dessus de son chemin
+	_passant(chemin)
+	var m: Mobile = mobiles[-1]
+	m.decalage = 0.0
+	m.vitesse = alea.randf_range(0.7, 1.0)
+	m.repos = Vector2(14.0, 50.0)
+	m.tics = gestes
+	_bouger_passant(m, 0.0)
+	m.pause = alea.randf_range(2.0, 40.0)
+	return m
+
+
 func _bouger_passant(m: Mobile, delta: float) -> void:
 	if m.pause > 0.0:
 		m.pause -= delta
@@ -345,7 +852,9 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	if m.d > m.chemin.longueur - 0.5 or m.d < 0.5:
 		m.d = clampf(m.d, 0.5, m.chemin.longueur - 0.5)
 		m.sens = -m.sens
-		m.pause = alea.randf_range(1.0, 5.0)
+		m.pause = alea.randf_range(m.repos.x, m.repos.y)
+		if not m.tics.is_empty():
+			m.geste = m.tics[alea.randi() % m.tics.size()]
 	m.phase += delta * m.vitesse * 5.5
 	var r: Array = m.chemin.a(m.d)
 	var dir: Vector3 = r[1] * m.sens
@@ -407,6 +916,7 @@ func _bouger_oiseaux(delta: float) -> void:
 
 
 func _physics_process(delta: float) -> void:
+	_recycler(delta)
 	for m in mobiles:
 		# Les passants modelés dans Blender n'ont pas de jambes séparées : avant la v28, ils
 		# étaient pris pour des voitures (ni animation de marche, ni pauses).
@@ -415,6 +925,10 @@ func _physics_process(delta: float) -> void:
 				_bouger_tram(m, delta)
 			"passant":
 				_bouger_passant(m, delta)
+			"bus":
+				_bouger_bus(m, delta)
+			"taxi":
+				_bouger_taxi(m, delta)
 			_:
 				_bouger_voiture(m, delta)
 

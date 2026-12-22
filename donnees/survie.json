@@ -9,7 +9,8 @@
     "contrebande": "Marchandise discrète",
     "manger": "À manger et à boire",
     "tresor": "Trésors de 1456",
-    "trouvaille": "Trouvailles à revendre"
+    "trouvaille": "Trouvailles à revendre",
+    "papier": "Papiers"
   },
   "articles": {
     "ecu": {
@@ -218,6 +219,13 @@
         "René : « Une gorgée, pour la science. La bouteille, par politesse. »",
         "René : « Hélas ! Toujours aussi bon. Toujours aussi imprudent. »"
       ]
+    },
+    "ticket": {
+      "nom": "ticket CAHOT",
+      "prix": 160,
+      "categorie": "papier",
+      "poids": 0.0,
+      "texte": "Bus et tram, jusqu'à votre descente. Ou jusqu'à ce que vous le perdiez."
     }
   },
   "boutiques": {
