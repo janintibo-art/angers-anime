@@ -43,7 +43,7 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. Un seul raté arrête l'export.
 ESSAIS=(
   "murs_0 --murs-seuls --part=0/3 --qualite=basse"
@@ -54,19 +54,29 @@ ESSAIS=(
   "arrets --transports-seuls --parties=arrets --qualite=moyenne"
   "sud --sud-seul --parties=quartiers,bords,bus,tram,domaine --qualite=moyenne"
   "telephone --tactile-seul --qualite=moyenne"
+  "escalade --escalade-seule --parties=sol,obstacles,coins,falaises,chute,souffle,interdits --qualite=basse"
+  "toits_0 --escalade-seule --parties=facades,sommets --part=0/2 --nombre=60 --qualite=moyenne"
+  "toits_1 --escalade-seule --parties=facades,sommets --part=1/2 --nombre=60 --qualite=moyenne"
   "interieurs --interieurs-seuls"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {
-  local nom="$1" code; shift
+  local nom="$1" p journal; shift
+  journal="/tmp/essais/$nom.log"
   mkdir -p "/tmp/essais/$nom"
   for fois in 1 2; do
-    code=0
-    XDG_DATA_HOME="/tmp/essais/$nom" timeout -k 10 "$LIMITE" "$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn -- "$@" > "/tmp/essais/$nom.log" 2>&1 || code=$?
-    # Un essai va bien plus vite que le temps réel : il arrive, très rarement, que le fil du son de Godot
-    # s'y perde et arrête le programme. Ce n'est pas un essai raté, on le relance une fois. De même s'il
-    # se fige : l'export ne doit pas attendre une heure.
-    if [ "$code" != 124 ] && [ "$code" != 137 ] && ! grep -q "handle_crash" "/tmp/essais/$nom.log"; then return 0; fi
+    : > "$journal"
+    XDG_DATA_HOME="/tmp/essais/$nom" timeout -k 10 "$LIMITE" "$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn -- "$@" > "$journal" 2>&1 &
+    p=$!
+    # Le bilan est la dernière ligne de l'essai. Très rarement, le moteur se fige ensuite, en se fermant :
+    # l'essai est jugé, on lui laisse dix secondes et on n'attend pas plus.
+    while kill -0 "$p" 2>/dev/null && ! grep -q "TESTS TERMINES" "$journal"; do sleep 1; done
+    for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$p" 2>/dev/null || break; sleep 1; done
+    kill "$p" 2>/dev/null || true
+    wait "$p" 2>/dev/null || true
+    if grep -q "TESTS TERMINES" "$journal"; then return 0; fi
+    # Sans bilan, il s'est arrêté ou figé tout seul en route (un essai va bien plus vite que le temps réel) :
+    # ce n'est pas un essai raté, on le relance une fois.
     echo "$nom : le moteur s'est arrêté ou figé tout seul (essai $fois)"
   done
 }

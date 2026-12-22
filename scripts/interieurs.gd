@@ -6,6 +6,7 @@ extends Node3D
 
 const Tas := preload("res://scripts/maillage.gd")
 const Echoppes := preload("res://scripts/echoppes.gd")
+const Relief := preload("res://scripts/relief.gd")
 const ALTITUDE := 500.0
 
 ## Mis à vrai par le test automatique des murs, pour que les portes ne téléportent pas.
@@ -63,12 +64,12 @@ func _creer_voile() -> void:
 func _porte_exterieure(d: Dictionary) -> void:
 	var n := Vector3(d["nx"], 0, d["nz"]).normalized()
 	var angle := atan2(-n.z, n.x)
-	var base := Vector3(d["x"], 0, d["z"])
+	var base := Vector3(d["x"], Relief.hauteur(d["x"] + n.x * 0.7, d["z"] + n.z * 0.7), d["z"])
 	var t := Tas.new()
 	t.boite(base + Vector3(0, 1.7, 0) + n * 0.1, Vector3(0.36, 3.4, 2.5), Color(0.93, 0.89, 0.78), angle)
 	t.boite(base + Vector3(0, 1.45, 0) + n * 0.24, Vector3(0.14, 2.9, 1.9), Color(0.42, 0.25, 0.16), angle)
 	t.boite(base + Vector3(0, 1.45, 0) + n * 0.32, Vector3(0.04, 2.9, 0.06), Color(0.16, 0.12, 0.12), angle)
-	t.boite(base + Vector3(0, 0.08, 0) + n * 0.7, Vector3(1.2, 0.16, 2.6), Color(0.80, 0.76, 0.68), angle)
+	t.boite(base + Vector3(0, -0.12, 0) + n * 0.7, Vector3(1.2, 0.36, 2.6), Color(0.80, 0.76, 0.68), angle)
 	if d.has("grand"):
 		# Grand portail : ébrasement de pierre, deux vantaux, tympan en arc brisé.
 		var le_long := Vector3(-n.z, 0, n.x)
@@ -116,7 +117,7 @@ func _porte_exterieure(d: Dictionary) -> void:
 	zone.rotation.y = angle
 	principal.ville.add_child(zone)
 	zone.body_entered.connect(func(corps: Node3D) -> void:
-		if corps == joueur:
+		if corps == joueur and not joueur.get("grimpe"):      # il passe au-dessus de la porte
 			entrer(d["id"]))
 	if d.has("haut"):
 		panneau.text = "Monter\n%s" % d["nom"]
@@ -188,7 +189,7 @@ func _porte_du_haut(d: Dictionary) -> void:
 	zone.position = p + Vector3(0, 1.2, 0)
 	principal.ville.add_child(zone)
 	zone.body_entered.connect(func(corps: Node3D) -> void:
-		if corps == joueur:
+		if corps == joueur and not joueur.get("grimpe"):
 			passage(d, false))
 
 
@@ -210,7 +211,7 @@ func passage_direct(d: Dictionary, monter: bool) -> void:
 		joueur.global_position = Vector3(d["haut"][0], d["haut"][1] + 0.3, d["haut"][2])
 	else:
 		var n := Vector3(d["nx"], 0, d["nz"]).normalized()
-		joueur.global_position = Vector3(d["x"], 0.3, d["z"]) + n * 3.2
+		joueur.global_position = Relief.au_sol(Vector3(d["x"], 0, d["z"]) + n * 3.2, 0.1)
 
 
 func mat_exterieur() -> ShaderMaterial:
@@ -253,7 +254,7 @@ func entrer_direct(id: String) -> void:
 		add_child(piece)
 		pieces[id] = piece
 	var n := Vector3(d["nx"], 0, d["nz"]).normalized()
-	retour = Vector3(d["x"], 0.3, d["z"]) + n * 3.2
+	retour = Relief.au_sol(Vector3(d["x"], 0, d["z"]) + n * 3.2, 0.1)
 	_montrer_ville(false)
 	for cle in pieces:
 		(pieces[cle] as Node3D).visible = cle == id

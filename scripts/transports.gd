@@ -14,8 +14,10 @@ extends CanvasLayer
 ## un véhicule hors de vue.
 
 const Reseau := preload("res://scripts/reseau.gd")
+const Relief := preload("res://scripts/relief.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Phares := preload("res://scripts/phares.gd")
+const Mobilier := preload("res://scripts/mobilier.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
@@ -112,7 +114,7 @@ func installer() -> void:
 	vie = histoire.principal.get_node_or_null("Vie")
 	var ville: Node3D = histoire.principal.ville
 	for p in Reseau.donnees().get("poteaux", []):
-		var ou := Vector3(p[2], 0, p[3])
+		var ou := Relief.au_sol(Vector3(p[2], 0, p[3]))
 		arrets.append({"sorte": String(p[0]), "nom": String(p[1]), "ou": ou})
 		_plaque(ville, _nom_affiche(String(p[1])), ou, float(p[4]), p[0] == "bus")
 	# Moteur coupé : seule la lanterne du toit reste allumée la nuit.
@@ -120,11 +122,11 @@ func installer() -> void:
 	for t in Reseau.donnees().get("taxis", []):
 		var rang := 0
 		for g in t[4]:
-			var ou := Vector3(g[0], 0, g[1])
+			var ou := Relief.au_sol(Vector3(g[0], 0, g[1]))
 			var gare := _garer_un_taxi(ville, mesh, ou, -float(g[2]))
 			if rang == 0:
 				# Au sud, les murs ne sont pas encore bâtis : l'outil a cherché lui-même où elle tient debout.
-				var place := Vector3(t[6][0], 0, t[6][1]) if (t as Array).size() > 6 else _place_de_josiane(ou, -float(g[2]), Vector3(t[5][0], 0, t[5][1]))
+				var place := Relief.au_sol(Vector3(t[6][0], 0, t[6][1])) if (t as Array).size() > 6 else _place_de_josiane(ou, -float(g[2]), Relief.au_sol(Vector3(t[5][0], 0, t[5][1])))
 				stations.append({"id": String(t[0]), "nom": String(t[1]), "bout": [int(t[2]), float(t[3])], "ou": ou,
 					"noeud": gare[0], "forme": gare[1], "josiane": place})
 			rang += 1
@@ -132,7 +134,7 @@ func installer() -> void:
 		_ici = _station_proche()
 		histoire.lieux["josiane"] = stations[_ici]["josiane"]
 	for p in Reseau.donnees().get("panneaux", []):
-		_nom_de_ville(ville, String(p[0]), Vector3(p[1], 0, p[2]), float(p[3]))
+		_nom_de_ville(ville, String(p[0]), Relief.au_sol(Vector3(p[1], 0, p[2])), float(p[3]))
 	var gare: Node3D = histoire.principal.gare
 	if gare:
 		histoire.lieux["chef_gare"] = gare.poste_du_chef
@@ -154,7 +156,7 @@ func _plaque(ville: Node3D, nom: String, ou: Vector3, angle: float, poteau: bool
 		l.outline_size = 0
 		l.pixel_size = minf(0.0021, 0.72 / long) if poteau else minf(0.0030, 0.68 / long)
 		l.modulate = Color(0.10, 0.12, 0.20) if poteau else Color(0.12, 0.10, 0.04)
-		l.position = Vector3(ou.x, (2.28 if poteau else 1.62) + 0.16, ou.z)
+		l.position = ou + Vector3(0, (2.28 if poteau else 1.62) + Mobilier.PIED, 0)
 		l.rotation.y = -angle + PI + face
 		l.visibility_range_end = 26.0
 		l.add_to_group("ecriteaux")
@@ -172,7 +174,7 @@ func _nom_de_ville(ville: Node3D, nom: String, ou: Vector3, angle: float) -> voi
 	l.outline_size = 0
 	l.pixel_size = minf(0.0034, 2.05 / maxf(ThemeDB.fallback_font.get_string_size(nom, HORIZONTAL_ALIGNMENT_LEFT, -1, 96).x, 1.0))
 	l.modulate = Color(0.08, 0.08, 0.10)
-	l.position = Vector3(ou.x, 1.98, ou.z)
+	l.position = ou + Vector3(0, 1.82 + Mobilier.PIED, 0)
 	l.rotation.y = -angle + PI
 	l.double_sided = false
 	l.visibility_range_end = 90.0
@@ -183,8 +185,7 @@ func _nom_de_ville(ville: Node3D, nom: String, ou: Vector3, angle: float) -> voi
 
 func _garer_un_taxi(ville: Node3D, mesh: ArrayMesh, ou: Vector3, angle: float) -> Array:
 	var n := Node3D.new()
-	n.position = ou + Vector3(0, 0.13, 0)
-	n.rotation.y = angle
+	n.transform = Transform3D(Relief.assiette(Basis(Vector3.UP, angle), ou.x, ou.z), ou)
 	ville.add_child(n)
 	if mesh:
 		var mi := MeshInstance3D.new()
@@ -210,10 +211,10 @@ func _place_de_josiane(ou: Vector3, angle: float, borne: Vector3) -> Vector3:
 	var b := Basis(Vector3.UP, angle)
 	var cote := signf((borne - ou).dot(b.x))
 	for essai in [[1.55, 0.4], [1.55, 1.4], [1.7, 2.3], [1.55, -1.0], [2.4, 0.0], [2.6, 1.6], [-1.6, 0.0], [-1.6, 1.4]]:
-		var p: Vector3 = ou + b.x * cote * float(essai[0]) + b.z * float(essai[1])
+		var p := Relief.au_sol(ou + b.x * cote * float(essai[0]) + b.z * float(essai[1]))
 		if p.distance_to(borne) > 0.8 and _place_au_sol(p):
 			return p
-	return ou + b.x * cote * 1.6
+	return Relief.au_sol(ou + b.x * cote * 1.6)
 
 
 ## Quelqu'un tient-il debout ici ? Un auvent au-dessus ne gêne pas, une marche de quai non plus.
@@ -582,13 +583,12 @@ func descendre() -> bool:
 static func _autour(ou: Vector3, rayon: float) -> Array:
 	var res := []
 	for k in 8:
-		res.append(ou + Vector3(cos(k * TAU / 8.0), 0, sin(k * TAU / 8.0)) * rayon)
+		res.append(Relief.au_sol(ou + Vector3(cos(k * TAU / 8.0), 0, sin(k * TAU / 8.0)) * rayon))
 	return res
 
 
 func _trottoir() -> Vector3:
 	var w := _voiture()
-	var sol := w.global_position.y - 0.15
 	var essais := []
 	if a_bord.sorte == "bus" and a_bord.arret >= 0:
 		# Le trottoir de l'arrêt lui-même, relevé par l'outil qui a tracé la ligne.
@@ -609,15 +609,14 @@ func _trottoir() -> Vector3:
 	for marge in [0.3, -1.6]:
 		for p in essais:
 			var plan := Vector2(p.x, p.z)
-			if histoire.call("_distance_lignes", plan, "tram") >= 2.2 and not Reseau.sur_la_chaussee(plan, marge) and joueur.call("_place_libre", Vector3(p.x, sol, p.z)):
-				return Vector3(p.x, sol, p.z)
+			if histoire.call("_distance_lignes", plan, "tram") >= 2.2 and not Reseau.sur_la_chaussee(plan, marge) and joueur.call("_place_libre", Relief.au_sol(p)):
+				return Relief.au_sol(p)
 	# Sinon : à droite d'abord (les portes du bus et du taxi), de plus en plus loin.
 	for strict in [true, false]:
 		for lateral in [2.4, 3.0, 3.8, 4.8, 6.0, 7.5, 9.0]:
 			for long in [0.0, 4.0, -4.0, 8.0, -8.0, 12.0, -12.0]:
 				for s in [1.0, -1.0]:
-					var p: Vector3 = w.global_position + w.global_basis.x * s * lateral + w.global_basis.z * long
-					p.y = sol
+					var p := Relief.au_sol(w.global_position + w.global_basis.x * s * lateral + w.global_basis.z * long)
 					var plan := Vector2(p.x, p.z)
 					if histoire.call("_distance_lignes", plan, "tram") < 2.2 or (strict and Reseau.sur_la_chaussee(plan)):
 						continue
@@ -795,7 +794,7 @@ func destinations() -> Array:
 	for cle in histoire.cibles():
 		var but: Vector3 = histoire.lieux[cle]
 		var r := Reseau.rue_proche(Vector2(but.x, but.z))
-		if r.is_empty() or but.distance_to(joueur.global_position) < 120.0 or but.y > 30.0:
+		if r.is_empty() or but.distance_to(joueur.global_position) < 120.0 or not Relief.dehors(but):
 			continue
 		var l := Reseau.longueur_de_la_course(depart, r)
 		if l > 60.0:

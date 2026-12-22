@@ -12,6 +12,7 @@ const Equipement := preload("res://scripts/equipement.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Echoppes := preload("res://scripts/echoppes.gd")
 const Tas := preload("res://scripts/maillage.gd")
+const Relief := preload("res://scripts/relief.gd")
 
 const BOUTEILLES := 3
 const ARTICLE := "guignolet"
@@ -53,7 +54,7 @@ func preparer(p_survie: CanvasLayer, p_histoire: Node3D, p_joueur: CharacterBody
 ## `mur` : un point au pied du mur de droite ; `n` : vers la cour ; `le_long` : vers la rue.
 func _bric_a_brac() -> void:
 	var ville: Node3D = histoire.principal.ville
-	var mur := Vector3(318.72, 0, -191.0)
+	var mur := Relief.au_sol(Vector3(318.72, 0, -191.0))
 	var n := Vector3(-0.785, 0, 0.620)
 	var le_long := Vector3(-0.620, 0, -0.785)
 	var angle := atan2(-n.z, n.x)
@@ -84,7 +85,7 @@ func _bric_a_brac() -> void:
 		if k != 1:
 			_bloc(corps, pied + Vector3(0, 0.42 if k == 0 else 0.21, 0), Vector3(0.6, 0.84 if k == 0 else 0.42, 0.86), a)
 	# Le tonneau, contre l'autre mur, avec deux verres.
-	var tonneau := Vector3(315.45, 0, -189.05)
+	var tonneau := Relief.au_sol(Vector3(315.45, 0, -189.05))
 	t.boule(tonneau, Vector3(0.30, 0.92, 0.30), Color(0.55, 0.36, 0.22), 14, 1, true)
 	t.boule(tonneau + Vector3(0, 0.46, 0), Vector3(0.345, 0.40, 0.345), Color(0.60, 0.40, 0.25), 14, 6)
 	for y in [0.10, 0.34, 0.58, 0.80]:
@@ -95,7 +96,7 @@ func _bric_a_brac() -> void:
 	_bloc(corps, tonneau + Vector3(0, 0.46, 0), Vector3(0.66, 0.92, 0.66), 0.0)
 	# Le linge qui sèche entre les deux maisons : trois chemises et une chaussette célibataire.
 	var a0 := mur + le_long * 0.9 + n * 0.02 + Vector3(0, 3.35, 0)
-	var a1 := Vector3(316.42, 3.25, -189.30)
+	var a1 := Vector3(316.42, tonneau.y + 3.25, -189.30)
 	var fil := a1 - a0
 	var angle_fil := atan2(-fil.z, fil.x)
 	t.boite((a0 + a1) * 0.5, Vector3(Vector2(fil.x, fil.z).length(), 0.02, 0.02), Color(0.25, 0.22, 0.30), angle_fil)

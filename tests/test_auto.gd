@@ -3,6 +3,8 @@ extends Node
 ## murs) puis, si un écran existe, enregistre des captures dans user://captures.
 ## Lancer : godot --path . res://tests/test_auto.tscn
 
+const Relief := preload("res://scripts/relief.gd")
+
 var principal: Node3D
 var joueur: CharacterBody3D
 var echecs := 0
@@ -16,7 +18,8 @@ func _ready() -> void:
 	var Histoire := load("res://scripts/histoire.gd")
 	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule")
 			or OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--tactile-seul")
-			or OS.get_cmdline_user_args().has("--transports-seuls") or OS.get_cmdline_user_args().has("--sud-seul"))
+			or OS.get_cmdline_user_args().has("--transports-seuls") or OS.get_cmdline_user_args().has("--sud-seul")
+			or OS.get_cmdline_user_args().has("--escalade-seule"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
 	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
@@ -56,6 +59,12 @@ func _ready() -> void:
 		return
 	if args.has("--sud-seul"):
 		await load("res://tests/test_sud.gd").new().lancer(self, await _attendre_histoire())
+		Histoire.effacer_sauvegarde()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--escalade-seule"):
+		await load("res://tests/test_escalade.gd").new().lancer(self, await _attendre_histoire())
 		Histoire.effacer_sauvegarde()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
@@ -152,17 +161,47 @@ func _foncer(nom: String, k: int) -> void:
 	var hors: bool = p.x < limites[0] - 1 or p.x > limites[2] + 1 or p.z < limites[1] - 1 or p.z > limites[3] + 1
 	hors = hors and not principal.dans_le_sud(p)
 	var dans_eau: bool = _sur_eau(p)
-	if dedans or hors or p.y < -0.5 or dans_eau:
+	if dedans or hors or p.y < Relief.hauteur(p.x, p.z) - 0.5 or dans_eau:
 		echecs += 1
 		print("ECHEC lieu %s dir %d : %s dedans=%s hors=%s eau=%s" % [nom, k, p, dedans, hors, dans_eau])
 
 
 const CASE_BATIS := 40.0
-var _batis := {}        # case de 40 m : anneaux des bâtiments qui la touchent
+var _batis := {}        # case de 40 m : [anneaux, altitude du toit] des bâtiments qui la touchent
+var _eaux := {}         # de même pour l'eau : [anneaux, altitude de la surface]
 var _batis_lus := {}    # le centre et les quartiers du sud déjà rangés
 
 ## Lit le plan au lieu d'interroger la physique : enfermé dans un bâtiment creux, le roi ne touche aucun mur.
+## Debout sur le toit, il n'est pas dedans.
 func _dans_un_batiment(p: Vector3) -> bool:
+	_lire_les_batis(p)
+	var ici := Vector2(p.x, p.z)
+	for bati in _batis.get(Vector2i((ici / CASE_BATIS).floor()), []):
+		if p.y < float(bati[1]) - 0.3 and _dans(ici, bati[0]):
+			return true
+	return false
+
+
+## Dans l'eau, et pas sur un pont.
+func _sur_eau(p: Vector3) -> bool:
+	_lire_les_batis(p)
+	var ici := Vector2(p.x, p.z)
+	for eau in _eaux.get(Vector2i((ici / CASE_BATIS).floor()), []):
+		if p.y < float(eau[1]) + 0.6 and _dans(ici, eau[0]):
+			return true
+	return false
+
+
+func _dans(ici: Vector2, anneaux: Array) -> bool:
+	if not Geometry2D.is_point_in_polygon(ici, anneaux[0]):
+		return false
+	for k in range(1, anneaux.size()):
+		if Geometry2D.is_point_in_polygon(ici, anneaux[k]):   # une cour, une île
+			return false
+	return true
+
+
+func _lire_les_batis(p: Vector3) -> void:
 	if not _batis_lus.has("centre"):
 		_batis_lus["centre"] = true
 		_ranger_les_batis(JSON.parse_string(FileAccess.get_file_as_string("res://donnees/angers_centre.json")).get("prismes", []))
@@ -171,21 +210,16 @@ func _dans_un_batiment(p: Vector3) -> bool:
 			if not _batis_lus.has(case) and principal.secteurs.carres[case].entier:
 				_batis_lus[case] = true
 				_ranger_les_batis(principal.secteurs._lire("carres", case).get("prismes", []))
-	var ici := Vector2(p.x, p.z)
-	for anneaux in _batis.get(Vector2i((ici / CASE_BATIS).floor()), []):
-		var dans := Geometry2D.is_point_in_polygon(ici, anneaux[0])
-		for k in range(1, anneaux.size()):
-			dans = dans and not Geometry2D.is_point_in_polygon(ici, anneaux[k])   # une cour : on y est dehors
-		if dans:
-			return true
-	return false
 
 
 func _ranger_les_batis(prismes: Array) -> void:
 	for pr in prismes:
 		# Les murets, les ponts et les étages au-dessus d'un passage n'enferment personne.
-		if pr[0] != "b" or pr[2] > 1.0 or pr[3] < 2.5:
+		if pr[0] != "e" and (pr[0] != "b" or pr[2] > 1.0 or pr[3] < 2.5):
 			continue
+		var base: Variant = pr[9] if pr.size() > 9 else 0.0
+		var haut := float(pr[3]) + (float((base as Array).max()) if base is Array else float(base))
+		var rangement := _eaux if pr[0] == "e" else _batis
 		var anneaux: Array[PackedVector2Array] = []
 		for plat in pr[4]:
 			var pts := PackedVector2Array()
@@ -199,16 +233,16 @@ func _ranger_les_batis(prismes: Array) -> void:
 		var b := Vector2i((boite.end / CASE_BATIS).floor())
 		for cx in range(a.x, b.x + 1):
 			for cz in range(a.y, b.y + 1):
-				if not _batis.has(Vector2i(cx, cz)):
-					_batis[Vector2i(cx, cz)] = []
-				_batis[Vector2i(cx, cz)].append(anneaux)
+				if not rangement.has(Vector2i(cx, cz)):
+					rangement[Vector2i(cx, cz)] = []
+				rangement[Vector2i(cx, cz)].append([anneaux, haut])
 
 
 ## Les ponts se traversent à pied : jusqu'à la v33, leur tablier faisait une marche où l'on butait.
 func _test_ponts() -> void:
 	for pont in [["de Verdun", Vector3(-125, 0.1, -252), Vector3(-160, 0, -286)], ["de Verdun, au retour", Vector3(-236, 0.1, -360), Vector3(-200, 0, -325)],
 			["de la Basse-Chaîne", Vector3(-630, 0.1, -40), Vector3(-560, 0, 5)]]:
-		joueur.global_position = pont[1]
+		joueur.global_position = Relief.au_sol(pont[1], 0.1)
 		joueur.velocity = Vector3.ZERO
 		var dir: Vector3 = ((pont[2] - pont[1]) * Vector3(1, 0, 1)).normalized()
 		joueur.lacet = atan2(-dir.x, -dir.z)
@@ -224,16 +258,6 @@ func _test_ponts() -> void:
 			echecs += 1
 			print("ECHEC pont %s : le roi s'arrête au bout de %.1f m" % [pont[0], fait])
 	print("ponts testes")
-
-
-func _sur_eau(p: Vector3) -> bool:
-	# L'eau est la seule surface du sol à la hauteur 0.10 sous un bloqueur invisible :
-	# on vérifie simplement qu'on ne se trouve pas dans un volume bloquant.
-	# Les bloqueurs d'eau ont leur dessus à 3 m : un rayon court le détecte.
-	var espace := joueur.get_world_3d().direct_space_state
-	var r := PhysicsRayQueryParameters3D.create(p + Vector3(0, 3.4, 0), p + Vector3(0, 2.6, 0), 1)
-	var t := espace.intersect_ray(r)
-	return not t.is_empty() and absf(t.position.y - 3.0) < 0.05
 
 
 ## Entre dans chaque intérieur, y court dans 8 directions et vérifie que le joueur
@@ -525,9 +549,12 @@ func _attendre_histoire() -> Node:
 
 
 ## Va se placer près d'un point, tourné vers lui, et laisse le joueur retomber au sol.
+## Dehors, le roi arrive toujours sur le sol : la hauteur demandée ne compte que si elle est plus grande (un quai).
 func _aller(p: Vector3, recul := 0.0, images := 40) -> void:
 	var d := Vector3(1, 0, 0.4).normalized() * recul
 	joueur.global_position = p + d + Vector3(0, 0.3, 0)
+	if Relief.dehors(p):
+		joueur.global_position.y = maxf(p.y, Relief.hauteur(p.x + d.x, p.z + d.z)) + 0.3
 	joueur.velocity = Vector3.ZERO
 	joueur.lacet = atan2(d.x, d.z) if recul > 0.0 else joueur.lacet
 	joueur.tangage = -0.12
@@ -1315,7 +1342,7 @@ func _captures_portes(h: Node) -> void:
 	for id in ["commerce_jeux", "commerce_mangas"]:
 		var d: Dictionary = h.interieurs.portes[id]
 		var n := Vector3(float(d["nx"]), 0, float(d["nz"])).normalized()
-		joueur.global_position = Vector3(float(d["x"]), 0.3, float(d["z"])) + n * 4.5
+		joueur.global_position = Relief.au_sol(Vector3(float(d["x"]), 0, float(d["z"])) + n * 4.5, 0.3)
 		joueur.velocity = Vector3.ZERO
 		joueur.lacet = atan2(n.x, n.z)
 		joueur.tangage = -0.05

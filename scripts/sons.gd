@@ -5,6 +5,7 @@ extends Node
 ## vient du nom du personnage et de sa réplique (voir empreinte()). Sinon le personnage « babille ».
 ## Touche M : couper ou remettre le son.
 
+const Relief := preload("res://scripts/relief.gd")
 const DOSSIER := "res://sons/"
 const BUS := {"Musique": -11.0, "Bruits": -5.0, "Voix": -1.0}
 ## Voix de babil (grave, moyen, aigu, tres_aigu) et hauteur pour chaque personnage.
@@ -119,7 +120,7 @@ func _sources_fixes() -> void:
 		p.max_distance = 28.0
 		p.volume_db = -4.0
 		add_child(p)
-		p.global_position = Vector3(float(f[0]), 0.8, float(f[1]))
+		p.global_position = Relief.au_sol(Vector3(float(f[0]), 0, float(f[1])), 0.8)
 		p.play(alea.randf() * 4.0)
 
 

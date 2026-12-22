@@ -7,7 +7,10 @@ extends RefCounted
 
 const Modeles := preload("res://scripts/modeles.gd")
 const Tas := preload("res://scripts/maillage.gd")
+const Relief := preload("res://scripts/relief.gd")
 const TAILLE_MORCEAU := 160.0
+## Le mobilier est posé sur le trottoir dessiné, un doigt au-dessus du sol solide.
+const PIED := 0.03
 ## Poteaux d'arrêt, distributeurs et bornes ont leur modèle à eux, aux couleurs de la compagnie.
 const TRANSPORTS := {"poteau_bus": "transport_poteau_bus", "distributeur": "transport_distributeur", "borne_taxi": "transport_borne_taxi"}
 const COULEUR_BUS := 0x2F6F8F
@@ -106,7 +109,8 @@ func _modeles() -> Dictionary:
 	t.boule(Vector3(0, 2.75, 0), Vector3(0.36, 0.42, 0.3), bronze, 8, 5)
 	t.boule(Vector3(0, 3.35, 0), Vector3(0.2, 0.22, 0.2), bronze, 8, 5)
 	t.boite(Vector3(0.38, 2.9, 0.1), Vector3(0.12, 0.8, 0.12), bronze, 0.4)
-	m["statue"] = [t, _boite(Vector3(1.5, 3.6, 1.5)), 1.8]
+	# Le socle, puis le personnage : René peut monter sur sa propre tête.
+	m["statue"] = [t, [[_boite(Vector3(1.5, 1.71, 1.5)), Vector3(0, 0.855, 0)], [_boite(Vector3(0.5, 1.86, 0.45)), Vector3(0, 2.64, 0)]], 0.0]
 	t = Tas.new()
 	t.boule(Vector3.ZERO, Vector3(0.18, 1.1, 0.18), c(0x2F4A3F), 10, 1, true)
 	t.boule(Vector3(0, 1.1, 0), Vector3(0.22, 0.2, 0.22), c(0x2F4A3F), 10, 4)
@@ -236,6 +240,9 @@ func preparer() -> void:
 	_fleurs = fleurs.maillage(false)
 
 
+var _toit_abribus := _boite(Vector3(3.4, 0.12, 1.6))
+
+
 ## `coin` : le coin de la grille des lots (celui du carré, pour un quartier du sud).
 func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
 	preparer()
@@ -244,6 +251,11 @@ func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
 	var corps := StaticBody3D.new()
 	corps.name = "MobilierCollision"
 	corps.collision_layer = 1
+	# Les toits des abribus portent René, mais on passe dessous : comme les autres auvents.
+	var toits := StaticBody3D.new()
+	toits.name = "ToitsAbribus"
+	toits.collision_layer = 1
+	toits.add_to_group("auvents")
 	for type_ in objets:
 		if not _prets.has(type_):
 			continue
@@ -258,11 +270,19 @@ func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
 			var angle: float = o[2]
 			# Bancs et abribus tournés vers la rue ; le reste parallèle à la rue.
 			var b := Basis(Vector3.UP, -angle)
-			var t := Transform3D(b, Vector3(o[0], 0.16, o[1]))
+			var sol := Relief.hauteur(o[0], o[1])
+			if type_ == "voiture_garee":
+				# Les quatre roues sur la chaussée, même en côte.
+				b = Relief.assiette(b, o[0], o[1])
+			elif type_ == "abribus" or type_ == "terrasse":
+				sol = Relief.sous(o[0], o[1], 1.2)
+			var t := Transform3D(b, Vector3(o[0], sol + PIED, o[1]))
 			transfos.append(t)
 			# Une forme, ou plusieurs avec leur place dans le modèle.
 			for f in (modele[1] if modele[1] is Array else [[modele[1], Vector3(0, modele[2], 0)]]):
-				_forme(corps, f[0], Transform3D(b, Vector3(o[0], 0, o[1]) + b * (f[1] as Vector3)))
+				_forme(corps, f[0], Transform3D(b, Vector3(o[0], sol, o[1]) + b * (f[1] as Vector3)))
+			if type_ == "abribus":
+				_forme(toits, _toit_abribus, Transform3D(b, Vector3(o[0], sol + 2.5, o[1])))
 		if type_ == "voiture_garee" and _prets.has(VOITURES[0]):
 			# Trois carrosseries modelées dans Blender, réparties selon la place de stationnement.
 			var par_genre := [[], [], []]
@@ -283,6 +303,10 @@ func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
 		_cheminees(racine, donnees.get("cheminees", []), distance, coin)
 	_vegetation(racine, corps, donnees.get("vegetation", []), distance, coin)
 	racine.add_child(corps)
+	if toits.get_shape_owners().is_empty():
+		toits.free()
+	else:
+		racine.add_child(toits)
 
 
 static func _forme(corps: CollisionObject3D, forme: Shape3D, place: Transform3D) -> void:
@@ -319,11 +343,12 @@ func _vegetation(racine: Node3D, corps: StaticBody3D, liste: Array, distance: fl
 	for i in range(0, liste.size(), pas):
 		var v: Array = liste[i]
 		var e: float = v[2]
-		var t := Transform3D(Basis(Vector3.UP, float(i) * 2.3).scaled(Vector3(e, e, e)), Vector3(v[0], 0.04, v[1]))
+		var sol := Relief.hauteur(v[0], v[1])
+		var t := Transform3D(Basis(Vector3.UP, float(i) * 2.3).scaled(Vector3(e, e, e)), Vector3(v[0], sol - 0.04, v[1]))
 		if int(v[3]) < 3:
 			tb.append(t)
 			cb.append(verts[int(v[3]) % 3])
-			_forme(corps, forme, Transform3D(Basis(), Vector3(v[0], 0.5, v[1])))
+			_forme(corps, forme, Transform3D(Basis(), Vector3(v[0], sol + 0.5, v[1])))
 		else:
 			tf.append(t)
 			cf.append(couleurs_fleurs[i % couleurs_fleurs.size()])

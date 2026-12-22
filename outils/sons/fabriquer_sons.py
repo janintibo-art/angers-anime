@@ -916,6 +916,49 @@ def etoiles():
     return s * (0.8 + 0.2 * np.sin(2 * np.pi * 6.5 * t))
 
 
+def prise():
+    """Un gantelet qui se plaque sur la pierre : un petit choc de métal, puis le grattement des doigts."""
+    s = np.zeros(int(0.24 * SR))
+    ajouter(s, passe_bas(caisse(0.05, 1.0, graine=95, coupure=2200), 1800), 0.0)
+    ajouter(s, partiels((1530, 2420, 3890), 0.14, 34, graine=96) * 0.30, 0.0)
+    n = int(0.13 * SR)
+    r = np.random.default_rng(97)
+    gratte = passe_haut(r.normal(0, 1, n), 1900) * np.sin(np.pi * np.arange(n) / n) ** 1.5
+    ajouter(s, gratte * (0.6 + 0.4 * np.sign(np.sin(2 * np.pi * 62 * np.arange(n) / SR))) * 0.16, 0.055)
+    return s
+
+
+def hisse():
+    """Il se rétablit : l'armure frotte sur le rebord, trois plaques tintent, une botte se pose."""
+    s = np.zeros(int(0.85 * SR))
+    n = int(0.42 * SR)
+    r = np.random.default_rng(98)
+    frotte = passe_bas(passe_haut(r.normal(0, 1, n), 700), 3000) * np.sin(np.pi * np.linspace(0, 1, n) ** 0.7) ** 1.3
+    ajouter(s, frotte * 0.30, 0.0)
+    for k, (d, f) in enumerate(((0.07, 1720), (0.21, 2210), (0.33, 1930))):
+        ajouter(s, partiels((f, f * 1.58, f * 2.61), 0.18, 26, graine=99 + k) * 0.22, d)
+    ajouter(s, pas(93) * 0.9, 0.50)
+    ajouter(s, pas(94) * 0.6, 0.63)
+    return s
+
+
+def chute():
+    """Un roi en armure qui arrive en bas : le choc, la ferraille, et une pièce qui tourne avant de se taire."""
+    s = np.zeros(int(1.9 * SR))
+    ajouter(s, grosse(66, 0.40, 1.5), 0.0)
+    ajouter(s, caisse(0.09, 1.1, graine=103, coupure=2600), 0.0)
+    r = np.random.default_rng(104)
+    for k in range(11):
+        f = r.uniform(900, 2600)
+        ajouter(s, partiels((f, f * 1.47, f * 2.35, f * 3.2), 0.30, 15, graine=105 + k) * 0.42 * 0.88 ** k, 0.012 + 0.030 * k * (1 + 0.06 * k))
+    d, ecart = 0.62, 0.125
+    while d < 1.55:
+        ajouter(s, partiels((2050, 3280, 4900), 0.12, 38, graine=130) * 0.24 * (0.35 + 0.65 * ecart / 0.125), d)
+        d += ecart
+        ecart = max(ecart * 0.84, 0.016)
+    return s
+
+
 def main():
     dossier = sys.argv[1] if len(sys.argv) > 1 else "sons"
     voulus = sys.argv[2:]
@@ -974,6 +1017,9 @@ def main():
         ("etoiles", etoiles, False, reverb),
         ("de", lambda: cliquetis([0.02, 0.15, 0.25, 0.33, 0.39, 0.43], 78, 3400), False, None),
         ("saut", lambda: pas(90) * 0.6, False, None),
+        ("prise", prise, False, None),
+        ("hisse", hisse, False, None),
+        ("chute", chute, False, reverb),
         ("atterrissage", lambda: np.concatenate([pas(91) + pas(92), np.zeros(1000)]), False, None),
     ]
     for k in range(4):

@@ -1,8 +1,8 @@
 extends CharacterBody3D
 ## Personnage de test (PC et Android) : marche, course, saut, caméra à la
-## troisième personne qui ne traverse pas les murs, et caméra libre.
+## troisième personne qui ne traverse pas les murs, et caméra libre. Il grimpe aussi : scripts/escalade.gd.
 ##
-## Clavier (AZERTY ou QWERTY) : ZQSD/WASD bouger, Maj courir, Espace sauter,
+## Clavier (AZERTY ou QWERTY) : ZQSD/WASD bouger, Maj courir, Espace sauter (devant un mur : grimper),
 ## souris regarder, F caméra libre, 1 à 9 lieux, Échap libérer la souris.
 ## Manette : stick gauche bouger, stick droit regarder, A sauter, Y caméra libre.
 
@@ -15,7 +15,8 @@ const SENSIBILITE := 0.0025
 const HAUTEUR_ASSISE := 0.33
 const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
-const Secteurs := preload("res://scripts/secteurs.gd")
+const Relief := preload("res://scripts/relief.gd")
+const Escalade := preload("res://scripts/escalade.gd")
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
@@ -44,6 +45,12 @@ var posture := ""
 var ancre := false
 ## À l'arrêt, le roi reste tourné vers ce point (son adversaire) ; INF : personne.
 var regarde := Vector3.INF
+## Où les commandes veulent aller, à plat (longueur 1 au plus).
+var voulu := Vector3.ZERO
+var escalade: Escalade
+## Vrai quand il est accroché à un mur, ou en train de se hisser.
+var grimpe: bool:
+	get: return escalade != null and escalade.actif()
 var _elan := Vector3.ZERO    # recul dû à un coup reçu
 var _epaule := 1.0   # côté de la caméra quand un mur la colle au roi : 1 à droite, -1 à gauche
 var _debout := Vector3.ZERO
@@ -94,6 +101,9 @@ func _ready() -> void:
 	cam_libre.far = 2500.0
 	cam_libre.fov = 70.0
 	get_parent().add_child.call_deferred(cam_libre)
+	escalade = Escalade.new()
+	escalade.name = "Escalade"
+	add_child(escalade)
 
 
 func _creer_personnage() -> Node3D:
@@ -198,7 +208,13 @@ func lacher() -> void:
 
 ## Recule sous un coup : une poussée qui s'éteint vite, sans interrompre le geste en cours.
 func pousser(vers: Vector3) -> void:
+	escalade.lacher()
 	_elan = Vector3(vers.x, 0, vers.z)
+
+
+## Les murs comptent-ils pour lui ? Pas pendant un bond ou un rétablissement : la courbe est déjà choisie.
+func forme_active(oui: bool) -> void:
+	_forme.disabled = not oui
 
 
 ## Assoit le roi à l'endroit donné, tourné selon `angle` (rotation du modèle autour de la verticale).
@@ -206,6 +222,7 @@ func pousser(vers: Vector3) -> void:
 func asseoir(siege: Vector3, angle: float, debout: Vector3, geste_tenu := "assis", baisse := HAUTEUR_ASSISE) -> void:
 	if assis or passager or camera_libre:
 		return
+	escalade.lacher()
 	assis = true
 	_debout = debout
 	velocity = Vector3.ZERO
@@ -236,6 +253,7 @@ func se_lever(replacer := true) -> void:
 
 ## Fait du roi un passager (caché, sans collision) ou le rend à la rue.
 func embarquer(oui: bool) -> void:
+	escalade.lacher()
 	if assis:
 		se_lever(false)
 	passager = oui
@@ -279,23 +297,24 @@ func aller_au_lieu(i: int) -> void:
 	if i < 0 or i >= reperes.size():
 		return
 	_lieu = i
+	escalade.lacher()
 	se_lever(false)
 	var r: Array = reperes[i]
-	var cible := Vector3(r[1], 0, r[2])
+	var cible := Relief.au_sol(Vector3(r[1], 0, r[2]))
 	if batir.is_valid() and batir.call(cible):
 		# Les murs tout neufs ne comptent qu'au prochain pas de la physique.
 		await get_tree().physics_frame
 		await get_tree().physics_frame
 	if camera_libre:
 		cam_libre.global_position = cible + Vector3(0, 60, 90)
-		cam_libre.look_at(cible + Vector3(0, r[3] * 0.4, 0))
+		cam_libre.look_at(Vector3(cible.x, lerpf(cible.y, r[3], 0.4), cible.z))
 		return
 	# On cherche un point libre au sol autour du lieu (pas dans un mur).
 	for rayon in [0.0, 12.0, 20.0, 30.0, 45.0, 60.0]:
 		for k in 12:
 			var a := TAU * k / 12.0
 			var p: Vector3 = cible + Vector3(cos(a), 0, sin(a)) * rayon
-			p.y = Secteurs.relief(get_world_3d(), p)
+			p.y = Relief.hauteur(p.x, p.z)
 			if _place_libre(p):
 				global_position = p + Vector3(0, 0.1, 0)
 				velocity = Vector3.ZERO
@@ -320,8 +339,15 @@ func _place_libre(p: Vector3) -> bool:
 	var auvents: Array[RID] = []
 	for a in get_tree().get_nodes_in_group("auvents"):
 		auvents.append((a as CollisionObject3D).get_rid())
-	var haut := PhysicsRayQueryParameters3D.create(p + Vector3(0, 80, 0), p + Vector3(0, 2.5, 0), 1, auvents)
+	var haut := PhysicsRayQueryParameters3D.create(p + Vector3(0, 120, 0), p + Vector3(0, 2.5, 0), 1, auvents)
 	return espace.intersect_ray(haut).is_empty()
+
+
+## « Sauter » vient-il d'être pressé, au clavier ou au doigt ? Ne le dit qu'une fois.
+func saut_demande() -> bool:
+	if bloque or ancre or _fige > 0.0:
+		return false
+	return Input.is_action_just_pressed(&"sauter") or (tactile != null and tactile.has_method("prendre_saut") and tactile.prendre_saut())
 
 
 func _entree() -> Vector2:
@@ -391,6 +417,8 @@ func _physics_process(delta: float) -> void:
 		if not veut_bouger:
 			return
 		se_lever()
+	if escalade.avancer(delta):
+		return
 	if not is_on_floor():
 		velocity.y -= gravite * delta
 	if camera_libre:
@@ -405,10 +433,14 @@ func _physics_process(delta: float) -> void:
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
 	if dir.length() > 1.0:
 		dir = dir.normalized()
+	voulu = dir
 	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
 	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
-	if is_on_floor() and not bloque and not ancre and _fige <= 0.0 and (Input.is_action_just_pressed(&"sauter") or (tactile and tactile.has_method("prendre_saut") and tactile.prendre_saut())):
+	# Devant un mur, « Sauter » s'y accroche ; en l'air aussi, si l'on y revient. Ailleurs, il saute.
+	if saut_demande() and not escalade.saisir() and is_on_floor():
 		velocity.y = SAUT
+	if escalade.actif():
+		return
 	if _elan == Vector3.ZERO:
 		move_and_slide()
 	else:
@@ -433,8 +465,20 @@ func _physics_process(delta: float) -> void:
 		if posture != "" and allure < 0.35 and is_on_floor():
 			Perso.tenir(corps_visuel, posture, 0.15)
 		else:
-			Perso.animer(corps_visuel, allure if is_on_floor() else 0.0)
+			_marcher_ou_voler(allure, delta)
 	# Filet de sécurité : si on passe sous le sol, on remonte.
-	if global_position.y < -5.0:
-		global_position.y = 2.0
+	if global_position.y < Relief.hauteur(global_position.x, global_position.z) - 3.0:
+		global_position = Relief.au_sol(global_position, 0.5)
 		velocity = Vector3.ZERO
+
+
+var _vol := 0.0
+
+
+## Les pieds au sol, il marche ou court ; en l'air, il saute ; et si la chute dure, il fait des moulinets.
+func _marcher_ou_voler(allure: float, delta: float) -> void:
+	_vol = 0.0 if is_on_floor() else _vol + delta
+	if _vol < 0.12:
+		Perso.animer(corps_visuel, allure)
+	else:
+		Perso.tenir(corps_visuel, "moulinets" if velocity.y < -9.0 else "en_l_air", 0.15)

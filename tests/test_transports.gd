@@ -5,6 +5,7 @@ extends RefCounted
 ## --arrets=Molière,La_Roseraie : la partie « arrets » s'en tient à ces arrêts-là.
 
 const Reseau := preload("res://scripts/reseau.gd")
+const Relief := preload("res://scripts/relief.gd")
 const Sons := preload("res://scripts/sons.gd")
 
 var t: Node             # test_auto.gd
@@ -91,6 +92,7 @@ func _mobile(sorte: String, rang := 0) -> Object:
 func _a_cote(p: Vector3, distance := 1.3) -> Vector3:
 	for k in 16:
 		var q := p + Vector3(cos(k * TAU / 16.0), 0, sin(k * TAU / 16.0)) * distance
+		q.y += Relief.hauteur(q.x, q.z) - Relief.hauteur(p.x, p.z)
 		if joueur._place_libre(q):
 			return q
 	return p

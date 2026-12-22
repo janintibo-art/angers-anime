@@ -11,6 +11,7 @@ extends CanvasLayer
 ## mais les témoins écrivent : le courrier attend le roi à son retour.
 
 const Plan := preload("res://scripts/plan.gd")
+const Relief := preload("res://scripts/relief.gd")
 const Combattant := preload("res://scripts/combattant.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Equipement := preload("res://scripts/equipement.gd")
@@ -186,7 +187,7 @@ func poursuite() -> bool:
 ## Au-delà du centre, le guet n'a plus ni plan ni paperasse. Les salles, elles, sont toutes au centre.
 func hors_du_centre() -> bool:
 	var p := joueur.global_position
-	return p.y < 60.0 and not Plan.couvre(p.x, p.z)
+	return Relief.dehors(p) and not Plan.couvre(p.x, p.z)
 
 
 ## Le roi vient de franchir la limite, képis aux trousses : ils s'arrêtent net.
@@ -499,10 +500,11 @@ func _endroit(pres: float, loin: float) -> Vector3:
 # --- Que fait chacun ? ----------------------------------------------------------------------------
 
 func _mener(delta: float) -> void:
-	var hors_d_atteinte := joueur.global_position.y > 3.0
+	# Perché sur un toit ou accroché à une façade.
+	var hors_d_atteinte := joueur.global_position.y - Relief.hauteur(joueur.global_position.x, joueur.global_position.z) > 2.4
 	for a in agents.duplicate():
 		var d: float = a.c.global_position.distance_to(joueur.global_position)
-		if a.c.global_position.y < -3.0 or d > 150.0 or (a.part and (d > 85.0 or (d > 40.0 and not a_l_image(a.c.global_position)))):
+		if a.c.global_position.y < Relief.hauteur(a.c.global_position.x, a.c.global_position.z) - 3.0 or d > 150.0 or (a.part and (d > 85.0 or (d > 40.0 and not a_l_image(a.c.global_position)))):
 			_retirer(a)
 			continue
 		if a.c.perdu():
@@ -696,7 +698,7 @@ func se_cacher(sorte: String, ou: Vector3, angle: float) -> bool:
 	if joueur.get("assis") or arrestation:
 		return false
 	_vu_se_cacher = vu
-	var sol := joueur.global_position.y
+	var sol := ou.y
 	if sorte == "massif":
 		var de := joueur.global_position - ou
 		de.y = 0
@@ -707,6 +709,7 @@ func se_cacher(sorte: String, ou: Vector3, angle: float) -> bool:
 		var face := Basis(Vector3.UP, -angle) * Vector3(0, 0, 1)
 		var siege := Vector3(ou.x, sol, ou.z) + face * 0.2
 		var debout := siege + face * 0.75
+		debout.y = maxf(debout.y, Relief.hauteur(debout.x, debout.z))
 		if not joueur.call("_place_libre", debout):
 			debout = joueur.global_position
 		joueur.call("asseoir", siege, atan2(-face.x, -face.z), debout, "lire")

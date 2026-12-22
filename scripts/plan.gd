@@ -4,6 +4,7 @@ extends RefCounted
 ## La carte entière reste en mémoire sous forme de bits ; le calcul des chemins ne porte que sur
 ## une fenêtre autour du roi, refaite quand il s'éloigne (environ 2 ms).
 
+const Relief := preload("res://scripts/relief.gd")
 const DONNEES := "res://donnees/plan_pietons.json"
 ## Demi-côté de la fenêtre, en mètres (multiple de 8, comme les octets du plan).
 const DEMI := 96
@@ -38,7 +39,7 @@ static func case_de(p: Vector3) -> Vector2i:
 
 
 static func centre(c: Vector2i) -> Vector3:
-	return Vector3(c.x + 0.5, 0.0, c.y + 0.5)
+	return Relief.au_sol(Vector3(c.x + 0.5, 0.0, c.y + 0.5))
 
 
 ## Le plan ne connaît que le centre : au sud, on marche au jugé.
@@ -162,8 +163,8 @@ func chemin(de: Vector3, vers: Vector3, partiel := false) -> PackedVector3Array:
 				break
 		i = pas
 		ici = Vector2(cases[i]) + Vector2(0.5, 0.5)
-		res.append(Vector3(ici.x, 0.0, ici.y))
-	res.append(Vector3(fin.x, 0.0, fin.y))
+		res.append(Relief.au_sol(Vector3(ici.x, 0.0, ici.y)))
+	res.append(Relief.au_sol(Vector3(fin.x, 0.0, fin.y)))
 	return res
 
 

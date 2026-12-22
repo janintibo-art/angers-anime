@@ -4,7 +4,7 @@ extends CharacterBody3D
 ## Bouton B/Y : lieu suivant. Le corps suit la tête : si on marche
 ## physiquement dans un mur, le monde est repoussé et la tête reste dehors.
 
-const Secteurs := preload("res://scripts/secteurs.gd")
+const Relief := preload("res://scripts/relief.gd")
 const VITESSE := 3.2
 const VITESSE_COURSE := 6.5
 const CRAN := deg_to_rad(30)
@@ -71,7 +71,7 @@ func aller_au_lieu(i: int) -> void:
 	if i < 0 or i >= reperes.size():
 		return
 	var r: Array = reperes[i]
-	var cible := Vector3(r[1], 0, r[2])
+	var cible := Relief.au_sol(Vector3(r[1], 0, r[2]))
 	if batir.is_valid() and batir.call(cible):
 		await get_tree().physics_frame
 		await get_tree().physics_frame
@@ -79,7 +79,7 @@ func aller_au_lieu(i: int) -> void:
 		for k in 12:
 			var a := TAU * k / 12.0
 			var p: Vector3 = cible + Vector3(cos(a), 0, sin(a)) * rayon
-			p.y = Secteurs.relief(get_world_3d(), p)
+			p.y = Relief.hauteur(p.x, p.z)
 			if _place_libre(p):
 				global_position = p + Vector3(0, 0.1, 0)
 				velocity = Vector3.ZERO
@@ -99,7 +99,7 @@ func _place_libre(p: Vector3) -> bool:
 	q.collision_mask = 1
 	if not espace.intersect_shape(q, 1).is_empty():
 		return false
-	var haut := PhysicsRayQueryParameters3D.create(p + Vector3(0, 80, 0), p + Vector3(0, 2.5, 0), 1)
+	var haut := PhysicsRayQueryParameters3D.create(p + Vector3(0, 120, 0), p + Vector3(0, 2.5, 0), 1)
 	return espace.intersect_ray(haut).is_empty()
 
 
@@ -141,6 +141,7 @@ func _physics_process(delta: float) -> void:
 		origine.global_transform = t
 	elif absf(tourne) < 0.3:
 		_cran_pret = true
-	if global_position.y < -5.0:
-		global_position.y = 2.0
+	# Filet de sécurité : si on passe sous le sol, on remonte.
+	if global_position.y < Relief.hauteur(global_position.x, global_position.z) - 3.0:
+		global_position = Relief.au_sol(global_position, 0.5)
 		velocity = Vector3.ZERO

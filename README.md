@@ -1,18 +1,21 @@
 # Angers Anime
 
-Le centre-ville d'Angers (49000) en 3D, style anime japonais, sous Godot 4.8.
-Étape 1 : la ville seule, avec un personnage de test. Le jeu viendra ensuite.
+Angers (49000) en 3D, style anime japonais, sous Godot 4.8, du centre à Mûrs-Érigné, avec son relief.
+Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujourd'hui.
 
 ## Ce qu'il y a dans la ville
 
 - Le plan réel vient d'OpenStreetMap (données récupérées via Overture Maps, licence ODbL) :
   bâtiments, rues, places, la Maine, ponts, parcs, 2 600 arbres, murs et haies.
-- Zone : environ 1,6 km sur 1,5 km autour du château et de la cathédrale,
-  avec la Doutre de l'autre côté de la Maine et, au sud, le quartier de la gare.
+- Zone : environ 1,6 km sur 1,5 km autour du château et de la cathédrale, avec la Doutre de l'autre
+  côté de la Maine et le quartier de la gare ; puis, au sud, La Roseraie, la Madeleine, Les Ponts-de-Cé
+  et Mûrs-Érigné, dont les quartiers se bâtissent autour du roi.
 - Château d'Angers avec ses tours rayées schiste et tuffeau, cathédrale Saint-Maurice
   avec ses deux flèches, place du Ralliement, Grand Théâtre, tour Saint-Aubin.
 - Street View sert seulement de référence visuelle : aucune image n'est copiée.
-- Le terrain est plat pour l'instant (le relief viendra plus tard, avec l'IGN).
+- Le relief est le vrai, relevé au laser par l'IGN (RGE ALTI, via Mapterhorn) : le château à 31 m
+  au-dessus de la Maine, la cathédrale à 28 m, la Roche de Mûrs à 39 m. Les rues, les maisons, les murets,
+  les quais, les ponts et les véhicules suivent la pente.
 
 ## Le style anime
 
@@ -52,15 +55,23 @@ Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra
 
 - Chaque bâtiment, mur, haie, grille et tronc d'arbre est solide.
 - L'eau est bloquée par un mur invisible, sauf sur les ponts.
-- Un mur invisible de 60 m fait le tour de la carte.
+- Un mur invisible fait le tour de la carte.
 - `tests/test_auto.tscn` fait courir le personnage 80 fois contre les murs
   (8 directions autour de 10 lieux) et vérifie qu'il ne traverse rien.
   GitHub Actions lance ce test avant chaque export : si un mur est traversé,
   la compilation échoue.
 
+## Grimper
+
+René grimpe presque partout : murets, voitures, abribus, arbres, lampadaires, statues, façades, toits,
+murailles et falaises. Devant un mur, Espace (« Grimper » sur le téléphone) ; ensuite avancer monte, reculer
+descend, les côtés contournent, Espace (« Lâcher ») saute du mur. L'anneau à côté de lui montre son souffle :
+quand il est vide, il tombe. Une chute de plus de cinq mètres coûte de l'énergie. Dix sommets, du socle de sa
+statue aux flèches de la cathédrale, donnent chacun un peu plus de souffle. Pas d'escalade en VR.
+
 ## Les commandes
 
-PC : ZQSD (ou flèches) marcher, Maj courir, Espace sauter, souris regarder,
+PC : ZQSD (ou flèches) marcher, Maj courir, Espace sauter ou grimper, souris regarder,
 F caméra libre (vol à travers tout, pour visiter), 1 à 9 aller à un lieu,
 Échap libérer la souris. En caméra libre : Espace monter, C descendre.
 
@@ -77,7 +88,7 @@ Manette : stick gauche marcher, stick droit regarder, A sauter, Y caméra libre,
 RB lieu suivant.
 
 Android : pouce gauche = joystick (à fond pour courir), glisser ailleurs = regarder. Sous le pouce
-droit, « Sauter » et « Action », qui s'allume et dit ce qu'on peut faire (« Parler », « Monter »…).
+droit, « Sauter » (« Grimper » devant un mur, « Lâcher » une fois accroché) et « Action », qui s'allume et dit ce qu'on peut faire (« Parler », « Monter »…).
 Poings levés, « Action » devient « Frapper » et « Parer » apparaît. En haut à droite : se battre, sac,
 journal, et « Menu » (lieu suivant, caméra libre, ambiance, noms des lieux, son). Dans un dialogue,
 toucher l'écran fait avancer. Le bouton Retour du téléphone referme ce qui est ouvert, et deux
@@ -127,6 +138,10 @@ python3 outils/telecharger_overture.py brut
 python3 outils/construire_ville.py brut donnees/angers_centre.json
 ```
 
+Ces outils font une ville à plat. `outils/relief/` la pose ensuite sur le terrain : `lire_ign.py` télécharge les
+altitudes, `fabriquer_terrain.py` en fait un sol praticable, `poser_ville.py` écrit `donnees/relief.bin`,
+`angers_centre.json` et `sud.bin`. Les données livrées dans `donnees/` sont déjà posées.
+
 ## Organisation
 
 ```
@@ -135,11 +150,15 @@ export_presets.cfg     les 4 préréglages d'export
 scenes/principal.tscn  scène de départ
 scripts/principal.gd   ciel, soleil, choix VR ou écran, commandes
 scripts/constructeur_ville.gd  fabrique la ville et ses collisions
+scripts/relief.gd      la hauteur du sol partout, le terrain solide et l'horizon (donnees/relief.bin)
+scripts/secteurs.gd    les quartiers du sud, bâtis autour du roi (donnees/sud.bin)
 scripts/maillage.gd    outils de fabrication des formes (boîtes, boules, cylindres)
 scripts/mobilier.gd    mobilier urbain, cheminées, buissons, fleurs
 scripts/vie.gd         tram, voitures, passants, pigeons
 scripts/qualite.gd     les 4 niveaux de qualité
-scripts/joueur.gd      personnage de test + caméra libre (PC, Android)
+scripts/joueur.gd      le roi : marcher, sauter, caméra libre (PC, Android)
+scripts/escalade.gd    grimper, se hisser, franchir, tourner un coin, tomber ; le souffle
+scripts/sommets.gd     les dix sommets (textes dans donnees/histoire.json) ; scripts/domaine.gd : les lieux du sud
 scripts/histoire.gd    quêtes, dialogues, touche E ; textes dans donnees/histoire.json
 scripts/survie.gd      faim, énergie, bourse, sac, boutiques ; réglages dans donnees/survie.json
 scripts/larcin.gd      vols et fouille des voitures ; scripts/equipement.gd : épée et katana
@@ -161,11 +180,14 @@ donnees/angers_centre.json     la ville (générée depuis OpenStreetMap)
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
+outils/relief/         le terrain, puis la ville posée dessus
 outils/ajouter_secteur.py  ajoute un quartier à la ville ; outils/transports/ : lignes et arrêts
 tests/                 tests automatiques : collisions (--murs-seuls, --interieurs-seuls), histoire
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
-                       téléphone (--tactile-seul : tout le jeu au doigt, lancé par GitHub avant l'export)
+                       téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
+                       escalade (--escalade-seule) ; outils/exporter.sh les lance sur GitHub avant l'export
 ```
 
-Données © contributeurs OpenStreetMap, licence ODbL. Godot © Juan Linietsky,
+Données © contributeurs OpenStreetMap, licence ODbL. Relief : IGN, RGE ALTI, Licence Ouverte 2.0, tuiles
+Mapterhorn. Godot © Juan Linietsky,
 Ariel Manzur et contributeurs, licence MIT.

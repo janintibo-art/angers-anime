@@ -11,6 +11,7 @@ const Modeles := preload("res://scripts/modeles.gd")
 const Reseau := preload("res://scripts/reseau.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Phares := preload("res://scripts/phares.gd")
+const Relief := preload("res://scripts/relief.gd")
 const SHADER_TOON := preload("res://shaders/toon.gdshader")
 const SHADER_CONTOUR := preload("res://shaders/contour.gdshader")
 
@@ -22,6 +23,8 @@ const FREIN := 1.5
 const COULEUR_BUS := 0x2F6F8F
 ## Secondes d'attente derrière un véhicule arrêté avant de forcer le passage (un bus s'arrête 9 s).
 const PATIENCE := 14.0
+## Un trottoir dessiné dépasse un peu du sol solide (outils/relief/poser_ville.py).
+const PIED := 0.02
 ## Les chemins des passants sont rangés par cases de cette taille (mètres).
 const CASE := 80.0
 
@@ -51,16 +54,19 @@ class Chemin:
 	var points: PackedVector3Array
 	var cumul: PackedFloat32Array
 	var longueur := 0.0
+	## Vrai : le chemin suit le relief. Faux : il a son altitude à lui (un quai, une voie ferrée).
+	var suit := true
 
-	func _init(plat: Array) -> void:
+	func _init(plat: Array, altitude := NAN) -> void:
+		suit = is_nan(altitude)
 		for i in range(0, plat.size(), 2):
-			points.append(Vector3(plat[i], 0, plat[i + 1]))
+			points.append(Vector3(plat[i], 0.0 if suit else altitude, plat[i + 1]))
 		cumul.append(0.0)
 		for i in range(1, points.size()):
 			longueur += points[i].distance_to(points[i - 1])
 			cumul.append(longueur)
 
-	## Position et direction à la distance d (0..longueur).
+	## Position (au sol) et direction (à plat) à la distance d (0..longueur).
 	func a(d: float) -> Array:
 		d = clampf(d, 0.0, longueur)
 		var i := cumul.bsearch(d)
@@ -69,6 +75,8 @@ class Chemin:
 		var t := (d - cumul[i - 1]) / seg if seg > 0.0 else 0.0
 		var p := points[i - 1].lerp(points[i], t)
 		var dir := (points[i] - points[i - 1]).normalized()
+		if suit:
+			p.y = Relief.hauteur(p.x, p.z)
 		return [p, dir]
 
 
@@ -181,7 +189,7 @@ func peupler(lignes: Dictionary, reperes: Array) -> void:
 	var lieux := []
 	for r in reperes:
 		if String(r[0]).begins_with("Château") or String(r[0]).begins_with("Cathédrale") or String(r[0]).begins_with("Place") or String(r[0]).begins_with("Grand"):
-			lieux.append(Vector3(r[1], 0, r[2]))
+			lieux.append(Relief.au_sol(Vector3(r[1], 0, r[2])))
 	if lieux.is_empty():
 		lieux.append(Vector3.ZERO)
 	for i in int(reglages.get("oiseaux", 2)):
@@ -310,7 +318,7 @@ func _poser_tram(m: Mobile) -> void:
 		var av: Vector3 = m.chemin.a(dk + m.sens * 3.4)[0]
 		var ar: Vector3 = m.chemin.a(dk - m.sens * 3.4)[0]
 		var dir := (av - ar).normalized() if av.distance_squared_to(ar) > 0.01 else (m.chemin.a(dk)[1] as Vector3) * m.sens
-		var p := (av + ar) * 0.5 + Vector3(0, 0.15, 0)
+		var p := (av + ar) * 0.5 + Vector3(0, 0.03, 0)
 		var t := Transform3D(Basis.looking_at(dir, Vector3.UP), p)
 		(m.wagons[k][1] as AnimatableBody3D).global_transform = t
 		if m.rame_blender and m.wagons[k][2]:
@@ -488,7 +496,7 @@ func _sur_essieux(m: Mobile, empattement: float) -> Transform3D:
 	var dir := av - ar
 	if dir.length_squared() < 0.04:
 		dir = (m.chemin.a(m.d)[1] as Vector3) * m.sens
-	return Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP), (av + ar) * 0.5 + Vector3(0, 0.12, 0))
+	return Transform3D(Basis.looking_at(dir.normalized(), Vector3.UP), (av + ar) * 0.5)
 
 
 # --- Attendre ----------------------------------------------------------------
@@ -798,7 +806,7 @@ func _rue_au_hasard(_m: Mobile) -> int:
 			sens = 1 if alea.randf() < 0.5 else -1
 		var pts := Reseau.points_de(k * sens)
 		var p := pts[pts.size() / 2]
-		var ou := Vector3(p.x, 1.0, p.y)
+		var ou := Vector3(p.x, Relief.hauteur(p.x, p.y) + 1.0, p.y)
 		if camera and camera.is_position_in_frustum(ou) and camera.global_position.distance_to(ou) < portee * 0.9:
 			continue
 		if mobiles.any(func(x): return x.sorte != "passant" and x.noeud != null and x.noeud.global_position.distance_squared_to(ou) < 200.0):
@@ -880,7 +888,7 @@ func _portee() -> float:
 ## La ville se peuple autour du joueur : une voiture ou un passant trop loin de lui repart d'une rue voisine.
 func _recycler(delta: float) -> void:
 	_tour_recyclage -= delta
-	if joueur == null or _tour_recyclage > 0.0 or joueur.global_position.y > 60.0:
+	if joueur == null or _tour_recyclage > 0.0 or not Relief.dehors(joueur.global_position):
 		return
 	_tour_recyclage = 0.25
 	centre_vie = joueur.global_position
@@ -1016,7 +1024,8 @@ func _bouger_voiture(m: Mobile, delta: float) -> void:
 	var r: Array = m.chemin.a(m.d)
 	var dir: Vector3 = r[1] * m.sens
 	var droite := dir.cross(Vector3.UP)
-	var p: Vector3 = r[0] + droite * m.decalage + Vector3(0, 0.12, 0)
+	var p: Vector3 = r[0] + droite * m.decalage
+	p.y = Relief.hauteur(p.x, p.z)
 	var t := Transform3D(Basis.looking_at(dir, Vector3.UP), p)
 	m.noeud.global_transform = m.noeud.global_transform.interpolate_with(t, minf(1.0, delta * 8.0))
 	m.corps.global_transform = m.noeud.global_transform
@@ -1087,10 +1096,7 @@ func _passant(chemin: Chemin) -> void:
 
 ## Quelqu'un qui attend sur place (un quai, un arrêt) : il fait quelques pas, puis s'arrête longtemps.
 func figurant(de: Vector3, vers: Vector3, gestes: PackedStringArray) -> Mobile:
-	var chemin := Chemin.new([de.x, de.z, vers.x, vers.z])
-	for i in chemin.points.size():
-		chemin.points[i].y = de.y - 0.16     # un passant marche 16 cm au-dessus de son chemin
-	_passant(chemin)
+	_passant(Chemin.new([de.x, de.z, vers.x, vers.z], de.y))
 	var m: Mobile = mobiles[-1]
 	m.decalage = 0.0
 	m.vitesse = alea.randf_range(0.7, 1.0)
@@ -1123,10 +1129,14 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	var r: Array = m.chemin.a(m.d)
 	var dir: Vector3 = r[1] * m.sens
 	var droite := dir.cross(Vector3.UP)
-	var p: Vector3 = r[0] + droite * m.decalage + Vector3(0, 0.16 + absf(sin(m.phase)) * 0.04, 0)
+	var p: Vector3 = r[0] + droite * m.decalage
+	if m.chemin.suit:
+		p.y = Relief.hauteur(p.x, p.z)
+	p.y += PIED
 	if m.modele:
-		p.y = r[0].y + 0.16
 		Perso.animer(m.modele, m.vitesse, 99.0, 1.25)
+	else:
+		p.y += absf(sin(m.phase)) * 0.04
 	var t := Transform3D(Basis.looking_at(dir, Vector3.UP).scaled(m.noeud.scale), p)
 	m.noeud.global_transform = t
 	if m.modele:

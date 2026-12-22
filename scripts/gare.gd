@@ -8,6 +8,7 @@ const Tas := preload("res://scripts/maillage.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Vie := preload("res://scripts/vie.gd")
 const Phares := preload("res://scripts/phares.gd")
+const Relief := preload("res://scripts/relief.gd")
 const TEXTES := "res://donnees/transports.json"
 
 const PIERRE := 0xF1E6CF
@@ -75,6 +76,10 @@ static func c(hex: int) -> Color:
 
 
 func construire(gare: Dictionary) -> void:
+	# La gare est d'un seul tenant, de plain-pied : tout se compte depuis le trottoir de la façade.
+	if (gare.get("facade", []) as Array).size() == 2:
+		var devant := Vector2(gare["facade"][0][0], gare["facade"][0][1]).lerp(Vector2(gare["facade"][1][0], gare["facade"][1][1]), 0.5)
+		position.y = Relief.hauteur(devant.x, devant.y)
 	var textes: Dictionary = {}
 	var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(TEXTES))
 	if lu is Dictionary:
@@ -96,6 +101,10 @@ func construire(gare: Dictionary) -> void:
 	_gare_routiere(textes.get("bus_gares", []))
 	if (gare.get("train", []) as Array).size() > 4:
 		_train(gare["train"])
+	# Le reste du jeu les cherche dans la ville, pas dans le repère de la gare.
+	for c_ in curiosites:
+		c_[1] += position
+	poste_du_chef += position
 
 
 func _poser(t: Tas, parent: Node3D, materiau: Material, contour := true, portee := 0.0) -> MeshInstance3D:
@@ -185,8 +194,14 @@ func _voies(voies: Array) -> void:
 		var pts: Array[Vector3] = []
 		for i in range(0, plat.size(), 2):
 			var p := Vector3(plat[i], 0, plat[i + 1])
-			if pts.is_empty() or pts[-1].distance_to(p) > 0.2:
-				pts.append(p)
+			if pts.is_empty():
+				pts.append(_sur_le_ballast(p))
+			elif Vector2(pts[-1].x - p.x, pts[-1].z - p.z).length() > 0.2:
+				# Au bout de la gare, le sol ondule un peu : la voie l'épouse.
+				var avant := pts[-1]
+				var morceaux := ceili(Vector2(avant.x - p.x, avant.z - p.z).length() / 20.0)
+				for m in range(1, morceaux + 1):
+					pts.append(_sur_le_ballast(avant.lerp(p, float(m) / morceaux)))
 		if pts.size() < 2:
 			continue
 		# À chaque point, la direction de travers : moyenne des deux tronçons voisins.
@@ -240,6 +255,11 @@ func _voies(voies: Array) -> void:
 	for case in rubans:
 		_poser(rubans[case], self, mat_voie, false, portee)
 		_poser(rails[case], self, _mat_sol, false, portee * 0.6)
+
+
+## Le point du sol sous une voie, dans le repère de la gare.
+func _sur_le_ballast(p: Vector3) -> Vector3:
+	return Vector3(p.x, clampf(Relief.hauteur(p.x, p.z) - position.y, -0.6, 0.1), p.z)
 
 
 func _butoirs_et_rampes(heurtoirs: Array, rampes: Array) -> void:
@@ -310,7 +330,7 @@ func _facade(f: Array, textes: Dictionary) -> void:
 	# Parvis pavé d'un seul tenant, du pied de la façade au bord du trottoir.
 	var z := Vector3.ZERO
 	var pave := Vector2(128.0, 0)
-	var y0 := 0.172
+	var y0 := 0.05
 	var coins := [Vector3(-2.0, y0, 0.2), Vector3(longueur + 1.0, y0, 0.2), Vector3(longueur + 1.0, y0, 7.4), Vector3(-2.0, y0, 7.4)]
 	sol.triangle(coins[0], coins[1], coins[2], Vector3.UP, c(0xDDD0B8), z, z, z, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, pave)
 	sol.triangle(coins[0], coins[2], coins[3], Vector3.UP, c(0xDDD0B8), z, z, z, Vector2.ZERO, Vector2.ZERO, Vector2.ZERO, pave)
@@ -343,11 +363,11 @@ func _facade(f: Array, textes: Dictionary) -> void:
 	_panneau_departs(n, t, milieu + demi + 11.0, textes)
 	# Distributeurs, chariots, bacs à fleurs.
 	for s in [milieu - demi - 2.2, milieu - demi - 3.8]:
-		_objet(n, "transport_distributeur", Vector3(s, 0.17, 0.95), PI, Vector3(0.9, 1.9, 0.7), "distributeur")
+		_objet(n, "transport_distributeur", Vector3(s, 0.05, 0.95), PI, Vector3(0.9, 1.9, 0.7), "distributeur")
 	for e in [[milieu - demi - 8.5, 1.7, 0.35], [milieu + demi + 4.6, 2.0, -0.6]]:
-		_objet(n, "transport_chariot", Vector3(e[0], 0.17, e[1]), e[2], Vector3(0.7, 1.0, 1.2), "chariot")
+		_objet(n, "transport_chariot", Vector3(e[0], 0.05, e[1]), e[2], Vector3(0.7, 1.0, 1.2), "chariot")
 	for s in [milieu - demi - 6.0, milieu + demi + 7.2, 6.0, longueur - 6.0]:
-		_bac_a_fleurs(n, t, Vector3(s, 0.17, 1.35))
+		_bac_a_fleurs(n, t, Vector3(s, 0.05, 1.35))
 	_poser(t, n, _mat)
 	_poser(sol, n, _mat_sol, false)
 	var mat_vitre := ShaderMaterial.new()
@@ -612,7 +632,7 @@ func _marquise(n: Node3D, t: Tas, milieu: float) -> void:
 	tube.radius = 0.16
 	tube.height = 4.6
 	for s in [a + 1.0, milieu - 12.6, milieu - 4.3, milieu + 4.3, milieu + 12.6, b - 1.0]:
-		var pied := Vector3(s, 0.16, zf - 0.55)
+		var pied := Vector3(s, 0.04, zf - 0.55)
 		t.boule(pied, Vector3(0.10, 4.45, 0.10), fer, 10, 1, true)
 		t.boule(pied, Vector3(0.19, 0.75, 0.19), fer, 10, 1, true)
 		t.boule(pied + Vector3(0, 0.75, 0), Vector3(0.15, 0.10, 0.15), c(OR), 10, 1, true)
@@ -682,7 +702,7 @@ func _bac_a_fleurs(n: Node3D, t: Tas, ou: Vector3) -> void:
 # --- Panneau des départs ---------------------------------------------------------------------
 
 func _panneau_departs(n: Node3D, t: Tas, s: float, textes: Dictionary) -> void:
-	var ou := Vector3(s, 0.17, 3.3)
+	var ou := Vector3(s, 0.05, 3.3)
 	t.boite(ou + Vector3(0, 2.62, 0), Vector3(7.4, 3.0, 0.26), c(0x1E2740))
 	t.boite(ou + Vector3(0, 3.86, 0.03), Vector3(7.4, 0.52, 0.28), c(0x2F5D8C))
 	t.boite(ou + Vector3(0, 4.17, 0), Vector3(7.6, 0.12, 0.44), c(ACIER))
@@ -764,7 +784,7 @@ func _gare_routiere(liste: Array) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.material_override = _mat
-		mi.position = Vector3(b[0], 0.12, b[1])
+		mi.position = Vector3(b[0], 0.0, b[1])
 		mi.rotation.y = float(b[2])
 		mi.visibility_range_end = float(reglages.get("distance_vie", 300.0))
 		add_child(mi)
@@ -775,7 +795,7 @@ func _gare_routiere(liste: Array) -> void:
 # --- Le train -----------------------------------------------------------------------------------
 
 func _train(plat: Array) -> void:
-	_trajet = Vie.Chemin.new(plat)
+	_trajet = Vie.Chemin.new(plat, 0.0)
 	var teinte := {Modeles.MAGENTA: c(COULEUR_TRAIN)}
 	var allume := Modeles.lumieres([Modeles.PHARE, Modeles.FEU], true)
 	var tete := Modeles.maillage("transport_train_tete", teinte, 0.0, 0, allume)
@@ -822,20 +842,21 @@ func flanc_du_train(ou: Vector3, rayon: float) -> Vector3:
 	return Vector3.INF
 
 
-## Hauteur du sol : celle du quai ou de la rampe sous ce point, 0 partout ailleurs. Pour le plan des
-## piétons, qui ne regarde que les murs.
+## Hauteur du sol : celle du quai ou de la rampe sous ce point, celle du terrain partout ailleurs. Pour le
+## plan des piétons, qui ne regarde que les murs.
 func hauteur_du_sol(p: Vector3) -> float:
+	var sol := Relief.hauteur(p.x, p.z)
 	var ici := Vector2(p.x, p.z)
 	for r in _rampes:
 		var bas := Vector2(r[0], r[1])
 		var axe := Vector2(r[2], r[3]) - bas
 		var part := (ici - bas).dot(axe) / axe.length_squared()
 		if part >= 0.0 and part <= 1.0 and absf((ici - bas).cross(axe.normalized())) <= float(r[4]) * 0.5:
-			return HAUTEUR_QUAI * part
+			return maxf(position.y + HAUTEUR_QUAI * part, sol)
 	for quai in _quais:
 		if Geometry2D.is_point_in_polygon(ici, quai):
-			return HAUTEUR_QUAI
-	return 0.0
+			return maxf(position.y + HAUTEUR_QUAI, sol)
+	return sol
 
 
 ## Les corps des voitures du train : ce qui bouge n'est pas un mur.
@@ -850,6 +871,7 @@ func corps_du_train() -> Array[RID]:
 func distance_au_quai(p: Vector3) -> float:
 	if _quai_un.is_empty():
 		return INF
+	p -= position
 	return p.distance_to(Geometry3D.get_closest_point_to_segment(p, _quai_un[0], _quai_un[1]))
 
 
@@ -860,10 +882,10 @@ func places_d_attente() -> Array:
 	var facade := get_node_or_null("Facade") as Node3D
 	if quais:
 		for e in [[88.0, 3.0, 3.5], [70.0, 4.4, -4.0], [52.0, 2.6, 5.0], [36.0, 4.2, 3.0], [98.0, 4.6, -3.0], [20.0, 3.0, 4.0]]:
-			res.append([quais.transform * Vector3(e[0], 0, e[1]), quais.transform * Vector3(e[0] + e[2], 0, e[1])])
+			res.append([position + quais.transform * Vector3(e[0], 0, e[1]), position + quais.transform * Vector3(e[0] + e[2], 0, e[1])])
 	if facade:
 		for e in [[30.0, 4.6, 4.5], [84.0, 5.0, -5.0], [12.0, 3.4, 4.0]]:
-			res.insert(1, [facade.transform * Vector3(e[0], 0, e[1]), facade.transform * Vector3(e[0] + e[2], 0, e[1] + 0.8)])
+			res.insert(1, [position + facade.transform * Vector3(e[0], 0, e[1]), position + facade.transform * Vector3(e[0] + e[2], 0, e[1] + 0.8)])
 	return res
 
 
@@ -875,8 +897,8 @@ func _placer_train() -> void:
 		var ar: Vector3 = _trajet.a(centre + 6.2)[0]
 		var dir := (av - ar).normalized()
 		var p := (av + ar) * 0.5 + Vector3(0, 0.10, 0)
-		(_voitures[k][1] as Node3D).global_transform = Transform3D(Basis.looking_at(dir, Vector3.UP), p)
-		(_voitures[k][0] as Node3D).global_transform = Transform3D(Basis.looking_at(-dir if _voitures[k][2] else dir, Vector3.UP), p)
+		(_voitures[k][1] as Node3D).transform = Transform3D(Basis.looking_at(dir, Vector3.UP), p)
+		(_voitures[k][0] as Node3D).transform = Transform3D(Basis.looking_at(-dir if _voitures[k][2] else dir, Vector3.UP), p)
 
 
 func _physics_process(delta: float) -> void:
@@ -907,7 +929,8 @@ func _libre_devant() -> float:
 	var nez := _d - 0.5 if humeur == "revient" else _d + PAS_VOITURE * _voitures.size() - 0.3
 	var r: Array = _trajet.a(nez)
 	var dir: Vector3 = (r[1] as Vector3) * (-1.0 if humeur == "revient" else 1.0)
-	var v: Vector3 = joueur.global_position - r[0]
+	var lui := joueur.global_position - position
+	var v: Vector3 = lui - r[0]
 	var long := v.dot(dir)
 	if long < -2.0 or long > 130.0 or v.y > 4.0:
 		return INF
@@ -915,8 +938,8 @@ func _libre_devant() -> float:
 	for k in range(0, 14):
 		var p: Vector3 = _trajet.a(nez + (-1.0 if humeur == "revient" else 1.0) * k * 9.0)[0]
 		var q: Vector3 = _trajet.a(nez + (-1.0 if humeur == "revient" else 1.0) * (k + 1) * 9.0)[0]
-		var proche := Geometry3D.get_closest_point_to_segment(joueur.global_position, p, q)
-		if Vector2(proche.x - joueur.global_position.x, proche.z - joueur.global_position.z).length() < 1.95:
+		var proche := Geometry3D.get_closest_point_to_segment(lui, p, q)
+		if Vector2(proche.x - lui.x, proche.z - lui.z).length() < 1.95:
 			return maxf(k * 9.0 + p.distance_to(proche) - 2.5, 0.0)
 	return INF
 
@@ -934,5 +957,5 @@ func _process(delta: float) -> void:
 	if _tour_panneau > 9.0:
 		_tour_panneau = 0.0
 		_rang_panneau = (_rang_panneau + 1) % maxi(_departs.size(), 1)
-		if joueur and joueur.global_position.distance_to(global_position + Vector3(-60, 0, 640)) < 160.0:
+		if joueur and joueur.global_position.distance_to(position + Vector3(-60, 0, 640)) < 160.0:
 			_afficher_departs()

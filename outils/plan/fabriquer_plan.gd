@@ -7,13 +7,17 @@ extends SceneTree
 ## (qualité haute : tous les massifs sont posés). À refaire quand la ville change : le test
 ## automatique compare le plan aux murs et prévient s'il n'est plus à jour.
 ##
-## Une case est libre si une capsule du gabarit d'un piéton n'y touche rien et s'il n'y a pas de
-## toit au-dessus (les auvents ne comptent pas : on passe dessous). Sur les quais de la gare, le sol
-## est plus haut ; au bord, la case du bas est fermée, et l'on monte par les rampes. Les poches fermées de moins de 25 cases sont effacées. Format : une ligne de
+## Une case est libre si une capsule du gabarit d'un piéton n'y touche rien, si le sol n'y est pas trop
+## raide et s'il n'y a pas de toit au-dessus (les auvents ne comptent pas : on passe dessous). Sur les
+## quais de la gare, le sol est plus haut que le terrain ; au bord, la case du bas est fermée, et l'on
+## monte par les rampes. Les poches fermées de moins de 25 cases sont effacées. Format : une ligne de
 ## bits par mètre de z, compressée (deflate) puis écrite en base64.
 
+const Relief := preload("res://scripts/relief.gd")
 const SORTIE := "res://donnees/plan_pietons.json"
 const RAYON := 0.42
+## Au-delà, un piéton glisse (degrés).
+const PENTE := 40.0
 const POCHE := 25
 
 
@@ -57,26 +61,30 @@ func _fabriquer() -> void:
 	var debut := Time.get_ticks_msec()
 	var libre := PackedByteArray()
 	libre.resize(largeur * hauteur)
-	var sols := PackedFloat32Array()
-	sols.resize(largeur * hauteur)
+	# Ce que les quais et leurs rampes ajoutent au terrain.
+	var quais := PackedFloat32Array()
+	quais.resize(largeur * hauteur)
+	var raide := cos(deg_to_rad(PENTE))
 	for z in hauteur:
 		for x in largeur:
 			var p := Vector3(x0 + x + 0.5, 0.0, z0 + z + 0.5)
-			p.y = gare.hauteur_du_sol(p) if gare else 0.0
-			sols[z * largeur + x] = p.y
-			var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 90, 0), p + Vector3(0, 2.2, 0), 1, dessus)
+			var terrain := Relief.hauteur(p.x, p.z)
+			p.y = gare.hauteur_du_sol(p) if gare else terrain
+			quais[z * largeur + x] = p.y - terrain
+			var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 120, 0), p + Vector3(0, 2.2, 0), 1, dessus)
 			if not espace.intersect_ray(rayon).is_empty():
 				continue
-			# Il faut aussi un sol : la carte s'arrête au bord.
+			# Il faut aussi un sol, pas trop raide : la carte s'arrête au bord.
 			rayon = PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p + Vector3(0, -0.6, 0), 1, train)
-			if espace.intersect_ray(rayon).is_empty():
+			var sol := espace.intersect_ray(rayon)
+			if sol.is_empty() or (sol["normal"] as Vector3).y < raide:
 				continue
 			q.transform = Transform3D(Basis(), p + Vector3(0, 1.08, 0))
 			if espace.intersect_shape(q, 1).is_empty():
 				libre[z * largeur + x] = 1
 		if z % 200 == 0:
 			print("  ligne %d sur %d" % [z, hauteur])
-	_fermer_les_marches(libre, sols, largeur, hauteur)
+	_fermer_les_marches(libre, quais, largeur, hauteur)
 	var total := libre.count(1)
 	_effacer_poches(libre, largeur, hauteur)
 	var garde := libre.count(1)
@@ -96,14 +104,14 @@ func _fabriquer() -> void:
 
 
 ## Le bord d'un quai ne se franchit pas à pied : la case du bas est fermée.
-func _fermer_les_marches(libre: PackedByteArray, sols: PackedFloat32Array, largeur: int, hauteur: int) -> void:
+func _fermer_les_marches(libre: PackedByteArray, quais: PackedFloat32Array, largeur: int, hauteur: int) -> void:
 	for z in range(1, hauteur - 1):
 		for x in range(1, largeur - 1):
 			var i := z * largeur + x
-			if libre[i] == 0 or sols[i] == 0.0:
+			if libre[i] == 0 or quais[i] < 0.25:
 				continue
 			for v in [-1, 1, -largeur, largeur, -largeur - 1, -largeur + 1, largeur - 1, largeur + 1]:
-				if sols[i] - sols[i + v] > 0.25:
+				if quais[i] - quais[i + v] > 0.25:
 					libre[i + v] = 0
 
 

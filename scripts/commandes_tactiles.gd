@@ -2,7 +2,7 @@ extends CanvasLayer
 ## Commandes tactiles (téléphone, tablette).
 ##
 ## Pouce gauche : un joystick, qui se pose sous le doigt. Partout ailleurs : glisser pour regarder.
-## Pouce droit : deux gros boutons ronds, « Action » et « Sauter ». « Action » s'allume et prend le
+## Pouce droit : deux gros boutons ronds, « Action » et « Sauter » (« Grimper » devant un mur). « Action » s'allume et prend le
 ## nom de ce qu'on peut faire (« Parler », « Monter »…) dès que quelque chose est à portée ; une
 ## étiquette au-dessus dit avec qui ou avec quoi. Poings levés, il laisse sa place à « Frapper »,
 ## et « Parer » vient au-dessus de « Sauter » (equipement.gd et bagarre.gd les posent ici).
@@ -379,6 +379,14 @@ func prendre_regard() -> Vector2:
 	var r := _regard
 	_regard = Vector2.ZERO
 	return r
+
+
+## Devant un mur, « Sauter » devient « Grimper » ; accroché, « Lâcher ».
+func nommer_saut(action: String) -> void:
+	var texte := verbe(action) if action != "" else "Sauter"
+	if _sauter.text != texte:
+		_sauter.text = texte
+		habiller(_sauter, action == "grimper")
 
 
 func prendre_saut() -> bool:

@@ -5,6 +5,7 @@ extends RefCounted
 ## Calcule des trajets qu'un véhicule peut suivre : à droite de la chaussée, virages arrondis,
 ## vitesse réduite dans les courbes.
 
+const Relief := preload("res://scripts/relief.gd")
 const FICHIER := "res://donnees/reseau.json"
 ## Les rues sont rangées par cases de cette taille (mètres) : on ne regarde que celles d'à côté.
 const CASE := 80.0
@@ -53,7 +54,7 @@ class Trajet:
 	func _rang(i: int) -> int:
 		return posmod(i, points.size()) if ferme else clampi(i, 0, points.size() - 1)
 
-	## Position et direction à la distance d, comme Chemin.a() dans vie.gd.
+	## Position (au sol) et direction (à plat) à la distance d, comme Chemin.a() dans vie.gd.
 	func a(d: float) -> Array:
 		if ferme:
 			d = fposmod(d, longueur)
@@ -65,8 +66,8 @@ class Trajet:
 		var q := points[_rang(i + 1)]
 		if p.is_equal_approx(q):
 			p = points[_rang(i - 1)]
-			return [q, (q - p).normalized()]
-		return [p.lerp(q, d / pas - i), (q - p).normalized()]
+			return [q, Vector3(q.x - p.x, 0.0, q.z - p.z).normalized()]
+		return [p.lerp(q, d / pas - i), Vector3(q.x - p.x, 0.0, q.z - p.z).normalized()]
 
 	func allure_a(d: float) -> float:
 		var pas := longueur / float(points.size() if ferme else points.size() - 1)
@@ -413,7 +414,7 @@ static func tracer(liste: PackedInt32Array, debut: float, fin: float, ferme: boo
 	for i in nb if ferme else nb - 1:
 		t.longueur += final[i].distance_to(final[(i + 1) % nb])
 	for i in nb:
-		t.points.append(Vector3(final[i].x, 0.0, final[i].y))
+		t.points.append(Vector3(final[i].x, Relief.hauteur(final[i].x, final[i].y), final[i].y))
 		var courbure := absf(_virage(final, i, 3, ferme)) / 6.0
 		if courbure > 0.004:
 			limites[i] = minf(limites[i], maxf(sqrt(VIRAGE / courbure), ALLURE_MIN))
@@ -558,5 +559,5 @@ static func arrets_du_bus(boucle: Trajet) -> Array:
 		# Les virages arrondis raccourcissent la boucle : plus elle est longue, plus on cherche large.
 		var d := boucle.projeter(ou, (avant[int(a[3])] + float(a[4])) * boucle.longueur / avant[-1], maxf(25.0, boucle.longueur * 0.004))
 		var p: Vector3 = boucle.a(d)[0]
-		res.append({"nom": String(a[0]), "trottoir": Vector3(ou.x, 0.0, ou.y), "d": d, "ecart": ou.distance_to(Vector2(p.x, p.z))})
+		res.append({"nom": String(a[0]), "trottoir": Vector3(ou.x, Relief.hauteur(ou.x, ou.y), ou.y), "d": d, "ecart": ou.distance_to(Vector2(p.x, p.z))})
 	return res

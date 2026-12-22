@@ -15,7 +15,13 @@ Sortie : roi_rene_gestes.glb, le squelette du roi avec un seul triangle et ces a
   accroupi   caché dans un massif, la tête rentrée (en boucle) ;
   lire       sur un banc, un journal devant le visage (en boucle) ;
   arrete     les poignets en avant, l'air vexé (en boucle) ;
-  tendre     il tend une bouteille, ou la main.
+  tendre     il tend une bouteille, ou la main ;
+  grimper    collé au mur, une main puis l'autre (en boucle ; à l'envers pour descendre) ;
+  suspendu   agrippé au mur, il souffle (en boucle) ;
+  hisser     il se tire par-dessus un rebord, et se relève ;
+  franchir   les mains sur l'obstacle, les genoux au menton ;
+  en_l_air   un saut (en boucle) ; moulinets : une chute qui dure (en boucle) ;
+  atterrir   accroupi, une main par terre, puis debout.
 Le jeu ajoute ces animations aux deux versions du roi (scripts/personnage.gd) : on peut donc
 les refaire sans toucher aux gros fichiers. Le roi regarde vers -Y, sa droite est vers -X.
 
@@ -136,6 +142,78 @@ class Bras:
         print("  %s main à %.1f cm%s" % (c, 100 * np.linalg.norm(p - cible),
                                          "" if lame is None else ", lame à %.0f°" % math.degrees(math.acos(max(-1.0, min(1.0, l.dot(lame)))))))
         return angles_de(v), v
+
+
+class Jambe:
+    """De même pour une jambe : la cheville sur sa prise, le genou en dehors, sans entrer dans le mur."""
+
+    def __init__(self, arm, cote):
+        self.cote = cote
+        self.sg = 1.0 if cote == "Left" else -1.0
+        self.tete = {b.name[len(P):]: np.array(b.head_local) for b in arm.data.bones}
+        orteil = self.tete[cote + "ToeBase"] - self.tete[cote + "Foot"]
+        self.pied = orteil / np.linalg.norm(orteil)
+
+    def calculer(self, v):
+        c, t = self.cote, self.tete
+        cuisse = tourne(Z, v[2]) @ tourne(Y, v[1]) @ tourne(X, v[0])
+        genou = t[c + "UpLeg"] + cuisse @ (t[c + "Leg"] - t[c + "UpLeg"])
+        tibia = cuisse @ tourne(X, v[3])
+        cheville = genou + tibia @ (t[c + "Foot"] - t[c + "Leg"])
+        return genou, cheville, tibia @ tourne(X, v[4]) @ self.pied
+
+    def angles_de(self, v):
+        c = self.cote
+        return {c + "UpLeg": [(X, v[0]), (Y, v[1]), (Z, v[2])], c + "Leg": [(X, v[3])], c + "Foot": [(X, v[4])]}
+
+    def chercher(self, cible, mur=-0.36, depuis=None, ecart=0.36, graine=3):
+        alea = random.Random(graine)
+        cible = np.array(cible)
+        large = 1.0 if depuis is None else 0.3          # d'une pose à la suivante, peu de changement
+        ref = np.array(depuis) if depuis is not None else np.array([-0.8, 0.0, 0.0, 1.2, -0.2])
+
+        def cout(v):
+            genou, cheville, pied = self.calculer(v)
+            t = 9.0 * np.linalg.norm(cheville - cible)
+            t += 9.0 * max(0.0, mur + 0.08 - genou[1]) + 1.6 * abs(self.sg * genou[0] - ecart)
+            t += 6.0 * max(0.0, 0.05 - v[3]) + 3.0 * max(0.0, v[3] - 2.3)     # le genou ne plie que vers l'arrière
+            t += 0.8 * (1.0 + pied[1]) + 0.8 * max(0.0, abs(v[4]) - 0.7)       # la pointe vers le mur
+            return t + (0.05 if depuis is None else 0.12) * float(np.abs(v - ref).sum()) + 0.02 * float(np.abs(v).sum())
+
+        meilleur = (cout(ref), ref)
+        for _ in range(3000):
+            v = ref + large * np.array([alea.gauss(0, s) for s in (0.6, 0.6, 0.6, 0.6, 0.4)])
+            k = cout(v)
+            if k < meilleur[0]:
+                meilleur = (k, v)
+        pas = 0.3
+        while pas > 0.004:
+            mieux = False
+            for i in range(5):
+                for sens in (-1, 1):
+                    v = meilleur[1].copy()
+                    v[i] += sens * pas
+                    k = cout(v)
+                    if k < meilleur[0]:
+                        meilleur, mieux = (k, v), True
+            if not mieux:
+                pas *= 0.6
+        genou, cheville, _ = self.calculer(meilleur[1])
+        print("  %s cheville à %.1f cm, genou %s" % (self.cote, 100 * np.linalg.norm(cheville - cible), np.round(genou, 2)))
+        return self.angles_de(meilleur[1]), meilleur[1]
+
+
+def miroir(pose):
+    """La même pose, droite et gauche échangées."""
+    autre = {"Left": "Right", "Right": "Left"}
+    res = {}
+    for os_, liste in pose.items():
+        for a, b in autre.items():
+            if os_.startswith(a):
+                os_ = b + os_[len(a):]
+                break
+        res[os_] = [(axe, -angle if (axe == "x" or axe is not X and not isinstance(axe, str)) else angle) for axe, angle in liste]
+    return res
 
 
 def enchainer(cles):
@@ -280,6 +358,99 @@ def discretion(droit, gauche, repos, depart):
                                    ("Head", X, 0.18, 2.2)), 3)]
 
 
+def escalade(arm, droit, repos, depart):
+    """Grimper, se hisser, sauter, tomber. Le mur est devant, à 38 cm ; le jeu fait monter le personnage."""
+    MUR, N = -0.36, 8
+    jambe = Jambe(arm, "Right")
+
+    def prise(t, bas, haut, x, part=0.62):
+        """Une main ou un pied au fil du cycle : collé au mur il descend (c'est le corps qui monte), puis il se décolle et remonte."""
+        t %= 1.0
+        if t < part:
+            return x, MUR, haut + (bas - haut) * t / part
+        k = (t - part) / (1.0 - part)
+        return x, MUR + 0.10 * math.sin(math.pi * k), bas + (haut - bas) * lisse(k)
+
+    print("grimper")
+    dos = corps_de(0.0, -0.04, -0.30)
+    bras, jambes_, v, w = [], [], None, None
+    for k in range(-2, N):                               # deux poses d'élan, pour que la boucle se referme
+        a, v = droit.chercher(prise(k / N, 1.36, 1.88, -0.22), (0.95, 0.0, 0.25), (0.0, -0.15, 1.0), dos, v)
+        x, y, z = prise(k / N + 0.5, 0.16, 0.62, -0.23)
+        b, w = jambe.chercher((x, y + 0.17, z), MUR, w)
+        if k >= 0:
+            bras.append(a)
+            jambes_.append(b)
+
+    def au_fil(liste, t):
+        t = (t % 1.0) * N
+        i = int(t) % N
+        return melange(liste[i], liste[(i + 1) % N], t - int(t))
+
+    def grimpe(image):
+        t = (image - 1) / 24.0
+        roule = math.sin(2 * math.pi * t)
+        p = {**repos, **dos, **au_fil(bras, t), **au_fil(jambes_, t), **miroir(au_fil(bras, t + 0.5)), **miroir(au_fil(jambes_, t + 0.5))}
+        p["Spine1"] = p["Spine1"] + [(Y, 0.07 * roule), (Z, 0.08 * roule)]
+        return {**p, **bassin(-0.025 * roule, 0.02, 0.02 * math.sin(4 * math.pi * t))}
+
+    print("suspendu")
+    haut, v1 = droit.chercher((-0.22, MUR, 1.84), (0.95, 0.0, 0.25), (0.0, -0.15, 1.0), dos, v)
+    moyen, _ = droit.chercher((-0.25, MUR, 1.62), (0.95, 0.0, 0.25), (0.0, -0.15, 1.0), dos, v1)
+    pied_h, w1 = jambe.chercher((-0.24, MUR + 0.17, 0.50), MUR, w)
+    pied_b, _ = jambe.chercher((-0.18, MUR + 0.17, 0.24), MUR, w1)
+    tenu = {**repos, **dos, **haut, **miroir(moyen), **pied_b, **miroir(pied_h), **bassin(0, 0.02, 0)}
+
+    print("se hisser")
+    c1, c2 = corps_de(0.0, 0.40, -0.30), corps_de(0.10, 0.85, -0.55)
+    pousse, u = droit.chercher((-0.25, -0.34, 1.08), (0.9, -0.3, 0.0), (0.1, -1.0, 0.0), c1)
+    appui, _ = droit.chercher((-0.22, -0.44, 0.62), (0.9, -0.2, 0.0), (0.1, -1.0, -0.1), c2, u)
+    deux_mains = {**repos, **dos, **haut, **miroir(haut), **pied_b, **miroir(pied_h)}
+    tire = {**repos, **c1, **pousse, **miroir(pousse), "RightUpLeg": [(X, -0.75), (Z, -0.2)], "RightLeg": [(X, 1.3)],
+            "LeftUpLeg": [(X, 0.12)], "LeftLeg": [(X, 0.5)], **bassin(0, 0.04, 0)}
+    genou = {**repos, **c2, **appui, **miroir(appui), "RightUpLeg": [(X, -1.75), (Z, -0.25)], "RightLeg": [(X, 1.9)],
+             "LeftUpLeg": [(X, 0.25)], "LeftLeg": [(X, 1.0)], **bassin(0, -0.02, -0.22)}
+    leve = {**repos, **corps_de(0.0, 0.35, -0.15), **accroupi_de(0.62)}
+    hisser = enchainer([(1, deux_mains, False), (8, tire, False), (14, genou, False), (19, leve, False), (25, depart, False)])
+
+    print("franchir")
+    c3 = corps_de(0.0, 0.42, -0.25)
+    mains, _ = droit.chercher((-0.22, -0.46, 0.98), (0.9, -0.3, 0.0), (0.1, -1.0, -0.2), c3, u)
+    ramasse = {**repos, **c3, **mains, **miroir(mains), **bassin(0, 0, 0.02)}
+    for cote, sg in (("Left", 1.0), ("Right", -1.0)):
+        ramasse[cote + "UpLeg"] = [(X, -1.55), (Z, sg * 0.18)]
+        ramasse[cote + "Leg"] = [(X, 1.85)]
+    pose_ = {**repos, **corps_de(0.0, 0.45, -0.25), **accroupi_de(0.85), "LeftArm": [(Y, 0.15), (X, -0.45)], "RightArm": [(Y, -0.15), (X, -0.45)]}
+    franchir = enchainer([(1, depart, False), (5, ramasse, False), (8, ramasse, False), (12, pose_, False), (18, depart, False)])
+
+    print("en l'air")
+    vole = {**repos, **corps_de(0.0, 0.10, -0.05), "LeftArm": [(Y, -0.55), (X, -0.25)], "RightArm": [(Y, 0.55), (X, -0.25)],
+            "LeftForeArm": [(X, -0.70)], "RightForeArm": [(X, -0.70)], "LeftUpLeg": [(X, -0.85), (Z, 0.10)], "LeftLeg": [(X, 1.15)],
+            "RightUpLeg": [(X, 0.15), (Z, -0.08)], "RightLeg": [(X, 0.65)], "LeftFoot": [(X, 0.25)], "RightFoot": [(X, 0.45)]}
+
+    def moulinets(image):
+        t = 2 * math.pi * (image - 1) / 12.0
+        p = {**repos, **corps_de(0.12 * math.sin(t), 0.28, -0.35)}
+        for cote, sg, d in (("Left", 1.0, 0.0), ("Right", -1.0, math.pi)):
+            p[cote + "Arm"] = [(Y, -sg * 0.95), (X, 0.75 * math.sin(t + d)), (Z, sg * 0.55 * math.cos(t + d))]
+            p[cote + "ForeArm"] = [(X, -0.45)]
+            p[cote + "UpLeg"] = [(X, -0.55 + 0.65 * math.sin(t + d)), (Z, sg * 0.16)]
+            p[cote + "Leg"] = [(X, 0.9 + 0.45 * math.cos(t + d))]
+        return p
+
+    print("atterrir")
+    c4 = corps_de(-0.25, 0.75, -0.55)
+    sol_, _ = droit.chercher((-0.24, -0.34, 0.34 + 0.42), None, None, c4)
+    ecrase = {**repos, **c4, **sol_, **accroupi_de(1.12), "LeftArm": [(Y, -0.70), (X, 0.55)], "LeftForeArm": [(X, -0.35)]}
+    atterrir = enchainer([(1, ecrase, False), (7, ecrase, False), (18, depart, False)])
+
+    return [("grimper", 24, grimpe, 1),
+            ("suspendu", 48, battre(tenu, 48, ("Spine1", X, 0.025, 0.0), ("Head", Z, 0.30, 0.0), ("bassin", "z", 0.012, 0.5)), 4),
+            ("hisser", 24, hisser, 1), ("franchir", 17, franchir, 1),
+            ("en_l_air", 16, battre(vole, 16, ("LeftArm", X, 0.12, 0.0), ("RightArm", X, 0.12, 1.5), ("LeftUpLeg", X, 0.06, 0.0)), 2),
+            ("moulinets", 12, moulinets, 1), ("atterrir", 17, atterrir, 1)]
+
+
 def fabriquer(dossier):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(dossier, "roi_rene.glb"))
@@ -349,7 +520,7 @@ def fabriquer(dossier):
 
     actions = [enregistrer(arm, "degainer", 27, degainer, 1), enregistrer(arm, "frapper", 22, frapper, 1),
                enregistrer(arm, "fouiller", 28, fouiller, 2)]
-    for nom, duree, fonction, pas in combat(droit, gauche, repos, depart) + discretion(droit, gauche, repos, depart):
+    for nom, duree, fonction, pas in combat(droit, gauche, repos, depart) + discretion(droit, gauche, repos, depart) + escalade(arm, droit, repos, depart):
         actions.append(enregistrer_mobile(arm, nom, duree, fonction, pas))
     poser(arm, {})
     for action in actions:

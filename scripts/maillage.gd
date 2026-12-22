@@ -5,9 +5,16 @@ extends RefCounted
 var v := PackedVector3Array()
 var n := PackedVector3Array()
 var c := PackedColorArray()
-var o := PackedFloat32Array()
+var o := PackedColorArray()        # direction du contour, puis le niveau du rez-de-chaussée
 var uv := PackedVector2Array()
 var uv2 := PackedVector2Array()
+var sols := PackedVector2Array()   # le sol aux deux bouts du mur, compté depuis ce niveau
+
+## Ce que toon.gdshader doit savoir des murs qu'on pose : à régler avant `triangle`. Seuls les murs de la
+## ville en ont besoin ; ailleurs, `pentes` reste faux et rien n'est rangé.
+var pentes := false
+var niveau := 0.0
+var sol := Vector2.ZERO
 
 
 func point(p: Vector3, normale: Vector3, couleur: Color, contour: Vector3,
@@ -15,11 +22,11 @@ func point(p: Vector3, normale: Vector3, couleur: Color, contour: Vector3,
 	v.append(p)
 	n.append(normale)
 	c.append(couleur)
-	o.append(contour.x)
-	o.append(contour.y)
-	o.append(contour.z)
+	o.append(Color(contour.x, contour.y, contour.z, niveau))
 	uv.append(u)
 	uv2.append(u2)
+	if pentes:
+		sols.append(sol)
 
 
 ## Triangle dont la face avant regarde vers `normale`
@@ -51,11 +58,27 @@ func maillage(avec_contour: bool) -> ArrayMesh:
 	arrays[Mesh.ARRAY_TEX_UV2] = uv2
 	var drapeaux := 0
 	if avec_contour:
-		arrays[Mesh.ARRAY_CUSTOM0] = o
-		drapeaux = Mesh.ARRAY_CUSTOM_RGB_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		# En demi-précision : deux fois moins de mémoire, et les niveaux sont des multiples de 1/32 m.
+		arrays[Mesh.ARRAY_CUSTOM0] = _demi(o.to_byte_array(), v.size(), Image.FORMAT_RGBAF, Image.FORMAT_RGBAH)
+		drapeaux = Mesh.ARRAY_CUSTOM_RGBA_HALF << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
+		if pentes:
+			arrays[Mesh.ARRAY_CUSTOM1] = _demi(sols.to_byte_array(), v.size(), Image.FORMAT_RGF, Image.FORMAT_RGH)
+			drapeaux |= Mesh.ARRAY_CUSTOM_RG_HALF << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
 	var m := ArrayMesh.new()
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, drapeaux)
 	return m
+
+
+## Des nombres sur quatre octets ramenés à deux, d'un seul coup.
+static func _demi(octets: PackedByteArray, combien: int, de: Image.Format, vers: Image.Format) -> PackedByteArray:
+	var large := mini(combien, 4096)
+	var haut := ceili(float(combien) / large)
+	var taille := octets.size() / combien
+	var utile := combien * taille / 2
+	octets.resize(large * haut * taille)
+	var im := Image.create_from_data(large, haut, false, de, octets)
+	im.convert(vers)
+	return im.get_data().slice(0, utile)
 
 
 ## Boîte centrée sur `centre`, tournée de `angle` autour de l'axe vertical.

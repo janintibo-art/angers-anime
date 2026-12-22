@@ -8,8 +8,9 @@ const Combattant := preload("res://scripts/combattant.gd")
 const Guet := preload("res://scripts/guet.gd")
 const Bagarre := preload("res://scripts/bagarre.gd")
 
-const PLACE := Vector3(300.5, 0.1, -80.5)   # au large, sur le Ralliement
+const Relief := preload("res://scripts/relief.gd")
 
+var PLACE := Relief.au_sol(Vector3(300.5, 0, -80.5), 0.1)   # au large, sur le Ralliement
 var t: Node             # test_auto.gd
 var h: Node             # l'histoire
 var s: CanvasLayer      # la survie
@@ -138,7 +139,7 @@ func _plan() -> void:
 		if not Plan.libre(c):
 			continue
 		libres += 1
-		q.transform = Transform3D(Basis(), Plan.centre(c) + Vector3(0, 1.05 + gare.hauteur_du_sol(Plan.centre(c)), 0))
+		q.transform = Transform3D(Basis(), Vector3(c.x + 0.5, 1.05 + gare.hauteur_du_sol(Plan.centre(c)), c.y + 0.5))
 		if not espace.intersect_shape(q, 1).is_empty():
 			fausses += 1
 	print("plan des rues : %d cases libres essayées, %d dans un mur" % [libres, fausses])
@@ -152,7 +153,7 @@ func _plan() -> void:
 		t._verifier(not chemin.is_empty() and Plan.longueur(PLACE, chemin) < 220.0, "pas de chemin à pied jusqu'à %s" % fin)
 		var ici := PLACE
 		for p in chemin:
-			var r := PhysicsRayQueryParameters3D.create(Vector3(ici.x, 0.9, ici.z), Vector3(p.x, 0.9, p.z), 1, exclus)
+			var r := PhysicsRayQueryParameters3D.create(ici + Vector3(0, 0.9, 0), p + Vector3(0, 0.9, 0), 1, exclus)
 			t._verifier(espace.intersect_ray(r).is_empty(), "le chemin traverse un mur entre %s et %s" % [ici, p])
 			ici = p
 	# À l'ouest de la carte (abscisses négatives) aussi, les murs comptent.

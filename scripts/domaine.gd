@@ -5,6 +5,7 @@ extends Node
 ## carte. Un lieu vu est un fait de l'histoire (« domaine.La Roseraie ») : il se sauvegarde avec elle.
 
 const Sons := preload("res://scripts/sons.gd")
+const Relief := preload("res://scripts/relief.gd")
 ## À cette distance d'un lieu (mètres), on y est.
 const PRES := 55.0
 ## Une colline est plus large, et ne se découvre que d'en haut (« hauteurs ») : d'en bas, René le fait remarquer.
@@ -24,7 +25,7 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
 	fiche = (histoire.donnees as Dictionary).get("domaine", {})
 	for r in ((histoire.principal.get("ville") as Node3D).get_meta("reperes", []) as Array):
 		if (fiche.get("lieux", {}) as Dictionary).has(r[0]):
-			lieux[r[0]] = Vector3(r[1], 0, r[2])
+			lieux[r[0]] = Relief.au_sol(Vector3(r[1], 0, r[2]))
 
 
 func vu(nom: String) -> bool:
@@ -78,7 +79,7 @@ func _process(delta: float) -> void:
 
 ## À pied, dehors, sans képis aux trousses, et personne n'est en train de parler.
 func _au_calme() -> bool:
-	return joueur.global_position.y < 60.0 and histoire.a_bord == null and not histoire.occupe() and not joueur.get("camera_libre") \
+	return Relief.dehors(joueur.global_position) and histoire.a_bord == null and not histoire.occupe() and not joueur.get("camera_libre") \
 			and not histoire.survie.malaise and not histoire.survie.guet.recherche() and histoire.bandeau.modulate.a < 0.05
 
 

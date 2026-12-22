@@ -143,7 +143,7 @@ func empechement() -> String:
 
 ## Pourquoi l'on ne peut pas se battre ici (« - » : sans explication) ; vide si l'on peut.
 func interdit_ici(poings := false) -> String:
-	if histoire.occupe() or survie.get("malaise") or joueur.get("bloque") or joueur.get("assis") or joueur.get("passager") or joueur.get("camera_libre"):
+	if histoire.occupe() or survie.get("malaise") or joueur.get("bloque") or joueur.get("assis") or joueur.get("passager") or joueur.get("camera_libre") or joueur.get("grimpe"):
 		return "-"
 	if (survie.get("larcin") as Object).call("en_cours"):
 		return "-"

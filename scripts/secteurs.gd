@@ -9,11 +9,12 @@ extends Node3D
 
 const Constructeur := preload("res://scripts/constructeur_ville.gd")
 const Tas := preload("res://scripts/maillage.gd")
+const Relief := preload("res://scripts/relief.gd")
+const Paquet := preload("res://scripts/paquet.gd")
 const FICHIER := "res://donnees/sud.bin"
 ## Un carré qu'on quitte reste en place sur cette distance : on ne le rebâtit pas à chaque demi-tour.
 const SURSIS := 150.0
 ## Au-dessus de cette altitude, le joueur est dans une salle : la ville attend.
-const ALTITUDE_SALLES := 60.0
 ## Secondes entre deux coups d'œil quand il n'y a plus rien à bâtir autour du joueur.
 const REPOS := 0.3
 
@@ -35,8 +36,7 @@ var _promis := Vector2.ZERO
 var _promesse := 0.0
 var _repos := 0.0
 
-var _octets := PackedByteArray()
-var _corps := 0
+var _paquet := Paquet.new()
 var _loin := {}           # case -> silhouette
 var _tache := -1
 var _commande: Carre = null
@@ -59,17 +59,9 @@ func preparer(p_reglages: Dictionary, p_modele: Constructeur) -> bool:
 	modele = p_modele
 	portee = float(reglages.get("distance_quartiers", 400.0))
 	portee_loin = float(reglages.get("distance_horizon", 2400.0))
-	_octets = FileAccess.get_file_as_bytes(FICHIER)
-	if _octets.size() < 8:
-		push_warning("Quartiers du sud introuvables : " + FICHIER)
+	if not _paquet.ouvrir(FICHIER):
 		return false
-	var tete := _octets.decode_u32(0)
-	var lue: Variant = JSON.parse_string(_octets.slice(4, 4 + tete).get_string_from_utf8())
-	if not lue is Dictionary:
-		push_error("Quartiers du sud illisibles : " + FICHIER)
-		return false
-	table = lue
-	_corps = 4 + tete
+	table = _paquet.table
 	cote = float(table["cote"])
 	coin = Vector2(table["x0"], table["z0"])
 	modele.preparer_modeles()
@@ -82,11 +74,12 @@ func preparer(p_reglages: Dictionary, p_modele: Constructeur) -> bool:
 func _murs_du_bord() -> void:
 	var corps := StaticBody3D.new()
 	corps.name = "Bords"
+	corps.add_to_group("insaisissable")
 	corps.collision_layer = 1
 	for b in table.get("bords", []):
 		var forme := BoxShape3D.new()
-		forme.size = Vector3(float(b[2]) - float(b[0]), 62.0, float(b[3]) - float(b[1]))
-		Constructeur.ajouter_forme(corps, forme, Transform3D(Basis(), Vector3((float(b[0]) + float(b[2])) * 0.5, 30.0, (float(b[1]) + float(b[3])) * 0.5)))
+		forme.size = Vector3(float(b[2]) - float(b[0]), 100.0, float(b[3]) - float(b[1]))
+		Constructeur.ajouter_forme(corps, forme, Transform3D(Basis(), Vector3((float(b[0]) + float(b[2])) * 0.5, 45.0, (float(b[1]) + float(b[3])) * 0.5)))
 	add_child(corps)
 
 
@@ -105,11 +98,7 @@ func _distance(case: Vector2i, ici: Vector2) -> float:
 
 
 func _lire(rubrique: String, case: Vector2i) -> Dictionary:
-	var place: Array = (table[rubrique] as Dictionary)["%d_%d" % [case.x, case.y]]
-	var debut := _corps + int(place[0])
-	var brut := _octets.slice(debut, debut + int(place[1])).decompress(int(place[2]), FileAccess.COMPRESSION_ZSTD)
-	var d: Variant = JSON.parse_string(brut.get_string_from_utf8())
-	return d if d is Dictionary else {}
+	return _paquet.json(rubrique, "%d_%d" % [case.x, case.y])
 
 
 # --- Choisir ce qu'il faut bâtir ----------------------------------------------------
@@ -138,7 +127,7 @@ func _process(delta: float) -> void:
 	if _repos > 0.0:
 		return
 	var p := _ici()
-	if p.y > ALTITUDE_SALLES and not (joueur and joueur.get("camera_libre")):
+	if not Relief.dehors(p) and not (joueur and joueur.get("camera_libre")):
 		return
 	var ici := Vector2(p.x, p.z)
 	_ecarter(ici)
@@ -289,13 +278,6 @@ func pret(p: Vector3, rayon := 60.0) -> bool:
 	return true
 
 
-## Hauteur de la colline à cet endroit du plan (la Roche de Mûrs) ; 0 partout ailleurs, la ville est plate.
-static func relief(monde: World3D, p: Vector3) -> float:
-	var rayon := PhysicsRayQueryParameters3D.create(Vector3(p.x, 80, p.z), Vector3(p.x, 0, p.z), 1)
-	var touche := monde.direct_space_state.intersect_ray(rayon)
-	return touche.position.y if not touche.is_empty() and (touche.collider as Node).is_in_group("relief") else 0.0
-
-
 ## Bâtit sur-le-champ ce qui entoure ce point, sans rendre la main (essais, arrivée d'un trajet
 ## qu'on a dormi) : l'image s'arrête le temps qu'il faut.
 func batir(p: Vector3, rayon := 60.0, rayon_loin := 0.0) -> void:
@@ -341,7 +323,8 @@ func autour(p: Vector3, rayon := 60.0) -> Array[Dictionary]:
 
 func _fabriquer(c: Carre) -> void:
 	c.donnees = _lire("carres", c.case)
-	c.fabrique = Constructeur.new(reglages, modele).construire_carre(c.donnees, coin + Vector2(c.case) * cote)
+	var sols := _paquet.octets("sols", "%d_%d" % [c.case.x, c.case.y])
+	c.fabrique = Constructeur.new(reglages, modele).construire_carre(c.donnees, coin + Vector2(c.case) * cote, sols)
 	# Une fois les murs bâtis, il ne reste à retenir que ce avec quoi l'on joue.
 	for cle in ["prismes", "toits", "toitures", "fleches", "cheminees"]:
 		c.donnees.erase(cle)
@@ -352,33 +335,14 @@ func _fabriquer_silhouette(c: Carre) -> void:
 	var o := coin + Vector2(c.case) * cote
 	var t := Tas.new()
 	var z := Vector3.UP
-	for s in d.get("s", []):
-		var col := Constructeur.couleur(int(s[0]))
-		var haut := float(s[1])
-		var pts := PackedVector3Array()
-		for anneau in s[2]:
-			var n: int = anneau.size() / 2
-			for i in n:
-				pts.append(Vector3(anneau[i * 2], haut, anneau[i * 2 + 1]))
-			if haut > 0.0:
-				# La masse d'un bois : sa lisière, puis les cimes.
-				var ombre := col.darkened(0.25)
-				for i in n:
-					var a := pts[pts.size() - n + i]
-					var b := pts[pts.size() - n + (i + 1) % n]
-					var dehors := Vector3(b.z - a.z, 0.0, a.x - b.x).normalized()
-					var bas := Vector3(0, -haut, 0)
-					t.triangle(a + bas, b + bas, b, dehors, ombre, z, z, z)
-					t.triangle(a + bas, b, a, dehors, ombre, z, z, z)
-		var tris: Array = s[3]
-		for i in range(0, tris.size(), 3):
-			t.triangle(pts[tris[i]], pts[tris[i + 1]], pts[tris[i + 2]], Vector3.UP, col, z, z, z)
 	for b in d.get("b", []):
 		var centre := Vector2(o.x + float(b[0]) * 0.1, o.y + float(b[1]) * 0.1)
 		var angle := deg_to_rad(float(b[4]))
 		var u := Vector2(cos(angle), sin(angle)) * float(b[2]) * 0.1
 		var v := Vector2(-sin(angle), cos(angle)) * float(b[3]) * 0.1
-		var h := float(b[5]) * 0.1
+		var pied := float(b[9]) * 0.1
+		var h := pied + float(b[5]) * 0.1
+		var bas := pied - 3.0
 		var toit := float(b[6]) * 0.1
 		var mur := Constructeur.couleur(int(b[7]))
 		var tuile := Constructeur.couleur(int(b[8]))
@@ -394,8 +358,8 @@ func _fabriquer_silhouette(c: Carre) -> void:
 			var u2 := Vector2(code, p.distance_to(q))
 			var ua := Vector2(0, h)
 			var ub := Vector2(u2.y, h)
-			t.triangle(Vector3(p.x, 0, p.y), Vector3(q.x, 0, q.y), Vector3(q.x, h, q.y), nn, mur, z, z, z, ua, ub, ub, u2)
-			t.triangle(Vector3(p.x, 0, p.y), Vector3(q.x, h, q.y), Vector3(p.x, h, p.y), nn, mur, z, z, z, ua, ub, ua, u2)
+			t.triangle(Vector3(p.x, bas, p.y), Vector3(q.x, bas, q.y), Vector3(q.x, h, q.y), nn, mur, z, z, z, ua, ub, ub, u2)
+			t.triangle(Vector3(p.x, bas, p.y), Vector3(q.x, h, q.y), Vector3(p.x, h, p.y), nn, mur, z, z, z, ua, ub, ua, u2)
 		var s: Array[Vector3] = []
 		for p in coins:
 			s.append(Vector3(p.x, h, p.y))
@@ -413,14 +377,22 @@ func _fabriquer_silhouette(c: Carre) -> void:
 			t.triangle(pan[0], pan[1], pan[2], nrm, tuile, z, z, z)
 			if pan.size() == 4 and faite.length() > 0.05:
 				t.triangle(pan[0], pan[2], pan[3], nrm, tuile, z, z, z)
-	if t.vide():
-		return
-	var mi := MeshInstance3D.new()
-	mi.name = "Loin_%d_%d" % [c.case.x, c.case.y]
-	mi.mesh = t.maillage(false)
-	mi.material_override = _mat_loin
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	c.fabrique = mi
+	# Le terrain, les bois et l'eau vus de loin arrivent déjà drapés.
+	var maillages: Array = [t.maillage(false)] if not t.vide() else []
+	var sols := _paquet.octets("sols_loin", "%d_%d" % [c.case.x, c.case.y])
+	if not sols.is_empty():
+		maillages.append(Paquet.nappe(sols, 0, false)[0])
+	var racine := Node3D.new()
+	racine.name = "Loin_%d_%d" % [c.case.x, c.case.y]
+	for m in maillages:
+		if m == null:
+			continue
+		var mi := MeshInstance3D.new()
+		mi.mesh = m
+		mi.material_override = _mat_loin
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		racine.add_child(mi)
+	c.fabrique = racine
 
 
 func _exit_tree() -> void:

@@ -17,9 +17,11 @@ const Epreuve := preload("res://scripts/epreuve.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Survie := preload("res://scripts/survie.gd")
 const Domaine := preload("res://scripts/domaine.gd")
+const Sommets := preload("res://scripts/sommets.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Reseau := preload("res://scripts/reseau.gd")
+const Relief := preload("res://scripts/relief.gd")
 const SCHEMA := 1
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
@@ -44,6 +46,7 @@ var dialogue: Dialogue
 var epreuve: Epreuve
 var survie: Survie
 var domaine: Domaine
+var sommets: Sommets
 var pret := false
 
 # État sauvegardé.
@@ -148,6 +151,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	domaine.name = "Domaine"
 	add_child(domaine)
 	domaine.preparer(self, joueur)
+	sommets = Sommets.new()
+	sommets.name = "Sommets"
+	add_child(sommets)
+	sommets.preparer(self, joueur)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -175,7 +182,9 @@ func _demarrer() -> void:
 	if cine == null:
 		var pos: Array = s.get("position", [])
 		if pos.size() == 3:
-			joueur.global_position = Vector3(pos[0], pos[1], pos[2])
+			var ou := Vector3(pos[0], pos[1], pos[2])
+			# Les parties d'avant la v36 se passaient dans une ville toute plate.
+			joueur.global_position = Relief.au_sol(ou, maxf(ou.y - Relief.hauteur(ou.x, ou.z), 0.1))
 			joueur.set("lacet", float(s.get("lacet", 0.0)))
 			principal.arriver()
 		else:
@@ -235,7 +244,7 @@ func _placer_lieux() -> void:
 	var garees: Array = (principal.get("voitures_garees") as Array)
 	var mieux := INF
 	for v in garees:
-		var p := Vector3(float(v[0]), 0, float(v[1]))
+		var p := Relief.au_sol(Vector3(float(v[0]), 0, float(v[1])))
 		var d := p.distance_to(statue)
 		if d > 15.0 and d < mieux:
 			mieux = d
@@ -245,7 +254,7 @@ func _placer_lieux() -> void:
 	# La porte du château : l'entrée percée dans la muraille, vue du dehors.
 	var porte: Array = principal.get("porte_chateau") as Array
 	if porte.size() >= 2:
-		var c := Vector3(float(porte[0]), 0, float(porte[1]))
+		var c := Relief.au_sol(Vector3(float(porte[0]), 0, float(porte[1])))
 		var dehors := (statue - c)
 		dehors.y = 0
 		dehors = dehors.normalized()
@@ -256,10 +265,10 @@ func _placer_lieux() -> void:
 	for id in portes:
 		var d: Dictionary = portes[id]
 		var n := Vector3(float(d["nx"]), 0, float(d["nz"])).normalized()
-		lieux["porte_" + String(id)] = Vector3(float(d["x"]), 0, float(d["z"])) + n * 3.5
+		lieux["porte_" + String(id)] = Relief.au_sol(Vector3(float(d["x"]), 0, float(d["z"])) + n * 3.5)
 	_construire_guichet()
 	_construire_studio()
-	lieux["griotte"] = IMPASSE
+	lieux["griotte"] = Relief.au_sol(IMPASSE)
 
 
 # --- Le guichet du BAP ---------------------------------------------------------------
@@ -303,10 +312,19 @@ func _ranger_les_lignes(sorte: String) -> void:
 ## l'avant vers +z) ; `zone` : rectangle local (x, z) sans arbre ni massif ; `eviter` : liste de
 ## [point, distance] à tenir à l'écart. Rend [site, angle] ou un tableau vide.
 func _chercher_site(centre: Vector3, coins: Array, zone: Rect2, eviter: Array) -> Array:
+	# D'abord là où la place est plate ; à défaut, là où elle penche un peu.
+	for penche in [0.25, 0.8]:
+		var trouve := _chercher_un_site(centre, coins, zone, eviter, penche)
+		if not trouve.is_empty():
+			return trouve
+	return []
+
+
+func _chercher_un_site(centre: Vector3, coins: Array, zone: Rect2, eviter: Array, penche: float) -> Array:
 	for rayon in [10.0, 14.0, 18.0, 23.0, 28.0, 34.0, 40.0, 48.0]:
 		for k in 16:
 			var a := TAU * k / 16.0 + 0.2
-			var p: Vector3 = centre + Vector3(cos(a), 0, sin(a)) * float(rayon)
+			var p := Relief.au_sol(centre + Vector3(cos(a), 0, sin(a)) * float(rayon))
 			var p2 := Vector2(p.x, p.z)
 			var loin := true
 			for e in eviter:
@@ -320,8 +338,13 @@ func _chercher_site(centre: Vector3, coins: Array, zone: Rect2, eviter: Array) -
 			var face := atan2(centre.x - p.x, centre.z - p.z)
 			var base := Basis(Vector3.UP, face)
 			var libre := true
+			var bas := p.y
+			var haut := p.y
 			for coin in coins:
-				if not joueur.call("_place_libre", p + base * (coin as Vector3)):
+				var q := Relief.au_sol(p + base * (coin as Vector3))
+				bas = minf(bas, q.y)
+				haut = maxf(haut, q.y)
+				if haut - bas > penche or not joueur.call("_place_libre", q):
 					libre = false
 					break
 			# Ni arbre ni massif dans l'emprise et ses abords.
@@ -340,6 +363,7 @@ func _chercher_site(centre: Vector3, coins: Array, zone: Rect2, eviter: Array) -
 					if not libre:
 						break
 			if libre:
+				p.y = (bas + haut) * 0.5
 				return [p, face]
 	return []
 
@@ -348,7 +372,7 @@ func _chercher_site(centre: Vector3, coins: Array, zone: Rect2, eviter: Array) -
 ## puis y bâtit le guichet (fictif) du Bureau des Anomalies Personnelles.
 func _construire_guichet() -> void:
 	var depart: Array = (principal.get("ville") as Node3D).get_meta("depart", [0, 0])
-	var centre := Vector3(float(depart[0]), 0, float(depart[1]))
+	var centre := Relief.au_sol(Vector3(float(depart[0]), 0, float(depart[1])))
 	var coins := [Vector3.ZERO, Vector3(4.2, 0, -2.0), Vector3(-4.2, 0, -2.0), Vector3(4.2, 0, 3.5), Vector3(-4.2, 0, 3.5), Vector3(0, 0, 3.5)]
 	var trouve_site := _chercher_site(centre, coins, Rect2(-6.0, -4.0, 12.0, 9.5), [])
 	var trouve := not trouve_site.is_empty()
@@ -370,7 +394,7 @@ func _construire_guichet() -> void:
 	var gris := Color(0.62, 0.64, 0.70)
 	var papier := Color(0.96, 0.95, 0.90)
 	# La guérite : dalle, trois murs, comptoir, bandeau et toit qui avance.
-	t.boite(Vector3(0, 0.05, -0.9), Vector3(4.4, 0.1, 2.9), Color(0.55, 0.52, 0.56))
+	t.boite(Vector3(0, -0.15, -0.9), Vector3(4.4, 0.5, 2.9), Color(0.55, 0.52, 0.56))
 	t.boite(Vector3(0, 1.45, -2.2), Vector3(4.2, 2.9, 0.14), mur)
 	t.boite(Vector3(-2.03, 1.45, -1.1), Vector3(0.14, 2.9, 2.2), mur)
 	t.boite(Vector3(2.03, 1.45, -1.1), Vector3(0.14, 2.9, 2.2), mur)
@@ -452,11 +476,11 @@ func _construire_guichet() -> void:
 	papiers.emitting = false
 	guichet.add_child(papiers)
 	_site_guichet = site
-	lieux["bap"] = site + base * Vector3(0, 0, 4.0)
+	lieux["bap"] = Relief.au_sol(site + base * Vector3(0, 0, 4.0))
 	lieux["tampon"] = site + base * Vector3(0, 0.1, -0.85)
-	lieux["imprimante"] = site + base * (imp + Vector3(0, 0, 0.9))
+	lieux["imprimante"] = Relief.au_sol(site + base * (imp + Vector3(0, 0, 0.9)))
 	for k in piles.size():
-		lieux["pile_%d" % (k + 1)] = site + base * ((piles[k] as Vector3) + Vector3(0, 0, 0.55))
+		lieux["pile_%d" % (k + 1)] = Relief.au_sol(site + base * ((piles[k] as Vector3) + Vector3(0, 0, 0.55)))
 	orientations["tampon"] = angle + PI
 
 
@@ -474,7 +498,7 @@ const SLOGANS := [
 ## Les trois passants interviewés attendent autour.
 func _construire_studio() -> void:
 	var depart: Array = (principal.get("ville") as Node3D).get_meta("depart", [0, 0])
-	var centre := Vector3(float(depart[0]), 0, float(depart[1]))
+	var centre := Relief.au_sol(Vector3(float(depart[0]), 0, float(depart[1])))
 	var eviter := []
 	if _site_guichet != Vector3.INF:
 		eviter.append([_site_guichet, 17.0])
@@ -503,7 +527,7 @@ func _construire_studio() -> void:
 	var noir := Color(0.14, 0.14, 0.17)
 	var blanc := Color(0.96, 0.96, 0.95)
 	# Estrade à damier rose et turquoise.
-	t.boite(Vector3(0, 0.1, 0), Vector3(4.6, 0.2, 2.6), noir)
+	t.boite(Vector3(0, -0.1, 0), Vector3(4.6, 0.6, 2.6), noir)
 	for i in 6:
 		for j in 3:
 			t.boite(Vector3(-1.92 + i * 0.77, 0.205, -0.86 + j * 0.86), Vector3(0.74, 0.02, 0.83), rose if (i + j) % 2 == 0 else turquoise)
@@ -574,13 +598,13 @@ func _construire_studio() -> void:
 		var e := _ecriteau(SLOGANS[k], 22, (pubs[k] as Vector3) + Vector3(0, 1.25, 0.03), Color(0.15, 0.12, 0.2), Color(1, 1, 1))
 		e.outline_size = 2
 		studio.add_child(e)
-		lieux["pub_%d" % (k + 1)] = site + base * ((pubs[k] as Vector3) + Vector3(0, 0, 0.6))
+		lieux["pub_%d" % (k + 1)] = Relief.au_sol(site + base * ((pubs[k] as Vector3) + Vector3(0, 0, 0.6)))
 		orientations["pub_%d" % (k + 1)] = angle
 	lieux["clovis"] = site + base * Vector3(0.3, 0.21, -0.2)
 	orientations["clovis"] = angle + PI
-	lieux["anneau"] = site + base * Vector3(anneau.x, 0, anneau.z + 0.7)
-	lieux["camera_clovis"] = site + base * (cam + Vector3(0, 0, 0.6))
-	lieux["ecran_clovis"] = site + base * Vector3(2.6, 0, -0.9)
+	lieux["anneau"] = Relief.au_sol(site + base * Vector3(anneau.x, 0, anneau.z + 0.7))
+	lieux["camera_clovis"] = Relief.au_sol(site + base * (cam + Vector3(0, 0, 0.6)))
+	lieux["ecran_clovis"] = Relief.au_sol(site + base * Vector3(2.6, 0, -0.9))
 	# Les trois passants que Clovis veut faire parler, un peu à l'écart.
 	# Chacun a ses places préférées ; on garde la première où l'on tient debout, à l'écart du reste.
 	var places := {
@@ -592,7 +616,7 @@ func _construire_studio() -> void:
 	for id in places:
 		var retenu := Vector3.INF
 		for local in places[id]:
-			var p: Vector3 = site + base * (local as Vector3)
+			var p := Relief.au_sol(site + base * (local as Vector3))
 			if not joueur.call("_place_libre", p):
 				continue
 			var loin := true
@@ -600,7 +624,7 @@ func _construire_studio() -> void:
 				if Vector2(p.x - q.x, p.z - q.z).length() < 5.0:
 					loin = false
 			if loin:
-				retenu = Vector3(p.x, 0.0, p.z)
+				retenu = p
 				break
 		if retenu == Vector3.INF:
 			retenu = _libre(site + base * (places[id][0] as Vector3), [1.5, 3.0, 4.5, 6.0], site + base * (places[id][0] as Vector3))
@@ -784,12 +808,12 @@ func _libre(centre: Vector3, rayons: Array, repli: Vector3) -> Vector3:
 	for rayon in rayons:
 		for k in 12:
 			var a := TAU * k / 12.0
-			var p: Vector3 = centre + Vector3(cos(a), 0, sin(a)) * float(rayon)
+			var p := Relief.au_sol(centre + Vector3(cos(a), 0, sin(a)) * float(rayon))
 			if joueur.call("_place_libre", p):
-				return Vector3(p.x, 0.0, p.z)
+				return p
 			if float(rayon) == 0.0:
 				break
-	return Vector3(repli.x, 0.0, repli.z)
+	return Relief.au_sol(repli)
 
 
 func _creer_pnj() -> void:
@@ -1159,17 +1183,17 @@ func _ranger_objets(objets_ville: Dictionary, massifs: Array, arbres: Array) -> 
 		if not sortes.has(sorte):
 			continue
 		for o in objets_ville[sorte]:
-			_noter(String(sorte), Vector3(float(o[0]), 0, float(o[1])), float(o[2]) if (o as Array).size() > 2 else 0.0)
+			_noter(String(sorte), Relief.au_sol(Vector3(float(o[0]), 0, float(o[1]))), float(o[2]) if (o as Array).size() > 2 else 0.0)
 	if sortes.has("massif"):
 		# En qualité légère, un massif sur deux ou trois seulement est planté (mobilier.gd).
 		var part := float(principal.reglages.get("vegetation", 1.0))
 		for i in range(0, massifs.size() if part > 0.0 else 0, maxi(1, int(round(1.0 / maxf(part, 0.01))))):
 			var v: Array = massifs[i]
 			# Quatrième valeur : la taille du buisson, 0 pour un parterre de fleurs (on ne s'y cache pas).
-			_noter("massif", Vector3(float(v[0]), 0, float(v[1])), float(v[2]) if int(v[3]) < 3 else 0.0)
+			_noter("massif", Relief.au_sol(Vector3(float(v[0]), 0, float(v[1]))), float(v[2]) if int(v[3]) < 3 else 0.0)
 	if sortes.has("arbre"):
 		for a in arbres:
-			_noter("arbre", Vector3(float(a[0]), float(a[4]) if (a as Array).size() > 4 else 0.0, float(a[1])))
+			_noter("arbre", Relief.au_sol(Vector3(float(a[0]), 0, float(a[1]))))
 
 
 func _noter(sorte: String, p: Vector3, angle := 0.0) -> void:
@@ -1192,6 +1216,8 @@ func _curiosite_proche() -> Array:
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
 			for c in grille.get(case + Vector2i(dx, dz), []):
+				if absf(c[1].y - ici.y) > 3.0:
+					continue       # il est sur le toit d'à côté
 				var d := Vector2(c[1].x - ici.x, c[1].z - ici.z).length()
 				# On compare la distance rapportée au rayon : un petit objet tout proche passe avant un grand.
 				var fiche: Dictionary = sortes[c[0]]
@@ -1323,9 +1349,9 @@ func _examinee(sorte: String) -> void:
 func _s_asseoir(fiche: Dictionary) -> bool:
 	var banc: Vector3 = curiosite[1]
 	var face: Vector3 = Basis(Vector3.UP, -float(curiosite[3])) * Vector3(0, 0, 1)
-	var sol := joueur.global_position.y
-	var siege := Vector3(banc.x, sol, banc.z) + face * 0.2
+	var siege := banc + face * 0.2
 	var debout := siege + face * 0.75
+	debout.y = maxf(debout.y, Relief.hauteur(debout.x, debout.z))
 	if not joueur.call("_place_libre", debout):
 		debout = joueur.global_position
 	joueur.call("asseoir", siege, atan2(-face.x, -face.z), debout)
@@ -1435,7 +1461,8 @@ func _process(delta: float) -> void:
 	# Personnage le plus proche, à portée de voix.
 	proche = ""
 	var mieux := PORTEE
-	if libre and a_bord == null:
+	var grimpe: bool = joueur.get("grimpe") == true      # les deux mains prises
+	if libre and a_bord == null and not grimpe:
 		for id in pnj:
 			if not (pnj[id] as Node3D).visible:
 				continue   # l'arme n'est plus sur son mur
@@ -1444,7 +1471,7 @@ func _process(delta: float) -> void:
 			if d < minf(mieux, float(fiche_i.get("portee", PORTEE))):
 				mieux = d
 				proche = id
-	var a_pied: bool = libre and dehors and a_bord == null and not joueur.get("camera_libre")
+	var a_pied: bool = libre and dehors and a_bord == null and not joueur.get("camera_libre") and not grimpe
 	if a_pied and proche != "" and _se_cacher_d_abord():
 		proche = ""
 	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
@@ -1515,7 +1542,7 @@ func _process(delta: float) -> void:
 			_balise(cle).visible = true
 		var p: Vector3 = (lieux[cle] as Vector3) + Vector3(0, 2.4, 0)
 		if pnj.has(cle):
-			p.y = float((((donnees.get("pnj", {}) as Dictionary).get(cle, {})) as Dictionary).get("hauteur", 1.6)) + 0.9
+			p.y = (lieux[cle] as Vector3).y + float((((donnees.get("pnj", {}) as Dictionary).get(cle, {})) as Dictionary).get("hauteur", 1.6)) + 0.9
 		var l := _losange(cle)
 		var distance := (lieux[cle] as Vector3).distance_to(joueur.global_position)
 		var pos := camera.unproject_position(p)
@@ -1652,6 +1679,7 @@ func _interface() -> void:
 	bandeau.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	bandeau.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	bandeau.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bandeau.grow_vertical = Control.GROW_DIRECTION_BEGIN   # un long message monte, il ne sort pas de l'écran
 	bandeau.modulate.a = 0.0
 	bandeau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche.add_child(bandeau)
@@ -1752,7 +1780,7 @@ func _texte_journal() -> String:
 			t += "    %s %s\n" % ["☑" if fait else "☐", ligne]
 		if q.get("a_suivre", false) and courant.is_empty():
 			t += "    À suivre dans une prochaine version.\n"
-	t += domaine.journal()
+	t += domaine.journal() + sommets.journal()
 	var sceaux := 0
 	for cle in donnees.get("sceaux", []):
 		if objets.has(cle):
@@ -1833,7 +1861,7 @@ func sauvegarder() -> void:
 	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation, "survie": survie.etat()}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
-	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and joueur.global_position.y < 60.0 and a_bord == null and not joueur.get("assis"):
+	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):
 		var p := joueur.global_position
 		etat["position"] = [snappedf(p.x, 0.01), snappedf(p.y + 0.1, 0.01), snappedf(p.z, 0.01)]
 		etat["lacet"] = float(joueur.get("lacet"))

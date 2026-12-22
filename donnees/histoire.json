@@ -175,7 +175,7 @@
     "titre": "Le tour du domaine",
     "indice": "C'est au sud : le tram R jusqu'à La Roseraie, le bus 1480 jusqu'à Mûrs-Érigné, ou Josiane.",
     "hauteurs": {
-      "La Roche de Mûrs": 20
+      "La Roche de Mûrs": 37
     },
     "en_bas": "René : « Il faut monter là-haut. Un roi ne regarde pas son domaine par en dessous. »",
     "prime": 2500,
@@ -192,6 +192,127 @@
       "Église d'Érigné": "René : « Érigné ! Le clocher est droit, la rue est calme. On s'ennuie ici avec beaucoup de dignité. »",
       "La Roche de Mûrs": "René : « De cette roche, on voit tout mon domaine. Ils ont construit partout, et personne ne m'a demandé la permission. »"
     }
+  },
+  "sommets": {
+    "titre": "Les toits du royaume",
+    "indice": "À la force des bras. Chaque sommet lui donne un peu plus de souffle pour le suivant.",
+    "prime": 4000,
+    "fin": "René : « Dix sommets. J'ai vu ma ville de dessus, de côté, et de très près en tombant. »\nUn couvreur, admiratif, lui paie le devis : %s.",
+    "liste": {
+      "La statue du roi René": {
+        "ou": [
+          -172.2,
+          146.5
+        ],
+        "rayon": 6,
+        "haut": 28.3,
+        "mot": "René : « Me voilà debout sur ma propre tête. Jamais personne ne m'a autant soutenu. »"
+      },
+      "La gare Saint-Laud": {
+        "ou": [
+          -28,
+          656
+        ],
+        "rayon": 48,
+        "haut": 33.6,
+        "mot": "René : « La gare, vue du dessus. Même d'ici, on ne voit pas venir le train. »"
+      },
+      "Le Grand Théâtre": {
+        "ou": [
+          267,
+          -35
+        ],
+        "rayon": 40,
+        "haut": 50.4,
+        "mot": "René : « Le Grand Théâtre par le haut. D'ici, on n'entend pas les ténors : c'est la meilleure place. »"
+      },
+      "Les remparts du château": {
+        "ou": [
+          -281,
+          68
+        ],
+        "rayon": 125,
+        "haut": 47.5,
+        "mot": "René : « Dix-sept tours pour que personne ne grimpe. J'ai honte pour mes ancêtres : ça se fait très bien. »"
+      },
+      "L'église de la Trinité": {
+        "ou": [
+          -404,
+          -522
+        ],
+        "rayon": 12,
+        "haut": 38.6,
+        "mot": "René : « La Trinité. Le Père, le Fils, et moi sur le toit. On m'avait gardé une place. »"
+      },
+      "La grande tour du boulevard": {
+        "ou": [
+          449,
+          158
+        ],
+        "rayon": 22,
+        "haut": 68.4,
+        "mot": "René : « Des gens dorment donc au-dessus d'autres gens, sur douze rangs. De mon temps, on appelait cela une prison. »"
+      },
+      "La tour Saint-Aubin": {
+        "ou": [
+          176.5,
+          169.9
+        ],
+        "rayon": 14,
+        "haut": 69.3,
+        "mot": "René : « La tour Saint-Aubin a perdu son abbaye, j'ai perdu mon royaume. On se tient compagnie. »"
+      },
+      "Les flèches de la cathédrale": {
+        "ou": [
+          52,
+          -36
+        ],
+        "rayon": 22,
+        "haut": 78.0,
+        "mot": "René : « Plus haut que les cloches, plus près du Ciel, et toujours pas de réponse. J'ai laissé un message. »"
+      },
+      "L'église de la Madeleine": {
+        "ou": [
+          1434,
+          1238
+        ],
+        "rayon": 45,
+        "haut": 44.0,
+        "mot": "René : « La Madeleine, par le dessus. Il manquait une cerise sur ce gâteau : c'est moi. »"
+      },
+      "Le château des Ponts-de-Cé": {
+        "ou": [
+          2280,
+          5031
+        ],
+        "rayon": 30,
+        "haut": 28.0,
+        "mot": "René : « Sur le toit de ma maison d'été. Il manque trois ardoises, et c'est encore à moi de payer. »"
+      }
+    }
+  },
+  "escalade": {
+    "propose_clavier": "(Espace : grimper)",
+    "propose_doigt": "(Le bouton « Grimper » : escalader ce mur)",
+    "prise": "René : « Un roi ne grimpe pas. Il prend de la hauteur. »",
+    "aide_clavier": "(Avancer : monter   Côtés : contourner   Espace : lâcher   Anneau : le souffle)",
+    "aide_doigt": "(Joystick : monter, descendre, contourner   « Lâcher » : sauter du mur   Anneau : le souffle)",
+    "toit": "René : « Toute une ville, et pas une seule échelle pour le roi. »",
+    "colonne": "René : « Saint Siméon a passé trente ans sur une colonne. Moi, je descends manger. »",
+    "epuise": [
+      "René : « Mes deux bras abdiquent. »",
+      "René : « Ces mains ont signé des traités. Elles n'ont jamais promis de tenir. »",
+      "René : « Je ne tombe pas. Je renonce, vers le bas. »"
+    ],
+    "chute": [
+      "René : « Le sol d'Angers est ferme. Je le note au registre. »",
+      "René : « J'ai pris le chemin le plus court. »",
+      "René : « L'armure a tenu. C'est le roi qui sonne creux. »"
+    ],
+    "chute_haute": [
+      "René : « On ne meurt pas deux fois. C'est bien le seul avantage. »",
+      "René : « Cinq siècles sous terre, et j'y retourne en courant. »"
+    ]
   },
   "pnj": {
     "pixel": {

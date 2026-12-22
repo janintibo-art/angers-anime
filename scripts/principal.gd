@@ -10,6 +10,7 @@ const JoueurVR := preload("res://scripts/joueur_vr.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Secteurs := preload("res://scripts/secteurs.gd")
+const Relief := preload("res://scripts/relief.gd")
 const Vie := preload("res://scripts/vie.gd")
 const Phares := preload("res://scripts/phares.gd")
 const Gare := preload("res://scripts/gare.gd")
@@ -78,7 +79,7 @@ func _ready() -> void:
 	vie.name = "Vie"
 	add_child(vie)
 	var depart: Array = donnees.get("depart", [0, 0])
-	vie.centre_vie = Vector3(depart[0], 0.0, depart[1])
+	vie.centre_vie = Relief.au_sol(Vector3(depart[0], 0.0, depart[1]))
 	vie.peupler(ville.get_meta("lignes", {}), ville.get_meta("reperes", []))
 	if donnees.has("gare"):
 		gare = Gare.new(reglages)
@@ -253,7 +254,7 @@ func _quartier_retire(case: Vector2i, _d: Dictionary) -> void:
 
 ## Vrai dans les quartiers du sud, bâtis à mesure (scripts/secteurs.gd).
 func dans_le_sud(p: Vector3) -> bool:
-	return p.y < Secteurs.ALTITUDE_SALLES and (secteurs.table["carres"] as Dictionary).has("%d_%d" % [secteurs.case_de(p).x, secteurs.case_de(p).y]) if secteurs and not secteurs.table.is_empty() else false
+	return Relief.dehors(p) and (secteurs.table["carres"] as Dictionary).has("%d_%d" % [secteurs.case_de(p).x, secteurs.case_de(p).y]) if secteurs and not secteurs.table.is_empty() else false
 
 
 func _batir_un_lieu(p: Vector3) -> bool:
@@ -267,7 +268,7 @@ func _batir_un_lieu(p: Vector3) -> bool:
 ## bâtit sans attendre et la rue se peuple. À appeler pendant un écran noir.
 func arriver() -> void:
 	var p := (get_node("Joueur") as Node3D).global_position
-	if p.y < Secteurs.ALTITUDE_SALLES:
+	if Relief.dehors(p):
 		secteurs.batir(p, minf(secteurs.portee, 170.0))
 		(get_node("Vie") as Vie).repeupler()
 
@@ -310,8 +311,13 @@ func _halos(lampadaires: Array, nom := "Centre") -> void:
 		for i in lampadaires.size():
 			var l: Array = lampadaires[i]
 			var tete := Basis(Vector3.UP, float(l[2])) * Vector3(0.7, 0.0, 0.0)
-			var p := Vector3(l[0], 0.3 if sorte == 0 else 3.62, l[1]) + tete
-			mm.set_instance_transform(i, Transform3D(Basis(), p))
+			var p := Vector3(l[0], Relief.hauteur(l[0], l[1]) + 3.5, l[1]) + tete
+			if sorte == 0:
+				# La flaque se couche sur la rue.
+				p.y = Relief.hauteur(p.x, p.z) + 0.18
+				mm.set_instance_transform(i, Transform3D(Relief.assiette(Basis(), p.x, p.z, 4.0), p))
+			else:
+				mm.set_instance_transform(i, Transform3D(Basis(), p))
 		var mmi := MultiMeshInstance3D.new()
 		mmi.multimesh = mm
 		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -482,7 +488,7 @@ func _placer_joueur() -> void:
 	j.reperes = reperes
 	j.batir = _batir_un_lieu
 	add_child(j)
-	j.global_position = Vector3(depart[0], 0.2, depart[1])
+	j.global_position = Relief.au_sol(Vector3(depart[0], 0.0, depart[1]), 0.1)
 	if not en_vr and Tactile.actif():
 		var t := Tactile.new()
 		add_child(t)
@@ -509,12 +515,12 @@ func _aide() -> void:
 		var reperes: Array = ville.get_meta("reperes", [])
 		for i in mini(reperes.size(), 9):
 			lieux += "\n  %d : %s" % [i + 1, reperes[i][0]]
-		l.text = "Angers - centre-ville, version %s   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés\nTram, bus, taxis : E à l'arrêt pour les horaires et les tickets, E à la porte pour monter, E à bord pour descendre" % [ProjectSettings.get_setting("application/config/version", "?"), Qualite.NOMS[Qualite.actuel()]] + lieux
+		l.text = "Angers - centre-ville, version %s   (qualité %s, F2 pour changer)\nZQSD : marcher   Maj : courir   Espace : sauter, ou grimper devant un mur\nE : parler, examiner   J : journal   Souris : regarder   F : caméra libre   F3 : jour / soir / nuit   Échap : souris\nR : se battre   Clic gauche : frapper   Clic droit : parer   G : tendre la main, ou lever l'impôt poings levés\nTram, bus, taxis : E à l'arrêt pour les horaires et les tickets, E à la porte pour monter, E à bord pour descendre" % [ProjectSettings.get_setting("application/config/version", "?"), Qualite.NOMS[Qualite.actuel()]] + lieux
 	c.add_child(l)
 	add_child(c)
 	aide = c
 	var credits := Label.new()
-	credits.text = "Données © contributeurs OpenStreetMap (ODbL)   Voix de synthèse : Piper et Supertonic"
+	credits.text = "Données © contributeurs OpenStreetMap (ODbL)   Relief : IGN, RGE ALTI   Voix de synthèse : Piper et Supertonic"
 	credits.add_theme_font_size_override("font_size", 14)
 	credits.anchor_top = 1.0
 	credits.anchor_bottom = 1.0

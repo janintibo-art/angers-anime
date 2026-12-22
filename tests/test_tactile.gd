@@ -3,9 +3,10 @@ extends RefCounted
 ## aux coordonnées des boutons. Jusqu'à la v31, les dialogues n'écoutaient que la souris et le
 ## clavier : sur un téléphone, on restait bloqué à la première réplique.
 ## Appelé par test_auto.gd avec --tactile-seul (à lancer avec « --headless --fixed-fps 60 »).
-## --parties=boutons,marcher,parler,panneaux,combat,menu,epreuve,bus,controle,taxi,retour : seulement celles-là.
+## --parties=boutons,marcher,grimper,parler,panneaux,combat,menu,epreuve,bus,controle,taxi,retour : seulement celles-là.
 
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Relief := preload("res://scripts/relief.gd")
 
 var t: Node             # test_auto.gd
 var h: Node             # l'histoire
@@ -24,7 +25,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	if d == null:
 		return
 	h.drapeaux["guet_explique"] = true
-	var parties := {"boutons": _place_des_boutons, "marcher": _marcher, "parler": _parler, "panneaux": _panneaux, "combat": _combat,
+	var parties := {"boutons": _place_des_boutons, "marcher": _marcher, "grimper": _grimper, "parler": _parler, "panneaux": _panneaux, "combat": _combat,
 		"menu": _menu, "epreuve": _epreuve, "bus": _bus, "controle": _controle, "taxi": _taxi, "retour": _retour}
 	var voulues := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
@@ -149,7 +150,7 @@ func _place_des_boutons() -> void:
 
 
 func _marcher() -> void:
-	joueur.global_position = Vector3(300.5, 0.1, -80.5)
+	joueur.global_position = Relief.au_sol(Vector3(300.5, 0, -80.5), 0.1)
 	await _attendre(0.5)
 	var ici := Vector2(200, 520)
 	_poser(0, ici)
@@ -158,12 +159,11 @@ func _marcher() -> void:
 	var marche := Vector2(joueur.velocity.x, joueur.velocity.z).length()
 	t._verifier(marche > 3.0, "téléphone : le joystick ne fait pas marcher")
 	# Un deuxième doigt saute pendant que le premier marche, un troisième regarde.
-	var sol := joueur.global_position.y
 	await _toucher_bouton("Sauter", 1)
 	var haut := 0.0
 	for f in 30:
 		await t.get_tree().physics_frame
-		haut = maxf(haut, joueur.global_position.y - sol)
+		haut = maxf(haut, joueur.global_position.y - Relief.hauteur(joueur.global_position.x, joueur.global_position.z))
 	t._verifier(haut > 0.5, "téléphone : « Sauter » ne saute pas en marchant (%.2f m)" % haut)
 	var lacet: float = joueur.lacet
 	var regard := Vector2(t.get_viewport().get_visible_rect().size.x * 0.6, 300)
@@ -177,9 +177,44 @@ func _marcher() -> void:
 	t._verifier(Vector2(joueur.velocity.x, joueur.velocity.z).length() < 0.1, "téléphone : le roi marche tout seul")
 
 
+## Devant une façade, « Sauter » devient « Grimper » ; accroché, il dit « Lâcher ». Le joystick fait monter.
+func _grimper() -> void:
+	var esc: Node = joueur.escalade
+	joueur.global_position = Relief.au_sol(Vector3(291.5, 0, -57.0), 0.1)
+	joueur.lacet = atan2(291.5 - 287.0, -57.0 + 49.0)
+	joueur.corps_visuel.rotation.y = joueur.lacet
+	await _attendre(0.4)
+	t._verifier(_bouton("Sauter") != null, "téléphone : loin du mur, pas de bouton « Sauter »")
+	var ici := Vector2(200, 520)
+	_poser(0, ici)
+	await _glisser(0, ici, ici + Vector2(0, -100))
+	t._verifier(await _jusqu_a(func(): return _bouton("Grimper") != null, 4.0), "téléphone : devant une façade, pas de bouton « Grimper »")
+	await _toucher_bouton("Grimper", 1)
+	await _attendre(1.6)
+	var haut: float = joueur.global_position.y - Relief.hauteur(joueur.global_position.x, joueur.global_position.z)
+	t._verifier(joueur.grimpe and haut > 1.8, "téléphone : le joystick ne fait pas grimper (%.1f m)" % haut)
+	t._verifier(_bouton("Sauter") == null and _bouton("Grimper") == null, "téléphone : accroché, le bouton dit encore autre chose que « Lâcher »")
+	_lever(0, ici + Vector2(0, -100))
+	await _attendre(0.5)
+	var arret: float = joueur.global_position.y
+	await _attendre(0.5)
+	t._verifier(absf(joueur.global_position.y - arret) < 0.02, "téléphone : sans toucher au joystick, il bouge sur le mur")
+	# Vers le bas du joystick, il redescend.
+	_poser(0, ici)
+	await _glisser(0, ici, ici + Vector2(0, 100))
+	await _attendre(0.5)
+	t._verifier(joueur.global_position.y < arret - 0.3, "téléphone : le joystick ne fait pas redescendre")
+	_lever(0, ici + Vector2(0, 100))
+	await _toucher_bouton("Lâcher", 1)
+	t._verifier(not joueur.grimpe, "téléphone : « Lâcher » ne lâche pas")
+	await _attendre(1.2)
+	t._verifier(joueur.is_on_floor() and (_bouton("Sauter") != null or _bouton("Grimper") != null), "téléphone : le bouton « Sauter » ne revient pas")
+	esc.lacher()
+
+
 ## De la première réplique de Pixel à la dernière, réponses comprises, sans autre chose que le doigt.
 func _parler() -> void:
-	joueur.global_position = Vector3(300.5, 0.1, -80.5)
+	joueur.global_position = Relief.au_sol(Vector3(300.5, 0, -80.5), 0.1)
 	await _attendre(0.3)
 	t._verifier(_bouton("Action") != null, "téléphone : pas de bouton « Action »")
 	joueur.global_position = (h.pnj["pixel"] as Node3D).global_position + Vector3(1.6, 0.1, 0)
@@ -247,7 +282,7 @@ func _panneaux() -> void:
 
 
 func _combat() -> void:
-	joueur.global_position = Vector3(300.5, 0.1, -80.5)
+	joueur.global_position = Relief.au_sol(Vector3(300.5, 0, -80.5), 0.1)
 	await _attendre(0.3)
 	await _toucher_bouton("Se battre")
 	await _attendre(0.7)

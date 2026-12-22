@@ -9,6 +9,7 @@ const Perso := preload("res://scripts/personnage.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Tas := preload("res://scripts/maillage.gd")
+const Relief := preload("res://scripts/relief.gd")
 
 ## Couche physique des combattants : le roi les bouscule, sa caméra passe à travers.
 const COUCHE := 4
@@ -273,8 +274,8 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3(vitesse.x, velocity.y, vitesse.y)
 		_recul = _recul.move_toward(Vector3.ZERO, 16.0 * delta)
 	# Filet de sécurité : on ne tombe pas sous la ville.
-	if global_position.y < -4.0:
-		global_position.y = 0.5
+	if Relief.dehors(global_position) and global_position.y < Relief.hauteur(global_position.x, global_position.z) - 3.0:
+		global_position = Relief.au_sol(global_position, 0.5)
 		velocity = Vector3.ZERO
 	_tourner(delta, voulue)
 	_animer()

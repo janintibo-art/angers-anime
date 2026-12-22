@@ -6,7 +6,7 @@ extends RefCounted
 const Qualite := preload("res://scripts/qualite.gd")
 const DOSSIER := "res://modeles/"
 ## Animations de la cinématique, jouées une seule fois.
-const UNE_FOIS := ["boire", "vertige", "chute", "regarder", "degainer", "frapper", "touche", "siffler", "tendre",
+const UNE_FOIS := ["hisser", "franchir", "atterrir", "boire", "vertige", "chute", "regarder", "degainer", "frapper", "touche", "siffler", "tendre",
 	"poing_d", "poing_g", "encaisser"]
 ## Gestes ajoutés sans refaire les modèles : ceux du roi (outils/blender/roi_gestes.py), et ceux
 ## que partagent tous les personnages anime, qui ont le même squelette (outils/blender/gestes.py).

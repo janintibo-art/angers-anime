@@ -4,9 +4,12 @@ render_mode cull_back, specular_disabled;
 // Ombrage toon (aplats) + détails dessinés des façades.
 // UV  : x = position le long du mur (m), y = hauteur du haut du mur (m)
 // UV2 : x = style + 256 * (famille + 8 * (cote + 4 * graine)), y = longueur du mur (m)
+// CUSTOM0 : direction du contour, puis w = niveau du rez-de-chaussée ; CUSTOM1 : x, y = le sol aux deux bouts
+// du mur, compté depuis ce niveau (murs de la ville seulement, voir `avec_niveau`).
 // Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi, 6 moellon, 7 barre d'habitation.
 // Côtés : 0 rue, 1 pignon aveugle, 2 cour.
-// Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 12 face de lucarne (seul), 20 tenture d'intérieur (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés.
+// Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ajouré (seul), 12 face de lucarne (seul), 20 tenture d'intérieur (seul), 16 lucarnes, 32 ardoise, 64 route, 128 pavés
+// (avec la famille 1 : pavage qui suit le relief, UV2.y = sa raideur ; trop raide pour des pavés, ce sont des marches).
 
 uniform vec3 couleur_ombre : source_color = vec3(0.66, 0.68, 0.90);
 uniform float douceur : hint_range(0.001, 0.3) = 0.04;
@@ -19,6 +22,8 @@ uniform bool balcons = true;
 uniform float vent = 0.0;
 // Hauteur du sol de l'objet : 0 pour la ville, l'altitude de la pièce pour un intérieur.
 uniform float niveau_sol = 0.0;
+// Murs de la ville : chaque bâtiment dit son niveau, et le sol devant ses murs.
+uniform bool avec_niveau = false;
 // Matière peinte (grain, taches, coulures) : 0 sans, 1 pour la ville et les salles.
 uniform float matiere = 0.0;
 // Personnages de Blender : leurs couleurs sont linéaires, alors que le rendu des téléphones et
@@ -33,6 +38,8 @@ varying float distance_vue;
 varying flat float code_plat;
 varying vec3 normale_monde;
 varying float feuillage;
+varying float niveau;
+varying flat vec2 sol_mur;
 
 float hash1(float n) {
 	return fract(sin(n * 12.9898) * 43758.5453);
@@ -227,6 +234,8 @@ void vertex() {
 	// précision sur les murs vus de biais et les détails se mélangeaient.
 	code_plat = UV2.x;
 	pos_monde = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	niveau = avec_niveau ? CUSTOM0.w : niveau_sol;
+	sol_mur = avec_niveau ? CUSTOM1.xy : vec2(0.0);
 	if (vent > 0.0) {
 		// Arbres : chacun a sa teinte de vert, que seul le feuillage prend (UV.x vaut 0 sur le tronc).
 		COLOR.rgb *= mix(vec3(1.0), INSTANCE_CUSTOM.rgb, UV.x);
@@ -278,7 +287,7 @@ void fragment() {
 			c = couleur_bande * (0.95 + 0.06 * hash2(floor(bl))) * (1.0 - 0.12 * joint * pres);
 		}
 		float cm = uc / 6.5;
-		float ym = (yc - 5.2) / 1.7;
+		float ym = (yc - niveau - 5.2) / 1.7;
 		if (ym > 0.0 && ym < 1.0 && hash1(floor(cm) * 1.37) > 0.45) {
 			float dxm = abs(fract(cm) - 0.5) * 6.5;
 			if (dxm < 0.09) {
@@ -287,7 +296,7 @@ void fragment() {
 				c = couleur_bande * 0.92;
 			}
 		}
-		c *= mix(0.86, 1.03, smoothstep(0.0, 14.0, yc));
+		c *= mix(0.86, 1.03, smoothstep(0.0, 14.0, yc - niveau));
 	}
 	if (feuillage > 0.5) {
 		// Feuillage façon anime : dessous sombre, dessus clair, touffes éclairées.
@@ -371,12 +380,12 @@ void fragment() {
 	if (proche < 1.0 && vertical > 0.5 && (style & 1) != 0 && cote != 1) {
 		// De loin, une façade garde la trace de ses fenêtres, allumées la nuit : elles se fondent
 		// dans le mur avant de scintiller.
-		vec2 q = vec2(UV.x / 3.0, (pos_monde.y - niveau_sol) / 3.1);
+		vec2 q = vec2(UV.x / 3.0, (pos_monde.y - niveau) / 3.1);
 		float net = 1.0 - smoothstep(0.25, 0.7, max(large_pixel.x / 3.0, large_pixel.y / 3.1));
 		vec2 demi = famille == 3 ? vec2(0.47, 0.29) : vec2(0.23, 0.27);
 		vec2 bord = max(large_pixel / vec2(6.0, 6.2), vec2(0.01));
 		vec2 e = 1.0 - smoothstep(demi - bord, demi + bord, abs(fract(q) - vec2(0.5, 0.56)));
-		float dessous = step(pos_monde.y, UV.y - 0.7);
+		float dessous = step(pos_monde.y - niveau, UV.y - 0.7);
 		float fenetre = mix(famille == 3 ? 0.54 : 0.25, e.x * e.y, net) * dessous;
 		float allume = mix(0.45, step(0.55, hash2(floor(q) + graine)), net);
 		vec3 loin = mix(c, c * vec3(0.48, 0.60, 0.78), fenetre * 0.9);
@@ -386,7 +395,7 @@ void fragment() {
 	}
 	if (style != 0 && proche > 0.0) {
 		vec3 detail = c;
-		float y = pos_monde.y - niveau_sol;
+		float y = pos_monde.y - niveau;
 		float y_haut = UV.y;
 		float longueur = UV2.y;
 		float u = UV.x;
@@ -430,10 +439,15 @@ void fragment() {
 			float cu = u / cellule;
 			float idx = floor(cu);
 			float fx = fract(cu);
-			float etage = floor(y / h_etage);
+			// Rue en pente : le trottoir devant cette travée, et l'étage qui y sert de rez-de-chaussée. Les
+			// étages restent d'équerre ; entre le trottoir et le rez-de-chaussée, c'est le soubassement.
+			float trottoir = mix(sol_mur.x, sol_mur.y, (idx + 0.5) / n);
+			float rdc = floor(trottoir / h_etage + 0.8);
+			float vrai_etage = floor(y / h_etage);
+			float etage = vrai_etage - rdc;
 			float fy = fract(y / h_etage);
 			bool dans = y < y_haut - 1.0;
-			float g = hash1(graine * 7.13 + idx * 1.7 + etage * 3.1);
+			float g = hash1(graine * 7.13 + idx * 1.7 + vrai_etage * 3.1);
 			float x0 = 0.5 - largeur_f * 0.5;
 			float x1 = 0.5 + largeur_f * 0.5;
 			float kv = hash1(graine * 1.9);
@@ -499,8 +513,10 @@ void fragment() {
 				}
 			}
 			// Soubassement et corniche.
-			if (famille != 3 && y < 0.8) {
-				detail = c * 0.8;
+			if (famille != 3 && y < rdc * h_etage + 0.8) {
+				detail = rdc * h_etage - trottoir > 0.7 && famille != 7 && y < rdc * h_etage ? moellon(vec2(u, y), graine) * 0.92 : c * 0.8;
+			} else if (etage < 0.0) {
+				detail = c * 0.72;
 			}
 			if (y > y_haut - 0.55 && y < y_haut - 0.2) {
 				detail = ((famille == 2 || famille == 6) ? vec3(0.88, 0.84, 0.76) : c * 0.82);
@@ -508,7 +524,15 @@ void fragment() {
 				detail = c * 0.9;
 			}
 
-			if (dans && bandes && etage >= 1.0) {
+			bool commerce = (st & 2) != 0;
+			bool garage = a_garage && idx == garage_idx;
+			if (etage < 1.0 && (commerce || idx == porte_idx || garage)) {
+				// Vitrines et portes se comptent depuis le trottoir.
+				fy = (y - trottoir) / h_etage;
+			}
+			if (dans && etage < 0.0 && (famille == 3 || famille == 7)) {
+				detail = c * 0.72;
+			} else if (dans && bandes && etage >= 1.0) {
 				// Grand immeuble : bandes de balcons en béton et loggias dans l'ombre.
 				vec3 garde = hash1(graine * 9.1) > 0.6 ? mix(vec3(0.30, 0.62, 0.66), vec3(0.93, 0.56, 0.30), step(0.5, hash1(graine * 8.3))) : c * 1.03;
 				if (fy < 0.30) {
@@ -547,7 +571,7 @@ void fragment() {
 					detail = allege;
 				}
 			} else if (dans) {
-				if (etage < 1.0 && (st & 2) != 0) {
+				if (etage < 1.0 && commerce) {
 					// Vitrine, store rayé ou enseigne.
 					float k = hash1(graine + idx * 0.37);
 					vec3 store = k < 0.25 ? vec3(0.80, 0.26, 0.30) : (k < 0.5 ? vec3(0.22, 0.45, 0.66) : (k < 0.75 ? vec3(0.25, 0.55, 0.35) : vec3(0.95, 0.70, 0.25)));
@@ -611,13 +635,13 @@ void fragment() {
 						if (abs(dxp - 0.72) < 0.07 && abs(yp - 0.45) < 0.02 && !cochere) {
 							detail = vec3(0.85, 0.72, 0.35);
 						}
-						if (y < 0.16) {
+						if (fy * h_etage < 0.16) {
 							detail = c * 0.72;
 						}
 					} else if (dxp < 1.0 + 0.09 / demi * 0.5 && yp < 1.06) {
 						detail = (famille == 2 || famille == 6) ? vec3(0.90, 0.86, 0.78) : c * 0.84;
 					}
-				} else if (etage < 1.0 && a_garage && idx == garage_idx) {
+				} else if (etage < 1.0 && garage) {
 					// Porte de garage à lames.
 					if (boite(vec2(fx, fy), vec2(0.1, 0.0), vec2(0.9, 0.7)) > 0.5) {
 						float kg = hash1(graine * 23.9);
@@ -625,6 +649,12 @@ void fragment() {
 						detail = tole * (0.92 + 0.08 * step(0.5, fract(fy * 14.0)));
 					} else if (boite(vec2(fx, fy), vec2(0.07, 0.0), vec2(0.93, 0.74)) > 0.5) {
 						detail = c * 0.8;
+					}
+				} else if (etage < 0.0) {
+					// Le soupirail de la cave, quand le soubassement est assez haut.
+					float sous = rdc * h_etage - y;
+					if (rdc * h_etage - trottoir > 1.2 && abs(fx - 0.5) * cellule < 0.42 && sous > 0.35 && sous < 0.80) {
+						detail = fract(fx * cellule * 6.0) < 0.22 ? vec3(0.34, 0.34, 0.38) : vec3(0.13, 0.13, 0.17);
 					}
 				} else {
 					float haut_f = famille == 4 ? 0.9 : 0.84;
@@ -702,20 +732,20 @@ void fragment() {
 					}
 				}
 				// Balcon filant sur toute la façade, porté par des consoles.
-				if (filant && etage == etage_filant) {
+				if (filant && vrai_etage == etage_filant) {
 					if (fy < 0.035) {
 						detail = c * 0.76;
 					}
-				} else if (filant && etage == etage_filant - 1.0 && fy > 0.9 && abs(abs(fx - 0.5) - 0.38) < 0.035) {
+				} else if (filant && vrai_etage == etage_filant - 1.0 && fy > 0.9 && abs(abs(fx - 0.5) - 0.38) < 0.035) {
 					detail = c * 0.74;
 				}
 				// Descente de gouttière en zinc.
-				if (cote != 1 && hash1(graine * 19.9) > 0.45 && longueur > 5.0 && famille != 3 && abs(u - cellule) < 0.055 && y < y_haut - 0.5 && (y > h_etage || (st & 2) == 0)) {
+				if (cote != 1 && hash1(graine * 19.9) > 0.45 && longueur > 5.0 && famille != 3 && abs(u - cellule) < 0.055 && y < y_haut - 0.5 && (etage >= 1.0 || !commerce)) {
 					detail = vec3(0.52, 0.56, 0.62) * (1.0 - 0.25 * step(fract(y / 1.8), 0.05));
 				}
 			}
 			// Lumière : façade plus sombre au pied, plus claire en haut, ombre sous la corniche et sous le balcon.
-			detail *= mix(0.90, 1.04, smoothstep(0.0, 9.0, y));
+			detail *= mix(0.90, 1.04, smoothstep(0.0, 9.0, y - mix(sol_mur.x, sol_mur.y, u / longueur)));
 			if (cote != 1 && famille != 3 && famille != 7 && y > y_haut - 0.95 && y < y_haut - 0.35) {
 				detail *= mix(0.80, 1.0, (y_haut - 0.35 - y) / 0.6);
 			}
@@ -756,9 +786,10 @@ void fragment() {
 			if (y > y_haut - 1.0) {
 				detail = c * (y > y_haut - 0.45 ? 0.82 : (fract(u / 0.7) < 0.45 ? 0.72 : 0.95));
 			}
-			if (portail && y < 7.6) {
+			float parvis = mix(sol_mur.x, sol_mur.y, (decal + (floor(n * 0.5) + 0.5) * cellule) / longueur);
+			if (portail && y - parvis < 7.6) {
 				// Portail : voussures, tympan et vantaux de bois ferrés.
-				float yp = y / 6.4;
+				float yp = (y - parvis) / 6.4;
 				float dp = dx / 0.3;
 				float arc = yp < 0.6 ? 1.0 : step(dp, sqrt(max(1.0 - pow((yp - 0.6) / 0.4, 2.0), 0.0)));
 				float arc_ext = yp < 0.6 ? step(dp, 1.22) : step(dp, 1.22 * sqrt(max(1.0 - pow((yp - 0.6) / 0.46, 2.0), 0.0)));
@@ -848,7 +879,12 @@ void fragment() {
 			vec2 f = fract(p);
 			float joint = step(f.x, 0.07) + step(f.y, 0.07);
 			float teinte = hash2(floor(p));
-			detail *= (0.96 + 0.06 * teinte) * (1.0 - 0.1 * clamp(joint, 0.0, 1.0));
+			float pave = (0.96 + 0.06 * teinte) * (1.0 - 0.1 * clamp(joint, 0.0, 1.0));
+			// Des marches : le nez éclairé, l'ombre de la suivante au pied.
+			float marche = fract(pos_monde.y / 0.16);
+			float net = 1.0 - smoothstep(0.25, 0.8, large_pixel.y / 0.16);
+			float escalier = mix(0.92, marche > 0.76 ? 1.07 : (marche < 0.18 ? 0.68 : 0.93), net);
+			detail *= mix(pave, escalier, famille == 1 ? smoothstep(0.195, 0.21, longueur) : 0.0);
 		}
 		c = mix(c, detail, proche);
 	}

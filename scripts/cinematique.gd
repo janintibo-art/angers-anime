@@ -14,6 +14,7 @@ const Sons := preload("res://scripts/sons.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Relief := preload("res://scripts/relief.gd")
 
 ## Mis à vrai par les tests automatiques, et après la première lecture (F2 recharge la scène).
 static var desactive := false
@@ -334,13 +335,13 @@ static func pres_de_la_statue(p_joueur: CharacterBody3D, statues: Array) -> Arra
 				voisins += 1
 		if voisins > voisins_max:
 			voisins_max = voisins
-			meilleure = Vector3(float(a[0]), 0, float(a[1]))
+			meilleure = Relief.au_sol(Vector3(float(a[0]), 0, float(a[1])))
 	if meilleure == Vector3.ZERO:
 		return []
 	for rayon in [7.0, 9.0, 12.0, 16.0]:
 		for k in 16:
 			var angle := TAU * k / 16.0
-			var p: Vector3 = meilleure + Vector3(cos(angle), 0, sin(angle)) * float(rayon)
+			var p := Relief.au_sol(meilleure + Vector3(cos(angle), 0, sin(angle)) * float(rayon))
 			if p_joueur.call("_place_libre", p):
 				return [p + Vector3(0, 0.2, 0), meilleure]
 	return []

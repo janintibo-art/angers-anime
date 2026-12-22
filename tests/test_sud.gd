@@ -5,11 +5,12 @@ extends RefCounted
 ## --part=0/2 : les parties « murs » et « roche » ne prennent qu'un lieu sur deux.
 
 const Reseau := preload("res://scripts/reseau.gd")
+const Relief := preload("res://scripts/relief.gd")
 const Transports := preload("res://tests/test_transports.gd")
 
-const RALLIEMENT := Vector3(300.5, 0.1, -80.5)
 const PORTEE_A_PIED := 60.0
 
+var RALLIEMENT := Relief.au_sol(Vector3(300.5, 0, -80.5), 0.1)
 var t: Node             # test_auto.gd
 var h: Node             # l'histoire
 var s: CanvasLayer      # la survie
@@ -49,7 +50,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 
 ## Pose le roi près d'un point du sud, comme à la fin d'un trajet : le quartier se bâtit d'abord.
 func _aller(p: Vector3) -> void:
-	await aides._poser_le_roi(aides._a_cote(p, 1.5))
+	await aides._poser_le_roi(aides._a_cote(Relief.au_sol(p), 1.5))
 	t.principal.arriver()
 	await aides._attendre(0.2)
 
@@ -97,7 +98,8 @@ func _quartiers() -> void:
 		lieux += 1
 		await joueur.aller_au_lieu(i)
 		await _verifier_le_quartier(r[0])
-		t._verifier(joueur.global_position.y > 20.0 if r[0] == "La Roche de Mûrs" else joueur.global_position.y < 1.0, "%s : le roi arrive à %.1f m du sol" % [r[0], joueur.global_position.y])
+		t._verifier(absf(_au_dessus_du_sol()) < 1.0, "%s : le roi arrive à %.1f m du sol" % [r[0], _au_dessus_du_sol()])
+		t._verifier(r[0] != "La Roche de Mûrs" or joueur.global_position.y > 26.0, "la Roche de Mûrs n'est plus qu'à %.1f m" % joueur.global_position.y)
 		t._verifier(Vector2(joueur.global_position.x - r[1], joueur.global_position.z - r[2]).length() < 62.0, "%s : le roi arrive trop loin" % r[0])
 		# Il voit loin tout de suite, comme à la descente d'un bus après un long sommeil.
 		secteurs.batir(joueur.global_position, secteurs.portee, 900.0)
@@ -139,8 +141,12 @@ func _part() -> PackedStringArray:
 	return PackedStringArray(["0", "1"])
 
 
-## Partout sur la Roche de Mûrs, le roi court dans quatre directions : la pente ne doit jamais l'arrêter.
-## Un arbre, un rang de vigne ou une pierre, si.
+func _au_dessus_du_sol() -> float:
+	return joueur.global_position.y - Relief.hauteur(joueur.global_position.x, joueur.global_position.z)
+
+
+## Partout sur la Roche de Mûrs, le roi court dans quatre directions : seule la falaise l'arrête. Une pente de
+## moins de 40°, jamais ; un arbre, un rang de vigne ou une pierre, si.
 func _roche() -> void:
 	await _aller(Vector3(848.0, 0, 7484.0))
 	secteurs.batir(joueur.global_position, 320.0)
@@ -153,9 +159,8 @@ func _roche() -> void:
 			if n % int(part[1]) != int(part[0]):
 				continue
 			for k in 4:
-				var p := Vector3(x, 0, z)
-				p.y = secteurs.relief(joueur.get_world_3d(), p)
-				if p.y < 0.3 or not joueur._place_libre(p):
+				var p := Relief.au_sol(Vector3(x, 0, z))
+				if rad_to_deg(Relief.normale(x, z).angle_to(Vector3.UP)) > 36.0 or not joueur._place_libre(p):
 					continue
 				joueur.global_position = p + Vector3(0, 0.1, 0)
 				joueur.velocity = Vector3.ZERO
@@ -165,7 +170,10 @@ func _roche() -> void:
 				var seule := joueur.get_slide_collision_count() > 0
 				for c in joueur.get_slide_collision_count():
 					seule = seule and (joueur.get_slide_collision(c).get_collider() as Node).is_in_group("relief")
-				t._verifier(fait > 3.0 or not seule, "Roche : parti de %s vers %d, le roi s'arrête au bout de %.1f m en %s" % [p, k, fait, joueur.global_position])
+				if fait < 3.0 and seule:
+					var devant := joueur.global_position - Basis(Vector3.UP, joueur.lacet).z * 0.6
+					var pente := rad_to_deg(atan((Relief.hauteur(devant.x, devant.z) - Relief.hauteur(joueur.global_position.x, joueur.global_position.z)) / 0.6))
+					t._verifier(pente > 40.0, "Roche : parti de %s vers %d, le roi s'arrête au bout de %.1f m en %s devant une pente de %.0f°" % [p, k, fait, joueur.global_position, pente])
 
 
 ## Le roi fonce dans les murs du sud, dans huit directions, depuis des arrêts et des places de taxis.
@@ -196,7 +204,7 @@ func _bords() -> void:
 			["les rails", Vector3(63.0, 0, 800.0), Vector3(74.0, 0, 892.0)]]:
 		await aides._batir(trajet[1])
 		await aides._batir(trajet[2])
-		joueur.global_position = trajet[1] + Vector3(0, 0.1, 0)
+		joueur.global_position = Relief.au_sol(trajet[1], 0.1)
 		joueur.velocity = Vector3.ZERO
 		var dir: Vector3 = (trajet[2] - trajet[1]).normalized()
 		joueur.lacet = atan2(-dir.x, -dir.z)
@@ -209,12 +217,13 @@ func _bords() -> void:
 	for b in [[Vector3(region.end.x - 6.0, 0, 5000.0), Vector3.RIGHT], [Vector3(region.position.x + 6.0, 0, 5000.0), Vector3.LEFT],
 			[Vector3(2200.0, 0, region.end.y - 6.0), Vector3.BACK], [Vector3(1900.0, 0, region.position.y + 6.0), Vector3.FORWARD]]:
 		await aides._batir(b[0])
-		var place: Vector3 = b[0] if joueur._place_libre(b[0]) else aides._a_cote(b[0], 4.0)
+		var bord := Relief.au_sol(b[0])
+		var place: Vector3 = bord if joueur._place_libre(bord) else aides._a_cote(bord, 4.0)
 		await aides._poser_le_roi(place)
 		joueur.lacet = atan2(-b[1].x, -b[1].z)
 		await t._courir(3.0)
 		var p := joueur.global_position
-		t._verifier(region.grow(0.5).has_point(Vector2(p.x, p.z)) and p.y > -0.5, "le roi sort de la carte en %s" % p)
+		t._verifier(region.grow(0.5).has_point(Vector2(p.x, p.z)) and _au_dessus_du_sol() > -0.5, "le roi sort de la carte en %s" % p)
 
 
 ## Il y a du monde partout où le roi arrive, et les voitures roulent.
@@ -222,7 +231,7 @@ func _vie() -> void:
 	for nom in ["La Roseraie", "Château des Ponts-de-Cé", "Église d'Érigné", "Église de la Madeleine"]:
 		for r in joueur.reperes:
 			if r[0] == nom:
-				await _aller(Vector3(r[1], 0, r[2]) if joueur._place_libre(Vector3(r[1], 0, r[2])) else Vector3(r[1] + 30.0, 0, r[2]))
+				await _aller(Vector3(r[1], 0, r[2]) if joueur._place_libre(Relief.au_sol(Vector3(r[1], 0, r[2]))) else Vector3(r[1] + 30.0, 0, r[2]))
 		await aides._attendre(1.0)
 		var ici := joueur.global_position
 		var pres: int = vie.mobiles.filter(func(m): return m.sorte == "passant" and m.noeud.global_position.distance_to(ici) < 260.0).size()
@@ -432,11 +441,12 @@ func _domaine() -> void:
 	t._verifier(s.argent == avant + int(dom.fiche["prime"]), "la visite se paie deux fois")
 
 
-## Le vrai sentier de la Roche, de la route jusqu'au belvédère.
-const SENTIER := [Vector2(899, 7474), Vector2(897, 7466), Vector2(893, 7455), Vector2(884, 7450.5), Vector2(830, 7448.5),
-	Vector2(795, 7444), Vector2(752.5, 7426), Vector2(765, 7419), Vector2(772, 7414)]
+## Du pied de la falaise, au bord de l'eau, jusqu'au belvédère : à pied, on fait le tour par l'ouest.
+const SENTIER := [Vector2(781, 7392), Vector2(779, 7394), Vector2(704, 7394), Vector2(699, 7399), Vector2(635, 7402), Vector2(597, 7441),
+	Vector2(597, 7457), Vector2(610, 7470), Vector2(611, 7481), Vector2(620, 7490), Vector2(626, 7490), Vector2(647, 7477),
+	Vector2(684, 7477), Vector2(721, 7440), Vector2(750, 7439), Vector2(761, 7430), Vector2(778, 7428), Vector2(781, 7424)]
 
-## La Roche se découvre d'en haut : au pied, René le fait remarquer, puis il monte par le sentier.
+## La Roche se découvre d'en haut : au pied, René le fait remarquer, puis il monte.
 func _gravir(dom: Node) -> void:
 	await _aller(Vector3(SENTIER[0].x, 0, SENTIER[0].y))
 	t._verifier(await aides._jusqu_a(func(): return h.bandeau.text == dom.fiche["en_bas"], 20.0), "au pied de la Roche, on lit « %s »" % h.bandeau.text)
@@ -457,7 +467,7 @@ func _gravir(dom: Node) -> void:
 			break
 	Input.action_release(&"avant")
 	Input.action_release(&"courir")
-	t._verifier(joueur.global_position.y > 22.0, "le belvédère est à %.1f m" % joueur.global_position.y)
+	t._verifier(joueur.global_position.y > 37.0, "le belvédère est à %.1f m" % joueur.global_position.y)
 
 
 ## La partie enregistrée au sud reprend au sud, sur un sol et entre des murs.
