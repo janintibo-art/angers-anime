@@ -6,26 +6,21 @@ extends CanvasLayer
 ## nom de ce qu'on peut faire (« Parler », « Monter »…) dès que quelque chose est à portée ; une
 ## étiquette au-dessus dit avec qui ou avec quoi. Poings levés, il laisse sa place à « Frapper »,
 ## et « Parer » vient au-dessus de « Sauter » (equipement.gd et bagarre.gd les posent ici).
-## En haut à droite, une rangée : se battre, sac, journal, et le menu des outils de visite.
+## En haut à droite, une rangée de dessins : se battre, puis les quatre pages du menu du roi (menu_roi.gd).
 ##
 ## Attention : project.godot coupe la conversion du doigt en clic de souris (sinon le joystick
 ## cliquerait). Les boutons de Godot répondent au doigt tout seuls, plusieurs à la fois ; mais ce
 ## qui lit les événements à la main (dialogue.gd, cinematique.gd) doit écouter
 ## InputEventScreenTouch, sinon il reste sourd sur un téléphone. Voir tests/test_tactile.gd.
 
-signal camera_libre_demandee
-signal lieu_suivant_demande
-signal ambiance_demandee
 signal action_demandee
-signal noms_demandes
-signal son_demande
-signal reglages_demandes
-signal photo_demandee
+signal menu_demande(page: String)
 ## Le trou de la caméra a changé de côté : ce qui est dans les coins s'écarte d'autant.
 signal marges_changees(gauche: float, droite: float)
 
 const Apparence := preload("res://scripts/apparence.gd")
 const RAYON := 110.0
+const COTE_BARRE := 80.0
 ## Un saut demandé en l'air ne part pas à l'atterrissage : au-delà de ce délai (ms), il est oublié.
 const SAUT_VALABLE := 250
 ## Quand le premier mot ne suffit pas à dire l'action.
@@ -51,7 +46,6 @@ var _sauter: Button
 var _voyage := false          # à bord : ni marche ni saut
 var _action: Button
 var _etiquettes: VBoxContainer
-var _menu: GridContainer
 var _propose := ""
 var _prochaine_mesure := 0
 
@@ -82,31 +76,13 @@ func _ready() -> void:
 	_etiquettes.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(_etiquettes)
 	rangee = HBoxContainer.new()
-	_coin(rangee, 1.0, 0.0, Rect2(-700, 104, 670, 62))
+	_coin(rangee, 1.0, 0.0, Rect2(-700, 104, 684, COTE_BARRE))
 	rangee.alignment = BoxContainer.ALIGNMENT_END
-	rangee.add_theme_constant_override("separation", 10)
+	rangee.add_theme_constant_override("separation", 8)
 	rangee.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	zone.add_child(rangee)
-	bouton_barre("Menu", basculer_menu, 0)
-	_menu = GridContainer.new()
-	_menu.columns = 2
-	_coin(_menu, 1.0, 0.0, Rect2(-470, 178, 440, 278))
-	_menu.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_menu.add_theme_constant_override("h_separation", 10)
-	_menu.add_theme_constant_override("v_separation", 10)
-	_menu.visible = false
-	zone.add_child(_menu)
-	for outil in [["Réglages", reglages_demandes], ["Photo", photo_demandee], ["Lieu suivant", lieu_suivant_demande], ["Caméra libre", camera_libre_demandee],
-			["Heure et temps", ambiance_demandee], ["Noms des lieux", noms_demandes], ["Son", son_demande]]:
-		var b := _bouton_texte(outil[0], func() -> void: (outil[1] as Signal).emit())
-		b.custom_minimum_size = Vector2(215, 62)
-		_menu.add_child(b)
-	# Dans la case qui reste : de quoi dire quelle version on est en train d'essayer.
-	var version := Label.new()
-	version.text = "Version %s" % ProjectSettings.get_setting("application/config/version", "?")
-	version.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	Apparence.sur_l_image(version, 22)
-	_menu.add_child(version)
+	for p in [["Menu", "regne", "trone"], ["Quêtes", "quetes", "quetes"], ["Carte", "carte", "carte"], ["Sac", "sac", "besace"]]:
+		bouton_barre(p[0], func() -> void: menu_demande.emit(p[1]), rangee.get_child_count(), p[2])
 	_mesurer()
 	relacher()
 
@@ -125,10 +101,17 @@ func bouton_rond(texte: String, diametre: float, milieu: Vector2, action: Callab
 	return b
 
 
-## Un bouton de la rangée du haut ; `rang` se compte depuis la droite.
-func bouton_barre(texte: String, action: Callable, rang: int) -> Button:
+## Un bouton de la rangée du haut, son dessin et son nom dessous ; `rang` se compte depuis la droite.
+func bouton_barre(texte: String, action: Callable, rang: int, dessin: String) -> Button:
 	var b := _bouton_texte(texte, action)
-	b.custom_minimum_size = Vector2(112, 62)
+	b.custom_minimum_size = Vector2(COTE_BARRE + 6.0, COTE_BARRE)
+	b.icon = Apparence.objet(dessin)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+	b.add_theme_font_size_override("font_size", 17)
+	b.add_theme_constant_override("h_separation", -2)
+	b.add_theme_constant_override("icon_max_width", 46)
 	b.set_meta("rang", rang)
 	var avant := rangee.get_children().filter(func(v: Node) -> bool: return int(v.get_meta("rang")) > rang).size()
 	rangee.add_child(b)
@@ -194,7 +177,6 @@ func _rond(taille: float, image: String) -> Panel:
 ## sont sortis, un autre bouton prend sa place.
 func proposer(action: String, frappe := false) -> void:
 	_action.visible = not frappe
-	_etiquettes.visible = not _menu.visible
 	_etiquettes.offset_right = -196.0 if frappe else -38.0   # « Parer » est au-dessus de « Sauter »
 	_etiquettes.offset_left = _etiquettes.offset_right - 382.0
 	if action == _propose:
@@ -215,17 +197,6 @@ static func verbe(action: String) -> String:
 	if v == "se" and mots.size() > 1:
 		v += " " + mots[1]
 	return v[0].to_upper() + v.substr(1)
-
-
-func basculer_menu() -> void:
-	_menu.visible = not _menu.visible
-
-
-## Referme le menu ; faux s'il ne l'était pas déjà.
-func fermer_menu() -> bool:
-	var ouvert := _menu.visible
-	_menu.visible = false
-	return ouvert
 
 
 ## Première partie : deux mots posés sur l'écran, qui s'effacent tout seuls.
@@ -260,7 +231,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_eclat(1.0)
 			elif event.position.x >= get_viewport().get_visible_rect().size.x * 0.45 and _doigt_regard == -1:
 				_doigt_regard = event.index
-				_menu.visible = false
 		elif event.index == _doigt_joystick:
 			_reposer()
 		elif event.index == _doigt_regard:
@@ -306,7 +276,6 @@ func montrer(oui: bool) -> void:
 	if visible == oui:
 		return
 	visible = oui
-	_menu.visible = false
 	relacher()
 
 
@@ -340,6 +309,11 @@ func ecarter(m: Vector2) -> void:
 	marges_changees.emit(m.x, m.y)
 	if _doigt_joystick == -1:
 		_reposer()
+
+
+## Où les repères de l'écran peuvent se tenir : la place prise à gauche, en haut, à droite et en bas par les boutons.
+static func cadre() -> Vector4:
+	return Vector4(60, 212, 420, 170) if actif() else Vector4(60, 130, 60, 170)
 
 
 ## Largeur à laisser libre à gauche et à droite (trou de la caméra), dans les mesures du jeu.

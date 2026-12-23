@@ -3,10 +3,11 @@ extends Node
 ## Tous les sons sont fabriqués par outils/sons/fabriquer_sons.py (synthèse, donc libres de droits).
 ## Les voix enregistrées, quand elles existent, sont dans sons/voix/<empreinte>.ogg, où l'empreinte
 ## vient du nom du personnage et de sa réplique (voir empreinte()). Sinon le personnage « babille ».
-## Touche M : couper ou remettre le son.
+## Touche F4 : couper ou remettre le son. La force de chaque sorte de son se règle dans le menu « Réglages ».
 
 const Relief := preload("res://scripts/relief.gd")
 const Perso := preload("res://scripts/personnage.gd")
+const Qualite := preload("res://scripts/qualite.gd")
 const DOSSIER := "res://sons/"
 const BUS := {"Musique": -11.0, "Bruits": -5.0, "Voix": -1.0}
 ## Voix de babil (grave, moyen, aigu, tres_aigu) et hauteur pour chaque personnage.
@@ -79,7 +80,7 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 			var i := AudioServer.bus_count - 1
 			AudioServer.set_bus_name(i, nom)
 			AudioServer.set_bus_send(i, "Master")
-		AudioServer.set_bus_volume_db(AudioServer.get_bus_index(nom), BUS[nom])
+	regler_les_volumes()
 	var bus_voix := AudioServer.get_bus_index("Voix")
 	if AudioServer.get_bus_effect_count(bus_voix) == 0:
 		AudioServer.add_bus_effect(bus_voix, AudioEffectSpectrumAnalyzer.new())
@@ -108,6 +109,17 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 	_voix.finished.connect(_ligne_suivante)
 	add_child(_voix)
 	_sources_fixes()
+
+
+## À zéro, la sorte se tait pour de bon.
+static func regler_les_volumes() -> void:
+	Qualite.actuel()      # lit les réglages, si ce n'est pas déjà fait
+	for nom in BUS:
+		var i := AudioServer.get_bus_index(nom)
+		if i >= 0:
+			var force := int(Qualite.sons[nom]) / 10.0
+			AudioServer.set_bus_mute(i, force <= 0.0)
+			AudioServer.set_bus_volume_db(i, BUS[nom] + linear_to_db(maxf(force * force, 0.001)))
 
 
 ## Le roulement du tram suit chaque rame ; les fontaines clapotent là où la carte en place.
@@ -344,6 +356,8 @@ func _articuler(delta: float) -> void:
 # --- Choix de la musique et de l'ambiance -------------------------------------------
 
 func _piste_voulue() -> String:
+	if principal.get("accueil") != null:
+		return "musique_titre"
 	var cine := principal.get_node_or_null("Cinematique")
 	if cine and not cine.get("fini"):
 		return "musique_cinematique"
@@ -494,15 +508,14 @@ func _bruit_de_pas(allure: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	# La lettre écrite sur la touche : M change de place entre AZERTY et QWERTY.
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_M:
+	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_F4 and not event.alt_pressed:
 		basculer_son()
 
 
-## Coupe ou remet tout le son (touche M, ou le menu du téléphone).
+## Coupe ou remet tout le son (F4, ou le menu « Réglages »).
 func basculer_son() -> void:
 	var coupe := not AudioServer.is_bus_mute(0)
 	AudioServer.set_bus_mute(0, coupe)
 	var histoire := principal.get_node_or_null("Histoire") if principal else null
 	if histoire and histoire.has_method("annoncer"):
-		histoire.annoncer("Son %s%s" % ["coupé" if coupe else "remis", "" if principal.get("tactile") else " (touche M)"], 2.0)
+		histoire.annoncer("Son %s%s" % ["coupé" if coupe else "remis", "" if principal.get("tactile") else " (touche F4)"], 2.0)

@@ -336,7 +336,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _boutons() -> void:
-	_bouton_arme = survie.bouton_tactile("barre", "Dégainer", basculer, 3)
+	_bouton_arme = survie.bouton_tactile("barre", "Dégainer", basculer, [4, "epee"])
 	# À la place d'« Action », tant que les poings ou la lame sont sortis.
 	_bouton_coup = survie.bouton_tactile("rond", "Frapper", frapper, [164.0, Vector2(-276, -120)])
 

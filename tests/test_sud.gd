@@ -412,7 +412,7 @@ func _malaise() -> void:
 	t._verifier(not tr_._arret_proche(joueur.global_position).is_empty(), "le roi n'est pas à un arrêt")
 
 
-## Le tour du domaine : un mot de René dans chacun des dix lieux, le journal qui compte, et la prime.
+## Le tour du domaine : un mot de René dans chacun des dix lieux, le livre qui compte, et la prime.
 func _domaine() -> void:
 	var dom: Node = h.domaine
 	t._verifier(dom.lieux.size() == 10 and (dom.fiche["lieux"] as Dictionary).size() == 10, "le domaine compte %d lieux" % dom.lieux.size())
@@ -420,7 +420,7 @@ func _domaine() -> void:
 		h.faits.erase("domaine." + nom)
 	h.drapeaux.erase("domaine_vu")
 	h.quetes["Q01"] = "finie"
-	t._verifier(h._texte_journal().contains("Le tour du domaine : 0 lieu sur 10") and h._texte_journal().contains("bus 1480"), "le journal ne parle pas du domaine")
+	t._verifier((await t.lire_le_livre("quetes", "domaine")).contains("0 / 10"), "le livre ne parle pas du domaine")
 	var n := 0
 	for i in joueur.reperes.size():
 		var nom: String = joueur.reperes[i][0]
@@ -433,7 +433,7 @@ func _domaine() -> void:
 		n += 1
 		t._verifier(await aides._jusqu_a(func(): return dom.vu(nom), 12.0), "%s : le roi n'a rien à dire" % nom)
 		t._verifier(h.bandeau.text.begins_with("%s, %d sur 10\nRené : « " % [nom, n]), "%s : on lit « %s »" % [nom, h.bandeau.text])
-	t._verifier(h._texte_journal().contains("10 lieux sur 10") and not h._texte_journal().contains("Reste à voir"), "le journal ne compte pas les dix lieux")
+	t._verifier((await t.lire_le_livre("quetes", "domaine")).contains("10 / 10"), "le livre ne compte pas les dix lieux")
 	var avant: int = s.argent
 	t._verifier(await aides._jusqu_a(func(): return h.drapeaux.has("domaine_vu"), 14.0), "le tour du domaine ne finit pas")
 	t._verifier(s.argent == avant + int(dom.fiche["prime"]) and h.bandeau.text.contains("25,00 €"), "le promeneur ne paie pas la visite : %s" % h.bandeau.text)

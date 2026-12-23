@@ -123,33 +123,53 @@ func _morceau(x: float, z: float) -> Morceau:
 	return morceaux[cle]
 
 
+## Ce qu'on appelle entre deux étapes, avec la part déjà faite (0 à 1) : l'écran de chargement respire. Vide : d'une traite.
+var entre_deux := Callable()
+var _prochaine_pause := 0
+
+
 func construire(donnees: Dictionary) -> Node3D:
 	var racine := Node3D.new()
 	racine.name = "Ville"
 	for e in donnees.get("interieurs", []) + donnees.get("entrees", []):
 		entrees.append(Vector2(e["x"], e["z"]))
-	for p in donnees.get("prismes", []):
-		_prisme(p)
+	var prismes: Array = donnees.get("prismes", [])
+	for k in prismes.size():
+		_prisme(prismes[k])
+		if entre_deux.is_valid() and Time.get_ticks_msec() > _prochaine_pause:
+			await _pause(0.42 * k / prismes.size())
 	for t in donnees.get("toits", []):
 		_toit(t)
 	for t in donnees.get("toitures", []):
 		_toiture(t)
 	for f in donnees.get("fleches", []):
 		_fleche(f)
+	await _pause(0.48)
 	_poser_morceaux(racine)
+	await _pause(0.62)
 	racine.add_child(Relief.corps())
 	if Relief.charger():
 		_sols(racine, Relief.paquet.octets("centre"))
+	await _pause(0.70)
 	_arbres(racine, donnees.get("arbres", []))
+	await _pause(0.80)
 	mobilier.poser(racine, donnees)
+	await _pause(0.90)
 	_auvents(racine, donnees.get("auvents", []))
 	Monuments.poser(racine, donnees, mat_bati, reglages)
+	await _pause(1.0)
 	_reperes(racine, donnees.get("reperes", []))
 	racine.set_meta("reperes", donnees.get("reperes", []))
 	racine.set_meta("depart", donnees.get("depart", [0, 0]))
 	racine.set_meta("limites", donnees.get("limites", [-800, -600, 800, 600]))
 	racine.set_meta("lignes", donnees.get("lignes", {}))
 	return racine
+
+
+func _pause(part: float) -> void:
+	if entre_deux.is_valid():
+		await entre_deux.call(part)
+		_prochaine_pause = Time.get_ticks_msec() + 120
 
 
 ## Un carré des quartiers du sud, sous un nœud que personne ne voit encore. Peut tourner dans un

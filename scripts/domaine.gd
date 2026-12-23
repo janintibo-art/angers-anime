@@ -1,6 +1,6 @@
 extends Node
 ## Le tour du domaine : dix lieux à découvrir à pied, de La Roseraie à la Roche de Mûrs. René dit un mot
-## dans chacun, le journal les compte, et un promeneur paie la visite quand tout est vu.
+## dans chacun, la page des quêtes les compte, et un promeneur paie la visite quand tout est vu.
 ## Les répliques sont dans donnees/histoire.json (rubrique « domaine »), les places dans les repères de la
 ## carte. Un lieu vu est un fait de l'histoire (« domaine.La Roseraie ») : il se sauvegarde avec elle.
 
@@ -34,18 +34,6 @@ func vu(nom: String) -> bool:
 
 func combien() -> int:
 	return lieux.keys().filter(vu).size()
-
-
-## Ce que le journal en dit. Rien tant que le roi cherche encore où il est (Q01).
-func journal() -> String:
-	var n := combien()
-	if lieux.is_empty() or n == 0 and String((histoire.quetes as Dictionary).get("Q01", "")) != "finie":
-		return ""
-	var t := "\n%s : %d lieu%s sur %d\n" % [String(fiche.get("titre", "")), n, "x" if n > 1 else "", lieux.size()]
-	var reste := PackedStringArray(lieux.keys().filter(func(nom: String) -> bool: return not vu(nom)))
-	if reste.is_empty():
-		return t
-	return t + "    Reste à voir : %s.\n    %s\n" % [", ".join(reste), String(fiche.get("indice", ""))]
 
 
 func _process(delta: float) -> void:

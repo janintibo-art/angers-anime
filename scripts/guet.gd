@@ -16,6 +16,7 @@ const Combattant := preload("res://scripts/combattant.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Chronique := preload("res://scripts/chronique.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Effets := preload("res://scripts/effets.gd")
 
@@ -425,7 +426,7 @@ func _voit(a: Agent, portee: float) -> bool:
 	var haut := 0.8 if String(joueur.get("cachette")) == "massif" else 1.3
 	var d := joueur.global_position + Vector3(0, haut, 0) - yeux
 	var distance := d.length()
-	if distance > portee:
+	if distance > portee * float(survie.effet_habits("guet")):   # une moustache brouille les pistes, une pancarte non
 		return false
 	if cache():
 		return false
@@ -617,6 +618,7 @@ func arreter_le_roi() -> void:
 	if arrestation:
 		return
 	arrestation = true
+	Chronique.noter("arrestations")
 	_prise = 0.0
 	survie.malaise = true
 	joueur.set("bloque", true)
@@ -773,7 +775,7 @@ func _physics_process(delta: float) -> void:
 	if histoire == null or not histoire.get("pret"):
 		return
 	_montrer_journal()
-	# Le sac, le journal ou un dialogue ouvert arrêtent la poursuite.
+	# Le livre du roi ou un dialogue ouvert arrêtent la poursuite.
 	var fige: bool = histoire.occupe() or (histoire.interieurs.get("occupe") and not arrestation)
 	troupe.process_mode = Node.PROCESS_MODE_DISABLED if fige else Node.PROCESS_MODE_INHERIT
 	if fige or arrestation or survie.malaise:

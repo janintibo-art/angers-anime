@@ -25,6 +25,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	if d == null:
 		return
 	h.drapeaux["guet_explique"] = true
+	t.get_window().size = Vector2i(1560, 720)      # un téléphone, couché
 	var parties := {"boutons": _place_des_boutons, "marcher": _marcher, "grimper": _grimper, "parler": _parler, "panneaux": _panneaux, "combat": _combat,
 		"menu": _menu, "epreuve": _epreuve, "bus": _bus, "controle": _controle, "taxi": _taxi, "retour": _retour}
 	var voulues := PackedStringArray()
@@ -92,9 +93,19 @@ func _boutons() -> Array:
 		return b.is_visible_in_tree())
 
 
+## Ce qui est écrit sur un bouton : son texte, le nom d'un signet, ou la première ligne d'un carton.
+func _ecrit(b: Control) -> String:
+	if b is Button and b.text != "":
+		return b.text
+	if b.get("_mot") is String:
+		return b.get("_mot")
+	var lignes := b.find_children("*", "Label", true, false)
+	return lignes[0].text if not lignes.is_empty() else b.tooltip_text
+
+
 func _bouton(debut: String) -> BaseButton:
 	for b in _boutons():
-		if String(b.text).begins_with(debut):
+		if _ecrit(b).begins_with(debut):
 			return b
 	return null
 
@@ -249,36 +260,74 @@ func _parler() -> void:
 	h.dialogue.fermer()
 
 
+## Le livre du roi, au doigt : chaque bouton ouvre sa page, tout y tient, les listes défilent, la carte glisse et s'approche.
 func _panneaux() -> void:
+	var livre: CanvasLayer = t.principal.menu
 	for id in s.donnees["articles"]:
 		s.sac[id] = 1
+	for p in [["Quêtes", "quetes"], ["Menu", "regne"], ["Carte", "carte"], ["Sac", "sac"]]:
+		await _toucher_bouton(p[0])
+		await _attendre(0.4)
+		t._verifier(livre.ouvert and livre.page == p[1] and t.get_tree().paused, "téléphone : « %s » n'ouvre pas sa page" % p[0])
+		_tout_se_touche("livre, " + p[0])
+		await _toucher_bouton("Fermer")
+		await _attendre(0.2)
+		t._verifier(not livre.ouvert and not t.get_tree().paused, "téléphone : le livre ne se referme pas")
 	await _toucher_bouton("Sac")
+	await _attendre(0.3)
+	await _defiler(livre._pages["sac"], "le sac")
+	# Sans fermer, d'un signet à l'autre.
+	await _toucher_bouton("Quêtes")
+	await _attendre(0.3)
+	t._verifier(livre.page == "quetes", "téléphone : les signets ne tournent pas la page")
+	livre._pages["quetes"].montrer("curiosites")
 	await _attendre(0.2)
-	t._verifier(s.ouvert, "téléphone : le sac ne s'ouvre pas")
-	var defile := s._liste.get_parent() as ScrollContainer
-	var ici: Vector2 = defile.get_global_transform_with_canvas() * (defile.size * Vector2(0.3, 0.8))
-	_poser(0, ici)
-	await _glisser(0, ici, ici - Vector2(0, 250), 10)
-	_lever(0, ici - Vector2(0, 250))
-	await _attendre(0.2)
-	t._verifier(defile.scroll_vertical > 50, "téléphone : le sac ne défile pas")
+	await _defiler(livre._pages["quetes"], "la liste des curiosités")
+	await _toucher_bouton("Carte")
+	await _attendre(0.3)
+	await _carte(livre._pages["carte"].carte)
 	await _toucher_bouton("Fermer")
-	t._verifier(not s.ouvert, "téléphone : le sac ne se ferme pas")
+	await _attendre(0.2)
 	s.sac.clear()
-	await _attendre(0.2)
-	await _toucher_bouton("Journal")
-	t._verifier(h.journal.visible, "téléphone : le journal ne s'ouvre pas")
-	h.texte_journal.text += "\nEncore une ligne.".repeat(30)
-	await _attendre(0.1)
-	defile = h._defile_journal
-	ici = defile.get_global_transform_with_canvas() * (defile.size * Vector2(0.3, 0.8))
+
+
+## La plus longue liste de la page suit le doigt.
+func _defiler(page: Control, quoi: String) -> void:
+	var longue: ScrollContainer = null
+	var reste := 0.0
+	for c in page.find_children("*", "ScrollContainer", true, false):
+		var barre := (c as ScrollContainer).get_v_scroll_bar()
+		if c.is_visible_in_tree() and barre.max_value - barre.page > reste:
+			longue = c
+			reste = barre.max_value - barre.page
+	t._verifier(longue != null, "téléphone : %s n'a rien à faire défiler" % quoi)
+	if longue == null:
+		return
+	var ici: Vector2 = longue.get_global_transform_with_canvas() * (longue.size * Vector2(0.4, 0.85))
 	_poser(0, ici)
 	await _glisser(0, ici, ici - Vector2(0, 250), 10)
 	_lever(0, ici - Vector2(0, 250))
 	await _attendre(0.2)
-	t._verifier(defile.scroll_vertical > 50, "téléphone : le journal ne défile pas")
-	await _toucher_bouton("Fermer")
-	t._verifier(not h.journal.visible, "téléphone : le journal ne se ferme pas")
+	t._verifier(longue.scroll_vertical >= minf(50.0, reste - 1.0), "téléphone : %s ne défile pas (%d sur %.0f)" % [quoi, longue.scroll_vertical, reste])
+
+
+## Un doigt la fait glisser, deux doigts l'approchent.
+func _carte(carte: Control) -> void:
+	var milieu := _milieu(carte)
+	var avant: Vector2 = carte.centre
+	_poser(0, milieu)
+	await _glisser(0, milieu, milieu + Vector2(180, 0), 10)
+	_lever(0, milieu + Vector2(180, 0))
+	await _attendre(0.6)
+	t._verifier(carte.centre.x < avant.x - 20.0, "téléphone : la carte ne glisse pas sous le doigt (%s)" % (carte.centre - avant))
+	var champ: float = carte.champ
+	_poser(0, milieu - Vector2(60, 0))
+	_poser(1, milieu + Vector2(60, 0))
+	await _glisser(1, milieu + Vector2(60, 0), milieu + Vector2(240, 0), 10)
+	_lever(1, milieu + Vector2(240, 0))
+	_lever(0, milieu - Vector2(60, 0))
+	await _attendre(0.6)
+	t._verifier(carte.champ < champ * 0.8, "téléphone : deux doigts n'approchent pas la carte (%.0f m, puis %.0f m)" % [champ, carte.champ])
 
 
 func _combat() -> void:
@@ -301,23 +350,26 @@ func _combat() -> void:
 		await _attendre(0.1)
 		t._verifier(not s.bagarre._voulu_parer, "téléphone : la parade reste tenue")
 	await _attendre(0.6)
-	await _toucher_bouton("Baisser les poings")
+	await _toucher_bouton("Se calmer")
 	await _attendre(0.6)
 	t._verifier(not s.bagarre.en_garde and _bouton("Action") != null, "téléphone : « Action » ne revient pas après la bagarre")
 
 
 func _menu() -> void:
-	t._verifier(_bouton("Lieu suivant") == null, "téléphone : le menu est déjà ouvert")
+	t._verifier(_bouton("Flâner") == null, "téléphone : le menu est déjà ouvert")
 	await _toucher_bouton("Menu")
-	await _toucher_bouton("Noms des lieux")
-	t._verifier(h.noms_caches, "téléphone : « Noms des lieux » ne fait rien")
-	await _toucher_bouton("Noms des lieux")
-	await _toucher_bouton("Caméra libre")
-	t._verifier(joueur.camera_libre, "téléphone : pas de caméra libre")
+	await _attendre(0.3)
+	await _toucher_bouton("Flâner")
+	await _attendre(0.1)
+	_tout_se_touche("flâner")
+	await _toucher_bouton("Noms et repères")
+	t._verifier(h.noms_caches, "téléphone : « Noms et repères » ne fait rien")
+	await _toucher_bouton("Noms et repères")
+	await _toucher_bouton("La caméra libre")
+	await _attendre(0.2)
+	t._verifier(joueur.camera_libre and not t.principal.menu.ouvert, "téléphone : pas de caméra libre")
 	await _toucher_bouton("Revenir")
 	t._verifier(not joueur.camera_libre, "téléphone : on ne revient pas de la caméra libre")
-	await _toucher_bouton("Menu")
-	t._verifier(_bouton("Lieu suivant") == null, "téléphone : le menu ne se referme pas")
 	await _ecrans()
 
 
@@ -325,17 +377,19 @@ func _menu() -> void:
 func _ecrans() -> void:
 	var principal: Node3D = t.principal
 	await _toucher_bouton("Menu")
+	await _attendre(0.3)
+	if _bouton("Réglages") == null:
+		await _toucher_bouton("Retour")      # la page s'était arrêtée sur « Flâner »
 	await _toucher_bouton("Réglages")
 	t._verifier(principal.options.ouvert, "téléphone : « Réglages » ne s'ouvre pas")
-	for page in ["Ville", "Confort", "Caméra", "Touches", "Crédits", "Image"]:
+	for page in ["Ville", "Confort", "Son", "Caméra", "Touches", "Crédits", "Image"]:
 		await _toucher_bouton(page)
 		await _attendre(0.1)
-		_tout_se_touche("réglages, " + page)
+		_tout_se_touche("réglages, " + page, principal.options)
 	await _toucher_bouton("Fermer")
-	t._verifier(not principal.options.ouvert and not t.get_tree().paused, "téléphone : les réglages ne se ferment pas")
-	if _bouton("Lieu suivant") == null:
-		await _toucher_bouton("Menu")
-	await _toucher_bouton("Photo")
+	t._verifier(not principal.options.ouvert and principal.menu.ouvert, "téléphone : fermer les réglages ne ramène pas au livre")
+	await _toucher_bouton("Mode photo")
+	await _attendre(0.2)
 	t._verifier(principal.photo.actif, "téléphone : « Photo » ne s'ouvre pas")
 	_tout_se_touche("mode photo")
 	var lacet: float = principal.photo._lacet
@@ -350,21 +404,21 @@ func _ecrans() -> void:
 	await _appuyer(regard)
 	await _toucher_bouton("Quitter")
 	t._verifier(not principal.photo.actif and not t.get_tree().paused, "téléphone : on ne sort pas du mode photo")
-	if _bouton("Lieu suivant") != null:
-		await _toucher_bouton("Menu")
 
 
 ## Chaque bouton qu'on voit est entier à l'écran, assez haut, et aucun n'en cache un autre. Une liste qui défile peut dépasser.
-func _tout_se_touche(ou: String) -> void:
+## `devant` : le menu à regarder, quand un autre reste visible derrière lui.
+func _tout_se_touche(ou: String, devant: Node = t.get_tree().root) -> void:
 	var ecran := t.get_viewport().get_visible_rect()
-	var vus := _boutons().filter(func(b: Control) -> bool: return not _defile(b))
+	# Les bêtes qui se promènent sur la tranche du livre sautent où elles veulent.
+	var vus := _boutons().filter(func(b: Control) -> bool: return b is Button and not _defile(b) and devant.is_ancestor_of(b))
 	t._verifier(vus.size() >= 5, "téléphone, %s : %d boutons seulement" % [ou, vus.size()])
 	for i in vus.size():
 		var r := _place(vus[i])
-		t._verifier(ecran.encloses(r), "téléphone, %s : « %s » sort de l'écran (%s)" % [ou, vus[i].text, r])
-		t._verifier(r.size.y >= 57.0, "téléphone, %s : « %s » est trop petit (%s)" % [ou, vus[i].text, r.size])
+		t._verifier(ecran.encloses(r), "téléphone, %s : « %s » sort de l'écran (%s)" % [ou, _ecrit(vus[i]), r])
+		t._verifier(r.size.y >= 57.0, "téléphone, %s : « %s » est trop petit (%s)" % [ou, _ecrit(vus[i]), r.size])
 		for k in i:
-			t._verifier(not r.grow(-2).intersects(_place(vus[k])), "téléphone, %s : « %s » et « %s » se chevauchent" % [ou, vus[i].text, vus[k].text])
+			t._verifier(not r.grow(-2).intersects(_place(vus[k])), "téléphone, %s : « %s » et « %s » se chevauchent" % [ou, _ecrit(vus[i]), _ecrit(vus[k])])
 
 
 func _defile(b: Node) -> bool:
@@ -521,12 +575,19 @@ func _taxi() -> void:
 
 ## Le bouton Retour d'Android referme d'abord ce qui est ouvert, et prévient avant de quitter.
 func _retour() -> void:
-	h.basculer_journal()
+	var livre: CanvasLayer = h.principal.menu
+	livre.ouvrir("sac")
+	await _attendre(0.2)
 	h.principal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	t._verifier(not h.journal.visible, "téléphone : Retour ne ferme pas le journal")
-	s.ouvrir()
+	t._verifier(not livre.ouvert, "téléphone : Retour ne ferme pas le livre")
+	# Dans une page, il remonte d'abord d'un cran.
+	livre.ouvrir("carte")
+	await _attendre(0.2)
+	livre._pages["carte"].montrer_un_lieu("domaine", "La Roche de Mûrs")
 	h.principal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
-	t._verifier(not s.ouvert, "téléphone : Retour ne ferme pas le sac")
+	t._verifier(livre.ouvert, "téléphone : Retour ferme le livre au lieu de quitter la fiche")
+	h.principal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	t._verifier(not livre.ouvert, "téléphone : Retour ne ferme pas la carte")
 	h.principal.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 	t._verifier(h.bandeau.text.contains("Retour"), "téléphone : Retour quitte sans prévenir")
 	t._verifier(not t.get_tree().quit_on_go_back, "téléphone : Godot quitte encore au premier Retour")

@@ -290,7 +290,7 @@ func _tramz() -> void:
 	await _attendre(0.4)
 	t._verifier(not z.en_route, "le Tram Z roule en plein jour")
 	p.ambiance = 2
-	p._appliquer_ambiance()
+	p.appliquer_ambiance()
 	h.drapeaux.erase("tram_z_vu")
 	var parti := false
 	for k in 40:          # une vraie rame peut occuper les rails
@@ -310,6 +310,6 @@ func _tramz() -> void:
 	t._verifier(fini and not z.visible, "le Tram Z ne s'en va pas")
 	t._verifier(pres < 45.0 and h.drapeaux.has("tram_z_vu"), "le Tram Z passe au loin (%.0f m), ou le roi n'en dit rien" % pres)
 	p.ambiance = 0
-	p._appliquer_ambiance()
+	p.appliquer_ambiance()
 	await _attendre(0.3)
 	t._verifier(not z.en_route, "le Tram Z roule en plein jour")

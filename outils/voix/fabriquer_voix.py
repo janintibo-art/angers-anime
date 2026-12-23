@@ -14,7 +14,7 @@ personnages cités. Il faut ffmpeg, et deux moteurs qui tournent sans carte grap
 L'empreinte est calculée comme dans scripts/sons.gd : md5("Nom|réplique")[:16].
 Après chaque changement : python3 outils/voix/ecouter_voix.py (reconnaissance vocale).
 """
-import hashlib, io, json, os, re, subprocess, sys, wave
+import glob, hashlib, io, json, os, re, subprocess, sys, wave
 from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
@@ -113,7 +113,16 @@ def repliques(projet):
                 vues.append((qui, texte))
     survie = json.load(open(os.path.join(projet, "donnees/survie.json"), encoding="utf-8"))
     transports = json.load(open(os.path.join(projet, "donnees/transports.json"), encoding="utf-8"))
-    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), d.get("sommets", {}), d.get("escalade", {}), survie, transports]))
+    guide = json.load(open(os.path.join(projet, "donnees/guide.json"), encoding="utf-8"))
+    accueil = json.load(open(os.path.join(projet, "donnees/accueil.json"), encoding="utf-8"))
+    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), d.get("sommets", {}), d.get("escalade", {}), survie, transports, guide["fil"]]))
+    # Le livre et l'écran-titre : les conseils de Pixel, les saynètes, et ce que le roi pense de chaque bouton.
+    vues += [("Pixel", t) for t in list(guide["conseils"].values()) + list(guide["recueils"].values())]
+    vues += [(qui, texte) for scene in accueil["saynetes"] for qui, texte, *_ in scene]
+    vues += [("René", t) for t in accueil["boutons"].values()]
+    # Les phrases écrites dans le code même : Sons.dire("Nom", "réplique").
+    for chemin in sorted(glob.glob(os.path.join(projet, "scripts/*.gd"))):
+        vues += re.findall(r'Sons\.dire\("([^"]+)", "([^"]+)"', open(chemin, encoding="utf-8").read())
     # Les arrêts : la voix du tram les annonce tous, et le roi aussi quand on lui confie le micro.
     reseau = json.load(open(os.path.join(projet, "donnees/reseau.json"), encoding="utf-8"))
     for nom in dict.fromkeys(p[1].removesuffix(", retour") for p in reseau["poteaux"]):
@@ -140,7 +149,10 @@ _modeles = {}
 
 
 def _piper(dossier, nom, locuteur, texte, lenteur):
-    from piper import PiperVoice, SynthesisConfig
+    try:
+        from piper_tts import PiperVoice, SynthesisConfig    # le nouveau nom du paquet
+    except ImportError:
+        from piper import PiperVoice, SynthesisConfig
     if nom not in _modeles:
         _modeles[nom] = PiperVoice.load(os.path.join(dossier, "fr_FR-%s.onnx" % nom))
     tampon = io.BytesIO()

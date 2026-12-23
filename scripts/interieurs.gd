@@ -290,7 +290,7 @@ func _montrer_ville(oui: bool) -> void:
 	if oui:
 		env.fog_enabled = _brume
 		env.volumetric_fog_enabled = _brume_volume
-		principal._appliquer_ambiance()
+		principal.appliquer_ambiance()
 	else:
 		_brume = env.fog_enabled
 		_brume_volume = env.volumetric_fog_enabled

@@ -68,6 +68,8 @@ static var niveau := -1
 static var choix := {}           # option -> rang choisi à la main
 static var confort := {}         # confort -> vrai ou faux
 static var camera := {"distance": 4.5, "epaule": 0}
+## La force de chaque sorte de son, de 0 à 10 (sons.gd).
+static var sons := {"Musique": 10, "Bruits": 10, "Voix": 10}
 static var _lu := false
 
 
@@ -114,6 +116,8 @@ static func _lire() -> void:
 			confort[cle] = bool(cfg.get_value("confort", cle))
 	camera["distance"] = clampf(float(cfg.get_value("camera", "distance", 4.5)), 2.5, 5.5)
 	camera["epaule"] = clampi(int(cfg.get_value("camera", "epaule", 0)), -1, 1)
+	for cle in sons:
+		sons[cle] = clampi(int(cfg.get_value("sons", cle, 10)), 0, 10)
 
 
 static func enregistrer() -> void:
@@ -125,6 +129,8 @@ static func enregistrer() -> void:
 		cfg.set_value("confort", cle, confort[cle])
 	for cle in camera:
 		cfg.set_value("camera", cle, camera[cle])
+	for cle in sons:
+		cfg.set_value("sons", cle, sons[cle])
 	cfg.save(FICHIER)
 
 

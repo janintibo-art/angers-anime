@@ -10,6 +10,7 @@ extends CanvasLayer
 const Combattant := preload("res://scripts/combattant.gd")
 const Plan := preload("res://scripts/plan.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Chronique := preload("res://scripts/chronique.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 
 const PORTEE_POING := 1.75
@@ -384,6 +385,7 @@ func _coup_adverse(c: Node3D) -> void:
 
 
 func _vaincu(par: Combattant) -> void:
+	Chronique.noter("defaites")
 	match par.camp:
 		"guet":
 			survie.guet.arreter_le_roi()
@@ -457,7 +459,6 @@ func subir_l_impot(m: Object, issue: String, temoin: Object, agent: bool) -> voi
 		"paie":
 			var somme: int = [100, 150, 200, 200, 300, 500][alea.randi() % 6]
 			survie.argent += somme
-			_impots += somme
 			phrase += "\n+ %s" % survie.call("euros", somme)
 			Sons.jouer("pieces", -5.0)
 			m.pause = maxf(m.pause, 3.2)
@@ -478,9 +479,6 @@ func subir_l_impot(m: Object, issue: String, temoin: Object, agent: bool) -> voi
 	if temoin != null or agent:
 		survie.larcin.denoncer(1, temoin, agent)
 	histoire.sauvegarder()
-
-
-var _impots := 0   # ce que l'impôt a rapporté, pour le journal
 
 
 func _fuir_apres(m: Object, delai: float) -> void:
@@ -638,6 +636,7 @@ func _partir() -> void:
 func _victoire() -> void:
 	if phase == "depart" or phase == "":
 		return
+	Chronique.noter("victoires")
 	var butin: int = [150, 200, 250, 300, 400][alea.randi() % 5]
 	survie.argent += butin
 	histoire.reputation += 1
@@ -819,7 +818,7 @@ func _process(_delta: float) -> void:
 	var tactile: bool = survie.call("_tactile")
 	var possible: bool = not histoire.occupe() and not survie.malaise and survie.equipement.call("interdit_ici", true) != "-"
 	_bouton_garde.visible = tactile and possible and survie.equipement.portee == ""
-	_bouton_garde.text = "Baisser les poings" if en_garde else "Se battre"
+	_bouton_garde.text = "Se calmer" if en_garde else "Se battre"
 	_bouton_parer.visible = tactile and possible and menacant()
 	_touches.visible = possible and not tactile and (menacant() or not adversaires.is_empty() or phase == "sommation")
 	if not _bouton_parer.visible:
@@ -827,7 +826,7 @@ func _process(_delta: float) -> void:
 
 
 func _boutons() -> void:
-	_bouton_garde = survie.bouton_tactile("barre", "Se battre", basculer_garde, 3)
+	_bouton_garde = survie.bouton_tactile("barre", "Se battre", basculer_garde, [4, "gantelet"])
 	_bouton_parer = survie.bouton_tactile("rond", "Parer", func() -> void: pass, [140.0, Vector2(-108, -264)])
 	_bouton_parer.button_down.connect(func() -> void: _voulu_parer = true)
 	_bouton_parer.button_up.connect(func() -> void: _voulu_parer = false)

@@ -18,6 +18,11 @@ const ICONES := preload("res://interface/icones.png")
 const RANGS := ["lys", "pain", "energie", "bourse", "sac", "journal", "reglages", "photo", "oeil", "epee", "parler", "main", "fleche",
 	"exclamation", "tram", "couronne", "maison", "pluie", "coche"]
 const COTE := 128
+## Les objets du sac, les sceaux et les lieux de la carte (outils/interface/dessiner_objets.py), et les drôleries des
+## marges (droleries.py). Lourdes : elles ne se chargent qu'au premier menu ouvert.
+const PLANCHES := {"objets": "res://interface/objets", "droleries": "res://interface/droleries"}
+
+static var _planches := {}
 
 
 static func icone(nom: String) -> AtlasTexture:
@@ -103,6 +108,29 @@ static func vignette(nom: String, cote: float) -> TextureRect:
 	t.custom_minimum_size = Vector2(cote, cote)
 	t.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	t.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return t
+
+
+## Un dessin d'une planche à la plume ; à défaut l'icône de ce nom, sinon « inconnu ».
+static func objet(nom: String, planche := "objets") -> AtlasTexture:
+	if not _planches.has(planche):
+		var lu: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(PLANCHES[planche] + ".json"))
+		_planches[planche] = [load(PLANCHES[planche] + ".png"), lu["noms"], int(lu["colonnes"]), float(lu["case"])]
+	var p: Array = _planches[planche]
+	var i: int = p[1].find(nom)
+	if i < 0 and RANGS.has(nom):
+		return icone(nom)
+	if i < 0:
+		i = maxi(p[1].find("inconnu"), 0)
+	var a := AtlasTexture.new()
+	a.atlas = p[0]
+	a.region = Rect2(p[3] * (i % p[2]), p[3] * (i / p[2]), p[3], p[3])
+	return a
+
+
+static func vignette_objet(nom: String, cote: float) -> TextureRect:
+	var t := vignette("lys", cote)
+	t.texture = objet(nom)
 	return t
 
 

@@ -56,18 +56,6 @@ func combien() -> int:
 	return liste().keys().filter(atteint).size()
 
 
-## Ce que le journal en dit. Rien tant que le roi cherche encore où il est (Q01) et n'a rien gravi.
-func journal() -> String:
-	var n := combien()
-	if escalade == null or liste().is_empty() or n == 0 and String((histoire.quetes as Dictionary).get("Q01", "")) != "finie":
-		return ""
-	var t := "\n%s : %d sommet%s sur %d\n" % [String(fiche.get("titre", "")), n, "s" if n > 1 else "", liste().size()]
-	var reste := PackedStringArray(liste().keys().filter(func(nom: String) -> bool: return not atteint(nom)))
-	if reste.is_empty():
-		return t
-	return t + "    Reste à gravir : %s.\n    %s\n" % [", ".join(reste), String(fiche.get("indice", ""))]
-
-
 func _process(delta: float) -> void:
 	_silence -= delta
 	_dans -= delta

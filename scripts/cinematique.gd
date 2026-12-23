@@ -67,7 +67,7 @@ func lancer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node3D
 	depart = joueur.global_position
 	joueur.process_mode = Node.PROCESS_MODE_DISABLED
 	joueur.visible = false
-	_montrer_interface(false)
+	principal.montrer_interface(false)
 	_ecran()
 	camera = Camera3D.new()
 	camera.near = 0.1
@@ -78,14 +78,6 @@ func lancer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node3D
 	add_child(acteur)
 	anim = acteur.get_meta("anim", null)
 	_jouer()
-
-
-func _montrer_interface(oui: bool) -> void:
-	# Les noms des lieux, écrits au-dessus de la ville, ne doivent pas flotter dans l'image.
-	for n in (principal.get("ville") as Node3D).find_children("*", "Label3D", true, false):
-		(n as Label3D).visible = oui
-	if principal.get("tactile") is CanvasLayer:
-		(principal.get("tactile") as CanvasLayer).visible = oui
 
 
 # --- Écran : bandes noires, sous-titres, cartons et trouble de la vue ----------
@@ -413,7 +405,7 @@ func terminer() -> void:
 	joueur.visible = true
 	joueur.process_mode = Node.PROCESS_MODE_INHERIT
 	(joueur.get("camera") as Camera3D).current = true
-	_montrer_interface(true)
+	principal.montrer_interface(true)
 	if captures:
 		get_tree().quit()
 	queue_free()

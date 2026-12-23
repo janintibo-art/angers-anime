@@ -454,7 +454,7 @@ const DEPARTS := {"La gare Saint-Laud": Vector2(5, 640), "Les remparts du châte
 const VERS := {"Les remparts du château": Vector2(-223, 122), "Les flèches de la cathédrale": Vector2(59, -43)}
 
 
-## Les dix sommets, à la force des bras, dans l'ordre du journal et avec le souffle qu'on a à ce moment-là.
+## Les dix sommets, à la force des bras, dans l'ordre du livre et avec le souffle qu'on a à ce moment-là.
 func _sommets() -> void:
 	var som: Node = h.sommets
 	await _attendre(1.2)
@@ -506,14 +506,15 @@ func _sommets() -> void:
 		t._verifier(bien, "sommets : %s ne se gravit pas" % nom)
 		t._verifier(not bien or esc.capacite > 107.0 + 8.0 * k, "sommets : %s ne donne pas de souffle" % nom)
 		esc.lacher()
-	# Le journal les compte, et le couvreur paie.
+	# Le livre les compte, et le couvreur paie.
 	if int(part[0]) == 0:
 		for i in noms.size():
 			h.faits["sommets." + noms[i]] = true
 		h.faits.erase("sommets." + noms[0])
 		h.drapeaux.erase("sommets_finis")
-		t._verifier(h._texte_journal().contains("Les toits du royaume : 9 sommets sur 10") and h._texte_journal().contains("Reste à gravir : " + noms[0]), "sommets : le journal ne les compte pas")
+		var lu: String = await t.lire_le_livre("quetes", "sommets")
+		t._verifier(lu.contains("9 / 10") and lu.contains("Encore 1") and lu.contains(noms[0]), "sommets : le livre ne les compte pas")
 		var bourse: int = h.survie.argent
 		som._gravir(noms[0])
 		t._verifier(h.survie.argent == bourse + int(som.fiche["prime"]), "sommets : pas de prime")
-		t._verifier(h._texte_journal().contains("10 sommets sur 10"), "sommets : le journal n'en compte pas dix")
+		t._verifier((await t.lire_le_livre("quetes", "sommets")).contains("10 / 10"), "sommets : le livre n'en compte pas dix")

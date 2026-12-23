@@ -1,0 +1,44 @@
+{
+  "saynetes": [
+    [["René", "On me dit que je suis un jeu. De mon temps, on disait une farce, et l'on jetait des navets.", "regarder"]],
+    [["Pixel", "Bouge pas, Majesté, on voit ta statue derrière toi.", ""], ["René", "Lequel de nous deux sourit le moins ?", "regarder"]],
+    [["René", "Choisissez un règne. Le mien, de préférence : il est déjà ouvert.", "tendre"]],
+    [["René", "J'ai posé pour cette statue. Elle n'a pas bougé depuis. Moi non plus, remarquez, pendant cinq siècles.", ""]],
+    [["Pixel", "T'attends quoi ?", ""], ["René", "Qu'on appuie.", ""], ["Pixel", "Sur quoi ?", ""], ["René", "C'est bien ce que je me demande.", "regarder"]],
+    [["René", "Cet homme court, et personne ne le poursuit. Est-il fou, ou en avance ?", "regarder"]],
+    [["René", "J'ai fait le compte : cinq siècles de loyers impayés. C'est vous qui me devez le château.", "tendre"]],
+    [["Pixel", "Fais ta tête de roi.", ""], ["René", "C'est déjà elle.", ""], ["Pixel", "Ah.", ""]],
+    [["René", "On m'a présenté un feu rouge. Il commande, on lui obéit, et personne ne l'a couronné.", ""]],
+    [["René", "Le tram est passé. Il a sonné, j'ai salué. Nous nous comprenons.", "parer"]],
+    [["René", "Je ne suis pas perdu. C'est la ville qui a changé de place.", "regarder"]],
+    [["René", "Un enfant voulait un portrait de nous deux dans sa petite boîte. Je lui ai offert un écu. Il a préféré la boîte.", ""]],
+    [["René", "Je m'entraîne à attendre. C'est, paraît-il, la grande occupation du siècle.", "arrete"]],
+    [["Pixel", "Souris, y a du monde qui regarde.", ""], ["René", "Un roi ne sourit pas. Il fronce les sourcils avec bonté.", ""]],
+    [["René", "J'ai voulu payer en or. On m'a demandé si je n'avais pas plus petit.", "tendre"]],
+    [["René", "Cette armure est d'époque. Laquelle, cela dépend des jours.", "garde"]],
+    [["Pixel", "Si t'es sage, je te fais une auréole. À ma façon.", ""], ["René", "Je garde la couronne. Elle est lavable.", "parer"]],
+    [["René", "J'ai froid aux pieds depuis 1456. Qu'on ne vienne pas me parler de progrès.", ""]],
+    [["René", "Le guignolet ? Plus jamais. Ou alors un fond.", "boire"]],
+    [["René", "Dix-sept tours, et nulle part où attacher un cheval.", "regarder"]],
+    [["Pixel", "T'as gardé la couronne pour dormir ?", ""], ["René", "Pendant cinq siècles. Vous verriez l'oreiller.", ""]],
+    [["René", "Ici, tout le monde regarde sa main en marchant. J'ai regardé la mienne : rien d'intéressant.", "lire"]]
+  ],
+  "boutons": {
+    "reprendre": "Ah ! On se souvient donc de moi.",
+    "nouveau": "Recommencer ? J'ai déjà eu du mal à me réveiller une fois.",
+    "archives": "Mes archives. Classées par ordre de catastrophe.",
+    "reglages": "Tant de boutons, et pas un seul pour le dîner.",
+    "credits": "Des gens ont travaillé à tout cela. Qu'on leur porte de la soupe.",
+    "abdiquer": "Abdiquer ? J'ai bien perdu Naples. On s'y fait."
+  },
+  "accroches": [
+    "Un roi de 1456. Une ville de 2026. Aucun ticket valable.",
+    "Il a perdu Naples, la Sicile, et son plan du tram.",
+    "Cinq sceaux, vingt-huit curiosités, zéro parking.",
+    "Garanti sans dragon. Pour les pigeons, voir la mairie.",
+    "La monarchie absolue, à titre provisoire.",
+    "Toute ressemblance avec un vrai roi est entièrement sa faute.",
+    "Une aventure dont vous êtes le contribuable.",
+    "Conseillé par quatre pigeons sur cinq."
+  ]
+}

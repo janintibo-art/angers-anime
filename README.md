@@ -20,6 +20,25 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 - Au-delà de la carte, la ville, la Maine et la Loire continuent en silhouette jusqu'à l'horizon ; clochers, châteaux
   d'eau, antennes et pylônes se voient de loin (`scripts/grands_reperes.gd`).
 
+## L'écran-titre, les règnes et le livre du roi
+
+- L'écran-titre (`scripts/accueil.gd`) est la vraie ville : le roi et Pixel devant la statue et le château, au soleil
+  couchant. Le mot « déraille » déraille (`scripts/logo.gd`), et le roi commente : vingt-deux saynètes, aucune ne revient
+  avant que les autres aient été jouées (`donnees/accueil.json`).
+- Six parties, les « règnes » (`scripts/parties.gd`). Chacune a son image, son surnom, sa copie de secours et trois
+  marque-pages où revenir. Le jeu enregistre tout seul. La partie d'avant la v40 devient le règne I.
+- Le « grimoire » : un règne entier dans un texte à copier (Menu, « Grimoire… ») et à recoller dans les archives du titre.
+  Utile sur téléphone, où l'on désinstalle le jeu avant chaque nouvelle version.
+- Le livre du roi (`scripts/menu_roi.gd`) a quatre signets, et le jeu s'arrête pendant qu'on le lit :
+  - le sac : le roi en pied, qu'on tourne du doigt et qu'on habille (dix habits), et tout ce qu'il transporte ;
+  - la carte : la ville entière peinte sur parchemin, d'Angers à Mûrs-Érigné. On cherche un lieu, une rue ou l'une des
+    2 968 boutiques, et on choisit d'y aller à pied, en tram, en bus ou en taxi ;
+  - les quêtes : les chapitres, les étapes, les collections, et l'avis de Pixel (`donnees/guide.json`) ;
+  - le règne : la chronique, le surnom, les marque-pages, les réglages, le mode photo, l'écran-titre.
+- « Me guider » : une pelote de fil d'or roule devant le roi, par les vraies rues, et laisse son fil au sol. Elle ne sort
+  du livre que si on le demande.
+- Des bêtes peintes se promènent sur le bord du livre, comme dans les vieux manuscrits (`scripts/drolerie.gd`).
+
 ## Le style anime
 
 - `shaders/toon.gdshaderinc` : tout le dessin de la ville, en aplats (lumière franche, ombre bleutée). Quatre petits
@@ -44,10 +63,11 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 | PCVR | Haute | rendu Forward+, ombres 4K, lueur, détails à 260 m, 90 passants |
 | PC | Ultra | ombres 8K en 4 zones, occlusion ambiante, brume volumétrique, détails à 450 m, 160 passants, 36 voitures |
 
-Le niveau n'est qu'un départ : le menu « Réglages » (Échap sur PC, Menu puis Réglages sur le téléphone) change une à
-une dix options : finesse, lissage, ombres, effets de lumière, traits d'encre, façades, distance de vue, passants,
-verdure, eau. On y trouve aussi l'heure et le temps, le confort (sans vertiges ni éclats, sans cases de manga, sans
-repères), la caméra et la liste des touches. Sur PC, F2 passe au niveau suivant (retenu pour la prochaine fois).
+Le niveau n'est qu'un départ : les « Réglages » (O sur PC, Menu puis Réglages sur le téléphone, ou l'écran-titre)
+changent une à une dix options : finesse, lissage, ombres, effets de lumière, traits d'encre, façades, distance de vue,
+passants, verdure, eau. On y trouve aussi le volume de la musique, des bruits et des voix, l'heure et le temps, le
+confort (sans vertiges ni éclats, sans cases de manga, sans repères), la caméra et la liste des touches. Sur PC, F2 passe
+au niveau suivant (retenu pour la prochaine fois).
 Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra), et `--option=foule:0` pour une option.
 
 ## Les détails de la ville
@@ -98,12 +118,15 @@ statue aux flèches de la cathédrale, donnent chacun un peu plus de souffle. Pa
 
 PC : ZQSD (ou flèches) marcher, Maj courir, Espace sauter ou grimper, souris regarder,
 F caméra libre (vol à travers tout, pour visiter), 1 à 9 aller à un lieu,
-Échap (ou O) les réglages, F1 la liste des touches, P le mode photo, F3 l'heure et le temps, molette la distance de
-la caméra. En caméra libre : Espace monter, C descendre.
+O les réglages, F1 la liste des touches, P le mode photo, F3 l'heure et le temps, F4 couper le son, molette la distance
+de la caméra. En caméra libre : Espace monter, C descendre.
 
-Pendant l'histoire : E parler, prendre, fouiller, se cacher, I le sac, B acheter ou vendre, G tendre la main,
+Le livre du roi : I le sac, M la carte, J les quêtes, Échap le règne (marque-pages, réglages, quitter), Tab la dernière
+page lue. Dans le livre : la même touche ou Échap referment, les flèches et Entrée suffisent sans souris.
+
+Pendant l'histoire : E parler, prendre, fouiller, se cacher, B acheter ou vendre, G tendre la main,
 R lever les poings ou dégainer, clic gauche frapper, clic droit parer, G devant un passant poings levés
-pour lever l'impôt, J le journal, N cacher les noms et les repères, M couper le son.
+pour lever l'impôt, N cacher les noms et les repères.
 
 Mode photo : le temps s'arrête, l'interface s'en va. Glisser pour regarder, ZQSD, Espace et C pour se déplacer, molette
 pour la focale, Entrée pour la photo (dossier Images, « Angers Anime »), Échap pour sortir. On y choisit la pose du
@@ -115,13 +138,14 @@ passages, tickets, « Attendre »), E à la porte monte, E à bord demande l'arr
 les yeux jusqu'à l'arrêt suivant. Sans ticket, gare à la contrôleuse. Le taxi se prend en parlant à
 Josiane Compteur, à n'importe quelle station.
 
-Manette : stick gauche marcher, stick droit regarder, A sauter, Y caméra libre,
-RB lieu suivant, Start les réglages.
+Manette : stick gauche marcher, stick droit regarder, A sauter, X parler ou prendre, Y caméra libre, croix vers le haut
+se mettre en garde, gâchettes frapper et parer, RB lieu suivant, Select le livre du roi, Start le règne. Dans le titre et
+dans le livre : la croix choisit, A valide, B referme, LB et RB tournent les pages.
 
 Android : pouce gauche = joystick (à fond pour courir), glisser ailleurs = regarder. Sous le pouce
 droit, « Sauter » (« Grimper » devant un mur, « Lâcher » une fois accroché) et « Action », qui s'allume et dit ce qu'on peut faire (« Parler », « Monter »…).
-Poings levés, « Action » devient « Frapper » et « Parer » apparaît. En haut à droite : se battre, sac,
-journal, et « Menu » (réglages, photo, lieu suivant, caméra libre, heure et temps, noms des lieux, son). Dans un dialogue,
+Poings levés, « Action » devient « Frapper » et « Parer » apparaît. En haut à droite, cinq dessins : se battre, le sac,
+la carte, les quêtes, et le règne (marque-pages, réglages, photo, « Flâner… » pour visiter). Dans un dialogue,
 toucher l'écran fait avancer. Le bouton Retour du téléphone referme ce qui est ouvert, et deux
 Retours de suite quittent le jeu.
 
@@ -146,10 +170,11 @@ Les 4 fichiers sont compilés par GitHub Actions à chaque envoi sur `main`
 dans l'onglet Releases du dépôt, version « derniere-version ».
 
 Chaque APK est signé avec une clé neuve, créée pendant l'export et jamais publiée :
-avant d'installer une nouvelle version, il faut désinstaller l'ancienne (la partie
-sauvegardée est perdue). Aucune clé ne doit être ajoutée à ce dépôt, qui est public.
-Le numéro de version est dans `project.godot` (`config/version`). On le lit dans le
-Menu du téléphone, et à la page « Crédits » des réglages.
+avant d'installer une nouvelle version, il faut désinstaller l'ancienne, ce qui efface les
+règnes. Pour en garder un : Menu, « Grimoire… », copier le texte, l'envoyer quelque part,
+puis le recoller dans les archives de l'écran-titre. Aucune clé ne doit être ajoutée à ce
+dépôt, qui est public. Le numéro de version est dans `project.godot` (`config/version`).
+On le lit en bas de l'écran-titre et du menu du règne.
 
 ## Tester sur un PC Windows
 
@@ -176,6 +201,9 @@ altitudes, `fabriquer_terrain.py` en fait un sol praticable, `poser_ville.py` é
 Entre les deux, `outils/ign/` remet les bâtiments, les arbres et les jardins au plus près du réel, et
 `outils/commerces/` y pose les boutiques et les terrasses. L'ordre des étapes est écrit en tête de chaque outil.
 
+`outils/carte/` peint la carte du livre (`donnees/carte.bin`) et prépare les rues que suit la pelote
+(`donnees/rues.bin`) ; `verifier_rues.gd` les parcourt dans le jeu contre les vrais murs.
+
 ## Organisation
 
 ```
@@ -190,6 +218,14 @@ scripts/maillage.gd    outils de fabrication des formes (boîtes, boules, cylind
 scripts/mobilier.gd    mobilier urbain, cheminées, buissons, fleurs
 scripts/vie.gd         tram, voitures, passants, pigeons
 scripts/qualite.gd     les 4 niveaux de qualité, les options une à une, le confort
+scripts/accueil.gd     l'écran-titre ; scripts/logo.gd : le titre qui déraille ; scripts/chargement.gd : l'attente
+scripts/parties.gd     les six règnes, leurs marque-pages, le grimoire ; scripts/archives.gd : où on les choisit
+scripts/menu_roi.gd    le livre du roi ; scripts/page_sac.gd, page_carte.gd, page_quetes.gd, page_regne.gd : ses pages
+scripts/carte.gd       la carte en relief ; scripts/carte_noms.gd : les noms et les repères écrits dessus
+scripts/chemin.gd      aller à pied par les rues (donnees/rues.bin) ; scripts/guide.gd : la pelote de fil d'or
+scripts/garde_robe.gd  les habits du roi ; scripts/mannequin.gd : le roi en pied dans son livre
+scripts/chronique.gd   ce que le roi fait sans y penser, compté en silence, et son surnom
+scripts/drolerie.gd    les bêtes du bord des pages ; scripts/papeterie.gd : boutons, textes et colonnes du livre
 scripts/options.gd     le menu « Réglages » ; scripts/photo.gd : le mode photo
 scripts/apparence.gd   l'habit de l'interface (parchemin, plaques, icônes) ; interface/theme.tres et ses images
 scripts/joueur.gd      le roi : marcher, sauter, caméra libre (PC, Android)
@@ -214,7 +250,7 @@ scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
 scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis
 scripts/pluie.gd       la pluie ; scripts/parapluie.gd : ceux des passants ; scripts/tram_z.gd : le tram fantôme
-scripts/plan.gd        chemins à pied dans la ville (donnees/plan_pietons.json)
+scripts/plan.gd        chemins de la police au centre (donnees/plan_pietons.json)
 scripts/sons.gd        musique, bruitages et voix
 scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
 scripts/commandes_tactiles.gd  joystick et boutons du téléphone
@@ -229,7 +265,8 @@ donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaque
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
 outils/blender/        personnages, gestes, véhicules, salles, meubles et décors de quête, tous fabriqués par programme
-outils/interface/      dessine les images de l'interface, les icônes, les signes et le sceau
+outils/interface/      dessine les images de l'interface, les icônes, les objets du sac, les bêtes des marges, les signes et le sceau
+outils/carte/          la carte peinte et le réseau des rues à pied ; à refaire si les rues ou les murs changent
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
 outils/ign/            plan, relevé laser et photo de l'IGN : bâtiments, toits, arbres, murs et haies, champs
@@ -239,7 +276,8 @@ outils/ajouter_secteur.py  ajoute un quartier à la ville ; outils/transports/ :
 tests/                 tests automatiques : collisions (--murs-seuls, --interieurs-seuls), histoire
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
-                       escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule) ; outils/exporter.sh les lance sur GitHub avant l'export
+                       escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
+                       règnes et pelote (--menus-seuls) ; outils/exporter.sh les lance sur GitHub avant l'export
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Bâtiments, arbres, champs et relief : IGN (BD TOPO, LiDAR HD, BD ORTHO,

@@ -25,6 +25,10 @@ const Interieurs := preload("res://scripts/interieurs.gd")
 const Pluie := preload("res://scripts/pluie.gd")
 const Options := preload("res://scripts/options.gd")
 const Photo := preload("res://scripts/photo.gd")
+const MenuRoi := preload("res://scripts/menu_roi.gd")
+const Parties := preload("res://scripts/parties.gd")
+const Accueil := preload("res://scripts/accueil.gd")
+const Chargement := preload("res://scripts/chargement.gd")
 ## Façade du Grand Théâtre côté place du Ralliement (relevée sur le contour OpenStreetMap du bâtiment).
 const PORTE_THEATRE := {"id": "theatre", "nom": "Grand Théâtre", "x": 287.0, "z": -54.1, "nx": 0.68, "nz": -0.74}
 ## Les deux boutiques (inventées) où trouver une arme, à une minute à pied du Ralliement. Portes
@@ -82,6 +86,8 @@ var _lueurs: Array[Mesh] = []
 var averse: Pluie               # les gouttes autour de l'œil
 var options: Options            # le menu « Réglages »
 var photo: Photo
+var menu: MenuRoi               # le livre : sac, carte, quêtes, règne
+var accueil: Accueil            # l'écran-titre, le temps de choisir un règne
 var _dernier_retour := -100000
 var tactile: CanvasLayer
 var statues: Array = []
@@ -96,12 +102,19 @@ var acteurs: Acteurs            # les mines, les gestes et les regards des perso
 ## L'heure (0 jour, 1 heure dorée, 2 nuit) et la pluie : gardées quand la ville se rebâtit.
 static var ambiance := -1
 static var pluie := false
+## La ville se rebâtit au milieu d'une partie : on reprend sans repasser par l'écran-titre.
+static var _reprise := false
+var _ecran: Chargement           # l'écran de chargement ; rien dans les essais, qui bâtissent d'une traite
 
 
 func _ready() -> void:
 	get_tree().quit_on_go_back = false   # voir _retour
 	_commandes()
 	en_vr = _demarrer_vr()
+	if get_tree().current_scene == self and not en_vr:
+		_ecran = Chargement.new()
+		add_child(_ecran)
+	await _souffler(0.0)
 	reglages = Qualite.reglages()
 	if en_vr:
 		reglages["distance_horizon"] = minf(reglages["distance_horizon"], JoueurVR.LOIN - 100.0)
@@ -109,11 +122,15 @@ func _ready() -> void:
 	_environnement()
 	var debut := Time.get_ticks_msec()
 	var donnees := Constructeur.lire_donnees(DONNEES)
+	await _souffler(0.12)
 	var constructeur := Constructeur.new(reglages)
 	donnees["entrees"] = PORTES_ARMES + [PORTE_GUET]
-	ville = constructeur.construire(donnees)
+	if _ecran:
+		constructeur.entre_deux = func(part: float) -> void: await _souffler(lerpf(0.12, 0.66, part))
+	ville = await constructeur.construire(donnees)
 	mat_eau = constructeur.mat_eau
 	add_child(ville)
+	await _souffler(0.70)
 	# Les quartiers du sud, jusqu'à Mûrs-Érigné, se bâtissent autour du joueur à mesure qu'il avance.
 	secteurs = Secteurs.new()
 	secteurs.name = "Secteurs"
@@ -121,17 +138,20 @@ func _ready() -> void:
 	if secteurs.preparer(reglages, constructeur):
 		secteurs.pose.connect(_quartier_pose)
 		secteurs.retire.connect(_quartier_retire)
+	await _souffler(0.76)
 	var vie := Vie.new(reglages)
 	vie.name = "Vie"
 	add_child(vie)
 	var depart: Array = donnees.get("depart", [0, 0])
 	vie.centre_vie = Relief.au_sol(Vector3(depart[0], 0.0, depart[1]))
 	vie.peupler(ville.get_meta("lignes", {}), ville.get_meta("reperes", []))
+	await _souffler(0.82)
 	if donnees.has("gare"):
 		gare = Gare.new(reglages)
 		ville.add_child(gare)
 		gare.construire(donnees["gare"])
 	print("Ville construite en %d ms" % (Time.get_ticks_msec() - debut))
+	await _souffler(0.88)
 	if int(reglages.get("lampes", 0)) > 0:
 		lampes = Lampes.new()
 		lampes.name = "Lampes"
@@ -167,7 +187,8 @@ func _ready() -> void:
 				var voulue: Array = AMBIANCES[a.trim_prefix("--ambiance=").to_lower()]
 				ambiance = voulue[1]
 				pluie = voulue[2]
-	_appliquer_ambiance()
+	appliquer_ambiance()
+	await _souffler(0.94)
 	_placer_joueur()
 	secteurs.joueur = get_node("Joueur")
 	if lampes:
@@ -200,10 +221,8 @@ func _ready() -> void:
 	add_child(sons)
 	sons.preparer(self, get_node("Joueur"))
 	sons.process_mode = Node.PROCESS_MODE_ALWAYS   # la musique continue pendant les réglages et les photos
-	if tactile:
-		tactile.son_demande.connect(sons.basculer_son)
 	if not en_vr:
-		# Avant l'histoire : ainsi, le journal et le sac voient Échap les premiers et se referment, sans ouvrir ce menu.
+		# Avant l'histoire : ainsi, un étal ou une épreuve voient Échap les premiers et se referment, sans ouvrir ces menus.
 		options = Options.new()
 		options.name = "Options"
 		add_child(options)
@@ -212,17 +231,60 @@ func _ready() -> void:
 		photo.name = "Photo"
 		add_child(photo)
 		photo.preparer(self)
+		menu = MenuRoi.new()
+		menu.name = "MenuDuRoi"
+		add_child(menu)
+		menu.preparer(self)
 		if tactile:
-			tactile.reglages_demandes.connect(options.ouvrir)
-			tactile.photo_demandee.connect(photo.entrer)
-	# L'histoire (quêtes, dialogues, journal) et sa cinématique d'ouverture. Pas encore en VR :
+			tactile.menu_demande.connect(menu.ouvrir)
+	await _souffler(1.0)
+	# L'histoire (quêtes, dialogues) et sa cinématique d'ouverture. Pas encore en VR :
 	# les dialogues s'affichent sur l'écran, que le casque ne montre pas.
 	if en_vr or Histoire.desactive:
 		if not en_vr and Cinematique.voulue():
 			_cinematique(interieurs)
 		return
-	if OS.get_cmdline_user_args().has("--nouvelle-partie"):
-		Histoire.effacer_sauvegarde()
+	if _accueil_voulu():
+		accueil = Accueil.new()
+		accueil.name = "Accueil"
+		add_child(accueil)
+		accueil.preparer(self)
+	else:
+		_choisir_le_regne()
+		regner()
+
+
+## Laisse l'écran de chargement avancer jusqu'à `part` ; à 1, il s'efface.
+func _souffler(part: float) -> void:
+	if _ecran:
+		await _ecran.avancer(part)
+
+
+func _accueil_voulu() -> bool:
+	var ordres := OS.get_cmdline_user_args()
+	return get_tree().current_scene == self and not _reprise and not ordres.has("--sans-accueil") and not ordres.has("--sans-intro") and not ordres.has("--nouvelle-partie")
+
+
+## Sans écran-titre : le règne le plus récent, ou un nouveau. Les essais ont leur propre fichier.
+func _choisir_le_regne() -> void:
+	var suite := _reprise
+	_reprise = false
+	if Histoire.fichier != "" and (suite or Parties.place == 0):
+		return
+	Parties.preparer()
+	if OS.get_cmdline_user_args().has("--nouvelle-partie") or Parties.lister().is_empty():
+		var libre := Parties.libre()
+		Parties.place = libre if libre > 0 else int(Parties.lister()[-1]["place"])
+		Parties.nouveau(Parties.place, false)
+	elif Parties.place == 0:
+		Parties.place = int(Parties.lister()[0]["place"])
+	Histoire.fichier = Parties.fichier(Parties.place)
+
+
+## Le rideau se lève sur le règne choisi (parties.gd) : la cinématique s'il commence, la ville sinon.
+func regner() -> void:
+	accueil = null
+	var interieurs := get_node("Interieurs") as Node3D
 	if Cinematique.voulue() and not Histoire.sauvegarde_a("intro_vue"):
 		_cinematique(interieurs)
 	histoire = Histoire.new()
@@ -260,10 +322,16 @@ func _retour() -> void:
 	if options and options.ouvert:
 		options.fermer()
 		return
+	if menu and menu.ouvert:
+		menu.reculer()
+		return
+	if accueil:
+		accueil.reculer()
+		return
 	if has_node("Cinematique"):
 		get_node("Cinematique").terminer()
 		return
-	if (histoire and histoire.fermer_panneau()) or (tactile and tactile.fermer_menu()):
+	if histoire and histoire.fermer_panneau():
 		return
 	if Time.get_ticks_msec() - _dernier_retour < 2500:
 		if histoire:
@@ -275,9 +343,17 @@ func _retour() -> void:
 		histoire.annoncer("Encore une fois Retour pour quitter. La partie est sauvegardée.", 2.4)
 
 
-## Vrai quand les réglages ou l'appareil photo occupent l'écran.
+## Les noms écrits au-dessus de la ville et les boutons du téléphone : ils s'effacent pour l'écran-titre et les scènes.
+func montrer_interface(oui: bool) -> void:
+	for n in ville.find_children("*", "Label3D", true, false):
+		(n as Label3D).visible = oui
+	if tactile:
+		tactile.montrer(oui)
+
+
+## Vrai quand un menu, l'écran-titre ou l'appareil photo occupe l'écran.
 func ecran_pris() -> bool:
-	return (options != null and options.ouvert) or (photo != null and photo.actif)
+	return accueil != null or (options != null and options.ouvert) or (menu != null and menu.ouvert) or (photo != null and photo.actif)
 
 
 ## Vrai quand ce n'est pas le moment d'ouvrir un menu : une scène, un dialogue, un mini-jeu, un autre écran.
@@ -293,6 +369,35 @@ func sauver() -> void:
 ## Rebâtit la ville avec les nouveaux réglages ; la partie reprend où le roi se tenait.
 func recharger() -> void:
 	sauver()
+	_reprise = accueil == null
+	_rebatir()
+
+
+## Ce règne change de contenu (un marque-page) ou de roi : ce qui se joue en ce moment ne doit plus s'enregistrer.
+func reprendre(place: int) -> void:
+	_deposer()
+	Parties.place = place
+	Histoire.fichier = Parties.fichier(place)
+	_reprise = true
+	_rebatir()
+
+
+func vers_l_accueil() -> void:
+	sauver()
+	_deposer()
+	Parties.place = 0
+	Histoire.fichier = ""
+	_reprise = false
+	_rebatir()
+
+
+func _deposer() -> void:
+	if histoire:
+		histoire.pret = false
+
+
+func _rebatir() -> void:
+	get_viewport().disable_3d = false
 	get_tree().paused = false
 	get_tree().reload_current_scene()
 
@@ -319,14 +424,14 @@ func ambiance_suivante(sens := 1) -> void:
 	var voulue: Array = AMBIANCES[cles[posmod(cles.find(_cle_ambiance()) + sens, cles.size())]]
 	ambiance = voulue[1]
 	pluie = voulue[2]
-	_appliquer_ambiance()
+	appliquer_ambiance()
 	var interieurs := get_node_or_null("Interieurs")
 	if interieurs:
 		interieurs.heure_changee()
 
 
 ## Règle le soleil (ou la lune), le ciel, la brume et l'éclairage des fenêtres.
-func _appliquer_ambiance() -> void:
+func appliquer_ambiance() -> void:
 	var c: Dictionary = CIELS[_cle_ambiance()]
 	var pc := 0 if RenderingServer.get_current_rendering_method() == "forward_plus" else 1
 	var nuit: float = c["nuit"]
@@ -505,11 +610,14 @@ func _commandes() -> void:
 		gachette.axis_value = 1.0
 		InputMap.action_add_event(c[0], gachette)
 	var boutons := {&"garde": JOY_BUTTON_DPAD_UP, &"sauter": JOY_BUTTON_A, &"courir": JOY_BUTTON_LEFT_STICK, &"descendre": JOY_BUTTON_B,
-		&"interagir": JOY_BUTTON_X, &"journal": JOY_BUTTON_BACK}
+		&"interagir": JOY_BUTTON_X,
+		# Dans les menus, Godot ne connaît que la croix et le stick : il faut lui apprendre « oui » et « non ».
+		&"ui_accept": JOY_BUTTON_A, &"ui_cancel": JOY_BUTTON_B}
 	for action in boutons:
 		var b := InputEventJoypadButton.new()
 		b.button_index = boutons[action]
-		InputMap.action_add_event(action, b)
+		if not InputMap.action_has_event(action, b):
+			InputMap.action_add_event(action, b)
 
 
 func _demarrer_vr() -> bool:
@@ -633,6 +741,3 @@ func _placer_joueur() -> void:
 		add_child(t)
 		tactile = t
 		j.tactile = t
-		t.camera_libre_demandee.connect(j.basculer_camera_libre)
-		t.lieu_suivant_demande.connect(j.lieu_suivant)
-		t.ambiance_demandee.connect(ambiance_suivante)

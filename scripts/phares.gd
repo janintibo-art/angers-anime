@@ -85,6 +85,17 @@ static func poser(vehicule: Node3D, feux: Array, avant: float, portee: float) ->
 	_ajouter(vehicule, nappe, portee * 0.6)
 
 
+## Une lueur autour d'un objet, la nuit seulement.
+static func luire(objet: Node3D, couleur: Color, taille: float, force: float) -> void:
+	var carre := QuadMesh.new()
+	carre.size = Vector2(taille, taille)
+	var halo := MeshInstance3D.new()
+	halo.mesh = carre
+	halo.material_override = _matiere(true, force)
+	(halo.material_override as ShaderMaterial).set_shader_parameter("couleur", couleur)
+	_ajouter(objet, halo, 160.0)
+
+
 static func _ajouter(vehicule: Node3D, n: GeometryInstance3D, portee: float) -> void:
 	n.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	n.visibility_range_end = portee

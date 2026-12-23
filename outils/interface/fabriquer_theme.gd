@@ -39,6 +39,16 @@ func _init() -> void:
 	# Jauges.
 	t.set_stylebox("background", "ProgressBar", Apparence.cadre("jauge", 10.0, Vector2(4, 4)))
 	t.set_stylebox("fill", "ProgressBar", Apparence.cadre("jauge_pleine", 10.0, Vector2.ZERO))
+	# Un champ à remplir : une bande de papier, l'encre du reste.
+	t.set_stylebox("normal", "LineEdit", Apparence.cadre("reponse", 14.0, Vector2(18, 8)))
+	t.set_stylebox("read_only", "LineEdit", Apparence.cadre("reponse", 14.0, Vector2(18, 8)))
+	t.set_stylebox("focus", "LineEdit", StyleBoxEmpty.new())
+	t.set_color("font_color", "LineEdit", Apparence.ENCRE)
+	t.set_color("font_placeholder_color", "LineEdit", Color("8a7768"))
+	t.set_color("caret_color", "LineEdit", Apparence.BORDEAUX)
+	t.set_color("selection_color", "LineEdit", Color(Apparence.OR, 0.55))
+	for cas in ["", "_pressed"]:
+		t.set_color("clear_button_color" + cas, "LineEdit", Apparence.BORDEAUX)
 	# Barres de défilement et curseurs : une tige, une poignée.
 	for sorte in ["VScrollBar", "HScrollBar"]:
 		t.set_stylebox("scroll", sorte, _plat(Color(Apparence.ENCRE, 0.16), 5, 5.0))

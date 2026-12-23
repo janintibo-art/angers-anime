@@ -4,6 +4,7 @@ extends Node
 ## Lancer : godot --path . res://tests/test_auto.tscn
 
 const Relief := preload("res://scripts/relief.gd")
+const Parties := preload("res://scripts/parties.gd")
 
 var principal: Node3D
 var joueur: CharacterBody3D
@@ -19,7 +20,8 @@ func _ready() -> void:
 	Histoire.desactive = not (OS.get_cmdline_user_args().has("--histoire-seule") or OS.get_cmdline_user_args().has("--survie-seule")
 			or OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--tactile-seul")
 			or OS.get_cmdline_user_args().has("--transports-seuls") or OS.get_cmdline_user_args().has("--sud-seul")
-			or OS.get_cmdline_user_args().has("--escalade-seule") or OS.get_cmdline_user_args().has("--image-seule"))
+			or OS.get_cmdline_user_args().has("--escalade-seule") or OS.get_cmdline_user_args().has("--image-seule")
+			or OS.get_cmdline_user_args().has("--menus-seuls"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
 	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
@@ -29,7 +31,7 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--tactile"):
 		Input.emulate_touch_from_mouse = true
 	Histoire.fichier = "user://sauvegarde_test.json"
-	Histoire.effacer_sauvegarde()
+	effacer_la_partie()
 	principal = load("res://scenes/principal.tscn").instantiate()
 	add_child(principal)
 	await get_tree().process_frame
@@ -45,7 +47,7 @@ func _ready() -> void:
 		var hd: Node = await _attendre_histoire()
 		_test_donnees(hd)
 		await load("res://tests/test_delits.gd").new().lancer(self, hd)
-		Histoire.effacer_sauvegarde()
+		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
@@ -53,31 +55,37 @@ func _ready() -> void:
 		var ht: Node = await _attendre_histoire()
 		_test_donnees(ht)
 		await load("res://tests/test_transports.gd").new().lancer(self, ht)
-		Histoire.effacer_sauvegarde()
+		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
 	if args.has("--sud-seul"):
 		await load("res://tests/test_sud.gd").new().lancer(self, await _attendre_histoire())
-		Histoire.effacer_sauvegarde()
+		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
 	if args.has("--escalade-seule"):
 		await load("res://tests/test_escalade.gd").new().lancer(self, await _attendre_histoire())
-		Histoire.effacer_sauvegarde()
+		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
 	if args.has("--image-seule"):
 		await load("res://tests/test_image.gd").new().lancer(self, await _attendre_histoire())
-		Histoire.effacer_sauvegarde()
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--menus-seuls"):
+		await load("res://tests/test_menus.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
 	if args.has("--tactile-seul"):
 		await load("res://tests/test_tactile.gd").new().lancer(self, await _attendre_histoire())
-		Histoire.effacer_sauvegarde()
+		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
@@ -92,7 +100,7 @@ func _ready() -> void:
 				if a.begins_with("--volets="):
 					volets = a.trim_prefix("--volets=")
 			await _captures_survie(h, volets.split(","))
-		load("res://scripts/histoire.gd").effacer_sauvegarde()
+		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
 		return
@@ -584,6 +592,40 @@ func _attendre_histoire() -> Node:
 	return h
 
 
+func effacer_la_partie() -> void:
+	Parties.effacer_fichier(load("res://scripts/histoire.gd").fichier)
+
+
+## Ouvre le livre du roi à cette page, à cette rubrique, rend tout ce qu'on y lit, et le referme.
+func lire_le_livre(page: String, rubrique := "", image := "") -> String:
+	var livre: CanvasLayer = principal.menu
+	livre.ouvrir(page)
+	# Avec un écran, il attend d'abord l'image du jeu qu'il garde derrière lui.
+	for f in 90:
+		if livre.visible:
+			break
+		await get_tree().process_frame
+	_verifier(livre.visible and livre.page == page and get_tree().paused, "le livre du roi ne s'ouvre pas à la page « %s »" % page)
+	if not livre.visible:
+		return ""
+	if rubrique != "":
+		livre._pages[page].montrer(rubrique)
+	for f in 3:
+		await get_tree().process_frame
+	if image != "":
+		await get_tree().create_timer(0.5).timeout
+		await _image(image)
+	var lu := PackedStringArray()
+	for l in livre._pages[page].find_children("*", "Label", true, false) + livre._pages[page].find_children("*", "Button", true, false):
+		if (l as Control).is_visible_in_tree() and String(l.text) != "":
+			lu.append(l.text)
+	livre.fermer()
+	_verifier(not livre.visible and not get_tree().paused, "le livre du roi ne se referme pas")
+	await get_tree().process_frame
+	await get_tree().process_frame
+	return "\n".join(lu)
+
+
 ## Va se placer près d'un point, tourné vers lui, et laisse le joueur retomber au sol.
 ## Dehors, le roi arrive toujours sur le sol : la hauteur demandée ne compte que si elle est plus grande (un quai).
 func _aller(p: Vector3, recul := 0.0, images := 40) -> void:
@@ -683,9 +725,7 @@ func _test_histoire() -> void:
 	_verifier(h.quetes.get("Q02", "") == "active", "Q02 ne s'ouvre pas")
 	_verifier(h.objets.has("journal") and h.objets.has("depliant"), "journal ou dépliant non reçus")
 	_verifier(h.drapeaux.has("accueil_depliant"), "le choix fait devant l'agent n'est pas retenu")
-	h.basculer_journal()
-	await _image("6_journal")
-	h.basculer_journal()
+	_verifier((await lire_le_livre("quetes", "", "6_quetes")).contains(String(h.donnees["quetes"]["Q02"]["titre"])), "le livre ne montre pas la nouvelle quête")
 	# 6. Reparler ne redonne rien.
 	var nombre: int = h.faits.size()
 	_verifier(h.parler("agent"), "l'agent ne répond plus")
@@ -781,9 +821,7 @@ func _test_histoire() -> void:
 	_verifier(h.objets.has("sceau_identite") and h.objets.has("carte_identite"), "sceau ou carte non reçus")
 	await get_tree().process_frame
 	_verifier(not h.papiers.emitting, "les feuilles volent encore")
-	h.basculer_journal()
-	await _image("11_journal")
-	h.basculer_journal()
+	_verifier((await lire_le_livre("quetes", "sceaux", "11_sceaux")).contains("Sceau d'identité"), "le livre ne montre pas le premier sceau")
 	# 9. Le décor : un banc, puis un passant.
 	var banc: Array = principal.objets_ville["banc"][0]
 	for o in principal.objets_ville["banc"]:
@@ -899,7 +937,7 @@ func _test_histoire() -> void:
 	_test_sons()
 	await _test_survie(h)
 	print("histoire testee")
-	load("res://scripts/histoire.gd").effacer_sauvegarde()
+	effacer_la_partie()
 
 
 ## Q03 : le studio de Clovis Click, les trois interviews, les trois publicités, le contrat.
@@ -1001,10 +1039,7 @@ func _test_q03(h: Node) -> void:
 	_verifier(int(lu.get("reputation", -99)) == 5, "la réputation n'est pas sauvegardée")
 	_verifier(h.parler("pixel"), "Pixel muet après Q03")
 	await _derouler(h, 0)
-	h.basculer_journal()
-	_verifier(h.texte_journal.text.contains("Réputation"), "le journal n'affiche pas la réputation")
-	await _image("27_journal")
-	h.basculer_journal()
+	_verifier((await lire_le_livre("regne", "", "27_regne")).contains("admiré"), "la chronique ne dit pas la réputation")
 
 
 ## Va dans la salle du théâtre, à un point local de la pièce, tourné vers `vers` (local aussi).
@@ -1213,8 +1248,7 @@ func _test_survie(h: Node) -> void:
 	for i in 100:
 		s.ajouter("eau")
 	_verifier(s.poids() <= 12.0, "le sac n'a pas de limite")
-	s.ouvrir()
-	s.fermer()
+	_verifier((await lire_le_livre("sac")).contains("kg"), "le sac n'affiche pas son poids")
 	# Les jauges, puis le malaise et le réveil près de la statue.
 	s.faim = 50.0
 	s.tranquille = true
@@ -1287,9 +1321,7 @@ func _captures_survie(h: Node, volets: PackedStringArray) -> void:
 	if "boutique" in volets:
 		h.interieurs.sortir_direct(true)
 		await _aller(h.lieux["reveil"], 0.0, 20)
-		s.ouvrir()
-		await _image("36_sac")
-		s.fermer()
+		await lire_le_livre("sac", "", "36_sac")
 	if "rue" in volets:
 		await _captures_rue(h)
 	if "nuit" in volets:
@@ -1339,7 +1371,7 @@ func _captures_rue(h: Node) -> void:
 ## Le roi la nuit, de face.
 func _captures_nuit() -> void:
 	principal.set("ambiance", 2)
-	principal._appliquer_ambiance()
+	principal.appliquer_ambiance()
 	joueur.aller_au_lieu(5)
 	joueur.bras.spring_length = 2.6
 	joueur.tangage = -0.08
@@ -1501,10 +1533,8 @@ func _captures_arme(h: Node) -> void:
 		break
 	for id in ["gps", "lunettes", "de20", "manga"]:
 		s.ajouter(id)
-	s.ouvrir()
-	s._utiliser_ici("de20")
-	await _image("53_sac_armes")
-	s.fermer()
+	s.utiliser("de20")
+	await lire_le_livre("sac", "", "53_sac_armes")
 
 
 ## Attend, en temps du jeu.
@@ -1552,11 +1582,11 @@ func _test_equipement(h: Node) -> void:
 	_verifier(e._coup > 0.0, "le coup ne part pas")
 	await _patienter(1.2)
 	_verifier(joueur.global_position.distance_to(avant) < 0.3, "frapper déplace le roi")
-	h.basculer_journal()
-	await get_tree().process_frame
-	await get_tree().process_frame
-	_verifier(not e.degainee, "la lame reste sortie devant le journal")
-	h.basculer_journal()
+	await lire_le_livre("regne")
+	_verifier(e.degainee, "lire son livre désarme le roi")
+	e.basculer()
+	await _patienter(1.3)
+	_verifier(not e.degainee, "la lame ne rentre pas au fourreau")
 	# Un passant frôlé s'enfuit en criant, une seule fois, puis retrouve son allure.
 	var m = principal.get_node("Vie").mobiles.filter(func(x): return x.sorte == "passant" and x.modele != null)[0]
 	var allure: float = m.vitesse
@@ -1590,7 +1620,7 @@ func _test_equipement(h: Node) -> void:
 	l._vendeurs["maud"].merge({"dos": false, "reste": 30.0, "depuis": 0.0}, true)
 	await _patienter(1.2)
 	_verifier(l.dettes.get("maud", 0) == 21900 and l.delits == 1 and h.reputation == reputation - 1, "la vendeuse ne voit pas que le katana manque")
-	_verifier(h._texte_journal().contains("Casier"), "le journal ne parle pas du délit")
+	_verifier((await lire_le_livre("regne")).contains("Délits signalés"), "la chronique ne parle pas du délit")
 	s.ouvrir("maud")
 	s._payer_ici()
 	_verifier(l.dettes.has("maud"), "on paie sans argent")

@@ -11,10 +11,12 @@ const Qualite := preload("res://scripts/qualite.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Chronique := preload("res://scripts/chronique.gd")
 const Echoppes := preload("res://scripts/echoppes.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Repere := preload("res://scripts/repere.gd")
+const Tactile := preload("res://scripts/commandes_tactiles.gd")
 
 const BOUTEILLES := 3
 const ARTICLE := "guignolet"
@@ -323,6 +325,7 @@ func livrer(m: Object) -> bool:
 	histoire.call("_tourner_vers", m.noeud, joueur.global_position)
 	m.pause = maxf(m.pause, 3.5)
 	livrees += 1
+	Chronique.noter("bouteilles")
 	_retirer(c)
 	Sons.jouer("verre", -6.0)
 	var agent: bool = survie.guet.temoin_du_guet()
@@ -399,4 +402,4 @@ func _placer(r: Repere, p: Vector3) -> void:
 		return
 	var distance := p.distance_to(joueur.global_position)
 	r.visible = distance > 4.0 and Qualite.option("reperes")
-	r.viser(camera, p, distance, get_viewport().get_visible_rect().size, Vector4(60, 130, 420 if survie.call("_tactile") else 60, 170))
+	r.viser(camera, p, distance, get_viewport().get_visible_rect().size, Tactile.cadre())

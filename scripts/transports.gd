@@ -20,6 +20,7 @@ const Phares := preload("res://scripts/phares.gd")
 const Mobilier := preload("res://scripts/mobilier.gd")
 const Tas := preload("res://scripts/maillage.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Chronique := preload("res://scripts/chronique.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const DONNEES := "res://donnees/transports.json"
@@ -438,8 +439,10 @@ func a_quai() -> Object:
 	return choix
 
 
-## « le tram R, direction Le Quai », « le bus 1409 », « le bus 1480, direction Mûrs-Érigné ».
+## « le tram R, direction Le Quai », « le bus 1409 », « le bus 1480, direction Mûrs-Érigné », « le taxi de Josiane ».
 func nom_du(m: Object) -> String:
+	if m.noms.is_empty():
+		return "le taxi de Josiane"
 	if m.sorte == "bus":
 		return "le bus %s" % m.ligne if m.terminus < 0 else "le bus %s, direction %s" % [m.ligne, vie.destination(m)]
 	return "le tram %s, direction %s" % [m.ligne, m.noms[m.noms.size() - 1 if m.sens > 0.0 else 0]]
@@ -465,6 +468,7 @@ func monter(m: Object) -> bool:
 func _embarquer(m: Object) -> void:
 	a_bord = m
 	vie.a_bord = m
+	Chronique.noter("trajets")
 	_attendu = null
 	arret_demande = false
 	valide = false

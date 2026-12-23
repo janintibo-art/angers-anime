@@ -1,10 +1,9 @@
 extends Node3D
 ## L'histoire du jeu, « René, ça déraille ! » : quêtes, personnages à qui parler, repères à
-## atteindre, journal et sauvegarde. Les textes sont dans donnees/histoire.json.
+## atteindre et sauvegarde. Les textes sont dans donnees/histoire.json.
 ##
 ## E (ou X à la manette, bouton « Parler » sur téléphone) : parler au personnage proche.
-## J (ou Select à la manette, bouton « Journal ») : ouvrir le journal des quêtes.
-## `-- --nouvelle-partie` : efface la sauvegarde au lancement.
+## Où en sont les quêtes et comment y aller : guide.gd, et les pages du menu du roi (menu_roi.gd).
 ##
 ## Les touches 1 à 9 (visite libre) ne valident rien : seuls la marche jusqu'à une colonne de fils
 ## doré et les dialogues font avancer une quête.
@@ -30,7 +29,10 @@ const Effets := preload("res://scripts/effets.gd")
 const Fils := preload("res://scripts/fils.gd")
 const DecorsQuetes := preload("res://scripts/decors_quetes.gd")
 const Qualite := preload("res://scripts/qualite.gd")
-const SCHEMA := 1
+const Parties := preload("res://scripts/parties.gd")
+const Chronique := preload("res://scripts/chronique.gd")
+const Chemin := preload("res://scripts/chemin.gd")
+const Guide := preload("res://scripts/guide.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -43,8 +45,8 @@ const MASSIF_ASSEZ_GRAND := 0.72
 
 ## Mis à vrai par le test des collisions, qui n'a pas besoin de l'histoire.
 static var desactive := false
-## Fichier de sauvegarde ; les tests automatiques en utilisent un autre.
-static var fichier := "user://sauvegarde.json"
+## Le fichier du règne en cours (parties.gd) ; les tests automatiques en utilisent un autre.
+static var fichier := ""
 
 var principal: Node3D
 var joueur: CharacterBody3D
@@ -55,6 +57,7 @@ var epreuve: Epreuve
 var survie: Survie
 var domaine: Domaine
 var sommets: Sommets
+var guide: Guide
 var pret := false
 
 # État sauvegardé.
@@ -102,14 +105,10 @@ var panneau_objectif: RichTextLabel
 var invite: Invite
 var bandeau: Label
 var _fond_bandeau: Panel
-var journal: PanelContainer
-var texte_journal: RichTextLabel
-var _defile_journal: ScrollContainer
 var bouton_parler: Button
 var doigts: CanvasLayer    # les commandes tactiles, ou rien sur PC
 var _action := ""          # ce que ferait la touche E ici
 var _pas_avant := 0.0      # sur un téléphone, un appui de trop à la fin d'un dialogue ne le relance pas
-var bouton_nouvelle: Button
 var marques := {}     # id -> Repere
 var camera_dialogue: Camera3D
 ## La touche N cache d'un coup les noms des lieux et les repères ; les réglages, l'un ou l'autre.
@@ -124,19 +123,7 @@ static func sauvegarde_a(drapeau: String) -> bool:
 
 
 static func _lire_sauvegarde() -> Dictionary:
-	for chemin in [fichier, fichier + ".bak"]:
-		if not FileAccess.file_exists(chemin):
-			continue
-		var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(chemin))
-		if lu is Dictionary and int((lu as Dictionary).get("schema", 0)) == SCHEMA:
-			return lu
-	return {}
-
-
-static func effacer_sauvegarde() -> void:
-	for chemin in [fichier, fichier + ".bak", fichier + ".tmp"]:
-		if FileAccess.file_exists(chemin):
-			DirAccess.remove_absolute(ProjectSettings.globalize_path(chemin))
+	return Parties.lire(fichier)
 
 
 func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node3D) -> void:
@@ -171,6 +158,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	sommets.name = "Sommets"
 	add_child(sommets)
 	sommets.preparer(self, joueur)
+	guide = Guide.new()
+	guide.name = "Guide"
+	add_child(guide)
+	guide.preparer(self, joueur)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -191,7 +182,9 @@ func _demarrer() -> void:
 	objets = s.get("objets", {})
 	vus = s.get("curiosites", {})
 	reputation = int(s.get("reputation", 0))
+	Chronique.compte = (s.get("chronique", {}) as Dictionary).duplicate()
 	survie.charger(s.get("survie", {}))
+	guide.charger(s.get("guide", {}))
 	survie.transports.installer()
 	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
@@ -802,7 +795,7 @@ func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 	camera_dialogue.current = true
 
 
-## Pendant un dialogue ou le journal : on cache l'objectif et les noms de lieux qui flottent.
+## Pendant un dialogue ou le livre du roi : on cache l'objectif et les noms de lieux qui flottent.
 func _alleger(oui: bool) -> void:
 	for n in (principal.get("ville") as Node3D).find_children("*", "Label3D", true, false):
 		if not n.is_in_group("ecriteaux"):   # ceux-là sont peints sur un mur
@@ -967,9 +960,9 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 		parler.call_deferred(suite)
 
 
-## Vrai quand un dialogue, une épreuve ou le journal occupe l'écran.
+## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or journal.visible or survie.ouvert or survie.transports.occupe or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or principal.ecran_pris()
 
 
 ## Condition d'un dialogue : une règle, ou une liste de règles qui doivent toutes être vraies.
@@ -1254,7 +1247,7 @@ func _dite_par(m: Object, repliques: Array, n: int) -> String:
 	return String(repliques[n % repliques.size()])
 
 
-## Première fois qu'on examine cette sorte de chose : le journal les compte.
+## Première fois qu'on examine cette sorte de chose : la page des quêtes les compte.
 func _examinee(sorte: String) -> void:
 	if not vus.has(sorte):
 		vus[sorte] = true
@@ -1330,6 +1323,7 @@ func _process(delta: float) -> void:
 	if not pret:
 		return
 	_temps += delta
+	_tenir_la_chronique(delta)
 	var piece := String(interieurs.get("dedans"))
 	var dehors := piece == ""
 	if piece != _piece_vue:
@@ -1394,8 +1388,8 @@ func _process(delta: float) -> void:
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
 	if occupe():
 		action = ""
-	invite.dire("E : %s" % action if action != "" and not journal.visible and not tactile else "")
-	bouton_parler.visible = action != "" and not journal.visible and tactile
+	invite.dire("E : %s" % action if action != "" and not tactile else "")
+	bouton_parler.visible = action != "" and tactile
 	if action != "":
 		bouton_parler.text = action[0].to_upper() + action.substr(1)
 	_action = action
@@ -1440,9 +1434,11 @@ func _process(delta: float) -> void:
 		if pnj.has(cle):
 			p.y = (lieux[cle] as Vector3).y + float((((donnees.get("pnj", {}) as Dictionary).get(cle, {})) as Dictionary).get("hauteur", 1.6)) + 0.75
 		var m := _marque(cle)
-		m.visible = Qualite.option("reperes")
+		# Le roi suit la pelote vers autre chose : la quête attend, sauf si elle est juste là.
+		var ailleurs: bool = guide.guide() and guide.vise["cle"] != "quete" and (lieux[cle] as Vector3).distance_to(joueur.global_position) > 60.0
+		m.visible = Qualite.option("reperes") and not ailleurs
 		m.icone = "parler" if pnj.has(cle) and (lieux[cle] as Vector3).distance_to(joueur.global_position) < Repere.PRES else "lys"
-		m.viser(camera, p, (lieux[cle] as Vector3).distance_to(joueur.global_position), ecran, Vector4(60, 130, 420 if tactile else 60, 170))
+		m.viser(camera, p, (lieux[cle] as Vector3).distance_to(joueur.global_position), ecran, Tactile.cadre())
 	if _temps - _derniere_sauvegarde > 20.0:
 		sauvegarder()
 
@@ -1460,12 +1456,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_N:
 		basculer_noms()
-	elif event.is_action_pressed(&"journal"):
-		basculer_journal()
-	elif journal.visible and event is InputEventKey and event.pressed and event.physical_keycode == KEY_ESCAPE:
-		get_viewport().set_input_as_handled()     # sinon, le même Échap ouvrirait les réglages
-		basculer_journal()
-	elif event.is_action_pressed(&"interagir") and not journal.visible:
+	elif event.is_action_pressed(&"interagir"):
 		get_viewport().set_input_as_handled()
 		agir()
 
@@ -1517,8 +1508,6 @@ func agir_au_doigt() -> void:
 func fermer_panneau() -> bool:
 	if survie.ouvert:
 		survie.fermer()
-	elif journal.visible:
-		basculer_journal()
 	elif epreuve.ouverte:
 		epreuve.fermer(false)
 	else:
@@ -1584,52 +1573,9 @@ func _interface() -> void:
 	bandeau.resized.connect(_border_bandeau)
 	bouton_parler = survie.bouton_tactile("etiquette", "", agir_au_doigt)
 	if doigts:
-		survie.bouton_tactile("barre", "Journal", basculer_journal, 1).visible = true
 		doigts.action_demandee.connect(agir_au_doigt)
 		doigts.marges_changees.connect(_ecarter)
 		_ecarter(doigts.zone.offset_left, -doigts.zone.offset_right)
-		doigts.noms_demandes.connect(basculer_noms)
-	# Le journal des quêtes.
-	journal = PanelContainer.new()
-	journal.anchor_left = 0.2
-	journal.anchor_right = 0.8
-	journal.anchor_top = 0.12
-	journal.anchor_bottom = 0.88
-	journal.visible = false
-	couche.add_child(journal)
-	var colonne := VBoxContainer.new()
-	colonne.add_theme_constant_override("separation", 12)
-	journal.add_child(colonne)
-	texte_journal = RichTextLabel.new()
-	texte_journal.bbcode_enabled = true
-	texte_journal.fit_content = true
-	texte_journal.scroll_active = false
-	texte_journal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	texte_journal.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	texte_journal.add_theme_font_size_override("normal_font_size", 23)
-	texte_journal.add_theme_font_size_override("bold_font_size", 23)
-	# Le journal s'allonge avec la partie : il défile, au doigt ou à la molette.
-	_defile_journal = ScrollContainer.new()
-	_defile_journal.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_defile_journal.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	colonne.add_child(_defile_journal)
-	_defile_journal.add_child(texte_journal)
-	var bas := HBoxContainer.new()
-	bas.alignment = BoxContainer.ALIGNMENT_END
-	bas.add_theme_constant_override("separation", 14)
-	colonne.add_child(bas)
-	bouton_nouvelle = Button.new()
-	bouton_nouvelle.text = "Recommencer l'histoire"
-	bouton_nouvelle.focus_mode = Control.FOCUS_NONE
-	bouton_nouvelle.pressed.connect(_recommencer)
-	bouton_nouvelle.custom_minimum_size = Vector2(0, 60 if tactile else 46)
-	bas.add_child(bouton_nouvelle)
-	var fermer := Button.new()
-	fermer.text = "Fermer"
-	fermer.focus_mode = Control.FOCUS_NONE
-	fermer.pressed.connect(basculer_journal)
-	fermer.custom_minimum_size = Vector2(150, 60 if tactile else 46)
-	bas.add_child(fermer)
 
 
 func _rafraichir() -> void:
@@ -1651,108 +1597,11 @@ func _rafraichir() -> void:
 	if titre != "" or not lignes.is_empty():
 		panneau_objectif.text = "[right]%s %s\n%s[/right]" % [Apparence.dessin("lys", 26), _en_titre(titre, 25, Apparence.OR_CLAIR), "\n".join(lignes)]
 	panneau_objectif.visible = panneau_objectif.text != "" and not occupe()
-	texte_journal.text = _mettre_en_page(_texte_journal())
 	_maj_studio()
 
 
 static func _en_titre(texte: String, taille: int, couleur: Color) -> String:
 	return "[font=res://interface/Almendra-Bold.ttf][font_size=%d][color=#%s]%s[/color][/font_size][/font]" % [taille, couleur.to_html(false), texte]
-
-
-## Le journal, écrit simplement par _texte_journal(), reçoit ses titres, ses cases cochées et ses couleurs.
-func _mettre_en_page(texte: String) -> String:
-	var page := PackedStringArray()
-	var lignes := texte.split("\n")
-	for i in lignes.size():
-		var l := lignes[i]
-		if i == 0:
-			l = _en_titre(l, 36, Apparence.BORDEAUX)
-		elif i == 1 and l != "":
-			l = "[color=#7a6a58]%s[/color]" % l
-		elif l.begins_with("✔  ") or l.begins_with("▸  "):
-			var finie := l.begins_with("✔")
-			l = ("%s  " % Apparence.dessin("coche", 24) if finie else "%s  " % Apparence.dessin("lys", 26)) + _en_titre(l.substr(3), 27, Color("6d6a5c") if finie else Apparence.BORDEAUX)
-		elif l.begins_with("    ☑ "):
-			l = "        %s [color=#6d6a5c]%s[/color]" % [Apparence.dessin("coche", 20), l.substr(6)]
-		elif l.begins_with("    ☐ "):
-			l = "        %s [b]%s[/b]" % [Apparence.dessin("fleche", 20), l.substr(6)]
-		page.append(l)
-	return "\n".join(page)
-
-
-func _texte_journal() -> String:
-	var t := "« Les Emmerdes Royales »\nJournal de René, roi sans papiers\n" if objets.has("journal") else "Journal\n"
-	for id in (donnees.get("quetes", {}) as Dictionary):
-		if not quetes.has(id):
-			continue
-		var q := _quete(id)
-		var finie := String(quetes[id]) == "finie"
-		t += "\n%s  %s\n" % ["✔" if finie else "▸", String(q.get("titre", id))]
-		if finie:
-			continue
-		t += "%s\n" % String(q.get("resume", ""))
-		var courant := objectif_courant(id)
-		for o in q.get("objectifs", []):
-			var fait := faits.has("%s.%s" % [id, o["id"]])
-			if not fait and courant.get("id", "") != o["id"]:
-				continue
-			var ligne := String(o.get("texte", ""))
-			if int(o.get("compte", 1)) > 1:
-				ligne += " (%d/%d)" % [mini(_compte(id, o), int(o["compte"])), int(o["compte"])]
-			t += "    %s %s\n" % ["☑" if fait else "☐", ligne]
-		if q.get("a_suivre", false) and courant.is_empty():
-			t += "    À suivre dans une prochaine version.\n"
-	t += domaine.journal() + sommets.journal()
-	var sceaux := 0
-	for cle in donnees.get("sceaux", []):
-		if objets.has(cle):
-			sceaux += 1
-	t += "\nSceaux temporels : %d sur %d\n" % [sceaux, (donnees.get("sceaux", []) as Array).size()]
-	if quetes.has("Q03"):
-		t += "Réputation sur la place : %s (%+d)\n" % [_mot_reputation(), reputation]
-	if survie.larcin.delits > 0:
-		t += "Casier de ce siècle : %d délit%s signalé%s\n" % [survie.larcin.delits, "s" if survie.larcin.delits > 1 else "", "s" if survie.larcin.delits > 1 else ""]
-	if survie.trafic.etat == "livraison":
-		t += "Guignolet de contrebande : %d bouteille%s à livrer (les passants à la cerise)\n" % [survie.trafic.restantes(), "s" if survie.trafic.restantes() > 1 else ""]
-	elif survie.trafic.etat == "prime":
-		t += "Tournée finie : Tonton Griotte vous attend dans son impasse\n"
-	if survie.larcin.dettes.has("griotte"):
-		t += "Ardoise chez Tonton Griotte : %s\n" % survie.euros(int(survie.larcin.dettes["griotte"]))
-	var noms: Dictionary = donnees.get("objets", {})
-	var liste := PackedStringArray()
-	for cle in noms:
-		if objets.has(cle):
-			liste.append(String(noms[cle]))
-	if not liste.is_empty():
-		t += "Objets : %s.\n" % ", ".join(liste)
-	# Livrer un client n'est pas une curiosité : il ne compte pas.
-	t += "Curiosités de ce siècle examinées : %d sur %d" % [vus.size(), (donnees.get("curiosites", {}) as Dictionary).size() - 1]
-	return t
-
-
-func basculer_journal() -> void:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert:
-		return
-	journal.visible = not journal.visible
-	_defile_journal.scroll_vertical = 0
-	Sons.jouer("papier", -4.0)
-	bouton_nouvelle.text = "Recommencer l'histoire"
-	joueur.set("bloque", journal.visible)
-	_alleger(journal.visible)
-	if not OS.has_feature("mobile"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if journal.visible else Input.MOUSE_MODE_CAPTURED
-	_rafraichir()
-
-
-## Deux appuis pour éviter d'effacer la partie par erreur.
-func _recommencer() -> void:
-	if bouton_nouvelle.text != "Confirmer : tout effacer ?":
-		bouton_nouvelle.text = "Confirmer : tout effacer ?"
-		return
-	effacer_sauvegarde()
-	pret = false
-	Cinematique.desactive = false
-	get_tree().reload_current_scene()
 
 
 var _tween_bandeau: Tween
@@ -1783,13 +1632,72 @@ func annoncer(phrase: String, duree := 4.0) -> void:
 	tw.tween_property(bandeau, "modulate:a", 0.0, 0.6)
 
 
-# --- Sauvegarde ---------------------------------------------------------------------
+# --- Chronique et sauvegarde ----------------------------------------------------------
+
+var _ici := Vector3.INF
+var _bavarde := false
+
+
+## Le temps qui passe, le chemin parcouru, les conversations : ce que la chronique du règne compte à chaque instant.
+func _tenir_la_chronique(delta: float) -> void:
+	Chronique.noter("duree", delta)
+	var p := joueur.global_position
+	var pas := Vector2(p.x - _ici.x, p.z - _ici.z).length() if _ici != Vector3.INF else 0.0
+	_ici = p
+	if joueur.get("assis"):
+		Chronique.noter("assis", delta)
+	elif a_bord == null and pas > 0.001 and pas < 1.0 and not joueur.get("camera_libre"):     # plus d'un mètre en une image : il a été déplacé
+		Chronique.noter("metres", pas)
+	if dialogue.ouvert != _bavarde:
+		_bavarde = dialogue.ouvert
+		if _bavarde:
+			Chronique.noter("bavardages")
+
+
+## Ce que la chronique ne compte pas elle-même.
+func etat_du_regne() -> Dictionary:
+	var e := {"delits": survie.larcin.delits, "sommets": sommets.combien(), "curiosites": vus.size(), "domaine": domaine.combien(), "sceaux": sceaux().size(),
+		"riche": survie.argent / 10000.0, "fauche": 1.0 if survie.argent < 100 and Chronique.valeur("duree") > 900.0 else 0.0}
+	if quetes.has("Q03"):
+		e["reputation"] = _mot_reputation()
+	var doit := 0
+	for chez in survie.larcin.dettes:
+		doit += int(survie.larcin.dettes[chez])
+	if doit > 0:
+		e["ardoise"] = survie.euros(doit)
+	return e
+
+
+## Les sceaux temporels déjà gagnés.
+func sceaux() -> Array:
+	return (donnees.get("sceaux", []) as Array).filter(func(cle: String) -> bool: return objets.has(cle))
+
+
+## Où se tient le roi, en toutes lettres : une salle, un tram, une rue.
+func ou_est_il() -> String:
+	var dedans := String(interieurs.get("dedans"))
+	if dedans != "":
+		return String((interieurs.get("portes") as Dictionary).get(dedans, {}).get("nom", ""))
+	if a_bord != null:
+		return "À bord, " + survie.transports.nom_du(a_bord)
+	return guide.nom_du_lieu(joueur.global_position)
+
+
+## La fiche du règne, pour le menu et l'écran-titre (parties.gd).
+func fiche() -> Dictionary:
+	var id := quete_active()
+	var o := objectif_courant(id)
+	return {"date": int(Time.get_unix_time_from_system()), "duree": roundi(Chronique.valeur("duree")), "surnom": Chronique.surnom(etat_du_regne())[0],
+		"lieu": ou_est_il(), "quete": String(_quete(id).get("titre", "")), "objectif": String(o.get("texte", "")), "argent": survie.argent,
+		"sceaux": sceaux().size(), "tranquille": survie.tranquille, "version": str(ProjectSettings.get_setting("application/config/version", ""))}
+
 
 func sauvegarder() -> void:
-	if not pret:
+	if not pret or fichier == "":
 		return
 	_derniere_sauvegarde = _temps
-	var etat := {"schema": SCHEMA, "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation, "survie": survie.etat()}
+	var etat := {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat()}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):
@@ -1799,16 +1707,4 @@ func sauvegarder() -> void:
 	elif ancien.has("position"):
 		etat["position"] = ancien["position"]
 		etat["lacet"] = ancien.get("lacet", 0.0)
-	# Écriture dans un fichier provisoire, puis échange : une coupure ne casse pas la partie.
-	var f := FileAccess.open(fichier + ".tmp", FileAccess.WRITE)
-	if f == null:
-		return
-	f.store_string(JSON.stringify(etat, "\t"))
-	f.close()
-	var dossier := DirAccess.open("user://")
-	if dossier == null:
-		return
-	var nom := fichier.get_file()
-	if dossier.file_exists(nom):
-		dossier.rename(nom, nom + ".bak")
-	dossier.rename(nom + ".tmp", nom)
+	Parties.ecrire(fichier, etat)

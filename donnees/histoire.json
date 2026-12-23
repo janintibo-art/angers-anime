@@ -172,7 +172,6 @@
     }
   },
   "domaine": {
-    "titre": "Le tour du domaine",
     "indice": "C'est au sud : le tram R jusqu'à La Roseraie, le bus 1480 jusqu'à Mûrs-Érigné, ou Josiane.",
     "hauteurs": {
       "La Roche de Mûrs": 37
@@ -194,7 +193,6 @@
     }
   },
   "sommets": {
-    "titre": "Les toits du royaume",
     "indice": "À la force des bras. Chaque sommet lui donne un peu plus de souffle pour le suivant.",
     "prime": 4000,
     "fin": "René : « Dix sommets. J'ai vu ma ville de dessus, de côté, et de très près en tombant. »\nUn couvreur, admiratif, lui paie le devis : %s.",

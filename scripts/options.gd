@@ -1,5 +1,5 @@
 extends CanvasLayer
-## Le menu « Réglages » : Échap ou O, bouton Start de la manette, « Réglages » dans le menu du téléphone.
+## Les réglages : touche O, ou le bouton « Réglages » de l'écran-titre et de la page « Règne » du menu du roi.
 ## Le jeu s'arrête pendant ce temps. Chaque option de qualite.gd se change toute seule : ce qui le peut s'applique à
 ## l'instant ; le reste demande de rebâtir la ville, qui se refait quand on ferme le menu, et la partie reprend au même
 ## endroit. F1 ouvre la page des touches.
@@ -7,22 +7,27 @@ extends CanvasLayer
 const Qualite := preload("res://scripts/qualite.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Papeterie := preload("res://scripts/papeterie.gd")
 const Sons := preload("res://scripts/sons.gd")
-const PAGES := {"image": "Image", "ville": "Ville", "confort": "Confort", "camera": "Caméra", "touches": "Touches", "credits": "Crédits"}
+const PAGES := {"image": "Image", "ville": "Ville", "son": "Son", "confort": "Confort", "camera": "Caméra", "touches": "Touches", "credits": "Crédits"}
 const CONTENU := {"image": ["finesse", "lissage", "ombres", "lumiere", "traits"], "ville": ["facades", "vue", "foule", "verdure", "eau"]}
+const SONS := {"Musique": "Musique", "Bruits": "Bruits de la ville", "Voix": "Voix"}
 const EPAULES := {-1: "Gauche", 0: "Au milieu", 1: "Droite"}
 ## Ce que fait chaque touche. Un nombre est une touche du clavier d'après sa place : la lettre affichée est celle du
 ## clavier branché (Z Q S D ou W A S D).
 const CLAVIER := [[[KEY_W, KEY_A, KEY_S, KEY_D], "marcher"], [["Souris"], "regarder"], [["Maj"], "courir"], [["Espace"], "sauter, ou grimper devant un mur"],
-	[[KEY_E], "parler, examiner, monter à bord, descendre"], [[KEY_J], "le journal des quêtes"], [[KEY_I], "le sac"], [[KEY_B], "acheter et vendre, chez un marchand"],
+	[[KEY_E], "parler, examiner, monter à bord, descendre"], [[KEY_I], "le sac"], [["M"], "la carte"], [[KEY_J], "les quêtes"], [["Échap"], "le règne : sauvegardes, réglages, quitter"],
+	[["Tab"], "le menu du roi, à la dernière page lue"], [[KEY_B], "acheter et vendre, chez un marchand"],
 	[[KEY_G], "tendre la main ; poings levés, lever l'impôt"], [[KEY_R], "se mettre en garde, ou dégainer"], [["Clic gauche"], "frapper"], [["Clic droit"], "parer"],
-	[["Échap"], "ces réglages"], [[KEY_P], "le mode photo"], [["F3"], "changer l'heure et le temps"], [[KEY_F], "la caméra libre"],
-	[[KEY_N], "cacher les noms des lieux et les repères"], [["M"], "couper le son"], [["F2"], "changer la qualité"], [["1", "…", "9"], "aller d'un lieu à l'autre"]]
+	[[KEY_O], "ces réglages"], [[KEY_P], "le mode photo"], [["F3"], "changer l'heure et le temps"], [[KEY_F], "la caméra libre"],
+	[[KEY_N], "cacher les noms des lieux et les repères"], [["F4"], "couper le son"], [["F2"], "changer la qualité"], [["1", "…", "9"], "aller d'un lieu à l'autre"]]
 const MANETTE := [[["A"], "sauter, grimper"], [["X"], "parler, examiner, monter à bord"], [["Y"], "la caméra libre"], [["B"], "descendre"], [["Stick gauche"], "marcher ; appuyé, courir"],
-	[["Stick droit"], "regarder"], [["Croix haut"], "se mettre en garde"], [["Gâchettes"], "frapper, parer"], [["Select"], "le journal"], [["Start"], "ces réglages"], [["RB"], "le lieu suivant"]]
+	[["Stick droit"], "regarder"], [["Croix haut"], "se mettre en garde"], [["Gâchettes"], "frapper, parer"], [["Select"], "le menu du roi"], [["Start"], "le règne : sauvegardes, réglages, quitter"],
+	[["LB", "RB"], "les pages du menu ; en ville, RB va au lieu suivant"]]
 const DOIGTS := [[["Pouce gauche"], "marcher : le joystick se pose sous le doigt"], [["Glisser"], "regarder, partout ailleurs"], [["Action"], "ce qui est écrit au-dessus : parler, monter, sentir…"],
-	[["Sauter"], "sauter ; devant un mur, grimper"], [["Se battre"], "se mettre en garde : « Frapper » et « Parer » apparaissent"], [["Sac"], "manger, vendre, s'équiper"],
-	[["Journal"], "les quêtes et où elles en sont"], [["Menu"], "réglages, photo, heure et temps, caméra libre"], [["Retour"], "fermer ce qui est ouvert"]]
+	[["Sauter"], "sauter ; devant un mur, grimper"], [["Se battre"], "se mettre en garde : « Frapper » et « Parer » apparaissent"], [["Sac"], "manger, s'habiller, s'équiper"],
+	[["Carte"], "toute la ville, et la pelote qui guide"], [["Quêtes"], "où elles en sont, et un conseil de Pixel"], [["Menu"], "les sauvegardes, les réglages, l'appareil photo"],
+	[["Retour"], "fermer ce qui est ouvert"]]
 const CREDITS := "Une ville d'Angers dessinée, d'après des données ouvertes.\n\nRues : © contributeurs OpenStreetMap, licence ODbL.\nBâtiments, arbres et relief : IGN, Licence Ouverte. Adresses : Base Adresse Nationale, Licence Ouverte.\nPlace et métier des boutiques : Overture Maps, licence CDLA.\nVoix de synthèse : Piper et Supertonic. Musiques et bruits fabriqués pour le jeu.\nPolices : Almendra (Ana Sanfelippo) et Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica), licence SIL OFL.\nMoteur : Godot.\n\nCommerces, institutions et personnages sont inventés. Le roi René, lui, a vraiment existé : il s'excuse pour le reste."
 
 var principal: Node3D
@@ -35,6 +40,8 @@ var _onglets: HBoxContainer
 var _liste: VBoxContainer
 var _note: Label
 var _souris := Input.MOUSE_MODE_CAPTURED
+var _arrete := false         # le jeu l'était-il déjà, sous le menu du roi ?
+var _doigts := false         # et les boutons du téléphone, étaient-ils là ?
 
 
 func preparer(p_principal: Node3D) -> void:
@@ -91,12 +98,9 @@ func preparer(p_principal: Node3D) -> void:
 	var bas := HBoxContainer.new()
 	bas.add_theme_constant_override("separation", 12)
 	colonne.add_child(bas)
-	bas.add_child(_bouton("Mode photo", _photo, haut))
 	var vide := Control.new()
 	vide.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bas.add_child(vide)
-	if not OS.has_feature("mobile"):
-		bas.add_child(_bouton("Quitter le jeu", _quitter, haut))
 	bas.add_child(_bouton("Fermer", fermer, haut))
 
 
@@ -104,21 +108,28 @@ func _bouton(texte: String, action: Callable, haut: float) -> Button:
 	var b := Button.new()
 	b.text = texte
 	b.custom_minimum_size = Vector2(haut * 1.2, haut)
-	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(action)
+	Papeterie.focaliser(b)
 	return b
 
 
-## Le menu s'ouvre à la page demandée, ou à la dernière vue, et le jeu s'arrête.
+## Par-dessus l'écran-titre et le menu du roi, ou en pleine ville quand rien d'autre n'est ouvert.
+func _permis() -> bool:
+	return not principal.photo.actif and (principal.accueil != null or principal.menu.ouvert or not principal.occupe())
+
+
+## S'ouvre à la page demandée, ou à la dernière vue, et le jeu s'arrête.
 func ouvrir(ou := "") -> void:
-	if ouvert or principal.occupe():
+	if ouvert or not _permis():
 		return
 	ouvert = true
 	visible = true
 	if principal.tactile:
+		_doigts = principal.tactile.visible
 		principal.tactile.visible = false     # ses gros boutons dépasseraient de chaque côté
 	_a_rebatir.clear()
 	_niveau_avant = Qualite.actuel()
+	_arrete = get_tree().paused
 	get_tree().paused = true
 	if not OS.has_feature("mobile"):
 		_souris = Input.mouse_mode
@@ -133,8 +144,8 @@ func fermer() -> void:
 	ouvert = false
 	visible = false
 	if principal.tactile:
-		principal.tactile.visible = true
-	get_tree().paused = false
+		principal.tactile.visible = _doigts
+	get_tree().paused = _arrete
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = _souris
 	if not _a_rebatir.is_empty():
@@ -142,6 +153,7 @@ func fermer() -> void:
 
 
 func montrer(p: String) -> void:
+	var tenu := _boutons().find(get_viewport().gui_get_focus_owner())
 	page = p
 	for b in _onglets.get_children():
 		(b as Button).theme_type_variation = "" if b.get_meta("page") == p else "Reponse"
@@ -161,6 +173,10 @@ func montrer(p: String) -> void:
 				montrer("ville"))
 			for cle in CONTENU[p]:
 				_option(cle)
+		"son":
+			for cle in SONS:
+				_ligne(SONS[cle], "%d sur 10" % int(Qualite.sons[cle]) if int(Qualite.sons[cle]) > 0 else "Muet", func(s: int) -> void: _regler_un_son(cle, s))
+			_texte("F4 coupe ou remet tout le son." if not Tactile.actif() else "Tout à zéro, le jeu se suit quand même : chaque parole est écrite.")
 		"confort":
 			for cle in Qualite.CONFORT:
 				_ligne(Qualite.CONFORT[cle]["nom"], "Oui" if Qualite.option(cle) else "Non", func(_s: int) -> void:
@@ -179,6 +195,24 @@ func montrer(p: String) -> void:
 			_touches()
 		"credits":
 			_texte("Version %s\n\n%s" % [ProjectSettings.get_setting("application/config/version", "?"), CREDITS])
+	# Une valeur vient de changer : le bouton choisi à la manette l'est encore.
+	if tenu >= 0 and tenu < _boutons().size():
+		_boutons()[tenu].grab_focus.call_deferred()
+
+
+func _boutons() -> Array:
+	return find_children("*", "Button", true, false)
+
+
+func _regler_un_son(cle: String, s: int) -> void:
+	Qualite.sons[cle] = clampi(int(Qualite.sons[cle]) + s, 0, 10)
+	Qualite.enregistrer()
+	Sons.regler_les_volumes()
+	if cle == "Bruits":
+		Sons.jouer("jingle_objet", -8.0)
+	elif cle == "Voix":
+		Sons.dire("René", "Ceci est ma voix. Elle est d'époque.")
+	montrer("son")
 
 
 ## La feuille des touches : sur deux colonnes, chaque touche dessinée et ce qu'elle fait.
@@ -292,26 +326,24 @@ func _dire() -> void:
 	_note.text = "La ville se rebâtira en fermant ce menu (quelques secondes). La partie reste où elle en est." if not _a_rebatir.is_empty() else ""
 
 
-func _photo() -> void:
-	_a_rebatir.clear()   # la ville se refera au prochain lancement
-	fermer()
-	principal.photo.entrer()
-
-
-func _quitter() -> void:
-	principal.sauver()
-	get_tree().quit()
+## Ouvert, il prend les touches avant tout le monde : l'écran-titre et le menu du roi attendent dessous.
+func _input(event: InputEvent) -> void:
+	if ouvert:
+		_touche(event)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if principal == null or principal.photo.actif:
-		return
+	if principal != null and not ouvert:
+		_touche(event)
+
+
+func _touche(event: InputEvent) -> void:
 	var touche := KEY_NONE
 	if event is InputEventKey and event.pressed and not event.echo:
 		touche = event.physical_keycode
-	elif event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_START:
+	elif ouvert and event is InputEventJoypadButton and event.pressed and event.button_index in [JOY_BUTTON_START, JOY_BUTTON_B]:
 		touche = KEY_ESCAPE
-	if not touche in [KEY_ESCAPE, KEY_O, KEY_F1] or (not ouvert and principal.occupe()):
+	if not touche in ([KEY_ESCAPE, KEY_O, KEY_F1] if ouvert else [KEY_O, KEY_F1]) or (not ouvert and not _permis()):
 		return
 	get_viewport().set_input_as_handled()
 	if not ouvert:

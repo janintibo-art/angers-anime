@@ -1,0 +1,353 @@
+extends "res://scripts/page.gd"
+## Les quêtes : à gauche, les chapitres de l'histoire et les collections du roi ; à droite, ce qu'on a choisi, étape par
+## étape, avec l'avis de Pixel (donnees/guide.json). « Me guider » lance la pelote de fil d'or (guide.gd).
+
+const Guide := preload("res://scripts/guide.gd")
+const Chronique := preload("res://scripts/chronique.gd")
+const ROMAINS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+## Le dessin de chaque chapitre ; un chapitre pas encore atteint n'en a pas.
+const DESSINS := {"Q01": "chateau", "Q02": "carte_identite", "Q03": "micro", "Q04": "theatre", "Q05": "sceau_vide"}
+## Les collections : leur nom, leur dessin, comment on dit « fait ».
+const RECUEILS := {
+	"sceaux": ["Les sceaux du retour", "sceau_identite", "Gagné"],
+	"domaine": ["Le tour du domaine", "chateau", "Déjà vu"],
+	"sommets": ["Les toits du royaume", "sommet", "Déjà gravi"],
+	"curiosites": ["Le bonjour aux choses", "curiosite", "Salué"],
+	"affaires": ["Les affaires de Griotte", "cerises", ""],
+}
+
+var choisi := ""
+var _guide: Guide
+var _liste: VBoxContainer
+var _fiche: VBoxContainer
+var _dessous: Label
+
+
+func batir() -> void:
+	_guide = histoire.guide
+	var h := Papeterie.rangee(16)
+	Papeterie.remplir(self, h)
+	var gauche := Papeterie.colonne(10)
+	gauche.custom_minimum_size.x = 390 if etroit() else 430
+	h.add_child(gauche)
+	var tete := en_tete("quetes", "Les quêtes", "")
+	_dessous = tete.find_child("Dessous", true, false)
+	gauche.add_child(tete)
+	_liste = Papeterie.colonne(8)
+	gauche.add_child(Papeterie.defile(_liste))
+	var f := Papeterie.plein(Papeterie.fiche(Vector2(22, 16))) as PanelContainer
+	_fiche = Papeterie.colonne(10)
+	f.add_child(_fiche)
+	h.add_child(f)
+
+
+## On retrouve toujours la quête en cours.
+func entrer() -> void:
+	var id: String = histoire.quete_active()
+	choisi = id if id != "" else "sceaux"
+	rafraichir()
+
+
+func rafraichir() -> void:
+	var finies: int = histoire.quetes.values().count("finie")
+	_dessous.text = "Aucun chapitre fini. C'est un bon début de livre." if finies == 0 else "%d chapitre%s fini%s, et le livre tient encore." % [finies, "s" if finies > 1 else "", "s" if finies > 1 else ""]
+	Papeterie.vider(_liste)
+	var n := 0
+	for id in histoire.donnees["quetes"]:
+		_liste.add_child(_chapitre(id, n))
+		n += 1
+		if not histoire.quetes.has(id):
+			break          # un seul chapitre à venir : on ne compte pas ceux qui restent
+	_liste.add_child(Papeterie.titre("Et entre deux chapitres", 23, Apparence.BORDEAUX, false))
+	for cle in RECUEILS:
+		if cle != "affaires" or _griotte_connue():
+			_liste.add_child(_recueil(cle))
+	_ecrire_la_fiche()
+
+
+func montrer(cle: String) -> void:
+	choisi = cle
+	rafraichir()
+
+
+# --- La liste -----------------------------------------------------------------------------------------------
+
+## Une carte de la liste : un dessin, un nom, une ligne dessous, et ce qu'on veut à droite.
+func _carte(cle: String, dessin: String, nom: String, detail: String, a_droite: Control) -> Button:
+	var b := Papeterie.carton(cle == choisi)
+	b.custom_minimum_size.y = 74.0
+	b.pressed.connect(montrer.bind(cle))
+	var h := Papeterie.rangee(11)
+	Papeterie.remplir(b, h, 9.0)
+	h.add_child(Apparence.vignette_objet(dessin, 54))
+	var c := Papeterie.large(Papeterie.colonne(-3)) as VBoxContainer
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(c)
+	c.add_child(Papeterie.court(Papeterie.titre(nom, 21, Apparence.ENCRE, false)))
+	c.add_child(Papeterie.court(Papeterie.texte(detail, 17, Papeterie.SEPIA, false)))
+	if a_droite:
+		a_droite.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		h.add_child(a_droite)
+	return b
+
+
+func _chapitre(id: String, n: int) -> Button:
+	var q: Dictionary = histoire.donnees["quetes"][id]
+	match String(histoire.quetes.get(id, "")):
+		"finie":
+			return _carte(id, DESSINS.get(id, "quetes"), q["titre"], "Chapitre %s, fini" % ROMAINS[n], Apparence.vignette("coche", 30))
+		"active":
+			return _carte(id, DESSINS.get(id, "quetes"), q["titre"], "Chapitre %s, en cours" % ROMAINS[n], Apparence.vignette("lys", 32))
+	var b := _carte(id, "inconnu", "Chapitre %s" % ROMAINS[n], "L'encre n'est pas sèche", null)
+	b.disabled = true
+	b.focus_mode = Control.FOCUS_NONE
+	b.modulate = Color(1, 1, 1, 0.55)
+	return b
+
+
+## [combien, sur combien] d'une collection.
+func _compte(cle: String) -> Array:
+	match cle:
+		"sceaux": return [histoire.sceaux().size(), histoire.donnees["sceaux"].size()]
+		"domaine": return [histoire.domaine.combien(), histoire.domaine.lieux.size()]
+		"sommets": return [histoire.sommets.combien(), histoire.sommets.liste().size()]
+		"curiosites": return [_guide.donnees["devinettes"].keys().filter(func(k: String) -> bool: return histoire.vus.has(k)).size(), _guide.donnees["devinettes"].size()]
+	return [histoire.survie.trafic.livrees if histoire.survie.trafic.etat == "livraison" else 0, histoire.survie.trafic.BOUTEILLES]
+
+
+func _recueil(cle: String) -> Button:
+	var n := _compte(cle)
+	if cle == "affaires":
+		var mots := {"": "Rien en ce moment. Officiellement.", "livraison": "Livraison en cours", "prime": "Griotte attend vos comptes"}
+		return _carte(cle, "cerises", RECUEILS[cle][0], mots.get(histoire.survie.trafic.etat, ""), null)
+	var c := Papeterie.colonne(1)
+	var l := Papeterie.titre("%d / %d" % n, 20, Apparence.VERT if n[0] == n[1] else Apparence.ENCRE, false)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	c.add_child(l)
+	var b := Apparence.barre(Vector2(84, 14), Color("86c98a") if n[0] == n[1] else Color("f0b35c"))
+	b.value = 100.0 * n[0] / maxi(n[1], 1)
+	c.add_child(b)
+	return _carte(cle, RECUEILS[cle][1], RECUEILS[cle][0], "Complet !" if n[0] == n[1] else ("À commencer" if n[0] == 0 else "Encore %d" % (n[1] - n[0])), c)
+
+
+func _griotte_connue() -> bool:
+	return histoire.survie.trafic.etat != "" or histoire.survie.trafic.tournees > 0
+
+
+# --- La fiche -------------------------------------------------------------------------------------------------
+
+func _ecrire_la_fiche() -> void:
+	Papeterie.vider(_fiche)
+	var dedans := Papeterie.colonne(9)
+	if (histoire.donnees["quetes"] as Dictionary).has(choisi):
+		_ecrire_un_chapitre(dedans)
+	else:
+		_titrer(RECUEILS[choisi][1], RECUEILS[choisi][0], "%d sur %d" % _compte(choisi) if choisi != "affaires" else "On n'en parle pas trop fort")
+		_fiche.add_child(Papeterie.defile(dedans))
+		call("_ecrire_" + choisi, dedans)
+		_pixel(choisi)
+
+
+func _titrer(dessin: String, nom: String, dessous: String) -> void:
+	var h := Papeterie.rangee(16)
+	_fiche.add_child(h)
+	h.add_child(Apparence.vignette_objet(dessin, 92))
+	var c := Papeterie.large(Papeterie.colonne(0)) as VBoxContainer
+	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(c)
+	c.add_child(Papeterie.texte(dessous, 19, Papeterie.SEPIA, false))
+	c.add_child(Papeterie.titre(nom, 30))
+
+
+func _ecrire_un_chapitre(dedans: VBoxContainer) -> void:
+	var id := choisi
+	var q: Dictionary = histoire.donnees["quetes"][id]
+	var active := String(histoire.quetes.get(id, "")) == "active"
+	var etapes: Array = q.get("objectifs", [])
+	_titrer(DESSINS.get(id, "quetes"), q["titre"], "Chapitre %s%s" % [ROMAINS[(histoire.donnees["quetes"] as Dictionary).keys().find(id)], "" if active else ", fini"])
+	_fiche.add_child(Papeterie.defile(dedans))
+	dedans.add_child(Papeterie.texte(String(q.get("resume", "")), 21))
+	var courant: Dictionary = histoire.objectif_courant(id)
+	var reste := 0
+	for o in etapes:
+		if not active or histoire.faits.has("%s.%s" % [id, o["id"]]):
+			dedans.add_child(_etape("coche", String(o["texte"]), Papeterie.SEPIA, 19))
+		elif o == courant:
+			var n := int(o.get("compte", 1))
+			dedans.add_child(_etape("lys", String(o["texte"]) + (" (%d sur %d)" % [histoire._compte(id, o), n] if n > 1 else ""), Apparence.BORDEAUX, 22))
+		else:
+			reste += 1
+	if reste > 0:
+		dedans.add_child(Papeterie.texte("Et après ? %s Le livre ne raconte pas la fin au milieu." % ("Encore une étape." if reste == 1 else "Encore %d étapes." % reste), 18, Papeterie.SEPIA))
+	if q.get("a_suivre", false):
+		dedans.add_child(_etape("journal", "La suite est en train de se broder. Elle arrivera dans une prochaine version.", Papeterie.SEPIA, 20))
+	if not active:
+		return
+	_pixel("%s.%s" % [id, courant["id"]] if not courant.is_empty() else id)
+	var but := _guide.but_de_la_quete()
+	if but.is_empty():
+		if not courant.is_empty():
+			_fiche.add_child(Papeterie.texte("C'est ici même, à portée de couronne. Ouvrez l'œil.", 20, Apparence.VERT))
+		return
+	var ici := Vector2(but["ou"].x - _guide.depart().x, but["ou"].z - _guide.depart().z).length()
+	var h := Papeterie.rangee(10)
+	_fiche.add_child(h)
+	h.add_child(Papeterie.large(Papeterie.texte("À %s d'ici" % Chronique.distance(ici) if ici > 25.0 else "À deux pas d'ici", 19, Papeterie.SEPIA, false)))
+	h.add_child(Papeterie.bouton("Voir sur la carte", func() -> void:
+		menu.montrer("carte")
+		menu._pages["carte"].montrer_la_quete(), "carte", "Reponse"))
+	h.add_child(Papeterie.bouton("Me guider", func() -> void:
+		_guide.suivre(but)
+		menu.fermer(), "pelote"))
+
+
+func _etape(dessin: String, texte: String, teinte: Color, taille: int) -> Control:
+	var h := Papeterie.rangee(10)
+	var v := Apparence.vignette(dessin, 28)
+	v.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	h.add_child(v)
+	h.add_child(Papeterie.large(Papeterie.texte(texte, taille, teinte)))
+	return h
+
+
+## L'avis de Pixel, à lire ou à entendre : on le touche, il le dit.
+func _pixel(cle: String) -> void:
+	var mots := _guide.conseil(cle)
+	if mots == "":
+		return
+	var b := Papeterie.carton()
+	b.tooltip_text = "Écouter Pixel"
+	var h := Papeterie.rangee(12)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var p := Control.new()
+	p.custom_minimum_size = Vector2(66, 66)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var pigeon := Papeterie.image(Apparence.objet("pigeon", "droleries"), 66)
+	pigeon.size = Vector2(66, 66)
+	p.add_child(pigeon)
+	h.add_child(p)
+	var l := Papeterie.large(Papeterie.texte("Pixel : « %s »" % mots, 19)) as Label
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
+	Papeterie.remplir(b, h, 10.0)
+	_fiche.add_child(b)
+	# Un bouton ne prend pas de lui-même la hauteur de ce qu'il contient.
+	b.custom_minimum_size.y = 88.0
+	l.resized.connect(func() -> void: b.custom_minimum_size.y = maxf(l.get_minimum_size().y, 66.0) + 22.0)
+	b.pressed.connect(func() -> void:
+		Sons.dire("Pixel", mots)
+		var tw := pigeon.create_tween()
+		for k in 3:
+			tw.tween_property(pigeon, "position:y", -9.0, 0.09).set_ease(Tween.EASE_OUT)
+			tw.tween_property(pigeon, "position:y", 0.0, 0.10).set_ease(Tween.EASE_IN))
+
+
+# --- Les collections --------------------------------------------------------------------------------------------
+
+func _ecrire_sceaux(dedans: VBoxContainer) -> void:
+	var h := HFlowContainer.new()
+	h.add_theme_constant_override("h_separation", 14)
+	h.add_theme_constant_override("v_separation", 10)
+	h.alignment = FlowContainer.ALIGNMENT_CENTER
+	dedans.add_child(h)
+	for id in histoire.donnees["sceaux"]:
+		var a: bool = histoire.objets.has(id)
+		var c := Papeterie.colonne(2)
+		c.custom_minimum_size.x = 140
+		c.add_child(Apparence.vignette_objet(id if a else "sceau_vide", 120))
+		c.get_child(0).size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		var nom := Papeterie.phrase(String((histoire.donnees["objets"] as Dictionary).get(id, "")).trim_prefix("le ").to_lower())
+		var l := Papeterie.texte(nom if a else "Pas encore", 19, Apparence.ENCRE if a else Papeterie.SEPIA)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		c.add_child(l)
+		h.add_child(c)
+	dedans.add_child(Papeterie.texte("Réunis, ils ouvrent un passage vers 1480. Séparés, ils font de très beaux dessous de verre.", 20))
+
+
+func _ecrire_domaine(dedans: VBoxContainer) -> void:
+	var d: Dictionary = histoire.domaine.fiche
+	_lieux(dedans, "domaine", histoire.domaine.lieux, histoire.domaine.vu, String(d.get("indice", "")), int(d.get("prime", 0)))
+
+
+func _ecrire_sommets(dedans: VBoxContainer) -> void:
+	var d: Dictionary = histoire.sommets.fiche
+	var ou := {}
+	for nom in histoire.sommets.liste():
+		var p: Array = histoire.sommets.liste()[nom]["ou"]
+		ou[nom] = Vector3(p[0], 0, p[1])
+	_lieux(dedans, "sommets", ou, histoire.sommets.atteint, String(d.get("indice", "")), int(d.get("prime", 0)))
+
+
+## Dix lieux à cocher ; les plus proches d'abord, et ceux qui sont faits en dernier. Toucher un lieu le montre sur la carte.
+func _lieux(dedans: VBoxContainer, sorte: String, ou: Dictionary, fait: Callable, indice: String, prime: int) -> void:
+	dedans.add_child(Papeterie.texte(indice, 20))
+	if not ou.keys().all(fait):
+		dedans.add_child(_etape("bourse", "Prime quand tout est fait : %s." % histoire.survie.euros(prime), Apparence.VERT, 19))
+	var ici := _guide.depart()
+	var loin := func(nom: String) -> float: return Vector2(ou[nom].x - ici.x, ou[nom].z - ici.z).length() + (1.0e6 if fait.call(nom) else 0.0)
+	var noms := ou.keys()
+	noms.sort_custom(func(a: String, b: String) -> bool: return loin.call(a) < loin.call(b))
+	var g := _grille()
+	dedans.add_child(g)
+	for nom in noms:
+		var oui: bool = fait.call(nom)
+		var b := Papeterie.large(Papeterie.carton()) as Button
+		b.custom_minimum_size = Vector2(0, 62)
+		b.pressed.connect(func() -> void:
+			menu.montrer("carte")
+			menu._pages["carte"].montrer_un_lieu(sorte, nom))
+		var h := Papeterie.rangee(8)
+		Papeterie.remplir(b, h, 8.0)
+		h.add_child(Apparence.vignette("coche", 30) if oui else Apparence.vignette_objet("cible", 34))
+		var c := Papeterie.large(Papeterie.colonne(-2)) as VBoxContainer
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		c.add_child(Papeterie.court(Papeterie.texte(nom, 19, Papeterie.SEPIA if oui else Apparence.ENCRE, false)))
+		c.add_child(Papeterie.court(Papeterie.texte(RECUEILS[sorte][2] if oui else "À %s" % Chronique.distance(loin.call(nom)), 16, Papeterie.SEPIA, false)))
+		h.add_child(c)
+		g.add_child(b)
+
+
+func _grille() -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 8)
+	g.add_theme_constant_override("v_separation", 8)
+	g.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return Papeterie.large(g)
+
+
+## Ce qu'il a salué porte son nom ; le reste, une devinette.
+func _ecrire_curiosites(dedans: VBoxContainer) -> void:
+	var g := _grille()
+	dedans.add_child(g)
+	var d: Dictionary = _guide.donnees["devinettes"]
+	var sortes := d.keys()
+	sortes.sort_custom(func(a: String, b: String) -> bool: return not histoire.vus.has(a) and histoire.vus.has(b))
+	for s in sortes:
+		var vu: bool = histoire.vus.has(s)
+		var nom := Papeterie.phrase(String(histoire.donnees["curiosites"][s]["nom"]))
+		var h := Papeterie.large(Papeterie.rangee(8)) as HBoxContainer
+		h.custom_minimum_size.y = 46
+		h.add_child(Apparence.vignette("coche", 26) if vu else Apparence.vignette_objet("inconnu", 32))
+		var l := Papeterie.large(Papeterie.texte(nom if vu else String(d[s]), 18, Apparence.ENCRE if vu else Papeterie.SEPIA)) as Label
+		l.custom_minimum_size.x = 100
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		h.add_child(l)
+		g.add_child(h)
+
+
+func _ecrire_affaires(dedans: VBoxContainer) -> void:
+	var t: CanvasLayer = histoire.survie.trafic
+	match t.etat:
+		"livraison":
+			dedans.add_child(Papeterie.texte("Trois bouteilles de guignolet à livrer à trois passants du centre. Une cerise flotte au-dessus de leur tête, par discrétion.", 21))
+			dedans.add_child(_etape("lys", "Livrées : %d sur %d" % [t.livrees, t.BOUTEILLES], Apparence.BORDEAUX, 22))
+			if t.perdues > 0:
+				dedans.add_child(_etape("exclamation", "Perdues en route : %d. Griotte sait compter jusque-là." % t.perdues, Apparence.BORDEAUX, 20))
+		"prime":
+			dedans.add_child(Papeterie.texte("Tout est livré. Tonton Griotte vous attend avec la prime, ou avec ses questions.", 21))
+		_:
+			dedans.add_child(Papeterie.texte("Le guignolet se repose. Repassez voir Griotte : une bouteille de liqueur ne se livre jamais seule.", 21))
+	if t.tournees > 0:
+		dedans.add_child(_etape("coche", "Tournées menées à bien : %d" % t.tournees, Papeterie.SEPIA, 19))

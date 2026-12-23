@@ -5,12 +5,13 @@
     "ecu": 12
   },
   "categories": {
-    "arme": "Armes de collection",
-    "contrebande": "Marchandise discrète",
     "manger": "À manger et à boire",
+    "habit": "Habits",
+    "arme": "Armes de collection",
     "tresor": "Trésors de 1456",
-    "trouvaille": "Trouvailles à revendre",
-    "papier": "Papiers"
+    "trouvaille": "Trouvailles",
+    "papier": "Papiers",
+    "contrebande": "Marchandise discrète"
   },
   "articles": {
     "ecu": {
@@ -18,7 +19,7 @@
       "categorie": "tresor",
       "poids": 0.05,
       "valeur": 4200,
-      "texte": "Frappé à mon profil. Trop vieux pour payer le pain, assez pour un collectionneur."
+      "texte": "René : « Frappé à mon profil. Trop vieux pour payer le pain, assez pour un collectionneur. »"
     },
     "pain": {
       "nom": "baguette",
@@ -26,7 +27,8 @@
       "poids": 0.3,
       "prix": 120,
       "faim": 28,
-      "energie": 4
+      "energie": 4,
+      "texte": "René : « Longue, dorée, et tout le monde la porte sous le bras. De mon temps, on faisait cela avec une épée. »"
     },
     "croissant_beurre": {
       "nom": "croissant au beurre",
@@ -34,7 +36,8 @@
       "poids": 0.1,
       "prix": 130,
       "faim": 16,
-      "energie": 4
+      "energie": 4,
+      "texte": "René : « Une demi-lune qui laisse des preuves partout. »"
     },
     "sandwich": {
       "nom": "sandwich aux rillauds",
@@ -42,7 +45,8 @@
       "poids": 0.3,
       "prix": 480,
       "faim": 48,
-      "energie": 10
+      "energie": 10,
+      "texte": "René : « Du cochon confit entre deux matelas. L'Anjou tient debout grâce à cela. »"
     },
     "quernon": {
       "nom": "quernons en chocolat",
@@ -50,7 +54,8 @@
       "poids": 0.1,
       "prix": 350,
       "faim": 14,
-      "energie": 18
+      "energie": 18,
+      "texte": "René : « Une ardoise qui se mange. On a donc fini par nourrir les gens avec les toits. »"
     },
     "pomme": {
       "nom": "pomme d'Anjou",
@@ -58,7 +63,8 @@
       "poids": 0.2,
       "prix": 60,
       "faim": 12,
-      "energie": 4
+      "energie": 4,
+      "texte": "René : « Elle, au moins, n'a pas changé de nom. »"
     },
     "eau": {
       "nom": "bouteille d'eau",
@@ -66,7 +72,8 @@
       "poids": 0.5,
       "prix": 90,
       "faim": 2,
-      "energie": 8
+      "energie": 8,
+      "texte": "René : « On vend la rivière en petites bouteilles. Et c'est moi qu'on traite d'escroc. »"
     },
     "cafe": {
       "nom": "café à emporter",
@@ -74,7 +81,8 @@
       "poids": 0.2,
       "prix": 180,
       "faim": 1,
-      "energie": 25
+      "energie": 25,
+      "texte": "René : « Noir, amer, brûlant. Cela se boit comme une mauvaise nouvelle. »"
     },
     "tartine": {
       "nom": "tartine du comptoir",
@@ -82,32 +90,37 @@
       "poids": 0.2,
       "prix": 320,
       "faim": 30,
-      "energie": 6
+      "energie": 6,
+      "texte": "René : « Du pain, avec une opinion dessus. »"
     },
     "quignon": {
       "nom": "quignon rassis",
       "categorie": "manger",
       "poids": 0.1,
       "faim": 9,
-      "energie": 0
+      "energie": 0,
+      "texte": "René : « Il a fait la guerre de Cent Ans. Je crois qu'il l'a gagnée. »"
     },
     "canette": {
       "nom": "canette vide",
       "categorie": "trouvaille",
       "poids": 0.05,
-      "valeur": 15
+      "valeur": 15,
+      "texte": "René : « Un tonnelet de poche, déjà bu. Quinze centimes : plus que mon portrait. »"
     },
     "livre": {
       "nom": "livre de poche corné",
       "categorie": "trouvaille",
       "poids": 0.2,
-      "valeur": 120
+      "valeur": 120,
+      "texte": "René : « Il est corné. Cela arrive aux meilleurs. »"
     },
     "figurine": {
       "nom": "figurine sans tête",
       "categorie": "trouvaille",
       "poids": 0.1,
-      "valeur": 260
+      "valeur": 260,
+      "texte": "René : « Un roi sans tête. Je préfère ne pas demander la suite de l'histoire. »"
     },
     "epee": {
       "nom": "épée « Coup Critique »",
@@ -131,7 +144,8 @@
       "poids": 0.1,
       "prix": 150,
       "faim": 14,
-      "energie": 3
+      "energie": 3,
+      "texte": "René : « Beaucoup d'air, un peu de pomme de terre. C'est un discours. »"
     },
     "onigiri": {
       "nom": "onigiri au thon",
@@ -139,7 +153,8 @@
       "poids": 0.15,
       "prix": 250,
       "faim": 24,
-      "energie": 5
+      "energie": 5,
+      "texte": "René : « Du riz en armure. Je compatis. »"
     },
     "limonade": {
       "nom": "limonade à la bille",
@@ -147,7 +162,8 @@
       "poids": 0.3,
       "prix": 290,
       "faim": 3,
-      "energie": 18
+      "energie": 18,
+      "texte": "René : « La bille est prisonnière. Je connais ce regard. »"
     },
     "de20": {
       "nom": "dé à vingt faces",
@@ -195,10 +211,16 @@
     },
     "lunettes": {
       "nom": "lunettes de soleil",
-      "categorie": "trouvaille",
+      "categorie": "habit",
       "poids": 0.05,
       "valeur": 700,
-      "texte": "René : « Deux vitraux noirs, pour ne plus voir le siècle. »"
+      "texte": "René : « Deux vitraux noirs, pour ne plus voir le siècle. »",
+      "prix": 1490,
+      "place": "yeux",
+      "effets": {
+        "guet": 0.75
+      },
+      "note": "Le guet vous reconnaît de moins loin."
     },
     "parapluie": {
       "nom": "parapluie pliant",
@@ -226,6 +248,136 @@
       "categorie": "papier",
       "poids": 0.0,
       "texte": "Bus et tram, jusqu'à votre descente. Ou jusqu'à ce que vous le perdiez."
+    },
+    "pissenlit": {
+      "nom": "pissenlit",
+      "categorie": "manger",
+      "poids": 0.05,
+      "prix": 40,
+      "faim": 4,
+      "energie": 1,
+      "texte": "René : « Par la racine, m'a-t-on dit. J'ai déjà donné. »"
+    },
+    "bouquet": {
+      "nom": "bouquet du jour",
+      "categorie": "trouvaille",
+      "poids": 0.4,
+      "prix": 650,
+      "usage": "Respirer",
+      "texte": "René : « À offrir. Une dame, un percepteur, un pigeon : tout le monde y passe. »",
+      "pages": [
+        "René : « Cela sent le printemps, et un peu la facture. »",
+        "René : « Les fleurs ne parlent pas. C'est ce qu'elles ont de mieux. »",
+        "René : « Je les offrirais bien, mais je commence à m'y attacher. »"
+      ]
+    },
+    "moustache": {
+      "nom": "moustache de secours",
+      "categorie": "habit",
+      "poids": 0.02,
+      "prix": 390,
+      "place": "visage",
+      "effets": {
+        "guet": 0.65
+      },
+      "note": "Le guet vous reconnaît de bien moins loin.",
+      "texte": "René : « Sous une moustache, un roi n'est plus qu'un monsieur à moustache. »"
+    },
+    "nez_rouge": {
+      "nom": "nez rouge",
+      "categorie": "habit",
+      "poids": 0.02,
+      "prix": 250,
+      "place": "visage",
+      "effets": {
+        "aumone": 0.2
+      },
+      "note": "Les passants donnent plus volontiers.",
+      "texte": "René : « On me prend enfin au sérieux. C'est le nez. »"
+    },
+    "casquette": {
+      "nom": "casquette du siècle",
+      "categorie": "habit",
+      "poids": 0.1,
+      "prix": 1290,
+      "place": "tete",
+      "effets": {
+        "fatigue": 0.75
+      },
+      "note": "À l'ombre, on se fatigue moins vite.",
+      "texte": "René : « Par-dessus la couronne. On ne quitte pas sa couronne : c'est elle qui vous quitte. »"
+    },
+    "couronne_galette": {
+      "nom": "couronne de galette",
+      "categorie": "habit",
+      "poids": 0.02,
+      "prix": 90,
+      "place": "tete",
+      "effets": {
+        "don": 1.5
+      },
+      "note": "On donne davantage à deux couronnes qu'à une.",
+      "texte": "René : « Une couronne en carton, vendue avec un gâteau. La monarchie a baissé ses prix. »"
+    },
+    "couronne_fleurs": {
+      "nom": "couronne de fleurs",
+      "categorie": "habit",
+      "poids": 0.1,
+      "prix": 690,
+      "place": "tete",
+      "effets": {
+        "aumone": 0.1,
+        "fatigue": 0.9
+      },
+      "note": "Tout le monde s'adoucit un peu, le roi compris.",
+      "texte": "René : « Voilà une couronne qui sent bon. L'autre sentait la famille. »"
+    },
+    "echarpe": {
+      "nom": "écharpe des tribunes",
+      "categorie": "habit",
+      "poids": 0.2,
+      "prix": 990,
+      "place": "cou",
+      "effets": {
+        "faim": 0.85
+      },
+      "note": "Bien au chaud, on a moins faim.",
+      "texte": "René : « Noir et blanc, comme mes finances : surtout noir. »"
+    },
+    "pancarte": {
+      "nom": "pancarte « Roi disponible »",
+      "categorie": "habit",
+      "poids": 0.6,
+      "prix": 190,
+      "place": "cou",
+      "effets": {
+        "don": 2.0,
+        "guet": 1.3
+      },
+      "note": "Les aumônes doublent. Le guet, lui, sait lire.",
+      "texte": "René : « Petite annonce : souverain sérieux cherche royaume, même partiel. »"
+    },
+    "bouee": {
+      "nom": "bouée canard",
+      "categorie": "habit",
+      "poids": 0.5,
+      "prix": 1490,
+      "place": "taille",
+      "effets": {},
+      "note": "Aucun effet connu. Le canard, lui, y croit.",
+      "texte": "René : « Je ne sais pas nager. Mais désormais, cela se voit de loin. »"
+    },
+    "cabas": {
+      "nom": "cabas à carreaux",
+      "categorie": "habit",
+      "poids": 0.3,
+      "prix": 890,
+      "place": "bras",
+      "effets": {
+        "charge": 6.0
+      },
+      "note": "Six kilos de plus dans le sac, poireaux non compris.",
+      "texte": "René : « Mes ancêtres avaient des mulets. J'ai un cabas. Le progrès a ses pudeurs. »"
     }
   },
   "boutiques": {
@@ -234,7 +386,8 @@
       "vend": [
         "pain",
         "croissant_beurre",
-        "sandwich"
+        "sandwich",
+        "couronne_galette"
       ],
       "achete": [],
       "lieu": "boulangerie"
@@ -261,7 +414,9 @@
         "pomme",
         "eau",
         "quernon",
-        "sandwich"
+        "sandwich",
+        "cabas",
+        "pancarte"
       ],
       "achete": [
         "canette"
@@ -283,7 +438,9 @@
       "vend": [
         "epee",
         "de20",
-        "chips"
+        "chips",
+        "moustache",
+        "nez_rouge"
       ],
       "achete": [
         "figurine"
@@ -302,6 +459,27 @@
         "manga"
       ],
       "lieu": "mangas"
+    },
+    "vendeuse": {
+      "titre": "Atelier Maine",
+      "vend": [
+        "casquette",
+        "echarpe",
+        "lunettes",
+        "bouee"
+      ],
+      "achete": [],
+      "lieu": "boutique"
+    },
+    "fleuriste": {
+      "titre": "Aux Fleurs de Loire",
+      "vend": [
+        "bouquet",
+        "couronne_fleurs",
+        "pissenlit"
+      ],
+      "achete": [],
+      "lieu": "fleuriste"
     }
   },
   "poubelle": {

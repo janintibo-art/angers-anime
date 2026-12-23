@@ -15,6 +15,7 @@ const SENSIBILITE := 0.0025
 const HAUTEUR_ASSISE := 0.33
 const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Chronique := preload("res://scripts/chronique.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Escalade := preload("res://scripts/escalade.gd")
 const Qualite := preload("res://scripts/qualite.gd")
@@ -509,6 +510,7 @@ func _physics_process(delta: float) -> void:
 
 
 var _vol := 0.0
+var _moulinait := false
 var _ombre: Node3D
 
 
@@ -518,6 +520,10 @@ func _marcher_ou_voler(allure: float, delta: float) -> void:
 	if _ombre:                                  # peinte au sol (Quest, qualité Basse) : pas sous un roi qui saute
 		_ombre.visible = _vol < 0.08
 	if _vol < 0.12:
+		if _moulinait and _vol == 0.0:
+			_moulinait = false
+			Chronique.noter("chutes")
 		Perso.animer(corps_visuel, allure)
 	else:
+		_moulinait = _moulinait or velocity.y < -9.0
 		Perso.tenir(corps_visuel, "moulinets" if velocity.y < -9.0 else "en_l_air", 0.15)

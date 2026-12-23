@@ -16,6 +16,8 @@ uniform float pointe = 0.0;
 // Une perle de lumière qui court le long de chaque fil ; zéro : aucune.
 uniform float perle = 0.6;
 uniform float mince = 0.0011;
+// Sur quelle part de sa longueur le bout du fil s'éclaire.
+uniform float lueur = 0.07;
 uniform float force = 1.0;
 
 varying flat float depart;
@@ -52,8 +54,8 @@ void fragment() {
 	c *= 1.0 - 0.13 * torsade * smoothstep(5.0, 12.0, large_px);
 	c = mix(c, mix(c, vec3(1.0), 0.45), 1.0 - smoothstep(0.14, 0.24, abs(UV.y - 0.32)));
 	// Le bout qui avance, et la perle de lumière.
-	float tige = tisse < 1.0 ? 1.0 - smoothstep(0.0, 0.07, tete - UV.x) : 0.0;
-	tige = max(tige, defait > 0.0 ? 1.0 - smoothstep(0.0, 0.07, UV.x - queue) : 0.0);
+	float tige = tisse < 1.0 ? 1.0 - smoothstep(0.0, lueur, tete - UV.x) : 0.0;
+	tige = max(tige, defait > 0.0 ? 1.0 - smoothstep(0.0, lueur, UV.x - queue) : 0.0);
 	float court = fract(UV.x * 1.0 - TIME * 0.22 - depart * 3.7);
 	tige = max(tige, perle * smoothstep(0.88, 0.94, court) * (1.0 - smoothstep(0.94, 1.0, court)));
 	c = mix(c, vec3(1.0, 0.97, 0.84), tige * 0.85);

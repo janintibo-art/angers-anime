@@ -95,7 +95,7 @@ func _face_a(p: Vector3) -> void:
 
 func _passant(femme: bool) -> Object:
 	for m in t.principal.get_node("Vie").mobiles:
-		if m.sorte == "passant" and m.modele != null and m.noeud.visible and m.geste == "" and not b._imposes.has(m.get_instance_id()) \
+		if m.sorte == "passant" and not m.enfant and m.modele != null and m.noeud.visible and m.geste == "" and not b._imposes.has(m.get_instance_id()) \
 				and (String(m.fiche) in Bagarre.PASSANTES) == femme and not s.trafic.est_client(m):
 			return m
 	return null
@@ -197,8 +197,9 @@ func _police() -> void:
 	await _attendre(6.5)
 	s.larcin.denoncer(1, null, true)
 	t._verifier(g.niveau == 2, "un second délit ne fait pas monter l'alerte")
-	# Sac ouvert : tout le monde s'arrête.
+	# Livre ouvert : tout le monde s'arrête.
 	s.ouvrir()
+	t._verifier(t.principal.menu.ouvert, "le sac ne s'ouvre pas pendant la poursuite")
 	await _attendre(0.2)
 	var ou: Array = g.agents.map(func(a) -> Vector3: return a.c.global_position)
 	await _attendre(0.5)
@@ -206,7 +207,7 @@ func _police() -> void:
 	for k in mini(ou.size(), g.agents.size()):
 		bouge = bouge or (ou[k] as Vector3).distance_to(g.agents[k].c.global_position) > 0.05
 	t._verifier(not bouge, "la poursuite continue pendant que le sac est ouvert")
-	s.fermer()
+	t.principal.menu.fermer()
 	# Évanoui de faim en pleine course : on ne l'arrête pas en plus, et l'affaire est oubliée.
 	s.faim = 0.0
 	s.energie = 0.0

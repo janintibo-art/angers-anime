@@ -37,6 +37,16 @@ func octets(rubrique: String, cle := "") -> PackedByteArray:
 	return f.get_buffer(int(place[1])).decompress(int(place[2]), FileAccess.COMPRESSION_ZSTD)
 
 
+## Un morceau rangé tel quel : une image, qui est déjà compressée.
+func octets_bruts(rubrique: String, cle := "") -> PackedByteArray:
+	if not contient(rubrique, cle):
+		return PackedByteArray()
+	var place: Array = (table[rubrique] as Dictionary)[cle]
+	var f := FileAccess.open(_chemin, FileAccess.READ)
+	f.seek(_corps + int(place[0]))
+	return f.get_buffer(int(place[1]))
+
+
 func json(rubrique: String, cle: String) -> Dictionary:
 	var d: Variant = JSON.parse_string(octets(rubrique, cle).get_string_from_utf8())
 	return d if d is Dictionary else {}
