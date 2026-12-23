@@ -13,13 +13,24 @@ const Qualite := preload("res://scripts/qualite.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Spectacle := preload("res://scripts/spectacle.gd")
+const Seuils := preload("res://scripts/seuils.gd")
+const Repliques := preload("res://scripts/repliques.gd")
 const ALTITUDE := 500.0
+# Ce qui se lit dans le noir quand on ressort : tiré sans remise.
+const DEHORS := ["Retour dans la ville…", "Et revoilà la rue…", "Dehors, rien n'a bougé. Ou presque…", "La porte se referme. La ville, non…", "Un peu d'air, et beaucoup de pavés…",
+	"On vous rend à la foule…", "Angers vous attendait…", "Le ciel est toujours là. C'est vérifié…", "La ville reprend son bruit…", "Une marche, un trottoir, et l'aventure…"]
 ## Les portes du château, sous un arc de tuffeau (devantures.gd).
 const EN_PIERRE := ["chapelle", "logis", "apocalypse", "ronde"]
 
 ## Mis à vrai par le test automatique des murs, pour que les portes ne téléportent pas.
 static var desactive := false
 
+## Le roi vient de passer une porte, l'écran est encore noir (logis.gd en profite pour mettre la table).
+signal entre(id: String)
+signal sorti(id: String)
+
+## Pourquoi l'on ne sort pas maintenant : une rubrique des phrases du narrateur (logis.gd) ; vide : la porte s'ouvre.
+var verrou := ""
 var principal: Node3D
 var joueur: CharacterBody3D
 var portes := {}
@@ -66,6 +77,10 @@ func _porte_exterieure(d: Dictionary) -> void:
 	var n := Vector3(d["nx"], 0, d["nz"]).normalized()
 	var angle := atan2(-n.z, n.x)
 	var base := Vector3(d["x"], Relief.hauteur(d["x"] + n.x * 0.7, d["z"] + n.z * 0.7), d["z"])
+	if d.has("ami"):
+		# Chez quelqu'un, on n'entre pas en passant devant : on sonne (logis.gd).
+		Seuils.dresser(principal.ville, d, base, Vector2(n.x, n.z))
+		return
 	var type := String(d.get("type", ""))
 	var boutique := Devantures.METIERS.has(type)
 	var t := Tas.new()
@@ -222,14 +237,15 @@ func mat_exterieur() -> ShaderMaterial:
 	return m
 
 
-func entrer(id: String) -> void:
+## `message` : ce qui se lit dans le noir, à la place du nom du lieu.
+func entrer(id: String, message := "") -> void:
 	if occupe or desactive or dedans != "" or not portes.has(id):
 		return
 	if portes[id].has("haut"):
 		passage(portes[id], true)
 		return
 	occupe = true
-	await _fondu(1.0, "Chargement…\n%s" % portes[id]["nom"])
+	await _fondu(1.0, message if message != "" else "Chargement…\n%s" % portes[id]["nom"])
 	entrer_direct(id)
 	await get_tree().create_timer(0.3).timeout
 	await _fondu(0.0, "")
@@ -239,8 +255,11 @@ func entrer(id: String) -> void:
 func sortir() -> void:
 	if occupe or desactive or dedans == "":
 		return
+	if verrou != "":
+		principal.histoire.logis.retenir(verrou)
+		return
 	occupe = true
-	await _fondu(1.0, "Retour dans la ville…")
+	await _fondu(1.0, Repliques.d_abord("interieurs/dehors", DEHORS))
 	sortir_direct(true)
 	await get_tree().create_timer(0.2).timeout
 	await _fondu(0.0, "")
@@ -261,21 +280,35 @@ func entrer_direct(id: String) -> void:
 	for cle in pieces:
 		(pieces[cle] as Node3D).visible = cle == id
 	dedans = id
-	if (pieces[id] as Node3D).has_meta("clarte"):
-		(principal.env as Environment).ambient_light_energy = (pieces[id] as Node3D).get_meta("clarte")
+	joueur.set("plafond", 1.84 if float((pieces[id].get_meta("fiche") as Dictionary)["hauteur"]) < 2.6 else INF)
+	_clarte_de_la_salle()
 	joueur.velocity = Vector3.ZERO
 	joueur.global_position = (pieces[id] as Node3D).position + Vector3(3.0, 0.3, (pieces[id] as Node3D).get_meta("milieu"))
+	_regarder(Vector3.RIGHT)
 	regler_heure(id)
+	entre.emit(id)
 
 
 func sortir_direct(teleporter: bool) -> void:
 	for cle in pieces:
 		(pieces[cle] as Node3D).visible = false
+	var ou := dedans
 	dedans = ""
+	joueur.set("plafond", INF)
 	_montrer_ville(true)
 	if teleporter:
 		joueur.velocity = Vector3.ZERO
 		joueur.global_position = retour
+		_regarder(Vector3(portes[ou]["nx"], 0, portes[ou]["nz"]))
+	sorti.emit(ou)
+
+
+## La porte est dans le dos du roi : on voit la pièce où il entre, ou la rue qu'il retrouve.
+func _regarder(vers: Vector3) -> void:
+	joueur.set("lacet", atan2(-vers.x, -vers.z))
+	var corps := joueur.get("corps_visuel") as Node3D
+	if corps:
+		corps.rotation.y = atan2(-vers.x, -vers.z)
 
 
 ## Cache ou montre tout ce qui appartient à l'extérieur.
@@ -306,7 +339,13 @@ func _montrer_ville(oui: bool) -> void:
 func heure_changee() -> void:
 	if dedans != "":
 		_montrer_ville(false)
+		_clarte_de_la_salle()
 		regler_heure(dedans)
+
+
+func _clarte_de_la_salle() -> void:
+	if (pieces[dedans] as Node3D).has_meta("clarte"):
+		(principal.env as Environment).ambient_light_energy = (pieces[dedans] as Node3D).get_meta("clarte")
 
 
 ## La brume épaisse des PC se règle dans le menu, même d'ici ; elle n'entre pas dans les salles. Vrai si on est dedans.
@@ -339,6 +378,10 @@ const COUCHE := 1 << 18
 ## Force de la lumière du jour et de celle des lampes, selon l'heure dans la ville.
 const JOUR := [Vector3(1.0, 1.0, 1.0), Vector3(0.80, 0.55, 0.44), Vector3(0.05, 0.07, 0.14)]
 const LAMPES := [Vector3(0.55, 0.55, 0.55), Vector3(0.95, 0.95, 0.95), Vector3(1.0, 1.0, 1.0)]
+const LAMPES_AMIES := [Vector3(0.40, 0.40, 0.40), Vector3(0.85, 0.85, 0.85), Vector3(1.0, 1.0, 1.0)]
+## L'éclat d'un visage : jamais au-delà, sinon la peau devient du papier. Chez les amis, la caméra est tout près.
+const ECLAT := 1.12
+const ECLAT_AMI := 0.64
 ## Ce qui reste du jour aux fenêtres quand il pleut.
 const PLUVIEUX := Vector3(0.62, 0.68, 0.78)
 
@@ -391,6 +434,7 @@ func _construire(id: String) -> Node3D:
 	for v in fiche.get("verres", []):
 		piece.add_child(_verre(v))
 	_ecrits(piece, fiche)
+	dessins(piece)
 	for o in fiche.get("modeles", []):
 		var modele := MeshInstance3D.new()
 		modele.mesh = Modeles.maillage(String(o[0]))
@@ -420,6 +464,41 @@ func _ecrits(piece: Node3D, fiche: Dictionary) -> void:
 			_teinter(l)
 
 
+## Ce qui est dessiné à la main et accroché aux murs chez les amis du roi : cartes, poèmes, portraits, partitions
+## (outils/logis/dessins.py). Un seul maillage par salle. `a_la_place` : { un dessin : celui qui le remplace }.
+func dessins(piece: Node3D, a_la_place := {}) -> void:
+	var fiche: Dictionary = piece.get_meta("fiche")
+	if not fiche.has("dessins"):
+		return
+	var nom := _salle_de(String(piece.name).trim_prefix("Interieur_"))
+	var ou: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(DOSSIER + "dessins.json"))[nom]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for d in fiche["dessins"]:
+		var r: Array = ou[a_la_place.get(d[0], d[0])]
+		var o := Vector3(d[1], d[2], d[3])
+		var u := Vector3(d[4], d[5], d[6])
+		var v := Vector3(d[7], d[8], d[9])
+		var coins := [[o, Vector2(r[0], r[3])], [o + u, Vector2(r[2], r[3])], [o + u + v, Vector2(r[2], r[1])], [o + v, Vector2(r[0], r[1])]]
+		for k in [0, 1, 2, 0, 2, 3]:
+			st.set_uv(coins[k][1])
+			st.add_vertex(coins[k][0])
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
+	m.albedo_texture = load(DOSSIER + "dessins_%s.png" % nom)
+	var mi: MeshInstance3D = piece.get_node_or_null("Dessins")
+	if mi == null:
+		mi = MeshInstance3D.new()
+		mi.name = "Dessins"
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		piece.add_child(mi)
+	mi.mesh = st.commit()
+	mi.material_override = m
+
+
 func _teinter(l: Label3D) -> void:
 	l.set_meta("teinte", l.modulate)
 
@@ -447,6 +526,8 @@ func _murs_solides(fiche: Dictionary) -> StaticBody3D:
 	_bloc(corps, Vector3(milieu.x, h + 0.25, milieu.y), Vector3(taille.x + 1.0, 0.5, taille.y + 1.0), 0.0)
 	for s in fiche.get("solides", []):
 		_bloc(corps, Vector3(s[0], s[1], s[2]), Vector3(s[3], s[4], s[5]), float(s[6]))
+	for r in fiche.get("rampants", []):          # sous un toit en pente, la caméra ne passe pas entre les ardoises
+		_bloc(corps, Vector3(r[0], r[1], r[2]), Vector3(r[3], r[4], r[5]), 0.0).rotation.x = float(r[6])
 	for c in fiche.get("colonnes", []):
 		var forme := CollisionShape3D.new()
 		var rond := CylinderShape3D.new()
@@ -458,7 +539,7 @@ func _murs_solides(fiche: Dictionary) -> StaticBody3D:
 	return corps
 
 
-func _bloc(corps: StaticBody3D, centre: Vector3, taille: Vector3, angle: float) -> void:
+func _bloc(corps: StaticBody3D, centre: Vector3, taille: Vector3, angle: float) -> CollisionShape3D:
 	var forme := CollisionShape3D.new()
 	var boite := BoxShape3D.new()
 	boite.size = taille
@@ -466,6 +547,7 @@ func _bloc(corps: StaticBody3D, centre: Vector3, taille: Vector3, angle: float) 
 	forme.position = centre
 	forme.rotation.y = angle
 	corps.add_child(forme)
+	return forme
 
 
 ## Ce qui éclaire les personnages : une lumière d'ensemble, la seule à faire de l'ombre, et les lampes toutes proches.
@@ -540,6 +622,8 @@ func _porte_de_sortie(piece: Node3D, milieu: float) -> void:
 	panneau.modulate = Color(1.0, 0.95, 0.8, 0.9)
 	panneau.outline_modulate = Color(0.15, 0.1, 0.25)
 	panneau.position = Vector3(0.45, 2.35, milieu)
+	panneau.name = "Sortie"
+	panneau.visibility_range_begin = 1.6      # la caméra passe parfois juste dessous
 	panneau.add_to_group("ecriteaux")
 	piece.add_child(panneau)
 	var zone := Area3D.new()
@@ -553,8 +637,14 @@ func _porte_de_sortie(piece: Node3D, milieu: float) -> void:
 	zone.position = Vector3(0.75, 1.3, milieu)
 	piece.add_child(zone)
 	zone.body_entered.connect(func(c: Node3D) -> void:
-		if c == joueur:
+		if c == joueur and not _pris():
 			sortir())
+
+
+## Vrai quand le roi ne marche pas de lui-même : à table, au lit ou en pleine soirée, il ne sort pas en frôlant la porte.
+func _pris() -> bool:
+	var h = principal.get("histoire")
+	return h != null and h.get("logis") != null and h.logis.occupe()
 
 
 ## L'heure de la salle : le jour baisse aux fenêtres, les lampes prennent le relais. `jour` et `lampes` : la force de
@@ -567,6 +657,8 @@ func regler_heure(id: String, jour = null, lampes = null) -> void:
 	var fiche: Dictionary = piece.get_meta("fiche")
 	var j: Vector3 = JOUR[heure] * (PLUVIEUX if bool(principal.pluie) else Vector3.ONE)
 	var l: Vector3 = Vector3.ONE if fiche.get("toujours_allume", false) else LAMPES[heure]
+	if fiche.has("ami"):                    # chez les amis, on voit les gens de près : les lampes baissent quand il fait jour
+		l = LAMPES_AMIES[heure]
 	if fiche.has("forces"):                 # sans fenêtre, ou réglée comme un spectacle : toujours la même lumière
 		j = Vector3(fiche["forces"][0][0], fiche["forces"][0][1], fiche["forces"][0][2])
 		l = Vector3(fiche["forces"][1][0], fiche["forces"][1][1], fiche["forces"][1][2])
@@ -591,8 +683,14 @@ func regler_heure(id: String, jour = null, lampes = null) -> void:
 		elif o is MeshInstance3D and o.name.begins_with("Rideau"):
 			(o.material_override as ShaderMaterial).set_shader_parameter("force_jour", j)
 			(o.material_override as ShaderMaterial).set_shader_parameter("force_lampes", l)
+		elif o.name == &"Dessins":
+			((o as MeshInstance3D).material_override as StandardMaterial3D).albedo_color = Color(clarte, clarte, clarte)
 		elif o is Spectacle:
 			o.eclairer(j, l)
+	# Le rideau de Violette, les pigeons de Lucien : posés à part, ils prennent la même lumière (logis.gd).
+	for o in get_tree().get_nodes_in_group("cuits"):
+		((o as GeometryInstance3D).material_override as ShaderMaterial).set_shader_parameter("force_jour", j)
+		((o as GeometryInstance3D).material_override as ShaderMaterial).set_shader_parameter("force_lampes", l)
 	_eclairer_personnages(1.0)
 
 
@@ -620,7 +718,7 @@ func _eclairer_personnages(vite: float) -> void:
 			var tl: Array = g["lampes"]
 			lum += poids * (Vector3(tj[i], tj[i + 1], tj[i + 2]) * j + Vector3(tl[i], tl[i + 1], tl[i + 2]) * l)
 	# Un personnage reste lisible dans le coin le plus sombre, et ne brûle pas au soleil.
-	var force := clampf(sqrt(lum.dot(Vector3(0.3, 0.6, 0.1))), 0.34, 1.12)
+	var force := clampf(sqrt(lum.dot(Vector3(0.3, 0.6, 0.1))), 0.34, float((piece.get_meta("fiche") as Dictionary).get("eclat", ECLAT_AMI if (piece.get_meta("fiche") as Dictionary).has("ami") else ECLAT)))
 	var teinte := lum / maxf(maxf(lum.x, lum.y), maxf(lum.z, 0.01))
 	teinte = Vector3.ONE.lerp(teinte, 0.45)
 	if vite < 1.0 and piece.has_meta("force_perso"):

@@ -464,6 +464,11 @@ class Atelier:
         a = angle + math.atan2(b[0, 2], b[0, 0])
         self.fiche.setdefault("ecriteaux", []).append([round(float(k), 3) for k in (*p, a)] + [taille, _hexa(coul), bord, texte])
 
+    def dessin(self, nom, o, u, v):
+        """Un dessin à l'encre (outils/logis/dessins.py) : un coin et deux côtés, il regarde vers u × v. Le jeu le pose."""
+        b, d = self.repere
+        self.fiche.setdefault("dessins", []).append([nom] + [round(float(k), 4) for k in (*(b @ np.asarray(o, float) + d), *(b @ np.asarray(u, float)), *(b @ np.asarray(v, float)))])
+
     def modele(self, nom, ou, angle=0.0):
         """Un objet du jeu (scripts/modeles.gd), posé tel quel."""
         self.fiche.setdefault("modeles", []).append([nom] + [round(float(k), 3) for k in (*ou, angle)])

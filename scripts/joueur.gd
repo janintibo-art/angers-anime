@@ -13,6 +13,9 @@ const SAUT := 4.6
 const SENSIBILITE := 0.0025
 ## De combien le modèle descend pour que le bassin se pose sur l'assise d'un banc.
 const HAUTEUR_ASSISE := 0.33
+## D'où part le bras de la caméra ; dans une pièce basse, il part plus bas que le plafond permis.
+const HAUTEUR_DU_BRAS := 1.55
+const SOUS_LES_POUTRES := 0.5
 const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Chronique := preload("res://scripts/chronique.gd")
@@ -23,6 +26,8 @@ const Qualite := preload("res://scripts/qualite.gd")
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
 var tangage := -0.25
+## La hauteur que la caméra ne dépasse pas, dans une pièce basse : au-dessus, les poutres boucheraient la vue.
+var plafond := INF
 var camera_libre := false
 var reperes: Array = []
 ## Bâtit les quartiers autour d'un point avant qu'on y arrive ; vrai s'il a fallu en bâtir (principal.gd).
@@ -84,7 +89,7 @@ func _ready() -> void:
 	add_child(corps_visuel)
 	_ombre = corps_visuel.get_node_or_null("OmbreContact")
 	pivot = Node3D.new()
-	pivot.position.y = 1.55
+	pivot.position.y = HAUTEUR_DU_BRAS
 	add_child(pivot)
 	bras = SpringArm3D.new()
 	bras.collision_mask = 1
@@ -293,7 +298,7 @@ func _est_mobile() -> bool:
 
 func tourner(delta_vue: Vector2) -> void:
 	lacet -= delta_vue.x
-	tangage = clampf(tangage - delta_vue.y, -1.35, 1.2)
+	tangage = clampf(maxf(tangage, _plongee()) - delta_vue.y, _plongee(), 1.2)
 
 
 func basculer_camera_libre() -> void:
@@ -389,7 +394,8 @@ func _process(delta: float) -> void:
 		var glisse: Vector2 = tactile.prendre_regard()
 		if not bloque:   # sinon, faire défiler le sac tournerait la caméra derrière lui
 			tourner(glisse * 0.005)
-	pivot.rotation = Vector3(tangage, lacet, 0)
+	pivot.position.y = minf(HAUTEUR_DU_BRAS, plafond - SOUS_LES_POUTRES)
+	pivot.rotation = Vector3(maxf(tangage, _plongee()), lacet, 0)
 	if camera_libre:
 		cam_libre.rotation = Vector3(tangage, lacet, 0)
 		var e := _entree()
@@ -400,6 +406,11 @@ func _process(delta: float) -> void:
 		if Input.is_action_pressed(&"descendre"):
 			dir.y -= 1.0
 		cam_libre.global_position += dir * vitesse * delta
+
+
+## Jusqu'où la caméra peut regarder d'en haut.
+func _plongee() -> float:
+	return -1.35 if plafond == INF or camera_libre else -asin(minf(SOUS_LES_POUTRES / bras.spring_length, 1.0))
 
 
 ## La caméra suit le bout du bras. Un obstacle dans son dos la rapproche vite ; la place revenue, elle recule en

@@ -44,6 +44,8 @@ f clovis Fin de la vague de Clovis ! Je l'avais prévue pour encore dix ans. J'�
 f malaise Pression en chute libre, puis perte de connaissance. Il faut manger, monsieur. Ou pas. Ne m'écoutez pas.
 f deguisement On me rapporte des changements de tenue rapides et imprévisibles. Vous êtes un vrai mois de mars.
 f theatre Tonnerre d'applaudissements au Grand Théâtre ! J'avais dit « averse de tomates ». Pardon.
+f soiree J'avais annoncé : aucune invitation cette semaine, temps sec sur la vie sociale. Et vous avez dîné en ville ! Vous voyez, je reste régulier.
+f+ soiree On dit que votre dîner a duré trois jours, avec chutes de pain et coups de tonnerre. Enfin une nouvelle qui me ressemble.
 g+ Mon après-midi s'ensoleille ! Ne le répétez pas, il risquerait de pleuvoir.
 g= Merci. Je prévois d'en avoir l'usage. Donc jamais.
 g- Oh. Une petite perturbation. Elle passera. Reprenez-la, elle passera plus vite.
@@ -114,6 +116,7 @@ f vol Une épée, sans payer. Moralement, non. Comptablement… passons.
 f poubelle Les poubelles. Bon coin, derrière le marché. Je n'ai rien dit.
 f cadeau Vous offrez des choses. Aux gens. Pour rien. Vous êtes suivi par quelqu'un ?
 f papiers Des papiers en règle. Combien ? … Gratuit ? Où est le piège ?
+f soiree Vous dînez chez les autres. Donc gratis. … Asseyez-vous. Parlez-moi de votre méthode.
 g+ C'est pour moi ? … Bon. … Bon. Merci. Voilà. C'était un gros mot, chez nous.
 g= Ça se revend ?
 g- Ça ne sert à rien, et il faut l'arroser.
@@ -187,6 +190,7 @@ f malaise Évanoui, au crépuscule, sur le pavé ! Oh, la chance ! Quelle positi
 f coup Vous avez frappé un homme. La main se lève, le jour s'éteint… C'est affreux. J'ai la deuxième strophe.
 f facteur Vous portez les mots d'un cœur à l'autre. C'est ce que je fais. Mais les vôtres arrivent.
 f detrousse On vous a dépouillé dans une ruelle. Que reste-t-il à un roi sans sa bourse ? Quatre strophes, minimum.
+f soiree Vous avez dîné chez des gens. Une lampe, une nappe, du pain… J'en ai fait un poème. J'ai tout barré, sauf le pain.
 g+ Oh… Je le presserai entre deux pages, et je le retrouverai dans dix ans, en pleurant. Quelle joie.
 g= C'est curieux, froid, inutile. C'est presque un poème.
 g- Non. Pas ça. Même la nuit, même avec un rayon de lune dessus, non.
@@ -260,6 +264,7 @@ f coup Vous avez frappé un homme sur un temps faible. Igor a de la peine pour l
 f chute Vous êtes tombé de plusieurs étages. Quelle sortie ! Il manquait les cymbales.
 f deguisement On dit que vous changez de costume entre deux rues. Igor aussi, mais il a une loge et trois dames.
 f ecorcheurs Vous avez affronté une bande entière, dans la nuit ! Igor voit ça. Acte deux. Il fait le chœur à lui seul.
+f soiree On raconte que vous dînez en ville. Et que l'on vous y invite. Igor est libre le soir. Igor est terriblement libre, le soir.
 g+ Un présent ! Pour Igor ! Il a les larmes aux yeux. L'un après l'autre, comme à la Scala.
 g= Igor remercie le public. Il est peu nombreux, mais il est généreux.
 g- Qu'on retire cet objet de la loge d'Igor. Qu'on trouve aussi une loge.

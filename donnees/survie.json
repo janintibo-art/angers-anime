@@ -174,10 +174,30 @@
       "usage": "Lancer",
       "texte": "Consulté avant chaque décision royale.",
       "jets": [
-        "René : « La couronne glisse. Mauvais présage. »",
-        "René : « Le destin boude. Je le comprends. »",
-        "René : « Honorable. Mes astrologues demandaient bien plus cher. »",
-        "René : « Naples est à moi ! »"
+        [
+          "René : « La couronne glisse. Mauvais présage. »",
+          "René : « Un. Même le dé me demande pardon. »",
+          "René : « Le royaume retient son souffle, puis s'étouffe. »"
+        ],
+        [
+          "René : « Le destin boude. Je le comprends. »",
+          "René : « Médiocre. J'ai signé des traités sur moins que cela. »",
+          "René : « Relançons. Un roi a droit à deux avis. »",
+          "René : « Ce dé a manifestement des ancêtres bourguignons. »",
+          "René : « Le sort hésite. Il me ressemble. »"
+        ],
+        [
+          "René : « Honorable. Mes astrologues demandaient bien plus cher. »",
+          "René : « Voilà qui est décidé. Quoi, je l'ignore, mais c'est décidé. »",
+          "René : « Bien. Le hasard a encore de bonnes manières. »",
+          "René : « Le dé approuve. Il est bien le seul. »",
+          "René : « J'irai donc tout droit. Merci, petit oracle. »"
+        ],
+        [
+          "René : « Naples est à moi ! »",
+          "René : « Vingt ! Qu'on prévienne le Vatican ! »",
+          "René : « Vingt. Faites sonner les cloches, et un taxi. »"
+        ]
       ]
     },
     "manga": {
@@ -390,6 +410,108 @@
       },
       "note": "Six kilos de plus dans le sac, poireaux non compris.",
       "texte": "René : « Mes ancêtres avaient des mulets. J'ai un cabas. Le progrès a ses pudeurs. »"
+    },
+    "panier_dimanche": {
+      "nom": "panier du dimanche",
+      "categorie": "manger",
+      "poids": 1.2,
+      "faim": 60,
+      "energie": 12,
+      "parts": 5,
+      "note": "Cinq repas dedans. Une fois vide, il se remplit dans la cave de Raymonde.",
+      "texte": "René : « De quoi tenir un siège. Ou un dimanche. »",
+      "ami": "raymonde"
+    },
+    "casquette_second": {
+      "nom": "casquette de second",
+      "categorie": "habit",
+      "poids": 0.1,
+      "place": "tete",
+      "effets": {
+        "controle": 0.0
+      },
+      "note": "Dans les trams et les bus, la contrôleuse salue la casquette et passe son chemin.",
+      "texte": "René : « J'ai porté quatre couronnes. Aucune ne tenait aussi bien au vent. »",
+      "ami": "hector"
+    },
+    "sifflet_pigeons": {
+      "nom": "sifflet à pigeons",
+      "categorie": "trouvaille",
+      "poids": 0.02,
+      "usage": "Siffler",
+      "note": "Quand le Guet vous suit, quarante pigeons couvrent votre fuite. Puis ils digèrent.",
+      "texte": "René : « Quand je souffle, je n'entends rien. Quarante pigeons, si. »",
+      "ami": "lucien"
+    },
+    "manteau_paix": {
+      "nom": "manteau de la paix",
+      "categorie": "habit",
+      "poids": 0.6,
+      "place": "cou",
+      "effets": {
+        "dignite": 0.5
+      },
+      "note": "Les coups entament deux fois moins votre dignité.",
+      "texte": "René : « Violet à droite, vert à gauche. Je suis un traité de paix qui marche. »",
+      "ami": "doublure"
+    },
+    "poeme": {
+      "nom": "poème de la veillée",
+      "categorie": "papier",
+      "poids": 0.01,
+      "usage": "Relire",
+      "note": "Le relire remet d'aplomb. Pas trop souvent, il s'userait.",
+      "texte": "René : « Signé Violette, et compagnie. Je suis la compagnie. »",
+      "ami": "violette"
+    },
+    "diplome": {
+      "nom": "diplôme de recalé",
+      "categorie": "papier",
+      "poids": 0.02,
+      "poche": {
+        "prix": 0.9
+      },
+      "note": "Tarif étudiant : dix pour cent de moins chez les marchands.",
+      "texte": "René : « Recalé à soi-même, avec félicitations. Peu de rois peuvent en dire autant. »",
+      "ami": "achille"
+    },
+    "triangle": {
+      "nom": "triangle de concert",
+      "categorie": "trouvaille",
+      "poids": 0.15,
+      "usage": "Jouer",
+      "note": "Un « ding » dans la rue, et les passants mettent la main à la poche.",
+      "texte": "René : « Un seul son. Mais celui-là, je le tiens. »",
+      "ami": "barnabe"
+    },
+    "de_bleu": {
+      "nom": "dé bleu de Dédé",
+      "categorie": "trouvaille",
+      "poids": 0.02,
+      "poche": {
+        "cadeau": 1.0
+      },
+      "usage": "Lancer",
+      "minimum": 16,
+      "note": "Tant qu'il est dans votre poche, tous vos cadeaux font plaisir.",
+      "texte": "René : « Il tombe toujours du bon côté. Dédé prétend ne pas savoir pourquoi. »",
+      "jets": [
+        [],
+        [],
+        [
+          "René : « Celui-ci est pour quelqu'un qui passe un mauvais mardi. »",
+          "René : « Bon jet. Je l'offre au premier venu, et au dernier aussi. »",
+          "René : « Le destin me fait un clin d'œil. Je le transmets. »",
+          "René : « Quelqu'un, quelque part, vient de retrouver ses clefs. »",
+          "René : « Je n'en garde rien pour moi. C'est la règle. »"
+        ],
+        [
+          "René : « Vingt. Quelqu'un, dans cette ville, va passer une très bonne journée. »",
+          "René : « Vingt ! Il m'aurait fallu celui-là à Bulgnéville. »",
+          "René : « Vingt. Dédé avait raison, et c'est agaçant. »"
+        ]
+      ],
+      "ami": "dede"
     }
   },
   "boutiques": {

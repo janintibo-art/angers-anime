@@ -44,6 +44,7 @@ f detrousse Ces gens en noir vous ont pris votre bourse ! Ils m'ont demandé la 
 f facteur Vous transmettez les messages ! Vous iriez jusqu'à Saumur ? Non, non. C'est trop tôt. Ça ne fait que cinq ans.
 f aumone Vous manquez d'argent, m'a-t-on dit. J'ai un billet, moi. Mais il est pour Saumur.
 f papiers Vous avez vos papiers en règle. Vous pourriez partir demain ! Quelle horreur.
+f soiree On m'a dit que vous aviez dîné chez des gens. C'est bien. Moi, j'ai mangé avec le quai numéro deux. On ne se parle pas, mais on s'entend.
 g+ Oh, merci. Je le mettrai dans la valise. Je vais enlever une chaussette, voilà, il y a la place.
 g= C'est gentil. Ça me fera quelque chose à tenir, dans l'autre main.
 g- C'est très aimable, mais je voyage léger. Enfin, j'attends léger.
@@ -115,6 +116,7 @@ f chute Vous êtes tombé d'un toit ? Il faut se tenir à la barre, enfin. Parto
 f evasion Vous avez semé la Brigadière en correspondance ! Le Guet n'a jamais compris les correspondances.
 f facteur Vous portez des nouvelles d'une personne à l'autre. Vous êtes une ligne à vous tout seul.
 f deguisement On vous a vu changer de tenue. Livrée spéciale ? J'aurais voulu une photo de profil.
+f soiree Un dîner en ville ! Et vous êtes rentré par le dernier tram ? Elle vous a dit « terminus » ? Elle ne le dit jamais pareil, après un bon repas.
 g+ Oh ! Je vais le photographier. De face. De profil. Ne l'éloignez pas, le dos me fait pleurer.
 g= Merci ! Je le range dans la boîte des objets trouvés. C'est affectueux, chez moi.
 g- Ah. Objet abandonné. Vous savez que normalement, je dois faire évacuer.
@@ -187,6 +189,7 @@ f guignolet On raconte que vous avez du guignolet. Je ne demande rien. Je consta
 f chute Vous êtes tombé de là-haut ? Au moins, vous, quand ça descend, il se passe quelque chose.
 f cadeau Vous donnez des choses aux gens. Le fleuve aussi, mais lui, c'est surtout des pneus.
 f evasion Le Guet vous tenait, et vous avez glissé. Comme une anguille. Enfin, j'imagine. Je n'en ai jamais vu.
+f soiree Vous avez dîné chez quelqu'un. Il y avait du poisson ? Non, parce que s'il y avait du poisson, je voudrais bien savoir qui l'a trouvé.
 g+ Oh ! C'est la plus belle prise de l'année. C'est la seule, remarquez.
 g= Merci. Je le mets dans le seau. Il commençait à se sentir seul.
 g- Ça, vous pouvez le remettre à l'eau.
@@ -257,6 +260,7 @@ f sommet Tout en haut, m'a-t-on dit. La vigie ! De là-haut, est-ce qu'on voyait
 f guignolet Du guignolet de contrebande ! Un vrai flibustier ! Il en reste ? Pour nettoyer la boussole.
 f malaise Vous avez tourné de l'œil sur la terre ferme ? Oh. Vous êtes un frère… un frère d'armes, je veux dire.
 f grimpe On vous a vu dans le gréement. Enfin, dans les gouttières. C'est pareil, avec moins de voile.
+f soiree On me signale que vous dînez chez l'habitant. À TERRE ! Sur un plancher qui ne bouge pas ! Et vous arrivez à digérer, matelot ?
 g+ Du ravitaillement ! À la cale ! Non, dans ma poche. La cale est humide.
 g= Merci, matelot. Je l'inscris au journal de bord, entre « rien » et « rien ».
 g- Par-dessus bord ! Ah, non, il y a des canards. Gardez-le.

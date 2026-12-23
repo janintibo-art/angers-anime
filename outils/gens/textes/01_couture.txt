@@ -47,6 +47,7 @@ f vol Une lame volée chez un marchand ! Et ça porte une couronne. De mon temps
 f malaise Vous êtes tombé dans les pommes, en pleine rue. Mangez, enfin ! On ne coud rien de solide sur du vide.
 f prison Le Guet vous a passé les menottes. Avec ces manches-là, ça n'a pas dû être commode.
 f papiers Vous avez vos papiers, maintenant ! Faites-les plastifier. Un roi, ça se tache.
+f soiree Vous dînez chez les gens avec cet ourlet-là ? Ils ont dû vous regarder les chevilles toute la soirée. Passez me voir avant la prochaine.
 g+ Oh. Il ne fallait pas. Enfin si. Il fallait.
 g= C'est gentil. Je trouverai bien quelqu'un qui en a l'usage.
 g- Qu'est-ce que c'est que ça ? Vous avez vidé vos poches, ou vous m'en voulez ?
@@ -121,6 +122,7 @@ f theatre Vous, sur la scène du Grand Théâtre ! J'ai pleuré. Je n'y étais p
 f chute On me dit que vous êtes tombé de haut. Vous n'avez pas cassé de miroir, au moins ?
 f cadeau Vous faites des cadeaux aux gens ! Si c'était à Monsieur Rillaud, dites-moi ce qui lui a plu.
 f ecorcheurs Vous vous êtes battu contre ces garçons en noir. J'ai brûlé un cierge. Il m'en reste la moitié, si vous recommencez.
+f soiree On vous a invité quelque part ! Un roi à table, c'est sept ans de bonheur pour la maison. Sauf si vous avez croisé les couverts. Vous les avez croisés ?
 g+ Pour moi ? Oh. Attendez, je m'assieds. Non, il n'y a pas de chaise. Merci.
 g= C'est très délicat. Je vais le ranger avec les choses que je ne comprends pas encore.
 g- Oh non. Ça, ça porte malheur un jour sur deux. Et on est quel jour ?
@@ -196,6 +198,7 @@ f impot Un impôt prélevé à la main, sur un passant, sans formulaire ! Pas m�
 f prison Vous avez séjourné au Guet. Je me permets : c'est une résidence temporaire, il faut la déclarer.
 f voiture Un véhicule visité sans le consentement écrit de son propriétaire. J'ai relu trois fois le mot « visité ».
 f facteur Vous portez des messages de l'un à l'autre, sans timbre. C'est illégal, romantique, et très mal assuré.
+f soiree Vous avez dîné chez des particuliers. Article un : on ne m'y a pas vu. Article deux : je ne suis pas vexé. Article trois : un peu.
 g+ Un don manuel ! Je l'accepte, je l'enregistre, et je vous en remercie en trois exemplaires.
 g= J'en prends bonne note. Au sens propre : regardez, je note.
 g- Je me vois contraint de refuser cette succession.
@@ -284,6 +287,8 @@ f bavard Vous avez répété un secret. Comme ça, gratuitement. Monsieur, il y 
 f clovis Clovis Click, tombé de son piédestal, et par vous ! J'ai dû m'asseoir. J'ai dû raconter. J'ai dû recommencer.
 f cadeau Vous offrez des cadeaux, maintenant. À qui ? Pourquoi ? Vous vous sentez coupable de quoi ?
 f+ cadeau On dit que vous avez demandé quelqu'un en mariage avec un quignon de pain.
+f soiree Vous dînez en ville ! Ne me dites pas chez qui, je le sais. Ni ce qu'il y avait, je le sais aussi. Dites-moi juste : c'était trop salé ?
+f+ soiree On m'a dit que vous aviez dîné dans douze maisons le même soir. J'ai répété « treize ». Douze, ça faisait inventé.
 g+ Un cadeau ! Devant témoins ! Attendez, je me tourne vers la rue.
 g= Je ne sais pas encore ce que j'en dirai, mais j'en dirai quelque chose.
 g- C'est tout ? Même pour en dire du mal, c'est un peu court.
@@ -363,6 +368,7 @@ f poubelle Je vois un couvercle qui se lève, et une couronne qui plonge. La sui
 f malaise Je vois un roi, puis des pavés, puis plus rien. Les pavés ont eu le dernier mot.
 f clovis Je vois un garçon très bien coiffé qui perd ses abonnés un par un, comme des feuilles.
 f cadeau Je vois un paquet. Quelqu'un sourit. C'est si rare dans ma boule que je l'ai nettoyée.
+f soiree Je vois… une nappe. Une chaise qui souffre. Vous avez dîné chez quelqu'un. Vous voyez ! Dès que c'est passé, je ne me trompe plus.
 g+ Je l'avais vu venir ! Enfin, je l'ai vu arriver. Merci, mon cher.
 g= La boule dit merci. Moi, je réfléchis encore.
 g- Je vois… que vous allez le reprendre. C'est la première fois que je prédis l'avenir.

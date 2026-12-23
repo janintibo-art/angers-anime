@@ -1439,6 +1439,8 @@ def main():
     for nom, hauteur in (("grave", 105), ("moyen", 150), ("aigu", 230), ("tres_aigu", 330)):
         for k in range(3):
             a_faire.append(("babil_%s_%d" % (nom, k), lambda h=hauteur, k=k: babil(h, 400 + k * 7 + int(h)), False, None))
+    import sons_des_amis          # les soirées chez les amis du roi ; il se sert des instruments d'ici
+    a_faire += sons_des_amis.liste()
     for nom, fabrique, stereo, filtres in a_faire:
         if voulus and nom not in voulus:
             continue

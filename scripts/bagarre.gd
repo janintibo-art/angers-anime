@@ -369,7 +369,7 @@ func _coup_adverse(c: Node3D) -> void:
 		survie.equipement.exclamer(joueur, "TING !", 2.2, 0.5)
 		Sons.jouer("parade", -1.0)
 		return
-	var degats: float = (c as Combattant).force * (0.5 if survie.tranquille else 1.0) * (PART_PAREE if pare_bien else 1.0)
+	var degats: float = (c as Combattant).force * (0.5 if survie.tranquille else 1.0) * (PART_PAREE if pare_bien else 1.0) * float(survie.effet_habits("dignite"))
 	dignite = maxf(dignite - degats, 0.0)
 	_dernier_recu = _temps
 	joueur.call("pousser", d.normalized() * (1.5 if pare_bien else 4.0))

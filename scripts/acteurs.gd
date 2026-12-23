@@ -36,6 +36,9 @@ const CURIEUX := 4
 ## Les humeurs assez fortes pour qu'un signe de manga s'affiche à côté de la tête ; les autres se lisent sur le visage.
 const EXCLAMEES := ["surprise", "colere", "peur", "inquiet", "sonne", "joie"]
 const PORTEE := 7.0
+## À table, chez un ami : ce que font les mains de ceux qui écoutent.
+const MANIES_A_TABLE := ["regarder_autour", "col", "content", "hausser"]
+const MANIES_DEBOUT := ["regarder_autour", "bras_croises", "mains_hanches", "col"]
 
 
 class Acteur:
@@ -52,6 +55,8 @@ class Acteur:
 var joueur: Node3D
 var vie: Node
 var alea := RandomNumberGenerator.new()
+## Une soirée se joue : les têtes se tournent vers celui qui parle (soiree.gd), plus vers le roi.
+var tablee := false
 var _acteurs: Array[Acteur] = []
 var _yeux: Node3D            # ce que l'on regarde : les yeux du roi, ou le casque du joueur en VR
 var _regardent: Array = []   # les modèles dont la tête est tournée vers lui
@@ -87,6 +92,33 @@ func inscrire(modele: Node3D, fiche: String, nom: String) -> void:
 		Perso.nommer(modele, n)
 
 
+## Un convive prend sa place, assis ou debout. Celui qui a une pose bien à lui la garde : `statue` = [geste, instant].
+func asseoir(modele: Node3D, assis: bool, statue := []) -> void:
+	var a := _acteur(modele)
+	a.pose = "assis" if assis else "repos"
+	a.manies = MANIES_A_TABLE.map(func(m: String) -> String: return Perso.geste_assis(modele, m)) if assis else MANIES_DEBOUT
+	a.souvent = 9.0
+	a.attente = alea.randf_range(2.0, 12.0)
+	a.reste = 0.0
+	modele.set_meta("repos", a.pose)
+	if statue.is_empty():
+		Perso.tenir(modele, a.pose, 0.0)
+		if Perso.lecteur(modele):
+			Perso.lecteur(modele).advance(0.0)
+		return
+	a.pose = ""
+	a.manies = []
+	var anim := Perso.lecteur(modele)
+	anim.play(statue[0], 0.0)
+	anim.seek(statue[1], true)
+	anim.pause()
+
+
+## Un geste demandé par la scène (soiree.gd), et chacun reprend sa pose.
+func faire(modele: Node3D, geste: String, secondes: float) -> void:
+	_faire(_acteur(modele), geste, secondes)
+
+
 func _acteur(modele: Node3D) -> Acteur:
 	for a in _acteurs:
 		if a.modele == modele:
@@ -111,7 +143,9 @@ func replique(qui: String, r: Dictionary) -> void:
 		a.humeur = String(r.get("humeur", humeur_de(texte)))
 		var geste := String(r.get("geste", MAINS[absi(hash(texte)) % MAINS.size()] if texte.length() > 28 else ""))
 		if a.pose == "assis":
-			geste = ""           # on ne se lève pas de son banc pour parler avec les mains
+			geste = Perso.geste_assis(m, geste)       # on ne se lève pas pour parler avec les mains
+		elif a.pose == "":
+			geste = ""                                # une statue ne bouge que les lèvres
 		a.reste = clampf(texte.length() / 15.0, 1.0, 9.0)
 		if geste != "":
 			_faire(a, geste, a.reste)
@@ -155,7 +189,7 @@ func _faire(a: Acteur, geste: String, secondes: float) -> void:
 	var anim := Perso.lecteur(a.modele)
 	if anim == null or not anim.has_animation(geste):
 		return
-	if geste in Perso.UNE_FOIS:
+	if anim.get_animation(geste).loop_mode == Animation.LOOP_NONE:
 		Perso.jouer(a.modele, geste, 0.2)
 		a.reste = maxf(anim.get_animation(geste).length - 0.15, 0.2)
 	else:
@@ -194,6 +228,8 @@ func _process(delta: float) -> void:
 
 ## Les plus proches tournent la tête vers le roi, s'il n'est pas dans leur dos.
 func _regards() -> void:
+	if tablee:
+		return
 	var pres := []
 	if joueur.visible and not joueur.get("camera_libre"):
 		var ici := joueur.global_position

@@ -54,14 +54,16 @@ DISTRIBUTION = {
     "Anselme Retard": (SUPERTONIC, "M2+M5", 1.12, 0.95),
     "Voix de la gare": (SUPERTONIC, "F1+F4", 1.02, 1.03),
     "Loubard": [(SUPERTONIC, "M1", 0.90, 0.88), (SUPERTONIC, "M4", 0.88, 1.12)],
+    "Une voix, dans la cave": (SUPERTONIC, "M2+M4", 0.98, 1.0),
     "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
     "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
 }
 DEFAUT = (SUPERTONIC, "M3", 1.0, 1.0)
 # Traitements particuliers (fonctions plus bas) : l'imprimante parle en robot, le souffleur chuchote.
 EFFETS = {"L'imprimante": "robot", "Firmin, le souffleur": "chuchote"}
-# Filtres de ffmpeg : la gare parle dans ses haut-parleurs, et le quai lui répond.
-FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|170:0.22|0.12,"}
+# Filtres de ffmpeg : la gare parle dans ses haut-parleurs, et le quai lui répond ; la cave de Raymonde est sous le plancher.
+FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|170:0.22|0.12,",
+           "Une voix, dans la cave": "lowpass=f=1500,aecho=0.8:0.7:55|120:0.35|0.2,"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
 TAUX = 22050
@@ -120,6 +122,10 @@ def repliques(projet):
     # Les phrases écrites dans le code même : Sons.dire("Nom", "réplique").
     for chemin in sorted(glob.glob(os.path.join(projet, "scripts/*.gd"))):
         vues += re.findall(r'Sons\.dire\("([^"]+)", "([^"]+)"', open(chemin, encoding="utf-8").read())
+    # Les invitations : ce que René répond à table, et la voix qui sort de la cave (outils/gens/soirees.py).
+    sys.path.insert(0, os.path.join(projet, "outils/gens"))
+    import soirees
+    vues += [(soirees.AUTRES[qui], t) for s in soirees.charger() for qui, t, _ in soirees.toutes_les_repliques(s) if qui in soirees.AUTRES]
     # Les arrêts : la voix du tram les annonce tous, et le roi aussi quand on lui confie le micro.
     reseau = json.load(open(os.path.join(projet, "donnees/reseau.json"), encoding="utf-8"))
     for nom in dict.fromkeys(p[1].removesuffix(", retour") for p in reseau["poteaux"]):

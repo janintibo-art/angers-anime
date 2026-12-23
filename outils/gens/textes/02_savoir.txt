@@ -47,6 +47,7 @@ f clovis Vous avez démasqué ce Clovis. Sur ce point, et sur ce point seulement
 f vol Le roi René achetait ses épées, monsieur. À crédit. Il ne les décrochait pas.
 f prison En cellule ! Remarquez, le vrai fut prisonnier à Dijon. Je note la coïncidence, au crayon.
 f sommet Vous grimpez sur les monuments historiques. J'ai compté : vous avez déplacé quatre tuiles. J'ai les numéros.
+f soiree On vous reçoit à table, paraît-il. Sous le nom de René d'Anjou ! J'espère qu'on a compté les petites cuillères. Et vérifié leurs sources.
 g+ C'est… authentique ? C'est authentique. Laissez-moi un instant, je retire mes gants pour me moucher.
 g= Époque récente, facture industrielle, geste aimable. Je garde surtout le geste.
 g- Un anachronisme. Vous m'offrez un anachronisme. Reprenez cela avant que quelqu'un de l'université ne passe.
@@ -123,6 +124,8 @@ f evasion Vous avez semé le Guet. Dans ma version, c'était à cheval, et le ch
 f theatre Le Grand Théâtre complet, et vous sur les planches. Je leur ai dit que vous jouiez sans texte, sans filet et sans pantalon.
 f grimpe Vous montez aux façades, maintenant ? Restez-y vers quinze heures, j'aurai un groupe de Tours.
 f deguisement Il paraît que vous vous déguisez, par-dessus le déguisement. C'est ce qu'on appelle une offre groupée.
+f soiree J'ai ajouté une étape à ma visite : « Ici, le roi René reprit du fromage. » Les gens adorent. Je change de maison tous les jours.
+f+ soiree On raconte qu'on vous a servi un cygne entier, avec ses plumes. Le cygne, je ne sais pas qui l'a ajouté. Les plumes, c'est moi.
 g+ Oh ! Je dirai que ça vient d'un tombeau. Ne me regardez pas comme ça, je dirai que ça vient d'un tombeau heureux.
 g= C'est charmant. Avec une vitrine et une étiquette, ce sera inestimable.
 g- Hm. Même avec une légende sanglante, je ne vois pas comment le vendre.
@@ -197,6 +200,7 @@ f coup On dit que vous avez frappé quelqu'un. J'espère que c'était en silence
 f facteur Vous portez les mots des autres. C'est mon métier, mais avec des bottes.
 f theatre Il paraît qu'au théâtre, vous parliez sans micro. Jusqu'au dernier rang. J'en ai eu la gorge nouée.
 f bavard On vous confie un secret, et le soir, tout le monde l'emprunte. Je vous retire la section « Journaux intimes ».
+f soiree On vous a invité à dîner. … Vous avez ri fort ? … Combien de fois ? … Tant mieux. Ne dites pas que je l'ai dit.
 g+ Oh. Je vais pleurer, mais ne vous inquiétez pas, ce sera inaudible.
 g= Merci. Je le couvrirai d'un film plastique, et je lui donnerai un numéro.
 g- Oh… Ça fait du bruit, ça, non ? Je vais le mettre dans la réserve. Loin.
@@ -271,6 +275,7 @@ f ecorcheurs Vous avez battu les Écorcheurs ! J'ai joué la charge tout seul, c
 f aumone On vous donne la pièce dans la rue ! Moi, on m'en donne pour que je change de rue !
 f clovis Clovis Click n'a plus d'abonnés ! Je lui ai proposé le tuba. C'est un bon remède contre les abonnés.
 f malaise Vous êtes tombé dans les pommes ? Quelles pommes ? Ah, dans LES POMMES ! Il faut manger, mon vieux !
+f soiree On me dit que vous avez dîné en ville ! Dans une ÎLE ? Quelle île ? J'adore les îles, on peut souffler sans gêner personne !
 g+ POUR MOI ? Oh, attendez, je vous fais un merci en ré mineur ! Non ? Un petit ?
 g= Ah ! Très bien ! Ça rentre dans le pavillon. Tout rentre dans le pavillon !
 g- Ah. Bon. Je vais m'en servir comme sourdine. Rarement.

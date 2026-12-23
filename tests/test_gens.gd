@@ -299,6 +299,7 @@ func _scenes() -> void:
 	for piece in ["commerce_0", "commerce_jeux"]:
 		h.interieurs.entrer_direct(piece)
 		await _images(60)
+	h.logis.faites = {"dede": {"marques": [], "vers": [], "quand": 0.0}}      # sa soirée est passée : sinon, dès qu'il a invité le roi, il ferme boutique (test_logis.gd)
 	var vues := {}
 	for id in ["pixel", "agent", "tampon", "clovis", "snob", "ado", "retraitee", "griotte", "josiane", "chef_gare", "boulangere", "dede"]:
 		if not h.pnj.has(id):

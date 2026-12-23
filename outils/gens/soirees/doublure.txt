@@ -1,0 +1,258 @@
+@ ginette | chez_doublure | Le gratin de la paix | jumelles | chez les sœurs Doublure
+invites paulette epicier cornelius boulangere
+adresse Près des Lices, la porte à deux battants, un violet, un vert. Un seul s'ouvre, pour l'instant.
+carton Dimanche. Midi, ou midi quatre. / Deux gratins, un juge. / Tenue correcte. Ourlets faits.
+sonnette double
+
+[invitation]
+ginette severe: Mon petit René, vous êtes libre dimanche. Ce n'est pas une question. Elle vient. ELLE. Avec un gratin. Il me faut un juge.
+ginette inquiet: L'atelier, près des Lices. La porte à deux battants. Vous, vous prendrez le violet. Et mettez-vous au milieu de la table. Bien au milieu.
+> « J'ai arrêté des guerres plus petites. » = ginette malice: Plus petites, sûrement. Celle-là a commencé sans déclaration, et avec du comté.
+> « Et si j'aime les deux gratins ? » = ginette surprise: Les deux… ? … On ne l'avait pas envisagé. Venez avec un casque.
+
+[porte]
+ginette severe: L'atelier est fermé ! Je prends des mesures ! Au sens propre !
+ginette: Qui sonne au battant vert ? Personne ne sonne au battant vert ! Depuis onze ans !
+ginette las: Si c'est pour un ourlet, repassez jeudi. Si c'est pour ma sœur, je n'en ai pas.
+
+[retour]
+paulette joie: Oh, c'est vous ! J'avais fait tomber une fourchette, donc c'était un homme ! Et elle était lourde, donc c'était un roi !
+ginette gaie: Entrez. On se dispute pour la couleur des rideaux. Ça fait du bien, une dispute de cet âge-là : elle a dix minutes.
+paulette gaie: Ne passez pas entre nous, on est en train de plier un drap. Si. Passez. C'est peut-être porte-bonheur.
+ginette malice: Elle a encore avancé ma pendule. J'ai reculé la sienne. On se croise vers midi deux.
+paulette malice: Ginette a dit « ma sœur » à une cliente. Elle a fait semblant d'avoir avalé une épingle.
+
+[repas]
+ginette servir: Gratin sans fromage. Nous avons signé la paix, pas la capitulation.
+paulette servir: Gratin avec fromage. Ne vous retournez pas. Elle fait semblant de repasser.
+ginette servir: Une soupe. Coupée droit, sans un pli. Et mettez votre serviette, la maille, ça se rouille à la soupe.
+paulette servir: Une omelette aux herbes. J'ai cassé treize œufs, alors j'en ai recassé un. On ne plaisante pas avec ça.
+ginette servir: Rôti, purée. La purée est lisse comme une doublure. C'est un compliment, chez nous.
+paulette servir: Des pommes au four. J'en ai quarante. Enfin, trente-neuf, ce soir. Il m'en emballe toujours.
+
+[matin]
+paulette gaie: Vous avez dormi du bon côté ! Le gauche ! Non, attendez. L'autre gauche.
+ginette gaie: J'ai recousu votre cape pendant que vous dormiez. Vous n'avez rien senti. J'ai la main légère, et vous le sommeil lourd.
+paulette: J'ai mis une pincée de sel aux quatre coins du lit. Vous n'avez pas fait de cauchemar ? Voilà. Et il était à peine salé.
+ginette malice: Vous avez dormi dans les chutes de velours. Vous êtes imprimé. Là, sur la joue. Un très joli motif.
+ginette tristesse: Je me suis levée tôt. J'ai mis trois bols. Onze ans que j'en rangeais un.
+
+[scene]
+== arrivee
+! son double
+ginette severe: Le violet. J'avais dit le violet. Bon. Essuyez vos solerets, et ne touchez pas au trait.
+*: Un trait de craie coupe la pièce en deux. D'un côté, des tissus partout. De l'autre, tout est sous des draps blancs.
+rene curieux: Et là-bas, sous les draps ?
+ginette: C'est chez elle. Je n'y touche pas. Je change juste les draps. Tous les mois. Contre la poussière.
+ginette: Et je remonte sa pendule. Sinon, elle fait un bruit triste.
+*: Deux pendules. L'une dit midi. L'autre, midi quatre.
+epicier inquiet: Bonjour, bonjour. Je suis venu en voisin. Je ne reste pas. J'ai apporté un… Non, rien. Il fait chaud, non ?
+cornelius severe: Maître Virgule. J'étais des douze témoins, il y a onze ans. J'ai conservé le procès-verbal du gratin. En trois exemplaires.
+boulangere gaie: Et moi, j'ai apporté du pain. Un bien brûlé et un bien blanc. Je ne suis pas idiote.
+
+== paulette_arrive
+! son verte
+*: On sonne. La sonnette verte. Personne ne l'avait entendue depuis onze ans. Elle sonne faux, et tout le monde se lève.
+! entre paulette
+paulette inquiet: J'ai… J'ai encore ma clé. Elle tourne toujours. J'ai apporté le mien. De gratin.
+ginette: C'est mon manteau, que tu as sur le dos.
+paulette: C'est le mien, que tu as sur le portemanteau.
+*: Elles se regardent. C'est comme un miroir qui aurait mal repassé.
+> « Mesdames, j'ai très faim. » -> faim
+> « Lequel des deux gratins est le plus chaud ? » -> chaud
+> Rester exactement au milieu, et respirer peu. -> milieu
+== faim
+! lien ginette 2
+! lien paulette 2
+ginette: Il a faim.
+paulette: Il a faim !
+*: C'est la première phrase qu'elles disent ensemble depuis onze ans. Elles ont l'air très gênées.
+-> service
+== chaud
+cornelius: Question préjudicielle. J'ai un thermomètre. Quatre-vingt-un degrés, quatre-vingt-un degrés. Égalité.
+epicier inquiet: Égalité ! Bravo ! Très bien ! On peut s'en aller ?
+-> service
+== milieu
+! lien cornelius 3
+cornelius joie: Remarquable. Monsieur occupe l'axe. À l'épaisseur du trait. J'en ferai mention.
+
+== service
+! place table
+! balance montre
+*: Deux assiettes devant vous. À gauche, un gratin sans fromage. À droite, un gratin avec. Douze regards. Vous n'êtes que six, mais on les sent.
+ginette severe: Mangez.
+paulette inquiet: Et dites.
+boulangere: Et mâchez, surtout. Ça fait gagner du temps.
+> Commencer par le violet, sans fromage. -> prem_violet
+> Commencer par le vert, avec fromage. -> prem_vert
+> Prendre un peu des deux sur la même fourchette. -> prem_deux
+== prem_violet
+! balance ginette 1
+ginette joie: Voilà un homme qui a des principes.
+paulette tristesse: C'est normal. On commence toujours par le moins bon.
+-> juger_un
+== prem_vert
+! balance paulette 1
+paulette joie: Oh ! Il a pris le mien ! Avec la main droite ! C'est un signe !
+ginette: C'est surtout qu'il est plus près.
+-> juger_un
+== prem_deux
+! marque ensemble
+! balance egal
+cornelius surprise: Il a… MÉLANGÉ. Il n'y a pas de formulaire pour ça.
+*: Les jumelles se taisent. C'est la même grimace, au même endroit du visage, à la même seconde.
+
+== juger_un
+ginette: Alors ? Le mien ? Et ne me dites pas « intéressant ». On ne dit « intéressant » que des gens laids.
+> « C'est le goût d'un dimanche bien repassé. » -> g_bien
+> « Il manque quelque chose. » -> g_mal
+> « C'est un gratin qui se tient droit. » -> g_droit
+== g_bien
+! balance ginette 1
+! lien ginette 3
+ginette joie: Bien REPASSÉ. Vous avez entendu ? Notez, Maître. Notez, et soulignez.
+-> juger_deux
+== g_mal
+! balance paulette 1
+! lien ginette -2
+ginette colere: Il ne manque RIEN. Il manquait déjà rien à ma mère, et à sa mère avant elle !
+paulette malice: Il dit que ça manque de quelque chose. Je n'ai rien dit, moi. Je regarde le plafond.
+-> juger_deux
+== g_droit
+! lien ginette 2
+ginette: … C'est honnête. C'est exactement ce que j'essaie d'être. Un gratin qui se tient droit.
+
+== juger_deux
+paulette inquiet: Et… et le mien ? Vous avez le droit de dire du mal. J'ai croisé les doigts. Les vingt.
+> « Il est tendre, et il déborde un peu. » -> p_bien
+> « Il y a du fromage. » -> p_mal
+> « On dirait qu'il demande pardon. » -> p_pardon
+== p_bien
+! balance paulette 1
+! lien paulette 3
+paulette joie: Il déborde ! Oh, mais c'est moi, ça ! C'est tout à fait moi !
+-> verdict
+== p_mal
+! balance ginette 1
+! lien paulette -1
+paulette tristesse: Oui. Je sais. On me l'a dit. Il y a onze ans. Devant douze personnes.
+-> verdict
+== p_pardon
+! lien paulette 5
+! lien ginette 3
+*: Paulette baisse la tête. Ginette lève les yeux au plafond, mais il n'y a rien, au plafond.
+
+== verdict
+cornelius severe: La cour attend. Qui a raison ? La recette exige-t-elle, oui ou non, du fromage ?
+? balance:egal -> v_egal
+? balance:ginette -> v_violet
+-> v_vert
+== v_egal
+rene: Mesdames, j'ai signé des traités, et aucun n'était aussi bon que celui-là. Il a deux moitiés. Il est meilleur entier.
+-> aveu
+== v_violet
+rene: La tradition est du côté violet. Mais la tradition mange seule, le dimanche.
+ginette tristesse: … Ça, c'était bas.
+-> aveu
+== v_vert
+rene: La tendresse est du côté vert. Mais elle s'est servie dans le panier sans demander.
+paulette surprise: Mais je n'ai rien pris ! Il était DANS le panier ! Je croyais que c'était la recette !
+
+== aveu
+*: Un bruit de chaise. Monsieur Rillaud est debout. Il est de la couleur de ses jambons.
+epicier inquiet ?secret:epicier: Sire. Ne me regardez pas comme ça. Vous savez déjà la moitié, je le vois bien. Eh bien, voilà l'autre.
+epicier inquiet ?!secret:epicier: Je… J'ai quelque chose à déclarer. Je l'ai pesé onze ans. Ça ne descend pas.
+epicier: Le fromage. C'est moi.
+ginette surprise: VOUS ?
+epicier tristesse: Elle achetait des pommes de terre. Elle avait un joli chapeau. J'ai glissé un morceau de comté dans le panier. C'était un cadeau. Je n'ai pas osé le dire.
+paulette surprise: J'ai cru… J'ai cru que c'était Ginette qui l'avait commandé. Alors je l'ai mis. Pour lui faire plaisir.
+*: On entend les deux pendules. Pour une fois, on dirait qu'elles s'attendent.
+ginette colere: Onze ans. ONZE ANS. Pour un compliment sur un CHAPEAU !
+cornelius: Ceci modifie sensiblement l'alinéa quatre.
+boulangere rire: Et moi qui croyais que l'amour, ça se mettait dans la brioche.
+> « Il était très beau, ce chapeau ? » -> chapeau
+> « Rillaud. Le reste. Maintenant. » -> reste
+> « Quel âge a ce comté ? » -> age
+== chapeau
+! lien epicier 4
+epicier: Il y avait une cerise. En feutre. Elle n'était pas droite. J'y pense encore, quand je pèse les cerises.
+-> nappe
+== reste
+! lien epicier 3
+! lien paulette 3
+epicier peur: Le reste ? Il y a soixante centimes de reste ! Ah. CE reste-là. Je… Je mets de côté les pommes les plus rondes. Voilà. C'est dit. Je m'assois.
+-> nappe
+== age
+epicier: Dix-huit mois. À l'époque. … Ce n'est vraiment pas le moment, sire.
+
+== nappe
+paulette inquiet: Moi aussi, j'ai… Enfin. J'ai apporté la nappe. Pour douze. On est six, mais on ne sait jamais.
+*: Elle la déplie. C'est du travail de fée. Dans un coin, un nom, brodé, défait, rebrodé. « Rillaud ».
+epicier surprise: Oh. C'est… C'est la marque de la nappe ?
+*: Un très long silence.
+ginette: Monsieur RILLAUD.
+boulangere: Il pèse. Laissez-le peser.
+epicier joie surpris: … Oh. OH !
+
+== cartes
+? trahi:paulette -> cartes_sues
+paulette tristesse: Ginette, j'ai du courrier pour toi. Onze cartes. Elles ont pris un peu de retard. Elles ne sont pas parties très loin.
+-> cartes_lues
+== cartes_sues
+ginette: On m'a dit, pour les cartes. Alors je suis allée les chercher. Dans TA boîte. J'ai forcé la serrure avec un découd-vite.
+paulette surprise: Tu as lu mon courrier ?
+ginette: Il était pour moi, idiote.
+== cartes_lues
+*: Onze cartes. La même phrase, onze fois. L'écriture tremble un peu plus chaque année. Ginette les lit toutes. Lentement. Au cas où l'une serait différente.
+ginette tristesse: … Il y a une faute à la sixième.
+paulette: J'avais pleuré dessus.
+ginette ?trahi:ginette: Bon. Toute la ville sait que je mets deux assiettes. Autant que quelqu'un mange dedans.
+ginette ?!trahi:ginette: Je mets deux assiettes, le dimanche. Voilà. Je n'ai jamais su compter jusqu'à un.
+
+== trait
+> Effacer le trait de craie, du bout du pied. -> efface
+> « Et ce trait, on en fait quoi ? » -> trait_quoi
+== efface
+! lien ginette 4
+! lien paulette 4
+! feuille range
+! place craie
+! son brosse
+! objet trait 0
+*: Un seul geste, et il n'y a plus rien. Onze ans, et c'était de la craie.
+-> craie
+== trait_quoi
+paulette: On le tient chacune par un bout ?
+! feuille range
+! place craie
+! son brosse
+! objet trait 0
+*: Elles se baissent en même temps. Leurs têtes se cognent. Le trait disparaît sous quatre mains et deux « aïe ».
+== craie
+paulette curieux: C'était de la craie de tailleur ! Mais ça part au premier courant d'air, ça !
+ginette: Je le refaisais. Tous les lundis.
+paulette: Pour quoi faire ? Je n'étais pas là.
+ginette tristesse: Justement.
+
+== draps
+! place draps
+! objet draps 0
+*: Elles retirent les draps, à deux, un coin chacune. Dessous, il y a une machine, une chaise, et un ouvrage commencé. L'aiguille est restée dedans.
+paulette surprise: Tu n'as rien touché.
+ginette: J'attendais que tu finisses ta manche. Onze ans pour une manche. Je t'ai toujours dit que tu étais lente.
+boulangere joie applaudir: Bon ! On mange les deux, maintenant ? Dans la même assiette ? Parce que moi, je pleure, et quand je pleure, je mange.
+cornelius gaie: Je déchire le procès-verbal. En trois exemplaires. C'est la première fois. C'est… C'est assez agréable. Il en reste un quatrième ?
+epicier inquiet: Madame Paulette. Demain, si vous veniez… je pourrais vous… enfin… une poire ?
+paulette joie: Une POIRE !
+
+== depart
+! sortent epicier cornelius boulangere
+! place table
+! renouer ginette paulette 8
+! renouer paulette epicier 9
+paulette malice: On vous a fait quelque chose. Ce matin. Chacune de son côté. On ne savait pas que l'autre le faisait aussi.
+ginette malice: Elle a fait la gauche. J'ai fait la droite. Il y a quatre minutes d'écart entre les deux manches.
+! don manteau_paix
+rene joie: Il est violet. Et vert. Je vais ressembler à une aubergine qui hésite.
+ginette: Tenez-vous droit, et personne n'osera rire.
+paulette gaie: Et si vous êtes fatigué, le divan des essayages est très bon. Il est du bon côté. Il n'y a plus que des bons côtés, maintenant.

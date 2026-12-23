@@ -1,0 +1,218 @@
+@ lucien | chez_lucien | L'appel des quarante | 28 | chez Lucien
+invites placide pixel boulangere
+adresse Près du Ralliement, la porte brune, entre le lierre et le marchand de jouets. Tout en haut. Puis encore un peu.
+carton Ne lisez pas ceci à voix haute. / Ce soir. Sous les toits. Venez seul, ou avec du pain. / Mangez ce carton.
+sonnette pigeon
+
+[invitation]
+lucien malice: Ne vous retournez pas. J'ai quelque chose à vous montrer. Ce soir. Chez moi. Enfin, chez eux.
+lucien: La porte brune, derrière le Ralliement, entre le lierre et les jouets. Grattez deux fois, comme quelqu'un qui aurait des pattes.
+> « Je serai là. Je n'ai rien dit. Je ne serai pas là. » = lucien surprise: Vous… Vous avez fait ce métier avant, vous.
+> « Faut-il apporter quelque chose ? » = lucien: Du calme. Et des miettes. Surtout des miettes.
+
+[porte]
+lucien inquiet: Le facteur n'est plus là. C'était moi. Il est parti. Moi aussi. Bonne journée.
+lucien: Mot de passe ? … Non. Non plus. Ça, ce n'est même pas un mot. Revenez quand ils vous auront à la bonne.
+lucien severe: Il n'y a aucun oiseau ici ! … Taisez-vous, vous autres ! … C'était la radio !
+
+[retour]
+lucien malice: Essuyez vos pieds. Pas pour moi. Pour Rue Toussaint, elle vient de se faire les plumes.
+lucien gaie: Ah, c'est vous. Ils ont reconnu votre pas. Ils disent que vous marchez comme un tiroir.
+lucien: Entrez, entrez. Boulevard Foch a couvé cette nuit. On chuchote.
+lucien gaie: Votre casier est resté libre. Maurice s'y est assis, mais c'était pour le garder chaud.
+lucien inquiet: Ne regardez pas la chaise. Elle est à quelqu'un. Il se cache. Il se cache très mal, soyez gentil.
+
+[repas]
+lucien: Pain perdu. C'est la recette. Et c'est aussi comme ça qu'on l'a trouvé.
+lucien gaie: Un croûton, un oignon, un verre d'eau. À la guerre comme à la guerre. On n'est pas en guerre. Pas encore.
+lucien: Soupe à la mie. Ils l'ont goûtée avant vous. C'est un honneur, ne faites pas cette tête.
+lucien malice: Un œuf. Ne demandez pas de qui. … Il vient de l'épicerie, voyons. Pour qui me prenez-vous ?
+lucien: Des lentilles. Je les ai triées. Trente ans de tri postal, monsieur, ça ne se perd pas : elles sont rangées par quartier.
+lucien gaie: Une brioche entière ! Elle est arrivée ce matin, à la porte. Avec un balai. Et la dame au bout.
+
+[matin]
+lucien: Cinq heures. Première distribution. Non, restez couché, c'est eux qui la font.
+lucien gaie: Vous avez bien dormi ? Maurice vous a trouvé très stable. Il a mis une note.
+lucien malice: Vous avez parlé cette nuit. En dormant. J'ai tout noté, puis j'ai tout mangé. C'est plus sûr.
+lucien: Ils ont fait silence jusqu'à l'aube, pour vous. Quarante pigeons. Vous ne vous rendez pas compte de ce que ça leur coûte.
+lucien gaie: Le lavabo est très bien, je vous assure. J'ai dormi en facteur : debout, avec une main dans la fente.
+
+[pigeons]
+baignoire lucien surprise: Rue Plantagenêt ! Dans MA baignoire ! Avec MON savon !
+sacoche lucien tendresse: Place Mendès-France ! Dans la sacoche ! Il voulait être distribué, le pauvre.
+horloge lucien joie: Rue des Lices ! Dans l'horloge ! C'est pour ça qu'à midi, elle faisait « crou » !
+soupiere lucien surprise: Quai Ligny ! Dans la soupière ! Je vous croyais au quai Gambetta, vous !
+oreiller pixel malice: Là, c'est mon oreiller. J'y range mes miettes. Referme, ça fait des courants d'air.
+malle lucien inquiet: Pas la malle ! … Non, il n'y a personne dedans. Il y a trente ans de lettres sans adresse. Elles dorment.
+manteau placide malice: Froid, Sire. … Et ce n'est pas une remarque sur la statuaire.
+
+[scene]
+== arrivee
+lucien inquiet: Entrez vite. Ne marchez que sur les planches qui ne grincent pas.
+*: Toutes les planches grincent.
+lucien: Il n'y en a pas. C'est ma sonnette.
+pixel joie: Mon humain ! T'as vu l'organisation ? Un casier par tête ! Moi, j'ai « Place Sainte-Croix ». Plein sud, vue sur la boulangerie.
+lucien gaie: Le meuble de tri du bureau de poste. Je l'ai sauvé de la benne. J'y ai mis trente ans de lettres. Maintenant, elles y viennent toutes seules.
+*: Dans chaque casier, sous chaque nom de rue, il y a un pigeon. Rue Bressigny est complète.
+> « Et ce portemanteau ? Il est superbe. » -> placide_la
+> « Pourquoi chuchotez-vous, Lucien ? » -> chuchote
+== chuchote
+lucien: Je ne chuchote pas. Je parle à hauteur de pigeon.
+pixel malice: Il chuchote depuis neuf ans. On n'entend rien. On dit « crou » au hasard.
+*: Près de la porte, le portemanteau éternue.
+== placide_la
+placide: Bonsoir, Sire.
+rene surprise: Placide ? Que faites-vous là, debout, sans bouger ?
+placide gaie: Je me repose. C'est mon jour de congé.
+rene: Mais… vous faites exactement la même chose que d'habitude.
+placide: Oui. Mais pour moi.
+
+== appel
+! place appel
+lucien severe: Silence dans les casiers ! C'est l'heure de l'appel ! Rue Baudrière ?
+! son crou
+lucien: Rue Saint-Laud ? Rue du Mail ? Boulevard Ayrault ?
+! son crou3
+lucien: Quai Ligny ? … Quai Ligny est en vacances. Au quai Gambetta. C'est noté.
+*: L'appel dure onze minutes. À la fin, Lucien recompte sur ses doigts, puis sur ceux de Placide.
+lucien peur: Trente-cinq. … Ils sont trente-cinq. Il m'en manque cinq !
+pixel: C'est pas moi. Je dis ça par habitude.
+lucien inquiet: Personne ne sort ! Majesté, vous avez le regard neuf. Cherchez-les. Ici, là, partout. Et doucement : il y en a un qui est cardiaque.
+! jeu pigeons
+== trouves
+lucien: Trente-six, trente-sept, trente-huit, trente-neuf. … Et Maurice ? OÙ EST MAURICE ?
+placide inquiet: Sire. Ne bougez plus du tout. Faites comme moi.
+rene inquiet: Pourquoi donc ?
+placide: Parce qu'il est sur vous.
+! maurice
+*: Quelque chose, sur votre casque, dit « crou », et se rassoit.
+> « Depuis quand ? » -> depuis
+> « … Crou. » -> crou
+> « Faites-le descendre ! » -> descendre
+== depuis
+pixel gaie: Depuis la rue Lenepveu. On t'a rien dit. T'avais l'air content, avec ton petit chapeau.
+-> quarante
+== crou
+! lien lucien 4
+! son crou
+*: Maurice répond. Vous ne saurez jamais quoi. Mais Lucien, lui, a compris, et il a rougi.
+lucien surprise: … Majesté. Il ne dit ça à personne.
+-> quarante
+== descendre
+lucien severe: Un lieutenant ne descend pas. Il « se replie ». Et il a un genou fragile, on n'est pas aux pièces.
+== quarante
+lucien joie: Quarante ! Ils y sont tous ! Vous pouvez respirer. Pas trop fort, ça fait voler les Cordeliers.
+
+== pain
+! place table
+*: Lucien sort un pain. Un beau pain rond, à la croûte presque noire. Quarante têtes se tournent en même temps.
+lucien malice: Leur dîner. Ils me l'apportent tous les soirs. À six, avec une ficelle. Maurice donne la cadence.
+rene: Et d'où vient-il ?
+lucien: D'un rebord de fenêtre. Quelqu'un l'y oublie, chaque soir. Depuis des années. Alors, moi, je fais remettre une fleur à la place.
+pixel malice: C'est lui qui la cueille. À la pince. Dans les massifs de la mairie.
+lucien inquiet: Un matin, sous le pain, il y avait un mot. « Est-ce qu'il est assez cuit ? » Je n'ai pas répondu. Je suis à la retraite : je n'ai plus le droit de distribuer.
+> « Une lettre sans réponse, Lucien. Vous. Un facteur. » -> facteur
+> « Et vous savez qui l'a écrit ? » -> qui_ecrit
+> « Il est trop cuit, non ? » -> trop_cuit
+== facteur
+! lien lucien 5
+*: Il baisse les yeux. Il redresse son béret. En trente ans, on ne lui avait jamais dit une chose pareille.
+-> balai
+== qui_ecrit
+pixel: Tout le monde le sait. Moi, les copains, le chat d'en face. Y a que lui qui sait pas. Et la dame. Ils sont pas doués, les humains.
+-> balai
+== trop_cuit
+lucien severe: Il est PARFAIT. … Pardon. Je m'emporte. Mais il est parfait.
+
+== balai
+! son balai
+*: On cogne à la porte. Trois coups. Avec un manche.
+boulangere colere: OUVREZ ! Je sais qu'il est là ! Je l'ai suivi depuis ma fenêtre ! Il VOLAIT !
+lucien peur: Qui ?
+boulangere: Mon PAIN !
+! entre boulangere
+*: Madame Fouace entre, le balai en avant. Elle voit la table. Elle voit le pain. Elle voit les casiers. Le balai descend lentement.
+> « Ce pain ? C'est moi. J'avais faim. » -> mensonge
+> « Madame, il nourrit quarante bouches. » -> verite
+> Ne rien dire, et rester aussi immobile que Placide. -> statue
+== mensonge
+! lien lucien 6
+! lien boulangere 2
+boulangere malice: Vous. Vous avez volé un pain. Par la fenêtre. À six, avec une ficelle.
+pixel: Il est très agile.
+lucien tristesse: Non. Laissez, Majesté. C'est gentil. … C'est moi, madame. C'est nous.
+-> compte
+== verite
+! lien lucien 3
+! lien boulangere 4
+boulangere surprise: Quarante ?
+-> compte
+== statue
+! lien placide 6
+placide gaie: Très bien, le menton. Relâchez l'orteil. … Voilà. Vous n'existez plus.
+boulangere: Vous deux, je vous vois.
+lucien inquiet: C'est moi, madame. C'est… une opération. De la plus haute importance. Je les infiltre.
+== compte
+*: Elle les compte. Elle remue les lèvres. Elle compte comme on compte des couverts.
+boulangere: Quarante. … Et moi qui n'en laisse qu'un.
+lucien surprise: Vous n'en… « laissez » qu'un ?
+? trahi:boulangere -> nappe_sue
+? secret:boulangere -> nappe_tue
+-> fleur
+== nappe_sue
+boulangere: Oh, ça va, hein. Toute la ville sait, pour la nappe. Alors, un pain de plus, un pain de moins…
+-> fleur
+== nappe_tue
+boulangere inquiet: J'en « perds » un. Je l'égare. Je suis très distraite, demandez au roi.
+> « Distraite, madame ? Une passoire. » -> passoire
+> « Elle le fait exprès, Lucien. » -> expres
+== passoire
+! lien boulangere 5
+boulangere gaie: Voilà. Une passoire. Merci, mon roi.
+-> fleur
+== expres
+! lien boulangere -1
+boulangere surprise: Vous, vous pouvez toujours courir pour les croissants. … Deux jours. Bon, un jour.
+== fleur
+boulangere curieux: Mais alors. La fleur. Sur mon rebord. C'est vous ?
+lucien peur: C'est Maurice.
+boulangere: C'est Maurice qui choisit les fleurs ?
+lucien inquiet: Il a l'œil. Moi, j'aurais pris des œillets.
+*: Madame Fouace regarde Maurice. Maurice regarde Lucien. Lucien regarde ses chaussures. Placide regarde devant lui, c'est son métier.
+> « Lucien, vous aviez un courrier en retard. » -> courrier
+> « Je crois que Maurice a quelque chose à dire. » -> maurice_dit
+== courrier
+! lien lucien 4
+*: Il se redresse. Il remet sa casquette de facteur, par-dessus le béret. Il sort de sa sacoche une enveloppe vide.
+lucien: Madame Fouace ? Rebord du premier étage ? Une réponse. Elle a pris un peu de retard. … Il est très bien cuit, madame. Il est juste assez cuit.
+-> reponse
+== maurice_dit
+! lien boulangere 3
+! son crou
+lucien tristesse: Il dit… Il dit que c'est cuit comme il faut. Il dit que ça fait six ans que c'est cuit comme il faut.
+== reponse
+! place assise
+*: Madame Fouace s'assoit sur la première chaise. C'est la place de Rue Toussaint. Rue Toussaint ne dit rien.
+boulangere joie: Il vous en faut combien, pour bien faire ? Quatre ? Cinq ? Et ne me dites pas « des miettes ». Je fais du pain, moi, monsieur Moineau.
+pixel surprise: Cinq ! CINQ ! Mon humain, note la date ! Non, note rien, on n'a pas besoin de témoins !
+lucien: Et… vous garderez le balai ?
+boulangere malice: Évidemment. J'ai une réputation. Le midi, je leur cours après. Le soir, je leur monte le pain. Chacun son horaire.
+
+== fete
+! nuee
+*: Quarante pigeons s'inclinent. Pas ensemble : c'est leur première fois.
+placide joie: C'est beau. J'ai failli bouger.
+boulangere: Moi, je descends, je suis levée dans quatre heures. Monsieur Moineau. … Des œillets, c'est très bien aussi.
+! sort boulangere
+*: Lucien regarde la porte longtemps après qu'elle s'est refermée.
+pixel: On va le laisser. Il fait « crou » à l'intérieur, là.
+placide: Je rentre aussi. J'ai mis vingt minutes à venir du portemanteau.
+! sortent placide pixel
+
+== fin
+lucien gaie: Majesté. Ils ont voté. On ne sait pas trop pour quoi, mais c'est vous.
+! don sifflet_pigeons
+lucien malice: C'est leur sifflet. Le jour où le Guet vous serrera de près, soufflez dedans. Ils ont quarante opinions sur les képis.
+rene: Je suis touché, Lucien. Vraiment.
+lucien: Pas encore. Mais tenez-vous loin de la corniche.
+lucien gaie: Et si vous êtes fatigué, prenez la baignoire. J'insiste. Moi, je prendrai le lavabo. J'ai toujours voulu essayer.

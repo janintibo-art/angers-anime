@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fabrique les voix des habitants (outils/gens/textes) : une bande par personne, sons/gens/<id>.ogg, et leur index.
+"""Fabrique les voix des habitants (outils/gens/textes, et leurs soirées, outils/gens/soirees) : une bande par personne, sons/gens/<id>.ogg, et leur index.
 
 Des milliers de petits fichiers pèseraient trop lourd : chaque habitant a toutes ses répliques à la suite dans une seule
 bande, séparées par un court silence, et sons/gens/index.json dit où commence et combien dure chacune (en centièmes de
@@ -24,6 +24,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 PROJET = os.path.dirname(os.path.dirname(ICI))
 sys.path[:0] = [ICI, os.path.join(PROJET, "outils", "gens")]
 import compiler          # noqa: E402
+import soirees           # noqa: E402
 import fabriquer_voix as fv    # noqa: E402
 
 TAUX = fv.TAUX
@@ -81,6 +82,18 @@ def fabriquer(travail):
     return sortie
 
 
+def toutes(gens):
+    """{habitant: [phrase]} : ses conversations, puis ce qu'il dit quand on s'invite chez les uns et les autres."""
+    dits = {}
+    vues = [(qui, t) for g in gens.values() for qui, t, _ in compiler.phrases(g)]
+    for s in soirees.charger(gens):
+        vues += [(qui, t) for qui, t, _ in soirees.toutes_les_repliques(s)]
+    for qui, t in vues:
+        if qui in gens and t not in dits.setdefault(qui, []):
+            dits[qui].append(t)
+    return dits
+
+
 def bande(cache, qui, textes, essais):
     """Colle les répliques d'une personne ; rend son index {empreinte: [début, durée]} en centièmes de seconde."""
     vide = np.zeros(int(SILENCE * TAUX), np.int16)
@@ -108,12 +121,7 @@ def main():
     import glob
     for chemin in sorted(glob.glob(os.path.join(PROJET, "outils", "gens", "textes", "*.txt"))):
         compiler.lire(chemin, gens)
-    dits = {}
-    for g in gens.values():
-        for qui, t, _ in compiler.phrases(g):
-            if t not in dits.setdefault(qui, []):
-                dits[qui].append(t)
-    dits = {q: v for q, v in dits.items() if q in gens and (not args[2:] or q in args[2:])}
+    dits = {q: v for q, v in toutes(gens).items() if not args[2:] or q in args[2:]}
     carnet = os.path.join(ICI, "essais_gens.json")
     essais = json.load(open(carnet, encoding="utf-8")) if os.path.exists(carnet) else {}
     travaux = []

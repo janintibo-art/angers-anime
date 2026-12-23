@@ -2,7 +2,12 @@ Polices du jeu, toutes de Google Fonts, sous licence SIL Open Font License 1.1.
 
 - titres.ttf : Playfair Display SC Bold (texte de la licence : LICENCE_titres.txt).
 - plaques.ttf : Bebas Neue (texte de la licence : LICENCE_plaques.txt).
+- main.ttf : Nothing You Could Do, de Kimberly Geswein (texte de la licence : LICENCE_main.txt).
 
 La planche des enseignes (textures/enseignes.png) est une image dessinée avec Lobster, Limelight, Abril Fatface,
 Bebas Neue, Righteous, Playfair Display SC, Oleo Script, Pattaya, Bangers, Baloo 2, Overpass et MedievalSharp,
 sous la même licence. Tous les noms de boutiques sont inventés.
+
+Les cartons d'invitation, les cadres et les papiers qu'on lit chez les amis du roi (interface/cartons, salles/dessins_*.png)
+sont des images dessinées avec Almendra, Baloo 2, Big Shoulders, Crimson Pro, IBM Plex Mono, Jim Nightshade, Limelight,
+Lobster, Nothing You Could Do, Pixelify Sans, Smooch Sans et Young Serif, elles aussi sous licence SIL Open Font License 1.1.

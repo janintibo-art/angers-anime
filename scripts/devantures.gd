@@ -37,8 +37,7 @@ static func ton(c: Color) -> Color:
 	return Color(pow(c.r, 1.5), pow(c.g, 1.5), pow(c.b, 1.5), c.a)
 
 
-## Bâtit la porte décrite par `d` (voir « interieurs » dans les données) au pied `base` de son mur.
-static func batir(racine: Node3D, d: Dictionary, base: Vector3, dehors: Vector2) -> void:
+static func preparer_la_matiere() -> void:
 	if _matiere == null:
 		var trait_ := ShaderMaterial.new()
 		trait_.shader = preload("res://shaders/contour.gdshader")
@@ -46,6 +45,11 @@ static func batir(racine: Node3D, d: Dictionary, base: Vector3, dehors: Vector2)
 		_matiere = ShaderMaterial.new()
 		_matiere.shader = preload("res://shaders/toon_objet.gdshader")
 		_matiere.next_pass = trait_
+
+
+## Bâtit la porte décrite par `d` (voir « interieurs » dans les données) au pied `base` de son mur.
+static func batir(racine: Node3D, d: Dictionary, base: Vector3, dehors: Vector2) -> void:
+	preparer_la_matiere()
 	var m := new()
 	m.t = Tas.new()
 	m.fin = Tas.new()

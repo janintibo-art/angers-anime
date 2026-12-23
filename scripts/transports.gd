@@ -754,6 +754,10 @@ func _controler() -> void:
 	if a_bord == null or a_bord.sorte == "taxi" or controle:
 		return
 	controle = true
+	if survie.effet_habits("controle") == 0.0:
+		# La casquette d'Hector : entre gens de transport, on se salue.
+		histoire.annoncer(Repliques.tirer("logis/casquette", histoire.logis.communs("casquette")), 6.0)
+		return
 	if valide:
 		_converser("controle_valide_%d" % (int(_tours.get("controle", 0)) % 3), "controleuse")
 		_tours["controle"] = int(_tours.get("controle", 0)) + 1

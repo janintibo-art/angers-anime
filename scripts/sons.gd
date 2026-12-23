@@ -33,6 +33,8 @@ const TIMBRES := {
 const ROULEMENTS := {"tram": ["tram_roulement", 9.0], "bus": ["moteur_bus", 7.0], "taxi": ["moteur_taxi", 5.0]}
 ## Salles du château et de la cathédrale : musique ancienne.
 const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
+## Les maisons des amis du roi (logis.gd).
+const CHEZ_UN_AMI := "chez_"
 
 static var instance: Node = null
 
@@ -62,6 +64,9 @@ var _parole := false
 var _a_dire := []                                          # répliques d'une annonce, à dire à la suite
 var _index := {}                                           # habitant -> { marque : [début, durée] }, en centièmes de seconde
 var _bandes := {}                                          # habitant -> sa bande, la dernière servie à la fin
+var _disque := ""                                           # celui que le roi a choisi chez Barnabé
+var _sans_musique := false
+var _tablee: Array = []                                     # les convives d'une soirée : leurs bandes restent chargées
 var _jusqu_a := 0.0                                        # où s'arrête, sur la bande, la réplique en cours
 var _replique := RegEx.create_from_string("^([^«»:]+) : « (.+) »")   # la même que dans fabriquer_voix.py
 var _qui := ""                          # celui qui parle en ce moment
@@ -320,8 +325,7 @@ func _dire_sur_bande(qui: String, texte: String) -> bool:
 		bande = load("res://sons/gens/%s.ogg" % qui) as AudioStream
 		if bande == null:
 			return false
-		if _bandes.size() >= BANDES_GARDEES:
-			_bandes.erase(_bandes.keys()[0])
+		_oublier_une_bande()
 	_bandes[qui] = bande
 	_voix.stream = bande
 	_voix.pitch_scale = 1.0
@@ -329,6 +333,51 @@ func _dire_sur_bande(qui: String, texte: String) -> bool:
 	_voix.play(float(ou[0]) / 100.0)
 	_jusqu_a = float(ou[0] + ou[1]) / 100.0
 	return true
+
+
+## Combien de secondes la réplique en cours durera encore.
+static func reste_a_dire() -> float:
+	if instance == null or not instance._voix.playing or instance._voix.stream == null:
+		return 0.0
+	var fin: float = instance._jusqu_a if instance._jusqu_a > 0.0 else instance._voix.stream.get_length()
+	return maxf(fin - instance._voix.get_playback_position(), 0.0)
+
+
+## La musique de fond s'efface : quelqu'un joue pour de vrai (jeu_rythme.gd).
+static func se_taire_en_musique(oui: bool) -> void:
+	if instance:
+		instance._sans_musique = oui
+
+
+## Le roi pose un disque sur la platine de Barnabé (services.gd).
+static func mettre(morceau: String) -> void:
+	if instance:
+		instance._disque = morceau
+
+
+func _oublier_une_bande() -> void:
+	for id in _bandes.keys():
+		if _bandes.size() < BANDES_GARDEES + _tablee.size():
+			return
+		if not id in _tablee:
+			_bandes.erase(id)
+
+
+## Ceux qui vont parler ce soir, chez un ami du roi (soiree.gd) : leurs voix se chargent d'avance, pendant que l'écran est
+## noir, pour qu'aucune réplique n'arrive en retard. Une liste vide les rend.
+static func garder_les_voix(ids: Array) -> void:
+	if instance:
+		instance._garder_les_voix(ids)
+
+
+func _garder_les_voix(ids: Array) -> void:
+	_tablee = ids
+	for id in ids:
+		if not _bandes.has(id):
+			var bande := load("res://sons/gens/%s.ogg" % id) as AudioStream
+			if bande:
+				_bandes[id] = bande
+	_oublier_une_bande()
 
 
 func _dire(qui: String, texte: String, babil: bool, bande := "") -> void:
@@ -403,6 +452,8 @@ func _articuler(delta: float) -> void:
 # --- Choix de la musique et de l'ambiance -------------------------------------------
 
 func _piste_voulue() -> String:
+	if _sans_musique:
+		return ""
 	if principal.get("accueil") != null:
 		return "musique_titre"
 	var cine := principal.get_node_or_null("Cinematique")
@@ -412,7 +463,11 @@ func _piste_voulue() -> String:
 		return "musique_theatre"
 	if _dedans in SALLES_ANCIENNES:
 		return "musique_cinematique"
+	if _dedans.begins_with(CHEZ_UN_AMI):
+		return _disque if _disque != "" and _dedans == "chez_barnabe" else "musique_amis"
 	var histoire := principal.get_node_or_null("Histoire")
+	if _dedans != "" and histoire and histoire.get("logis") and histoire.logis.soiree:
+		return "musique_amis"      # la partie du jeudi, dans la boutique de jeux
 	if histoire and _dedans == "" and histoire.get("pret") and (histoire.survie.guet.poursuite() or not histoire.survie.bagarre.adversaires.is_empty()):
 		return "musique_poursuite"
 	return "musique_ville_nuit" if int(principal.get("ambiance")) == 2 else "musique_ville_jour"
@@ -424,7 +479,7 @@ func _fondre(delta: float) -> void:
 		_piste = voulue
 		_musique_active = 1 - _musique_active
 		var m := _musiques[_musique_active]
-		m.stream = _son(voulue, true)
+		m.stream = _son(voulue, true) if voulue != "" else null
 		m.volume_db = -40.0
 		if m.stream:
 			m.play()

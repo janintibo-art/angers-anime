@@ -39,6 +39,7 @@ f aumone On vous a vu demander des sous. J'ai mis une tirelire à votre nom. Il 
 f malaise Vous êtes tombé d'inanition à cent mètres de mon four ? Vous voulez ma mort ? Asseyez-vous.
 f cadeau Il paraît que vous offrez des cadeaux. J'ai regardé mon rebord de fenêtre. On ne sait jamais.
 f theatre Au Grand Théâtre, sans micro, sans rien ! J'ai vendu quarante brioches à l'entracte. Continuez, je vous en prie.
+f soiree Alors la grosse miche, c'était pour votre dîner ! On m'a dit « c'est pour recevoir », avec un clin d'œil. J'en ai mis une deuxième.
 g+ Oh, sire… Avec toute cette farine, je ne peux même pas pleurer, je vais faire de la pâte.
 g= Ah, c'est gentil. Je le mets à côté de la caisse. Les gens demanderont ce que c'est, ça fera la conversation.
 g- Du vieux. Chez moi. Dans une boulangerie. Vous avez de l'humour, vous.
@@ -100,6 +101,7 @@ f theatre Vous avez parlé au théâtre, et la salle écoutait. J'ai eu une peti
 f vol Une épée ! Vous volez une épée ! Alors que personne ne vole jamais un livre. Vous savez comme c'est vexant ?
 f papiers Une carte d'identité, enfin. J'ai changé votre fiche d'auteur. J'avais mis : « né, mort, contacter la famille ».
 f clovis Votre ami aux vidéos est tombé, m'a-t-on dit. Il avait présenté mon livre du mois, une fois. À l'envers.
+f soiree On vous invite, vous. Moi, c'est moi qui invite. Tous les jeudis, un auteur, des petits gâteaux. Dites : qu'y avait-il d'écrit, sur le carton ?
 g+ Oh ! Sire… Je vais le mettre en rayon, tourné vers moi. Pas vers les clients.
 g= C'est aimable. Je cherche sous quelle lettre le ranger. « B », comme « bon ».
 g- Sur les livres ? Vous voulez poser ça SUR les livres ? Avec les miettes ?
@@ -160,6 +162,8 @@ f detrousse On vous a dépouillé, dans la ruelle ? Asseyez-vous, je vous le met
 f guignolet Vous livrez du guignolet, il paraît. Moi, je n'ai rien vu. J'en ai pris deux. Mais je n'ai rien vu.
 f evasion Le Guet est entré ici en courant, ils vous cherchaient. J'ai montré la cuisine. Ils ont fait la vaisselle, les braves gens.
 f prison Une nuit au poste ! J'ai gardé votre tabouret chaud. Enfin, Bernard l'a gardé.
+f soiree Il paraît que vous dînez chez des gens, avec des chaises gratuites. Parlez moins fort, sire. Si ça se sait, ils vont tous rentrer chez eux.
+f+ soiree On raconte que ce soir-là, vous avez mangé la table avec le reste. J'ai rajouté « et les chaises ». Sinon, ça tombait à plat.
 g+ Eh ben. On m'avait déjà laissé des dettes, des chapeaux et un chien. Mais un cadeau, ça… Merci, chef.
 g= Ah, c'est sympa. Je le mets entre les coupes de pétanque et le poisson en plastique.
 g- De l'eau, à moi ? Enfin, c'est l'idée. Sire, vous êtes dans un établissement sérieux.
@@ -218,6 +222,7 @@ f coup Vous avez frappé quelqu'un. J'ai préparé un bouquet d'excuses. Il est 
 f malaise On m'a dit que vous aviez fané, en pleine rue. Il faut boire, sire. Couper un peu la tige, et boire.
 f grimpe Vous escaladez les murs, maintenant ? Comme un lierre ? Attention, le lierre, on finit toujours par l'arracher.
 f theatre Au théâtre, on vous a jeté des fleurs ! J'en ai reconnu trois. Je les avais vendues pour une belle-mère.
+f soiree Vous avez dîné chez quelqu'un. Dites-moi que vous aviez des fleurs. Un homme en armure sur un paillasson, les mains vides, ça inquiète.
 g+ Pour moi ? Un vrai ? On vient m'offrir quelque chose, à moi ? Attendez, je vais chercher un vase. Même si ça ne se met pas dans un vase.
 g= Merci, sire ! Je vais mettre une feuille autour. Tout est plus joli avec une feuille autour.
 g- Oh. Ça sent… Ça sent comme quand on oublie l'eau trois semaines.
@@ -276,6 +281,7 @@ f impot Vous levez l'impôt vous-même, au coin des rues ! Et mes rillauds, vous
 f guignolet Il circule un guignolet qui n'a pas ma vignette. Je suis outré. Je suis très curieux. Il est bon ?
 f aumone Un roi qui tend la main ! Avec mon enseigne dans le dos ! « Fournisseur officiel », et on vous donne vingt centimes !
 f cadeau On me dit que vous offrez des choses. À d'autres que vos créanciers ? C'est une piste, sire, réfléchissez.
+f soiree On vous a nourri ailleurs, un soir entier ! Enfin un repas qui ne finit pas sur mon ardoise. J'ai ouvert des petits pois, pour marquer le coup.
 g+ Pour moi ? Gratuit ? Sire, asseyez-vous, je crois que l'un de nous deux ne va pas bien.
 g= Merci. Je vais le peser. Par affection.
 g- C'est… industriel. Il y a un code-barres. Sur un cadeau. Reprenez-le, le jambon nous regarde.
@@ -333,6 +339,7 @@ f deguisement Alors, vous portez ENFIN autre chose par-dessus ! On m'a tout raco
 f clovis Clovis a dû rendre ma veste. Elle a une odeur de défaite. C'est introuvable, ça, comme odeur.
 f vol Vous avez pris l'épée du magasin de jeux ? Avec un crochet et pas de ticket ? C'est très « collection capsule ».
 f theatre On m'a dit que sur scène, sous le projecteur, l'armure… Ne me dites rien. Je le vois. Je le couds déjà.
+f soiree Vous avez dîné en ville, en armure complète ? Mais c'est ça, la tendance ! On vient comme on est, et on repart avec la nappe !
 g+ Pour moi ? C'est tellement vous que ça devient moi ! Je le porte tout de suite. Où est-ce que ça se porte ?
 g= Oh, c'est… c'est une matière. On ne peut pas lui enlever ça.
 g- Ça tache. Ça sent. Et ça ne se retourne même pas. Je suis fascinée, mais non.

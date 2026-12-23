@@ -120,6 +120,8 @@ func _poser_les_reperes() -> void:
 		l.append({"sorte": "quete", "place": q["ou"], "nom": "But de la quête", "texture": Apparence.icone("lys"), "cote": 50.0, "toujours": true, "but": q})
 	if _guide.banniere != Vector3.INF:
 		l.append({"sorte": "banniere", "place": _guide.banniere, "nom": "Votre bannière", "texture": Apparence.objet("banniere"), "cote": 54.0, "toujours": true})
+	for maison in histoire.logis.invites:
+		l.append(_repere_d_ami(maison))
 	if _vues.is_empty():
 		for cle in FILTRES:
 			if filtres[cle]:
@@ -192,6 +194,14 @@ func _taxis() -> Array[Dictionary]:
 	for s in histoire.survie.transports.stations:
 		l.append({"sorte": "taxi", "place": s["josiane"], "nom": "Taxi : " + String(s["nom"]), "texture": Apparence.objet("taxi"), "cote": 40.0, "ecrit": true, "ecrit_sous": 1500.0})
 	return l
+
+
+## Une porte qui s'ouvre pour le roi : son carton tant qu'il n'y est pas allé, une maison ensuite.
+func _repere_d_ami(maison: String) -> Dictionary:
+	var but: Dictionary = histoire.logis.but(maison)
+	var venu: bool = histoire.logis.faites.has(maison)
+	return {"sorte": "ami", "maison": maison, "place": but["ou"], "porte": but["porte"], "nom": but["nom"], "texture": Apparence.objet("maison_amie" if venu else "invitation"), "cote": 48.0,
+		"toujours": not venu, "ecrit": true, "ecrit_sous": 1500.0}
 
 
 ## Ceux que le roi connaît, là où ils sont, ou là où ils traînent d'habitude.
@@ -325,6 +335,10 @@ func _accueil() -> void:
 	var but := _guide.but_de_la_quete()
 	if not but.is_empty():
 		_panneau.add_child(_ligne(Apparence.icone("lys"), "But de la quête", String(but["nom"]), montrer_la_quete))
+	var attendu: Array = histoire.logis.attendu()
+	if not attendu.is_empty():
+		var r := _repere_d_ami(attendu[-1])
+		_panneau.add_child(_ligne(r["texture"], "On vous attend", r["nom"], montrer.bind(r)))
 	var g := GridContainer.new()
 	g.columns = 2
 	g.add_theme_constant_override("h_separation", 8)
@@ -413,6 +427,7 @@ func _dessin(r: Dictionary) -> String:
 		"domaine", "banniere": return "banniere"
 		"point": return "cible"
 		"gens": return "gens"
+		"ami": return "maison_amie" if histoire.logis.faites.has(r["maison"]) else "invitation"
 		_: return String(r["sorte"]) if r["sorte"] in ["sommet", "tram", "bus", "taxi", "boutique"] else "inconnu"
 
 
@@ -429,6 +444,7 @@ func _sorte(r: Dictionary) -> String:
 		"boutique": return _metiers[r["metier"]].get_slice("|", 0)
 		"gens": return "Le fil d'or mène à %s" % ("sa porte" if r["porte"] else ("sa personne" if r["la"] else "son quartier"))
 		"banniere": return "Près de : %s" % _guide.nom_du_lieu(r["place"])
+		"ami": return "Cette porte vous est ouverte" if histoire.logis.faites.has(r["maison"]) else "On vous y attend"
 	return "Un endroit comme un autre, donc très bien"
 
 
@@ -446,6 +462,10 @@ func _details(r: Dictionary) -> PackedStringArray:
 		"gens":
 			if histoire.rumeur.connus.has(r["id"]):
 				l.append(String(histoire.rumeur.cerveaux[r["id"]].fiche["bio"]))
+		"ami":
+			l.append(String(histoire.logis.textes()[r["maison"]]["adresse"]))
+			if histoire.logis.faites.has(r["maison"]):
+				l.append("On y mange, on y dort, on y laisse ses affaires.")
 		"sommet":
 			l.append("Le toit est à %d mètres au-dessus de la rue." % roundi(float(r["haut"]) - Relief.hauteur(r["place"].x, r["place"].z)))
 		"tram", "bus":
@@ -488,6 +508,8 @@ func _guider() -> void:
 		but["cle"] = "banniere"
 	elif r["sorte"] == "gens":
 		but = histoire.habitants.but(r["id"])
+	elif r["sorte"] == "ami":
+		but = histoire.logis.but(r["maison"])
 	_guide.suivre(but, _moyens[_moyen] if _moyen < _moyens.size() else {})
 	menu.fermer()
 

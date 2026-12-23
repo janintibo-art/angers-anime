@@ -1,0 +1,265 @@
+@ violette | chez_violette | La veillée sans rime | 28 | chez Violette
+invites theodule igor souffleur fleuriste
+adresse Dans la Doutre, la maison de brique, contre la boîte de nuit. C'est la maison qui soupire. L'autre, elle, elle fait boum.
+carton Ce soir, on souffre. / Bougies, silence, alexandrins. / Il n'y aura rien à manger. Ne posez pas de questions.
+sonnette soupir
+
+[invitation]
+violette tristesse: Mon cher désastre, ce soir, je reçois. Quelques âmes blessées, des bougies, du silence. Nous finirons mon poème, ou il nous finira.
+violette: Dans la Doutre, la maison de brique rouge. Elle est collée à une boîte de nuit. Le destin a parfois un humour de voisin.
+> « Dois-je apporter un mouchoir ? » = violette joie: Oh, oui ! Et ne le prêtez à personne. Regardez-le, simplement.
+> « Il y aura quelque chose à manger ? » = violette inquiet: Non ! Rien ! Pourquoi ? Qui vous a dit ? … Rien. Des larmes.
+
+[porte]
+violette tristesse: Passez votre chemin… Cette porte ne s'ouvre qu'aux cœurs brisés. Le vôtre a l'air sous garantie.
+violette inquiet: Une minute ! Je… je suis en train de souffrir ! Ça colle aux doigts ! Revenez !
+violette: Je n'ouvre pas aux inconnus, ils sont toujours plus beaux derrière la porte.
+
+[retour]
+violette joie: C'est vous ! J'ai du sucre partout ! … Du chagrin. J'ai du chagrin partout.
+violette gaie: Entrez, le rideau est ouvert. J'ai écrit un sonnet entier, ce matin. Il finit bien. Je ne sais pas ce qui m'arrive.
+violette malice: Chut. Écoutez le mur. C'est la boîte de nuit. À onze heures, ils passent une valse. Personne ne la danse. Je tape du pied.
+violette: Vous tombez bien, je cherchais un mot pour « content », en plus sombre.
+violette gaie: On m'a commandé une carte pour Jean-Marc. Il va mieux. Il tient jusqu'à la page six.
+
+[repas]
+violette servir: Une gaufre. Officiellement, c'est un biscuit de deuil.
+violette servir: Une gaufre à la violette. C'est moi qu'on mange. Il y a là un poème, mais j'ai la bouche pleine.
+violette servir: Crêpes. J'ai cassé le gaufrier. Je l'ai pleuré, je l'ai réparé, et pendant ce temps-là, crêpes.
+violette servir: Une soupe à l'oignon. Pour une fois que j'ai une bonne raison d'avoir les yeux rouges.
+violette servir: Des gaufres au fromage. Ne le dites pas aux sœurs Doublure, on n'a pas onze ans devant nous.
+violette servir: Du pain, du beurre, et de la confiture de mûres. Je les cueille au cimetière. Elles sont excellentes, et le lieu est très bien.
+
+[matin]
+violette gaie: Le soleil s'est levé. Comme un goujat. Vous voulez du chocolat ?
+violette malice: Vous avez dormi comme dans un tableau. Une main par terre. J'ai failli mettre des bougies autour.
+violette gaie: J'ai rêvé que je trouvais une rime à « Trélazé ». C'était « désabusée ». Je me suis réveillée en riant.
+violette: Vous avez ronflé en douze pieds, avec une césure à six. Je n'ai pas osé vous tourner.
+violette tendresse: Vous avez dit « Isabelle », cette nuit. Deux fois. Je n'écrirai rien là-dessus. Il y a des mots qu'on laisse où ils sont.
+
+[vers]
+a1: La nuit tombe à genoux sur les toits bleus d'Angers,
+a2: Un tramway bleu soupire, et s'endort dans Angers,
+a3: Il a plu tout le jour sur mon chapeau. Angers,
+b1: La Maine emporte un lit, deux canards, un bidon ;
+b2: Un vieux chat, quelque part, miaule une chanson ;
+b3: Un bus passe sans nous, et demande pardon ;
+c1: Et par ma porte ouverte, il entre un étranger
+d1: Qui rit comme une clé retrouve sa maison.
+d2: Qui demande du sel, du beurre, et la raison.
+d3: Et l'on remet du sucre, et l'on se tait. C'est bon.
+
+[scene]
+== arrivee
+violette tristesse: Entrez… Laissez la joie dehors. Il y a un porte-manteau.
+*: Il fait bleu nuit. Des feuilles pendent au plafond, à des fils. Des bougies partout. Derrière le mur, quelque chose fait « boum, boum ».
+violette las: C'est la boîte de nuit. Je dis que c'est mon cœur.
+theodule: Bonsoir.
+violette surprise: Un mot ! Il est en verve, ce soir !
+theodule: J'ai ma bougie.
+*: Il la pose devant lui. Éteinte. Elle dure plus longtemps.
+igor severe: Igor est là. Igor ne chantera pas. Igor a une écharpe.
+fleuriste gaie: Je t'ai apporté des roses. Elles sont presque mortes. Je me suis dit : ça va lui faire plaisir.
+souffleur: « Je suis enchanté de faire votre connaissance. »
+rene curieux: Nous nous connaissons déjà, Firmin.
+souffleur malice: Je sais. C'était pour Théodule. Il n'ose pas.
+
+== sucre
+theodule: Ça sent le sucre.
+*: Tout le monde renifle. Même les roses. Il y a un rideau, au fond. Il est très fermé.
+? trahi:violette -> gaufre_sue
+violette peur: C'est… C'est l'encens.
+> « C'est mon armure. Je la cire au miel. » -> armure
+> « C'est l'odeur du chagrin, Théodule. » -> chagrin
+> « Moi, je dirais : la gaufre. » -> denonce
+== armure
+! lien violette 6
+! marque couverte
+violette surprise: Il… Oui ! Il se cire ! C'est un homme si mélancolique !
+fleuriste curieux: Au miel ? Alors ne passez pas chez Domitille.
+-> poeme
+== chagrin
+! lien violette 4
+! marque couverte
+theodule: Il est vanillé.
+violette: C'est le mien, Théodule. Il est à ce que je veux.
+-> poeme
+== denonce
+! lien violette -2
+violette mains: La GAU… ! Ha ! Ha, ha ! Une gaufre ! Chez MOI ! On se demande qui… La prochaine fois, dites « un cimetière sous la pluie ». Ça se confond.
+-> poeme
+== gaufre_sue
+igor malice: Igor sait. Tout le monde sait. Igor a apporté de la confiture. Discrètement. Trois pots.
+violette mains: Personne ne sait rien ! Il n'y a rien à savoir ! … Quelle confiture ?
+souffleur: « Abricot. »
+violette: … Plus tard. D'abord, on souffre.
+
+== poeme
+! place table
+violette: Approchez. Voici ma machine à écrire. Il lui manque le « i ». Je mets un « l », et une larme au-dessus.
+violette tristesse: Neuf ans que ce poème commence par « Angers », et qu'il s'y arrête. Ce soir, j'ai décidé qu'il finirait. Aidez-moi. Un premier vers. Vous, sire.
+> « La nuit tombe à genoux… » -> v1a
+> « Un tramway bleu soupire… » -> v1b
+> « Il a plu tout le jour… » -> v1c
+== v1a
+! vers a1
+violette joie: À GENOUX ! La pauvre ! Et sur des ardoises !
+-> vers_deux
+== v1b
+! vers a2
+violette surprise: Un tramway qui soupire… Mais oui. Il s'arrête à chaque station. Il n'ose jamais aller plus loin.
+-> vers_deux
+== v1c
+! vers a3
+violette: Mon chapeau… C'est vrai. Il est encore mouillé. Et ce rejet, à la fin ! « Angers », tout seul au bord du vide !
+
+== vers_deux
+violette curieux: Le deuxième, à présent. Quelqu'un ? Igor ?
+igor: Igor propose « Je meurs ». Trois fois. En montant.
+theodule: Trop long.
+fleuriste: Laisse le roi. Il a une tête à trouver des choses par terre.
+> « La Maine emporte un lit… » -> v2a
+> « Un vieux chat, quelque part… » -> v2b
+> « Un bus passe sans nous… » -> v2c
+== v2a
+! vers b1
+violette joie ?dit:violette:flotte: Le BIDON ! Vous avez remis le bidon ! Oh, vous vous souvenez du bidon !
+violette ?!dit:violette:flotte: Un bidon. Dans un alexandrin. Entre deux canards et le néant. C'est d'une vérité insoutenable.
+-> bloque
+== v2b
+! vers b2
+souffleur: « Miaule » compte pour deux. C'est dans Racine. Enfin, il n'y a pas de chat, dans Racine. C'est bien dommage.
+-> bloque
+== v2c
+! vers b3
+theodule: Le douze.
+violette tendresse: Oui, Théodule. Le douze. Celui qui passe toujours devant toi, parce que tu ne lui fais pas signe.
+theodule: … C'est gratuit, de le regarder.
+
+== bloque
+violette las: Et voilà. C'est ici que ça casse. Il me faut un mot qui rime avec « Angers ». Neuf ans. Neuf ans que je suis à ce bord-là.
+igor: « Danger. »
+violette severe: Dehors, Igor.
+theodule: « Manger. »
+violette: Oh, Théodule. Pas vous.
+souffleur: « Ranger. »
+violette tristesse: … Je sais, Firmin. Je l'ai sur ma table de nuit. Mais on ne finit pas une vie sur « ranger ».
+*: Un petit bruit, derrière le rideau. « Pschitt. » Puis un filet de fumée.
+fleuriste curieux: Violette… Ton rideau fume.
+violette peur: C'est une VISION !
+
+== rideau
+! place rideau
+! son rideau
+! objet rideau 0
+*: Le rideau tombe, avec la tringle. Derrière, il y a un petit coin tout rose, une nappe à pois, un gaufrier qui fume, et la photo d'un chien en bonnet.
+*: Violette se met devant, les bras écartés. Elle n'est pas assez large.
+violette peur ?!trahi:violette: Ce n'est pas à moi ! C'est à la locataire d'avant ! Elle était horriblement heureuse !
+violette tristesse ?trahi:violette: Voilà. Vous avez vu. C'est pire que ce qu'on racontait : il y a des pois.
+theodule: Combien, la gaufre ?
+violette las: Elles sont gratuites, Théodule. Elles ont toujours été gratuites.
+! place gaufres
+*: Théodule s'assoit. Il a besoin d'un moment.
+theodule: … Deux.
+> « Moi, je les aime bien dorées. » -> dorees
+> « Quel est ce chien ? » -> chien
+> « Pourquoi vous cacher, Violette ? » -> pourquoi
+== dorees
+! lien violette 4
+violette surprise: Vous… Vous n'êtes pas déçu ? Il y a du sucre glace. Il y a une nappe à POIS.
+-> firmin
+== chien
+! lien violette 5
+violette joie: C'est Bouchon ! Il avait froid aux oreilles ! Il avait l'air si content, sous son bonnet, que j'ai ri jusqu'à la rue Beaurepaire ! … Pardon.
+-> firmin
+== pourquoi
+! lien violette 3
+violette tristesse: Parce qu'on ne lit pas les gens heureux. On les envie, on les invite, mais on ne les lit pas.
+== firmin
+souffleur: « On peut avoir du sucre sur le nez, et des mots plein les poches. »
+violette surprise: C'est de qui ?
+souffleur inquiet: C'est… C'est dans une pièce. Une petite pièce. Elle n'est pas très connue.
+igor: De qui, Firmin ?
+*: Firmin regarde ses chaussures. C'est par là qu'il reconnaît les gens. Ce soir, il se reconnaît.
+souffleur: … De moi.
+! lien souffleur 5
+fleuriste joie applaudir: Il a parlé ! Il a parlé tout HAUT !
+
+== gaufres
+! son gaufre
+violette servir: Bon. Puisque ma carrière est finie, qui veut du chocolat ? Capucine, tends ton assiette. Non, l'autre main. Ferme les yeux.
+*: C'est une gaufre en forme de fleur. Elle a cinq pétales, et l'un d'eux est brûlé.
+fleuriste tristesse surpris: C'est… C'est pour moi ?
+violette gaie: Tu en donnes à tout le monde. Je me suis dit qu'il fallait bien que quelqu'un commence.
+! lien fleuriste 3
+theodule: J'ai mis de côté.
+rene: Vous avez mis quoi de côté, Théodule ?
+theodule: La moitié. … L'autre est pour le petit d'à côté. Je ne le connais pas. Je n'ai rien dit.
+igor malice: Igor n'a rien entendu. Igor a de la confiture dans l'oreille.
+
+== rime
+violette las: C'est idiot. J'ai du sucre sur le menton, la honte au front, et je n'ai toujours pas ma rime. Vous, sire, vous n'avez rien ? Un mot. N'importe lequel.
+> « Je ne sais pas, madame. Je ne suis pas d'ici. » -> etranger
+> « Je ne suis qu'un étranger, dans cette ville. » -> etranger
+> « Il est tard. Je vais vous laisser. » -> partir
+== partir
+violette: Restez. On ne laisse pas partir un étranger sous la pluie. Il ne pleut pas, mais c'est une question de prin…
+-> trouve
+== etranger
+rene: Je connaissais une autre ville. Elle portait le même nom. Ici, je ne suis qu'un étranger.
+violette surprise: Redites.
+rene: Je ne suis qu'un…
+== trouve
+*: Violette ne bouge plus. Sa gaufre lui tombe des mains. Théodule la rattrape au vol.
+violette: … Étranger.
+violette tristesse: Neuf ans. Il fallait juste que quelqu'un vienne d'assez loin.
+! vers c1
+*: La machine à écrire part toute seule. Enfin, c'est Violette, mais elle ne regarde pas ses doigts.
+violette joie: Le dernier ! Vite ! Avant que je redevienne triste ! Sire !
+> « Qui rit comme une clé… » -> v4a
+> « Qui demande du sel… » -> v4b
+> « Et l'on remet du sucre… » -> v4c
+== v4a
+! vers d1
+violette: … « Retrouve sa maison. » Oh. Vous parliez de vous, là. Ne dites rien. C'est imprimé.
+-> chanson
+== v4b
+! vers d2
+violette rire: Du BEURRE ! Dans la chute ! C'est la première fois qu'un de mes poèmes donne faim !
+-> chanson
+== v4c
+! vers d3
+violette gaie: « C'est bon. » Deux mots. Un poème qui finit sur « c'est bon ». On va me retirer ma cape.
+
+== chanson
+violette: Il faut le dire à voix haute. Un poème qu'on ne dit pas, c'est un oiseau dans un tiroir. Igor ?
+igor inquiet: Igor ne chante plus. Vous savez bien. Le courant d'air.
+> « Comme dans votre cuisine, Igor. Tout bas. » ?secret:igor -> cuisine
+> « La fenêtre est fermée. » -> fenetre
+> « Et vous, sans Igor, vous sauriez ? » -> sans_igor
+== cuisine
+! lien igor 6
+igor surprise: Dans la cuis… Vous savez, pour le petit. … Bon. Tout bas, alors. Il dort, à cette heure-ci. Il ne faut pas le réveiller.
+-> berceuse
+== fenetre
+! lien igor 3
+igor: … Elle est fermée ? Vraiment fermée ? Ah. … Igor n'avait pas prévu qu'on fermerait la fenêtre.
+-> berceuse
+== sans_igor
+! lien igor 5
+igor tristesse: Sans Igor ? … Je ne sais pas. Je n'ai jamais essayé. … Je peux essayer.
+violette surprise: Il a dit « je ».
+== berceuse
+! son berceuse
+*: Il chante. Ce n'est pas de l'opéra. C'est une berceuse, avec Angers dedans, et un étranger, et la voix ne tremble pas du tout.
+*: Derrière le mur, la boîte de nuit s'est arrêtée. On entend quelqu'un dire « chut ».
+*: Quand il a fini, Théodule dort, Firmin dort, Capucine dort sur l'épaule de Firmin. Personne n'applaudit. C'est le plus beau silence de la soirée.
+igor joie: … Je crois que ça leur a plu.
+
+== fin
+! sortent theodule igor souffleur fleuriste
+violette: Ils sont partis sur la pointe des pieds. Théodule a emporté sa bougie. Elle n'a pas servi, elle est comme neuve.
+violette tendresse: Tenez. C'est l'original. J'ai signé. J'ai mis aussi « et compagnie ».
+! don poeme
+rene: Je le garderai contre mon cœur. Enfin, contre la tôle.
+violette malice: Il y a un divan, là, sous les poèmes. On y dort mal, c'est réputé. Et le matin, il y a des gaufres. On y dort très bien, en vérité. Pas un mot.

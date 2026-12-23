@@ -57,13 +57,16 @@ const HUMEURS := {
 	"las": [Vector4(0.44, -0.25, -0.10, 0), Vector4(0, 0.14, -0.05, 0)],
 	"inquiet": [Vector4(0, -0.75, 0.40, 0), Vector4(0.10, 0.11, -0.6, 0.3)],
 	"curieux": [Vector4(0, -0.18, 0.75, 0), Vector4(0, 0.14, 0.15, 0)],
+	"tendresse": [Vector4(0.30, -0.45, 0.15, 0.15), Vector4(0, 0.16, 0.75, 0)],
 	"douleur": [Vector4(1, 0.80, -0.50, 0), Vector4(0.45, 0.18, -0.7, 0)],
 	"sonne": [Vector4(1, -0.30, 0.30, 0), Vector4(0.28, 0.11, 0, 0.8)],
 }
 ## L'humeur qui va avec chaque geste ; les autres gestes gardent celle du personnage.
 const HUMEUR_DU_GESTE := {"garde": "colere", "frapper": "colere", "touche": "douleur", "assomme": "sonne", "mains": "peur", "rire": "joie",
-	"telephone": "inquiet", "saluer": "gaie", "reverence": "gaie", "applaudir": "joie", "assis_applaudir": "joie", "surpris": "surprise", "content": "joie",
+	"telephone": "inquiet", "saluer": "gaie", "reverence": "gaie", "applaudir": "joie", "surpris": "surprise", "content": "joie",
 	"tamponner": "severe"}
+## Les os qui restent sur la chaise pendant que les mains parlent.
+const BAS_DU_CORPS := ["bassin", "cuisse_D", "tibia_D", "pied_D", "cuisse_G", "tibia_G", "pied_G"]
 const MARCHES := ["marche", "trot", "course", "sprint"]
 ## Les trois allures du roi, et la vitesse (m/s) où ses pieds collent au sol pour chacune (mesurées par essai_pas.gd).
 const ALLURES_ANIME := ["marche", "course", "sprint"]
@@ -181,7 +184,7 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 			racine.set_meta("allures", PAS_DU_ROI)
 			racine.set_meta("clips", ALLURES_DU_ROI)
 		for cle in anim.get_animation_list():
-			anim.get_animation(cle).loop_mode = Animation.LOOP_NONE if cle in UNE_FOIS else Animation.LOOP_LINEAR
+			anim.get_animation(cle).loop_mode = Animation.LOOP_NONE if cle.trim_prefix("assis_") in UNE_FOIS else Animation.LOOP_LINEAR
 		racine.set_meta("anim", anim)
 		if anim.has_animation("repos"):
 			anim.play("repos")
@@ -208,6 +211,31 @@ static func _ajouter_gestes(anim: AnimationPlayer, fichier: String) -> void:
 					repos.copy_track(t, g)
 			anim.get_animation_library("").add_animation(cle, g)
 	scene.free()
+
+
+## Le même geste, assis : le buste et les bras de celui qui parle, les jambes de celui qui est à table. Rend son nom, ou
+## rien si ce modèle ne sait pas le faire. Fabriqué à la première demande.
+static func geste_assis(modele: Node3D, geste: String) -> String:
+	var anim := lecteur(modele)
+	if anim == null or geste == "":
+		return ""
+	var nom := "assis_" + geste
+	if anim.has_animation(nom):
+		return nom
+	if not anim.has_animation(geste) or not anim.has_animation("assis"):
+		return ""
+	var g := anim.get_animation(geste).duplicate() as Animation
+	var assis := anim.get_animation("assis")
+	for t in range(g.get_track_count() - 1, -1, -1):
+		if String(g.track_get_path(t)).get_slice(":", 1) in BAS_DU_CORPS:
+			g.remove_track(t)
+	for t in assis.get_track_count():
+		if String(assis.track_get_path(t)).get_slice(":", 1) in BAS_DU_CORPS:
+			var ici := g.add_track(assis.track_get_type(t))
+			g.track_set_path(ici, assis.track_get_path(t))
+			g.track_insert_key(ici, 0.0, assis.track_get_key_value(t, 0))
+	anim.get_animation_library("").add_animation(nom, g)
+	return nom
 
 
 ## Entre la marche et la course du roi, il manquait un pas : à sa vitesse ordinaire, ses pieds glissaient. Les deux clips
@@ -302,6 +330,8 @@ static func animer(modele: Node3D, vitesse: float, seuil_course := 0.0) -> void:
 # --- Le visage des personnages anime -----------------------------------------------------------
 
 static func _humeur_du_geste(modele: Node3D, geste: String) -> void:
+	if geste.begins_with("assis_"):
+		return          # à table, c'est la conversation qui fait les visages (soiree.gd)
 	if HUMEUR_DU_GESTE.has(geste):
 		modele.set_meta("en_geste", true)
 		expression(modele, HUMEUR_DU_GESTE[geste])
@@ -343,8 +373,10 @@ static func emotion(modele: Node3D, nom: String, secondes := 2.0) -> void:
 	if not modele.has_meta("matiere") or not modele.is_inside_tree():
 		return
 	expression(modele, nom)
-	modele.get_tree().create_timer(secondes).timeout.connect(func() -> void:
-		if is_instance_valid(modele) and modele.get_meta("humeur", "") == nom and not modele.has_meta("en_geste"):
+	var retour := modele.create_tween()          # attaché au modèle : il s'en va avec lui
+	retour.tween_interval(secondes)
+	retour.tween_callback(func() -> void:
+		if modele.get_meta("humeur", "") == nom and not modele.has_meta("en_geste"):
 			expression(modele, ""))
 
 

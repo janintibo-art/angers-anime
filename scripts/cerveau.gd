@@ -48,7 +48,8 @@ static func heure() -> float:
 
 func _init(p_id: String) -> void:
 	id = p_id
-	fiche = fiches()[id]
+	fiche = (fiches()[id] as Dictionary).duplicate()
+	fiche["liens"] = (fiche["liens"] as Dictionary).duplicate(true)       # ils peuvent changer (rumeur.gd, renouer)
 	dit = fiche["dit"]
 
 

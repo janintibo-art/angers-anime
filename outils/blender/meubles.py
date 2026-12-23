@@ -15,7 +15,7 @@ CREME, IVOIRE = 0xF4EAD2, 0xFBF4E4
 
 def coque(s, contour, h, mur, sol, plafond, style_mur=UNI, style_sol=PARQUET, style_plafond=UNI, baies=(), sol_uv=(0.0, 0.0), tourne=False, murs_a_part=()):
     """Sol, plafond et murs, tournés vers le dedans. `contour` : [(x, z), …] en tournant de +x vers +z.
-    `baies` : (mur, milieu en mètres depuis son début, bas, haut, largeur, cintre) ; cintre 0 : droite, 1 : ogive, 2 : plein cintre."""
+    `baies` : (mur, milieu en mètres depuis son début, bas, haut, largeur, cintre) ; cintre 0 : droite, 1 : ogive, 2 : plein cintre, 3 : hublot."""
     c = np.asarray(contour, float)
     s.fiche["contour"] = [[round(float(a), 3), round(float(b), 3)] for a, b in contour]
     s.fiche["hauteur"] = h
@@ -43,6 +43,8 @@ def baie_contour(milieu, bas, haut, large, cintre=0, pas=6):
     r = large / 2
     if cintre == 0:
         return [(milieu - r, bas), (milieu + r, bas), (milieu + r, haut), (milieu - r, haut)]
+    if cintre == 3:         # un hublot : tout rond
+        return [(milieu + r * math.cos(a), bas + r + r * math.sin(a)) for a in np.linspace(0, math.tau, pas * 3 + 1)[:-1]]
     pts = [(milieu - r, bas), (milieu + r, bas)]
     if cintre == 2:
         for k in range(pas * 2 + 1):
@@ -252,6 +254,22 @@ def table_bois(s, centre, taille, coul=NOYER, pieds="tournes", traverse=True, ep
     if traverse:
         for b in (-1, 1):
             s.boite((x, y + 0.13, z + b * (p / 2 - 0.09)), (l - 0.2, 0.05, 0.045), fonce(coul, 0.12), style=BOIS)
+
+
+def nappe_table(s, x, y, z, l, p, tombe, coul, style=TISSU, plis=0.012):
+    """Une nappe sur une table rectangulaire (l le long de x, p le long de z), qui retombe de `tombe`."""
+    def rang(d):
+        n = max(3, int(round(d / 0.16)))
+        return [-d / 2 - 0.035, -d / 2 - 0.018, -d / 2 - 0.004] + list(np.linspace(-d / 2 + 0.02, d / 2 - 0.02, n)) + [d / 2 + 0.004, d / 2 + 0.018, d / 2 + 0.035]
+    xs, zs = rang(l), rang(p)
+    chute = lambda i, n: {0: 1.0, 1: 0.12, 2: 0.0}.get(min(i, n - 1 - i), 0.0)
+
+    def f(a, b):
+        i, j = int(round(a * (len(xs) - 1))), int(round(b * (len(zs) - 1)))
+        c = max(chute(i, len(xs)), chute(j, len(zs)))
+        o = plis * math.sin(3.1 * i + 2.3 * j) if c > 0.5 else 0.0
+        return np.array([x + xs[i] * (1.0 + o), y - tombe * c, z + zs[j] * (1.0 + o)])
+    s.nappe(f, len(xs) - 1, len(zs) - 1, coul, style, carte=True, taille=(l + 2 * tombe, p + 2 * tombe), envers=True, uv=lambda a, b: (np.interp(a, np.linspace(0, 1, len(xs)), xs), np.interp(b, np.linspace(0, 1, len(zs)), zs)))
 
 
 def chaise_bistrot(s, x, z, angle=0.0, coul=0x5A3A28, assise=0xC9A468):

@@ -454,8 +454,10 @@ func _gravir(dom: Node) -> void:
 	Input.action_press(&"avant")
 	Input.action_press(&"courir")
 	var ecarte := 0
+	var cote := 1.0
 	for but in SENTIER:
 		var arrive := false
+		var avant := Vector3.INF
 		for f in 900:
 			var d: Vector2 = but - Vector2(joueur.global_position.x, joueur.global_position.z)
 			arrive = d.length() < 1.5
@@ -465,15 +467,29 @@ func _gravir(dom: Node) -> void:
 			for k in joueur.get_slide_collision_count():
 				if joueur.get_slide_collision(k).get_collider() is AnimatableBody3D:
 					ecarte = 25
+			# Plus d'un demi-pas depuis une seconde ? Sinon il essaie de l'autre côté, un peu plus longtemps.
+			if f % 60 == 59:
+				if joueur.global_position.distance_to(avant) < 0.5:
+					ecarte = 45
+					cote = -cote
+				avant = joueur.global_position
 			ecarte -= 1
-			joueur.lacet = atan2(-d.x, -d.y) + (1.0 if ecarte > 0 else 0.0)
+			joueur.lacet = atan2(-d.x, -d.y) + (cote * 1.2 if ecarte > 0 else 0.0)
 			await t.get_tree().physics_frame
-		t._verifier(arrive, "sentier de la Roche : le roi reste en %s au lieu d'aller vers %s" % [joueur.global_position, but])
+		t._verifier(arrive, "sentier de la Roche : le roi reste en %s au lieu d'aller vers %s, devant %s" % [joueur.global_position, but, _devant(joueur)])
 		if not arrive:
 			break
 	Input.action_release(&"avant")
 	Input.action_release(&"courir")
 	t._verifier(joueur.global_position.y > 37.0, "le belvédère est à %.1f m" % joueur.global_position.y)
+
+
+func _devant(roi: CharacterBody3D) -> String:
+	var l := []
+	for k in roi.get_slide_collision_count():
+		var c := roi.get_slide_collision(k)
+		l.append("%s (%s)" % [(c.get_collider() as Node).name if c.get_collider() is Node else "?", c.get_normal().snappedf(0.1)])
+	return ", ".join(l) if not l.is_empty() else "rien"
 
 
 ## La partie enregistrée au sud reprend au sud, sur un sol et entre des murs.

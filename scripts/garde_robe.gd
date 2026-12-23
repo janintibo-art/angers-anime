@@ -52,8 +52,8 @@ static func habiller(modele: Node3D, articles: Array) -> void:
 
 
 static func place_de(id: String) -> String:
-	return {"casquette": "tete", "couronne_galette": "tete", "couronne_fleurs": "tete", "lunettes": "yeux", "moustache": "visage", "nez_rouge": "visage",
-		"echarpe": "cou", "pancarte": "cou", "bouee": "taille", "cabas": "bras"}.get(id, "")
+	return {"casquette": "tete", "couronne_galette": "tete", "couronne_fleurs": "tete", "casquette_second": "tete", "lunettes": "yeux", "moustache": "visage",
+		"nez_rouge": "visage", "echarpe": "cou", "pancarte": "cou", "manteau_paix": "cou", "bouee": "taille", "cabas": "bras"}.get(id, "")
 
 
 static func _piece(id: String) -> MeshInstance3D:
@@ -61,6 +61,8 @@ static func _piece(id: String) -> MeshInstance3D:
 		var t := Tas.new()
 		match id:
 			"casquette": _casquette(t)
+			"casquette_second": _casquette_second(t)
+			"manteau_paix": _manteau(t)
 			"couronne_galette": _galette(t)
 			"couronne_fleurs": _fleurs(t)
 			"lunettes": _lunettes(t)
@@ -201,6 +203,49 @@ static func _casquette(t: Tas) -> void:
 		t.boule(ecu + Vector3(0.0075 * s, -0.0150, 0.0065), Vector3(0.0030, 0.0055, 0.0032), lie, 6, 6)
 
 
+## La casquette du père d'Hector : le plateau blanc, le bandeau marine, l'ancre. Elle tient au vent.
+static func _casquette_second(t: Tas) -> void:
+	var c := COURONNE + Vector3(0, 0.040, 0.0)
+	var blanc := Tas.couleur(0xF4EDDC)
+	var marine := Tas.couleur(0x2E3E6E)
+	var or_ := Tas.couleur(0xE3B23C)
+	_tour(t, c, [[0.0, 0.133], [0.048, 0.137]], func(_k: int, _j: int) -> Color: return marine, 26, 1.06)
+	_tour(t, c, [[0.010, 0.1365], [0.016, 0.1375]], func(_k: int, _j: int) -> Color: return or_, 26, 1.06)
+	# Le plateau déborde, et penche un peu vers l'avant.
+	var plateau := c + Vector3(0, 0.048, 0.006)
+	_tour(t, plateau, [[0.0, 0.137], [0.022, 0.166], [0.040, 0.172], [0.056, 0.160], [0.068, 0.120], [0.073, 0.0]], func(_k: int, _j: int) -> Color: return blanc, 28, 1.04)
+	_boudin(t, _cercle(plateau + Vector3(0, 0.030, 0), 0.171, 0.178, 32), func(_i: int) -> float: return 0.0042, _uni(0xD8CDB0), 6, true)
+	var n := 14
+	for cote in [1.0, -1.0]:
+		for k in n:
+			var q := []
+			for e in [[k, 0], [k + 1, 0], [k + 1, 1], [k, 1]]:
+				var a := lerpf(0.42, PI - 0.42, float(e[0]) / n)
+				var loin := 0.062 * pow(sin(a), 1.2) if e[1] == 1 else 0.0
+				q.append(c + Vector3(cos(a) * (0.135 + loin * 0.30), 0.006 - loin * 0.62 + 0.003 * cote, sin(a) * 0.143 + loin))
+			var nrm := Vector3(0, cote, 0.5)
+			var noir := Tas.couleur(0x26252B) if cote > 0.0 else Tas.couleur(0x16151C)
+			t.triangle(q[0], q[1], q[2], nrm, noir, Vector3(0, cote, 0.3), Vector3(0, cote, 0.3), Vector3(0, cote * 0.4, 1))
+			t.triangle(q[0], q[2], q[3], nrm, noir, Vector3(0, cote, 0.3), Vector3(0, cote * 0.4, 1), Vector3(0, cote * 0.4, 1))
+	# L'ancre : un anneau, une tige, une traverse, deux pattes.
+	var ancre := c + Vector3(0, 0.050, 0.152)
+	_boudin(t, _anneau(ancre + Vector3(0, 0.026, 0), 0.0055, 10), func(_i: int) -> float: return 0.0018, _uni(0xE3B23C), 6, true)
+	t.barre(ancre + Vector3(0, 0.021, 0), ancre + Vector3(0, -0.020, 0.002), 0.0024, or_, 6)
+	t.barre(ancre + Vector3(-0.011, 0.012, 0), ancre + Vector3(0.011, 0.012, 0), 0.0020, or_, 6)
+	var pattes := []
+	for k in 9:
+		var a := lerpf(PI * 1.08, PI * 1.92, k / 8.0)
+		pattes.append(ancre + Vector3(cos(a) * 0.017, -0.003 + sin(a) * 0.017, 0.001))
+	_boudin(t, pattes, func(i: int) -> float: return 0.0024 if i in range(1, 8) else 0.0012, _uni(0xE3B23C), 6)
+
+
+static func _anneau(centre: Vector3, r: float, n: int) -> Array:
+	var l := []
+	for k in n:
+		l.append(centre + Vector3(cos(TAU * k / n) * r, sin(TAU * k / n) * r, 0))
+	return l
+
+
 ## La couronne en carton de la galette, enfilée sur l'autre. Deux couronnes valent mieux qu'une.
 static func _galette(t: Tas) -> void:
 	var c := COURONNE + Vector3(0.012, 0.052, 0.0)
@@ -303,6 +348,47 @@ static func _echarpe(t: Tas) -> void:
 		var x := -large + 0.010 + k * 0.0145
 		var o: Vector3 = pan[14] + Vector3(x, 0, 0)
 		t.barre(o, o + Vector3(0.002, -0.045, 0.004), 0.0038, Tas.couleur(0x26252B if k % 2 else 0xF4F0E6), 5)
+
+
+## Le manteau de la paix : la gauche est de Paulette, la droite de Ginette. Quatre minutes les séparent, et un doigt d'ourlet.
+static func _manteau(t: Tas) -> void:
+	# [hauteur, demi-largeur, avant, arrière] : du col aux coudes, par-dessus l'épaule de l'armure et la cape.
+	var rangs := [[1.618, 0.098, 0.090, 0.120], [1.602, 0.192, 0.118, 0.160], [1.568, 0.256, 0.144, 0.194], [1.515, 0.298, 0.170, 0.218], [1.440, 0.328, 0.200, 0.238], [1.350, 0.352, 0.226, 0.252], [1.255, 0.374, 0.250, 0.264]]
+	var n := 48
+	for dedans in [false, true]:
+		var grille := []
+		for j in rangs.size():
+			var ligne := []
+			for k in n + 1:
+				var a := TAU * k / n
+				var pli := 1.0 + 0.030 * sin(a * 11.0) * smoothstep(2.0, 6.0, float(j)) - (0.012 if dedans else 0.0)
+				var z := sin(a)
+				var bas := 0.020 * smoothstep(3.0, 6.0, float(j)) * (1.0 if cos(a) < 0.0 else -0.35)
+				var p := Vector3(cos(a) * float(rangs[j][1]) * pli, float(rangs[j][0]) - bas, z * float(rangs[j][2] if z > 0.0 else rangs[j][3]) * pli - 0.022)
+				var suite: Array = rangs[mini(j + 1, rangs.size() - 1)]
+				var pente := (float(suite[1]) - float(rangs[j][1])) / maxf(float(rangs[j][0]) - float(suite[0]), 0.02)
+				var nrm := (Vector3(cos(a), 0, z * 1.35).normalized() + Vector3(0, clampf(pente, 0.0, 2.5), 0)).normalized()
+				nrm = (nrm + Vector3(-sin(a), 0, cos(a)) * -0.33 * cos(a * 11.0) * smoothstep(2.0, 6.0, float(j))).normalized()
+				ligne.append([p, -nrm if dedans else nrm])
+			grille.append(ligne)
+		for j in rangs.size() - 1:
+			for k in n:
+				var gauche := cos(TAU * (k + 0.5) / n) > 0.0
+				var col := Tas.couleur((0x3F6E44 if dedans else 0x5E9A5A) if gauche else (0x51397C if dedans else 0x7A5AA8))
+				if j == rangs.size() - 2 and not dedans:
+					col = Tas.couleur(0x6DAE68 if gauche else 0x8E6CC0)
+				t._tri_lisse(grille[j][k], grille[j][k + 1], grille[j + 1][k + 1], col)
+				t._tri_lisse(grille[j][k], grille[j + 1][k + 1], grille[j + 1][k], col)
+	# Le col blanc, la couture d'or, et l'unique bouton qu'elles ont cousu ensemble.
+	_boudin(t, _cercle(Vector3(0, 1.622, -0.026), 0.106, 0.108, 28, 0.10), func(_i: int) -> float: return 0.019, _uni(0xF4EDDC), 8, true, 1.1)
+	for face in [1.0, -1.0]:
+		var chemin := []
+		for j in range(1, rangs.size()):
+			chemin.append(Vector3(0, float(rangs[j][0]) - (0.006 if j == rangs.size() - 1 else 0.0), face * float(rangs[j][2] if face > 0.0 else rangs[j][3]) - 0.022 + 0.003 * face))
+		_boudin(t, chemin, func(_i: int) -> float: return 0.0055, func(i: int) -> Color: return Tas.couleur(0xE3B23C if i % 2 else 0xF3D98A), 6)
+	t.boule(Vector3(0, 1.545, 0.138), Vector3(0.022, 0.022, 0.011), Tas.couleur(0xE3B23C), 14, 8)
+	for q in [Vector2(-1, 1), Vector2(1, 1), Vector2(-1, -1), Vector2(1, -1)]:
+		t.boule(Vector3(q.x * 0.0062, 1.545 + q.y * 0.0062, 0.1485), Vector3.ONE * 0.0027, Tas.couleur(0x7D5A1E), 6, 4)
 
 
 static func _pancarte(t: Tas) -> void:

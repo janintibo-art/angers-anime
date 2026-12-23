@@ -54,6 +54,7 @@ var energie := 90.0
 var argent := 0
 var sac := {}
 var ecus_vendus := 0
+var entames := {}    # ce qui se mange en plusieurs fois : article -> parts déjà prises
 var tranquille := false
 var tenue := {}      # ce que le roi porte sur lui : place (garde_robe.gd) -> article
 
@@ -125,7 +126,7 @@ func etat() -> Dictionary:
 	return {"faim": snappedf(faim, 0.1), "energie": snappedf(energie, 0.1), "argent": argent,
 		"sac": sac, "ecus_vendus": ecus_vendus, "tranquille": tranquille,
 		"arme": equipement.portee, "tenue": tenue, "pris": larcin.pris, "dettes": larcin.dettes, "delits": larcin.delits,
-		"trafic": trafic.etat_sauvegarde(), "transports": transports.etat_sauvegarde()}
+		"trafic": trafic.etat_sauvegarde(), "transports": transports.etat_sauvegarde(), "entames": entames}
 
 
 ## Une sauvegarde d'avant la v29 n'a pas cette rubrique : le roi reçoit alors sa bourse de départ.
@@ -140,6 +141,9 @@ func charger(s: Dictionary) -> void:
 	for id in lu:
 		if not article(id).is_empty() and int(lu[id]) > 0:
 			sac[id] = int(lu[id])
+	entames = {}
+	for id in (s.get("entames", {}) as Dictionary):
+		entames[id] = int(s["entames"][id])
 	larcin.pris = {}
 	for id in (s.get("pris", {}) as Dictionary):
 		larcin.pris[id] = String(s["pris"][id])
@@ -230,6 +234,23 @@ func effet_habits(quoi: String, depart := 1.0) -> float:
 	return v
 
 
+## Ce que changent les choses que l'on a simplement sur soi : « prix », « cadeau » (rubrique « poche » de l'article).
+func effet_poche(quoi: String, depart := 1.0) -> float:
+	var v := depart
+	for id in sac:
+		var e: Dictionary = article(id).get("poche", {})
+		if e.has(quoi):
+			v = v + float(e[quoi]) if depart == 0.0 else v * float(e[quoi])
+	return v
+
+
+## Ce que le roi paie, tarif étudiant compris, aux dix centimes près.
+func prix_achat(id: String) -> int:
+	var prix := int(article(id).get("prix", 0))
+	var part := effet_poche("prix")
+	return prix if part == 1.0 else maxi(int(prix * part / 10.0) * 10, 10)
+
+
 ## Première partie avec la survie : le roi découvre sa bourse.
 func bienvenue() -> String:
 	return String((donnees.get("alertes", {}) as Dictionary).get("bienvenue", "")) + ("" if _tactile() else "   (I : le sac, M : la carte)")
@@ -239,8 +260,13 @@ func bienvenue() -> String:
 
 func consommer(id: String) -> bool:
 	var a := article(id)
-	if String(a.get("categorie", "")) != "manger" or not retirer(id):
+	if String(a.get("categorie", "")) != "manger" or int(sac.get(id, 0)) <= 0:
 		return false
+	# Le panier de Raymonde se mange en plusieurs fois.
+	entames[id] = int(entames.get(id, 0)) + 1
+	if int(entames[id]) >= int(a.get("parts", 1)):
+		entames.erase(id)
+		retirer(id)
 	faim = minf(faim + float(a.get("faim", 0.0)), 100.0)
 	energie = minf(energie + float(a.get("energie", 0.0)), 100.0)
 	Chronique.noter("repas")
@@ -249,8 +275,8 @@ func consommer(id: String) -> bool:
 
 
 func acheter(id: String) -> bool:
-	var prix := int(article(id).get("prix", 0))
-	if prix <= 0 or larcin.pris.has(id):
+	var prix := prix_achat(id)
+	if int(article(id).get("prix", 0)) <= 0 or larcin.pris.has(id):
 		return false
 	if argent < prix:
 		dire("Il manque %s." % euros(prix - argent))
@@ -647,7 +673,7 @@ func _remplir() -> void:
 	if not vend.is_empty():
 		section("À vendre")
 	for id in vend:
-		ligne("%s%s" % [String(article(id)["nom"]), effets(id)], "Acheter %s" % euros(int(article(id)["prix"])), _acheter_ici.bind(id), id)
+		ligne("%s%s" % [String(article(id)["nom"]), effets(id)], "Acheter %s" % euros(prix_achat(id)), _acheter_ici.bind(id), id)
 	var achete: Array = b.get("achete", [])
 	if achete.is_empty():
 		return
@@ -805,12 +831,15 @@ func utiliser(id: String) -> void:
 		rafraichir()
 		return
 	if a.has("jets"):
-		# Échec critique, mauvais jet, bon jet, réussite critique.
-		var n := alea.randi_range(1, 20)
+		# Échec critique, mauvais jet, bon jet, réussite critique. Le dé de Dédé ne descend jamais bien bas.
+		var n := alea.randi_range(int(a.get("minimum", 1)), 20)
 		var rang := 0 if n == 1 else (3 if n == 20 else (1 if n <= 10 else 2))
 		var titre: String = ["1. Échec critique !", str(n) + ".", str(n) + ".", "20. Réussite critique !"][rang]
 		Sons.jouer("de", -6.0)
-		dire("%s\n%s" % [titre, String((a["jets"] as Array)[rang])])
+		dire("%s\n%s" % [titre, Repliques.phrase("article/%s/%d" % [id, rang], (a["jets"] as Array)[rang])])
+		return
+	if histoire.logis.presents.sert(id):
+		histoire.logis.presents.utiliser(id)
 		return
 	Sons.jouer("papier", -4.0)
 	dire(Repliques.phrase("article/" + id, a.get("pages", "")))

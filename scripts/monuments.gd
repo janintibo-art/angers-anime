@@ -376,6 +376,7 @@ func ecrire(texte: String, x: float, y: float, z: float, haut: float, col: Color
 	l.visibility_range_end = portee
 	l.position = p(x, y, z)
 	l.rotation.y = atan2(n.x, n.z)
+	l.add_to_group("ecriteaux")   # peint sur le mur : il ne s'efface pas quand on cause devant
 	textes.append(l)
 
 

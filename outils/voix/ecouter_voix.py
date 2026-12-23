@@ -135,18 +135,20 @@ def une_bande(travail):
     return qui, [x for x in r if x[0] > SEUIL]
 
 
-def les_gens(dossier, projet, noms):
+def les_gens(dossier, projet, noms, avant=None):
     import glob, json
-    from fabriquer_gens import compiler
+    from fabriquer_gens import compiler, soirees, toutes
     gens, total, suspectes = {}, 0, []
     for chemin in sorted(glob.glob(os.path.join(projet, "outils/gens/textes/*.txt"))):
         compiler.lire(chemin, gens)
     index = json.load(open(os.path.join(projet, "sons/gens/index.json"), encoding="utf-8"))
-    dits = {}
-    for g in gens.values():
-        for qui, t, _ in compiler.phrases(g):
-            if qui in gens and (noms is None or qui in noms) and t not in dits.setdefault(qui, []):
-                dits[qui].append(t)
+    dits = {q: v for q, v in toutes(gens).items() if noms is None or q in noms}
+    if "--soirees" in sys.argv:          # seulement ce qui se dit pendant les invitations
+        chez = {(q, t) for s in soirees.charger(gens) for q, t, _ in soirees.toutes_les_repliques(s)}
+        dits = {q: l for q, v in dits.items() if (l := [t for t in v if (q, t) in chez])}
+    if avant:                            # et de cela, seulement ce que l'ancienne version ne disait pas
+        deja = json.load(open(os.path.join(avant, "sons/gens/index.json"), encoding="utf-8"))
+        dits = {q: l for q, v in dits.items() if (l := [t for t in v if compiler.empreinte(t) not in deja.get(q, {})])}
     travaux = [(dossier, projet, q, l, [index[q][compiler.empreinte(t)] for t in l]) for q, l in sorted(dits.items(), key=lambda x: -len(x[1]))]
     with ProcessPoolExecutor(min(os.cpu_count() or 1, 4)) as equipe:
         for qui, r in equipe.map(une_bande, travaux):
@@ -175,7 +177,7 @@ def main():
     dossier = args[0]
     projet = args[1] if len(args) > 1 else "."
     if gens:
-        return les_gens(dossier, projet, noms)
+        return les_gens(dossier, projet, noms, avant)
     paquets, duree = [[]], 0.0
     total = 0
     for qui, texte in repliques(projet):

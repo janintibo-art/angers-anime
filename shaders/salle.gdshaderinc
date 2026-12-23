@@ -84,8 +84,46 @@ vec3 appareil(vec3 c, vec2 p, vec2 taille, float decale, float jeu, float joint,
 	return mix(c, mortier, j * 0.55);
 }
 
-// Le ciel par la fenêtre, et les toits d'Angers en face.
+// Ce que l'on voit ailleurs que sur les toits : la campagne de Mûrs-Érigné (1), la Loire (2), la voisine d'en face (3).
+vec3 paysage(vec2 p, int lieu, vec3 c, float noir) {
+	if (lieu == 1) {
+		float loin = 0.47 + 0.05 * sin(p.x * 5.3 + 1.0) + 0.02 * sin(p.x * 17.0);
+		float vigne = 0.36 + 0.06 * sin(p.x * 3.7 + 4.0);
+		float haie = 0.21 + 0.07 * abs(sin(p.x * 13.0)) + 0.02 * abs(sin(p.x * 41.0));
+		c = p.y < loin ? vec3(0.62, 0.75, 0.70) : c;
+		c = p.y < vigne ? mix(vec3(0.52, 0.66, 0.34), vec3(0.76, 0.78, 0.46), step(0.5, fract((p.x * 0.5 + p.y * 1.7) * 12.0))) : c;
+		c = p.y < haie ? mix(vec3(0.25, 0.45, 0.29), vec3(0.36, 0.56, 0.32), step(0.0, sin(p.x * 26.0) * 0.03 + haie - 0.05 - p.y)) : c;
+		c = p.y < 0.15 ? vec3(0.60, 0.76, 0.40) : c;
+	} else if (lieu == 2) {
+		float rive = 0.53 + 0.035 * abs(sin(p.x * 21.0)) + 0.05 * abs(sin(p.x * 9.0 + 1.0));
+		c = p.y < rive ? mix(vec3(0.42, 0.58, 0.44), vec3(0.54, 0.68, 0.50), step(0.5, fract(p.x * 23.0))) : c;
+		if (p.y < 0.50) {
+			c = mix(vec3(0.55, 0.70, 0.74), vec3(0.72, 0.84, 0.86), p.y * 2.0);
+			c = fract(p.y * 13.0 + 0.4 * sin(p.x * 30.0 + p.y * 60.0)) < 0.16 ? c * 1.13 : c;
+			vec2 q = (p - vec2(0.05, 0.38)) / vec2(0.22, 0.045);
+			c = dot(q, q) < 1.0 ? vec3(0.93, 0.85, 0.66) : c;
+		}
+	} else {
+		c = mix(vec3(0.94, 0.89, 0.79), vec3(0.88, 0.82, 0.72), step(0.94, fract(p.y * 7.0)));
+		vec2 q = p - vec2(0.02, 0.52);
+		if (abs(q.y) < 0.33 && abs(q.x) < 0.29) {
+			c = abs(q.x) > 0.17 ? vec3(0.44, 0.58, 0.72) * (fract(p.y * 26.0) < 0.2 ? 0.86 : 1.0) : vec3(0.98, 0.96, 0.92);
+			if (abs(q.x) < 0.15 && abs(q.y) < 0.31) {
+				c = mix(vec3(0.52, 0.62, 0.70), vec3(1.0, 0.82, 0.50), noir);
+				c = abs(q.x) > 0.055 + 0.04 * (0.31 - q.y) ? vec3(0.96, 0.72, 0.76) * (0.90 + 0.10 * sin(q.x * 190.0)) : c;
+				vec2 t = q - vec2(0.0, -0.255);
+				c = abs(t.x) < 0.024 && abs(t.y) < 0.055 || length((t - vec2(0.030, 0.0)) / vec2(1.0, 2.2)) < 0.014 ? vec3(0.95, 0.96, 0.98) : c;
+			}
+			c /= mix(1.0, 0.75, noir);
+		}
+	}
+	return c;
+}
+
+// Le ciel par la fenêtre, et les toits d'Angers en face. Cent mètres de décalage dans l'image : un autre paysage.
 vec3 dehors(vec2 p, out float force) {
+	int lieu = int(floor((p.x + 50.0) / 100.0));
+	p.x -= float(lieu) * 100.0;
 	float soir = smoothstep(0.05, 0.25, nuit) * (1.0 - smoothstep(0.5, 0.95, nuit));
 	float noir = smoothstep(0.5, 0.95, nuit);
 	vec3 bas = mix(mix(vec3(0.93, 0.96, 0.97), vec3(1.0, 0.80, 0.58), soir), vec3(0.17, 0.21, 0.40), noir);
@@ -93,6 +131,12 @@ vec3 dehors(vec2 p, out float force) {
 	vec3 c = mix(bas, haut, smoothstep(0.1, 1.0, p.y));
 	float nuage = smoothstep(0.52, 0.72, bruit2(vec2(p.x * 1.6, p.y * 3.4 + 2.0)));
 	c = mix(c, mix(vec3(1.0, 0.99, 0.97), vec3(0.24, 0.26, 0.42), noir), nuage * 0.6);
+	force = 1.0;
+	if (lieu > 0) {
+		vec3 q = paysage(p, lieu, c, noir);
+		q = q == c ? c : mix(mix(q, q * vec3(1.0, 0.86, 0.78), soir), q * vec3(0.26, 0.29, 0.48), noir);
+		return q * 0.76;
+	}
 	float maison = floor(p.x * 1.7);
 	float t = 0.16 + 0.15 * h1(maison + 2.0) + 0.09 * (0.5 - abs(fract(p.x * 1.7) - 0.5)) * 2.0;
 	if (p.y < t) {
@@ -105,7 +149,6 @@ vec3 dehors(vec2 p, out float force) {
 		c = carreau && h2(floor(vec2(p.x * 6.8, p.y * 9.0))) > 0.45 ? mix(c, vec3(1.0, 0.80, 0.48), noir) : c;
 		c = mix(c, bas, 0.25 * (1.0 - noir));
 	}
-	force = 1.0;
 	return c;
 }
 

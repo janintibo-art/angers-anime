@@ -33,6 +33,7 @@ var messages := {}      # « de>pour » -> 1 confié au roi, 2 remis, 3 la répo
 var secrets := {}       # ce que le roi sait : id -> heure
 var trahis := {}        # id -> heure où la personne apprendra que le roi a parlé
 var connus := {}        # id -> vrai : le roi connaît son nom
+var renoues := {}       # « id>id » -> ce qu'ils sont désormais l'un pour l'autre, grâce à lui
 ## Les derniers sujets abordés, tous interlocuteurs confondus : on n'entend pas deux fois de suite parler de la même chose.
 var sujets: Array[String] = []
 var _dans := TOUR
@@ -139,6 +140,18 @@ func raconter(rubrique: String, c: Cerveau) -> String:
 ## Cet habitant est-il du côté du roi ? Un nom vide (un simple passant) ne l'est pas.
 func ami(id: String) -> bool:
 	return cerveaux.has(id) and (cerveaux[id] as Cerveau).degre() >= Cerveau.COPAIN
+
+
+## Le roi a rapproché deux personnes (une soirée, logis.gd) : leur lien vaut désormais autant, dans les deux sens.
+func renouer(a: String, b: String, valeur: int) -> void:
+	for x in [[a, b], [b, a]]:
+		renoues["%s>%s" % x] = valeur
+		_relier(x[0], x[1], valeur)
+
+
+func _relier(a: String, b: String, valeur: int) -> void:
+	var liens: Dictionary = (cerveaux[a] as Cerveau).fiche["liens"]
+	liens[b] = [valeur, String((liens.get(b, [0, ""]) as Array)[1])]
 
 
 ## Le roi a payé ce qu'il devait à cette personne : elle n'attend plus d'excuse.
@@ -310,7 +323,7 @@ func etat() -> Dictionary:
 	for id in cerveaux:
 		if not (cerveaux[id] as Cerveau).vierge():
 			tetes[id] = (cerveaux[id] as Cerveau).etat()
-	return {"tetes": tetes, "nouvelles": nouvelles, "messages": messages, "secrets": secrets, "trahis": trahis, "connus": connus.keys()}
+	return {"tetes": tetes, "nouvelles": nouvelles, "messages": messages, "secrets": secrets, "trahis": trahis, "connus": connus.keys(), "renoues": renoues}
 
 
 func charger(e: Dictionary) -> void:
@@ -324,5 +337,8 @@ func charger(e: Dictionary) -> void:
 	for id in e.get("connus", []):
 		connus[id] = true
 	sujets.clear()
+	renoues = e.get("renoues", {})
+	for cle in renoues:
+		_relier(String(cle).get_slice(">", 0), String(cle).get_slice(">", 1), int(renoues[cle]))
 	for id in cerveaux:
 		(cerveaux[id] as Cerveau).charger((e.get("tetes", {}) as Dictionary).get(id, {}))

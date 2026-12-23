@@ -1,0 +1,254 @@
+@ achille | chez_achille | L'examen | 34 | chez le professeur Parchemin
+invites clotilde libraire perrine
+adresse Au pied du château, la porte verte, à côté du café. Sonnez une fois, comme une source sûre.
+carton Convocation. / Vous êtes prié de vous présenter à l'examen de vous-même. / Documents non autorisés. Couronne non plus.
+sonnette heurtoir
+
+[invitation]
+achille severe: Monsieur. J'ai pris une décision. Vous prétendez être René d'Anjou, je prétends que non. Réglons cela proprement. Par un examen.
+achille: Chez moi, ce soir. La porte verte, au pied du château. Il y aura un jury, un tableau noir, et une chaise très inconfortable.
+> « Un examen sur ma propre vie ? » = achille malice: Sur la SIENNE. Révisez. Le nez n'est pas au programme.
+> « Et si j'échoue ? » = achille: Alors vous aurez au moins un point commun avec tous mes étudiants.
+
+[porte]
+achille severe: Qui est-ce ? Donnez votre nom, votre siècle, et vos sources !
+achille: Je n'ouvre qu'aux témoignages concordants ! Le vôtre est isolé ! Bonsoir !
+achille inquiet: Pas ce soir ! Je recolle une chronique ! Si j'ouvre, on perd l'année mille quatre cent trente-sept !
+
+[retour]
+achille gaie: Ah, Majesté ! … Je veux dire : ah, monsieur. C'est la porte. Elle fait un courant d'air dans mes titres.
+achille: Entrez, et ne touchez à rien. Ou touchez à tout, après tout, c'est votre époque.
+achille malice: Je corrigeais mon index. Vous y êtes, désormais. Entre « René, dettes de » et « René, nez de ».
+achille gaie: Ma mère a rappelé. Elle veut savoir si le roi mange de tout.
+achille: Asseyez-vous dans le fauteuil. La chaise d'examen est en réparation. Elle a craqué sous un étudiant. Moralement.
+
+[repas]
+achille servir: Un hareng, une pomme de terre, une date. Mille trois cent soixante-quatorze. C'est la date qui est la plus nourrissante.
+achille servir: Un brouet du quinzième siècle, recette authentique. Vous faites la grimace. C'est la preuve qu'il est réussi.
+achille servir: Les biscuits de Mademoiselle Murmure. Je les lui avais apportés. Elle me les a rendus. Tout bas.
+achille servir: Des coquillettes. Je n'ai aucune source ancienne là-dessus, mais il y a du beurre.
+achille servir: Le gâteau de ma mère. Elle en fait dix, elle aussi. Les gens les lui rendent.
+achille servir: Du pain, du fromage, et le silence. Le silence est d'époque.
+
+[matin]
+achille gaie: Vous avez dormi sur mon tome un. C'est la première fois que quelqu'un va jusqu'au bout.
+achille: Sept heures douze. Vous ronflez en langue d'oïl. J'ai rempli deux fiches. Merci pour la science.
+achille malice: Je vous ai regardé dormir. Rapidement. Par rigueur. … C'est bien son profil. Ne le répétez pas.
+achille gaie: Le café est prêt. Il est noir comme un registre. Ma mère a téléphoné, je lui ai dit que j'avais un ami qui dormait là. Elle a pleuré.
+achille: Vous avez dit « Bertrand », dans votre sommeil. Avec beaucoup de tendresse. Je n'avais qu'un reçu. J'ai maintenant un témoin.
+
+[scene]
+== arrivee
+achille severe: Vous êtes en avance de quatre minutes et en retard de cinq siècles. Entrez.
+*: Des livres, du sol au plafond. Une échelle, pour ceux du haut. Un trou, pour ceux du bas. Au mur, votre portrait. On y a mesuré votre nez. Trois fois.
+achille: Voici le jury. Mademoiselle Murmure, présidente. Monsieur Vélin, assesseur. Et…
+perrine joie: Et moi ! Bonsoir, mon attraction ! Achille ne m'a pas invitée. J'ai dit au facteur que j'étais une note de bas de page.
+achille las: Elle s'est assise. On ne sort pas quelqu'un de chez soi quand il connaît la porte.
+libraire gaie: J'ai apporté des petits gâteaux. Pour la délibération. Et pour avant la délibération.
+clotilde: Bonsoir, Sire. Nous sommes tous très émus. Je crie, là. Je ne sais pas si vous vous rendez compte.
+! place jury
+*: Au milieu de la pièce, une chaise d'enfant. Vous vous asseyez. Vos genoux arrivent au menton.
+achille severe: Rangez votre couronne. Pas d'antisèche.
+
+== question_un
+! feuille montre
+achille: Première question. Elle est facile. Où, et quel jour, est né le roi René ?
+> « Au château d'Angers, un seize janvier. » -> q1_vrai
+> « Dans un grand froid, et dans les bras de Tiphaine. » -> q1_nourrice
+> « Je ne sais pas. J'étais très jeune. » -> q1_jeune
+== q1_vrai
+! note 1
+achille: Mille quatre cent neuf. Exact. … Un exposé public. N'importe qui pouvait le savoir.
+perrine malice: N'importe qui ? Le maire ne le sait pas.
+-> question_deux
+== q1_nourrice
+! note 1
+! marque nourrice
+achille surprise: Tiphaine la Magine… La nourrice… Page trois, note onze. Personne ne lit la note onze. Personne. Même moi, je la saute.
+libraire: Moi, je l'ai lue. … Enfin, on me l'a dit. Un client. Reprenez, reprenez.
+-> question_deux
+== q1_jeune
+! note 0
+clotilde malice: Il marque un point.
+achille: Il n'en marque AUCUN, Mademoiselle. La naissance n'excuse pas l'ignorance de la naissance.
+
+== question_deux
+achille: Deuxième question. Mille quatre cent trente et un. Bulgnéville. Racontez la bataille. Soyez précis.
+> « J'ai chargé trop tôt. » -> q2_tot
+> « Nous étions plus nombreux. Nous avons donc perdu. » -> q2_perdu
+> « Il y avait un dragon. » -> q2_dragon
+== q2_tot
+! note 1
+rene tristesse: On m'avait dit d'attendre. J'avais vingt-deux ans, et un très beau cheval.
+rene tristesse: Barbazan est mort de mon impatience. Moi, j'ai eu trois cicatrices. J'aurais préféré lui en laisser.
+*: La craie s'est arrêtée au milieu d'un mot.
+achille: … Ce n'est dans aucun livre. Le… le ton, je veux dire. Le ton n'est dans aucun livre.
+-> question_trois
+== q2_perdu
+! note 1
+achille surprise: C'est… C'est la meilleure phrase jamais dite sur Bulgnéville. Elle tient en huit mots. J'ai mis quarante pages.
+libraire malice: Quarante-deux.
+-> question_trois
+== q2_dragon
+! note 0
+! lien perrine 4
+perrine joie: OUI ! Je le savais ! Quelle couleur, le dragon ?
+achille colere: Perrine, SORTEZ ! … Bon. Asseyez-vous. Mais plus de dragon. Un seul dragon par siècle, nous étions d'accord.
+
+== question_trois
+achille: Troisième question. Le nombre de vos… de SES enfants.
+> « Neuf. Je les compte encore, certains soirs. » -> q3_neuf
+> « Dites-moi d'abord combien de temps vous avez. » -> q3_temps
+> « Cinq, je crois. Ou douze. » -> q3_faux
+== q3_neuf
+! note 1
+rene: Neuf. Il y avait des jumeaux. Et Marguerite, qui est devenue reine d'Angleterre. Elle écrivait des lettres terribles. J'aimais beaucoup ses lettres.
+clotilde tristesse: Il ne reste plus une seule de ces lettres. … Il fait un peu froid, non ? Je vais fermer la fenêtre.
+*: La fenêtre est déjà fermée.
+-> question_quatre
+== q3_temps
+! note 0
+perrine rire: Voilà une réponse de roi !
+achille: C'est une réponse de roi, et c'est un zéro. Les deux ne sont pas incompatibles, voyez l'histoire de France.
+-> question_quatre
+== q3_faux
+! note 0
+achille severe: Neuf. NEUF, monsieur. Un père sait cela !
+rene malice: On voit bien, professeur, que vous n'en avez pas eu neuf.
+
+== question_quatre
+achille: Dernière question. Elle vaut dix points. Quel jour est…
+*: Il s'arrête. Il relit sa fiche. Il l'a écrite lui-même, hier soir, à l'encre rouge.
+achille inquiet: Quel jour est… mort… le roi René ?
+> « Ne me le dites pas. » -> q4_non
+> « Vous le savez, vous. Pas moi. » -> q4_vous
+> « Est-ce que je serai bien entouré ? » -> q4_entoure
+== q4_non
+! lien achille 6
+rene: Ne me le dites pas, professeur. Je vous en prie. Il me reste encore des perdrix à peindre.
+-> fiche
+== q4_vous
+! lien achille 4
+rene: C'est la seule date de ma vie que vous connaissez, et moi pas. Vous êtes bien plus savant que moi. Gardez-la.
+-> fiche
+== q4_entoure
+! lien achille 6
+achille tristesse: … Oui. Oui, Majesté. Très bien entouré.
+*: Il a dit « Majesté ». Personne ne relève. Monsieur Vélin regarde ses gâteaux.
+== fiche
+*: Achille plie la fiche. En deux, puis en quatre, puis en huit. Il la met dans sa bouche. Il mâche.
+libraire surprise: Achille ! C'est une SOURCE !
+achille: Ch'est une chourche périmée.
+> « Merci, professeur. » -> merci
+> « Vous l'avez apprise par cœur, au moins ? » -> par_coeur
+== merci
+! lien achille 3
+achille: … Ne me remerciez pas. Un historien qui mange ses fiches, monsieur, c'est la fin d'une époque.
+-> delibere
+== par_coeur
+achille las: Hélas. Je sais tout par cœur. C'est tout mon drame.
+
+== delibere
+! feuille resultat
+! son gateau
+libraire severe: Le jury se retire pour délibérer.
+*: Ils se retirent derrière le fauteuil. On les entend très bien. Sauf Clotilde.
+libraire inquiet: Il a tout de même l'air de connaître la famille.
+achille: L'air ! On ne note pas un AIR, Vélin !
+clotilde: Mettez-lui dix, Achille. Vous n'avez jamais mis dix à personne. Ça vous ferait du bien.
+achille severe: Le jury a tranché. Monsieur, vous êtes… recalé.
+perrine colere: RECALÉ ! À son propre examen !
+achille: Il manque des dates ! Il manque des sources ! Il manque… Il manque surtout une chose : si je vous reçois, je dois brûler neuf cents pages.
+> « Alors recalez-moi, professeur. J'ai l'habitude de perdre. » -> recale
+> « Neuf cents pages sur moi. Personne n'en avait fait autant. » -> neufcents
+> « Avez-vous vérifié mon nez ? » ?secret:achille -> nez
+== recale
+! lien achille 5
+rene: Naples, la Lorraine, l'Aragon… et maintenant, l'examen. J'ai une certaine expérience. On peut très bien vivre après.
+*: Achille retire ses lunettes. Il les essuie longtemps. Elles étaient propres.
+-> onzieme
+== neufcents
+! lien achille 6
+rene: Mes propres enfants ne m'ont pas écouté neuf pages de suite. Vous m'avez écouté toute votre vie, et je ne parlais même pas.
+*: Achille retire ses lunettes. Sans elles, il a vingt ans, et il est sur un banc, sous la pluie.
+-> onzieme
+== nez
+! lien achille -1
+achille mains: Le nez n'est PAS au programme ! J'ai dit : pas le nez !
+perrine curieux: Quel nez ? Qu'est-ce qu'il a, son nez ?
+achille: Rien ! Il est… très quelconque ! Au millimètre !
+
+== onzieme
+achille las: De toute façon, qui les lit, ces neuf cents pages ? Onze exemplaires. Dix pour ma mère. Et un pour… je n'ai jamais su.
+*: Monsieur Vélin tousse. Il prend un gâteau. Il le repose. Il reprend le même.
+? trahi:libraire -> onz_su
+? secret:libraire -> onz_choix
+-> onz_aveu
+== onz_su
+achille: Enfin, si. On me l'a dit, Vélin. Toute la ville me l'a dit.
+libraire inquiet: Ah. … Vous êtes fâché ?
+achille tristesse: Je l'ai été une journée. Et puis, je me suis demandé si vous l'aviez lu.
+libraire gaie: Quatre fois. La page sept cent huit, douze.
+-> perrine_dit
+== onz_choix
+> « Un homme de goût, sans doute. » -> onz_gout
+> « Un ami, professeur. » -> onz_ami
+== onz_gout
+! lien libraire 5
+libraire gaie: De beaucoup de goût. Très bel homme, m'a-t-on dit.
+achille: Vous l'avez VU ?
+libraire: De dos. Dans un miroir.
+-> perrine_dit
+== onz_ami
+! lien libraire 3
+! lien achille 2
+*: Achille regarde Vélin. Vélin regarde le gâteau. Le gâteau ne dit rien, mais il en sait long.
+achille tristesse: … Ah. Ce jour-là, j'ai sautillé, Vélin. Dans la rue.
+libraire: Je sais. J'ai trouvé ça très bien écrit.
+-> perrine_dit
+== onz_aveu
+libraire: Il l'a lu, en tout cas. Celui du onzième. Quatre fois. … On me l'a dit. Il a même corrigé une virgule, page trente.
+achille surprise: Il manquait une virgule, page trente ?
+
+== perrine_dit
+perrine: Et puis il y a moi.
+achille: Vous, Perrine ? Vous n'avez jamais rien lu qui n'ait pas un dragon.
+! feuille range
+! place aveu
+*: Perrine se lève. Elle pose son fanion. Pour une fois, elle regarde quelqu'un en face.
+perrine tendresse: « Il avait tout perdu, et il se remit à peindre. Je ne sais pas si c'est du courage. Je sais que je voudrais, un jour, perdre aussi bien. » Page neuf.
+achille surprise: C'est… C'est ma thèse. C'est la première version. Je l'avais coupée.
+perrine: Moi, je l'avais gardée. Tu me l'as lue sur un banc. Il pleuvait. Tu as sauté la note onze, et j'ai fait semblant de ne pas voir.
+*: Clotilde pose un livre par terre pour faire du bruit. Le livre ne fait aucun bruit. Elle a l'habitude.
+> « Je vais regarder vos livres du haut. Longtemps. » -> discret
+> « Professeur. Page neuf. Répondez. » -> repondez
+== discret
+! lien perrine 4
+! lien achille 4
+! place echelle
+*: Vous montez à l'échelle. Vélin et Clotilde aussi. Cela fait trois personnes sur la même échelle, et aucune ne regarde les livres.
+achille: … Il y avait un dragon, Perrine. Ce jour-là. Sur ton parapluie. Je l'avais noté.
+-> remise
+== repondez
+! lien achille 3
+! lien perrine 4
+achille inquiet: Je… Je n'ai pas préparé. Je n'ai pas de… Perrine, il me faudrait un délai.
+perrine gaie: Vingt ans, ça te suffit ?
+achille: … J'aurais aimé une prolongation. Mais ça ira.
+
+== remise
+! renouer achille perrine 5
+! place jury
+! applaudir
+achille severe: Bien ! Revenons à la science ! Le jury a délibéré une seconde fois.
+clotilde joie: C'est moi qui ai tapé du poing sur la table. Vous n'avez pas entendu ?
+achille: Monsieur, vous restez recalé. Mais avec les félicitations du jury. C'est une mention qui n'existe pas. Je viens de la rédiger.
+! don diplome
+rene joie: « Recalé à soi-même, avec félicitations. » Je vais l'accrocher au château.
+achille inquiet: N'indiquez pas mon nom ! … Si. En petit. En bas de page.
+
+== fin
+! sortent clotilde libraire perrine
+*: Ils s'en vont. Perrine a oublié son parapluie. Il ne pleut pas. Elle n'avait pas de parapluie en arrivant.
+achille: Il y a une rue Saint-Aubin, page trois cent dix, où vous habitez encore. Je relis cette page, certains soirs. On vous y voit passer.
+achille gaie: Le divan est derrière le quinzième siècle. S'il vous revient une date, dans la nuit, un détail… réveillez-moi. Doucement. Ou non. Réveillez-moi très fort.

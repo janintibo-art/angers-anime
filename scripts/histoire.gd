@@ -38,6 +38,7 @@ const Cerveau := preload("res://scripts/cerveau.gd")
 const Rumeur := preload("res://scripts/rumeur.gd")
 const Causerie := preload("res://scripts/causerie.gd")
 const Habitants := preload("res://scripts/habitants.gd")
+const Logis := preload("res://scripts/logis.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -75,6 +76,7 @@ var sommets: Sommets
 var guide: Guide
 var rumeur: Rumeur
 var habitants: Habitants
+var logis: Logis
 var pret := false
 
 # État sauvegardé.
@@ -188,6 +190,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	habitants.name = "Habitants"
 	add_child(habitants)
 	habitants.preparer(self, joueur, rumeur)
+	logis = Logis.new()
+	logis.name = "Logis"
+	add_child(logis)
+	logis.preparer(self)
 	guide = Guide.new()
 	guide.name = "Guide"
 	add_child(guide)
@@ -217,6 +223,7 @@ func _demarrer() -> void:
 	entendus = s.get("entendus", {})
 	Repliques.charger(s.get("repliques", {}))
 	rumeur.charger(s.get("gens", {}))
+	logis.charger(s.get("logis", {}))
 	guide.charger(s.get("guide", {}))
 	survie.transports.installer()
 	_ranger_curiosites()
@@ -788,6 +795,7 @@ func _poser_pnj(id: String, fiche: Dictionary, parent: Node3D, place: Vector3) -
 	n.add_child(nom)
 	n.set_meta("etiquette", nom)
 	pnj[id] = n
+	logis.pnj_pose(id)
 	if orientations.has(id):
 		n.rotation.y = orientations[id]
 	else:
@@ -951,16 +959,24 @@ func _effet(e: String) -> void:
 var _en_attente: Array = []
 
 
-func _fin_dialogue() -> void:
+## Le roi retrouve ses jambes, et le joueur sa caméra.
+func rendre_la_main() -> void:
 	joueur.set("bloque", false)
-	principal.acteurs.se_taire()
-	case.fermer()
-	if is_instance_valid(_contrat):
-		_contrat.queue_free()
 	_pas_avant = _temps + 0.45
 	_alleger(false)
-	if camera_dialogue and camera_dialogue.current:
+	if not joueur.get("camera_libre"):
 		(joueur.get("camera") as Camera3D).current = true
+
+
+func _fin_dialogue() -> void:
+	principal.acteurs.se_taire()
+	case.fermer()
+	if logis.soiree:
+		logis.soiree.boite_fermee()        # la soirée continue
+		return
+	if is_instance_valid(_contrat):
+		_contrat.queue_free()
+	rendre_la_main()
 	if _causerie != null:
 		_finir_la_causerie()
 	# Les objectifs gagnés dans le dialogue sont validés à la fin, pour ne pas couper la parole.
@@ -998,7 +1014,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or principal.ecran_pris()
 
 
 ## Condition d'un dialogue : une règle, ou une liste de règles qui doivent toutes être vraies.
@@ -1046,12 +1062,14 @@ func _condition(si: Variant) -> bool:
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide). Une scène écrite se joue une fois ; la
 ## fois d'après, la personne puise dans sa mémoire (causerie.gd), et le roi peut encore demander où en est sa quête.
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe:
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe():
 		return false
 	if id == "":
 		id = proche
 	if not pnj.has(id):
 		return false
+	if logis.agir(id):
+		return true
 	var fiche: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(id, {})
 	var scenes: Array = (fiche.get("dialogues", []) as Array).filter(func(d: Dictionary) -> bool: return _condition(d.get("si", "")))
 	if scenes.is_empty():
@@ -1065,7 +1083,7 @@ func parler(id := "") -> bool:
 	var hauteur := float(fiche.get("hauteur", 1.6))
 	var deja := entendus.has(nom)
 	entendus[nom] = true
-	var c: Cerveau = rumeur.cerveaux.get(CERVEAU_DE.get(id, id))
+	var c: Cerveau = rumeur.cerveaux.get(cerveau_de(id))
 	if c == null:
 		# Une chose déjà examinée : le même écriteau, mais le narrateur ne le relit pas à voix haute.
 		_ouvrir(pnj[id], hauteur, _avec(contenu, "muet") if deja else contenu)
@@ -1080,6 +1098,11 @@ func parler(id := "") -> bool:
 		c.noter("scene")
 		_ouvrir(pnj[id], hauteur, contenu)
 	return true
+
+
+## Qui est ce personnage, pour La Rumeur : le Clovis du théâtre, Raymonde chez elle et dans la rue ont une seule tête.
+func cerveau_de(id: String) -> String:
+	return String((donnees["pnj"].get(id, {}) as Dictionary).get("cerveau", CERVEAU_DE.get(id, id)))
 
 
 func _ouvrir(n: Node3D, hauteur: float, contenu: Dictionary) -> void:
@@ -1134,6 +1157,7 @@ func _causer(c: Cerveau, n: Node3D, hauteur: float, m: Object = null, ecrits := 
 
 func _finir_la_causerie() -> void:
 	var lignes := _causerie.bilan
+	var chez := _causerie.invitation
 	if _causeur:
 		_causeur.parle_au_roi = false
 		_causeur.pause = 1.2
@@ -1141,6 +1165,8 @@ func _finir_la_causerie() -> void:
 	_causerie = null
 	_causeur = null
 	annoncer("\n".join(lignes), 5.0)
+	if chez != "":
+		logis.montrer_le_carton(chez)
 
 
 ## Quelqu'un change d'avis sur le roi en lui parlant. Ce que les autres en pensent dans son dos, il l'apprendra bien assez tôt.
@@ -1168,7 +1194,7 @@ func _rencontre(c: Cerveau) -> void:
 func presents(rayon: float) -> Array:
 	var l := habitants.pres(rayon).filter(func(id: String) -> bool: return _se_voient(habitants.en_ville[id].noeud))
 	for id in pnj:
-		var c := String(CERVEAU_DE.get(id, id))
+		var c := cerveau_de(id)
 		var n: Node3D = pnj[id]
 		if rumeur.cerveaux.has(c) and not c in l and n.is_visible_in_tree() and n.global_position.distance_to(joueur.global_position) < rayon and _se_voient(n):
 			l.append(c)
@@ -1261,6 +1287,10 @@ func _curiosite_proche() -> Array:
 	var ici := joueur.global_position
 	var choix := []
 	var mieux := INF
+	var seuil := logis.porte_proche(ici)
+	if not seuil.is_empty():
+		mieux = 0.25          # la porte de quelqu'un : seul un habitant tout près compte davantage
+		choix = ["porte_ami", seuil[0], null, 0.0, seuil[1]]
 	var case := Vector2i(floori(ici.x / 8.0), floori(ici.z / 8.0))
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
@@ -1358,6 +1388,8 @@ func agir() -> bool:
 		return false
 	var sorte := String(curiosite[0])
 	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(sorte, {})
+	if sorte == "porte_ami":
+		return logis.sonner(curiosite[4])
 	if _cachette_proche():
 		return survie.guet.se_cacher(sorte, curiosite[1], float(curiosite[3]))
 	if sorte == "client":
@@ -1543,7 +1575,7 @@ func _process(delta: float) -> void:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
-	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
 	bandeau.visible = not occupe()
 	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
@@ -1558,7 +1590,7 @@ func _process(delta: float) -> void:
 	proche = ""
 	var mieux := PORTEE
 	var grimpe: bool = joueur.get("grimpe") == true      # les deux mains prises
-	if libre and a_bord == null and not grimpe:
+	if libre and a_bord == null and not grimpe and not logis.a_table:
 		for id in pnj:
 			if not (pnj[id] as Node3D).visible:
 				continue   # l'arme n'est plus sur son mur
@@ -1586,6 +1618,8 @@ func _process(delta: float) -> void:
 		action = "sortir de sa cachette" if String(joueur.get("cachette")) != "" else "se lever"
 	elif vehicule_proche != null:
 		action = "monter dans %s" % survie.transports.nom_du(vehicule_proche)
+	elif not curiosite.is_empty() and curiosite[0] == "porte_ami":
+		action = logis.verbe(curiosite[4])
 	elif _cachette_proche():
 		action = "se cacher dans le massif" if curiosite[0] == "massif" else "se cacher derrière un journal"
 	elif not curiosite.is_empty():
@@ -1908,7 +1942,7 @@ func sauvegarder() -> void:
 		return
 	_derniere_sauvegarde = _temps
 	var etat := {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
-		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "repliques": Repliques.etat(), "entendus": entendus}
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "repliques": Repliques.etat(), "entendus": entendus}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):

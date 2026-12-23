@@ -16,7 +16,8 @@ const RAYONS := {
 const RANG := ["arme", "habit", "manger", "papier", "contrebande", "tresor", "trouvaille", "souvenir"]
 const MAISONS := {"tete": "couronne", "yeux": "oeil", "visage": "parler", "cou": "lys", "taille": "bourse", "bras": "main"}
 ## Le geste qui va avec ce qu'il enfile.
-const ESSAYAGE := {"lunettes": "regarder", "moustache": "regarder", "nez_rouge": "vertige", "bouee": "moulinets", "pancarte": "tendre", "echarpe": "regarder", "cabas": "hisser"}
+const ESSAYAGE := {"lunettes": "regarder", "moustache": "regarder", "nez_rouge": "vertige", "bouee": "moulinets", "pancarte": "tendre", "echarpe": "regarder", "cabas": "hisser", "casquette_second": "barre",
+	"manteau_paix": "tendre"}
 const VIDE := ["Rien ici. Même la poussière est partie voir ailleurs.", "Le néant, mais bien rangé.", "Ce rayon a été pillé par la vie."]
 
 var survie: CanvasLayer
@@ -296,10 +297,15 @@ func _effets(a: Dictionary) -> Array:
 			l.append(["pain", "Nourrit : +%d" % int(a["faim"])])
 		if int(a.get("energie", 0)) > 0:
 			l.append(["energie", "Réveille : +%d" % int(a["energie"])])
+	if a.has("parts"):
+		var reste := int(a["parts"]) - int(survie.entames.get(choisi, 0))
+		l.append(["coche", "Il en reste pour %d repas." % reste if reste > 1 else "Il en reste pour un repas. Un petit."])
 	if a.has("gorgee"):
 		l.append(["energie", "Une gorgée : +%d" % int(a["gorgee"])])
 	if a.has("note"):
 		l.append(["coche", String(a["note"])])
+	if a.has("ami"):
+		l.append(["coeur", "Un présent reçu %s." % histoire.logis.textes()[a["ami"]]["chez"]])
 	if survie.prix_revente(choisi) > 0:
 		l.append(["bourse", "Se revend %s" % survie.euros(survie.prix_revente(choisi))])
 	return l
@@ -324,7 +330,7 @@ func _gestes(a: Dictionary) -> Array:
 		l.append([String(a["usage"]), survie.utiliser.bind(id), ""])
 	if not survie.acheteurs(id).is_empty():
 		l.append(["Où le vendre ?", _ou_le_vendre.bind(id), "Reponse"])
-	if not a.is_empty() and String(a["categorie"]) != "contrebande":
+	if not a.is_empty() and String(a["categorie"]) != "contrebande" and not a.has("ami"):       # on ne jette pas le présent d'un ami
 		l.append(["Jeter", _jeter.bind(id), "Reponse"])
 	return l
 

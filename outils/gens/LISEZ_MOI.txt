@@ -3,6 +3,7 @@ LES HABITANTS D'ANGERS
 
 textes/*.txt       une cinquantaine de lignes par habitant
 compiler.py        en fait donnees/gens.json, et refuse une phrase écrite deux fois
+soirees/*.txt      les invitations chez les amis du roi (voir plus bas), et soirees.py qui les compile
 tisser_toile.py    place les portraits de la page « Gens » (interface/visages.json, rubrique « places »)
 
 Après un changement de texte :
@@ -39,6 +40,35 @@ c id message = « ce que répète le roi » > réaction de l'autre < réponse ra
 o id Ce qu'elle dit. / Ce que l'autre répond.          un échange surpris dans la rue
 cf un ami lui a dit du bien du roi       sr / tr  un secret bien gardé, ou trahi
 fl « Un compliment du roi. » > sa réponse        tq « Une taquinerie. » > sa réponse
+
+LES SOIRÉES (soirees/*.txt)
+---------------------------
+Un ami qui reçoit, c'est un fichier. Après un changement :
+    python3 outils/gens/soirees.py                 en fait donnees/logis.json (« --jouer raymonde » en déroule une, pour la relire)
+    python3 outils/voix/fabriquer_gens.py …        les voix des habitants ; celles de René : outils/voix/fabriquer_voix.py
+    python3 outils/voix/ecouter_voix.py <modèle d'écoute> . --gens --soirees
+
+@ hôte | salle | titre | amitié qu'il faut (ou la nouvelle qui la remplace) | « chez … »
+invites …      adresse …      carton une ligne / une ligne      sonnette cloche|corne|pigeon|double|soupir|heurtoir|tuba|de
+
+[invitation]   ce qu'il dit dans la rue, puis deux réponses : « > Ce que dit le roi. = qui humeur: Sa réaction. »
+[porte]        à travers la porte, tant que le roi n'est pas invité
+[retour] [repas] [matin]      quand il revient, quand il mange, quand il se réveille ; chaque phrase ne sert qu'une fois
+[scene]        la soirée
+[pigeons] [barre] [rythme]    ce qui se dit pendant un petit jeu ; [vers] les vers du poème de Violette
+
+Dans [scene], une ligne est l'une de celles-ci :
+== etiquette                              un endroit où l'on peut sauter
+qui humeur geste ?condition: Texte        une réplique ; « * » est le narrateur, « rene » le roi ; humeur, geste et condition au choix
+> « Ce que dit le roi. » +marque -> etiquette      un choix ; une « marque » se retrouve plus loin avec ?marque:…
+? condition -> etiquette      -> etiquette         un saut
+! ordre …                                 ce qui se passe : place, entre, sort, sortent, don, jeu, objet, son, lien, renouer, note, feuille, balance…
+Conditions : dit:qui:réponse, fait:nouvelle, secret:qui, trahi:qui, marque:…, jeu:0 à 3, balance:… ; « ! » devant pour le contraire.
+
+Les places (qui s'assied où, et tourné vers quoi) sont dans salles/salles.json, rubrique « postes » de la pièce : « qui » pour
+sa place ordinaire, « qui@table », « qui@jury »… pour celle d'un moment. _communs.txt garde les phrases du narrateur, sans voix.
+Ce qu'on lit aux murs vient de outils/logis/dessins.py, les cartons de outils/logis/cartons.py, les pièces de outils/blender/logis.py
+et logis_ville.py, les portes dans la rue de scripts/seuils.gd, les bruits de outils/sons/sons_des_amis.py.
 
 RÈGLES
 ------

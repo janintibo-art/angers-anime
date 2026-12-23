@@ -47,6 +47,7 @@ f malaise Évanoui ? De faim ? À Angers ? Mais ils ont donc pas de portes, là-
 f cadeau Vous offrez des choses aux gens, il paraît. C'est bien. Ce qu'on donne, on le perd pas. Le reste, on sait jamais où on l'a mis.
 f ecorcheurs Vous vous êtes battu à un contre plusieurs ? Avec le ventre vide ? Ah ben bravo. La prochaine fois, prévenez, j'ai une pelle.
 f poubelle Dans les poubelles. Mon cousin, dans les poubelles. Attendez, je m'assois. … Non. Vous venez dîner. C'est pas une question.
+f soiree Vous dînez chez les autres, mon cousin ? C'est bien. C'est très bien. Et ils vous ont resservi combien de fois ? … DEUX ? Mais ils vous en veulent ?
 g+ Oh, mon cousin ! Fallait pas ! Bon, on l'ouvre, on le partage, on le mange, ou on l'accroche ?
 g= C'est bien gentil ! Je vais le mettre sur le buffet. Le buffet, il accepte tout le monde.
 g- Ah. Bon. Le chien va s'en occuper. Il est pas difficile, il a connu la guerre des poubelles.
@@ -119,6 +120,7 @@ f+ sommet On dit que vous êtes monté là-haut d'une main, avec un cheval sur l
 f evasion Le Guet, vous l'avez semé par les toits ? Voilà. C'est ce que je dis aux enfants : grimpez, ça sert.
 f vol Vous grimpez avec une épée volée ? Dans le dos ? Mettez-la devant, malheureux, ou vous allez vous embrocher en faisant le grand écart.
 f malaise Vous êtes tombé dans les pommes, sur du plat ? Sur du PLAT ? C'est là que c'est le plus dangereux, je le dis toujours.
+f soiree On vous invite à dîner, et vous montez par l'escalier ? Il y avait sûrement une gouttière, sire. Ça ouvre l'appétit, une gouttière.
 g+ Oh, trop bien ! Je l'accroche au baudrier. Si ça tombe, criez « caillou ».
 g= Merci ! Ça pèse combien ? Je pèse tout. Même les compliments.
 g- Ça, à trente mètres, c'est un projectile. Gardez-le au sol. Loin du sol, même.
@@ -191,6 +193,7 @@ f grimpe Escalade d'un bâtiment public ! Article… attendez… je ne l'ai jama
 f evasion Vous vous êtes évadé ! C'est mal. C'est très mal. … Elle courait vite ? Elle était belle, la poursuite ?
 f coup Vous avez frappé quelqu'un ! Vous ne pourriez pas venir faire ça par ici ? Un petit. Consentant.
 f fraude Sans titre de transport ! Nous, le bus passe trois fois par jour. Tout le monde paie. Même le chien.
+f soiree Un homme entre chez des gens, le soir, et mange leurs provisions ! J'avais déjà sorti le carnet. … Invité ? Ah. Bon. Je range le carnet.
 g+ Pour moi ? C'est… une tentative de corruption ? Oh, dites oui. Dites-le lentement, que j'écrive.
 g= Je vous remercie. Je le range dans l'armoire à preuves. Il va pouvoir s'étaler, elle est vide.
 g- Non, reprenez. Je ne voudrais pas avoir à me confisquer moi-même.
@@ -261,6 +264,7 @@ f poubelle Vous butinez dans les poubelles. Elles ont fait une minute de silence
 f malaise Vous êtes tombé d'épuisement. Il fallait venir. Une cuillère de miel, et vous rebourdonniez.
 f impot Vous prenez aux passants sans rien leur donner. Chez nous, on appelle ça un frelon.
 f detrousse On a pillé votre ruche, là-haut, en ville. Elles ont proposé d'y aller. Toutes. J'ai dû fermer le portail.
+f soiree On vous a ouvert une porte, un soir, et il y avait du monde autour de la table. Les abeilles appellent ça la vie normale. Vous avez aimé ?
 g+ Oh… Elles font le tour. Une fois, deux fois. À trois, c'est qu'elles vous adoptent. … Trois.
 g= C'est aimable. Je vais laisser cela près de l'entrée. Elles me diront.
 g- Elles se sont toutes tournées de l'autre côté. Je ne traduis pas.

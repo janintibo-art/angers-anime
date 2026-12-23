@@ -383,7 +383,8 @@
   "frere": "{nom} est de votre parti, à la vie, à la mort.",
   "fache": "{nom} ne veut plus vous parler.",
   "reconcilie": "{nom} vous reparle.",
-  "message": "Un message à porter à {nom}. Il est noté dans le livre du roi, page « Gens »."
+  "message": "Un message à porter à {nom}. Il est noté dans le livre du roi, page « Gens ».",
+  "invitation": "{nom} vous invite. Le carton est dans le livre du roi, page « Gens »."
  },
  "services": {
   "argent": "+ {somme}",
@@ -541,6 +542,12 @@
    "tous": -4,
    "amis": -6,
    "gene": true
+  },
+  "soiree": {
+   "dit": "Le roi dîne chez les gens. Il aurait même débarrassé la table.",
+   "tous": 2,
+   "amis": 3,
+   "gene": false
   }
  },
  "gouts": {
@@ -624,7 +631,8 @@
    "fraude": -4,
    "grimpe": -4,
    "poubelle": -3,
-   "aumone": -2
+   "aumone": -2,
+   "soiree": -1
   },
   "agent": {
    "grimpe": -4,
@@ -644,7 +652,14 @@
   "aminata": {
    "malaise": 5,
    "coup": -8,
-   "impot": -6
+   "impot": -6,
+   "soiree": 4
+  },
+  "norbert": {
+   "soiree": 4
+  },
+  "libraire": {
+   "soiree": 4
   },
   "domitille": {
    "cadeau": 3

@@ -1,0 +1,258 @@
+@ raymonde | chez_raymonde | La table du dimanche | 22 | chez Raymonde
+invites hector domitille jeanloup balthazar
+adresse À Mûrs-Érigné, dans la rue qui descend de l'église. La porte ne ferme pas.
+carton Mon cousin, dimanche, on mange. / C'est toujours dimanche. / N'apportez rien, y en a trop.
+sonnette cloche
+
+[invitation]
+raymonde joie: Dites, mon cousin. Dimanche, je fais une table. Vous êtes déjà dedans : j'ai mis le couvert avant de vous demander.
+raymonde content: C'est la longue maison basse, dans la rue qui descend de l'église. Cherchez pas la sonnette, cherchez l'odeur.
+> « Je viendrai, et je viendrai à jeun. » = raymonde joie: À jeun ! Voilà quelqu'un de bien élevé ! Je rajoute une marmite.
+> « Je ne voudrais pas déranger. » = raymonde rire: Déranger ? On a eu une vache dans la salle à manger, en février. Vous, au moins, vous vous essuierez les pieds.
+
+[porte]
+raymonde: C'est ouvert ! C'est toujours ouvert ! Mais là, je lave par terre, vous allez me faire des traces de roi !
+raymonde: Qui c'est ? Un grand tout gris ? On se connaît pas encore assez ! Venez me voir aux vignes, d'abord, qu'on trinque !
+raymonde: Pas maintenant, mon grand, j'ai les confitures qui montent ! Repassez quand on sera cousins !
+
+[retour]
+raymonde joie: Il est revenu ! Le chien, il est revenu ! … Bon, le chien s'en fiche, mais moi, non.
+raymonde gaie: Entrez, entrez ! Je vous ai pas entendu frapper. Ah, c'est vrai, y a rien où frapper.
+raymonde gaie: Votre assiette a pas bougé. Je l'ai juste lavée. Deux fois. Pour passer le temps.
+raymonde malice: Vous tombez bien, j'ai fait pour trente et on est deux. Le chien a dit qu'il ferait un effort.
+raymonde gaie: Fermez pas la porte ! Je plaisante. Essayez toujours, on a besoin de rire.
+
+[repas]
+raymonde servir: Une petite soupe aux poireaux. Petite, c'est le nom de la soupe. La marmite, elle s'appelle Bertha.
+raymonde servir: Des rillauds, des mogettes, et une salade pour faire joli. La salade, on la mange pas, on la regarde.
+raymonde servir: Du pot-au-feu d'hier. Il était bon hier, il est meilleur ce matin, il sera président demain.
+raymonde servir: Une fricassée de tout. Tout ce qu'il y avait. Si vous trouvez un bouton, c'est le mien.
+raymonde servir: Une tarte. C'est le facteur qui l'a apportée. Par la fenêtre. Il a gardé le pli.
+raymonde servir: Des œufs. Le jongleur en a laissé six. C'étaient ses meilleurs.
+raymonde servir: Du fromage de chèvre. La chèvre s'appelle Yolande, comme votre maman. Elle a le même port de tête, sûrement.
+
+[matin]
+raymonde gaie: Debout, mon cousin ! Vous avez ronflé en vieux français. Le chien a pris des notes.
+raymonde gaie: Le café est fait, le pain est chaud, et le coq a dit pardon pour cette nuit.
+raymonde malice: Vous dormez en armure, vous. Le lit clos a couiné toute la nuit. Il est de mille huit cent dix, il a eu peur pour ses planches.
+raymonde gaie: Alors, bien dormi ? C'est le lit du marié. Lui, il préfère la cave, il dit que c'est plus calme.
+raymonde tendresse: Je vous ai remis la couverture, vers trois heures. Vous parliez de votre mère. Enfin, à elle.
+
+[scene]
+== arrivee
+raymonde joie content: Le voilà ! Je vous l'avais dit, qu'il viendrait ! Le chien avait parié que non. Il me doit une saucisse.
+*: Près de la cheminée, le chien n'ouvre pas un œil. Il a l'air au courant.
+raymonde servir ?dit:raymonde:perdu: Votre place, mon cousin, au bout, à côté du radiateur. Je vous l'avais promise, je l'ai fait garder par un jambon.
+raymonde servir ?!dit:raymonde:perdu: Tenez, au bout, là, à côté du radiateur. C'est la bonne place. Je l'ai fait garder par un jambon.
+! place table
+hector severe: Prenez garde au banc, Majesté. Il tangue. J'ai failli rendre l'apéritif.
+domitille malice: Les filles voulaient venir. Toutes. J'ai négocié : elles ne sont que quarante. Dans le chapeau.
+balthazar joie: Bonsoir, bonsoir ! J'avais annoncé que ce dîner n'aurait pas lieu. Tout se passe donc à merveille.
+jeanloup severe: Garenne, garde champêtre. Je ne suis pas en service. Je constate juste : douze assiettes, six personnes.
+raymonde: Mangez votre soupe, Jean-Loup.
+jeanloup las: Je mange. Mais je constate.
+
+== verre
+raymonde servir: Blanc, rouge ou rosé, mon cousin ? Réfléchissez bien. Le blanc écoute, le rouge parle d'héritage, et le rosé s'en fiche.
+> « Le blanc. J'aime qu'on m'écoute. » -> blanc
+> « Le rouge. Les héritages, c'est mon métier. » -> rouge
+> « Le rosé. Enfin quelqu'un de calme. » -> rose
+== blanc
+raymonde gaie: Regardez-le, dans le verre ! Il fait des jambes ! C'est sa façon de rougir, au blanc.
+hector tristesse: Il a goûté le mien, ce matin. Je lui ai tout raconté. Il n'a rien dit. C'est un bon vin.
+-> derriere
+== rouge
+raymonde malice: Méfiez-vous, alors. À Noël, il a déshérité mon beau-frère entre la bûche et le café.
+domitille: Le beau-frère n'a jamais compris. Il avait pourtant bien fini la bouteille.
+-> derriere
+== rose
+balthazar gaie: Excellent choix ! J'avais prévu que vous prendriez de l'eau.
+raymonde surprise: De l'eau ? À table ? Balthazar, y a des enfants qui écoutent. Enfin, y a le chien.
+
+== derriere
+*: Sous la table, une trappe se soulève de trois doigts.
+! son trappe
+cave: C'est le fromage ?
+raymonde: Pas encore, Didier !
+cave: D'accord. Je redescends.
+raymonde malice: C'est le marié du vingt-cinq août. Celui qui s'était trompé de mariage. Il remonte pour les fromages.
+rene surprise: Il vit donc sous le plancher ?
+raymonde gaie: Il a un lit, une lampe, et dix-huit degrés toute l'année. À Angers, c'est six cents euros, ça.
+
+== delit
+raymonde inquiet ?fait:poubelle: Et que j'apprenne plus que vous mangez dans les poubelles ! Ici, les restes, on les appelle « demain midi ».
+jeanloup curieux ?fait:evasion: On m'a dit que vous vous étiez évadé. J'ai une cellule, moi, monsieur. Neuve. Personne ne s'en est évadé. Personne n'y est entré.
+jeanloup inquiet ?!fait:evasion ?fait:vol: Il paraît que vous avez pris quelque chose sans payer, à Angers. Angers ! Alors qu'ici, on manque de tout !
+jeanloup las ?!fait:evasion ?!fait:vol: J'ai regardé votre dossier. Rien. Pas un vol, pas une évasion. Je ne vous juge pas. Je suis un peu déçu, c'est tout.
+jeanloup inquiet: Alors voilà. Sans vouloir vous forcer la main. Si vous aviez un petit délit à commettre… J'ai ma soirée.
+> « Je vole cette cuillère. Arrêtez-moi. » -> cuillere
+> « J'ai croisé une vache étrange, en venant. » -> vache
+> « Hélas, je suis d'une honnêteté navrante. » -> honnete
+== cuillere
+! son argenterie
+! marque cuillere
+! lien jeanloup 5
+jeanloup joie surpris: La cuillère ! IL A PRIS LA CUILLÈRE ! Vous avez tous vu ! Ne bougez pas ! Je sors les menottes !
+*: Il sort les menottes. Il sort la clé. La clé se casse. Il les regarde longtemps.
+jeanloup tristesse: Dix-sept ans que je les graisse.
+raymonde: Rendez-lui sa cuillère, Jean-Loup, il a de la soupe.
+jeanloup gaie: Affaire de la cuillère. Ouverte, instruite, classée. Onze secondes. C'est mon plus beau dossier. Merci, Sire.
+-> ciel
+== vache
+! lien jeanloup 3
+jeanloup surprise: Une tache sur l'œil ? L'air de rien ? Et elle ruminait ? … Je le SAVAIS. Elle a un réseau.
+raymonde rire: Marguerite ? Elle a quatorze ans, Jean-Loup. Elle a mal aux pattes.
+jeanloup malice: C'est exactement ce qu'on dit quand on a quelque chose à cacher.
+-> ciel
+== honnete
+! lien jeanloup 1
+jeanloup las: C'est ce qu'ils me disent tous. Et le pire, ici, c'est que c'est vrai. Des honnêtes gens partout. On ne respire plus.
+
+== ciel
+balthazar joie pointer: À propos ! Pour demain : grand ciel bleu, pas un souffle, pas une goutte !
+*: Tout le monde se lève en même temps. Domitille rentre les chaises. Le garde attache le banc. Raymonde ferme les volets.
+hector joie: Vous entendez, Majesté ? Tempête ! Je ne peux pas lever l'ancre par un temps pareil. Quel dommage. J'étais prêt.
+balthazar gaie: Vous voyez ? On m'écoute. C'est un métier de confiance.
+> « Et vous, Hector, le mal de mer… ça va mieux ? » ?secret:hector ?!trahi:hector -> mal
+> « Domitille, qu'en disent les filles ? » -> filles
+> « Et si, pour une fois, c'était vrai ? » -> vrai
+== mal
+! lien hector -2
+hector inquiet: Le… Chut ! Le mal de… mère ! Ma mère va très bien. Elle vous remercie. Reprenez du pain, matelot. Beaucoup de pain.
+-> filles_suite
+== filles
+! lien domitille 2
+domitille malice: Elles ont voté. Vingt et une pour l'orage, dix-neuf pour le dessert. Je note que personne n'a voté pour Balthazar.
+-> filles_suite
+== vrai
+balthazar inquiet: Ne dites pas ça. J'ai une réputation, Sire. Si je tombe juste une fois, demain, plus personne ne sait comment s'habiller.
+== filles_suite
+domitille: Tenez, du miel, pour le pain. C'est celui du printemps. Il y a la rue de l'église, dedans, et un peu du presbytère.
+
+== assiette
+raymonde servir: Passez-moi vos assiettes ! Hector, tenez-vous. Jean-Loup, les deux mains sur la table. Mon cousin, encore. Et encore.
+*: Une assiette ne passe pas. Elle est pleine, personne n'est assis devant, et personne n'en parle.
+? trahi:raymonde -> marcel_su
+? secret:raymonde -> marcel_garde
+-> marcel_rien
+== marcel_su
+*: Un par un, sans se regarder, ils posent leur quignon à côté de l'assiette de Marcel.
+raymonde tristesse: Vous allez me le rendre malade, avec tout ce pain.
+jeanloup: Il aimait ça, Raymonde. C'est vous qui l'avez dit.
+raymonde: Je l'ai pas dit, moi. C'est mon cousin qui l'a dit.
+> Poser votre quignon avec les autres. -> quignon
+> « Je n'aurais pas dû parler, Raymonde. » -> pardon
+== pardon
+! lien raymonde 6
+! marque pardon
+raymonde gaie: Non. Mais regardez-les. Six ans que je me débrouillais toute seule avec cette assiette. Alors, taisez-vous, et mangez.
+-> toast
+== marcel_garde
+> Poser votre quignon à côté, sans un mot. -> quignon
+> « Il manque quelqu'un ? » -> manque
+== quignon
+! marque quignon
+! lien raymonde 8
+! son pain
+*: Vous posez votre quignon à côté de l'assiette. Le bruit est tout petit.
+raymonde tristesse: … Vous avez fait tomber quelque chose, mon cousin.
+rene: Non, Raymonde. C'est à sa place.
+*: Elle vous ressert. Deux fois. Elle ne regarde pas ce qu'elle verse, et personne ne lui dit que c'est de la soupe dans du vin.
+-> toast
+== manque
+hector: Il manque toujours quelqu'un, Majesté. C'est pour ça qu'on met des assiettes.
+raymonde: C'est moi. Je compte mal. J'ai toujours compté mal. Passez-moi le pain.
+-> toast
+== marcel_rien
+> « Cette assiette attend quelqu'un ? » -> attend
+> « Je peux la finir ? » -> finir
+== attend
+raymonde: Elle attend, oui. Elle a l'habitude. … Je compte mal, voilà tout. J'ai toujours compté mal.
+*: Plus personne ne parle. Puis Hector demande le sel, qu'il a déjà dans la main.
+-> toast
+== finir
+*: Cinq cuillères s'arrêtent en l'air. Même les quarante du chapeau se taisent.
+raymonde gaie: Celle-là, non, mon cousin. Prenez la mienne. Prenez celle du garde. Prenez la marmite.
+
+== toast
+raymonde joie applaudir: Bon ! Un toast ! Le cousin va nous faire un toast ! Debout, le cousin ! Hector, restez assis, vous.
+> Commencer grand : les papes. -> t_papes
+> Commencer tendre : la famille. -> t_famille
+> Commencer court. -> t_court
+== t_papes
+rene: Mes amis. J'ai dîné avec deux papes, un doge et le roi de France.
+domitille malice: Et ils vous passaient le sel, eux ?
+-> toast_deux
+== t_famille
+rene: Cousins, cousines, et vous, les quarante du chapeau.
+domitille joie: Elles ont entendu. Il y en a une qui danse. Ne bougez plus, elle vous dessine.
+-> toast_deux
+== t_court
+rene: Je serai bref.
+raymonde rire: C'est ce qu'a dit le curé, au mariage. On a mangé froid.
+== toast_deux
+> Parler du poison. -> t_poison
+> Parler des assiettes en trop. -> t_trop
+> Parler de la soupe. -> t_soupe
+== t_poison
+rene: À ma cour, un homme goûtait mes plats, par peur du poison. Ici, vous les goûtez tous, et il n'en reste plus.
+hector malice: C'est par sécurité, Majesté. J'ai vérifié trois fois les rillauds.
+-> toast_trois
+== t_trop
+rene: À ma cour, on comptait les convives. Ici, on compte les assiettes en trop. C'est ici que j'aurais dû régner.
+*: Raymonde cherche quelque chose dans le buffet. Longtemps. Il n'y a rien, dans ce tiroir.
+-> toast_trois
+== t_soupe
+rene: Cinq siècles sans souper. Eh bien, cette soupe les valait.
+raymonde surprise mains: Cinq siècles ! Et vous le dites maintenant ! Donnez votre assiette ! DONNEZ VOTRE ASSIETTE !
+== toast_trois
+> « À ceux qui partent demain ! » -> t_demain
+> « À ceux qu'on sert encore. » -> t_absents
+> « À la porte qui ne ferme pas ! » -> t_porte
+== t_demain
+! lien hector 5
+rene joie: À ceux qui partent demain !
+hector joie surpris: Demain ! Oui ! À demain ! … C'est la première fois qu'on boit à mon départ avec moi. D'habitude, on boit pendant que je fais les valises.
+-> fromage
+== t_absents
+! lien raymonde 6
+rene: À ceux qu'on sert encore.
+*: Personne ne boit tout de suite.
+raymonde tristesse: … Allez. Buvez. Sinon c'est moi qui pleure, et après, il faut tout resaler.
+-> fromage
+== t_porte
+! lien raymonde 3
+! lien domitille 2
+rene joie: À la porte qui ne ferme pas !
+raymonde joie: À LA PORTE !
+*: Un courant d'air passe, juste à ce moment, et la porte bat deux fois. Tout le monde l'applaudit.
+
+== fromage
+! son trappe
+cave: Et là, c'est le fromage ?
+raymonde: Oui, Didier !
+cave joie: Ah !
+*: Une main sort de sous la nappe, prend un chèvre entier, et disparaît.
+jeanloup surprise: Ça, c'est un vol ! Un vol caractérisé ! Sous mes yeux !
+raymonde: C'est Didier, Jean-Loup.
+jeanloup las: … C'est toujours quelqu'un, ici. C'est ça, le problème.
+
+== chanson
+! applaudir
+! son accordeon
+*: Quelqu'un a sorti un accordéon. Il y manque trois touches. On chante plus fort à ces endroits-là.
+balthazar joie: Minuit ! Et toujours pas d'orage ! Je l'avais dit ! … Non, attendez. Je l'avais dit ?
+hector gaie: Je rentre au bateau. Je pars demain, il faut que je dorme. Si vous passez par la cale, montez donc à bord. Vous avez le pied sûr, pour un roi.
+domitille: Je m'en vais aussi. Elles se lèvent tôt. … Elles vous aiment bien. Je ne sais pas si vous mesurez.
+jeanloup gaie ?marque:cuillere: Bonne nuit, tout le monde. Je vais écrire mon rapport. J'ai un rapport à écrire, MOI. Ce soir.
+jeanloup ?!marque:cuillere: Bonne nuit, tout le monde. Je fais ma ronde. Si vous entendez un bruit, ce sera moi. C'est toujours moi.
+! sortent hector domitille jeanloup balthazar
+
+== fin
+raymonde: Vous partez pas les mains vides. Tenez. Le panier. Y a de quoi tenir jusqu'à dimanche.
+! don panier_dimanche
+raymonde: Et regardez, là, sur la table. J'ai sorti une assiette de plus. Ça fait treize.
+rene: Treize à table… On dit que cela porte malheur.
+raymonde gaie: Les gens disent ça parce qu'ils ont que douze assiettes. Celle-là, c'est la vôtre. Que vous soyez là ou pas.
+*: Le lit clos est ouvert, au fond. C'est la seule porte de la maison qui ferme.
+raymonde malice: Vous dormez ici quand vous voulez. Vous mangez ici quand vous voulez. Vous faites la vaisselle quand vous voulez. C'est-à-dire ce soir.

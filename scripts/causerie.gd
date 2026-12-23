@@ -34,6 +34,8 @@ var survie: CanvasLayer
 var extras: Array = []
 ## À lire en bas de l'écran une fois la conversation finie.
 var bilan: PackedStringArray = []
+## La maison où elle vient d'inviter le roi (logis.gd), ou rien.
+var invitation := ""
 
 var _file: Array[Dictionary] = []      # les bulles qui attendent
 var _suite := Callable()               # ce qui vient quand il n'y en a plus
@@ -174,6 +176,8 @@ func _sujets() -> Array:
 			l.append([95, "retour", _recevoir_la_reponse.bind(r)])
 	if c.notes.has("contradiction") and c.inedit(d["contradiction"]):
 		l.append([90, "contradiction", _demander_des_comptes])
+	if c.degre() != Cerveau.FACHE and histoire.logis.a_inviter(c.id) != "":
+		l.append([88, "invitation", _inviter])
 	if _recent or c.degre() == Cerveau.FACHE:
 		return l
 	if c.notes.has("secret") and not c.notes.has("trahi") and c.depuis("secret") > DISCRET and c.inedit(d.get("confiance")):
@@ -384,6 +388,29 @@ func _les_choix() -> Array:
 	return l
 
 
+## Elle aime assez le roi pour lui ouvrir sa porte.
+func _inviter() -> void:
+	invitation = histoire.logis.a_inviter(c.id)
+	var t: Dictionary = (histoire.logis.textes()[invitation] as Dictionary)["invitation"]
+	for d in t["dit"]:
+		_dire([d["t"]], String(d.get("h", "gaie")), String(d.get("g", "")))
+	_suite = _accepter
+
+
+func _accepter() -> Dictionary:
+	var t: Dictionary = (histoire.logis.textes()[invitation] as Dictionary)["invitation"]
+	return _demander((t["roi"] as Array).map(func(r: Dictionary) -> Array: return [r["t"], _venir.bind(r["rep"])]))
+
+
+## On accepte toujours, à sa façon : le carton, lui, n'expire pas.
+func _venir(r: Dictionary) -> void:
+	_dire([r["t"]], String(r.get("h", "gaie")), String(r.get("g", "")), true)
+	histoire.logis.inviter(invitation)
+	rumeur.aimer(c, 4.0)
+	bilan.append(String(rumeur.textes["annonces"]["invitation"]).format({"nom": c.nom()}))
+	_fait("invitation")
+
+
 func _fait(sorte: String) -> void:
 	_faites[sorte] = true
 	_tours += 1
@@ -469,7 +496,7 @@ func _pardonner() -> void:
 ## Ce qui, dans le sac, peut s'offrir à cette personne : d'abord ce qu'elle n'a pas encore reçu du roi.
 func _a_offrir() -> Array:
 	var l := (survie.sac as Dictionary).keys().filter(func(a: String) -> bool:
-		return int(survie.sac[a]) > 0 and not (a == "guignolet" and c.id in rumeur.textes["mineurs"]))
+		return int(survie.sac[a]) > 0 and not (a == "guignolet" and c.id in rumeur.textes["mineurs"]) and not survie.article(a).has("ami"))
 	l.sort_custom(func(a: String, b: String) -> bool: return not c.recus.has(a) and c.recus.has(b))
 	return l
 
@@ -497,6 +524,8 @@ func _donner(a: String) -> void:
 		_suite = _proposer
 		return
 	var gout := "aime" if a in c.fiche["aime"] else ("deteste" if a in c.fiche["deteste"] else "bof")
+	if a != "de_bleu" and survie.effet_poche("cadeau", 0.0) > 0.0:       # le dé de Dédé, dans la poche du roi
+		gout = {"deteste": "bof", "bof": "aime", "aime": "aime"}[gout]
 	var humeur: String = {"aime": "joie", "bof": "gaie", "deteste": "severe"}[gout]
 	if c.inedit(c.dit["cadeau"][gout]):
 		_dire(c.dit["cadeau"][gout], humeur, "content" if gout == "aime" else "", true)
@@ -518,6 +547,9 @@ func _donner(a: String) -> void:
 
 func _finir() -> Dictionary:
 	if _fini:
+		return {}
+	if invitation == "" and c.degre() != Cerveau.FACHE and histoire.logis.a_inviter(c.id) != "":
+		_inviter()          # c'est cette conversation-là qui l'a décidée
 		return {}
 	_fini = true
 	_suite = _au_revoir

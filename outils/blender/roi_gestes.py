@@ -21,7 +21,13 @@ Sortie : roi_rene_gestes.glb, le squelette du roi avec un seul triangle et ces a
   hisser     il se tire par-dessus un rebord, et se relève ;
   franchir   les mains sur l'obstacle, les genoux au menton ;
   en_l_air   un saut (en boucle) ; moulinets : une chute qui dure (en boucle) ;
-  atterrir   accroupi, une main par terre, puis debout.
+  atterrir   accroupi, une main par terre, puis debout ;
+  attable    assis bien droit, les avant-bras au bord de la table (en boucle) ;
+  manger     une cuillerée, puis une autre (en boucle) ; trinquer : la main levée, à la santé de quelqu'un ;
+  petite_chaise   assis sur une chaise d'enfant, les genoux au menton (en boucle) ;
+  gisant     raide, les mains jointes : il dort comme sur son tombeau (en boucle) ;
+  barre      les deux mains sur la roue du bateau (en boucle) ;
+  triangle   le triangle d'une main, la baguette de l'autre (en boucle) ; ding : un coup.
 Le jeu ajoute ces animations aux deux versions du roi (scripts/personnage.gd) : on peut donc
 les refaire sans toucher aux gros fichiers. Le roi regarde vers -Y, sa droite est vers -X.
 
@@ -358,6 +364,57 @@ def discretion(droit, gauche, repos, depart):
                                    ("Head", X, 0.18, 2.2)), 3)]
 
 
+def en_visite(droit, gauche, repos, depart):
+    """Chez ses amis : à table, au lit, à la barre, au triangle. Assis, le jeu le descend de 40 cm : la table est donc à 1,16 m."""
+    print("attablé")
+    assis = {c + "UpLeg": [(X, -1.45), (Z, sg * 0.10)] for c, sg in (("Left", 1.0), ("Right", -1.0))} | {c + "Leg": [(X, 1.42)] for c in ("Left", "Right")}
+    c = corps_de(0.0, 0.10, 0.0)
+    d, vd = droit.chercher((-0.20, -0.40, 1.21), None, None, c)
+    g, vg = gauche.chercher((0.20, -0.40, 1.21), None, None, c)
+    table = {**repos, **assis, **c, **d, **g}
+    c2 = corps_de(0.0, 0.20, 0.10)
+    bas, v1 = droit.chercher((-0.10, -0.42, 1.24), None, None, c2, vd)
+    haut, _ = droit.chercher((-0.04, -0.24, 1.60), None, None, c, v1)
+    bouche = {**table, **haut, "Head": [(X, 0.12)]}
+    assiette = {**table, **c2, **bas}
+    manger = enchainer([(1, assiette, False), (13, bouche, False), (20, bouche, False), (34, assiette, False), (49, assiette, False)])
+    leve, _ = droit.chercher((-0.24, -0.50, 1.62), None, None, c, vd)
+    sante = {**table, **leve, "Head": [(X, -0.10)]}
+    trinquer = enchainer([(1, table, False), (9, sante, False), (22, sante, False), (31, bouche, False), (42, bouche, False), (54, table, False)])
+    # Sur une chaise d'enfant, le jeu le descend de 58 cm : les genoux remontent, les mains se posent dessus.
+    c3 = corps_de(0.0, 0.34, -0.22)
+    d, _ = droit.chercher((-0.15, -0.44, 1.16), None, None, c3)
+    g, _ = gauche.chercher((0.15, -0.44, 1.16), None, None, c3)
+    enfant = {**repos, **c3, **d, **g}
+    for cote, sg in (("Left", 1.0), ("Right", -1.0)):
+        enfant[cote + "UpLeg"] = [(X, -1.95), (Z, sg * 0.12)]
+        enfant[cote + "Leg"] = [(X, 1.95)]
+    print("gisant")
+    jointes = corps_de(0.0, 0.0, 0.0)
+    d, _ = droit.chercher((-0.025, -0.24, 1.42), None, None, jointes)
+    g, _ = gauche.chercher((0.025, -0.24, 1.42), None, None, jointes)
+    gisant = {**repos, **jointes, **d, **g, **jambes(0.0)}
+    print("barre")
+    c = corps_de(0.0, 0.14, -0.05)
+    d, _ = droit.chercher((-0.34, -0.52, 1.16), None, None, c)
+    g, _ = gauche.chercher((0.34, -0.52, 1.16), None, None, c)
+    roue = {**repos, **c, **d, **g, **jambes(0.10, 0.25)}
+    print("triangle")
+    c = corps_de(0.12, 0.05, 0.05)
+    g, _ = gauche.chercher((0.16, -0.46, 1.60), None, None, c)
+    d, vt = droit.chercher((-0.14, -0.46, 1.40), None, None, c)
+    f, _ = droit.chercher((0.04, -0.47, 1.44), None, None, c, vt)
+    attend = {**repos, **c, **g, **d, **jambes(0.12)}
+    frappe = {**attend, **f, "Head": [(X, 0.10)]}
+    ding = enchainer([(1, attend, False), (4, frappe, True), (6, frappe, False), (13, attend, False)])
+    return [("attable", 84, battre(table, 84, ("Spine1", X, 0.014, 0.0), ("Head", Z, 0.10, 0.0), ("Head", X, 0.03, 1.2)), 6),
+            ("petite_chaise", 72, battre(enfant, 72, ("Spine1", X, 0.014, 0.0), ("Head", Z, 0.14, 0.0)), 6),
+            ("manger", 48, manger, 2), ("trinquer", 53, trinquer, 2),
+            ("gisant", 96, battre(gisant, 96, ("Spine1", X, 0.012, 0.0)), 8),
+            ("barre", 60, battre(roue, 60, ("Spine1", Z, 0.05, 0.0), ("Head", Z, 0.08, 0.6)), 5),
+            ("triangle", 48, battre(attend, 48, ("Spine1", X, 0.012, 0.0), ("Head", Y, 0.05, 0.0)), 6), ("ding", 12, ding, 1)]
+
+
 def escalade(arm, droit, repos, depart):
     """Grimper, se hisser, sauter, tomber. Le mur est devant, à 38 cm ; le jeu fait monter le personnage."""
     MUR, N = -0.36, 8
@@ -520,7 +577,7 @@ def fabriquer(dossier):
 
     actions = [enregistrer(arm, "degainer", 27, degainer, 1), enregistrer(arm, "frapper", 22, frapper, 1),
                enregistrer(arm, "fouiller", 28, fouiller, 2)]
-    for nom, duree, fonction, pas in combat(droit, gauche, repos, depart) + discretion(droit, gauche, repos, depart) + escalade(arm, droit, repos, depart):
+    for nom, duree, fonction, pas in combat(droit, gauche, repos, depart) + discretion(droit, gauche, repos, depart) + escalade(arm, droit, repos, depart) + en_visite(droit, gauche, repos, depart):
         actions.append(enregistrer_mobile(arm, nom, duree, fonction, pas))
     poser(arm, {})
     for action in actions:

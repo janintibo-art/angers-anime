@@ -19,7 +19,7 @@ var rumeur: Rumeur
 var nouvelle := ""
 var _places := {}
 var _rayon := 26.0
-var _liens := []             # [l'un, l'autre, note]
+var _liens := []             # [l'un, l'autre, note, le roi les a raccommodés]
 var _ordre := []             # ceux qui savent la nouvelle, dans l'ordre où ils l'ont apprise
 var _avance := 0.0:          # combien de ceux-là sont déjà allumés
 	set(v):
@@ -39,12 +39,19 @@ func _init() -> void:
 
 func preparer(p_rumeur: Rumeur) -> void:
 	rumeur = p_rumeur
-	for id in rumeur.cerveaux:
-		var liens: Dictionary = (rumeur.cerveaux[id] as Cerveau).fiche["liens"]
-		for autre in liens:
-			if id < autre:
-				_liens.append([id, autre, float(liens[autre][0])])
+	relier()
 	_placer()
+
+
+## Les fils tels qu'ils sont aujourd'hui : une soirée a pu en raccommoder un.
+func relier() -> void:
+	_liens.clear()
+	for id: String in rumeur.cerveaux:
+		var liens: Dictionary = (rumeur.cerveaux[id] as Cerveau).fiche["liens"]
+		for autre: String in liens:
+			if id < autre:
+				_liens.append([id, autre, float(liens[autre][0]), rumeur.renoues.has("%s>%s" % [id, autre])])
+	queue_redraw()
 
 
 func _placer() -> void:
@@ -84,7 +91,10 @@ func _draw() -> void:
 		var a: float = [0.34, 0.62, 1.0][connus] * (0.26 if nouvelle != "" else 1.0)
 		if _vise != "" and _vise in [l[0], l[1]]:
 			a = 1.0
-		draw_polyline(_arc(_places[l[0]], _places[l[1]], l[0]), Color(Medaillons.fil(l[2]), a), 3.0 if absf(l[2]) >= 5.0 else 2.0, true)
+		var pts := _arc(_places[l[0]], _places[l[1]], l[0])
+		draw_polyline(pts, Color(Medaillons.fil(l[2]), a), 3.0 if absf(l[2]) >= 5.0 or l[3] else 2.0, true)
+		if l[3]:
+			_nouer(pts, maxf(a, 0.55))
 	for k in _ordre.size():
 		var par := String(_sait(_ordre[k])[0])
 		if _avance > k and _places.has(par):
@@ -109,6 +119,21 @@ func _arc(a: Vector2, b: Vector2, graine: String) -> PackedVector2Array:
 		var t := k / 12.0
 		pts.append(a.lerp(m, t).lerp(m.lerp(b, t), t))
 	return pts
+
+
+## Ces deux-là s'étaient perdus : le roi a refait le nœud, et il se voit. Deux boucles et deux bouts, cernés de brun.
+func _nouer(pts: PackedVector2Array, a: float) -> void:
+	for couche: Array in [[1.0, Color("6d4312")], [0.70, Color("f5c955")]]:
+		var teinte := Color(couche[1] as Color, a)
+		for cote: float in [-1.0, 1.0]:
+			draw_set_transform(pts[6], (pts[7] - pts[5]).angle(), Vector2(cote, 1.0) * float(couche[0]))
+			for forme: PackedVector2Array in [PackedVector2Array([Vector2(0, -2), Vector2(9, -9), Vector2(15, -8), Vector2(17, 0), Vector2(15, 8), Vector2(9, 9), Vector2(0, 2)]),
+					PackedVector2Array([Vector2(0, 0), Vector2(5, 2), Vector2(12, 14), Vector2(6, 15)])]:
+				draw_colored_polygon(forme, teinte)
+				forme.append(forme[0])
+				draw_polyline(forme, teinte, 1.6, true)
+		draw_circle(Vector2.ZERO, 5.0, teinte, true, -1.0, true)
+	draw_set_transform(Vector2.ZERO)
 
 
 ## La nouvelle passe de l'un à l'autre : un fil rouge, et une pointe qui dit dans quel sens.

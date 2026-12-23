@@ -14,6 +14,8 @@ import atelier  # noqa: E402
 import boutiques  # noqa: E402
 import demeures  # noqa: E402
 import grandes_salles  # noqa: E402
+import logis  # noqa: E402
+import logis_ville  # noqa: E402
 
 SALLES = {
     # nom : (fonction, points d'image par mètre, réglages de la cuisson)
@@ -27,6 +29,21 @@ SALLES = {
     "mangas": (boutiques.mangas, 11.0, {}),
     "guet": (boutiques.guet, 11.0, {}),
     "logis": (demeures.logis, 9.0, dict(cible=0.42, cible_lampes=0.32, teinte=0.40)),
+    # Les logis des amis du roi, et ce qui y bouge pendant les soirées (logis.py).
+    "chez_raymonde": (logis.raymonde, 9.0, dict(cible=0.46, cible_lampes=0.34)),
+    "chez_hector": (logis.hector, 11.0, dict(cible=0.40, cible_lampes=0.36)),
+    "hector_barre": (logis.hector_barre, 30.0, {}),
+    "chez_lucien": (logis.lucien, 10.0, dict(cible=0.42, cible_lampes=0.34)),
+    "lucien_pigeon": (logis.lucien_pigeon, 30.0, {}),
+    "chez_doublure": (logis_ville.doublure, 9.0, dict(cible=0.48, cible_lampes=0.34)),
+    "doublure_trait": (logis_ville.doublure_trait, 6.0, {}),
+    "doublure_draps": (logis_ville.doublure_draps, 9.0, dict(cible=0.62, cible_lampes=0.46)),
+    "chez_violette": (logis_ville.violette, 10.0, dict(cible=0.34, cible_lampes=0.34)),
+    "violette_rideau": (logis_ville.violette_rideau, 12.0, {}),
+    "chez_achille": (logis_ville.achille, 9.0, dict(cible=0.42, cible_lampes=0.34)),
+    "chez_barnabe": (logis_ville.barnabe, 9.0, dict(cible=0.46, cible_lampes=0.36)),
+    "barnabe_marcelle": (logis_ville.barnabe_marcelle, 20.0, {}),
+    "barnabe_triangle": (logis_ville.barnabe_triangle, 30.0, {}),
     "gueridon": (demeures.gueridon_prologue, 30.0, {}),
     "coupe": (demeures.coupe_du_roi, 30.0, {}),
     "chapelle": (demeures.chapelle, 7.0, dict(cible=0.38, cible_lampes=0.32)),

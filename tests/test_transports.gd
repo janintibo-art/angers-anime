@@ -441,17 +441,22 @@ func _gare() -> void:
 	for c in gare.curiosites:
 		var ou: Vector3 = c[1]
 		var ok := false
-		for r in [1.0, 1.5, 2.1, 2.8, 3.4]:
-			var place := _a_cote(ou, r)
-			if place == ou:
-				continue
-			await _poser_le_roi(place)
-			if not h.curiosite.is_empty() and h.curiosite[0] == c[0]:
-				ok = true
+		for essai in 2:
+			if essai > 0:
+				await _attendre(2.0)      # un passant était devant : il aura avancé
+			for r in [1.0, 1.5, 2.1, 2.8, 3.4]:
+				var place := _a_cote(ou, r)
+				if place == ou:
+					continue
+				await _poser_le_roi(place)
+				if not h.curiosite.is_empty() and h.curiosite[0] == c[0]:
+					ok = true
+					break
+			if ok:
 				break
 		if not ok and c[0] == "banc" and h.habitants.en_ville.values().any(func(m) -> bool: return m.noeud.global_position.distance_to(ou) < 1.5):
 			continue         # un voyageur y est assis
-		t._verifier(ok, "gare : %s inaccessible en %s" % [c[0], ou])
+		t._verifier(ok, "gare : %s inaccessible en %s (on propose %s)" % [c[0], ou, h.curiosite.slice(0, 1)])
 		if ok and not vues.has(c[0]):
 			vues[c[0]] = true
 			t._verifier(h.agir() and h.vus.has(c[0]), "gare : rien à dire de %s" % c[0])

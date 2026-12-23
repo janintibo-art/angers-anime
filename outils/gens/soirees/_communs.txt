@@ -1,0 +1,317 @@
+# Ce que dit le narrateur chez les amis du roi, quand personne d'autre n'a la parole. Pas de voix, et pas de redite : le jeu
+# tire ces phrases sans remise (repliques.gd). Une rubrique par occasion, une phrase par ligne.
+
+[portes]
+# À la quatrième fois que l'on sonne chez quelqu'un qui n'a pas encore invité le roi.
+Personne ne répond. Mais quelqu'un a cessé de respirer, juste derrière.
+La lumière s'éteint. C'est une réponse.
+Un judas s'ouvre, cligne, et se referme.
+On marche à pas de loup, de l'autre côté. Un loup assez lourd.
+Silence. Puis une chasse d'eau, très digne.
+On remet une chaîne. Puis une deuxième. Puis on en cherche une troisième.
+La porte ne dit rien. Elle a l'habitude.
+Un rideau bouge. Vous saluez. Le rideau salue.
+Vous attendez le temps qu'un roi peut attendre. C'est-à-dire peu.
+Quelqu'un rit, tout au fond. Ce n'est sûrement pas de vous.
+La sonnette a très bien sonné. C'est déjà ça.
+Rien. De votre temps, on ouvrait. Il est vrai qu'on avait des béliers.
+Il faudrait mieux connaître la personne. Ou la porte.
+Vous récitez vos titres à la serrure. Au troisième royaume, elle s'est endormie.
+
+[repu]
+Vous n'avez plus faim. Vous regardez le plat avec reconnaissance.
+Encore ? Même votre armure a dit non.
+La faim reviendra. Elle revient toujours, c'est sa seule qualité.
+Vous avez l'estomac d'un roi, pas celui d'une garnison.
+Vous reprendriez bien quelque chose. Un peu d'air, par exemple.
+
+[repas]
+On mange sans parler. C'est le plus grand compliment qu'on puisse faire à un plat.
+Le même plat que l'autre jour, en mieux. Il a eu le temps de réfléchir.
+Vous mangez. On vous ressert. Vous mangez ce qu'on vous a resservi. La vie est simple, parfois.
+Il y avait une arête, ou une énigme. Vous l'avez avalée.
+Vous saucez l'assiette avec le sérieux d'un sacre.
+Un repas sans histoire. Elles étaient toutes dans l'autre plat.
+
+[reves]
+Vous rêvez d'un tramway qui s'arrête à Naples. Personne ne descend. Vous non plus. Vous aviez pourtant le bon billet.
+Votre cheval vous explique le GPS. Il le fait très bien. Il l'a toujours su.
+Vous êtes au tribunal. Le juge est un croissant. Vous plaidez coupable, avec de la confiture.
+Quarante perdrix vous demandent pourquoi vous les avez peintes de profil. Vous promettez de tout refaire.
+Le château fait ses valises. Dix-sept tours, dix-sept valises. « C'est pour le week-end », dit-il.
+Vous perdez Naples encore une fois. Cette fois, vous savez où : derrière le canapé.
+Jeanne vous écrit. La lettre a cinq siècles de long. À la fin, elle a mis : « et n'oubliez pas le pain ».
+Un pigeon porte votre couronne. Elle lui va mieux. Personne n'ose vous le dire, sauf le pigeon.
+Vous jouez aux échecs contre un parcmètre. Il joue mal, mais il prend beaucoup d'argent.
+Une fontaine vous tutoie. Vous trouvez cela frais.
+Vous avez neuf enfants et huit chaises. Toute la nuit, la musique s'arrête.
+La Maine monte jusqu'à votre lit et demande si elle peut entrer. Vous lui faites une place. Elle a les pieds froids.
+Vous retrouvez tous les gants que vous avez perdus. Ils ont ouvert une auberge.
+Vous courez en chemise dans un couloir du quinzième siècle. Vous avez oublié de fermer une porte. Mais laquelle, et de quel siècle ?
+Un dragon très poli vous demande la route de Tarascon. Vous lui indiquez l'arrêt du tram.
+On vous remet votre propre statue. Elle est lourde. Vous ne savez pas où la poser, et elle non plus.
+Vous rêvez que vous dormez. C'est très reposant, mais le vous du rêve ronfle.
+Un notaire vous lit votre testament. Vous corrigez trois fautes, et vous ajoutez les chats.
+Toute la ville est en tapisserie. Vous tirez sur un fil. Vous n'auriez pas dû.
+Vous commandez une armée de parapluies. Il ne pleut pas. La victoire est totale, et un peu vexante.
+Marguerite vous appelle d'Angleterre. Cela ne capte pas. Elle crie quand même, et vous l'entendez d'ici.
+Vous êtes un pain au chocolat. Quelqu'un dit : « C'est une chocolatine. » La guerre dure cent ans.
+Le Tram Z passe au ralenti. À la fenêtre, quelqu'un vous ressemble. Il vous fait signe de dormir.
+Rien. Un grand rien, tiède et moelleux. C'est le plus beau rêve de la saison.
+Vous tournez un vitrail comme une page. Derrière, il y a la mer. Vous n'avez jamais su la peindre, et elle ne vous en veut pas.
+Un banquet. Tout le monde est là, même ceux qui n'ont pas pu venir depuis cinq siècles. Il reste une chaise. C'est la vôtre.
+
+[matin]
+Le jour est levé. Vous aussi, mais avec moins de conviction.
+Vous avez dormi comme une pierre. Une belle pierre, sculptée, avec un chien aux pieds.
+Un rayon de soleil vous tape sur l'épaule. Vous lui pardonnez.
+Sur la table, une tasse fume. Quelqu'un s'est levé avant vous, et n'en dira rien.
+Vos os craquent dans l'ordre, de bas en haut. Tout le monde est présent.
+Le lit a gardé votre forme. Il la rendra ce soir.
+
+[coffre]
+C'est le même que partout ailleurs. Ne cherchez pas à comprendre.
+Il vous suit de maison en maison. Personne ne l'a jamais vu bouger.
+Il sent la cire, le foin, et un peu Naples.
+On y a laissé un mot : « Je n'ai pas regardé. » C'est donc qu'on a regardé.
+Il grince deux fois : une pour vous, une pour les mites.
+Il y a de la place. Il y a toujours de la place.
+
+[raymonde]
+Quatorze marches. La quinzième est une barrique. Vous remontez avec les bras pleins.
+La cave est fraîche, sombre, et très bien fréquentée. Vous ne remontez pas les mains vides.
+Dans le noir, une main vous tend quelque chose. Vous dites merci. Le noir dit : « C'est rien. »
+Derrière le troisième tonneau, un paquet, et un mot : « Pour mon cousin. »
+Vous cherchiez la lumière. Vous avez trouvé mieux.
+
+[raymonde_attend]
+La trappe est lourde, et vous venez d'y aller.
+En bas, quelqu'un chante. Ce n'est pas le moment de descendre.
+Raymonde a posé une chaise sur la trappe. Il paraît que la cave aussi a besoin de souffler.
+
+[barre_1]
+Hector vérifie l'amarre. C'est elle qui a tout fait. Elle mérite une médaille.
+Vous avez touché trois bancs de sable et une poule d'eau. La poule d'eau a porté plainte.
+Vous avez tenu la barre. Le reste du bateau, lui, a fait comme il a voulu.
+
+[barre_2]
+Un beau voyage. Vous avez fait douze kilomètres, sans bouger, et presque droit.
+Hector ne dit rien. Il regarde la Loire, puis vous. Il a l'œil humide. C'est une rivière, c'est normal.
+Vous arrivez. Au même endroit, mais vous arrivez.
+
+[barre_3]
+Pas une herbe de travers. Hector retire sa casquette, et la remet, parce qu'il fait froid.
+La Loire elle-même a applaudi. Enfin, elle a fait un petit bruit.
+Une traversée parfaite. Les canards se sont mis en rang pour vous regarder passer.
+
+[lucien]
+Rue du Mail décolle, hésite, revient chercher le message, et redécolle.
+Lucien lui dit l'adresse. Le pigeon la répète. Enfin, il dit « crou », mais dans le bon ordre.
+Boulevard Foch part par la lucarne. Il vole comme il s'appelle : tout droit, et très large.
+Le message pèse huit grammes. Le pigeon en fait tout un métier.
+
+[lucien_rien]
+Vous n'avez aucun message à porter. Le pigeon est déçu. Il avait mis sa plus belle bague.
+Rien à poster. Lucien tamponne quand même quelque chose, pour la forme.
+Pas de courrier aujourd'hui. Quarante becs se tournent vers vous, puis se détournent.
+
+[lucien_attend]
+Le pigeon n'est pas rentré. Lucien regarde le ciel, sa montre, et de nouveau le ciel.
+Les pigeons sont en pause. C'est écrit dans leur convention.
+
+[doublure]
+Quatre mains, deux aiguilles, un seul fil. Vous ressortez plus droit que vous n'êtes entré.
+Ginette coud, Paulette découd. Vous attendez qu'elles tombent d'accord. Le résultat est impeccable.
+« Ne respirez plus. » Vous ne respirez plus. « Ne pensez plus. » C'était déjà fait.
+On vous a repris l'ourlet, la manche et le moral.
+
+[doublure_attend]
+L'aiguille est encore chaude. Revenez quand vous aurez déchiré quelque chose.
+Vous êtes tiré à quatre épingles. Les deux sœurs les recomptent. Il en manque une. Ne vous asseyez pas.
+
+[violette]
+La machine fait tac, tac, soupir, tac. Un poème en sort, tout chaud.
+Violette ferme les yeux et tape. Elle ne se relit pas. Elle dit que cela se verrait.
+Un poème, un vrai, sans une seule rime. Il a l'air tout surpris d'exister.
+Elle tape avec deux doigts. Les huit autres écoutent.
+
+[violette_attend]
+Le ruban de la machine refroidit. Violette aussi.
+Violette regarde tomber la pluie. Il ne pleut pas. Il lui faut encore une minute.
+
+[barnabe]
+Le disque craque, souffle, et se lance. Barnabé bat la mesure avec le pied. L'immeuble aussi.
+Barnabé pose l'aiguille avec deux doigts. C'est la seule chose qu'il ait jamais faite sans bruit.
+La musique tourne. Marcelle n'est pas jalouse. Elle dit qu'elle n'est pas jalouse.
+
+[pages]
+# La thèse d'Achille, ouverte au hasard. Tout y est vrai, sauf le ton. Vérifié dans : la fiche « Le roi René » des Archives
+# départementales de Maine-et-Loire, les articles de Wikipédia sur René d'Anjou et sur l'ordre du Croissant, le dépliant de
+# Notre-Dame de Nantilly (Saumur) pour la nourrice, et « La guerre de Cent Ans et nous » pour Bulgnéville.
+Page 1. Il naît le 16 janvier 1409, au château d'Angers. Il fait froid. Il n'a encore rien perdu.
+Page 3. Sa nourrice s'appelait Tiphaine la Magine. On dit qu'il a écrit lui-même les vers gravés sur son tombeau.
+Page 22. À onze ans, on le marie à Isabelle de Lorraine. Il aurait préféré un cheval. Il a eu les deux.
+Page 61. Bulgnéville, 2 juillet 1431. Barbazan lui conseille d'attendre. Il n'attend pas. Trois blessures, et des années de prison.
+Page 118. Sa sœur Marie épouse un dauphin sans le sou. Ce sera Charles VII. Les repas de famille devaient être longs.
+Page 140. Naples : reçue en 1435, perdue en 1442. Sept ans. Certains abonnements durent plus longtemps.
+Page 203. En 1446, près de Saumur, on bâtit un château de bois pour un tournoi. La cour y reste quarante jours. Puis on range.
+Page 248. En 1448, à Angers, il fonde l'ordre du Croissant. C'était une lune. Le beurre est venu plus tard.
+Page 290. Il a écrit un livre entier sur la bonne façon d'organiser un tournoi. Les bosses y sont prévues.
+Page 312. En 1457, il écrit le Livre du Cœur d'Amour épris. Le Cœur y part à l'aventure, en armure. Cela explique bien des choses.
+Page 355. Il avait des lions et des léopards, et le peuple pouvait venir les voir. Entrée libre. Sortie rapide.
+Page 401. Neuf enfants avec Isabelle, dont des jumeaux, Yolande et Nicolas. Et Marguerite, qui fut reine d'Angleterre.
+Page 444. Isabelle meurt en 1453. L'année suivante, il épouse Jeanne de Laval. À cet endroit, Achille a laissé une grande marge blanche.
+Page 512. Il imagine son propre tombeau dès 1444. Il a trente-cinq ans. Il aimait bien s'avancer.
+Page 530. Il parlait plusieurs langues, savait du latin et du grec, et s'intéressait à l'alphabet arabe. Les notaires, il ne les comprenait pas non plus.
+Page 588. Il lègue à la cathédrale d'Angers la tenture de l'Apocalypse : plus de cent trente mètres de fin du monde, en laine.
+Page 640. Vers 1450, le château reçoit une entrée toute neuve, pour faire joli. Elle fait encore joli.
+Page 702. Duc d'Anjou, comte de Provence, roi de Naples, de Sicile, de Jérusalem et d'Aragon. La signature prenait deux lignes. Les royaumes, eux, prenaient l'eau.
+Page 815. Il manque une page. On voit encore la trace des dents.
+Page 900. Remerciements : à ma mère.
+
+[achille_attend]
+Une page à la fois, c'est la règle. Un historien qui dévore ses sources, on a vu ce que cela donne.
+Achille tient le livre fermé avec le coude. Il finit d'essuyer la page précédente.
+
+[dede_attend]
+Le dé se repose. Un dé fatigué ne fait que des trois.
+Dédé pose la main sur le dé. On ne dérange pas le destin toutes les cinq minutes.
+
+[sifflet]
+# Les présents des amis du roi, quand il s'en sert (presents.gd). Ici, le sifflet de Lucien, avec le Guet aux trousses.
+Quarante pigeons tombent du ciel comme un jugement. Le Guet tient ses képis. Vous n'êtes déjà plus là.
+Un nuage gris passe entre vous et la loi. Il roucoule.
+Rue du Mail prend le képi. Boulevard Foch prend le reste. Vous prenez la première à droite.
+Le Guet lève les yeux. C'était une erreur.
+On ne voit plus que des ailes. Quelque part dessous, quelqu'un remplit un procès-verbal tout blanc.
+Les pigeons ne savent pas qui a tort. Ils savent qui a un képi.
+
+[sifflet_rien]
+Un pigeon passe, regarde, et repart. Ce n'était pas une urgence.
+Vous soufflez. Trois pigeons lèvent la tête, se consultent, et reprennent leur miette.
+Vous n'êtes suivi que par votre cape. Les pigeons ne se dérangent pas pour si peu.
+Rien ne vient. Lucien dirait qu'ils ont répondu, mais poliment.
+
+[sifflet_attend]
+Les pigeons digèrent encore les derniers képis.
+Vous soufflez. Un seul pigeon arrive, essoufflé, et vous fait « crou » d'un air de reproche.
+Ils sont en réunion. Ils votent.
+
+[triangle]
+Ding. Un passant s'arrête. Il attend la suite. Il n'y a pas de suite.
+Ding. On vous donne une pièce pour le son, et une autre pour le silence.
+Ding. Toute la rue se tourne vers vous, puis vers sa montre.
+Ding. C'est bref, mais c'est juste.
+Ding. Quelqu'un ferme les yeux. Il dira ce soir qu'il est allé au concert.
+Ding. Le trottoir entier retient son souffle, et cherche sa monnaie.
+Ding. On n'applaudit pas entre les mouvements. On paie, en revanche.
+
+[triangle_seul]
+Ding. Personne. Le son cherche quelqu'un, et revient.
+Ding. Un volet s'ouvre, réfléchit, et se referme.
+Ding. Vous vous applaudissez vous-même, à l'intérieur.
+
+[triangle_attend]
+Ding. On ne paie pas deux fois la même note.
+Ding. Le public vous a déjà entendu. Il n'était pas venu pour l'intégrale.
+Ding. Cette fois, c'était pour l'art.
+
+[casquette]
+La contrôleuse porte la main à son képi. Vous portez la main au vôtre. Personne ne parle de ticket.
+Madame Poinçon regarde l'armure, puis la casquette. C'est la casquette qu'elle salue.
+Entre gens de transport, on ne se demande pas ces choses-là.
+« Bonne route, second. » La contrôleuse passe au suivant.
+La contrôleuse vous demande des nouvelles de la Loire. Elles sont bonnes. Elle est ravie.
+
+[poeme]
+Vous relisez la troisième ligne deux fois. Vous l'aviez écrite, et elle vous surprend encore.
+Vous le lisez tout bas. Le casque résonne un peu. C'est très joli, dans un casque.
+Vous replierez la feuille au même endroit. Elle connaît le chemin.
+Rien ne rime, et pourtant tout tient. Vous vous redressez un peu.
+
+[poeme_attend]
+Vous le savez déjà par cœur, celui-là. Laissez-lui le temps de vous manquer.
+Vous le relisez en diagonale. Il se vexe.
+
+[de_0]
+Un. Échec critique. Il ne se passe rien, mais quelque part, quelqu'un éternue.
+Un. Dédé observe une minute de silence. Elle dure dix secondes.
+
+[de_1]
+Raté. Le paladin trébuche, dans un autre monde. Ici, tout va bien.
+Raté. Dédé note le chiffre dans un carnet. Il y en a beaucoup.
+Raté. Le destin vous regarde, puis regarde ailleurs.
+
+[de_2]
+Réussi. Vous ne savez pas quoi. Mais c'est réussi.
+Réussi. Une porte s'ouvre quelque part. Sans doute une porte de placard.
+Réussi. Dédé hoche la tête, lentement, comme un vieux dragon.
+
+[de_3]
+Vingt ! Dédé ouvre la caisse du royaume et vous verse cinq euros. Il en tremble.
+Vingt ! Un trésor : cinq euros. Un vrai dragon aurait fait moins.
+
+[pigeons]
+# Le roi s'approche de la porte pendant l'appel des quarante.
+Lucien a poussé le verrou. Un pigeon est assis dessus.
+Personne ne sort pendant l'appel. C'est écrit, en tout petit, dans une langue à trois doigts.
+La porte est ouverte. Mais trente-cinq regards vous disent que non.
+Sortir maintenant, ce serait déserter. Vous avez déjà vu un pigeon en conseil de guerre ?
+
+[valse_1]
+# On rejoue la valse avec Barnabé, un autre jour. Mal, bien, très bien.
+C'était une valse, au départ. À l'arrivée, c'est une question.
+Le triangle a gagné. Personne ne savait que c'était une course.
+Barnabé applaudit. Marcelle, elle, ne dit rien, et c'est rare.
+Au troisième étage, quelqu'un a crié « encore ». Ou « assez ». Il y avait du vent.
+
+[valse_2]
+Presque toutes les notes étaient là. Les autres avaient prévenu.
+Une belle valse, avec un léger retard à l'arrêt « troisième mesure ».
+Vous avez perdu le fil deux fois, et vous l'avez retrouvé trois.
+Barnabé tape du pied. L'étage du dessous tape du balai. En mesure.
+
+[valse_3]
+Pas une note par terre. Barnabé regarde sous le fauteuil, pour être sûr.
+Même la minuterie de l'escalier a attendu la fin pour s'éteindre.
+Édith frappe au mur. Trois coups, bien en rythme. C'est un bis.
+Vous jouez du triangle comme d'autres rendent la justice : peu, mais juste.
+
+[ouverte]
+# Après une soirée, sous le nom du présent. La première explique, elle passe donc toujours d'abord.
+La porte vous reste ouverte : on y mange, on y dort, on y laisse ses affaires.
+Encore un toit où l'on vous attend. Votre bonnet de nuit va devoir choisir.
+On vous a montré où est la clé. Sous le pot. Comme partout, depuis cinq siècles.
+Vous avez désormais ici un couvert, un oreiller, et un rond de serviette.
+« Revenez quand vous voulez. » On a même ajouté « sans prévenir », et c'était sincère.
+Une patère vous est réservée dans l'entrée. Votre nom y est écrit. Enfin, le début.
+Vous aviez des châteaux. Vous avez des amis. C'est bien mieux chauffé.
+Le lit vous connaît, la table aussi. La porte fait encore semblant, mais elle s'ouvrira.
+On ne vous raccompagne pas. Ici, c'est le signe que vous êtes de la maison.
+
+[plus_tard]
+# Sur le noir, entre la fin d'une soirée et la pièce rangée. Court.
+Un peu plus tard…
+Quelques miettes plus tard…
+Trois au revoir plus tard…
+Une vaisselle plus tard…
+Le temps de retrouver tous les chapeaux…
+Après le dernier au revoir, et celui d'après…
+Une histoire qui finit, une autre qui refuse…
+Quand la dernière chaise eut trouvé sa place…
+Deux bâillements et un manteau plus tard…
+
+[lendemain]
+# Sur le noir, après le rêve. Court.
+Le lendemain matin…
+Quelques ronflements plus tard…
+Un coq plus tard…
+Au premier tram du matin…
+À l'heure où brunissent les croissants…
+Le soleil a frappé. On lui a ouvert…
+Une couverture, deux oreillers et une bataille plus tard…
+Le jour se lève. Le roi, un peu après…
+Quand la nuit eut fini son service…
+Le matin est arrivé à pied, sans se presser…
+Un volet s'ouvre, puis un œil…
+Demain est devenu aujourd'hui. Cela arrive…

@@ -43,7 +43,7 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
 # raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
 ESSAIS=(
@@ -63,6 +63,11 @@ ESSAIS=(
   "livre --menus-seuls --parties=pages,manette,habits,carte,regnes,quetes,mots --qualite=basse"
   "pelote --menus-seuls --parties=fil,trajets --qualite=basse"
   "gens --gens-seuls --qualite=moyenne"
+  "soirees_0 --logis-seuls --parties=soirees --maisons=raymonde,hector,dede --qualite=moyenne"
+  "soirees_1 --logis-seuls --parties=soirees --maisons=lucien,violette,achille --qualite=moyenne"
+  "soirees_2 --logis-seuls --parties=soirees --maisons=doublure,barnabe --qualite=moyenne"
+  "logis --logis-seuls --parties=donnees,portes,invitation,jeux,sauvegarde --qualite=moyenne"
+  "chez_les_amis --logis-seuls --parties=vivre --qualite=moyenne"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {

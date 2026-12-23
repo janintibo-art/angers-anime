@@ -1,0 +1,216 @@
+@ hector | chez_hector | Le grand départ | 32 | à bord de la Belle Ligérienne
+invites raymonde jeanloup emile
+adresse Aux Ponts-de-Cé, au bout de la cale pavée. Le bateau est amarré. Très amarré.
+carton Embarquement ce soir, marée ou pas. / Le capitaine compte sur un second. / Prévoir un lainage et l'estomac vide.
+sonnette corne
+
+[invitation]
+hector severe: Approchez, matelot. Ce soir, réunion d'équipage à bord. Il y aura un capitaine, un départ, et peut-être du fromage.
+hector: Le bateau est au bout de la cale, aux Ponts-de-Cé. Vous le reconnaîtrez, c'est celui qui ne bouge pas.
+> « À vos ordres, capitaine. » = hector joie: « À vos ordres » ! On me l'a dit ! Pour de vrai ! Excusez-moi, je vais regarder l'horizon une minute.
+> « Et s'il partait vraiment ? » = hector inquiet: … Alors venez tôt.
+
+[porte]
+hector severe: Qui va là ? Le bâtiment est en manœuvre ! Enfin, il est en vaisselle ! Restez sur le quai !
+hector: Pas de passager sans billet, pas de billet sans capitaine, et le capitaine fait la sieste !
+hector severe: On ne monte pas à bord d'un navire comme dans un tram ! On fait d'abord connaissance ! À terre !
+
+[retour]
+hector joie: Second à bord ! Je le dis au journal ! « Second à bord. » Deux fois, tiens, il y a de la place.
+hector gaie: Attention à la poutre. … Voilà. Nathalie vous dit bonjour.
+hector joie: Vous sentez ? Ça tangue ! C'est la péniche des touristes, mais je prends.
+hector: J'ai refait le compas. Le nord est au nord, maintenant. Je ne vous cache pas que ça change tout.
+hector gaie: J'étais justement en train de ne pas partir. Asseyez-vous, on va le faire à deux.
+
+[repas]
+hector: Des sardines à l'huile. Ne les regardez pas dans les yeux. J'ai toujours l'impression qu'elles me jugent.
+hector gaie: Soupe du bord. C'est de l'eau chaude avec une histoire dedans. L'histoire est longue, reprenez du pain.
+hector: Du pâté de Raymonde. Je le mange face au large, maintenant. Ça passe beaucoup mieux face au large.
+hector gaie: Biscuit de mer. Il a l'âge du bateau. On ne le mange pas, on le suce, et on pense à sa mère.
+hector: Fricassée d'anguilles. Bigorneau me les a promises en deux mille quatre. En attendant, ce sont des nouilles.
+hector gaie: Une omelette. J'ai cassé les œufs dans un virage. Il n'y a pas eu de virage, mais je les ai cassés quand même.
+
+[matin]
+hector joie: Debout là-dedans ! Six heures, vent d'ouest, café au goudron ! Non, c'est du café. C'est la casserole, le goudron.
+hector gaie: Vous avez dormi comme une ancre. J'ai mis votre hamac dans le journal : « A bien tenu. »
+hector: La brume est tombée sur la Loire. On ne voyait plus le quai. J'ai cru qu'on était partis. J'étais très calme. J'ai été très fier.
+hector gaie: Vous parlez en dormant, second. Vous avez crié « Naples ». J'ai mis le cap dessus. On a gagné huit centimètres.
+hector: Une oie a dormi sur le toit. Elle va jusqu'en Afrique, elle. Je lui ai demandé si elle avait un second. Non. Elle m'a envié.
+
+[barre]
+0.4 emile: Vague !
+3.4 jeanloup: Est-ce que je secoue assez fort ? Je peux secouer plus fort ! Je suis assermenté !
+8.6 raymonde joie: Embruns !
+11.0 hector peur: Bâbord ! Non ! L'autre bâbord !
+15.0 emile: Grosse vague ! … Moyenne. Elle est moyenne.
+19.6 hector joie: Tenez bon, matelot ! Nathalie aussi, elle tient bon !
+24.0 raymonde: Y a plus d'eau dans la bassine ! Je continue à la soupe !
+
+[scene]
+== arrivee
+! son casque
+*: Votre casque cogne la poutre basse. La cabine entière sonne comme une église.
+hector joie: Ah ! Vous avez rencontré Nathalie ! Elle fait ça à tout le monde. Bienvenue à bord, matelot !
+! place equipage
+raymonde joie: Mon cousin ! J'ai monté le panier du départ. C'est le même que l'an dernier. Je l'ai juste rempli.
+jeanloup severe: Contrôle des amarres effectué. Trois nœuds. Magnifiques. Sur le deuxième, j'ai eu la gorge serrée.
+emile las: Moi, j'ai mesuré l'eau. Elle est mouillée jusqu'en haut.
+hector severe: Messieurs, madame, l'heure est grave. Cette fois, c'est la bonne. La Belle Ligérienne part ce soir !
+*: Silence. Raymonde sort le saucisson. Émile regarde le plafond.
+emile: C'est que… Hector. La Loire a baissé. De deux centimètres.
+hector joie: Deux centim… ! Ah ! Quel malheur ! Vous voyez, Majesté ? J'étais prêt. J'avais mis mes bottes !
+
+== pousser
+> « Deux centimètres, capitaine ! On les enjambe ! » -> enjambe
+> « Et si nous répétions le départ, ce soir ? » -> repete
+> « Alors, à table. » -> table
+== enjambe
+! lien hector 2
+hector inquiet: Les enjamber… Oui. Non. Un départ, ça ne s'enjambe pas. Ça se… Comment dire. Ça se répète. Voilà ! Ça se RÉPÈTE !
+-> consignes
+== repete
+! lien hector 4
+hector joie: Répéter ! Mais oui ! On répète bien les mariages ! Et le bateau, lui, on ne risque pas de se tromper de bateau !
+raymonde malice: Un mariage, ça se rate aussi. J'en ai un dans ma cave.
+-> consignes
+== table
+raymonde: Ah non ! On mange après. Le pâté du départ, ça se mérite. Allez, Hector, répétez-nous ça une fois, qu'on ouvre le bocal.
+hector: Une répétition ? … Une répétition. Avec une répétition, on ne part pas. C'est très bien, ça, une répétition.
+
+== consignes
+hector severe pointer: Bigorneau, Garenne, à terre ! Vous ferez la Loire !
+emile curieux: Je la fais comment ?
+hector: Grosse.
+jeanloup inquiet: Est-ce que la Loire a le droit de secouer un bateau ? Je pose la question officiellement.
+hector: Garenne, c'est la LOIRE.
+jeanloup joie: Alors j'y vais.
+! sortent emile jeanloup
+hector: Raymonde, vous ferez les embruns.
+raymonde joie servir: J'ai une bassine !
+hector: Et vous, matelot… Vous prendrez la barre. Elle n'est pas branchée, mais elle sert à se tenir. Comme toutes les barres.
+> « Cap sur l'océan ! » -> cap_ocean
+> « Cap sur la boulangerie de votre carte ! » -> cap_boulangerie
+> « Cap sur le monstre ! » -> cap_monstre
+== cap_ocean
+hector tristesse: L'océan… Vous l'avez dit sans trembler. Mon père le disait comme ça. En regardant la soupe.
+-> tempete
+== cap_boulangerie
+hector gaie: Je l'ai dessinée moi-même. Elle ouvre à sept heures. On y sera pour le premier pain, si la houle est bonne.
+-> tempete
+== cap_monstre
+hector peur: Le monstre ? Tout de suite ? Je l'avais mis là pour décorer, moi !
+
+== tempete
+! place barre
+emile: On est prêts, Hector ! Garenne demande s'il faut un gilet !
+hector joie: LARGUEZ LES… Non ! Ne larguez rien ! Répétition ! Secouez !
+! jeu barre
+? jeu:3 -> barre_bien
+? jeu:2 -> barre_moyen
+-> barre_mal
+== barre_bien
+! lien hector 4
+hector surprise: Pas une embardée ! Vous avez tenu le cap d'un bateau attaché dans une tempête faite à la main ! Vous êtes né pour ça, matelot !
+-> vert
+== barre_moyen
+! lien hector 2
+hector gaie: Nous avons talonné deux fois. Sur un quai. Je n'aurais pas fait mieux. Je n'ai jamais fait mieux.
+-> vert
+== barre_mal
+! lien hector 1
+hector: Nous avons coulé quatre fois. Amarrés. C'est le record de la Loire, tous siècles confondus. Je vous serre la main.
+
+== vert
+*: Le capitaine ne dit plus rien. Il est devenu vert. Pas vert Loire. Vert salade.
+* ?trahi:hector: Il serre contre lui un seau, avec un ruban.
+hector sonne ?trahi:hector: Il est très bien, ce seau. Très stable. Vous remercierez toute la rive… de ma part…
+hector sonne ?!trahi:hector: Ce n'est rien. C'est… le métier. Le grand large. Il fait chaud, non ? Il fait froid. Il fait les deux.
+> Lui tenir l'épaule, sans un mot. -> epaule
+> Regarder très fort par le hublot. -> hublot
+> « Parlez-nous donc du pâté. » -> pate
+== epaule
+! lien hector 5
+hector tristesse: … Merci. On ne m'avait jamais tenu l'épaule. D'habitude, on s'écarte.
+-> silence
+== hublot
+! lien hector 3
+hector: C'est délicat, ce que vous faites. De ne pas regarder. C'est très rare, dans la marine.
+-> silence
+== pate
+! lien hector -2
+hector sonne mains: Le pâ… Ne dites pas ce mot-là. Ne dites pas. Ce. … Raymonde ! La bassine !
+raymonde: C'était pour les embruns ! Bon. Ça fera des embruns.
+
+== silence
+! calme
+*: Plus rien ne tape contre la coque. Plus rien du tout.
+emile: Hector ?
+hector: Quoi ?
+emile: Tu t'en vas.
+jeanloup inquiet: Alors, je peux expliquer. J'ai revérifié le troisième nœud. Il était parfait. Je l'ai défait, pour voir comment il était fait.
+! derive
+*: Par le hublot, le quai s'éloigne. D'un pas. De deux. De trois.
+hector peur: On… On bouge. On BOUGE ! Pour de vrai ! Qui a mis de l'eau, là ? Il y a de l'eau de tous les côtés !
+> « Capitaine. À vous la barre. » -> a_vous
+> « Faut-il crier quelque chose ? » -> crier
+== crier
+hector surprise: Oui ! Oui, il y a une phrase ! Je la répète depuis trente ans ! C'est… C'est… Ah, bon sang, c'est…
+rene malice: Larguez les amarres ?
+hector joie: LARGUEZ LES AMARRES !
+jeanloup: C'est FAIT, capitaine !
+-> barre_hector
+== a_vous
+! lien hector 3
+*: Il regarde la barre. Il regarde ses mains. Il met les unes sur l'autre, comme on touche un chien qu'on ne connaît pas.
+== barre_hector
+! place seul
+hector surprise: Attendez. … Attendez, attendez. Je n'ai pas mal au cœur.
+hector: Pourquoi est-ce que je n'ai pas mal au cœur ?
+raymonde tendresse: Parce que vous avancez, Hector. Ça fait trente ans que vous tanguez sur place.
+*: Personne ne dit rien. La Loire non plus. Elle fait ce qu'elle a toujours fait, et pour une fois, le bateau aussi.
+emile: Je vous suis, depuis la berge. À pied. Je ne me presse pas, hein. J'ai même le temps de m'asseoir.
+hector joie ?dit:hector:demain: Et si on chavire, tout le monde dans le Demain ! Non ! Pas demain ! Ce SOIR !
+hector joie ?dit:hector:courage: Parez le canot ! Parez le Courage ! … Ah, non. Il a coulé. Tant pis ! J'en ai d'autre !
+hector gaie ?dit:hector:canard: Parez le canot ! … Oui, bon. Parez Coin-Coin. Je le dis une fois, et je ne le répéterai pas.
+
+== terre
+! son choc
+! accoste
+*: Un choc, tout doux. Du bois contre de la pierre. Le bateau a touché le quai. Douze mètres plus loin.
+hector joie surpris: TERRE ! TEEERRE !
+jeanloup: C'est la même, capitaine.
+hector: Oui, Garenne. Mais vue de l'autre bout.
+> « Quel était le nom de la traversée ? » -> nom
+> « On rentre ? » -> rentre
+> « Trente ans pour douze mètres. Bravo. » -> bravo
+== nom
+hector tristesse: Je voulais l'appeler comme mon père. Et puis non. Il aurait dit : « Douze mètres, et tu appelles ça un voyage ? »
+raymonde: Eh ben moi, je lui réponds : oui.
+-> pate_final
+== rentre
+hector surprise: Rentrer ? Mais on vient d'arriver ! On n'a même pas visité ! Il y a un lampadaire, là, que je n'avais jamais vu de près !
+-> pate_final
+== bravo
+! lien hector 2
+hector: Quarante centimètres par an. Vous vous rendez compte ? La Loire elle-même a eu peur.
+
+== pate_final
+! entrent emile jeanloup
+! place table
+raymonde joie servir: Bon ! Cette fois, je l'ouvre ! Le pâté de l'arrivée ! On n'en a jamais eu, de celui-là !
+hector gaie: J'en reprendrai. … J'en REPRENDRAI ! Vous avez entendu ? Face au large, avec du pâté ! Mon grand-père me verrait !
+emile: Pendant que vous partiez, ça a mordu.
+*: Tout le monde pose son couteau.
+emile gaie: Non. Mais vous auriez vu vos têtes.
+jeanloup gaie: Je dois signaler un navire en stationnement gênant. Le premier de ma carrière. Capitaine, me permettez-vous de vous mettre un papillon ?
+hector joie: Une contravention ! Pour un BATEAU ! Donnez ! Donnez, je l'encadre !
+
+== fin
+! sortent emile jeanloup raymonde
+hector: Approchez, matelot. Non. Approchez, second.
+! don casquette_second
+hector tristesse: C'était celle de mon père. Il ne me l'a jamais donnée. Il disait : « Quand tu seras parti. » Alors voilà. Je peux la donner, maintenant.
+rene: Capitaine… Et demain ?
+hector malice: Demain, je repeins la coque. Il y a un mot à changer.
+! marque coque
+hector gaie: Le hamac est à vous, les nuits où la terre vous paraît trop dure. Il balance. Il paraît que c'est agréable. Je commence à le croire.

@@ -33,6 +33,7 @@ f aumone Tu fais la manche ? T'as pas la technique. Faut boiter un peu, et tourn
 f sommet T'as grimpé là-haut À PIED ? On t'a regardé faire. On a eu mal pour toi. Moi, j'y vais pour faire la sieste.
 f prison Le Guet t'a mis en cage ? Moi, c'était une cagette. Mille fois pire. Y avait une salade.
 f grimpe Tu t'accroches aux gouttières. C'est notre rayon, ça. Regarde pas dessous, y a des trucs personnels.
+f soiree T'as dîné chez des gens, et t'as rien rapporté ? Regarde dans la visière. Dans les coudes. Un roi, ça garde toujours une croûte quelque part.
 g+ C'est… pour MOI ? Tout ? Sans que je le vole ? Attends. Tu me mets mal à l'aise. Donne.
 g= Ça se mange ? Non ? Bon. Je vais le poser sur quelqu'un.
 g- Tu m'as pris pour une poule ? Reprends ça.
@@ -88,6 +89,7 @@ f papiers On vous a délivré une pièce d'identité. Je l'ai vérifiée de loin
 f grimpe On me signale un homme en armure sur les remparts. Par l'EXTÉRIEUR. Il y a une porte, monsieur. J'y suis.
 f prison Vous avez été mis en cellule. Ici, elles sont à la troisième salle. C'est compris dans les quinze euros.
 f impot Vous prélevez vous-même votre dû dans la poche des gens. Moi, je leur donne un dépliant, en échange. C'est ça, le service public.
+f soiree On vous a ouvert une porte, un soir, sans rien vous demander. Même pas votre nom. J'ai relu mon règlement. Je l'ai relu assis.
 g+ C'est pour moi ? À titre personnel ? Je vais enlever ma casquette. Voilà. Merci. Je la remets.
 g= Je vous remercie. Je dois le passer au détecteur. … Il ne détecte rien. Il est comme moi, il est ému.
 g- Objet interdit dans l'enceinte. C'est la première ligne du règlement. Je l'ai écrite pour vous.
@@ -142,6 +144,7 @@ f vol On m'a transmis une histoire d'épée. Vous avez le formulaire de vol ? No
 f prison Arrêté ! Deux jours après ma carte ! Vous vous rendez compte que c'est MA signature, dessous ?
 f impot Vous percevez un impôt sans timbre fiscal. Je ne parle pas de la violence. Je parle du timbre.
 f fraude Sans ticket, dans le tram. Un ticket, sire, c'est un formulaire qui a réussi. Respectez-le.
+f soiree Vous avez dîné chez un particulier. Vous avez l'attestation de dessert ? Non ? Alors pour l'administration, monsieur, vous avez encore faim.
 g+ C'est… Je n'ai pas de case pour ça. Attendez. Je vais en dessiner une.
 g= J'accuse réception. Poc.
 g- Refusé. Motif : ça.
@@ -205,6 +208,7 @@ f prison Tu t'es fait arrêter, et t'as pas FILMÉ ? T'as gâché une arrestatio
 f chute Ta chute du toit, c'était quelle hauteur ? T'as l'angle du bas ? Quelqu'un a l'angle du bas ?
 f ecorcheurs Les mecs en noir, tu les as battus tout seul ? Moi, ils me demandent des selfies. J'ai jamais su si c'était une menace.
 f deguisement Tu portes un canard sur une armure ? Moi, pour faire pareil, il me faut une équipe et une dépression.
+f soiree T'as passé une soirée chez des gens, et PERSONNE n'a filmé l'assiette ? Mec. Ça n'a pas eu lieu. T'as mangé pour rien.
 g+ Un cadeau ? Un vrai, pas un partenariat ? Y a pas de code promo ? … Je sais pas trop quoi faire de ma figure, là.
 g= C'est… authentique. Je vais dire « authentique ». C'est le mot qu'on dit.
 g- Attends, faut un filtre, là. Même avec un filtre. Non.
@@ -263,6 +267,7 @@ f poubelle Vous vous servez dans les ordures. J'ose à peine demander. Au moins,
 f deguisement Vous portez un accessoire par-dessus la couronne. On ne cumule pas, mon cher. Même les papes choisissent.
 f papiers Une carte d'identité, comme tout le monde ! Vous aviez une légende, et vous l'avez échangée contre un numéro.
 f theatre J'étais au théâtre. Au deuxième rang. J'ai failli applaudir. J'ai transformé cela en geste pour chasser une mouche.
+f soiree On vous reçoit, me dit-on. Chez des particuliers. Avec des serviettes en papier, je suppose. Ne me dites rien. … De quelle couleur ?
 g+ Ah. C'est… Vous l'avez choisi ? Vous-même ? En pensant à moi ? Il faut que je m'éloigne un peu.
 g= C'est charmant. J'emploie « charmant » quand je cherche une sortie.
 g- Qu'est-ce que cette chose, et pourquoi me regarde-t-elle ?
@@ -324,6 +329,7 @@ f ecorcheurs Les Écorcheurs, tu leur as mis une raclée ? Y en a un dans ma cla
 f clovis T'as cassé Clovis. Bon, il l'avait cherché. Mais depuis, il dit bonjour. C'est chelou.
 f grimpe Tu fais du parkour en ARMURE. T'es genre l'inverse de la légèreté. J'adore.
 f evasion T'as semé le Guet ? Y a une vidéo où on voit que la Brigadière qui court. T'es trop rapide, t'es pas dans ton propre film.
+f soiree On t'a invité à dîner ? En vrai ? Avec des gens qui se parlent entre eux ? … Et personne a sorti son téléphone ? C'est presque flippant. Raconte.
 g+ Oh. Attends. C'est pas pour une vidéo ? C'est juste… pour moi ? Bon. J'ai un truc dans l'œil. Les deux.
 g= Merci ! Aucune idée de ce que c'est, mais ça a une énergie.
 g- Euh. Ça vient d'un musée ou d'un évier ?
@@ -379,6 +385,7 @@ f malaise Vous vous êtes évanoui, m'a-t-on dit. À votre âge, Majesté, on se
 f coup Vous avez frappé un passant ! J'ai retourné la page de mon livre où vous êtes. Vous êtes resté au coin deux jours.
 f theatre Mon neveu avait mis un projecteur doux. Rien que pour vous. J'ai dit à ma voisine : « Je l'ai épousseté, celui-là. »
 f sommet Vous êtes monté là-haut ? Sans barrière ? J'ai crié « on ne touche pas ! » à ma fenêtre. L'habitude.
+f soiree Un roi qui dîne chez l'habitant ! J'ai épousseté de la vaisselle de roi toute ma vie. Personne n'a jamais rien mangé dedans. Ça me console.
 g+ Oh, Majesté… Je vais le mettre sous verre. Et le mardi, je le sortirai.
 g= C'est délicat. Il y a un numéro d'inventaire ? Je vais lui en donner un.
 g- Ce n'est pas du tout ma salle, ça. Voyez avec le moderne, au fond du couloir.

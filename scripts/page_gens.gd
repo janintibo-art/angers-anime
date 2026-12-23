@@ -10,6 +10,7 @@ const Medaillons := preload("res://scripts/medaillons.gd")
 const Toile := preload("res://scripts/toile.gd")
 const ONGLETS := {"gens": ["Têtes connues", "gens"], "dit": ["Ce qui se dit", "oreille"]}
 const LEGENDE := "Un fil d'or, ils s'aiment bien. Un fil rouge, ils se boudent. Une ombre, quelqu'un que vous n'avez pas rencontré."
+const NOEUD := " Un nœud, c'est vous qui les avez raccommodés."
 
 ## La personne dont on lit la fiche ; vide, on regarde la toile.
 var choisi := ""
@@ -109,8 +110,8 @@ func rafraichir() -> void:
 	if choisi != "":
 		_ecrire_la_fiche(rumeur.cerveaux[choisi])
 	else:
-		_toile.queue_redraw()
-		_legende.text = LEGENDE if nouvelle == "" else _bilan(nouvelle)
+		_toile.relier()
+		_legende.text = LEGENDE + ("" if rumeur.renoues.is_empty() else NOEUD) if nouvelle == "" else _bilan(nouvelle)
 
 
 static func _tetes(n: int) -> String:
@@ -122,6 +123,8 @@ static func _tetes(n: int) -> String:
 func _lister_les_gens() -> void:
 	if rumeur.connus.is_empty():
 		_liste.add_child(Papeterie.texte("Personne, pour l'instant. Parlez à ceux qui ont l'air de quelqu'un : un chapeau, un tuba, une valise.", 20))
+	for maison in histoire.logis.attendu():
+		_liste.add_child(_invitation(maison))
 	var gens := rumeur.connus.keys()
 	var note := func(id: String) -> float: return (rumeur.cerveaux[id] as Cerveau).lien + (1000.0 if _presse(id) else 0.0)
 	gens.sort_custom(func(a: String, b: String) -> bool: return note.call(a) > note.call(b))
@@ -142,6 +145,24 @@ func _lister_les_gens() -> void:
 	var ombres := rumeur.cerveaux.size() - rumeur.connus.size()
 	if ombres > 0:
 		_liste.add_child(Papeterie.texte("Encore %d ombre%s sur la toile. Touchez-en une pour savoir où la croiser." % [ombres, "s" if ombres > 1 else ""], 18, Papeterie.SEPIA))
+
+
+## Un carton d'invitation rangé là : on le touche, il ressort, avec le chemin pour y aller.
+func _invitation(maison: String) -> Button:
+	var b := Papeterie.carton(true)
+	b.custom_minimum_size.y = 72.0
+	b.pressed.connect(func() -> void:
+		menu.fermer()
+		histoire.logis.montrer_le_carton(maison))
+	var h := Papeterie.rangee(11)
+	Papeterie.remplir(b, h, 8.0)
+	h.add_child(Apparence.vignette_objet("invitation", 58))
+	var v := Papeterie.large(Papeterie.colonne(-3)) as VBoxContainer
+	v.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	h.add_child(v)
+	v.add_child(Papeterie.court(Papeterie.titre("On vous attend", 21, Apparence.BORDEAUX, false)))
+	v.add_child(Papeterie.court(Papeterie.texte(Repliques.majuscule(String(histoire.logis.textes()[maison]["chez"])), 17, Papeterie.SEPIA, false)))
+	return b
 
 
 ## Quelque chose à lui remettre, ou à lui rapporter.
@@ -271,6 +292,11 @@ func _ecrire_la_fiche(c: Cerveau) -> void:
 	_fiche.add_child(pied)
 	pied.add_child(Papeterie.bouton("La toile", reculer, "gens", "Reponse"))
 	pied.add_child(Papeterie.large(Control.new()))
+	var maison: String = histoire.logis.maison_de(c.id)
+	if maison != "":
+		pied.add_child(Papeterie.bouton("Aller chez %s" % _lui(c), func() -> void:
+			histoire.guide.suivre(histoire.logis.but(maison))
+			menu.fermer(), "maison_amie", "Reponse"))
 	var ou: Dictionary = histoire.habitants.ou_est(c.id)
 	if not ou.is_empty():
 		pied.add_child(Papeterie.bouton("Voir sur la carte", func() -> void:
@@ -329,6 +355,11 @@ func _ecrire_les_notes(c: Cerveau, l: VBoxContainer, connu: bool) -> void:
 			match int(rumeur.messages[cle]):
 				1: _note(l, "message", "Vous portez un mot de sa part à %s." % pour)
 				2: _note(l, "message", "%s attend de savoir ce qu'en a dit %s." % [Repliques.majuscule(elle), pour], Apparence.BORDEAUX)
+	var maison: String = histoire.logis.maison_de(c.id)
+	if maison != "" and histoire.logis.faites.has(maison):
+		_note(l, "maison_amie", "Sa porte vous est ouverte. On y mange, on y dort, on y laisse ses affaires.", Apparence.VERT)
+	elif maison != "":
+		_note(l, "invitation", "%s vous attend : « %s »." % [Repliques.majuscule(elle), histoire.logis.textes()[maison]["titre"]], Apparence.BORDEAUX)
 	if c.notes.has("faute"):
 		_note(l, "coeur_brise", "Vous lui devez des excuses. Un cadeau qui lui plaît aide beaucoup.", Apparence.BORDEAUX)
 	if connu:

@@ -22,6 +22,7 @@ const Plaques := preload("res://scripts/plaques.gd")
 const GrandsReperes := preload("res://scripts/grands_reperes.gd")
 const Gare := preload("res://scripts/gare.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
+const Logis := preload("res://scripts/logis.gd")
 const Pluie := preload("res://scripts/pluie.gd")
 const Options := preload("res://scripts/options.gd")
 const Photo := preload("res://scripts/photo.gd")
@@ -124,7 +125,7 @@ func _ready() -> void:
 	var donnees := Constructeur.lire_donnees(DONNEES)
 	await _souffler(0.12)
 	var constructeur := Constructeur.new(reglages)
-	donnees["entrees"] = PORTES_ARMES + [PORTE_GUET]
+	donnees["entrees"] = PORTES_ARMES + [PORTE_GUET] + Logis.PORTES
 	if _ecran:
 		constructeur.entre_deux = func(part: float) -> void: await _souffler(lerpf(0.12, 0.66, part))
 	ville = await constructeur.construire(donnees)
@@ -214,6 +215,7 @@ func _ready() -> void:
 	portes_interieurs.append(PORTE_THEATRE)
 	portes_interieurs.append_array(PORTES_ARMES)
 	portes_interieurs.append(PORTE_GUET)
+	portes_interieurs.append_array(Logis.PORTES)
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# Musique, ambiances et bruitages (fabriqués par programme, libres de droits).
 	var sons := Sons.new()
@@ -346,7 +348,8 @@ func _retour() -> void:
 ## Les noms écrits au-dessus de la ville et les boutons du téléphone : ils s'effacent pour l'écran-titre et les scènes.
 func montrer_interface(oui: bool) -> void:
 	for n in ville.find_children("*", "Label3D", true, false):
-		(n as Label3D).visible = oui
+		if not n.is_in_group("ecriteaux"):   # ceux-là sont peints sur un mur
+			(n as Label3D).visible = oui
 	if tactile:
 		tactile.montrer(oui)
 

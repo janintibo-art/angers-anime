@@ -1,0 +1,238 @@
+@ dede | commerce_jeux | Gérard, comptable | 28 | aux Dés Pipés
+invites kevin maud yuki ado
+adresse À sa boutique, Les Dés Pipés, près du Ralliement. Après la fermeture. Frappez, et faites plus de dix.
+carton Jeudi soir. La partie. / La chaise du paladin est libre depuis deux mille neuf. / Chips fournies. Destin en option.
+sonnette de
+
+[invitation]
+dede joie: Paladin ! Jeudi, c'est la partie. La grande. Dix-sept ans qu'on cherche cet anneau. Il nous manque un joueur, et j'ai fait un dix-huit en pensant à vous.
+dede malice: On joue à la boutique, après la fermeture. On est jeudi. On est toujours jeudi, chez moi, dès que je baisse le rideau.
+> « Enfin, je pourrai rejouer un roi ! » = dede inquiet: Un roi ? Ah. C'est que… le roi, il est pris. Mais il reste un très joli personnage. Très… stable.
+> « Je ne connais pas les règles. » = dede gaie: Personne. On fait semblant depuis mille neuf cent quatre-vingt-dix-neuf.
+
+[porte]
+
+[retour]
+dede joie: Gérard ! … René, pardon. Mais avouez que vous vous êtes retourné.
+dede gaie: J'ai lancé un dé pour savoir si vous aviez faim. Il a roulé sous l'armoire. J'ai pris ça pour un oui.
+dede: Le nain vous salue. Il a ouvert un bureau. Il fait des anneaux sur mesure.
+dede malice: Asseyez-vous, paladin comptable. J'ai fait encadrer votre fiche. Il y a une tache de chips. C'est votre signature.
+dede gaie: On recommence jeudi. Une nouvelle partie. J'ai prévu quelque chose de court. Quinze ans, à peu près.
+
+[repas]
+dede servir: Des chips. Sel, vinaigre, et destin. Prenez-en une au hasard. … Oh. Paprika. Ça porte malheur, laissez.
+dede servir: Une pizza ! Je l'ai coupée en vingt. Tirez un numéro.
+dede servir: Des pâtes. Celles en forme de papillon. Elles font toujours plus de douze.
+dede servir: Un ragoût d'aubergiste. C'est du cassoulet. Mais si je dis « ragoût d'aubergiste », tout le monde en reprend.
+dede servir: Une salade. J'ai raté mon jet de sauvegarde contre le docteur.
+dede servir: Une potion de vigueur. C'est du chocolat chaud. Elle marche mieux que les vraies.
+
+[matin]
+dede gaie: Debout, aventurier ! Vous avez récupéré tous vos points de vie. Et une chips, là, sur la joue.
+dede malice: Vous avez dormi entre les figurines. Le dragon a veillé sur vous. Je l'ai retrouvé tourné vers la porte.
+dede: Vous avez parlé cette nuit. Vous avez dit : « Refusé, dossier incomplet. » Gérard ne dort jamais tout à fait.
+dede gaie: Bien dormi ? J'ai lancé un dé pour la météo. Dix-neuf ! … Il pleut. Mais il pleut très bien.
+dede tendresse: Le sac de couchage est à vous. J'ai mis votre nom dedans. À côté des neuf autres. C'est l'auberge, ici.
+
+[scene]
+== arrivee
+! place table
+dede joie: Entrez, entrez ! Baissez la voix, et le rideau ! Le monde extérieur peut bien attendre, il a l'habitude !
+kevin joie: OH ! C'est le héros ! Il est dans NOTRE salle ! Il a pas de temps de chargement !
+yuki joie: Un chevalier à table, à la lueur d'une lampe ! Il faut une double page ! Que personne ne bouge ! … Kévin, tu as bougé.
+maud las: Bonsoir. Kévin mange des chips au-dessus de ma fiche. Je le note, pour la suite. Il y aura une suite.
+ado malice: Salut, René. Je filme pas. Je regarde, c'est tout. Avec les yeux. C'est vintage.
+dede severe: Aventuriers ! Dix-sept ans que vous cherchez l'Anneau ! Ce soir, un héros vous rejoint !
+rene joie: Un roi ? Un paladin ? Un prince en exil ?
+dede inquiet: C'est-à-dire… Il ne reste qu'une fiche.
+*: Il vous tend un papier. Il y a une tache. « GÉRARD. Comptable. Force : quatre. Charme : trois. Rigueur : vingt-six. »
+> « Gérard… Il a une épée, au moins ? » -> epee
+> « Un homme qui paie ses dettes ! C'est donc un magicien ! » -> magicien
+> « Et si je refusais ? » -> refuse
+== epee
+dede: Une agrafeuse.
+maud malice: C'est la mienne. Je veux la retrouver.
+-> depart_jeu
+== magicien
+! lien dede 4
+dede rire: Il a compris le personnage en quatre secondes ! Moi, il m'a fallu une école de commerce !
+-> depart_jeu
+== refuse
+kevin: Tu peux pas refuser, c'est la quête principale ! T'as vu ? Y a même pas de bouton !
+
+== depart_jeu
+dede: Vous êtes devant la porte de la Montagne Noire. Un garde énorme vous barre la route. Il dit : « Nul ne passe sans… sans… »
+yuki: Sans courage ?
+kevin: Sans le mot de passe ?
+dede malice: « … Sans le formulaire B douze. »
+*: Tout le monde se tourne vers Gérard.
+> « Je l'ai. En trois exemplaires. » -> garde_trois
+> « Ce formulaire est périmé, mon ami. » -> garde_perime
+> « Et vous, avez-vous déclaré cette hallebarde ? » -> garde_hallebarde
+== garde_trois
+dede: Lancez le dé, Gérard. Il faut… dix. Ou plus.
+-> de_un
+== garde_perime
+dede joie: Oh, l'audace ! Lancez le dé. Dix ou plus, et il a honte.
+-> de_un
+== garde_hallebarde
+dede rire: Un contrôle ! Il contrôle le GARDE ! Dix ou plus, et il pleure !
+== de_un
+? secret:dede -> de_bleu
+! jeu de
+-> resultat_un
+== de_bleu
+*: Dédé fait glisser vers vous un dé bleu. Il ne vous regarde pas. Il a l'air de quelqu'un qui pense à la météo.
+! marque bleu
+! jeu de
+== resultat_un
+? jeu:3 -> un_critique
+? jeu:2 -> un_reussi
+-> un_rate
+== un_critique
+dede joie surpris: Le garde lit le formulaire. Il pâlit. Il signe. Il vous donne sa hallebarde, ses clés, et le numéro de sa mère.
+-> dragon
+== un_reussi
+dede gaie: Le garde lit tout. Même les petites lignes. Il s'essuie les yeux. « On ne m'avait jamais présenté un dossier aussi propre. » Il s'écarte.
+-> dragon
+== un_rate
+dede: Le garde refuse. Alors Gérard s'assoit, sort un stylo, et attend. Au bout de trois jours, le garde craque. Personne ne bat Gérard à l'attente.
+
+== dragon
+dede severe: Derrière la porte, il y a une grotte. Dans la grotte, un trésor. Sur le trésor… LE DRAGON.
+kevin peur: Je fais une roulade !
+yuki joie: Je crie mon nom, et le nom de mon attaque !
+maud: Mon elfe sait déjà comment ça finit. Elle s'assoit.
+ado: Je fais rien. Je regarde le dragon. Il a l'air triste, non ?
+dede surprise: … Dix-sept ans, et personne ne me l'avait demandé. Oui. Il est un peu triste.
+dede: Et Gérard, que fait-il ?
+> « Il demande à voir la comptabilité. » -> audit
+> « Il propose un échelonnement. » -> echelonne
+> « Il demande au dragon comment il va. » -> va
+== audit
+dede: Quatre siècles de pillages, et pas une facture. Le dragon transpire. Lancez !
+! jeu de
+? jeu:0 -> d_rate
+? jeu:1 -> d_rate
+-> d_reussi
+== echelonne
+dede: Le dragon n'a jamais entendu ce mot. Il se fait expliquer. Lancez, pour la pédagogie !
+! jeu de
+? jeu:0 -> d_rate
+? jeu:1 -> d_rate
+-> d_reussi
+== va
+! lien ado 5
+dede tristesse: Le dragon pose sa tête sur ses pattes. Il dit : « Vous êtes le premier. » … Lancez quand même. Pour la forme.
+! jeu de
+== d_reussi
+dede joie: Ça MARCHE ! Le dragon est redressé ! Fiscalement ! Il garde la grotte, il paie en trois fois, et il vous donne un calendrier !
+maud surprise: Celle-là, je ne l'avais pas vue venir. Je la recopie.
+-> signature
+== d_rate
+dede: Le dragon souffle. Tout brûle. Sauf Gérard, qui avait souscrit une assurance. Le dragon est tellement impressionné qu'il en prend une aussi.
+yuki rire: Un héros qui gagne grâce à une CLAUSE ! Au Japon, il aurait douze tomes !
+
+== signature
+dede: Le dragon veut bien signer. Mais il lui faut un stylo. Est-ce que quelqu'un, dans ce groupe, a un stylo ?
+*: Kévin met la main dans sa poche. Pas celle de son personnage. La sienne.
+kevin inquiet: J'ai… un objet de quête. Je l'ai depuis le collège. Il marche plus.
+ado surprise: C'est MON stylo.
+kevin peur: … Ouais.
+ado: Tu l'as GARDÉ ?
+kevin: Ça se jette pas, un objet de quête.
+> « Le dragon accepte ce stylo. Il en a les larmes aux yeux. » -> larmes
+> « Gérard regarde ailleurs. Il a une grande expérience. » -> ailleurs
+== larmes
+! lien kevin 4
+! lien ado 2
+dede gaie: Il signe avec. Et ça écrit ! Ne me demandez pas comment. C'est la magie du groupe.
+-> recharge
+== ailleurs
+! lien kevin 3
+! lien ado 4
+maud malice: Mon elfe aussi. Elle connaît ce chapitre par cœur.
+== recharge
+*: Zoé fouille dans son sac. Elle pose quelque chose devant Kévin, sans rien dire. C'est une recharge. Bleue.
+ado malice: Voilà. Maintenant, il marche. Tu fais quoi, avec ?
+kevin sonne: Je… Je sauvegarde.
+
+== nain
+dede: Bon. Vous sortez de la grotte. Il fait nuit. Vous rentrez à l'auberge. Dans un coin, comme toujours, il y a le nain. Il a la main dans la poche.
+kevin: Le nain, on s'en fiche, il est là depuis le début ! On cherche l'ANNEAU !
+yuki: On a fouillé la mer. On a fouillé la lune. Une fois, on a fouillé un poisson.
+> « Je vais m'asseoir à côté du nain. » -> assis
+> « Quelqu'un a-t-il déjà parlé à ce nain ? » -> parle
+== parle
+*: Kévin regarde Yuki. Yuki regarde Maud. Maud regarde Dédé. Dédé regarde son écran de maître du jeu, et il tremble un peu.
+dede: … Non. Jamais.
+== assis
+dede: Le nain vous voit. Il fait semblant de rien. Il est très mauvais, pour faire semblant.
+> « Bonsoir. Vous avez l'air d'attendre quelque chose. » -> bonsoir
+> « Je peux vous offrir un verre ? » -> verre
+> « Videz vos poches. » -> poches
+== poches
+! lien dede -2
+dede tristesse: Le nain se ferme comme une huître. Il a l'habitude, qu'on lui parle comme ça. … Essayez encore, paladin. S'il vous plaît.
+-> gentiment
+== verre
+! lien dede 2
+dede: Il prend une limonade. Il la boit très lentement. Personne ne lui avait jamais payé à boire. Dix-sept ans, à cette table-là.
+-> gentiment
+== bonsoir
+! lien dede 3
+dede: Le nain dit… « Oui. » Il dit : « Depuis un moment, déjà. »
+== gentiment
+rene: Mon ami. Auriez-vous vu un anneau ? Sans vouloir vous déranger.
+*: Dédé ne lance pas le dé. Pour ça, il n'y a pas de dé.
+dede joie: Le nain sourit. Il sort la main de sa poche. Il ouvre les doigts. « Ah, ça ? Fallait demander. »
+*: Silence. Une chips tombe.
+kevin surprise surpris: … QUOI ?
+yuki surprise: DIX-SEPT ANS ?
+maud: Il l'avait dans la POCHE ?
+dede rire: Depuis le premier jeudi ! Il attendait qu'on le lui demande gentiment ! Et c'est GÉRARD ! C'est le COMPTABLE !
+! applaudir
+
+== apres
+*: On rit longtemps. Et puis on rit moins. Kévin range un dé dans sa boîte, tout doucement.
+kevin tristesse: Alors… c'est fini ?
+dede tristesse: C'est fini. Oui. … Je n'avais rien préparé, pour après. Je n'ai jamais cru qu'il y aurait un après.
+? secret:yuki -> yuki_porte
+-> auberge
+== yuki_porte
+yuki inquiet: Dédé ? L'anneau… Est-ce qu'il permet de rentrer chez soi ? Et… de revenir, après ?
+dede tendresse: C'est un anneau, Yuki. C'est rond. Ça va dans les deux sens.
+*: Yuki regarde l'heure de là-bas. Elle sourit. Elle dit qu'elle va téléphoner à un chat.
+== auberge
+ado: Et les neuf ? Ceux qui dorment à l'auberge. Quelqu'un les a prévenus ?
+> « Gérard monte les réveiller. Un par un. » -> reveiller
+> « Leur chambre est payée, Gérard a vérifié. » -> chambre
+== reveiller
+! lien dede 6
+! lien ado 3
+dede: Il frappe à la première porte. Un barbare ouvre. Il est très, très reposé.
+-> message
+== chambre
+! lien dede 4
+dede: Pour l'éternité ? … C'est Gérard qui l'a payée ? Sur ses congés ? Oh, Gérard.
+== message
+*: Zoé pianote sur son téléphone. Un message. Il part loin. Il revient vite.
+ado joie: Il a répondu. Votre barbare. Celui du Canada. Il est au bureau. Il dit : « On l'a trouvé ? » Il dit : « Je prends ma hache. »
+*: Dédé se lève. Il va ranger une étagère. Elle était déjà rangée.
+
+== maud_fin
+maud: Dédé. Passe-moi un crayon. Un bon.
+*: Elle est allée chercher un livre, sur son étagère à elle. Il est tout blanc. Il n'a pas de titre.
+maud ?secret:maud: J'ai regardé vos têtes, à l'instant. C'était fini, et personne n'est parti. … Je crois que je peux dessiner la dernière case.
+maud ?!secret:maud: C'était fini, et personne n'est parti. Ça me donne une idée. Elle est simple. Elle tient dans une case.
+yuki tendresse: On peut rester ? On ne regardera pas. On sera juste là.
+maud: Restez. C'est exactement ça, le sujet.
+
+== fin
+! sortent kevin yuki maud ado
+kevin gaie: À jeudi, René ! Je sais que c'est pas jeudi ! On dit « à jeudi », c'est tout !
+dede tendresse: Tenez, paladin. C'est le bleu. Je le sors quand un gamin a eu une sale semaine. Vous, vous avez eu cinq sales siècles.
+! don de_bleu
+rene: Je ne m'en servirai que pour les autres.
+dede joie: C'est la règle. C'est la seule que je connaisse.
+dede gaie: Le sac de couchage est derrière le comptoir, à côté du dragon. Vous êtes à l'auberge, maintenant. Votre chambre est payée.

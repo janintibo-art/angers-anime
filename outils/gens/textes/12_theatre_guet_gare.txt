@@ -38,6 +38,7 @@ f clovis Votre adversaire, le jeune homme fluo ! Il a rendu les faux applaudisse
 f chute Une chute, Majesté ! Du haut des cintres ! Sans tapis ! Sans doublure ! Et personne n'a crié « bravo » ?
 f prison Emprisonné ! Au premier acte ou au dernier ? Ça change tout, Majesté. Au premier, on s'évade. Au dernier, on chante.
 f deguisement On me dit que vous passez d'un costume à l'autre en pleine rue ! Il me faut quatre habilleuses et une prière, pour ça !
+f soiree On vous a invité à dîner, chez… chez quelqu'un. … Pardon. C'est le mot « quelqu'un ». Dit simplement, comme ça, il me fait toujours pleurer.
 g+ Majesté ! Un cadeau, en coulisses ! C'est comme les fleurs, mais sans la carte du concurrent !
 g= Oh. C'est… un accessoire. Parfait. Il manque toujours un accessoire.
 g- Ah. Je crois que le public n'est pas prêt pour ça. Moi non plus.
@@ -90,6 +91,7 @@ s directeur Monsieur Rideau me l'a raconté. Il a cherché le mot « scandale »
 f theatre Votre soir, sur la scène… À un moment, vous vous êtes arrêté. J'avais le mot. Je l'ai gardé. Vous avez trouvé mieux.
 f bavard Vous avez soufflé un secret à voix haute. C'est mon métier, mais à l'envers.
 f evasion Vous vous êtes échappé, m'a-t-on dit. « Il s'enfuit, côté cour. » J'aurais soufflé : « à gauche, il y a une poubelle ».
+f soiree On vous a reçu à dîner. Et vous avez trouvé quoi dire ? Tout seul ? Même au fromage ? … Bien. C'est au fromage que les gens se taisent.
 g+ Pour le trou ? Il y a si peu de place, dans le trou… Je vais pousser le parapluie. Merci, Majesté.
 g= « Oh, comme c'est aimable. » C'est la réplique. Je la dis souvent. Là, je l'ai dite un peu mieux.
 g- Je ne trouve pas mes mots. C'est la première fois. Bravo.
@@ -144,6 +146,7 @@ f ecorcheurs Les Écorcheurs ! J'en avais fait des monstres de niveau deux. Vous
 f grimpe Escalade en armure lourde. C'est malus de six, ça ! Vous avez fait combien ? Un dix-huit naturel ?
 f evasion Vous avez échappé au Guet ! Jet de discrétion, en plaques ? C'est statistiquement une insulte.
 f prison Au cachot ! Il y avait un squelette dans le coin ? Il y a toujours un squelette dans le coin. Il avait une clé ?
+f soiree Un dîner en ville, sans fiche de personnage ! Vous avez fait combien, à votre jet de politesse ? Moi, chez ma tante, je fais toujours un.
 g+ Butin ! BUTIN ! Je lance pour savoir si je suis content. … Je m'en fiche, je suis content !
 g= Objet mystérieux. Il faudrait un sage pour l'identifier. En attendant, il cale la table.
 g- C'est maudit. Je le sens. Ça a une aura de tiroir du bas.
@@ -207,6 +210,7 @@ f ecorcheurs Vous avez affronté les Écorcheurs. Un contre six. On voit ça au 
 f sommet Vous êtes monté là-haut, seul, dans le vent. C'est une double page, ça. Sans texte. J'espère que vous n'avez pas parlé.
 f theatre Il paraît que votre discours a duré, et que personne n'a toussé. C'est qu'il était bien découpé.
 f vol L'épée de Dédé, vous l'avez décrochée. Il a pleuré dans ses chips. Je l'ai entendu à travers le mur. Ça ramollit, une chips.
+f soiree Vous avez dîné chez des gens, et vous y retournerez. Je ne vous dis pas la suite. Reprenez du dessert tant qu'il y en a, c'est tout.
 g+ … Je vais poser mon livre. Vous vous rendez compte de ce que je viens de dire ?
 g= Merci. Je le mets entre deux tomes, il tiendra la place.
 g- Ça laisse des traces. Reculez. Encore.
@@ -271,6 +275,7 @@ f guignolet On me parle de guignolet, et vous sentez la cerise. Je n'ai rien dit
 f voiture Une voiture fouillée par un homme né avant la roue de secours. Mon adjoint a dû s'asseoir.
 f impot Un impôt « à la main » ? Le trésorier de la mairie a demandé si vous donniez des cours.
 f grimpe Descendez des toits, un peu. Mes agents ont le torticolis. J'ai trois minerves en circulation.
+f soiree On me signale un roi qui dîne chez l'habitant. J'ai cherché l'article. Il n'y en a pas. J'ai cherché deux fois. … Il y avait du dessert ?
 g+ C'est… Officiellement, je ne peux pas accepter. Officieusement, je tourne le dos. Posez-le là. Merci.
 g= Je le mets aux objets trouvés. À côté de Bernard-Henri. Il sera content d'avoir de la visite.
 g- Je vais faire semblant de ne pas savoir ce que c'est. Parce que si je sais, j'ai trois formulaires.
@@ -329,6 +334,8 @@ f prison Alors, la cellule ? Vous avez pris laquelle ? La deux, elle a une vue. 
 f evasion Vous avez semé la Brigadière ! Elle était fâchée ? Un peu essoufflée ? Elle a parlé de moi ?
 f detrousse Les Écorcheurs vous ont fait les poches ? C'est des amis à moi, ça. Enfin, des amis. J'ai récupéré un bouton.
 f voiture Vous avez « visité » une voiture. Et l'autoradio ? Vous avez laissé l'autoradio ? Sire. SIRE.
+f soiree On vous a laissé entrer, vous êtes resté trois heures, et vous ressortez les poches VIDES ? Même pas une petite cuillère ? On reprend tout à zéro.
+f+ soiree Paraît que vous êtes reparti de ce dîner avec la soupière, la louche et le buffet. C'est faux ? … Dommage. J'avais un acheteur.
 g+ Vous me DONNEZ ça ? Sans que je tourne le dos ? C'est troublant. J'ai envie de vous le voler quand même.
 g= C'est noté. Je le mets dans la manche des sentiments. La gauche.
 g- Remballez. Un truc pareil, je ne le mettrais même pas dans la main de quelqu'un d'autre.
@@ -389,6 +396,8 @@ f fraude Vous fraudez le TRAM ? Je vous adore. Montez, celle-ci, elle est pour m
 f voiture Vous fouillez les voitures des autres ? Alors que je suis LÀ ? Garée ? Avec la lumière ? Je suis blessée, sire.
 f evasion Le Guet vous poursuivait, vous êtes passé devant moi. J'ai fait un créneau. Très lent. Ils sont toujours derrière.
 f chute J'ai entendu un bruit de tôle, j'ai crié « c'est pas moi ! ». C'était vous. Vous tombiez. J'étais soulagée.
+f soiree Alors, on dîne en ville, et on rentre à PIED ? Mais appelez-moi ! Je vous attends en double file, moteur tournant, jusqu'au digestif !
+f+ soiree On m'a dit que vous aviez cassé neuf chaises, à ce dîner ! J'en ai pris deux en course ce matin. Elles ne parlaient que de vous.
 g+ Oh, sire ! Un pourboire, je sais faire. Un CADEAU, je sais pas. On met les mains où ?
 g= C'est mignon ! Je l'accroche au rétro. Je vois déjà plus rien, alors.
 g- Vous savez que je peux vous laisser au bord de la rocade ? Avec ce truc ?
@@ -446,6 +455,7 @@ f fraude Vous avez voyagé sans titre, Monsieur. Je devrais vous gronder. Mais v
 f malaise Une perte de connaissance sur la voie publique. Au nom de toutes les voies, Monsieur, je vous présente nos excuses.
 f aumone Vous faites la manche, Monsieur ? J'ai fait un petit écriteau, au guichet : « Une pièce pour le roi, il est en correspondance. »
 f papiers Vos papiers sont arrivés ! Avec cinq siècles et demi de retard. On fait mieux, mais c'est honorable.
+f soiree On vous attendait pour dîner, un soir. J'espère que vous étiez à l'heure. Sinon, dites-leur que c'est de ma faute. Je m'excuse déjà.
 g+ Oh, Monsieur… On m'offre surtout des réclamations. Je… Pardon. Je vais m'asseoir sur un banc de deuxième classe.
 g= Je vous remercie. Je l'enregistre en bagage accompagné.
 g- Monsieur, « tout colis suspect sera détruit ». Je ne veux pas en arriver là. Reprenez-le.

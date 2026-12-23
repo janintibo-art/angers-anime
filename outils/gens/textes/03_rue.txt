@@ -48,6 +48,8 @@ f+ sommet Là-haut, on dit que vous avez pondu. Je ne les ai pas crus. Pas enti�
 f papiers Des papiers d'identité ? Avec votre photo ? Dites-moi qu'il n'y avait pas de pigeon sur le rebord.
 f evasion Le Guet vous courait après. Les pigeons vous ont vu passer sous le porche. Ils n'ont rien dit. C'est un geste.
 f aumone Vous demandez la pièce, maintenant. Penchez la tête, faites « crou », ça double la recette.
+f soiree Vous avez dîné chez quelqu'un. Ils étaient sur le rebord de la fenêtre. Leur rapport tient en un mot : miettes. Avec un reproche dedans.
+f+ soiree On dit qu'à ce dîner, quarante pigeons ont servi à table, en gilet. C'est faux. Ils n'ont pas de gilet.
 g+ Oh. Maurice regarde ailleurs, il est ému. C'est très rare, chez un officier.
 g= Je l'inspecte d'abord. Pas de micro… pas de graine… C'est peut-être un vrai cadeau.
 g- Vous voulez les vexer ? Rangez ça. Doucement. Souriez à la gouttière.
@@ -117,6 +119,7 @@ f aumone Vous demandez la pièce en parlant. Quel travail. Essayez immobile, le 
 f clovis Le grand Clovis est tombé. J'ai applaudi. Une fois. D'une main. À l'intérieur.
 f grimpe On me dit que vous grimpez aux statues. Prévenez, simplement. Je me préparerai.
 f impot Vous avez vidé les poches d'un passant, devant moi. Et vous avez laissé mon chapeau. J'ai apprécié.
+f soiree Vous êtes resté assis tout un dîner, m'a-t-on dit. À la même place. Pendant des heures. Et vous disiez que c'était difficile.
 g+ Posez-le là, dans la main. Fermez les doigts. Voilà. Maintenant, tout le monde croira qu'il a été sculpté.
 g= Merci. Je le regarderai quand on m'aura rentré.
 g- Vous venez de déposer ça sur un monument historique. Reprenez-le discrètement.
@@ -191,6 +194,7 @@ f voiture Vous avez fouillé une voiture qui n'était pas à vous. Et elle étai
 f guignolet Du guignolet, sur la voie publique ! Il y a un arrêté. Je le sais, je l'ai demandé, relu et apporté.
 f prison On vous a enfermé. J'ai dormi comme un nouveau-né. Puis j'ai entendu dire que vous chantiez dans la cellule.
 f coup Vous frappez les gens sans prévenir le voisinage. Le minimum, c'est un mot dans l'ascenseur.
+f soiree On vous reçoit à dîner, le soir, avec de la lumière et des rires ! J'ai mesuré les rires depuis le trottoir, monsieur. Il y en avait de trop.
 g+ Pour moi ? Sans contrepartie ? Je vais devoir créer une association pour ça.
 g= Merci. Je vérifie seulement que ce n'est ni sonore ni volant.
 g- Ceci est exactement l'objet de ma pétition numéro neuf.
@@ -264,6 +268,7 @@ f prison La prison ! Beaucoup de grands hommes y sont passés. C'est excellent p
 f papiers Vous avez une carte d'identité ! Donc vous votez ! Mon cher, mon très cher, asseyez-vous.
 f aumone Vous demandez de l'argent aux gens, dans la rue, avec le sourire. Il n'y a que l'affiche qui nous sépare.
 f bavard Vous avez laissé fuiter un secret. En politique, on appelle ça une stratégie.
+f soiree On vous invite à table ! Sans tract, sans discours, sans ballon ! Dites-moi comment. Moi, on m'offre un verre d'eau, et sur le paillasson.
 g+ Un cadeau ! Officiellement, je le refuse. Officieusement, tenez-le bien droit, qu'on voie l'étiquette.
 g= Je le reçois avec une émotion que je définirai plus tard.
 g- Ah. Je le transmettrai à mes adversaires, avec vos amitiés.

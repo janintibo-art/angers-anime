@@ -1,0 +1,198 @@
+@ barnabe | chez_barnabe | Le concert de palier | 32 | chez Barnabé
+invites clotilde edith igor
+adresse Près des Lices, la porte bleue sous les volets bleus. Vous l'entendrez avant de la voir.
+carton CONCERT ! / Entrée libre ! Sortie aussi, mais ce serait dommage ! / Bouchons d'oreilles au vestiaire.
+sonnette tuba
+
+[invitation]
+barnabe joie: DITES ! Ce soir, je donne un concert ! Sur mon palier ! Il me manque un homme au triangle ! Vous avez déjà tapé sur quelque chose de petit ?
+barnabe gaie: La porte bleue, derrière les Lices ! Si vous ne trouvez pas, fermez les yeux et suivez les vitres qui tremblent !
+> « J'ai commandé des armées. Un triangle, c'est nouveau. » = barnabe joie: Un POIREAU ? Non, pas de poireau, il y aura des chips ! À CE SOIR !
+> « Je serai là. Dans la discrétion. » = barnabe: Dans la direction ? Ah non, c'est moi qui dirige ! Mais vous serez premier triangle !
+
+[porte]
+barnabe: IL Y A QUELQU'UN ? Non ? Ah, j'avais cru ! Bon, JE REPRENDS AU DÉBUT !
+barnabe gaie: PAS MAINTENANT ! Je suis au milieu d'un la ! Il est très long !
+barnabe: C'est pour la pétition ? J'ai DÉJÀ signé !
+
+[retour]
+barnabe joie: LE TRIANGLE ! Mon triangle est là ! … Pardon. Je vais le dire moins fort. Le triangle.
+barnabe gaie: Vous tombez pile sur un silence. Je le réussis, maintenant. J'en tiens quatre mesures.
+barnabe malice: Entrez, elle vient de partir. Elle a oublié sa tasse. Exprès, je crois. C'est la troisième.
+barnabe gaie: Madame Palissade a tapé au plafond. J'ai répondu. Elle a retapé. C'est très beau, on en est au refrain.
+barnabe: Asseyez-vous sur Marcelle. Non ! À CÔTÉ ! À côté de Marcelle.
+
+[repas]
+barnabe servir: Un sandwich ! Je l'ai fait au jambon, au beurre, et en si bémol !
+barnabe servir: Une soupe de pois cassés ! Cassés en deux temps, trois mouvements !
+barnabe servir: Des spaghettis ! Cuits douze minutes ! C'est exactement une ouverture et deux polkas !
+barnabe servir: Du poulet rôti ! Il chante, dans le four ! Écoutez-le ! Il a une belle voix de tête !
+barnabe servir: Un flan ! Quand je joue un sol, il tremble ! Regardez ! … Il a le rythme, ce flan.
+barnabe servir: Du thé et des biscuits. C'est Clotilde qui les a faits. Ils ne croustillent pas. Elle a trouvé une recette silencieuse.
+
+[matin]
+barnabe gaie: Bonjour… Vous avez vu ? J'ai dit bonjour tout bas. Attendez, ça me démange… BONJOUR ! Ah. Ça va mieux.
+barnabe malice: Vous ronflez en fa. J'ai fait la basse, dans mon lit, tout doucement. On a tenu deux heures.
+barnabe gaie: Il est sept heures ! En face, sa lumière est allumée ! Elle a levé sa tasse ! J'ai levé la cafetière !
+barnabe: Les matelas du mur, c'est pour le bruit. Celui du sol, c'est pour vous. Un jour, j'ai confondu. J'ai dormi debout.
+barnabe gaie: Madame Palissade a glissé un mot sous la porte. « Le roi ronfle. Très bien. » Très bien, c'est souligné !
+
+[rythme]
+0.0 barnabe joie: Attention ! Trois, quatre ! … Ah non, c'est une valse. Un, deux, trois !
+
+[scene]
+== arrivee
+barnabe joie content: LE VOILÀ ! Entrez ! Entrez dans la caisse de résonance !
+*: Des matelas partout sur les murs. Des boîtes à œufs au plafond. Dans le meilleur fauteuil, avec un coussin et un plaid, il y a un tuba.
+barnabe gaie: Je vous présente Marcelle ! Elle a eu froid, ce matin ! Elle a fait un petit « prout », excusez-la !
+edith severe: Je suis ici à titre de plaignante. J'ai pris le premier rang pour mieux souffrir. Et j'ai mon enregistreur. Pour les PREUVES.
+barnabe joie: Et voici Madame Palissade, ma plus fidèle ! Elle a apporté de quoi NOUS ENREGISTRER !
+edith colere: Ce n'est pas… ! Il le fait exprès. Je suis sûre qu'il le fait exprès.
+igor severe: Igor est là pour tourner les pages.
+rene curieux: Il y a des pages ?
+igor: Non. C'est très reposant.
+*: Près de la fenêtre, quelqu'un a dit quelque chose. Enfin, peut-être. Un rideau a bougé.
+clotilde: Bonsoir. J'ai traversé la rue.
+barnabe surprise: PARDON ?
+clotilde: J'ai dit : j'ai traversé la rue. Pour vous.
+barnabe: LA GRUE ? QUELLE GRUE ?
+> « Elle est venue vous écouter, Barnabé ! » -> traduit
+> « Il a dit : quelle robe. » -> robe
+> Ne rien dire. Regarder Barnabé dans les yeux. ?secret:barnabe -> regard
+== traduit
+! lien clotilde 3
+barnabe surprise: M'ÉCOUTER ? De si près ? Mais… Mais d'habitude, il y a une rue entre nous ! C'est ce qui rend ma musique supportable !
+-> triangle
+== robe
+! lien clotilde 4
+! lien barnabe 2
+clotilde joie: Il a dit ça ? Oh. C'est ma robe des inventaires.
+barnabe inquiet: HEIN ? Non, moi, j'ai parlé d'une… Oui. Voilà. Très belle robe. TRÈS BELLE GRUE.
+-> triangle
+== regard
+! lien barnabe 3
+*: Barnabé soutient votre regard une seconde. Il devient rouge comme un cuivre au soleil.
+barnabe malice: IL FAIT CHAUD, NON ? Il fait très chaud. Passons à la musique !
+
+== triangle
+barnabe tendresse: Tenez. C'est pour vous. À l'école, il restait le tuba ou le triangle. J'ai pris le tuba. Mais le triangle, il était si petit… je l'ai pris aussi.
+barnabe: Cinquante ans qu'il attend quelqu'un. La maîtresse n'a jamais rien vu. Elle croit que c'est un chat.
+rene surprise: Barnabé, je n'ai jamais joué que du… de rien, en fait. J'écoutais.
+barnabe joie: Alors vous êtes PRÊT ! C'est l'essentiel de l'instrument !
+> « Donnez-moi la mesure, maître. » -> mesure
+> « Et si je me trompe ? » -> trompe
+== trompe
+igor: On ne se trompe pas, au triangle. On surprend.
+== mesure
+barnabe gaie: C'est une valse ! « La Valse du palier » ! Moi, je fais « pom ». Vous, vous faites « ding », quand la petite lumière arrive au bout. Voilà. C'est immense.
+edith: Il est vingt heures quatre. Je note l'heure de l'infraction.
+! jeu rythme
+? jeu:3 -> valse_bien
+? jeu:2 -> valse_moyen
+-> valse_mal
+== valse_bien
+! lien barnabe 4
+! lien edith 2
+*: La dernière note reste en l'air. Personne n'ose la décrocher.
+igor joie: Igor a la chair de poule. Sur une seule jambe. L'autre n'aime pas le tuba.
+edith tristesse: … Vous étiez en mesure. C'est inadmissible.
+-> doux
+== valse_moyen
+! lien barnabe 3
+barnabe joie: BRAVO ! Il y a eu trois « ding » qui sont partis se promener, mais ils sont revenus ! C'est ce qu'on demande aux enfants, non ?
+-> doux
+== valse_mal
+! lien barnabe 2
+! lien igor 2
+igor malice: Igor n'avait jamais entendu ça. Igor se sent beaucoup mieux. Il va peut-être rechanter.
+barnabe joie: C'était LIBRE ! C'était du JAZZ ! Madame Palissade, vous avez vu ? Il a joué du JAZZ, chez vous, au-dessus !
+
+== doux
+barnabe inquiet: Bon. Maintenant, il reste un morceau. Il est très court. Il fait… une note.
+*: Il a parlé plus bas. Personne ne l'a remarqué, sauf tout le monde.
+barnabe ?dit:barnabe:doux: C'est vous qui me l'aviez conseillé. Une seule note, très doucement. Je la travaille depuis. J'ai cassé une vitre, mais tout doucement.
+barnabe ?!dit:barnabe:doux: C'est la troisième note de la valse. On m'a dit que je l'avais sautée, un jeudi. Je voudrais la rendre. Mais doucement. Et doucement, je ne sais pas faire.
+> « Respirez comme pour dire un secret. » -> secret
+> « Ne regardez pas la fenêtre. Elle n'y est plus. » -> fenetre
+> « Laissez Marcelle parler la première. » -> marcelle
+== secret
+! lien barnabe 3
+barnabe: Un secret… Oui. J'en ai un tout prêt.
+-> note_douce
+== fenetre
+! lien barnabe 4
+! lien clotilde 3
+*: Il cherche la fenêtre d'en face, par habitude. Il y a une tasse, un rideau, et personne. Alors il se retourne.
+-> note_douce
+== marcelle
+! lien barnabe 2
+*: Il pose l'oreille contre le pavillon. Il hoche la tête. Il lui dit : « D'accord. Mais si tu ris, je m'arrête. »
+== note_douce
+! son note_douce
+*: Une note. Ronde, basse, pas plus forte qu'une porte qu'on referme sur un enfant qui dort.
+*: Édith a oublié d'appuyer sur son bouton.
+clotilde: C'était beau.
+*: Vous n'avez rien entendu. Igor non plus. Vous l'avez lu sur ses lèvres.
+barnabe tendresse: Merci.
+*: Un temps.
+edith surprise: … Il a RÉPONDU.
+igor surprise: Il a entendu ÇA ?
+? trahi:barnabe -> entend_su
+> « Ce sont les vibrations, madame. » -> couvre
+> « Oui. Il entend tout. Depuis toujours. » ?secret:barnabe -> avoue_roi
+> « Barnabé. Je crois que c'est le moment. » -> moment
+== entend_su
+edith: Mais… On me l'avait dit, et je ne l'avais pas cru. Je croyais que c'était une rumeur. J'ai même signé contre.
+-> avoue
+== couvre
+! lien barnabe 3
+barnabe: C'est gentil, René. Mais non. Pas ce soir.
+-> avoue
+== avoue_roi
+! lien barnabe -1
+barnabe: Vous l'avez dit avant moi. … C'est un peu tôt, dans la mesure. Mais c'est la bonne note.
+-> avoue
+== moment
+! lien barnabe 4
+*: Il hoche la tête. Il enlève sa casquette de fanfare. Dessous, il est beaucoup plus petit.
+== avoue
+! place pres
+barnabe tristesse: J'entends très bien. J'ai toujours très bien entendu. Quand on est sourd, on ne vous demande pas de vous taire.
+clotilde surprise: Alors… tous ces soirs. Quand je vous disais « bonsoir ». Et que vous répondiez qu'il restait du café.
+barnabe: J'avais compris « bonsoir ». Je répondais autre chose. Pour que vous recommenciez.
+*: Clotilde rougit. On dirait que toutes les stations du tram se sont allumées en même temps.
+clotilde ?secret:clotilde: « Prochain arrêt… » Pardon. C'est nerveux.
+edith colere: QUATRE ANS ! Quatre ans que je crie ! Dans un MÉGAPHONE ! Et il entendait !
+barnabe malice: Tout, madame Palissade. Même le dimanche. Quand je ne suis pas là, et que quelqu'un me repasse.
+*: Édith ouvre la bouche. Elle la referme. Elle range son enregistreur, très lentement, comme on range un mouchoir.
+edith inquiet: … C'était pour les preuves.
+barnabe tendresse: Bien sûr. Moi aussi, j'aime bien les preuves.
+
+== petition
+> « Et cette pétition, madame, qu'en fait-on ? » -> papier
+> « Barnabé, un bis ! » -> bis
+== bis
+barnabe joie: UN BIS ? … un bis ?
+clotilde: Un bis.
+edith: Attendez. Il faut d'abord régler la question des papiers.
+== papier
+*: Édith sort la pétition. Quarante-deux signatures. Elle prend un stylo. Elle ajoute deux lettres, tout au début.
+edith severe: « Répétition contre… » Non. Je raye « contre ». « Répétition. Tous les jeudis. Seize heures. » Voilà. C'est réglementaire.
+barnabe surprise: Mais… c'est ce que j'avais compris depuis le début !
+igor joie: Quarante-deux signatures. C'est la première fois qu'un concert de Barnabé affiche complet.
+! applaudir
+clotilde joie: BRAVO !
+*: Elle l'a crié. Tout le monde s'est tourné vers elle. Dans la rue, un chien a levé la tête. Il y aura une deuxième plaque.
+
+== fin
+! sortent edith igor
+edith gaie: Je redescends. Et je vous préviens : demain, à six heures, si je n'entends rien, je porte plainte.
+! sort clotilde
+clotilde: Je retraverse la rue. … Je laisserai la fenêtre ouverte. Il ne fera pas froid.
+barnabe tendresse: Vous avez entendu ? Elle a dit qu'il ne ferait pas froid. En décembre.
+! renouer barnabe clotilde 9
+! renouer barnabe edith 2
+! don triangle
+barnabe joie: Le triangle est à vous ! Et cette fois, je le dis à la maîtresse !
+rene: Je le garderai avec ma couronne. C'est à peu près le même métal, et il sonne plus juste.
+barnabe gaie: Et si vous voulez dormir ici, choisissez un mur ! Ils sont tous très confortables !

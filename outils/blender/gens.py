@@ -91,3 +91,5 @@ GENS = {
     "domitille": dict(peau=0xF5D2B4, haut=0xF6F0DC, bas=0xEDE6CE, cheveux=0xC88A3A, coupe="natte", chapeau="voile", accent=0xE8A83A, accent2=0xE6EAEE, motif=[4, 1, 0, 1], motif_a=0xC8A86A, sorte_col="sans", ample=0.8, enfumoir=0x8A4A2E, gants=0xE8A83A, bottes=0.30, chaussure=0x8A6A3A,
                       buste=0.5, carrure=0.2, iris=0x7A5A1E, oeil=[0.27, 0.27, -0.03, 0.42], teint=[0.5, 0.1, 0.7, 0], cils=0.7, humeur="gaie"),
 }
+# Chez lui, Barnabé pose Marcelle dans le bon fauteuil : le même homme, les bras vides.
+GENS["barnabe_libre"] = {cle: v for cle, v in GENS["barnabe"].items() if cle != "tuba"}
