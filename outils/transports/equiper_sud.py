@@ -29,9 +29,9 @@ PANNEAUX = [("LES PONTS-DE-CÉ", 2142, 2560, False), ("ANGERS", 2142, 2560, Fals
 
 # Les lieux du sud : nom, x, z, hauteur de l'étiquette.
 REPERES = [
-    ["La Roseraie", 150, 2905, 9], ["Église de la Madeleine", 1434, 1238, 40], ["Pont Bourguignon", 2088.4, 4421, 6], ["Église Saint-Aubin", 2148, 4537, 34],
-    ["Château des Ponts-de-Cé", 2280, 5031, 30], ["Pont Dumnacus", 2438, 5474, 6], ["Église Saint-Maurille", 2368, 6072, 34], ["Pont du Louet", 2398, 6587, 6],
-    ["Église d'Érigné", 1633, 7808, 32], ["La Roche de Mûrs", 781, 7413, 30],
+    ["La Roseraie", 150, 2905, 9], ["Église de la Madeleine", 1434, 1238, 60], ["Pont Bourguignon", 2088.4, 4421, 6], ["Église Saint-Aubin", 2148, 4537, 39],
+    ["Château des Ponts-de-Cé", 2280, 5031, 27], ["Pont Dumnacus", 2438, 5474, 6], ["Église Saint-Maurille", 2368, 6072, 46], ["Pont du Louet", 2398, 6587, 6],
+    ["Église d'Érigné", 1633, 7808, 39], ["La Roche de Mûrs", 781, 7413, 30],
 ]
 
 
@@ -106,6 +106,51 @@ def balayages(trajets, rails):
     return res
 
 
+def est_une_cloture(p):
+    """Une haie, un muret ou un parapet : cela se coupe pour laisser passer. Une maison, jamais."""
+    return p[3] < 2.6 or (p[1] in fr.cv.HAIES and p[3] < 3.7)
+
+
+def degager(d, ou, passages, index_passages, retires, murs):
+    """Retire d'un morceau de ville ce qui barre la route ; rend le nombre de sortes de choses touchées.
+
+    retires et murs tiennent le compte de tout ce qui a été ôté, et des murs de maisons que la route frôle."""
+    combien = 0
+    for sorte in list(d["objets"]):
+        if sorte in fr.A_PART:
+            continue
+        gardes = [o for o in d["objets"][sorte] if len(index_passages.query(forme(sorte, o), predicate="intersects")) == 0]
+        if len(gardes) != len(d["objets"][sorte]):
+            retires[sorte] = retires.get(sorte, 0) + len(d["objets"][sorte]) - len(gardes)
+            combien += 1
+            d["objets"][sorte] = gardes
+    for sorte, rayon in (("arbres", 0.35), ("vegetation", 0.55)):
+        gardes = [a for a in d[sorte] if len(index_passages.query(Point(a[0], a[1]).buffer(rayon * a[2]), predicate="intersects")) == 0]
+        if len(gardes) != len(d[sorte]):
+            retires[sorte] = retires.get(sorte, 0) + len(d[sorte]) - len(gardes)
+            combien += 1
+            d[sorte] = gardes
+    gardes = []
+    for p in d["prismes"]:
+        accroche = 0.0
+        if p[0] == "b" and p[2] < 2.8 and p[3] > 0.3:
+            mur = Polygon(list(zip(p[4][0][0::2], p[4][0][1::2]))).buffer(0)
+            accroche = max((passages[i].intersection(mur).area for i in index_passages.query(mur, predicate="intersects")), default=0)
+        if accroche > 0.02 and est_une_cloture(p):
+            # La route passe, le reste demeure.
+            retires["muret"] = retires.get("muret", 0) + 1
+            combien += 1
+            for q in fr.cv.polygones(mur.difference(unary_union([passages[i] for i in index_passages.query(mur, predicate="intersects")]).buffer(0.25))):
+                if q.area > 0.3:
+                    gardes.append(p[:4] + list(fr.cv.anneaux_et_triangles(q)) + p[6:8])
+            continue
+        if accroche > 0.05:
+            murs.append("%s %s haut %.1f sur %.2f m²" % (ou, [round(c) for c in mur.centroid.coords[0]], p[3], accroche))
+        gardes.append(p)
+    d["prismes"] = gardes
+    return combien
+
+
 class Terrain(ps.Terrain):
     """Ce qui empêche de poser quelque chose autour d'un arrêt : le carré, ses voisins et le bord du centre."""
 
@@ -169,47 +214,11 @@ def main():
     traverses = sorted({fs.carre_de(g.centroid.x, g.centroid.y) for g in passages})
     retires, murs = {}, []
 
-    def degager(d, ou):
-        combien = 0
-        for sorte in list(d["objets"]):
-            if sorte in fr.A_PART:
-                continue
-            gardes = [o for o in d["objets"][sorte] if len(index_passages.query(forme(sorte, o), predicate="intersects")) == 0]
-            if len(gardes) != len(d["objets"][sorte]):
-                retires[sorte] = retires.get(sorte, 0) + len(d["objets"][sorte]) - len(gardes)
-                combien += 1
-                d["objets"][sorte] = gardes
-        for sorte, rayon in (("arbres", 0.35), ("vegetation", 0.55)):
-            gardes = [a for a in d[sorte] if len(index_passages.query(Point(a[0], a[1]).buffer(rayon * a[2]), predicate="intersects")) == 0]
-            if len(gardes) != len(d[sorte]):
-                retires[sorte] = retires.get(sorte, 0) + len(d[sorte]) - len(gardes)
-                combien += 1
-                d[sorte] = gardes
-        gardes = []
-        for p in d["prismes"]:
-            accroche = 0.0
-            if p[0] == "b" and p[2] < 2.8 and p[3] > 0.3:
-                mur = Polygon(list(zip(p[4][0][0::2], p[4][0][1::2]))).buffer(0)
-                accroche = max((passages[i].intersection(mur).area for i in index_passages.query(mur, predicate="intersects")), default=0)
-            if accroche > 0.02 and p[3] < 2.6:
-                # Une clôture ou un parapet : la route passe, le reste demeure.
-                retires["muret"] = retires.get("muret", 0) + 1
-                combien += 1
-                for q in fr.cv.polygones(mur.difference(unary_union([passages[i] for i in index_passages.query(mur, predicate="intersects")]).buffer(0.25))):
-                    if q.area > 0.3:
-                        gardes.append(p[:4] + list(fr.cv.anneaux_et_triangles(q)) + p[6:8])
-                continue
-            if accroche > 0.05:
-                murs.append("%s %s haut %.1f sur %.2f m²" % (ou, [round(c) for c in mur.centroid.coords[0]], p[3], accroche))
-            gardes.append(p)
-        d["prismes"] = gardes
-        return combien
-
     for i, j in traverses:
         d = paquet.carre(i, j)
-        if d and degager(d, "%d_%d" % (i, j)):
+        if d and degager(d, "%d_%d" % (i, j), passages, index_passages, retires, murs):
             paquet.change(i, j)
-    degager(ville, "centre")
+    degager(ville, "centre", passages, index_passages, retires, murs)
     print("retirés de la route :", retires)
     print("murs accrochés :", len(murs))
     for m in murs:

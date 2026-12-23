@@ -17,6 +17,10 @@ const PIED := 0.03
 const TRANSPORTS := {"poteau_bus": "transport_poteau_bus", "distributeur": "transport_distributeur", "borne_taxi": "transport_borne_taxi"}
 const COULEUR_BUS := 0x2F6F8F
 const VOITURES := ["voiture_citadine", "voiture_berline", "voiture_utilitaire"]
+## Les terrasses des cafés : la couleur du parasol et celle des chaises. Le quatrième nombre d'une terrasse choisit les
+## siennes ; à partir de dix, c'est un guéridon contre la façade (outils/commerces/poser_terrasses.py).
+const TOILES := [[0xD94F4F, 0x3A6B8C], [0x2F6B4F, 0xB8743C], [0x2E4F8C, 0xD9A441], [0xD98A2B, 0x5A3A2A], [0x7A2F4A, 0x8A8F7A]]
+const GUERIDON := 10
 
 var mat: ShaderMaterial
 var _mat_voitures: ShaderMaterial
@@ -219,6 +223,12 @@ func preparer() -> void:
 		if maillage == null:
 			maillage = (modele[0] as Tas).maillage(true)
 		_prets[type_] = [maillage, modele[1], modele[2]]
+	for k in TOILES.size():
+		var toile := c(TOILES[k][0])
+		var teintes := {c(TOILES[0][0]): toile, _ombre(c(TOILES[0][0])): _ombre(toile), c(TOILES[0][1]): c(TOILES[k][1])}
+		for genre in [["terrasse", 0, Vector3(3.2, 1.0, 1.0)], ["gueridon", GUERIDON, Vector3(1.4, 0.8, 0.6)]]:
+			var maillage: Mesh = Modeles.maillage("mobilier_" + String(genre[0]), teintes) if reglages.get("modeles_blender", true) else null
+			_prets["terrasse_%d" % (k + int(genre[1]))] = [maillage if maillage else _prets["terrasse"][0], _boite(genre[2]), (genre[2] as Vector3).y * 0.5]
 	if Modeles.existe("voiture_citadine"):
 		for genre in VOITURES:
 			_prets[genre] = [Modeles.vehicule(genre)]
@@ -231,6 +241,25 @@ func preparer() -> void:
 	Arbres.preparer()
 
 
+## Le dessous d'une toile, à l'ombre (outils/blender/mobilier.py).
+static func _ombre(couleur: Color) -> Color:
+	return Color(couleur.r * 0.8, couleur.g * 0.8, couleur.b * 0.8, couleur.a)
+
+
+## Une sorte de terrasse par couleur de toile.
+static func _par_toile(objets: Dictionary) -> Dictionary:
+	if not objets.has("terrasse"):
+		return objets
+	var res := objets.duplicate()
+	res.erase("terrasse")
+	for o in objets["terrasse"]:
+		var sorte := "terrasse_%d" % (int(o[3]) if (o as Array).size() > 3 else 0)
+		if not res.has(sorte):
+			res[sorte] = []
+		(res[sorte] as Array).append(o)
+	return res
+
+
 var _toit_abribus := _boite(Vector3(3.4, 0.12, 1.6))
 
 
@@ -238,7 +267,7 @@ var _toit_abribus := _boite(Vector3(3.4, 0.12, 1.6))
 func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
 	preparer()
 	var distance: float = reglages.get("distance_objets", 300.0)
-	var objets: Dictionary = donnees.get("objets", {})
+	var objets := _par_toile(donnees.get("objets", {}))
 	var corps := StaticBody3D.new()
 	corps.name = "MobilierCollision"
 	corps.collision_layer = 1
@@ -265,7 +294,7 @@ func poser(racine: Node3D, donnees: Dictionary, coin := Vector2.ZERO) -> void:
 			if type_ == "voiture_garee":
 				# Les quatre roues sur la chaussée, même en côte.
 				b = Relief.assiette(b, o[0], o[1])
-			elif type_ == "abribus" or type_ == "terrasse":
+			elif type_ == "abribus" or (type_ as String).begins_with("terrasse"):
 				sol = Relief.sous(o[0], o[1], 1.2)
 			var t := Transform3D(b, Vector3(o[0], sol + PIED, o[1]))
 			transfos.append(t)

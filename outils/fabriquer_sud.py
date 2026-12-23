@@ -1,7 +1,9 @@
 """Fabrique les quartiers du sud, de la gare jusqu'à Mûrs-Érigné : donnees/sud.bin.
 
-Utilisation : python3 outils/fabriquer_sud.py dossier_brut donnees/angers_centre.json donnees/sud.bin
-Le dossier brut vient de `telecharger_overture.py dossier sud`.
+Utilisation : python3 outils/fabriquer_sud.py dossier_brut dossier_ign donnees/angers_centre.json donnees/sud.bin
+Le dossier brut vient de `telecharger_overture.py dossier sud`, le dossier IGN de `ign/telecharger_plan.py`
+et `ign/telecharger_images.py` : les hauteurs, les toits et l'âge des maisons (voir ign/batir.py). Il contient
+aussi arbres.npz et clotures.npz, que `ign/relever_arbres.py` et `ign/relever_clotures.py` en tirent.
 Pour ne refaire que quelques blocs de 640 m : `--garder=dossier` range chaque bloc calculé, et
 `--bloc=colonne,rang` (à répéter) ne recalcule que ceux-là, les autres étant relus.
 Dépendances : pip install shapely mapbox_earcut numpy compas_cgal zstandard
@@ -22,21 +24,25 @@ import struct
 import sys
 from multiprocessing import Pool
 
-import mapbox_earcut as earcut
-import numpy as np
 import zstandard
-from compas_cgal import straight_skeleton_2 as squelette
 from shapely import wkt as swkt
-from shapely.affinity import rotate
+from shapely.affinity import rotate, translate
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
-from shapely.geometry.polygon import orient
 from shapely.ops import linemerge, polygonize, substring, unary_union
 from shapely.prepared import prep
 from shapely.strtree import STRtree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ign"))
+import batir  # noqa: E402
+import campagne  # noqa: E402
 import construire_ville as cv  # noqa: E402
 import monuments_sud as monuments  # noqa: E402
+import numpy as np  # noqa: E402
+import planter  # noqa: E402
+import releve  # noqa: E402
+import shapely  # noqa: E402
+from planter import Obstacles  # noqa: E402
 
 COTE = 320.0
 X0, Z0 = -1440.0, 850.0
@@ -46,6 +52,8 @@ CENTRE = box(-790.12, -610.22, 790.12, 850.0)      # déjà construit : donnees/
 MARGE = 70.0                                       # ce qu'un bloc regarde autour de lui
 BLOC = 2                                           # un bloc de calcul fait 2 carrés sur 2
 LOIN = 5                                           # carrés de silhouettes au-delà de la région
+NORD = 11                                          # et au nord, autour du centre
+MONDE = box(X0 - LOIN * COTE, Z0 - NORD * COTE, X0 + (COLONNES + LOIN) * COTE, Z0 + (RANGS + LOIN) * COTE).difference(CENTRE)
 
 # --- Couleurs du sol ------------------------------------------------------------------------------
 JARDIN = 0x9CCB74
@@ -57,9 +65,6 @@ SABLE = 0xEEDDA8
 TERRE = 0xCDB78C
 EAU = 0x4FA6DC
 GRAVIER = 0xBDB1A2
-BETONS = [0xEFE9DC, 0xE6E2DA, 0xF3EDE2, 0xE9DFCF, 0xDDE1E2, 0xF1E4D2]
-CHAMPS = [0xE3D08A, 0xB9CF74, 0x93C05C, 0xC9AE82, 0xDCC777, 0xA8C868]
-PRES = [0xA2CE6C, 0x98C864, 0xAFD27A]
 
 # Sols, du dessus vers le dessous : chacun s'arrête là où commence celui d'avant.
 COUVERTS = [
@@ -69,14 +74,11 @@ COUVERTS = [
     ("land_use", {"plaza", "pedestrian", "schoolyard"}, 0xE4D9C6, cv.STYLE_PAVES),
     ("land_use", {"cemetery"}, 0xC6CFAE, 0),
     ("land_use", {"allotments", "plant_nursery", "greenhouse_horticulture"}, 0xA9C06C, 0),
-    ("land_use", {"vineyard"}, 0xC3BE7E, 0),
-    ("land_use", {"orchard"}, 0x9CC866, 0),
+    ("champs", None, None, None),                  # leur couleur et leurs rangs : ign/campagne.py
     ("land_use", {"grass", "garden", "park", "village_green", "recreation_ground", "dog_park", "camp_site", "water_park"}, 0x86C95E, 0),
     ("land", {"scrub", "shrub", "shrubbery", "heath"}, 0x86B858, 0),
     ("land", {"wood", "forest"}, BOIS, 0),
     ("land", {"grass", "grassland", "wetland"}, 0x9ACB66, 0),
-    ("land_use", {"meadow"}, PRES, 0),
-    ("land_use", {"farmland"}, CHAMPS, 0),
     ("land_use", {"construction", "brownfield", "greenfield", "landfill"}, 0xCDBB98, 0),
     ("land_use", {"school", "education", "college", "kindergarten", "hospital", "university"}, 0xCFC8B6, 0),
     ("land_use", {"industrial", "commercial", "retail", "railway", "works", "farmyard", "military", "military_school"}, ACTIVITE, 0),
@@ -84,7 +86,6 @@ COUVERTS = [
 RUES = {"motorway", "trunk", "primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
 A_TROTTOIR = {"primary", "secondary", "tertiary", "residential", "unclassified"}
 CHEMINS = {"track", "path", "bridleway"}
-ANNEXES = {"shed", "garage", "garages", "roof", "carport", "hut", "allotment_house", "toilets", "service", "transformer_tower"}
 
 r2 = cv.r2
 polygones = cv.polygones
@@ -99,6 +100,11 @@ def carre_de(x, z):
 
 def boite_du_carre(i, j):
     return box(X0 + i * COTE, Z0 + j * COTE, X0 + (i + 1) * COTE, Z0 + (j + 1) * COTE)
+
+
+def au_propre(g, pas=0.05):
+    """Rien que des surfaces, sur une grille de `pas` mètres : les miettes d'une découpe font trébucher la suivante."""
+    return shapely.set_precision(unary_union(polygones(g) or [Polygon()]), pas)
 
 
 # --- Lecture ------------------------------------------------------------------------------------
@@ -211,98 +217,89 @@ def ilots(brut):
     return res
 
 
-# --- Toits ----------------------------------------------------------------------------------------
+# --- Les bâtiments ----------------------------------------------------------------------------------
 
-def nettoyer(points):
-    """Retire les points inutiles : trop proches, ou alignés avec leurs voisins."""
-    encore = True
-    while encore and len(points) > 3:
-        encore = False
-        for k in range(len(points)):
-            a, b, c = points[k - 1], points[k], points[(k + 1) % len(points)]
-            ab, bc = math.dist(a, b), math.dist(b, c)
-            croix = abs((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]))
-            if ab < 0.35 or croix < 0.05 * max(ab * bc, 0.01):
-                points.pop(k)
-                encore = True
-                break
-    return points
+def reunir_les_batiments(brut):
+    """Tous les bâtiments, une seule fois chacun : la carte d'abord, puis ce que l'IGN est seul à connaître.
 
-
-def toiture(poly, y0, pente, graine, pignons, haut_max=5.2):
-    """Toit à pans exacts (squelette droit) : [y0, nombre de coins, [x, z, hauteur...], triangles, triangles de pignon].
-
-    Avec des pignons, les bouts triangulaires des ailes sont redressés en murs."""
-    if poly.interiors:
-        return None
-    large = poly.simplify(0.3).buffer(0.22, join_style="mitre", mitre_limit=2.0)
-    if large.geom_type != "Polygon":
-        return None
-    pts = nettoyer([tuple(p) for p in orient(large, 1.0).exterior.coords[:-1]])
-    if not 3 <= len(pts) <= 36 or not Polygon(pts).is_valid:
-        return None
-    try:
-        pos, ids, aretes, _ = squelette.interior_straight_skeleton([(x, z, 0.0) for x, z in pts], as_graph=False)
-    except Exception:
-        return None
-    noeuds = {int(i): (float(p[0]), float(p[1])) for i, p in zip(ids, pos)}
-    voisins = {i: [] for i in noeuds}
-    for a, b in aretes:
-        voisins[int(a)].append(int(b))
-        voisins[int(b)].append(int(a))
-    for i, liste in voisins.items():
-        liste.sort(key=lambda j: math.atan2(noeuds[j][1] - noeuds[i][1], noeuds[j][0] - noeuds[i][0]))
-    coins = []
-    for p in pts:
-        i = min(noeuds, key=lambda n: math.dist(noeuds[n], p))
-        if math.dist(noeuds[i], p) > 0.01 or i in coins:
-            return None
-        coins.append(i)
-    n = len(coins)
-    haut, faces = {i: 0.0 for i in coins}, []
-    for k in range(n):
-        a, b = coins[k], coins[(k + 1) % n]
-        face, u, v = [a], a, b
-        while v != a and len(face) < 60:
-            face.append(v)
-            liste = voisins[v]
-            u, v = v, liste[liste.index(u) - 1]             # tourner au plus serré, l'intérieur à gauche
-        if v != a or len(face) < 3:
-            return None
-        (ax, az), (bx, bz) = noeuds[a], noeuds[b]
-        l = math.dist((ax, az), (bx, bz))
-        for i in face[2:]:
-            h = abs((bx - ax) * (noeuds[i][1] - az) - (bz - az) * (noeuds[i][0] - ax)) / l
-            haut[i] = max(haut.get(i, 0.0), h) if i not in haut else min(haut[i], h)
-        faces.append(face)
-    sommet = max(haut.values())
-    if sommet < 0.3:
-        return None
-    pente = min(pente, haut_max / sommet)
-    droits = set()
-    if pignons:
-        for k, face in enumerate(faces):
-            s = face[-1]
-            l = math.dist(noeuds[face[0]], noeuds[face[1]])
-            if len(face) == 3 and len(voisins[s]) == 3 and 3.0 < l < 12.5 and not any(s in faces[q] for q in droits):
-                (ax, az), (bx, bz) = noeuds[face[0]], noeuds[face[1]]
-                noeuds[s] = ((ax + bx) / 2, (az + bz) / 2)
-                droits.add(k)
-    ordre = coins + [i for i in noeuds if i not in coins and i in haut]
-    rang = {i: r for r, i in enumerate(ordre)}
-    toit, murs = [], []
-    for k, face in enumerate(faces):
-        if k in droits:
-            murs += [rang[i] for i in face]
+    Ce qui se chevauche est rogné ; ce que ni l'IGN ni le relevé laser ne voient est une erreur de la carte."""
+    zone = REGION.buffer(MARGE + 10)
+    liste = []
+    for b in brut["buildings"]:
+        source = 0 if "OpenStreetMap" in ((b.get("sources") or [{}])[0].get("dataset") or "") else 1
+        if b.get("is_underground") or b["g"].area < 9 or (b.get("class") == "shelter" and b["g"].area < 25) or not b["g"].intersects(zone):
             continue
-        verts = np.array([noeuds[i] for i in face], dtype=np.float64)
-        if abs(Polygon(verts).area) < 0.02:
+        liste.append((source, len(liste), b["id"], b.get("class") or "", b["nom"], b["g"]))
+    connus = STRtree([l[5] for l in liste])
+    rues = Obstacles([o["g"].buffer(cv.LARGEURS[o["class"]] / 2 - 0.5, cap_style="flat") for o in brut["segments"]
+                      if o["subtype"] == "road" and o.get("class") in RUES and o["g"].intersects(zone) and o["g"].geom_type == "LineString"])
+    for f in BAT.r.fiches:
+        if f["g"].area < 12 or not f["g"].intersects(zone):
             continue
-        toit += [rang[face[int(t)]] for t in earcut.triangulate_float64(verts, np.array([len(face)], dtype=np.uint32))]
-    if not toit:
-        return None
-    sommets = [v for i in ordre for v in (r2(noeuds[i][0]), r2(noeuds[i][1]), r2(haut[i] * pente))]
-    return [r2(y0), n, sommets, toit, murs, graine % 500], sommet * pente
+        for k, g in enumerate(polygones(f["g"])):
+            couvert = unary_union([liste[i][5] for i in connus.query(g, predicate="intersects")]).intersection(g).area
+            chaussee = rues.autour(g)
+            if chaussee is not None and chaussee.intersection(g).area > 2.0:
+                continue                                 # démolie pour élargir la rue, sans doute
+            if g.area >= 12 and couvert < 0.25 * g.area:
+                liste.append((2, len(liste), "%s %d" % (f["cleabs"], k), {"Serre": "greenhouse"}.get(f.get("nature"), ""), "", g))
+    liste.sort(key=lambda l: l[:2])
+    index = STRtree([l[5] for l in liste])
+    res, retenus, combien = [], {}, [0, 0, 0]
+    for no, (source, _, ident, classe, nom, g) in enumerate(liste):
+        gene = [retenus[k] for k in index.query(g, predicate="intersects") if k in retenus]
+        if gene:
+            deja = unary_union(gene)
+            commun = g.intersection(deja).area
+            if commun > 0.5 * g.area:
+                continue
+            if commun > 0.5:
+                g = g.difference(deja.buffer(0.05)).buffer(0)
+        g = max(polygones(g), key=lambda q: q.area, default=None)
+        if g is None or g.area < 9:
+            continue
+        fiche = BAT.r.fiche(g)
+        nature = (fiche or {}).get("nature") or ""
+        serre = classe == "greenhouse" or (nature == "Serre" and classe in ("", "service", "farm_auxiliary", "agricultural"))
+        if BAT.fantome(g, fiche, source == 0, serre):
+            combien[0] += 1
+            continue
+        eglise = classe in ("church", "chapel", "cathedral") or nom.startswith(("Église Saint", "Basilique")) or (nature in ("Eglise", "Chapelle") and classe in ("", "religious"))
+        combien[1] += source == 2
+        combien[2] += serre
+        retenus[no] = g
+        res.append({"g": g, "fiche": fiche, "classe": classe, "nom": nom, "graine": h32(ident), "serre": serre, "eglise": eglise and not serre})
+    print("bâtiments", len(res), "dont", combien[1], "que seul l'IGN connaît et", combien[2], "serres ;", combien[0], "fantômes écartés")
+    return res
+
+
+def etudier(k):
+    m = MAISONS[k]
+    volumes = BAT.volumes(m["g"], m["fiche"])
+    return k, volumes, BAT.facade(m["g"], m["fiche"], volumes, m["classe"], m["nom"], m["graine"], civil=m["classe"] in batir.CIVILS)
+
+
+def mesurer_les_batiments():
+    """Les volumes de chaque bâtiment, lus dans le relevé, et l'allure de ses murs."""
+    with Pool(4) as p:
+        for k, volumes, facade in p.imap_unordered(etudier, range(len(MAISONS)), chunksize=100):
+            m = MAISONS[k]
+            m["volumes"], m["facade"] = volumes, facade
+            # Une maison : elle a un jardin, un portail et son allée.
+            m["maison"] = m["g"].area < 330 and not (m["serre"] or m["eglise"] or facade[2] or facade[3]) and facade[0] % 8 not in (cv.MODERNE, cv.BARRE, cv.MONUMENTAL)
+
+
+def voisiner():
+    """Numérote les volumes, et retient ce que chaque mur peut avoir devant lui."""
+    global VOISINS
+    formes, hauteurs = [], []
+    for m in MAISONS:
+        m["numeros"] = list(range(len(formes), len(formes) + len(m["volumes"])))
+        formes += [c.poly for c in m["volumes"]]
+        hauteurs += [c.h for c in m["volumes"]]
+    zone = REGION.buffer(MARGE + 30)
+    VOISINS = batir.Voisinage(formes, hauteurs, [o["g"] for o in D["segments"].liste if o["subtype"] == "road" and o["g"].geom_type == "LineString"
+                                                 and o.get("class") in RUES | {"pedestrian", "service", "unknown"} and o["g"].intersects(zone)])
 
 
 # --- Un bloc de quelques carrés --------------------------------------------------------------------
@@ -490,21 +487,27 @@ class Bloc:
 
         def etendre(geoms, couleur, style, y, nom=None):
             nonlocal deja
-            u = unary_union([g for g in geoms if not g.is_empty]).intersection(self.large).buffer(0)
-            reste = u.difference(deja).buffer(-0.02).buffer(0.02) if not u.is_empty else u
+            u = au_propre(unary_union([g for g in geoms if not g.is_empty]).intersection(self.large), 0.004)
+            reste = au_propre(u.difference(deja).buffer(-0.02).buffer(0.02), 0.004) if not u.is_empty else u
             if reste.is_empty:
                 return
             self.sol(reste, couleur, y, style)
             if nom:
                 self.par_sorte[nom] = unary_union([self.par_sorte.get(nom, Polygon()), reste])
             pris.append(u)
-            deja = unary_union([deja, u])
+            deja = au_propre(deja.union(u), 0.004)
 
         if not self.sable.is_empty:
             etendre([self.sable], SABLE, 0, 0.06, "sable")
         self.terrains()
         for couche, classes, couleur, style in COUVERTS:
             groupes = {}
+            if couche == "champs":
+                for o in D["champs"].dans(self.large):
+                    groupes.setdefault((o["couleur"], o["style"], o["nom"]), []).append(o["g"])
+                for (teinte, rangs, nom), geoms in sorted(groupes.items()):
+                    etendre(geoms, teinte, rangs, 0.04, nom)
+                continue
             for o in D[couche].dans(self.large):
                 if o.get("class") in classes and "Polygon" in o["g"].geom_type:
                     teinte = couleur if isinstance(couleur, int) else choix(couleur, h32(o["id"]))
@@ -573,68 +576,24 @@ class Bloc:
 
     # -- Bâtiments
     def lire_les_batiments(self):
-        """Écarte les doublons des différentes sources et rogne ceux qui se chevauchent."""
-        def priorite(b):
-            return 0 if "OpenStreetMap" in ((b.get("sources") or [{}])[0].get("dataset") or "") else 1
-
-        liste = []
-        for b in sorted(D["buildings"].dans(self.large), key=priorite):
-            if b.get("is_underground") or b["g"].area < 9 or (b.get("class") == "shelter" and b["g"].area < 25):
-                continue
-            liste.append((b, b["g"]))
-        index = STRtree([g for _, g in liste])
-        retenus = {}
-        for no, (b, g) in enumerate(liste):
-            gene = [retenus[k] for k in index.query(g, predicate="intersects") if k in retenus]
-            if gene:
-                deja = unary_union(gene)
-                commun = g.intersection(deja).area
-                if commun > 0.5 * g.area:
-                    continue
-                if commun > 0.5:
-                    g = g.difference(deja.buffer(0.05)).buffer(0)
-            g = max(polygones(g), key=lambda q: q.area, default=None)
-            if g is not None and g.area >= 9:
-                retenus[no] = g
-        self.batiments = [(liste[no][0], g) for no, g in retenus.items()]
-        self.emprises = [g for _, g in self.batiments]
-        self.index_bat = STRtree(self.emprises or [Point(1e9, 1e9)])
-        self.occupe = unary_union(self.emprises) if self.emprises else Polygon()
-        if monuments.ROCHE.intersects(self.large):
-            self.occupe = unary_union([self.occupe, monuments.ROCHE])
-
-    def cote_de(self, a, b, propre):
-        """0 : sur la rue, 1 : contre un voisin, 2 : côté cour."""
-        dx, dz = b[0] - a[0], b[1] - a[1]
-        l = math.hypot(dx, dz)
-        if l < 0.5:
-            return 1
-        nx, nz = dz / l, -dx / l
-        contre = 0
-        for t in (0.25, 0.5, 0.75):
-            q = Point(a[0] + dx * t + nx * 1.0, a[1] + dz * t + nz * 1.0)
-            contre += any(k != propre for k in self.index_bat.query(q, predicate="intersects"))
-        if contre >= 2:
-            return 1
-        q = Point(a[0] + dx * 0.5 + nx * 2.0, a[1] + dz * 0.5 + nz * 2.0)
-        return 0 if len(self.index_rues.query(q, predicate="dwithin", distance=20.0)) else 2
+        self.batiments = D["maisons"].dans(self.large)
+        self.maisons = [(m["g"], m["graine"]) for m in self.batiments if m["maison"]]
+        self.bati = unary_union([m["g"] for m in self.batiments]) if self.batiments else Polygon()
+        self.occupe = unary_union([self.bati, monuments.ROCHE]) if monuments.ROCHE.intersects(self.large) else self.bati
 
     def murs(self, no, poly, couleur, y0, y1, style, famille, sans_dessus=False):
         avant = len(self.s.prismes)
         self.s.prisme("b", couleur, y0, y1, poly, style=style, famille=famille)
-        for p in self.s.prismes[avant:]:
-            if style & cv.STYLE_FENETRES:
-                cotes = []
-                for anneau in p[4]:
-                    pts = list(zip(anneau[0::2], anneau[1::2]))
-                    cotes += [self.cote_de(pts[k], pts[(k + 1) % len(pts)], no) for k in range(len(pts))]
-                p.append(cotes)
-            if sans_dessus:
+        if style & cv.STYLE_FENETRES:
+            VOISINS.habiller(self.s.prismes[avant:], no, y1)
+        if sans_dessus:
+            for p in self.s.prismes[avant:]:
                 p[5] = []
 
     def silhouette(self, poly, h, toit, mur, couleur_toit):
+        """Ce qu'on en voit de très loin ; les remises n'y comptent pas."""
         rect = poly.minimum_rotated_rectangle
-        if rect.geom_type != "Polygon":
+        if rect.geom_type != "Polygon" or (poly.area < 34 and h < 5):
             return
         c = list(rect.exterior.coords)[:4]
         a, b = math.dist(c[0], c[1]), math.dist(c[1], c[2])
@@ -646,148 +605,37 @@ class Bloc:
         self.loin.append((m.x, m.y, max(a, b) / 2, min(a, b) / 2 * k, angle, h, toit, mur, couleur_toit))
 
     def poser_les_batiments(self):
-        self.maisons = []                                 # (polygone, graine) : ce qui a un jardin et une clôture
         s = self.s
         tas = (s.prismes, s.toits, self.toitures, s.fleches, s.cheminees)
-        for no, (b, poly) in enumerate(self.batiments):
-            c = poly.centroid
+        for m in self.batiments:
+            c = m["g"].centroid
             carre = carre_de(c.x, c.y)
-            if carre not in self.carres or not poly.intersects(REGION):
+            if carre not in self.carres or not m["g"].intersects(REGION):
                 continue
             avant = [len(t) for t in tas]
-            self.batiment(no, b, poly)
+            self.batiment(m)
             # À cheval sur deux carrés, un bâtiment reste entier : ses murs et son toit vont dans le même.
             for t, n in zip(tas, avant):
                 self.chez.update((id(piece), carre) for piece in t[n:])
 
-    def batiment(self, no, b, poly):
-        s, graine, aire, cls, nom = self.s, h32(b["id"]), poly.area, b.get("class") or "", b["nom"]
-        tirage = (graine >> 7) % 100
-        haut = float(b["height"]) if b.get("height") else 0.0
-        etages = float(b["num_floors"]) if b.get("num_floors") else 0.0
-        c = poly.centroid
-        ardoise = choix(cv.ARDOISE, graine >> 5)
-        if cls in ("church", "chapel", "cathedral") or nom.startswith(("Église Saint", "Basilique")):
-            self.eglise(poly, haut, graine, nom)
+    def batiment(self, m):
+        poly, graine, fiche = m["g"], m["graine"], m["fiche"]
+        if any(o["g"].buffer(1.0).contains(poly.centroid) for o in D["chateaux_eau"].dans(poly)):
+            return                      # scripts/grands_reperes.gd le dessine : on le voit de trop loin pour le laisser aux quartiers
+        if m["eglise"]:
+            BAT.eglise(self, poly, graine)
             return
-        if nom in monuments.MONUMENTS:
-            monuments.MONUMENTS[nom](self, no, poly, graine)
+        if m["nom"] in monuments.MONUMENTS:
+            monuments.MONUMENTS[m["nom"]](self, m["numeros"][0], poly, graine)
             return
-        if cls == "greenhouse":
-            h = min(max(haut, 3.2), 5.0)
-            s.prisme("b", 0xD3E7E2, 0, h, poly)
-            self.silhouette(poly, h, 0.0, 0xD3E7E2, 0xDDEFEA)
+        if m["serre"]:
+            BAT.serre(self, poly, fiche, graine)
             return
-        if aire < 34 or cls in ANNEXES:
-            # Abris de jardin, garages : un petit toit bas.
-            h = min(haut, 3.4) if haut else 2.4 + (graine % 4) * 0.12
-            couleur = cv.nuance(choix(cv.CREPIS + [0xB98F68, 0xA87F5C, 0x8D9A8A], graine >> 3), graine)
-            s.prisme("b", couleur, 0, h, poly)
-            rect = poly.minimum_rotated_rectangle
-            if aire < 90 and rect.geom_type == "Polygon" and aire > 0.8 * rect.area:
-                s.prismes[-1][5] = []
-                cv.toit_a_quatre_pans(s, poly, h, choix(cv.ARDOISE + cv.TUILES, graine >> 9))
-                s.toits[-1][2] = min(s.toits[-1][2], 1.1)
-            else:
-                s.prisme("b", cv.TERRASSE, h, h + 0.12, poly.buffer(-0.15, join_style="mitre"))
-            return
-        activite = cls in ("commercial", "office", "retail", "parking", "school", "college", "hospital", "industrial", "supermarket",
-                           "warehouse", "kindergarten", "sports_centre", "sports_hall", "stadium", "hotel", "university", "service")
-        immeuble = cls in ("apartments", "dormitory", "residential") or (etages >= 3 and not activite)
-        grand = aire > (420 if immeuble else 330)
-        if etages:
-            h = etages * 3.0 + 0.8
-        elif haut:
-            h = haut * (0.8 if haut < 9 and not grand else 1.0)
-        elif immeuble:
-            h = 10.0 + (graine % 4) * 3.0
-        elif activite or grand:
-            h = 5.0 + (graine % 5) * 0.7 if aire > 700 else 6.6 + (graine % 3) * 0.5
-        else:
-            h = 3.8 if tirage < 46 else 6.7 + (graine % 5) * 0.1
-        h = max(h, 3.7)
-        # Famille de façade : enduits clairs et tuffeau, brique et schiste de temps en temps.
-        logement = immeuble or (grand and not activite and h > 9.5)
-        if logement and h > 8.5 and (grand or h > 11) and tirage < 86:
-            famille = cv.BARRE
-        elif activite or (grand and not immeuble):
-            famille = cv.MODERNE
-        elif tirage < 9:
-            famille = cv.BRIQUE
-        elif tirage < 18:
-            famille = cv.MOELLON
-        elif tirage < 62:
-            famille = cv.CREPI
-        else:
-            famille = cv.TUFFEAU_CLASSIQUE
-        plat = famille in (cv.MODERNE, cv.BARRE)
-        couleur = cv.nuance({cv.MODERNE: choix(cv.MODERNES, graine >> 3), cv.BARRE: choix(BETONS, graine >> 3), cv.BRIQUE: choix(cv.BRIQUES, graine >> 3),
-                             cv.MOELLON: choix(cv.MOELLONS, graine >> 3), cv.CREPI: choix(cv.CREPIS, graine >> 3)}.get(famille, choix(cv.TUFFEAU, graine >> 3)), graine)
-        style = cv.STYLE_FENETRES
-        commerce = cls == "retail" or (len(self.index_grandes.query(poly, predicate="dwithin", distance=7.0)) and (graine % 10) < 4)
-        if commerce and not plat:
-            style |= cv.STYLE_COMMERCE
-        if plat:
-            self.murs(no, poly, couleur, 0, h, style, famille)
-            s.prisme("b", cv.TERRASSE, h, h + 0.5, poly.buffer(-0.4, join_style="mitre"))
-            ed = poly.buffer(-max(2.0, math.sqrt(aire) * 0.3), join_style="mitre")
-            if not ed.is_empty and ed.area > 8:
-                p0 = ed.representative_point()
-                s.prisme("b", choix(cv.ZINC, graine), h + 0.5, h + 2.4, p0.buffer(1.6, cap_style="square"))
-            self.silhouette(poly, h, 0.0, couleur, cv.TERRASSE)
-            return
-        if famille == cv.BRIQUE and graine % 2 or (graine >> 11) % 9 == 0:
-            ardoise = choix(cv.TUILES, graine >> 5)
-        pente = 0.86 if h > 5 else 0.74
-        res = toiture(poly, h, pente, graine, pignons=(graine >> 13) % 10 < 6) if aire < 900 else None
-        if res:
-            fiche, haut_toit = res
-            self.murs(no, poly, couleur, 0, h, style, famille, sans_dessus=True)
-            self.toitures.append([ardoise, couleur] + fiche)
-            if (graine % 3) and aire > 55:
-                p0 = poly.representative_point()
-                s.cheminees.append([r2(p0.x), r2(p0.y), r2(h + haut_toit * 0.62), round(((graine >> 12) % 628) / 100, 2)])
-            self.silhouette(poly, h, haut_toit, couleur, ardoise)
-        else:
-            comble = poly.buffer(-0.9, join_style="mitre").simplify(0.2)
-            self.murs(no, poly, couleur, 0, max(h - 2.0, 3.2), style, famille)
-            if not comble.is_empty and comble.area > aire * 0.25:
-                s.prisme("b", ardoise, max(h - 2.0, 3.2), h, comble, style=cv.STYLE_LUCARNES | cv.STYLE_ARDOISE)
-            self.silhouette(poly, h, 0.0, couleur, ardoise)
-        if not immeuble and aire < 330:
-            self.maisons.append((poly, graine))
-
-    def toit_d_eglise(self, poly, y0, graine):
-        """Le toit suit la nef, le transept et l'abside ; à défaut, il couvre le rectangle qui les contient."""
-        # On efface de plus en plus de contreforts, jusqu'à un contour assez simple.
-        res = next(filter(None, (toiture(poly.simplify(t), y0, 0.95, graine, pignons=False, haut_max=8.0) for t in (0.6, 1.0, 1.5))), None)
-        if res:
-            self.toitures.append([choix(cv.ARDOISE, graine), cv.PIERRE_EGLISE] + res[0])
-        else:
-            cv.toit_a_quatre_pans(self.s, poly, y0, choix(cv.ARDOISE, graine))
-
-    def eglise(self, poly, haut, graine, nom):
-        """Une nef de tuffeau, ses contreforts plus bas et son clocher d'ardoise."""
-        s = self.s
-        corps = 5.5 if poly.area < 120 else 9.5 if poly.area < 600 else 12.0
-        # Ce qui fait moins de 2,6 m de large est un contrefort : il s'arrête sous le toit.
-        nef = poly.buffer(-1.3, join_style="mitre").buffer(1.3, join_style="mitre").intersection(poly).simplify(0.5)
-        nef = max(polygones(nef), key=lambda q: q.area, default=poly)
-        if nef.area < 0.75 * poly.area:
-            nef = poly
-        s.prisme("b", cv.PIERRE_EGLISE, 0, corps, nef, simplifier=0.1, style=cv.STYLE_EGLISE)
-        for p in polygones(poly.difference(nef.buffer(0.02))):
-            if p.area > 0.5:
-                s.prisme("b", cv.PIERRE_EGLISE, 0, corps * 0.74, p, simplifier=0.1)
-        self.toit_d_eglise(nef, corps, graine)
-        if poly.area < 120:
-            self.silhouette(poly, corps, 3.0, cv.PIERRE_EGLISE, cv.ARDOISE[0])
-            return
-        fleche = max(haut, 30.0 if poly.area < 600 else 42.0)
-        cv.tours_eglise(s, poly, corps, fleche * 0.6, fleche, nom.startswith("Basilique"), graine)
-        self.silhouette(poly, corps, 5.0, cv.PIERRE_EGLISE, cv.ARDOISE[0])
-        x, z = s.fleches[-1][1], s.fleches[-1][2]
-        self.loin.append((x, z, 3.2, 3.2, 0.0, fleche * 0.6, fleche * 0.4, cv.PIERRE_EGLISE, cv.ARDOISE[0]))
+        # Une boutique : la carte ou l'IGN le disent ; dans une grande rue, il s'en cache d'autres.
+        services = fiche is not None and "Commercial et services" in (fiche.get("usage_1"), fiche.get("usage_2"))
+        grande_rue = len(self.index_grandes.query(poly, predicate="dwithin", distance=7.0)) > 0
+        commerce = m["classe"] == "retail" or (services and grande_rue) or (grande_rue and graine % 10 < 2)
+        BAT.batir(self, m["numeros"], m["volumes"], fiche, m["facade"], graine, commerce=commerce)
 
     # -- Clôtures, haies, vignes
     def poser_les_clotures(self):
@@ -814,124 +662,140 @@ class Bloc:
                     if self.a_moi(m.x, m.y):
                         s.prisme("b", couleur, 0, h, bout.buffer(prof / 2, cap_style="flat", join_style="mitre"), simplifier=0.08)
         self.barrieres = unary_union(existantes) if existantes else Polygon()
-        self.devants(existantes)
-        # Vignes : des rangs dans le grand sens de la parcelle.
-        for o in D["land_use"].dans(self.zone):
-            if o["class"] != "vineyard":
+        self.border_les_jardins()
+        # Les vignes et les vergers, rang par rang ; un passage tous les cinquante mètres.
+        for o in D["champs"].dans(self.zone):
+            if o["sorte"] not in campagne.ECARTS:
                 continue
-            c = list(o["g"].minimum_rotated_rectangle.exterior.coords)[:4]
-            u = max(((c[0], c[1]), (c[1], c[2])), key=lambda e: math.dist(*e))
-            angle = math.degrees(math.atan2(u[1][1] - u[0][1], u[1][0] - u[0][0]))
-            droit = rotate(o["g"], -angle, origin=(0, 0))
-            x0, z0, x1, z1 = droit.bounds
-            z = z0 + 1.5
-            while z < z1:
-                rang = rotate(LineString([(x0, z), (x1, z)]), angle, origin=(0, 0)).intersection(o["g"].buffer(-1.5)).difference(self.chaussee.buffer(2.0)).difference(monuments.ROCHE.buffer(1.5))
+            large, haut, teintes = (0.24, 1.4, cv.HAIES[1::2]) if o["sorte"] == campagne.VIGNE else (0.55, 2.7, cv.HAIES[:3])
+            libre = Obstacles([l.buffer(w / 2 + 1.6) for l, w, c in self.rues if l.intersects(o["g"])] + [m["g"].buffer(1.5) for m in self.batiments if m["g"].intersects(o["g"])]
+                              + polygones(self.eau) + [monuments.ROCHE.buffer(1.5)])
+            for rang in campagne.rangs(o, self.zone):
+                rang = libre.degager(rang)
                 for l in getattr(rang, "geoms", [rang]):
-                    if l.geom_type == "LineString" and l.length > 5:
-                        for bout in self.couper(l, 45):
-                            m = bout.interpolate(0.5, normalized=True)
-                            if self.a_moi(m.x, m.y):
-                                s.prisme("b", choix([0x6FA23F, 0x7DB04A, 0x659638], int(z)), 0, 1.25, bout.buffer(0.28, cap_style="flat"), simplifier=0)
-                z += 3.0
+                    if l.geom_type != "LineString" or l.length < 5:
+                        continue
+                    for bout in self.couper(l, 50):
+                        bout = substring(bout, 1.1, bout.length - 1.1)
+                        m = bout.interpolate(0.5, normalized=True)
+                        if bout.length > 2 and self.a_moi(m.x, m.y) and REGION.contains(m):
+                            s.prisme("b", choix(teintes, h32("%d %d" % (m.x // 3, m.y // 3))), 0, haut, bout.buffer(large, cap_style="flat"), simplifier=0)
 
-    def devants(self, existantes):
-        """Devant chaque maison, au bord du trottoir : un muret, une haie ou une grille, et l'allée qui y mène."""
+    def ouvrir_les_portails(self, rue):
+        """Une allée par maison, du trottoir à la porte. Elle coupe la haie ou le mur qu'elle traverse."""
         s = self.s
         self.allees = []
-        if not self.maisons:
-            return
-        passages = [l.buffer(w / 2 + 0.7) for l, w, c in self.rues if c not in A_TROTTOIR]
-        interdits = unary_union(passages + [self.occupe.buffer(0.7), self.eau.buffer(1.0)] + [g.buffer(1.6) for g in existantes])
-        bord = unary_union([l.buffer(w / 2) for l, w, c in self.rues if c in A_TROTTOIR] or [Polygon()]).buffer(2.62, quad_segs=2)
-        if self.trams:
-            interdits = interdits.union(unary_union([l.buffer(2.5) for l in self.trams]))
-        lignes = [l for p in polygones(bord.intersection(self.large)) for l in [p.exterior] + list(p.interiors)]
-        index = STRtree([m[0] for m in self.maisons])
-        zone = prep(self.zone)
-        libre = prep(interdits)
-        jardin = prep(unary_union(self.jardins).buffer(1.0)) if self.jardins else None
-        if jardin is None:
-            return
-        for ligne in lignes:
-            n = int(ligne.length)
-            if n < 4:
+        index = STRtree([c["g"] for c in rue] or [Point(1e9, 1e9)])
+        for poly, graine in self.maisons:
+            c = poly.centroid
+            k = index.query_nearest(c, max_distance=36.0)
+            if len(k) == 0:
                 continue
-            points = [ligne.interpolate(k) for k in range(n)]
-            proches = []
-            for p in points:
-                k = index.query_nearest(p, max_distance=26.0) if zone.contains(p) and jardin.contains(p) and not libre.contains(p) else []
-                proches.append(int(k[0]) if len(k) else -1)
-            debut = 0
-            for k in range(1, n + 1):
-                if k < n and proches[k] == proches[debut]:
-                    continue
-                if proches[debut] >= 0 and k - debut >= 4:
-                    self.cloture(points[debut:k], self.maisons[proches[debut]])
-                debut = k
+            # En face de la maison, un peu d'un côté ou de l'autre.
+            l = rue[k[0]]["g"]
+            porte = l.interpolate(min(max(l.project(c) + (graine >> 4) % 5 - 2, min(1.6, l.length / 2)), max(l.length - 1.6, l.length / 2)))
+            cible = poly.exterior.interpolate(poly.exterior.project(porte))
+            d = porte.distance(cible)
+            if not 1.0 < d < 28.0:
+                continue
+            ux, uz = (cible.x - porte.x) / d, (cible.y - porte.y) / d
+            allee = LineString([(porte.x - ux * 1.2, porte.y - uz * 1.2), cible]).buffer(1.35, cap_style="flat")
+            if allee.intersection(self.bati).area > 1.5 or allee.intersects(self.eau):
+                continue
+            self.allees.append(allee)
+            if self.a_moi(c.x, c.y) and REGION.contains(c):
+                s.prisme("s", choix([0xD8CCB2, 0xCFC6B6, 0xC9B79C], graine >> 2), 0.05, 0.05, allee.difference(self.sans_allee), simplifier=0)
+                if d > 9.5 and graine % 5 == 0 and self.a_moi(porte.x, porte.y):
+                    s.objet("voiture_garee", porte.x + ux * 3.6, porte.y + uz * 3.6, math.atan2(uz, ux))
 
-    def cloture(self, points, maison):
+    def border_les_jardins(self):
+        """Les haies et les murs relevés le long du cadastre (ign/relever_clotures.py), avec un portail par maison."""
         s = self.s
-        poly, graine = maison
-        sorte = (graine >> 15) % 10
-        # Le portail : en face de la maison, avec son allée.
-        c = poly.centroid
-        k = min(range(len(points)), key=lambda q: points[q].distance(c))
-        k = min(max(k + (graine >> 4) % 5 - 2, 1), len(points) - 2)
-        porte = points[k]
-        cible = poly.exterior.interpolate(poly.exterior.project(porte))
-        l = porte.distance(cible)
-        if 1.0 < l < 24:
-            allee = LineString([porte, cible]).buffer(1.35, cap_style="flat")
-            if allee.intersection(self.occupe).area < 1.5:
-                self.allees.append(allee)
-                s.prisme("s", choix([0xD8CCB2, 0xCFC6B6, 0xC9B79C], graine >> 2), 0.05, 0.05, allee, simplifier=0)
-                if l > 9.5 and graine % 5 == 0:
-                    ux, uz = (cible.x - porte.x) / l, (cible.y - porte.y) / l
-                    if self.a_moi(porte.x, porte.y):
-                        s.objet("voiture_garee", porte.x + ux * 3.6, porte.y + uz * 3.6, math.atan2(uz, ux))
-        if sorte >= 8:
-            return                                       # pelouse ouverte sur la rue
-        for bout in (points[:max(k - 1, 0)], points[k + 2:]):
-            if len(bout) < 3:
-                continue
-            l = LineString(bout).simplify(0.12)
+        pieces = [c for c in D["clotures"].dans(self.large)]
+        self.sans_allee = unary_union([self.chaussee, self.trottoir, self.a_pied, self.eau])
+        self.ouvrir_les_portails([c for c in pieces if c["cote"]])
+        gene = [l.buffer(w / 2 + (0.35 if c not in cv.PIETONS and c not in CHEMINS else 0.4)) for l, w, c in self.rues]
+        gene += [m["g"].buffer(0.08) for m in self.batiments] + polygones(self.eau) + polygones(self.barrieres.buffer(0.9))
+        gene += [a.buffer(0.12) for a in self.allees] + [l.buffer(1.7) for l in self.trams] + [l.buffer(2.3) for l in self.rails]
+        gene = Obstacles(gene)
+        index = STRtree([m[0] for m in self.maisons] or [Point(1e9, 1e9)])
+        lots, pris = {}, set()
+        for c in sorted(pieces, key=lambda c: (-(c["sorte"] > 0), -c["g"].length)):
+            l, sorte, h = c["g"], c["sorte"], c["h"]
             m = l.interpolate(0.5, normalized=True)
-            if not self.a_moi(m.x, m.y):
+            if not self.a_moi(m.x, m.y) or not REGION.contains(m):
                 continue
-            if sorte < 4:                                # muret, parfois doublé d'une haie
-                couleur = cv.nuance(choix([0xF0E8D6, 0xE6DCC8, 0xEAD9C6, 0xD9D2C6], graine >> 6), graine)
-                s.prisme("b", couleur, 0, 0.75 + (graine >> 8) % 3 * 0.15, l.buffer(0.12, cap_style="flat", join_style="mitre"), simplifier=0)
-                if sorte < 2:
-                    s.prisme("b", choix([0x5E9E45, 0x6DAA4C, 0x4F8F3E], graine >> 9), 0, 1.5, self.decaler(l, poly, 0.55).buffer(0.36, cap_style="flat", join_style="mitre"), simplifier=0)
-            elif sorte < 7:
-                s.prisme("b", choix([0x5E9E45, 0x6DAA4C, 0x4F8F3E, 0x79B255], graine >> 9), 0, 1.15 + (graine >> 8) % 4 * 0.15,
-                         self.decaler(l, poly, 0.3).buffer(0.4, cap_style="flat", join_style="mitre"), simplifier=0)
-            else:
-                s.prisme("b", choix([0xF1EEE6, 0x59606E, 0x7C8A73], graine >> 9), 0, 1.0, l.buffer(0.06, cap_style="flat"), simplifier=0)
-
-    @staticmethod
-    def decaler(l, poly, d):
-        """La ligne repoussée de d mètres vers la maison."""
-        a, b = l.offset_curve(d), l.offset_curve(-d)
-        c = poly.centroid
-        res = min((g for g in (a, b) if g.geom_type == "LineString" and not g.is_empty), key=lambda g: g.distance(c), default=l)
-        return res
+            k = index.query_nearest(m, max_distance=26.0)
+            graine = self.maisons[k[0]][1] if len(k) else h32("%d %d" % (m.x // 40, m.y // 40))
+            if sorte == 0:
+                # Du ciel, une grille ou un petit muret ne se voient pas : devant une maison, il y en a souvent.
+                if not c["cote"] or len(k) == 0 or (graine >> 15) % 10 > 6:
+                    continue
+                sorte, h = (3, 1.05) if (graine >> 15) % 10 < 3 else (2, 0.55)
+            elif sorte == 2 and l.length < 1.6:
+                continue                                 # un perron, un coffre, une voiture
+            if c["cote"]:
+                # Le trottoir du jeu est parfois plus large que le vrai : la clôture recule d'autant.
+                k = self.index_rues.query_nearest(m, max_distance=16.0)
+                if len(k) and self.rues[k[0]][2] in A_TROTTOIR:
+                    axe, large, _ = self.rues[k[0]]
+                    q = axe.interpolate(axe.project(m))
+                    d = m.distance(q)
+                    manque = large / 2 + 1.85 - d
+                    if manque > 1.8:
+                        continue
+                    if manque > 0 and d > 0.5:
+                        l = translate(l, (m.x - q.x) / d * manque, (m.y - q.y) / d * manque)
+            # Le cadastre dessine parfois deux limites côte à côte : une seule clôture suffit.
+            pas = [l.interpolate(t) for t in np.arange(0.5, l.length, 1.0)] or [m]
+            cases = [(round(p.x), round(p.y)) for p in pas]
+            if sum(q in pris for q in cases) > 0.5 * len(cases):
+                continue
+            pris.update((x + a, z + b) for x, z in cases for a in (-1, 0, 1) for b in (-1, 0, 1) if a == 0 or b == 0)
+            # Une même teinte pour toutes les clôtures d'une maison ; les morceaux de même allure se soudent.
+            allure = (sorte, round(min(h, 3.3) * 2.5) / 2.5 if sorte < 3 else h, graine % 97 if sorte > 1 else graine % 4)
+            lots.setdefault(allure, []).append(gene.degager(l))
+        self.haies = []
+        for (sorte, h, g), lignes in sorted(lots.items()):
+            for l in bout_a_bout([q for l in lignes for q in getattr(l, "geoms", [l]) if q.geom_type == "LineString" and q.length > 0.7]):
+                for bout in self.couper(l.simplify(0.12), 60):
+                    if bout.length < 0.8:
+                        continue
+                    if sorte == 1:
+                        self.haies.append(bout)
+                        s.prisme("b", cv.HAIES[g], 0, max(h, 0.8), bout.buffer(0.42 if h < 2 else 0.55, cap_style="flat", join_style="mitre"), simplifier=0)
+                    elif sorte == 2:
+                        # Pierre, enduit, claustra de bois ou panneaux de tôle.
+                        teinte = (0xE6DCC8 if g % 10 < 5 else 0xF0E8D6 if g % 10 < 7 else [0xB98F68, 0xA87F5C][g % 2] if g % 10 < 9 else 0x7C8A73) if h > 0.8 else 0xE6DCC8
+                        s.prisme("b", teinte, 0, min(max(h, 0.5), 2.6), bout.buffer(0.13, cap_style="flat", join_style="mitre"), simplifier=0)
+                    else:
+                        s.prisme("b", cv.GRIS_GRILLE, 0, h, bout.buffer(0.07, cap_style="flat", join_style="mitre"), simplifier=0)
 
     # -- Plantes
     def poser_les_plantes(self):
+        """Les arbres et les buissons relevés par l'IGN, à leur place ; quelques fleurs au pied des maisons."""
         s, alea = self.s, self.alea
-        gene = [self.occupe.buffer(1.2), self.chaussee.buffer(0.8), self.a_pied.buffer(0.6), self.chemins.buffer(0.7), self.eau.buffer(0.8), self.trottoir.buffer(0.2)]
-        gene += [unary_union(self.allees).buffer(0.6)] if self.allees else []
-        gene += [self.barrieres.buffer(0.9)] if not self.barrieres.is_empty else []
-        gene += [p.buffer(1.5) for p in self.piscines] + [l.buffer(3.0) for l in self.trams + self.rails]
-        gene += [o["g"].buffer(0.5) for o in D["land_use"].dans(self.large) if o["class"] in ("pitch", "track", "playground")]
-        gene_u = unary_union(gene)
-        serre = prep(gene_u)
+        voies = [l.buffer(1.9) for l in self.trams] + [l.buffer(2.6) for l in self.rails]
+        murs = polygones(self.barrieres.buffer(0.3))
+        durs = [m["g"].buffer(0.55) for m in self.batiments] + [l.buffer(w / 2 + 0.45) for l, w, c in self.rues if c not in cv.PIETONS and c not in CHEMINS]
+        durs = Obstacles(durs + polygones(self.eau) + voies + murs + self.allees + [p.buffer(0.6) for p in self.piscines])
+        x0, z0, x1, z1 = self.zone.bounds
+        # Entre les rangs d'un verger, le relevé prend chaque pommier pour un arbre : ils sont déjà dessinés.
+        cultives = unary_union([o["g"] for o in D["champs"].dans(self.zone) if o["sorte"] in campagne.ECARTS] or [Polygon()]).buffer(0.5)
+        qui = PLANTEUR.dans(x0, z0, x1, z1)
+        qui = qui[~(shapely.contains_xy(cultives, PLANTEUR.pts[qui]) & (PLANTEUR.h[qui] < 6.5))]
+        arbres = PLANTEUR.poser(qui, durs, Obstacles([l.buffer(0.75, quad_segs=2) for l in self.lignes_a_pied()]))
+        arbres = [a for a in arbres if self.a_moi(a[0], a[1]) and REGION.contains(Point(a[0], a[1]))]
+        s.arbres += arbres
+        # Les fleurs, que le relevé ne sait pas reconnaître.
+        gene = [self.occupe.buffer(1.0), self.chaussee.buffer(0.6), self.a_pied.buffer(0.5), self.chemins.buffer(0.5), self.eau.buffer(0.6), self.trottoir.buffer(0.15)]
+        gene += voies + self.allees + [p.buffer(1.4) for p in self.piscines] + murs + [cultives]
+        gene += [o["g"].buffer(0.3) for o in D["land_use"].dans(self.large) if o["class"] in ("pitch", "track", "playground")]
+        serre = prep(unary_union(gene + [l.buffer(0.95) for l in self.haies]))
         poses = {}
 
         def place(x, z, d):
-            """Vrai si aucun arbre n'est à moins de d mètres."""
+            """Vrai si rien n'est planté à moins de d mètres."""
             ci, cj = int(x // 6), int(z // 6)
             r = int(d // 6) + 1
             for a in range(ci - r, ci + r + 1):
@@ -941,67 +805,42 @@ class Bloc:
             poses.setdefault((ci, cj), []).append((x, z))
             return True
 
-        def arbre(x, z, echelle, graine, verifier=True):
-            if not self.a_moi(x, z) or not REGION.contains(Point(x, z)) or (verifier and serre.contains(Point(x, z))):
-                return False
-            s.arbres.append([r2(x), r2(z), round(echelle, 2), graine % 4])
-            return True
+        for a in arbres:
+            poses.setdefault((int(a[0] // 6), int(a[1] // 6)), []).append((a[0], a[1]))
 
-        # Les vrais arbres d'OpenStreetMap, sauf ceux qui tombent dans un mur ou sur une rue.
-        dur = prep(unary_union([self.occupe.buffer(0.6), self.eau, self.chaussee.buffer(0.3)]))
-        for l in D["land"].dans(self.zone):
-            if l["subtype"] != "tree":
-                continue
-            g, graine = l["g"], h32(l["id"])
-            pts = [g] if g.geom_type == "Point" else [g.interpolate(k / max(1, int(g.length / 8)), normalized=True) for k in range(int(g.length / 8) + 1)]
-            for n, p in enumerate(pts):
-                if not dur.contains(p) and place(p.x, p.y, 2.0):
-                    arbre(p.x, p.y, 0.8 + ((graine + n) % 50) / 100, graine + n, False)
-
-        def semer(geom, aire, ecart, tailles, plante=None):
+        def semer(geom, aire, ecart, tailles, plante):
             """Environ une plante tous les `aire` mètres carrés, à `ecart` mètres au moins l'une de l'autre."""
             for p in polygones(geom.intersection(self.zone)):
                 if p.area < aire * 0.5:
                     continue
-                x0, z0, x1, z1 = p.bounds
+                ax, az, bx, bz = p.bounds
                 dedans = prep(p)
                 pas = math.sqrt(aire)
-                x = x0 + alea.random() * pas
-                while x < x1:
-                    z = z0 + alea.random() * pas
-                    while z < z1:
+                x = ax + alea.random() * pas
+                while x < bx:
+                    z = az + alea.random() * pas
+                    while z < bz:
                         q = (x + alea.uniform(-0.42, 0.42) * pas, z + alea.uniform(-0.42, 0.42) * pas)
-                        if dedans.contains(Point(q)) and place(q[0], q[1], ecart):
-                            if plante is None:
-                                arbre(q[0], q[1], alea.uniform(*tailles), alea.randrange(1000))
-                            elif not serre.contains(Point(q)) and self.a_moi(*q):
-                                s.vegetation.append([r2(q[0]), r2(q[1]), round(alea.uniform(*tailles), 2), plante(alea)])
+                        if dedans.contains(Point(q)) and not serre.contains(Point(q)) and self.a_moi(*q) and REGION.contains(Point(q)) and place(q[0], q[1], ecart):
+                            s.vegetation.append([r2(q[0]), r2(q[1]), round(alea.uniform(*tailles), 2), plante(alea)])
                         z += pas
                     x += pas
 
-        semer(self.par_sorte.get("forest", Polygon()), 150, 5.0, (0.95, 1.55))
-        semer(self.par_sorte.get("orchard", Polygon()), 42, 4.5, (0.42, 0.6))
-        semer(self.par_sorte.get("camp_site", Polygon()), 620, 6.0, (0.7, 1.25))
-        for j in self.jardins:
-            semer(j, 380, 5.0, (0.42, 0.85))
-        semer(self.par_sorte.get("meadow", Polygon()), 6500, 9.0, (0.7, 1.3))
-        semer(self.par_sorte.get("campagne", Polygon()), 5000, 9.0, (0.7, 1.3))
-        # Le long de l'eau, des arbres et des saules.
-        rive = self.eau.buffer(9).difference(self.eau.buffer(2.5)).difference(self.sable.buffer(3))
-        semer(rive.difference(self.ponts.buffer(8)), 170, 6.0, (0.7, 1.25))
-        # Buissons et fleurs : dans les parcs, les taillis, et au pied des maisons.
-        semer(self.par_sorte.get("heath", Polygon()), 34, 1.6, (0.8, 1.5), lambda a: a.randrange(3))
-        semer(self.par_sorte.get("camp_site", Polygon()), 260, 2.0, (0.6, 1.4), lambda a: a.randrange(6))
         semer(self.par_sorte.get("flowerbed", Polygon()), 6, 1.0, (0.6, 1.0), lambda a: 3)
-        semer(self.par_sorte.get("forest", Polygon()), 420, 2.0, (0.7, 1.3), lambda a: a.randrange(3))
+        # Les buissons relevés, en dehors des haies déjà dessinées.
+        for x, z, h in PLANTEUR.buissons(x0, z0, x1, z1):
+            if self.a_moi(x, z) and REGION.contains(Point(x, z)) and not serre.contains(Point(x, z)) and place(x, z, 1.7):
+                g = int(abs(x * 5.0) * 7919 + abs(z * 5.0) * 104729)
+                s.vegetation.append([r2(x), r2(z), round(min(max(h / 1.05, 0.8), 2.1), 2), (g >> 3) % 6 if g % 7 == 0 and h < 1.5 else (g >> 3) % 3])
         for poly, graine in self.maisons:
-            for k in range(1 + graine % 3):
-                p = poly.exterior.interpolate(((graine >> (k + 3)) % 100) / 100, normalized=True)
-                c = poly.centroid
-                d = math.dist((p.x, p.y), (c.x, c.y)) or 1.0
-                x, z = p.x + (p.x - c.x) / d * 1.7, p.y + (p.y - c.y) / d * 1.7
-                if not serre.contains(Point(x, z)) and place(x, z, 1.2) and self.a_moi(x, z):
-                    s.vegetation.append([r2(x), r2(z), round(0.5 + (graine >> (k + 6)) % 50 / 100, 2), (graine >> k) % 6])
+            if graine % 2:
+                continue
+            p = poly.exterior.interpolate(((graine >> 3) % 100) / 100, normalized=True)
+            c = poly.centroid
+            d = math.dist((p.x, p.y), (c.x, c.y)) or 1.0
+            x, z = p.x + (p.x - c.x) / d * 1.7, p.y + (p.y - c.y) / d * 1.7
+            if not serre.contains(Point(x, z)) and self.a_moi(x, z) and place(x, z, 1.2):
+                s.vegetation.append([r2(x), r2(z), round(0.5 + (graine >> 6) % 50 / 100, 2), 3 + (graine >> 2) % 3])
 
     # -- Mobilier
     TYPES = {
@@ -1096,13 +935,18 @@ class Bloc:
                 self.s.objet("lampadaire", x, z, math.atan2(-ca * cote, sa * cote))
 
     # -- Lignes des passants
-    def tracer_les_passages(self):
+    def lignes_a_pied(self):
+        """Où marchent les passants : les chemins, et le milieu de chaque trottoir."""
         lignes = [l for l, w, c in self.rues if c in ("footway", "pedestrian", "path", "living_street", "cycleway")]
         villes = unary_union([o["g"] for o in D["ilots"].dans(self.large) if o["sorte"] != "campagne"] or [Polygon()]).buffer(4)
         for l, w, c in self.rues:
             if c in A_TROTTOIR:
                 for cote in (1, -1):
                     lignes.append(l.offset_curve(cote * (w / 2 + 1.25)).intersection(villes))
+        return [g for l in lignes if not l.is_empty for g in getattr(l, "geoms", [l]) if g.geom_type == "LineString"]
+
+    def tracer_les_passages(self):
+        lignes = self.lignes_a_pied()
         gene = unary_union([self.occupe.buffer(0.35), self.mouille])
         res = {}
         simples = [g.difference(gene) for l in lignes if not l.is_empty for g in getattr(l, "geoms", [l]) if g.geom_type == "LineString"]
@@ -1162,7 +1006,10 @@ class Bloc:
         return res, self.loin
 
 
-D = {}
+D = {}                       # les couches de la carte, et « maisons »
+MAISONS = []                 # tous les bâtiments : contour, fiche de l'IGN, volumes
+BAT = VOISINS = None         # ce qui les monte, et ce qu'il y a devant leurs murs
+PLANTEUR = None              # les arbres relevés
 
 
 def travailler(bloc):
@@ -1175,8 +1022,8 @@ def travailler(bloc):
 
 # --- Silhouettes ------------------------------------------------------------------------------------
 
-def silhouettes(bati, brut):
-    """Pour chaque carré, et au-delà de la région : [x, z, demi-longueur, demi-largeur, angle, mur, toit, couleurs]."""
+def silhouettes(bati, brut, ign):
+    """Pour chaque carré, et tout autour de la région : [x, z, demi-longueur, demi-largeur, angle, mur, toit, couleurs]."""
     res = {}
 
     def ajouter(f):
@@ -1188,52 +1035,79 @@ def silhouettes(bati, brut):
 
     for f in bati:
         ajouter(f)
-    # Hors de la région : rien ne s'y visite, une boîte suffit.
-    for b in brut["buildings"]:
-        g, c = b["g"], b["g"].centroid
-        if g.area < 40 or REGION.contains(c) or CENTRE.buffer(2).contains(c) or b.get("is_underground"):
+    # Hors de la région, et tout autour du centre : rien ne s'y visite, une boîte suffit.
+    monde = prep(MONDE)
+    ville = []
+    for f in BAT.r.fiches:
+        g, c = f["g"], f["g"].centroid
+        if REGION.contains(c) or CENTRE.buffer(2).contains(c) or not monde.contains(c):
             continue
+        ville.append(g)
         rect = g.minimum_rotated_rectangle
-        if rect.geom_type != "Polygon":
+        if rect.geom_type != "Polygon" or g.area < (45 if CENTRE.distance(c) < 900 else 70):
             continue
-        k, graine = list(rect.exterior.coords)[:4], h32(b["id"])
+        k, graine = list(rect.exterior.coords)[:4], h32(f["cleabs"])
         a, l = math.dist(k[0], k[1]), math.dist(k[1], k[2])
         u = (k[0], k[1]) if a >= l else (k[1], k[2])
-        grand = g.area > 400
-        h = float(b.get("height") or 0) or (float(b.get("num_floors") or 0) * 3.0 + 0.8 if b.get("num_floors") else (8.0 + graine % 5 if grand else 4.0 + graine % 3))
-        ajouter((c.x, c.y, max(a, l) / 2, min(a, l) / 2, math.atan2(u[1][1] - u[0][1], u[1][0] - u[0][0]) % math.pi, h, 0.0 if grand else 3.0,
-                 choix(cv.CREPIS + cv.TUFFEAU, graine >> 3), cv.TERRASSE if grand else choix(cv.ARDOISE, graine >> 5)))
-    # Les sols vus de loin : eau, bois, champs, très simplifiés, et la masse des bois.
-    eaux = unary_union([w["g"] for w in brut["water"] if "Polygon" in w["g"].geom_type and w["class"] != "shoal" and w["g"].area > 600]).simplify(4)
-    sable = unary_union([w["g"] for w in brut["water"] if w["class"] == "shoal"]).simplify(4)
-    couches = [(sable, SABLE, 0), (eaux.difference(sable), EAU, 0)] + monuments.roche_au_loin()
-    deja = unary_union([eaux, sable, monuments.ROCHE])
-    bois = unary_union([o["g"] for o in brut["land"] if o["class"] in ("wood", "forest") and o["g"].area > 900]).buffer(4).buffer(-4).difference(deja).simplify(5)
-    couches.append((bois, BOIS, 9))
-    deja = unary_union([deja, bois])
-    for teintes, classes in ((CHAMPS, ("farmland",)), (PRES, ("meadow",)), ([0x86C95E], ("park", "grass", "recreation_ground")), ([ACTIVITE], ("industrial", "commercial", "retail"))):
-        for n, teinte in enumerate(teintes):
-            g = unary_union([o["g"] for o in brut["land_use"] if o["class"] in classes and o["g"].area > 1500 and h32(o["id"]) % len(teintes) == n]
-                            or [Polygon()]).simplify(4).buffer(0).difference(deja)
-            couches.append((g, teinte, 0))
-            deja = unary_union([deja, g])
-    ville = unary_union([o["g"] for o in brut["land_use"] if o["class"] == "residential"]).simplify(6).buffer(0).difference(deja)
-    couches.append((ville, 0xB4C795, 0))
-    monde = REGION.buffer(LOIN * COTE, join_style="mitre").difference(CENTRE)
-    couches.append((monde.difference(unary_union([deja, ville])), CAMPAGNE, 0))
-    for i in range(-LOIN, COLONNES + LOIN):
-        for j in range(-LOIN, RANGS + LOIN):
-            carre = boite_du_carre(i, j).difference(CENTRE)
-            if carre.is_empty:
-                continue
-            for g, couleur, haut in couches:
-                for p in polygones(g.intersection(carre)):
-                    if p.area < 60:
-                        continue
-                    t = cv.anneaux_et_triangles(p)
-                    if t:
-                        res.setdefault((i, j), {"b": [], "s": []})["s"].append([couleur, haut, [[round(v, 1) for v in a] for a in t[0]], t[1]])
+        # Une forme en L ou en T remplit mal son rectangle.
+        plein = math.sqrt(min(1.0, g.area / max(rect.area, 1.0)))
+        matiere = str(f.get("materiaux_de_la_toiture") or "0")[:1]
+        plat = g.area > 450 or matiere in ("3", "4")
+        h = float(f.get("hauteur") or 0) or float(f.get("nombre_d_etages") or 0) * 3.0 or 4.0 + graine % 3
+        ajouter((c.x, c.y, max(a, l) / 2, min(a, l) / 2 * plein, math.atan2(u[1][1] - u[0][1], u[1][0] - u[0][0]) % math.pi, h, 0.0 if plat else min(a, l) * 0.34,
+                 choix(cv.CREPIS + cv.TUFFEAU, graine >> 3), cv.TERRASSE if plat else choix(cv.TUILES if matiere == "1" else cv.ARDOISE, graine >> 5)))
+    # Les sols vus de loin, du dessus vers le dessous : (couleur, hauteur de la masse, formes, écart à combler, à rogner).
+    global SOLS_LOIN
+    routes = [(o, float(o.get("largeur_de_chaussee") or 5.0), int(o.get("importance") or 6)) for o in campagne.lire(ign, "troncon_de_route", MONDE.difference(REGION))
+              if o["g"].geom_type == "LineString" and not o.get("fictif") and str(o.get("position_par_rapport_au_sol")) in ("0", "1")
+              and o["nature"] not in ("Sentier", "Chemin", "Escalier", "Route empierrée")]
+    rues = [o["g"].buffer(max(l, 5.0) / 2 + (1.5 if n < 4 else 0.0), cap_style="square", quad_segs=1) for o, l, n in routes if n <= (5 if CENTRE.distance(o["g"]) < 700 else 3)]
+    dehors = unary_union([REGION, CENTRE])
+
+    def usage(classes):
+        return [o["g"].simplify(4).buffer(0) for o in brut["land_use"] if o["class"] in classes and o["g"].area > 1500]
+
+    sols = [(SABLE, 0, [w["g"].simplify(4) for w in brut["water"] if w["class"] == "shoal"], 0, 0),
+            (EAU, 0, [w["g"].simplify(4).buffer(0) for w in brut["water"] if "Polygon" in w["g"].geom_type and w["class"] != "shoal" and w["g"].area > 600], 0, 0)]
+    sols += [(couleur, haut, polygones(g), 0, 0) for g, couleur, haut in monuments.roche_au_loin()]
+    sols.append((0x7A8090, 0, [q for g in rues for q in polygones(g.difference(dehors))], 0, 0))
+    sols.append((BOIS, 9, [o["g"].simplify(3).buffer(0) for o in brut["land"] if o["class"] in ("wood", "forest") and o["g"].area > 900], 4, 4))
+    sols += [(couleur, 0, [g.simplify(4).buffer(0) for g in formes], 0, 0) for couleur, formes in campagne.au_loin(brut, ign, MONDE)]
+    sols += [(0x86C95E, 0, usage(("park", "grass", "recreation_ground")), 0, 0), (ACTIVITE, 0, usage(("industrial", "commercial", "retail")), 0, 0), (0xB4C795, 0, usage(("residential",)), 0, 0)]
+    # La ville au loin : là où les maisons se touchent presque.
+    sols.append((0xBCC8A4, 0, ville, 24, 14))
+    SOLS_LOIN = [(couleur, haut, formes, STRtree(formes), plus, moins) for couleur, haut, formes, plus, moins in sols if formes]
+    cases = [(i, j) for i in range(-LOIN, COLONNES + LOIN) for j in range(-NORD, RANGS + LOIN)]
+    with Pool(4) as p:
+        for case, morceaux in p.imap_unordered(sols_au_loin, cases, chunksize=8):
+            if morceaux:
+                res.setdefault(case, {"b": [], "s": []})["s"] = morceaux
     return res
+
+
+SOLS_LOIN = []
+
+
+def sols_au_loin(case):
+    """Les sols d'un carré vu de loin, en puzzle."""
+    carre = boite_du_carre(*case).difference(CENTRE)
+    if carre.is_empty:
+        return case, []
+    res, deja = [], monuments.ROCHE if monuments.ROCHE.intersects(carre) else Polygon()
+    for n, (couleur, haut, formes, index, plus, moins) in enumerate(SOLS_LOIN + [(CAMPAGNE, 0, [carre], None, 0, 0)]):
+        large = carre.buffer(plus + 4, join_style="mitre") if plus else carre
+        ici = [carre] if index is None else [formes[k].intersection(large) for k in index.query(large, predicate="intersects")]
+        if not ici:
+            continue
+        g = unary_union([q.buffer(plus, quad_segs=1) for q in ici] if plus else ici)
+        g = au_propre((g.buffer(-moins, quad_segs=1).simplify(5) if moins else g).intersection(carre))
+        roche = haut and couleur != BOIS
+        for p in polygones(g if roche else g.difference(deja).buffer(0)):
+            t = cv.anneaux_et_triangles(p) if p.area > 60 else None
+            if t:
+                res.append([couleur, haut, [[round(v, 1) for v in a] for a in t[0]], t[1]])
+        deja = au_propre(deja.union(g))
+    return case, res
 
 
 # --- Raccord avec le centre --------------------------------------------------------------------------
@@ -1290,10 +1164,13 @@ def murs_du_bord():
 
 
 def main():
-    dossier, centre, sortie = sys.argv[1:4]
-    seuls = [tuple(int(v) for v in a.split("=")[1].split(",")) for a in sys.argv[4:] if a.startswith("--bloc=")]
-    garder = next((a.split("=")[1] for a in sys.argv[4:] if a.startswith("--garder=")), None)
+    global BAT, MAISONS, PLANTEUR
+    dossier, ign, centre, sortie = sys.argv[1:5]
+    seuls = [tuple(int(v) for v in a.split("=")[1].split(",")) for a in sys.argv[5:] if a.startswith("--bloc=")]
+    garder = next((a.split("=")[1] for a in sys.argv[5:] if a.startswith("--garder=")), None)
     brut = charger(dossier)
+    campagne.completer(brut, ign, MONDE, REGION)
+    BAT = batir.Batisseur(ign)
     for nom, liste in brut.items():
         D[nom] = Couche(liste)
     blocs = [(i, j) for i in range(math.ceil(COLONNES / BLOC)) for j in range(math.ceil(RANGS / BLOC))]
@@ -1308,6 +1185,24 @@ def main():
     a_faire = [b for b in blocs if b not in resultats and (not seuls or b in seuls)]
     if a_faire:
         D["ilots"] = Couche(ilots(brut))
+        D["champs"] = Couche(campagne.champs(brut, ign, REGION.buffer(MARGE + 10), (releve.X0, releve.Z0)))
+        D["chateaux_eau"] = Couche([o for o in campagne.lire(ign, "reservoir", REGION) if o["nature"] == "Château d'eau"])
+        # Pour quelques blocs, les mesures du dernier passage servent encore.
+        mesures = os.path.join(garder, "maisons.pkl") if garder else ""
+        if seuls and os.path.exists(mesures):
+            with open(mesures, "rb") as f:
+                MAISONS = pickle.load(f)
+        else:
+            MAISONS = reunir_les_batiments(brut)
+            mesurer_les_batiments()
+            if garder:
+                with open(mesures, "wb") as f:
+                    pickle.dump(MAISONS, f)
+        voisiner()
+        D["maisons"] = Couche(MAISONS)
+        PLANTEUR = planter.Planteur(os.path.join(ign, "arbres.npz"), campagne.foret(ign, ("Forêt fermée de conifères",)), campagne.foret(ign, ("Peupleraie",)))
+        D["clotures"] = Couche([{"g": LineString([(m[0], m[1]), (m[2], m[3])]), "sorte": int(m[4]), "h": float(m[5]), "cote": int(m[6])}
+                                for m in np.load(os.path.join(ign, "clotures.npz"))["murs"].astype(float) if m[4] or m[6]])
         with Pool(4) as p:
             for bloc, res in p.imap_unordered(travailler, a_faire):
                 if isinstance(res, str):
@@ -1323,14 +1218,14 @@ def main():
         if b in resultats:
             carres.update(resultats[b][0])
             loin += resultats[b][1]
-    ecrire(sortie, carres, silhouettes(loin, brut))
+    ecrire(sortie, carres, silhouettes(loin, brut, ign))
     if len(resultats) == len(blocs):
         raccorder(centre, brut)
 
 
 def ecrire(sortie, carres, loin):
     presse = zstandard.ZstdCompressor(level=19)
-    table = {"version": 1, "source": "© contributeurs OpenStreetMap (ODbL), via Overture Maps", "cote": COTE, "x0": X0, "z0": Z0,
+    table = {"version": 1, "source": "© contributeurs OpenStreetMap (ODbL), via Overture Maps ; IGN, BD TOPO, LiDAR HD et BD ORTHO (Licence Ouverte 2.0)", "cote": COTE, "x0": X0, "z0": Z0,
              "colonnes": COLONNES, "rangs": RANGS, "bords": [[r2(v) for v in m.bounds] for m in murs_du_bord()], "carres": {}, "loin": {}}
     corps = bytearray()
     for cle, liste in (("carres", carres), ("loin", loin)):

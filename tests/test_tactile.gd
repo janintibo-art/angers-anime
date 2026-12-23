@@ -180,8 +180,8 @@ func _marcher() -> void:
 ## Devant une façade, « Sauter » devient « Grimper » ; accroché, il dit « Lâcher ». Le joystick fait monter.
 func _grimper() -> void:
 	var esc: Node = joueur.escalade
-	joueur.global_position = Relief.au_sol(Vector3(291.5, 0, -57.0), 0.1)
-	joueur.lacet = atan2(291.5 - 287.0, -57.0 + 49.0)
+	joueur.global_position = Relief.au_sol(Vector3(296.0, 0, -56.0), 0.1)
+	joueur.lacet = atan2(296.0 - 290.9, -56.0 + 50.5)
 	joueur.corps_visuel.rotation.y = joueur.lacet
 	await _attendre(0.4)
 	t._verifier(_bouton("Sauter") != null, "téléphone : loin du mur, pas de bouton « Sauter »")

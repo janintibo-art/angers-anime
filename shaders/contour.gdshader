@@ -20,6 +20,7 @@ varying flat float code_plat;
 void vertex() {
 	code_plat = UV2.x;
 	vec3 n = normales_lissees ? CUSTOM0.xyz : NORMAL;
+	int style = int(UV2.x + 0.25) % 256;
 	if (vent > 0.0 && VERTEX.y > 2.2) {
 		vec3 base = MODEL_MATRIX[3].xyz;
 		float t = TIME * 1.4 + base.x * 0.13 + base.z * 0.11;
@@ -29,12 +30,14 @@ void vertex() {
 	}
 	float loin = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
 	float fin = mix(1.0, 0.42, smoothstep(35.0, 240.0, loin)) * (1.0 - smoothstep(FIN * 0.7, FIN, loin));
-	VERTEX = trait > 0.0 ? VERTEX + n * clamp(loin * epaisseur, epaisseur_min, epaisseur_max) * fin * trait : vec3(0.0);
+	// Une devanture ou une enseigne plate n'a pas de coque : son envers se verrait derrière les silhouettes découpées.
+	bool plate = (style == 28 || style == 48) && dot(n, n) < 0.01;
+	VERTEX = trait > 0.0 && !plate ? VERTEX + n * clamp(loin * epaisseur, epaisseur_min, epaisseur_max) * fin * trait : vec3(0.0);
 }
 
 void fragment() {
 	// Pas de contour plein derrière les garde-corps ajourés, ni de trait dur autour d'une haie.
-	int style = int(code_plat + 0.5) % 256;
+	int style = int(code_plat + 0.25) % 256;
 	if (style == 8 || style == 24) {
 		discard;
 	}

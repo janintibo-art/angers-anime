@@ -67,6 +67,10 @@ var _pousse := 0.0              # temps passé à pousser contre une marche
 var _cadrer := 0.0              # la caméra revient derrière lui pendant ce temps
 var _dans := 0.0
 var _en_l_air := 0.0
+var _cale := false              # il ne tombe plus, sans avoir de sol sous les pieds
+var _depuis := 0.0              # ce qu'il a monté ou descendu depuis moins d'une demi-seconde
+var _au_plus_bas := 0.0
+var _au_plus_haut := 0.0
 var _perche := false
 var _anneau: Control
 var _affiche := 0.0
@@ -89,6 +93,11 @@ func _ready() -> void:
 
 func actif() -> bool:
 	return etat != RIEN
+
+
+## Debout, ou coincé entre deux toits trop raides : il ne tombe plus, il peut donc sauter, et grimper.
+func pose() -> bool:
+	return joueur.is_on_floor() or _cale
 
 
 ## Peut-on grimper ici ? Dans la ville seulement : dans une salle, on sortirait du décor.
@@ -567,7 +576,8 @@ func _tourner_le_corps(delta: float, au_mur: bool) -> void:
 
 func _au_sol(delta: float) -> void:
 	var ici := joueur.global_position
-	if joueur.is_on_floor():
+	_regarder_s_il_tombe(ici.y, delta)
+	if pose():
 		if _en_l_air > 0.25 and sommet - ici.y > HAUTE_CHUTE:
 			_tomber(sommet - ici.y)
 		sommet = ici.y
@@ -582,6 +592,21 @@ func _au_sol(delta: float) -> void:
 	joueur.floor_max_angle = deg_to_rad(61.0 if haut > 2.0 else 46.0)
 	if _perche and haut < 1.0:
 		_perche = false
+
+
+## Au creux de deux toits, il tremble sur place : douze centimètres au plus en presque une demi-seconde. Au sommet
+## d'un saut, la même durée en fait bien davantage.
+func _regarder_s_il_tombe(y: float, delta: float) -> void:
+	_au_plus_bas = minf(_au_plus_bas, y)
+	_au_plus_haut = maxf(_au_plus_haut, y)
+	_depuis += delta
+	if _depuis > 0.4:
+		_cale = _au_plus_haut - _au_plus_bas < 0.12
+		_depuis = 0.0
+		_au_plus_bas = y
+		_au_plus_haut = y
+	if joueur.velocity.y > 1.0:
+		_cale = false
 
 
 func _tomber(h: float) -> void:
@@ -619,7 +644,7 @@ func _nommer(delta: float) -> void:
 	_dans -= delta
 	if _dans <= 0.0:
 		_dans = 0.12
-		propose = "lâcher" if etat == MUR else ("grimper" if etat == RIEN and joueur.is_on_floor() and not chercher().is_empty() else "")
+		propose = "lâcher" if etat == MUR else ("grimper" if etat == RIEN and pose() and not chercher().is_empty() else "")
 		if joueur.tactile and joueur.tactile.has_method("nommer_saut"):
 			joueur.tactile.nommer_saut(propose)
 	_affiche = move_toward(_affiche, 1.0 if etat != RIEN and _ensuite == MUR or etat == MUR or souffle < capacite - 1.0 else 0.0, delta * 3.0)

@@ -441,10 +441,10 @@ func _domaine() -> void:
 	t._verifier(s.argent == avant + int(dom.fiche["prime"]), "la visite se paie deux fois")
 
 
-## Du pied de la falaise, au bord de l'eau, jusqu'au belvédère : à pied, on fait le tour par l'ouest.
+## Du pied de la falaise, au bord de l'eau, jusqu'au belvédère : à pied, on fait le tour par l'ouest, en longeant la vigne.
 const SENTIER := [Vector2(781, 7392), Vector2(779, 7394), Vector2(704, 7394), Vector2(699, 7399), Vector2(635, 7402), Vector2(597, 7441),
-	Vector2(597, 7457), Vector2(610, 7470), Vector2(611, 7481), Vector2(620, 7490), Vector2(626, 7490), Vector2(647, 7477),
-	Vector2(684, 7477), Vector2(721, 7440), Vector2(750, 7439), Vector2(761, 7430), Vector2(778, 7428), Vector2(781, 7424)]
+	Vector2(597, 7457), Vector2(610, 7470), Vector2(611, 7480), Vector2(622, 7480), Vector2(637, 7477), Vector2(645, 7472.8),
+	Vector2(684, 7473), Vector2(721, 7440), Vector2(750, 7439), Vector2(761, 7430), Vector2(778, 7428), Vector2(781, 7424)]
 
 ## La Roche se découvre d'en haut : au pied, René le fait remarquer, puis il monte.
 func _gravir(dom: Node) -> void:

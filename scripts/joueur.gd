@@ -473,7 +473,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
 	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
 	# Devant un mur, « Sauter » s'y accroche ; en l'air aussi, si l'on y revient. Ailleurs, il saute.
-	if saut_demande() and not escalade.saisir() and is_on_floor():
+	if saut_demande() and not escalade.saisir() and escalade.pose():
 		velocity.y = SAUT
 	if escalade.actif():
 		return
@@ -514,7 +514,7 @@ var _ombre: Node3D
 
 ## Les pieds au sol, il marche ou court ; en l'air, il saute ; et si la chute dure, il fait des moulinets.
 func _marcher_ou_voler(allure: float, delta: float) -> void:
-	_vol = 0.0 if is_on_floor() else _vol + delta
+	_vol = 0.0 if escalade.pose() else _vol + delta
 	if _ombre:                                  # peinte au sol (Quest, qualité Basse) : pas sous un roi qui saute
 		_ombre.visible = _vol < 0.08
 	if _vol < 0.12:

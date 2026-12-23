@@ -1,6 +1,6 @@
 """Fabrique le mobilier urbain modelé avec Blender et l'exporte en glTF.
 
-Utilisation :  python3 outils/blender/mobilier.py modeles
+Utilisation :  python3 outils/blender/mobilier.py modeles [type…]
 (ou, avec Blender installé :  blender -b -P outils/blender/mobilier.py -- modeles)
 
 Les cotes sont écrites dans le repère du jeu (X le long de l'objet, Y vers le haut,
@@ -252,24 +252,46 @@ def boite_lettres():
     return m
 
 
+NAPPE, CHAISE, TOILE = 0xF4F1EA, 0x3A6B8C, 0xD94F4F          # scripts/mobilier.gd change les deux dernières
+
+
+def chaise(m, x, sens):
+    """Une chaise de bistrot : `sens` dit de quel côté est son dossier."""
+    B(m, (x, 0.45, 0), (0.38, 0.04, 0.38), CHAISE, 0.015)
+    B(m, (x + sens * 0.19, 0.74, 0), (0.035, 0.34, 0.36), CHAISE, 0.015)
+    for dx in (-0.16, 0.16):
+        for dz in (-0.16, 0.16):
+            haut = 0.90 if dx * sens > 0 else 0.45
+            T(m, (x + dx, 0, dz), (x + dx, haut, dz), 0.016, 0.016, FER, 4)
+
+
+def gueridon():
+    """Une petite table ronde et deux chaises, à poser contre la façade d'un café quand le trottoir est étroit."""
+    m = Modele()
+    T(m, (0, 0, 0), (0, 0.03, 0), 0.20, 0.18, FER, 8)
+    T(m, (0, 0.03, 0), (0, 0.70, 0), 0.03, 0.03, FER, 6)
+    T(m, (0, 0.70, 0), (0, 0.735, 0), 0.31, 0.31, CHAISE, 12)
+    T(m, (0, 0.735, 0), (0, 0.745, 0), 0.27, 0.27, NAPPE, 12)
+    T(m, (0.13, 0.745, 0.10), (0.13, 0.80, 0.10), 0.04, 0.045, 0xFFFFFF, 6)
+    T(m, (-0.12, 0.745, -0.10), (-0.12, 0.87, -0.10), 0.035, 0.025, 0x3E7C74, 6)
+    S(m, (-0.12, 0.93, -0.10), (0.06, 0.055, 0.06), TOILE, 6, 4)
+    for sens in (-1.0, 1.0):
+        chaise(m, sens * 0.56, sens)
+    return m
+
+
 def terrasse():
     m = Modele()
-    nappe, chaise, toile, toile2 = 0xF4F1EA, 0x3A6B8C, 0xD94F4F, 0xF4F1EA
+    toile, toile2 = TOILE, NAPPE
     for k in range(2):
         cx = -0.9 + k * 1.8
         T(m, (cx, 0, 0), (cx, 0.03, 0), 0.22, 0.20, FER, 8)
         T(m, (cx, 0.03, 0), (cx, 0.70, 0), 0.035, 0.035, FER, 6)
-        T(m, (cx, 0.70, 0), (cx, 0.74, 0), 0.42, 0.42, nappe, 12)
+        T(m, (cx, 0.70, 0), (cx, 0.74, 0), 0.42, 0.42, NAPPE, 12)
         T(m, (cx + 0.12, 0.74, 0.08), (cx + 0.12, 0.84, 0.08), 0.035, 0.04, 0xE8B04A, 6)
         T(m, (cx - 0.14, 0.74, -0.06), (cx - 0.14, 0.80, -0.06), 0.045, 0.045, 0xFFFFFF, 6)
         for s in (-1.0, 1.0):
-            x = cx + s * 0.66
-            B(m, (x, 0.45, 0), (0.38, 0.04, 0.38), chaise, 0.015)
-            B(m, (x + s * 0.19, 0.74, 0), (0.035, 0.34, 0.36), chaise, 0.015)
-            for dx in (-0.16, 0.16):
-                for dz in (-0.16, 0.16):
-                    haut = 0.90 if dx * s > 0 else 0.45
-                    T(m, (x + dx, 0, dz), (x + dx, haut, dz), 0.016, 0.016, FER, 4)
+            chaise(m, cx + s * 0.66, s)
     # Parasol : mât, baleines et toile à pans alternés, visible aussi par-dessous.
     T(m, (0, 0, 0), (0, 0.05, 0), 0.26, 0.22, 0x8B909C, 8)
     T(m, (0, 0.05, 0), (0, 2.68, 0), 0.03, 0.03, 0xEDE6D8, 6)
@@ -300,11 +322,12 @@ def terrasse():
 MOBILIER = {
     "lampadaire": lampadaire, "banc": banc, "poubelle": poubelle, "arceau": arceau, "borne_incendie": borne_incendie,
     "potelet": potelet, "feu": feu, "abribus": abribus, "poteau_tram": poteau_tram, "statue": statue,
-    "fontaine": fontaine, "boite_lettres": boite_lettres, "terrasse": terrasse,
+    "fontaine": fontaine, "boite_lettres": boite_lettres, "terrasse": terrasse, "gueridon": gueridon,
 }
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     dossier = args[0] if args else "modeles"
     for nom, fabrique in MOBILIER.items():
-        print(nom, exporter(fabrique(), f"mobilier_{nom}", dossier, souder=nom != "terrasse"), "triangles")
+        if len(args) < 2 or nom in args[1:]:
+            print(nom, exporter(fabrique(), f"mobilier_{nom}", dossier, souder=nom != "terrasse"), "triangles")

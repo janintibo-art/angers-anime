@@ -19,6 +19,7 @@ const Phares := preload("res://scripts/phares.gd")
 const Lampes := preload("res://scripts/lampes.gd")
 const Herbe := preload("res://scripts/herbe.gd")
 const Plaques := preload("res://scripts/plaques.gd")
+const GrandsReperes := preload("res://scripts/grands_reperes.gd")
 const Gare := preload("res://scripts/gare.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
 const Pluie := preload("res://scripts/pluie.gd")
@@ -76,6 +77,7 @@ var halos: Node3D
 var lampes: Lampes
 var herbe: Herbe
 var plaques: Plaques
+var grands_reperes: GrandsReperes
 var _lueurs: Array[Mesh] = []
 var averse: Pluie               # les gouttes autour de l'œil
 var options: Options            # le menu « Réglages »
@@ -143,6 +145,10 @@ func _ready() -> void:
 	plaques.name = "Plaques"
 	add_child(plaques)
 	plaques.preparer(constructeur.mat_objet)
+	grands_reperes = GrandsReperes.new()
+	grands_reperes.name = "GrandsReperes"
+	add_child(grands_reperes)
+	grands_reperes.preparer(constructeur.mat_bati, constructeur.mat_objet, float(reglages.get("distance_horizon", 2000.0)))
 	averse = Pluie.new()
 	averse.name = "Pluie"
 	add_child(averse)

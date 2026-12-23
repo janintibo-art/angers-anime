@@ -177,7 +177,7 @@ func _planter(oeil: Vector3) -> void:
 				_ajouter(sacs[5], Relief.assiette(Basis(Vector3.UP, tour * 3.0), p.x, p.z, 0.6), p, teinte, 2.0)
 			elif k == 4 or rose:
 				p.y = pied.y + 0.1
-				_ajouter(sacs[6], Basis.from_scale(Vector3.ONE * (1.7 if a[2] == 1 else 1.0)), p, teinte, float(g & 1023) / 1024.0)
+				_ajouter(sacs[6], Basis.from_scale(Vector3.ONE * float(Arbres.CHUTES[a[2]])), p, teinte, float(g & 1023) / 1024.0)
 	_neuf = sacs
 
 

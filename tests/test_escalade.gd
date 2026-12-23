@@ -430,12 +430,12 @@ func _ascension(vers: Vector3, haut: float, au_plus: float) -> Array:
 		var ici := joueur.global_position
 		if esc.etat == Escalade.RIEN:
 			joueur.lacet = lerp_angle(joueur.lacet, atan2(ici.x - vers.x, ici.z - vers.z), 0.2)
-		var repos: bool = esc.etat == Escalade.RIEN and joueur.is_on_floor() and esc.souffle < esc.capacite - 1.0
+		var repos: bool = esc.etat == Escalade.RIEN and esc.pose() and esc.souffle < esc.capacite - 1.0
 		if repos:
 			Input.action_release(&"avant")
 		else:
 			Input.action_press(&"avant")
-			if esc.etat == Escalade.RIEN and esc.propose == "grimper" and joueur.is_on_floor() and int(duree * 60.0) % 20 == 0:
+			if esc.etat == Escalade.RIEN and esc.propose == "grimper" and esc.pose() and int(duree * 60.0) % 20 == 0:
 				prises += 1
 				Input.action_press(&"sauter")
 				await t.get_tree().physics_frame

@@ -39,6 +39,7 @@ ARDOISE = [0x4A5670, 0x3F4A63, 0x566380, 0x48536B]
 PIERRE_EGLISE = 0xE9E1CF
 SCHISTE = 0x6B5D63
 VERT_HAIE = 0x5E9E45
+HAIES = [VERT_HAIE, 0x6DAA4C, 0x4F8F3E, 0x79B255]      # les mêmes que dans constructeur_ville.gd, qui y peint des feuilles
 GRIS_GRILLE = 0x59606E
 
 LARGEURS = {

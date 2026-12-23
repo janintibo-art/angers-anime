@@ -4,12 +4,14 @@ Utilisation :  python3 outils/arbres/fabriquer_arbres.py donnees/arbres.bin text
 
 Un arbre : un tronc et ses branches, des masses de feuillage pleines et bosselées, et par-dessus des bouquets de
 feuilles, de petits carrés que shaders/toon_arbre.gdshader tourne vers l'œil et découpe d'après la planche. Trois
-finesses : 0 au loin, 1 sur téléphone et Quest, 2 sur PC ; trois variantes par espèce (une seule au loin).
+finesses : 0 un peu plus loin, 1 sur téléphone et Quest, 2 sur PC ; une à trois variantes par espèce (une seule à la finesse 0).
+Puis deux silhouettes pour les milliers d'arbres du lointain : « loin » (86 triangles) et « horizon » (26). Et « ombre »,
+ce qui porte l'ombre des arbres sur téléphone, sans être dessiné.
 
 Ce que lit le shader :
   UV.x    0 le bois, 1 une masse de feuillage, 2 à 5 le coin d'un bouquet, 6 un brin d'herbe, 8 à 11 le coin d'une
           feuille qui tombe
-  UV.y    pour un bouquet : la case de la planche, plus une nuance de 0 à 0,9 ; pour le bois : 0 tilleul, 1 platane, 2 sapin
+  UV.y    pour un bouquet : la case de la planche, plus une nuance de 0 à 0,9 ; pour le bois : 0 écorce brune, 1 écorce claire, 2 sapin
   UV2     pour un bouquet : le décalage du coin, en mètres, à droite et en haut de l'œil ; pour le bois : tour et hauteur
   COLOR.a 1 : teinté arbre par arbre (le feuillage, les corolles) ; 0,9 : garde sa couleur (les feuilles d'un massif)
 """
@@ -257,34 +259,79 @@ PLATANES = [
 CEDRE = ([(0, 0, 0), (0.05, 1.5, 0), (0.12, 3.6, 0.05), (0.05, 6.4, 0)], [0.34, 0.24, 0.17, 0.06],
          [((1.35, 2.75, 0.35), (1.55, 0.50, 1.15)), ((-1.25, 3.35, -0.45), (1.5, 0.50, 1.2)), ((0.1, 3.9, 1.35), (1.25, 0.46, 1.2)),
           ((0.75, 4.55, -0.8), (1.25, 0.46, 1.1)), ((-0.55, 5.35, 0.35), (1.15, 0.46, 1.05)), ((0.12, 6.35, 0), (0.9, 0.55, 0.9))])
-ECORCES = [0x8A6A4E, 0xCFC6A8, 0x7F5C42]
+CHENES = [
+    # Le grand arbre des parcs et des bois : un tronc court, un houppier large qui descend bas.
+    ([(0, 0, 0), (0.06, 1.7, 0.02), (0.0, 4.2, 0.06), (0.10, 8.4, 0.0)], [0.46, 0.33, 0.27, 0.13],
+     [((0.1, 8.0, 0), (3.1, 2.3, 3.0)), ((2.6, 5.7, 0.8), (2.1, 1.55, 2.0)), ((-2.5, 6.0, -1.1), (2.2, 1.6, 2.1)),
+      ((-0.9, 5.2, 2.6), (2.0, 1.45, 1.9)), ((0.9, 5.4, -2.6), (2.0, 1.45, 1.9)), ((0.2, 10.3, 0.1), (2.2, 1.6, 2.1)), ((0.4, 4.3, 0.5), (2.5, 1.5, 2.4))]),
+    ([(0, 0, 0), (-0.10, 1.7, 0.05), (0.15, 4.2, 0.0), (0.45, 8.4, 0.1)], [0.46, 0.33, 0.27, 0.13],
+     [((0.6, 8.3, 0.2), (2.8, 2.1, 2.7)), ((3.0, 6.5, -0.6), (1.9, 1.4, 1.8)), ((-2.2, 5.4, 0.9), (2.3, 1.5, 2.1)),
+      ((1.0, 5.3, 2.5), (1.9, 1.4, 1.8)), ((-0.7, 6.4, -2.5), (2.1, 1.5, 1.9)), ((-0.4, 10.2, -0.4), (2.1, 1.7, 2.0)), ((0.0, 4.1, -0.4), (2.4, 1.4, 2.3))]),
+]
+# Le peuplier des bords de Loire : un fuseau de seize mètres.
+PEUPLIER = ([(0, 0, 0), (0.02, 3.0, 0), (0.05, 8.0, 0.02), (0, 13.6, 0)], [0.30, 0.23, 0.16, 0.06],
+            [((0, 8.6, 0), (1.75, 2.9, 1.7)), ((0.12, 5.4, 0.1), (1.55, 2.3, 1.5)), ((-0.1, 11.7, -0.1), (1.45, 2.5, 1.4)),
+             ((0.85, 6.9, 0.5), (0.95, 1.7, 0.95)), ((-0.8, 9.9, -0.5), (0.9, 1.6, 0.9)), ((0.05, 14.1, 0.0), (0.9, 1.9, 0.9))])
+# Par essence : son écorce (couleur, puis dessin dans le shader), la case de ses feuilles, puis le nombre et la taille
+# des bouquets aux finesses 0, 1 et 2.
+ALLURES = [
+    (0x8A6A4E, 0, TILLEUL, ((9, 1.2), (62, 1.12), (230, 0.68))),
+    (0xCFC6A8, 1, PLATANE, ((9, 1.55), (72, 1.50), (260, 0.92))),
+    (0x7F5C42, 2, SAPIN, ((9, 1.2), (54, 0.95), (170, 0.62))),
+    (0x7A5F49, 0, TILLEUL, ((11, 2.3), (84, 1.75), (290, 1.08))),
+    (0xA99D8C, 1, TILLEUL, ((9, 1.7), (66, 1.30), (230, 0.82))),
+]
 
 
 def feuillu(modele, espece, finesse, graine):
     tige, rayons, masses = modele
+    ecorce, bois, case_, bouquets = ALLURES[espece]
+    nombre, taille = bouquets[finesse]
     m = Maillage()
-    grandes = [Masse(c, r, graine * 17 + k, bosses=9 if espece < 2 else 6) for k, (c, r) in enumerate(masses)]
+    grandes = [Masse(c, r, graine * 17 + k, bosses=6 if espece == 2 else 9) for k, (c, r) in enumerate(masses)]
     tige = [V(p, float) for p in tige]
     if finesse == 0:
-        m.bois([tige[0], tige[-1]], [rayons[0] * 0.85, rayons[-1]], 3, ECORCES[espece], espece)
-        m.houppier(grandes[:3], 1, 9, 1.55 if espece == 1 else 1.2, [TILLEUL, PLATANE, SAPIN][espece], graine)
+        m.bois([tige[0], tige[-1]], [rayons[0] * 0.85, rayons[-1]], 3, ecorce, bois)
+        m.houppier(grandes[:3], 1, nombre, taille, case_, graine)
         return m
-    m.bois(tige, rayons, 7 if finesse == 1 else 11, ECORCES[espece], espece, 0.16)
+    m.bois(tige, rayons, 7 if finesse == 1 else 11, ecorce, bois, 0.16)
     # Les branches partent du tronc et rejoignent le bas de chaque masse : on les voit sous le houppier.
     for k, g in enumerate(grandes[1:] if finesse == 2 else grandes[1:5]):
         t = 0.46 + 0.10 * k
-        depart = tige[1] * (1 - t) + tige[-1] * t if espece < 2 else V([0.08, g.c[1] - 0.35, 0.02])
+        depart = V([0.08, g.c[1] - 0.35, 0.02]) if espece == 2 else tige[1] * (1 - t) + tige[-1] * t
         arrivee = g.c - V([0, g.r[1] * 0.25, 0])
         coude = depart * 0.45 + arrivee * 0.55 + V([0, -0.16 * np.linalg.norm(arrivee - depart), 0])
         pts = [depart, coude, arrivee] if finesse == 1 else [depart, depart * 0.6 + coude * 0.4 + V([0, -0.03, 0]), coude, coude * 0.45 + arrivee * 0.55 + V([0, -0.04, 0]), arrivee]
-        r = rayons[-1] * (0.80 if espece < 2 else 0.9)
-        m.bois(pts, np.linspace(r, r * 0.45, len(pts)), 4 if finesse == 1 else 6, ECORCES[espece], espece)
-    if espece == 2:
-        m.houppier(grandes, 1 if finesse == 1 else 2, 54 if finesse == 1 else 170, 0.95 if finesse == 1 else 0.62, SAPIN, graine, penche=0.7, vers_haut=0.25)
-    elif espece == 1:
-        m.houppier(grandes, 1 if finesse == 1 else 2, 72 if finesse == 1 else 260, 1.50 if finesse == 1 else 0.92, PLATANE, graine)
-    else:
-        m.houppier(grandes, 1 if finesse == 1 else 2, 62 if finesse == 1 else 230, 1.12 if finesse == 1 else 0.68, TILLEUL, graine)
+        r = rayons[-1] * (0.9 if espece == 2 else 0.80)
+        m.bois(pts, np.linspace(r, r * 0.45, len(pts)), 4 if finesse == 1 else 6, ecorce, bois)
+    allure = {"penche": 0.7, "vers_haut": 0.25} if espece == 2 else {}
+    m.houppier(grandes, finesse, nombre, taille, case_, graine, **allure)
+    return m
+
+
+def silhouette(modele, espece, graine, finesse=1):
+    """L'arbre vu de loin : une seule boule bosselée, qui remplit le houppier."""
+    tige, rayons, masses = modele
+    ecorce, bois, case_, _ = ALLURES[espece]
+    m = Maillage()
+    tige = [V(p, float) for p in tige]
+    bas = np.min([V(c) - V(r) for c, r in masses], 0)
+    haut = np.max([V(c) + V(r) for c, r in masses], 0)
+    m.bois([tige[0], tige[-1]], [rayons[0] * 0.85, rayons[-1]], 3, ecorce, bois)
+    large = V([0.93, 0.98, 0.93]) * (1.0 if finesse else 1.10)          # vingt facettes rognent la boule : on l'élargit
+    m.houppier([Masse((bas + haut) / 2 + V([0, 0.03 * (haut - bas)[1], 0]), (haut - bas) / 2 * large, graine, bosses=9, force=0.30, plat=0.72)], finesse, 0, 1.0,
+               case_, graine)
+    return m
+
+
+def ombre(modele, espece, graine):
+    """Ce qui fait l'ombre d'un arbre sur téléphone : son tronc et ses masses, à grosses facettes, jamais dessinés."""
+    tige, rayons, masses = modele
+    ecorce, bois, case_, _ = ALLURES[espece]
+    m = Maillage()
+    m.bois([V(p, float) for p in tige], rayons, 3, ecorce, bois)
+    # Plus large d'un sixième : à la place des bouquets de feuilles, qui débordent des masses.
+    m.houppier([Masse(c, V(r) * V([1.17, 1.0, 1.17]), graine * 17 + k, bosses=6 if espece == 2 else 9) for k, (c, r) in enumerate(masses)], 0, 0, 1.0, case_, graine)
     return m
 
 
@@ -292,9 +339,9 @@ def sapin(finesse, graine, haut=6.7, large=1.75, etages=7):
     """Des jupes de branches qui retombent, étage par étage ; aucune n'est tout à fait à sa place."""
     a = np.random.default_rng(graine)
     m = Maillage()
-    m.bois([(0, 0, 0), (0.02, haut * 0.35, 0), (0, haut * 0.92, 0)], [0.21, 0.13, 0.03], [3, 6, 9][finesse], ECORCES[2], 2, 0.10)
+    m.bois([(0, 0, 0), (0.02, haut * 0.35, 0), (0, haut * 0.92, 0)], [0.21, 0.13, 0.03], [3, 6, 9][finesse], ALLURES[2][0], 2, 0.10)
     if finesse == 0:
-        etages = 4
+        etages = min(etages, 4)
     cotes = [7, 9, 14][finesse]
     for k in range(etages):
         t = k / (etages - 1)
@@ -519,9 +566,24 @@ def fabriquer():
         for v in range(2 if f else 1):
             res[f"conifere_{f}_{v}"] = sapin(f, 41 + v, *[(6.7, 1.75, 7), (7.6, 1.35, 8)][v])
         res[f"conifere_{f}_2"] = feuillu(CEDRE, 2, f, 31)              # le cèdre, reconnaissable même au loin
+        for v in range(2 if f else 1):
+            res[f"chene_{f}_{v}"] = feuillu(CHENES[v], 3, f, 61 + v)
+        res[f"peuplier_{f}_0"] = feuillu(PEUPLIER, 4, f, 71)
         for v in range(3 if f else 1):
             res[f"buisson_{f}_{v}"] = buisson(f, v)
             res[f"massif_{f}_{v}"] = massif(f, v)
+    res["tilleul_loin_0"], res["platane_loin_0"] = silhouette(TILLEULS[0], 0, 11), silhouette(PLATANES[0], 1, 21)
+    res["conifere_loin_0"], res["conifere_loin_2"] = sapin(0, 41), silhouette(CEDRE, 2, 31)
+    res["chene_loin_0"], res["peuplier_loin_0"] = silhouette(CHENES[0], 3, 61), silhouette(PEUPLIER, 4, 71)
+    for nom, modele, espece, graine in (("tilleul", TILLEULS[0], 0, 11), ("platane", PLATANES[0], 1, 21), ("chene", CHENES[0], 3, 61), ("peuplier", PEUPLIER, 4, 71)):
+        res[nom + "_horizon_0"] = silhouette(modele, espece, graine, 0)
+    res["conifere_horizon_0"], res["conifere_horizon_2"] = sapin(0, 41, etages=2), silhouette(CEDRE, 2, 31, 0)
+    for v in range(3):
+        res[f"tilleul_ombre_{v}"], res[f"platane_ombre_{v}"] = ombre(TILLEULS[v], 0, 11 + v), ombre(PLATANES[v], 1, 21 + v)
+    for v in range(2):
+        res[f"conifere_ombre_{v}"] = sapin(0, 41 + v, *[(6.7, 1.75, 7), (7.6, 1.35, 8)][v])
+        res[f"chene_ombre_{v}"] = ombre(CHENES[v], 3, 61 + v)
+    res["conifere_ombre_2"], res["peuplier_ombre_0"] = ombre(CEDRE, 2, 31), ombre(PEUPLIER, 4, 71)
     for v in range(3):
         res[f"herbe_{v}"] = herbe(v)
     res["paquerette_0"], res["paquerette_1"] = paquerette(0), paquerette(1)

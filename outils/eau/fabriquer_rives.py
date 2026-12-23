@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Ce que l'eau reflète : une carte de la région, une case tous les dix mètres, que lit shaders/eau.gdshader.
 
-Utilisation :  python3 fabriquer_rives.py dossier_donnees   (lit angers_centre.json, sud.bin et relief.bin ;
-écrit rives.bin). À refaire après tout changement de l'eau, des bâtiments ou du relief.
+Utilisation :  python3 fabriquer_rives.py dossier_donnees sud_a_plat.bin   (lit angers_centre.json, sud.bin et relief.bin,
+et l'eau des lointains dans la ville à plat ; écrit rives.bin). À refaire après tout changement de l'eau, des bâtiments
+ou du relief.
 
 Deux images de quatre octets par case, et la trame des ondes, une image de 256 points qui se répète :
   formes   : courant (x, z), distance à la rive (négative sur la terre), hauteur de ce qui se dresse là ;
@@ -29,6 +30,7 @@ PAS = 10.0
 RIVE = (-16.0, 80.0)          # distances que porte un octet, en mètres
 HAUT = 64.0                   # hauteurs que porte un octet, en mètres
 ARBRE = 0x5F8F4E
+EAU = 0x4FA6DC
 
 
 def lire_paquet(chemin):
@@ -65,7 +67,7 @@ def rgb(h):
 
 
 def main():
-    dossier = sys.argv[1]
+    dossier, a_plat = sys.argv[1:3]
     centre = json.load(open(dossier + "/angers_centre.json", encoding="utf-8"))
     sud, o_sud = lire_paquet(dossier + "/sud.bin")
     relief, o_relief = lire_paquet(dossier + "/relief.bin")
@@ -92,6 +94,11 @@ def main():
             elif p[3] - p[2] > 2.0 and forme.area > 12:
                 dresses.append((pose + p[3], forme, p[1], p[6] & 3 if len(p) > 6 else 0))
         arbres += [(a[0], a[1], a[2]) for a in d.get("arbres", [])]
+    loin, o_loin = lire_paquet(a_plat)
+    for c in loin["loin"]:
+        for couleur, _, anneaux, _ in json.loads(o_loin("loin", c))["s"]:
+            if couleur == EAU:
+                eaux.append(Polygon(list(zip(anneaux[0][0::2], anneaux[0][1::2])), [list(zip(a[0::2], a[1::2])) for a in anneaux[1:]]).buffer(0))
     print(len(eaux), "plans d'eau,", len(dresses), "murs et bâtiments,", len(arbres), "arbres")
 
     mouille = rasterize([(e.buffer(0.3), 1) for e in eaux], out_shape=(nz * 4, nx * 4), transform=fin, dtype="uint8") > 0
@@ -126,10 +133,8 @@ def main():
     j, i = np.nonzero(eau)
     x, z = x0 + i * PAS, z0 + j * PAS
     fixe = np.full(len(i), np.nan)
-    fixe[z < -585] = 1.0                        # la Maine arrive par le nord du centre, et en sort à l'ouest
-    fixe[(x < -765) & (z < 850)] = 0.0
-    fixe[(x > 3005) & (z > 850)] = 1.0          # la Loire et le Louet vont de l'est à l'ouest
-    fixe[(x < -1405) & (z > 850)] = 0.0
+    fixe[(z < z0 + 25) | ((x > x0 + (nx - 1) * PAS - 25) & (z > 850))] = 1.0      # la Maine arrive par le nord, la Loire et le Louet par l'est
+    fixe[x < x0 + 25] = 0.0                     # tout s'en va vers l'ouest
     l, m, v, b = [], [], [], np.zeros(len(i))
     diag = np.full(len(i), 1e-9)
     for dj, di in ((0, 1), (0, -1), (1, 0), (-1, 0)):

@@ -591,7 +591,7 @@ class Bati:
             elif sorte == "bati":
                 niveau = float(self.niveaux[rang[i]])
                 q[2] = self._passage(i, g, q, niveau)
-                res.append(q[:9] + [niveau])
+                res.append(q[:9] + [niveau] + q[9:])               # après le niveau, ses vitrines (poser_commerces.py)
             else:
                 res.append(suivre(self.T, q, sorte))
         return [q for q in res if q]
@@ -758,7 +758,7 @@ def convertir(T, eau, d, pontons, autres_ouvrages):
     d.pop("facettes", None)
     poser_les_toits(d, bati, T)
     abris = d.get("objets", {}).get("abribus", [])
-    d["arbres"] = [a[:4] for a in d.get("arbres", []) if not any(sous_l_abri(a, b) for b in abris)]
+    d["arbres"] = [a[:5] for a in d.get("arbres", []) if not any(sous_l_abri(a, b) for b in abris)]
     return d
 
 
@@ -783,7 +783,7 @@ def assembler(cases, sols, ouvrages_):
 LARGE = 20.0                  # maille de l'horizon
 
 
-def terrain_lointain(T, chemin, eaux):
+def terrain_lointain(T, chemin, eaux, region):
     """Toute la carte et ses lointains à gros traits : le terrain du jeu là où il existe, l'IGN de loin autour."""
     x0, z0, x1, z1 = -3040.0, -2670.0, 4640.0, 10130.0
     nx, nz = int((x1 - x0) / LARGE), int((z1 - z0) / LARGE)
@@ -795,15 +795,21 @@ def terrain_lointain(T, chemin, eaux):
     u = ((cv.LON0 + x / cv.MX) + 180) / 360 * n - int(d["tx0"])
     v = (1 - np.arcsinh(np.tan(np.radians(cv.LAT0 - z / cv.MZ))) / math.pi) / 2 * n - int(d["ty0"])
     h = np.maximum(map_coordinates(g, [v * 512 - 0.5, u * 512 - 0.5], order=1, mode="nearest") - 15.5, 0.35)
-    e = unary_union(eaux).buffer(6)
-    h = np.where(shapely.contains_xy(e, x, z), 0.35, h)
-    bx0, bz0 = T.x0 + 60, T.z0 + 60
-    bx1, bz1 = T.x0 + (T.h.shape[1] - 1) * T.pas - 60, T.z0 + (T.h.shape[0] - 1) * T.pas - 60
+    bx0, bz0 = T.x0 + 40, T.z0 + 40
+    bx1, bz1 = T.x0 + (T.h.shape[1] - 1) * T.pas - 40, T.z0 + (T.h.shape[0] - 1) * T.pas - 40
     dedans = np.minimum(np.minimum(x - bx0, bx1 - x), np.minimum(z - bz0, bz1 - z))
-    part = np.clip(dedans / 120, 0, 1)
+    part = np.clip(dedans / 110, 0, 1)                                # tout au bord de la carte, c'est déjà celui du jeu
     h = np.where(part > 0, h + (T.y(x.ravel(), z.ravel()).reshape(x.shape) - h) * part, h)
+    # Les rivières au même niveau de près et de loin : au moindre ressaut, on voit le ciel dessous. Hors de la carte, la
+    # berge est à plat sur une maille et demie, pour que l'eau ne remonte nulle part le long de la rive.
+    dans = lambda forme: shapely.contains_xy(forme, x, z)
+    eaux, dehors = unary_union(eaux), ~dans(region.buffer(-1))
+    h = np.where(dans(eaux.buffer(6)) | (dehors & dans(eaux.buffer(30))), cv.Y_EAU, h)
+    # Au bord de la carte, on voit l'horizon de tout près : là, il est plus fidèle.
+    ecart = np.where(dehors & dans(region.buffer(90)), 0.25, 1.1)
+    ecart = np.where(dans(eaux.buffer(30)) & dans(region.exterior.buffer(65)), 0.01, ecart)
     rtin.PAVE, garde = 16, rtin.PAVE
-    h, tri = rtin.simplifier(np.round(h * 64) / 64, np.full(h.shape, 1.1))
+    h, tri = rtin.simplifier(np.round(h * 64) / 64, ecart)
     rtin.PAVE = garde
     return draper.Terrain(h, tri, x0, z0, LARGE)
 
@@ -938,13 +944,14 @@ def main():
                 eaux.append(plat.polygone(p[4]))
             elif p[1] == plat.TABLIER and p[0] in "bs":
                 tabliers.append(plat.polygone(p[4]))
-    lointaines = [plat.polygone(s[2]) for c in SUD.table["loin"] for s in SUD.lire("loin", c)["s"] if s[0] == cv.EAU] if hasattr(cv, "EAU") else []
+    lointaines = [plat.polygone(s[2]) for c in SUD.table["loin"] for s in SUD.lire("loin", c)["s"] if s[0] == EAU_LOIN]
+    rivieres = [g for g in plat.morceaux(unary_union([g.buffer(0.5) for g in lointaines])) if g.area > 60000]
     region = unary_union([plat.CENTRE, box(SUD.table["x0"], SUD.table["z0"], SUD.table["x0"] + SUD.table["colonnes"] * COTE, SUD.table["z0"] + SUD.table["rangs"] * COTE)])
     EAU = Eau(T, eaux, tabliers, region.buffer(-0.5))
-    dire("eau :", len(EAU.plans), "plans,", len(EAU.ponts), "ponts,", len(lointaines), "au loin")
+    dire("eau :", len(EAU.plans), "plans,", len(EAU.ponts), "ponts,", len(rivieres), "rivières au loin")
     OUVRAGES, AUTRES = ouvrages(T, EAU, cases_du_monde)
     dire("ouvrages :", sum(len(v) for s in OUVRAGES.values() for v in s.p) // 3, "triangles,", len(AUTRES), "margelles et parapets")
-    TL = terrain_lointain(T, horizon, lointaines or eaux)
+    TL = terrain_lointain(T, horizon, rivieres, region)
     dire("horizon :", len(TL.tri), "triangles")
     taches = [("pave", c) for c in ("0_0", "0_1", "1_0", "1_1")] + [("centre", "")] + [("carre", c) for c in SUD.table["carres"]] + [("loin", c) for c in SUD.table["loin"]]
     if seuls:
@@ -979,10 +986,9 @@ def main():
     solide = {}
     for d in np.unique(dalle, axis=0):
         solide["%d_%d" % tuple(d)] = f[(dalle == d).all(1)].tobytes()
-    nord = nappes(TL, [(box(-3040, -2670, 4640, -750), 0xA9C08C, 0.0, 0)], lambda x, z: np.zeros((len(x), 1), int))[(0,)]
     tete = {"version": 1, "source": "Relief : IGN, RGE ALTI (Licence Ouverte 2.0), via Mapterhorn", "x0": T.x0, "z0": T.z0, "pas": T.pas,
             "colonnes": T.h.shape[1], "rangs": T.h.shape[0], "zero": 15.5}
-    print(ecrire_paquet(os.path.join(dossier, "relief.bin"), tete, {"grille": {"": T.h.astype(np.float32).tobytes()}, "solide": solide, "centre": {"": struct.pack("<I", sum(v[0] for v in paves.values())) + b"".join(v[1] for _, v in sorted(paves.items()))}, "nord": {"": nord.octets(False)}}))
+    print(ecrire_paquet(os.path.join(dossier, "relief.bin"), tete, {"grille": {"": T.h.astype(np.float32).tobytes()}, "solide": solide, "centre": {"": struct.pack("<I", sum(v[0] for v in paves.values())) + b"".join(v[1] for _, v in sorted(paves.items()))}}))
     dire("fini", {f: round(os.path.getsize(os.path.join(dossier, f)) / 1e6, 2) for f in os.listdir(dossier)})
 
 

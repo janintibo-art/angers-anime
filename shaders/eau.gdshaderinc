@@ -91,7 +91,10 @@ void fragment() {
 	vers_oeil /= loin;
 	vec4 lieu = texture(formes, case_de(pos_monde.xz));
 	vec2 courant = lieu.rg * 2.0 - 1.0;
-	float d = lieu.b * 96.0 - 16.0;
+	// Au-delà de la carte des rives, l'eau est partout du grand large.
+	vec2 bout = min(case_de(pos_monde.xz), 1.0 - case_de(pos_monde.xz)) / cadre.zw;
+	float connue = smoothstep(5.0, 60.0, min(bout.x, bout.y));
+	float d = mix(60.0, lieu.b * 96.0 - 16.0, connue);
 
 	// Deux trames d'ondes, l'ample et la fine ; de loin, la surface se calme au lieu de grésiller.
 	vec2 fil = au_fil(pos_monde.xz);
@@ -111,7 +114,7 @@ void fragment() {
 	vec3 lisse = mix(reflect(-vers_oeil, vec3(0.0, 1.0, 0.0)), r, 0.30);
 	float nues = texture(ondes, lisse.xz / (lisse.y + 0.22) * 0.11 + TIME * 0.0006).a;
 	ciel = mix(ciel, nuage, smoothstep(0.50, 0.62, nues) * 0.7 * smoothstep(0.03, 0.16, lisse.y));
-	vec4 terre = rive_d_en_face(pos_monde, r, d);
+	vec4 terre = connue > 0.0 ? rive_d_en_face(pos_monde, r, d) * vec4(1.0, 1.0, 1.0, connue) : vec4(0.0);
 	vec3 reflet = mix(ciel, terre.rgb, terre.a * 0.92);
 #ifdef MIROIR
 	vec4 image = miroir(VERTEX, normalize((VIEW_MATRIX * vec4(r, 0.0)).xyz), PROJECTION_MATRIX, INV_PROJECTION_MATRIX);

@@ -5,8 +5,9 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 
 ## Ce qu'il y a dans la ville
 
-- Le plan réel vient d'OpenStreetMap (données récupérées via Overture Maps, licence ODbL) :
-  bâtiments, rues, places, la Maine, ponts, parcs, 2 600 arbres, murs et haies.
+- Les rues, les places et la Maine viennent d'OpenStreetMap (données récupérées via Overture Maps, licence ODbL).
+- Les bâtiments, leurs hauteurs et la forme de leurs toits, les arbres, les murs et les haies des jardins, les champs
+  et les bois viennent de l'IGN : plan BD TOPO, relevé laser LiDAR HD et photo aérienne (`outils/ign/`).
 - Zone : environ 1,6 km sur 1,5 km autour du château et de la cathédrale, avec la Doutre de l'autre
   côté de la Maine et le quartier de la gare ; puis, au sud, La Roseraie, la Madeleine, Les Ponts-de-Cé
   et Mûrs-Érigné, dont les quartiers se bâtissent autour du roi.
@@ -16,6 +17,8 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 - Le relief est le vrai, relevé au laser par l'IGN (RGE ALTI, via Mapterhorn) : le château à 31 m
   au-dessus de la Maine, la cathédrale à 28 m, la Roche de Mûrs à 39 m. Les rues, les maisons, les murets,
   les quais, les ponts et les véhicules suivent la pente.
+- Au-delà de la carte, la ville, la Maine et la Loire continuent en silhouette jusqu'à l'horizon ; clochers, châteaux
+  d'eau, antennes et pylônes se voient de loin (`scripts/grands_reperes.gd`).
 
 ## Le style anime
 
@@ -52,11 +55,16 @@ Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra
 - Façades dessinées par le shader : fenêtres creusées dans le mur avec une pièce derrière la vitre, petits bois,
   volets, linteaux, corniches, balcons en fer forgé, lierre sur quelques vieux murs, lucarnes dans les combles en
   ardoise, vitraux des églises, rangs d'ardoises, dallages, bordures de trottoir et caniveaux.
-- Soixante-quatre enseignes inventées, une vitrine garnie par métier, des stores ; les huit boutiques où l'on entre
-  ont une vraie devanture en relief (`scripts/devantures.gd`).
+- Trois mille boutiques, chacune du même métier que la vraie, sur la bonne façade : le disquaire vend des vinyles, le
+  coiffeur coiffe (`outils/commerces/`, `scripts/vitrines.gd`, `shaders/vitrines.gdshaderinc`). Soixante-dix-sept
+  vitrines dessinées, bandeaux, stores, enseignes pendues, néons et rideaux de fer la nuit. Tous les noms sont inventés
+  et comparés à ceux des vraies boutiques. Les huit boutiques où l'on entre ont leur propre devanture
+  (`scripts/devantures.gd`).
+- Des terrasses devant les vrais cafés et restaurants, parasols ou guéridons selon la place ; les passants contournent
+  les tables.
 - Monuments sculptés (`scripts/monuments.gd`) : cathédrale, Grand Théâtre, château, Maison d'Adam.
 - 4 137 plaques de rue lisibles, avec les vrais noms d'OpenStreetMap (`scripts/plaques.gd`).
-- Tilleuls, platanes, sapins, cèdres et quelques cerisiers (`scripts/arbres.gd`) ; herbe, pâquerettes et feuilles
+- Tilleuls, platanes, chênes, peupliers, sapins, cèdres et quelques cerisiers (`scripts/arbres.gd`) ; herbe, pâquerettes et feuilles
   qui tombent autour du roi (`scripts/herbe.gd`).
 - Mobilier aux vrais emplacements OpenStreetMap : lampadaires, bancs, poubelles,
   arceaux vélo, bornes incendie, potelets, feux, abribus, poteaux du tram, statues,
@@ -165,6 +173,9 @@ Ces outils font une ville à plat. `outils/relief/` la pose ensuite sur le terra
 altitudes, `fabriquer_terrain.py` en fait un sol praticable, `poser_ville.py` écrit `donnees/relief.bin`,
 `angers_centre.json` et `sud.bin`. Les données livrées dans `donnees/` sont déjà posées.
 
+Entre les deux, `outils/ign/` remet les bâtiments, les arbres et les jardins au plus près du réel, et
+`outils/commerces/` y pose les boutiques et les terrasses. L'ordre des étapes est écrit en tête de chaque outil.
+
 ## Organisation
 
 ```
@@ -208,11 +219,12 @@ scripts/sons.gd        musique, bruitages et voix
 scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
 scripts/commandes_tactiles.gd  joystick et boutons du téléphone
 scripts/monuments.gd   cathédrale, théâtre, château, Maison d'Adam ; scripts/devantures.gd : les portes où l'on entre
+scripts/vitrines.gd    les devantures des boutiques, une par vrai commerce (planches textures/enseignes.png, etalages.png)
 scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles ; scripts/plaques.gd : noms des rues
 scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
 shaders/               toon et ses variantes, personnages, salles, véhicules, contours, eau, ciel, pluie, halos, fils
 salles/                les quatorze salles : forme, lumière peinte et fiche (outils/blender puis outils/salles)
-donnees/angers_centre.json     la ville (générée depuis OpenStreetMap)
+donnees/angers_centre.json     la ville (générée depuis OpenStreetMap et l'IGN)
 donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
@@ -220,6 +232,8 @@ outils/blender/        personnages, gestes, véhicules, salles, meubles et déco
 outils/interface/      dessine les images de l'interface, les icônes, les signes et le sceau
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
+outils/ign/            plan, relevé laser et photo de l'IGN : bâtiments, toits, arbres, murs et haies, champs
+outils/commerces/      les vrais commerces, leur métier, leur façade, leurs noms inventés, les étalages, les terrasses
 outils/eau/, arbres/, plaques/, enseignes/, ciel/   ce qui fabrique rives, arbres et pelouses, plaques, enseignes, nuages
 outils/ajouter_secteur.py  ajoute un quartier à la ville ; outils/transports/ : lignes et arrêts
 tests/                 tests automatiques : collisions (--murs-seuls, --interieurs-seuls), histoire
@@ -228,6 +242,8 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule) ; outils/exporter.sh les lance sur GitHub avant l'export
 ```
 
-Données © contributeurs OpenStreetMap, licence ODbL. Relief : IGN, RGE ALTI, Licence Ouverte 2.0, tuiles
-Mapterhorn. Polices : voir `polices/CREDITS.txt` et `interface/*-OFL.txt`. Sons et voix : voir `sons/CREDITS.txt`. Godot © Juan Linietsky,
+Données © contributeurs OpenStreetMap, licence ODbL. Bâtiments, arbres, champs et relief : IGN (BD TOPO, LiDAR HD, BD ORTHO,
+RPG, RGE ALTI), Licence Ouverte 2.0, altitudes par les tuiles Mapterhorn. Adresses : Base Adresse Nationale, Licence
+Ouverte 2.0. Emplacement et métier des commerces : Overture Maps Foundation, Places (CDLA-Permissive 2.0 et
+Apache 2.0) ; aucun nom n'en est repris. Polices : voir `polices/CREDITS.txt` et `interface/*-OFL.txt`. Sons et voix : voir `sons/CREDITS.txt`. Godot © Juan Linietsky,
 Ariel Manzur et contributeurs, licence MIT.

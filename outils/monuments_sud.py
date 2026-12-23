@@ -199,10 +199,10 @@ def draper(forme, couleur, releve=0.05):
 
 
 def poser_la_roche(bloc, segments):
-    """La part de la butte qui tombe dans ce bloc : roche, chemins, arbres, garde-corps du belvédère."""
+    """La part de la butte qui tombe dans ce bloc : roche, chemins, garde-corps du belvédère."""
     if not bloc.zone.intersects(ROCHE):
         return []
-    s, alea = bloc.s, random.Random(1480)
+    s = bloc.s
     chemins = []
     for r in segments:
         if r["subtype"] == "road" and r["g"].intersects(ROCHE) and r.get("class") in ("footway", "path", "track", "steps"):
@@ -227,18 +227,6 @@ def poser_la_roche(bloc, segments):
             detail(s, BOIS_CLAIR, r2(y - 0.4), r2(y + 1.05), Point(q).buffer(0.08, quad_segs=1))
         for haut in (0.55, 0.98):
             detail(s, BOIS_CLAIR, r2(y + haut), r2(y + haut + 0.09), LineString([(ax, az), (bx, bz)]).buffer(0.05, cap_style="flat"))
-    # Quelques arbres sur la pente, jamais sur les chemins ni devant la vue.
-    pose = []
-    for _ in range(900):
-        q, d = alea.uniform(8, FALAISE.length - 8), alea.uniform(6, PENTE - 4)
-        x, z = point(q, d)
-        if abs(q - BELVEDERE) < 34 and d < 34 or trace.contains(Point(x, z)) or any(math.dist((x, z), p) < 9 for p in pose):
-            continue
-        pose.append((x, z))
-        if bloc.a_moi(x, z):
-            s.arbres.append([r2(x), r2(z), round(alea.uniform(0.6, 1.15), 2), alea.randrange(4), r2(hauteur(x, z) - 0.1)])
-        if len(pose) >= 34:
-            break
     return tout
 
 
@@ -261,7 +249,7 @@ def detail(s, couleur, y0, y1, poly):
 
 def chateau_des_ponts_de_ce(bloc, no, poly, graine):
     """Le donjon du roi René : un éperon vers la rue, des mâchicoulis, un toit d'ardoise très pentu."""
-    from fabriquer_sud import toiture
+    from batir import toiture
     s = bloc.s
     ox, oz = 2280.0, 5031.0
     ici = lambda pts: Polygon([(ox + x, oz + z) for x, z in pts])
@@ -273,8 +261,9 @@ def chateau_des_ponts_de_ce(bloc, no, poly, graine):
     bloc.murs(no, logis, pierre, 0, 7.6, cv.STYLE_FENETRES, cv.MOELLON, sans_dessus=True)
     fiche, _ = toiture(logis, 7.6, 1.15, graine, pignons=False, haut_max=6.0)
     bloc.toitures.append([ardoise, pierre] + fiche)
-    # Le donjon : des murs de moellons presque aveugles, quelques fenêtres à meneaux, des archères.
-    bloc.murs(no, donjon, pierre, 0, 15.6, cv.STYLE_FENETRES, cv.MOELLON, sans_dessus=True)
+    # Le donjon : des murs de moellons presque aveugles, quelques fenêtres à meneaux, des archères. Ses hauteurs sont
+    # celles du relevé laser : seize mètres au chemin de ronde, vingt-deux et demi au faîte.
+    bloc.murs(no, donjon, pierre, 0, 13.6, cv.STYLE_FENETRES, cv.MOELLON, sans_dessus=True)
     s.prismes[-1][8] = [1] * len(s.prismes[-1][8])
     coins = list(donjon.exterior.coords)[:-1]
     centre = donjon.centroid
@@ -302,51 +291,51 @@ def chateau_des_ponts_de_ce(bloc, no, poly, graine):
         if pavoise:
             # Deux longues bannières aux couleurs d'Anjou, sur l'éperon et vers la place.
             m = long / 2
-            panneau(m, 13.6, 2.2, 0.14, 0x3A3D48, 0.3)
-            panneau(m, 6.6, 1.8, 7.0, bleu, 0.2)
-            panneau(m, 6.2, 1.8, 0.4, or_, 0.2)
-            panneau(m, 9.2, 0.34, 2.6, or_, 0.26)
-            panneau(m, 10.6, 1.2, 0.4, or_, 0.26)
+            panneau(m, 11.8, 2.2, 0.14, 0x3A3D48, 0.3)
+            panneau(m, 5.4, 1.8, 6.4, bleu, 0.2)
+            panneau(m, 5.0, 1.8, 0.4, or_, 0.2)
+            panneau(m, 7.6, 0.34, 2.6, or_, 0.26)
+            panneau(m, 9.0, 1.2, 0.4, or_, 0.26)
         if long < 4:
-            panneau(long / 2, 9.4, 0.18, 1.5, noir, 0.05)
+            panneau(long / 2, 8.2, 0.18, 1.5, noir, 0.05)
             continue
         if long > 9:
             for u in (long * 0.22, long * 0.78):
-                fenetre(u, 5.2)
-                fenetre(u, 10.2)
+                fenetre(u, 4.6)
+                fenetre(u, 8.9)
         elif not pavoise:
-            fenetre(long / 2, 5.2)
-            fenetre(long / 2, 10.2)
+            fenetre(long / 2, 4.6)
+            fenetre(long / 2, 8.9)
         panneau(long * 0.5, 2.2, 0.18, 1.5, noir, 0.05)
     ronde = donjon.buffer(0.6, join_style="mitre")
-    s.prisme("b", tuffeau, 16.4, 18.3, ronde, simplifier=0)
-    s.prisme("b", tuffeau, 15.2, 15.45, donjon.buffer(0.12, join_style="mitre"), simplifier=0)
+    s.prisme("b", tuffeau, 14.4, 16.1, ronde, simplifier=0)
+    s.prisme("b", tuffeau, 13.25, 13.5, donjon.buffer(0.12, join_style="mitre"), simplifier=0)
     # Les consoles des mâchicoulis, et des créneaux de tir au-dessus : un tous les mètres.
     bord, tour = donjon.buffer(0.3, join_style="mitre").exterior, ronde.exterior
     n = round(bord.length / 1.15)
     for k in range(n):
         p, q = bord.interpolate(bord.length * k / n), bord.interpolate(bord.length * k / n + 0.35)
-        detail(s, corniche, 15.45, 16.4, LineString([(p.x, p.y), (q.x, q.y)]).buffer(0.31, cap_style="flat"))
+        detail(s, corniche, 13.5, 14.4, LineString([(p.x, p.y), (q.x, q.y)]).buffer(0.31, cap_style="flat"))
         if k % 3 == 1:
             p, q = tour.interpolate(tour.length * k / n), tour.interpolate(tour.length * k / n + 0.45)
-            detail(s, noir, 17.0, 17.75, LineString([(p.x, p.y), (q.x, q.y)]).buffer(0.04, cap_style="flat"))
-    fiche, _ = toiture(donjon.buffer(0.15, join_style="mitre"), 18.3, 1.55, graine + 3, pignons=False, haut_max=10.5)
+            detail(s, noir, 14.95, 15.7, LineString([(p.x, p.y), (q.x, q.y)]).buffer(0.04, cap_style="flat"))
+    fiche, _ = toiture(donjon.buffer(0.15, join_style="mitre"), 16.1, 1.05, graine + 3, pignons=False, haut_max=6.6)
     bloc.toitures.append([ardoise, tuffeau] + fiche)
     # La tourelle d'escalier et son chapeau pointu.
     tx, tz = ox - 5.4, oz - 9.8
     tourelle = Point(tx, tz).buffer(2.4, quad_segs=2)
-    s.prisme("b", tuffeau, 0, 20.4, tourelle, simplifier=0)
-    s.prisme("b", corniche, 20.0, 20.5, Point(tx, tz).buffer(2.65, quad_segs=2), simplifier=0)
-    for y in (6.8, 13.2):
+    s.prisme("b", tuffeau, 0, 17.8, tourelle, simplifier=0)
+    s.prisme("b", corniche, 17.4, 17.9, Point(tx, tz).buffer(2.65, quad_segs=2), simplifier=0)
+    for y in (6.0, 11.6):
         s.prisme("b", corniche, y, y + 0.28, Point(tx, tz).buffer(2.52, quad_segs=2), simplifier=0)
-    s.fleches.append([ardoise, r2(tx), r2(tz), 20.5, 2.85, 27.5, 8, "girouette"])
-    for y, a in ((3.4, 3.14), (4.9, 3.93), (9.0, 3.14), (10.5, 3.93), (15.0, 3.14), (16.6, 3.93)):
+    s.fleches.append([ardoise, r2(tx), r2(tz), 17.9, 2.85, 22.9, 8, "girouette"])
+    for y, a in ((3.0, 3.14), (4.3, 3.93), (7.9, 3.14), (9.2, 3.93), (13.1, 3.14), (14.6, 3.93)):
         # Les petites fenêtres de l'escalier montent en tournant.
         x, z, ux, uz = tx + math.cos(a) * 2.24, tz + math.sin(a) * 2.24, -math.sin(a), math.cos(a)
         for couleur, large, haut, saillie in ((corniche, 0.42, 1.5, 0.05), (0x3E5F8C, 0.26, 1.15, 0.1)):
             bas = LineString([(x - ux * large, z - uz * large), (x + ux * large, z + uz * large)]).buffer(saillie, cap_style="flat")
             detail(s, couleur, y - haut / 2, y + haut / 2, bas)
-    bloc.silhouette(poly, 15.6, 9.0, pierre, ardoise)
+    bloc.silhouette(poly, 13.6, 8.5, pierre, ardoise)
 
 
 MONUMENTS = {"Château des Ponts de Cé": chateau_des_ponts_de_ce}

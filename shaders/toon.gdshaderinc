@@ -7,16 +7,20 @@
 //   vehicule.gdshader     VEHICULE       les trams, les bus, les voitures (vehicule.gdshaderinc : vitres, roues, feux)
 //
 // UV  : x = position le long du mur (m), y = hauteur du haut du mur (m)
-// UV2 : x = style + 256 * (famille + 8 * (côté + 4 * graine)), y = longueur du mur (m)
+// UV2 : x = style + 256 * (famille + 8 * (côté + 4 * (graine + 512 * époque))), y = longueur du mur (m)
 // CUSTOM0 : direction du contour, puis w = niveau du rez-de-chaussée ; CUSTOM1 : x, y = le sol aux deux bouts
 // du mur, compté depuis ce niveau (murs de la ville seulement, voir `avec_niveau`).
+// Les devantures des boutiques et leurs enseignes (styles 48 et 28 des murs) sont dans vitrines.gdshaderinc.
 // Familles : 0 tuffeau, 1 colombages, 2 brique, 3 moderne, 4 monumental, 5 crépi, 6 moellon, 7 barre d'habitation.
-// Côtés : 0 rue, 1 pignon aveugle, 2 cour.
+// Époques : 0 avant 1915, 1 entre-deux-guerres, 2 de 1949 à 1979, 3 depuis 1980 ; un « moderne » d'époque 0 est un hangar.
+// Sur un toit (style 32), la famille dit la matière : 0 ardoise, 1 tuile, 2 zinc ou tôle, 3 verre.
+// Côtés : 0 rue, 1 pignon aveugle, 2 cour, 3 rue commerçante (son rez-de-chaussée reste nu, les boutiques se posent devant).
 // Styles : 1 fenêtres, 2 commerce, 4 église, 8 garde-corps ou grille ajourés (seul), 12 face de lucarne (seul), 16 lucarnes,
-// 20 tenture d'intérieur (seul), 28 enseigne (seul : UV = place dans la planche, UV2.y = 2 ou 3 pour la toile d'un store),
-// 24 haie (seul), 32 ardoise, 36 grande vitre (seul, UV en mètres), 40 falaise de schiste (seul), 44 vitrail (seul, UV en mètres),
-// 48 bordure de trottoir et caniveau (seul, UV2.x = 48 + 256 * sa direction, en 128es de demi-tour ; UV2.y = quatre fois
-// la distance au bord de la chaussée, négative dessus), 64 route,
+// 20 tenture d'intérieur (seul), 28 enseigne (seul), 48 devanture (seul),
+// 24 haie (seul), 60 verrière d'une serre (seul), 32 ardoise, 36 grande vitre (seul, UV en mètres), 40 falaise de schiste (seul), 44 vitrail (seul, UV en mètres),
+// 48 sur les sols : bordure de trottoir et caniveau (seul, UV2.x = 48 + 256 * sa direction, en 128es de demi-tour ; UV2.y = quatre fois
+// la distance au bord de la chaussée, négative dessus), 56 champ en rangs (seul, UV2.x = 56 + 256 * (sa direction, en
+// 128es de demi-tour, + 128 * ce qui y pousse)), 64 route,
 // 128 pavés (avec la famille 1 : pavage qui suit le relief, UV2.y = sa raideur ; trop raide pour des pavés, ce sont des marches).
 
 uniform float douceur : hint_range(0.001, 0.3) = 0.04;
@@ -44,10 +48,8 @@ uniform bool balcons = true;
 uniform bool avec_niveau = false;
 // Jusqu'à cette distance, les fenêtres sont creusées dans le mur, avec une pièce derrière la vitre.
 uniform float profondeur = 0.0;
-// La planche des enseignes (outils/enseignes/fabriquer_enseignes.py) : seize métiers sur seize rangs, quatre
-// noms par métier, puis un rang de dessins.
-uniform sampler2D enseignes : hint_default_black, filter_linear_mipmap, repeat_disable;
-varying flat vec2 sol_mur;
+// Le sol aux deux bouts du mur (ou la taille d'une devanture), puis UV2.y.
+varying flat vec3 sol_mur;
 #endif
 #ifdef FEUILLES
 // Ce que disent UV et UV2 d'un arbre : outils/arbres/fabriquer_arbres.py.
@@ -465,6 +467,57 @@ vec3 pelouse(vec2 p, vec3 c, float px, float dist) {
 	}
 	return c;
 }
+
+// Un champ en rangs. vers : leur direction, mesurée sur la photo aérienne (outils/ign/campagne.py) ; sorte : 0 blé
+// mûr, 1 maïs, 2 tournesols, 3 planches de légumes, 4 foin, 5 vigne, 6 terre labourée, 7 verger. Les rangs de la vigne
+// et du verger passent exactement sous leurs feuillages.
+vec3 champ(vec2 p, vec3 c, float vers, int sorte, float px, float dist) {
+	float le_long = dot(p, vec2(cos(vers), sin(vers)));
+	float travers = dot(p, vec2(-sin(vers), cos(vers)));
+	vec3 terre = TON(vec3(0.68, 0.55, 0.40));
+	// Des plages où tout a mieux poussé, étirées dans le sens du travail.
+	c *= mix(0.93, 1.05, smoothstep(0.42, 0.54, bruit3(vec2(le_long * 0.02, travers * 0.05) + 11.0)));
+	if (sorte == 4 || sorte == 7) {
+		c = pelouse(p, c, px, dist);
+	}
+	float pas = sorte == 0 ? 0.36 : (sorte < 3 ? 0.8 : (sorte == 3 ? 1.6 : (sorte == 4 ? 5.0 : (sorte == 5 ? 2.0 : (sorte == 6 ? 0.7 : 4.0)))));
+	float rang = floor(travers / pas);
+	float loin_du_rang = abs(fract(travers / pas) - 0.5) * 2.0;         // 0 sur le rang, 1 entre deux
+	float w = px / pas;
+	float net = 1.0 - smoothstep(0.25, 0.6, w);
+	if (sorte == 4) {
+		// Le foin : une bande claire, une bande foncée, comme la faucheuse les laisse.
+		return c * mix(1.0, mod(rang, 2.0) < 0.5 ? 0.95 : 1.05, net);
+	}
+	if (sorte == 0) {
+		c *= mix(1.0, 0.89 + 0.20 * smoothstep(0.75, 0.35, loin_du_rang), net);
+		// Le blé couché par le vent, puis les deux roues du tracteur, tous les vingt-quatre mètres.
+		c *= 1.0 - 0.10 * smoothstep(0.60, 0.66, bruit(vec2(le_long * 0.10, travers * 0.45)));
+		float roue = abs(abs(fract(travers / 24.0) - 0.5) * 24.0 - 0.95);
+		return mix(c, terre * 0.92, 0.65 * (1.0 - smoothstep(0.20 - 0.5 * px, 0.20 + 0.5 * px, roue)) * (1.0 - smoothstep(0.4, 1.6, px)));
+	}
+	float bord = sorte == 3 ? 0.76 : (sorte == 5 ? 0.36 : (sorte == 7 ? 0.30 : 0.66));   // la part du rang
+	vec3 entre = terre;
+	if (sorte == 1) {
+		entre = c * vec3(0.55, 0.56, 0.60);
+	} else if (sorte == 2) {
+		entre = TON(vec3(0.38, 0.56, 0.26));
+	} else if (sorte == 3) {
+		// Des planches de salades, de choux et de poireaux ; de loin en loin, une planche au repos.
+		float quoi = hash1(floor(rang / 5.0) + 7.0);
+		c = quoi < 0.35 ? c : (quoi < 0.60 ? c * vec3(0.72, 0.86, 1.05) : (quoi < 0.78 ? c * vec3(1.10, 0.62, 0.95) : (quoi < 0.88 ? terre : c * vec3(1.12, 1.10, 0.75))));
+	} else if (sorte == 6) {
+		entre = c * 0.82;
+	} else if (sorte == 5 || sorte == 7) {
+		// Sous la vigne et les fruitiers, la terre est nue ; l'herbe pousse entre les rangs.
+		entre = c;
+		c = mix(terre, c, sorte == 5 ? 0.0 : 0.35);
+	}
+	// De près, chaque pied se devine.
+	float pied = 1.0 - smoothstep(0.06, 0.22, px);
+	c *= 1.0 + 0.16 * pied * (hash2(vec2(floor(le_long / (sorte == 3 ? 0.38 : 0.26)), rang * 3.0 + floor(loin_du_rang * 2.0))) - 0.5);
+	return mix(mix(entre, c, bord), mix(c, entre, smoothstep(bord - w, bord + w, loin_du_rang)), net);
+}
 #endif
 
 #ifdef MURS
@@ -526,132 +579,53 @@ vec3 piece(vec2 p, vec2 taille, float fond, vec2 fuite, float g, bool allume) {
 	return res * mix(1.0, 0.72, s / fond);
 }
 
-const vec3 TEINTES_BOUTIQUE[16] = vec3[16](
-	vec3(0.78, 0.50, 0.24), vec3(0.24, 0.36, 0.52), vec3(0.62, 0.17, 0.20), vec3(0.90, 0.72, 0.30),
-	vec3(0.30, 0.55, 0.32), vec3(0.72, 0.44, 0.58), vec3(0.22, 0.24, 0.32), vec3(0.40, 0.58, 0.62),
-	vec3(0.80, 0.36, 0.22), vec3(0.18, 0.52, 0.40), vec3(0.36, 0.42, 0.50), vec3(0.45, 0.30, 0.22),
-	vec3(0.42, 0.28, 0.52), vec3(0.44, 0.24, 0.22), vec3(0.30, 0.48, 0.66), vec3(0.24, 0.42, 0.38));
-
-// Quel commerce occupe la travée numéro `rang` : la même règle entière que constructeur_ville.gd (`_metier`).
-int metier(int graine, int rang, float longueur) {
-	return (graine * 7 + rang * 5 + int(longueur)) % 16;
+// Un mur se partage en étages entiers sous sa corniche : la même règle que `hauteur_etage` dans constructeur_ville.gd. Les
+// 0,0013 : les hauteurs sont des centimètres entiers, qui tomberaient sinon pile sur un seuil (les fenêtres scintillaient).
+float hauteur_etage(int famille, int epoque, int graine, float haut, bool commerce) {
+	float voulu = famille == 1 ? 2.7 : (famille == 3 ? 3.4 : (famille == 4 ? 4.3 : (famille == 7 ? 2.8 : (epoque >= 2 ? 2.7 : 3.0 + 0.1 * float(graine % 4)))));
+	float nb = floor((haut - 0.25) / voulu + 0.4513);
+	if (commerce) {
+		nb = min(nb, floor((haut - 0.25) / 3.16 + 0.0013));
+	}
+	return min((haut - 0.25) / max(nb, 1.0), voulu * 1.25);
 }
 
-// Les teintes des marchandises : livres, boîtes, vêtements.
-vec3 marchandise(float g) {
-	return g < 0.18 ? vec3(0.76, 0.28, 0.26) : (g < 0.36 ? vec3(0.26, 0.44, 0.62) : (g < 0.52 ? vec3(0.86, 0.70, 0.36) : (g < 0.68 ? vec3(0.36, 0.56, 0.42) : (g < 0.84 ? vec3(0.90, 0.86, 0.76) : vec3(0.52, 0.36, 0.56)))));
-}
-
-// Ce qui est en devanture, juste derrière la glace. q en mètres depuis le bas de la vitrine. .a : ce que ça cache.
-vec4 etalage(vec2 q, int genre, float g0) {
-	bool vivres = genre == 0 || genre == 3 || genre == 4 || genre == 5 || genre == 13;
-	if (genre == 2 || genre == 15) {
-		// Un café : le brise-bise à mi-hauteur, sa tringle, ses festons.
-		float feston = 0.10 + 0.03 * abs(sin(q.x * 15.7));
-		if (abs(q.y - 0.86) < 0.012) {
-			return vec4(vec3(0.72, 0.58, 0.30), 1.0);
+// Un hangar : bardage nervuré, soubassement de parpaings, portes sectionnelles, jours hauts et bandeau de rive.
+vec3 hangar(vec2 p, float longueur, float haut, float graine, vec3 c, vec2 px) {
+	float nerv = traits(p.x / 0.34, 0.36, px.x / 0.34);
+	vec3 res = c * (1.0 - 0.13 * nerv);
+	float n = max(floor(longueur / 8.5), 1.0);
+	float pas = longueur / n;
+	float idx = floor(p.x / pas);
+	float dx = abs(p.x - (idx + 0.5) * pas);
+	float g = hash1(graine * 3.7 + idx * 5.3);
+	vec3 rive = hash1(graine * 9.7) > 0.5 ? c * 0.62 : mix(vec3(0.22, 0.40, 0.58), vec3(0.72, 0.28, 0.24), step(0.5, hash1(graine * 4.9)));
+	if (p.y > haut - 0.55) {
+		return rive * (p.y > haut - 0.08 ? 1.12 : 1.0);
+	}
+	float hp = min(3.9, haut - 1.1);
+	if (longueur > 7.0 && g > 0.52 && dx < 1.9 && p.y < hp) {
+		// Porte sectionnelle à lames, son hublot et son cadre.
+		if (dx > 1.78 || p.y > hp - 0.12) {
+			return rive * 0.9;
 		}
-		if (q.y < 0.84 && q.y > feston) {
-			float jour = step(0.55, bruit(q * 26.0)) * step(q.y, 0.40);
-			return vec4(vec3(0.97, 0.95, 0.90) * (0.90 + 0.10 * abs(sin(q.x * 24.0))), 0.92 - 0.35 * jour);
+		vec3 porte = hash1(g * 17.0) > 0.5 ? vec3(0.90, 0.91, 0.90) : c * 0.80;
+		float lame = fract(p.y / 0.62);
+		if (abs(floor(p.y / 0.62) - 2.0) < 0.5 && abs(fract(dx / 0.62) - 0.5) < 0.32 && abs(lame - 0.5) < 0.26) {
+			return vitre(vec2(fract(dx / 0.62), lame), g);
 		}
-		return vec4(0.0);
+		return porte * (1.0 - 0.15 * traits(p.y / 0.62, 0.07, px.y / 0.62));
 	}
-	if (q.y < 0.30) {
-		return vec4(mix(TEINTES_BOUTIQUE[genre], vec3(0.86, 0.80, 0.70), 0.45) * (q.y > 0.27 ? 1.12 : 0.72), 1.0);
+	if (p.y < 0.9) {
+		vec2 b = p / vec2(0.5, 0.225);
+		b.x += 0.5 * mod(floor(b.y), 2.0);
+		return vec3(0.76, 0.75, 0.72) * (1.0 - 0.12 * clamp(traits(b.x, 0.05, px.x / 0.5) + traits(b.y, 0.09, px.y / 0.225), 0.0, 1.0));
 	}
-	float y = q.y - 0.30;
-	if (vivres) {
-		// Des corbeilles bombées : pains, fromages, fruits, bouquets.
-		float col = floor(q.x / 0.52);
-		float g = hash1(col * 3.7 + g0);
-		vec2 e = vec2((fract(q.x / 0.52) - 0.5) / 0.46, y / (0.24 + 0.12 * g));
-		if (y < 0.10 && abs(e.x) < 1.0) {
-			return vec4(vec3(0.62, 0.44, 0.26) * (0.82 + 0.25 * step(0.5, fract(q.x * 21.0 + floor(y * 32.0) * 0.5))), 1.0);
-		}
-		if (dot(e, e) < 1.0) {
-			vec2 b = q * (genre == 5 ? 17.0 : 11.0);
-			b.x += 0.5 * mod(floor(b.y), 2.0);
-			float h = hash2(floor(b) + g0);
-			float rond = length(fract(b) - 0.5);
-			vec3 bon = genre == 0 ? mix(vec3(0.86, 0.60, 0.28), vec3(0.72, 0.42, 0.18), h) : (genre == 13 ? mix(vec3(0.42, 0.24, 0.16), vec3(0.94, 0.80, 0.72), step(0.6, h))
-				: (genre == 3 ? mix(vec3(0.97, 0.84, 0.46), vec3(0.95, 0.91, 0.80), step(0.5, h))
-				: (genre == 4 ? (g < 0.3 ? vec3(0.80, 0.22, 0.18) : (g < 0.55 ? vec3(0.95, 0.60, 0.18) : (g < 0.8 ? vec3(0.52, 0.68, 0.26) : vec3(0.48, 0.26, 0.46))))
-				: (h < 0.35 ? vec3(0.36, 0.56, 0.32) : (g < 0.4 ? vec3(0.92, 0.42, 0.52) : (g < 0.7 ? vec3(0.97, 0.82, 0.36) : vec3(0.90, 0.88, 0.95)))))));
-			return vec4(bon * (rond > 0.42 ? 0.72 : (1.08 - 0.30 * rond)), 1.0);
-		}
-		return vec4(0.0);
+	if (g < 0.40 && haut > 4.2 && p.y > haut - 1.75 && p.y < haut - 0.95 && dx < pas * 0.40) {
+		// Des jours en polycarbonate, sous la rive.
+		return vec3(0.74, 0.84, 0.88) * (1.0 - 0.14 * traits(p.x / 1.1, 0.06, px.x / 1.1));
 	}
-	if (genre == 7 || genre == 6) {
-		// Des mannequins en buste, un par mètre et demi.
-		float col = floor(q.x / 1.25);
-		float g = hash1(col * 5.3 + g0);
-		float x = abs(fract(q.x / 1.25) - 0.5) * 1.25;
-		float taille = 0.19 - 0.06 * smoothstep(0.30, 0.55, y) + 0.09 * smoothstep(0.62, 0.86, y);
-		if (y < 0.98 && x < (y > 0.92 ? 0.05 : taille)) {
-			return vec4(y > 0.92 ? vec3(0.90, 0.80, 0.70) : marchandise(g) * (0.92 + 0.12 * step(0.5, fract(y * 9.0 * step(0.5, fract(g * 7.0))))), 1.0);
-		}
-		if (y >= 0.98 && length(vec2(x, (y - 1.10) * 0.8)) < 0.095) {
-			return vec4(vec3(0.92, 0.84, 0.76), 1.0);
-		}
-		return vec4(0.0);
-	}
-	// Des livres, des boîtes, des disques : debout, de tailles et de couleurs variées.
-	float col = floor(q.x / 0.30);
-	float g = hash1(col * 3.1 + g0);
-	float x = abs(fract(q.x / 0.30) - 0.5) * 0.30;
-	float haut = 0.20 + 0.26 * hash1(col * 7.7 + g0);
-	if (x < 0.07 + 0.065 * g && y < haut) {
-		vec3 t = marchandise(fract(g * 9.1));
-		return vec4(abs(y - haut * 0.62) < haut * 0.10 && x < 0.05 ? vec3(0.96, 0.92, 0.82) : t * (y > haut - 0.02 ? 1.15 : 1.0), 1.0);
-	}
-	return vec4(0.0);
-}
-
-// L'intérieur d'une boutique : rayonnages au fond, comptoir, plafonniers. p : la place sur la glace, depuis le sol.
-vec3 magasin(vec2 p, float longueur, float hauteur, vec2 fuite, int genre, float g0) {
-	const float FOND = 4.2;
-	vec2 f = vec2(abs(fuite.x) < 0.001 ? 0.001 : fuite.x, abs(fuite.y) < 0.001 ? 0.001 : fuite.y);
-	vec2 t = (mix(vec2(0.0), vec2(longueur, hauteur), step(vec2(0.0), f)) - p) / f;
-	float s = min(FOND, min(t.x, t.y));
-	vec3 mur = mix(TEINTES_BOUTIQUE[genre], vec3(0.95, 0.88, 0.76), 0.68);
-	// Le comptoir, à trois mètres.
-	vec2 q = p + f * 2.9;
-	if (s > 2.9 && q.y < 1.05 && mod(q.x + g0 * 3.0, 6.4) < 3.4) {
-		return q.y > 0.97 ? vec3(0.86, 0.74, 0.56) : mix(TEINTES_BOUTIQUE[genre], vec3(0.50, 0.34, 0.22), 0.5) * (0.80 + 0.12 * step(0.12, fract(q.x * 1.6)));
-	}
-	q = p + f * s;
-	if (s >= FOND) {
-		vec2 r = vec2(q.x / 0.15, (q.y - 0.30) / 0.46);
-		if (r.y > 0.0 && r.y < 5.0) {
-			float g = hash2(vec2(floor(r.x), floor(r.y)) + g0);
-			float dans = fract(r.y);
-			// Livres, jeux et disques gardent toutes leurs couleurs ; ailleurs, bocaux et boîtes s'accordent à la maison.
-			bool vifs = genre == 1 || genre == 8 || genre == 11 || genre == 12;
-			vec3 article = vifs ? marchandise(fract(g * 5.3)) : mix(mix(vec3(0.95, 0.91, 0.82), TEINTES_BOUTIQUE[genre], step(0.62, fract(g * 5.3)) * 0.8), marchandise(fract(g * 9.7)), 0.22);
-			return dans < 0.09 ? vec3(0.50, 0.35, 0.24) : (dans < 0.45 + 0.40 * g && fract(r.x) > 0.10 ? article * 0.86 : mur * 0.62);
-		}
-		return mur;
-	}
-	if (t.y < t.x) {
-		if (f.y > 0.0) {
-			// Plafonniers ronds.
-			vec2 l = vec2(fract(q.x / 1.9) - 0.5, fract(s / 1.5) - 0.5) * vec2(1.9, 1.5);
-			return length(l) < 0.24 ? vec3(1.35, 1.25, 1.02) : vec3(0.95, 0.91, 0.84);
-		}
-		vec2 k = floor(vec2(q.x, s) / 0.45);
-		return mod(k.x + k.y, 2.0) < 0.5 ? vec3(0.80, 0.74, 0.64) : vec3(0.56, 0.48, 0.42);
-	}
-	return mur * 0.82;
-}
-
-// Un mot de la planche des enseignes : t de 0 à 1 dans sa case. px : la taille d'un pixel dans la case.
-float mot(vec2 t, int rang, int colonne, vec2 px) {
-	if (t.x <= 0.0 || t.x >= 1.0 || t.y <= 0.0 || t.y >= 1.0) {
-		return 0.0;
-	}
-	float fin = clamp(log2(max(max(px.x * 512.0, px.y * 56.0), 1.0)), 0.0, 5.0);
-	return textureLod(enseignes, vec2((float(colonne) + t.x) * 0.25, (float(rang) + t.y) * 0.0546875), fin).r;
+	return res;
 }
 
 // Barre d'habitation des années 60 : fenêtres à volets roulants, loggias habitées, cages d'escalier.
@@ -747,6 +721,8 @@ vec4 barre(vec2 p, vec2 lieu, float travees, float graine, vec3 c, vec2 px, vec2
 	}
 	return vec4(res, feu);
 }
+
+#include "vitrines.gdshaderinc"
 #endif
 
 #ifdef PERSO
@@ -764,7 +740,12 @@ void vertex() {
 	niveau = niveau_sol;
 #ifdef MURS
 	niveau = avec_niveau ? CUSTOM0.w : niveau_sol;
-	sol_mur = avec_niveau ? CUSTOM1.xy : vec2(0.0);
+	sol_mur = vec3(avec_niveau ? CUSTOM1.xy : vec2(0.0), UV2.y);
+	int sorte = int(UV2.x + 0.25) % 256;
+	if (avec_niveau && !IN_SHADOW_PASS && (sorte == 28 || sorte == 48)) {
+		// À quelques centimètres de leur mur : de loin, les deux se mélangeraient. On les tire un peu vers l'œil.
+		VERTEX = mix(VERTEX, CAMERA_POSITION_WORLD - MODEL_MATRIX[3].xyz, 0.0008);
+	}
 #endif
 	normale_monde = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 #ifdef FEUILLES
@@ -932,11 +913,16 @@ void fragment() {
 	}
 #endif
 
-	int code = int(code_plat + 0.5);
+	// + 0,25 et non + 0,5 : passé 8 388 608 (les maisons d'après 1949), un flottant ne connaît plus les demis,
+	// et l'arrondi effaçait toutes leurs fenêtres.
+	int code = int(code_plat + 0.25);
 	int style = code % 256;
 	int famille = (code / 256) % 8;
 	int cote = (code / 2048) % 4;
-	float graine = float(code / 8192);
+	bool marchand = cote == 3;
+	cote = marchand ? 0 : cote;
+	float graine = float((code / 8192) % 512);
+	int epoque = code / 4194304;
 
 #ifdef SOLS
 	if (style == 40) {
@@ -946,6 +932,9 @@ void fragment() {
 	} else if (style == 48) {
 		float vers = float(code / 256) * 0.0245436926;
 		c = bordure(UV2.y * 0.25, dot(pos_monde.xz, vec2(cos(vers), sin(vers))), c, pixel_sol);
+		style = 0;
+	} else if (style == 56) {
+		c = champ(pos_monde.xz, c, float((code / 256) % 128) * 0.0245436926, code / 32768, pixel_sol, distance_vue);
 		style = 0;
 #endif
 	} else if (style == 0 && vertical < 0.6 && c.g > c.r * 1.1 && c.g > c.b * 1.25 && matiere > 0.0) {
@@ -1015,23 +1004,46 @@ void fragment() {
 			discard;
 		}
 	} else if (style == 28) {
-		// Une enseigne : le fond porte la couleur de la boutique, les lettres ou le dessin prennent l'opposé.
-		if (UV2.y > 1.5) {
-			// La toile d'un store : des rayures d'une main, ou un ton uni.
-			c = mix(c, vec3(0.96, 0.93, 0.86), UV2.y < 2.5 ? traits(UV.x / 0.56, 0.5, large_pixel.x / 0.56) * 0.9 : 0.0);
-			c *= 1.0 - 0.10 * smoothstep(0.85, 1.0, UV.y);
-		} else {
-			float encre = textureLod(enseignes, UV, clamp(log2(max(large_pixel.x * 2048.0, 1.0)), 0.0, 5.0)).r;
-			c = mix(c, dot(c, vec3(0.3, 0.6, 0.1)) > 0.48 ? c * 0.26 : vec3(0.98, 0.93, 0.80), encre);
-			lum = 0.35 + 0.65 * encre;
+		vec4 vue = enseigne(UV, int(sol_mur.z + 0.25), c, large_pixel, lum, eclat);
+		if (vue.a < 0.5) {
+			discard;
 		}
+		c = vue.rgb;
 		style = 0;
 		lueur_loin = lum * (1.0 - proche);
+	} else if (style == 48) {
+		int genre = (code / 256) % 8;
+		vec3 au_loin = mix(c, vec3(0.42, 0.50, 0.60), genre < 4 ? 0.55 : 0.0);
+		if (proche > 0.0) {
+			vec2 glisse = vec2(-fuite.x, fuite.y);
+			float face = -dot(regard, plat);
+			vec4 vue = genre < 4 ? devanture(UV, sol_mur.xy, genre, (code / 2048) % 128, code / 262144, int(sol_mur.z + 0.25), c, glisse, creux, large_pixel, distance_vue, face, lum)
+					: ouverture(UV, sol_mur.xy, genre, int(sol_mur.z + 0.25), c, glisse, creux, large_pixel, distance_vue, face, lum);
+			if (vue.a < 0.5) {
+				discard;
+			}
+			c = mix(au_loin, vue.rgb, proche);
+		} else {
+			if (genre > 2) {
+				discard;
+			}
+			c = au_loin;
+		}
+		lueur_loin = genre < 3 ? (1.0 - proche) * 0.6 : 0.0;
+		style = 0;
 	} else if (style == 24) {
 		// Une haie taillée : des feuilles serrées, plus claires sur le dessus.
 		vec2 p = vertical > 0.5 ? vec2(dot(pos_monde.xz, vec2(-normale_monde.z, normale_monde.x)), pos_monde.y) : pos_monde.xz;
 		c = OUTPUT_IS_SRGB ? pow(c, vec3(0.62)) : c;
 		c = vert_peint(c, normale_monde.y * 0.34 + (bruit(p * 1.3) - 0.5) * 0.9 + feuillu(p * 9.0, max(large_pixel.x, large_pixel.y) * 9.0) * 0.62 + 0.06);
+		style = 0;
+	} else if (style == 60) {
+		// Une serre : des carreaux sertis de fer blanc, et les cultures derrière.
+		vec2 q = vec2(UV.x / 0.8, (pos_monde.y - niveau) / 0.7);
+		float fer = clamp(traits(q.x, 0.09, large_pixel.x / 0.8) + traits(q.y, 0.07, large_pixel.y / 0.7), 0.0, 1.0);
+		float dedans = smoothstep(0.95, 0.35, (pos_monde.y - niveau) * 0.62 + (hash1(floor(UV.x * 1.7)) - 0.5) * 0.5);
+		c = mix(mix(c, vitre(fract(q), hash2(floor(q))), 0.35), TON(vec3(0.36, 0.56, 0.32)), dedans * 0.55);
+		c = mix(c, vec3(0.95, 0.97, 0.96), fer * 0.85);
 		style = 0;
 	} else if (style == 52) {
 		// Un mur de clôture, un parapet, un muret : UV en mètres, UV2.y = la hauteur du faîte.
@@ -1122,12 +1134,13 @@ void fragment() {
 	if (proche < 1.0 && vertical > 0.5 && (style & 1) != 0 && cote != 1 && style != 28) {
 		// De loin, une façade garde la trace de ses fenêtres, allumées la nuit : elles se fondent
 		// dans le mur avant de scintiller.
-		vec2 q = vec2(UV.x / 3.0, (pos_monde.y - niveau) / 3.1);
-		float net = 1.0 - smoothstep(0.25, 0.7, max(large_pixel.x / 3.0, large_pixel.y / 3.1));
+		float h_loin = hauteur_etage(famille, epoque, int(graine), UV.y, (style & 2) != 0);
+		vec2 q = vec2(UV.x / 3.0, (pos_monde.y - niveau) / h_loin);
+		float net = 1.0 - smoothstep(0.25, 0.7, max(large_pixel.x / 3.0, large_pixel.y / h_loin));
 		vec2 demi = famille == 3 ? vec2(0.47, 0.29) : vec2(0.23, 0.27);
-		vec2 bord = max(large_pixel / vec2(6.0, 6.2), vec2(0.01));
+		vec2 bord = max(large_pixel / vec2(6.0, h_loin * 2.0), vec2(0.01));
 		vec2 e = 1.0 - smoothstep(demi - bord, demi + bord, abs(fract(q) - vec2(0.5, 0.56)));
-		float dessous = step(pos_monde.y - niveau, UV.y - 0.7);
+		float dessous = step(pos_monde.y - niveau, UV.y - 0.6) * (famille == 3 && epoque == 0 ? 0.0 : 1.0);
 		float fenetre = mix(famille == 3 ? 0.54 : 0.25, e.x * e.y, net) * dessous;
 		float allume = mix(0.45, step(0.55, hash2(floor(q) + graine)), net);
 		vec3 loin = mix(c, c * vec3(0.48, 0.60, 0.78), fenetre * 0.9);
@@ -1146,12 +1159,12 @@ void fragment() {
 #ifdef SOLS
 		if (vertical > 0.5 && (style & 1) != 0 && cote == 1 && famille != 3 && famille != 4) {
 			// Mur pignon aveugle : moellons apparents ou enduit nu, rive en haut.
-			if (famille == 6 || hash1(graine * 12.7) > 0.35) {
+			if (famille == 6 || (epoque < 2 && hash1(graine * 12.7) > 0.35)) {
 				detail = moellon(vec2(u, y), graine, large_pixel);
 			} else {
 				detail = c * (0.93 + 0.04 * hash2(floor(vec2(u, y) * 0.7)));
 			}
-			if (hash1(graine * 29.3) > 0.72 && y_haut > 3.0) {
+			if (hash1(graine * 29.3) > 0.72 && y_haut > 3.0 && epoque < 2) {
 				detail = lierre(detail, TON(vec3(0.36, 0.55, 0.25)), vec2(u, y), longueur, y_haut, graine, max(large_pixel.x, large_pixel.y));
 			}
 			if (y > y_haut - 0.3) {
@@ -1160,19 +1173,23 @@ void fragment() {
 		}
 #endif
 #ifdef MURS
-		if (vertical > 0.5 && (style & 1) != 0 && longueur > 2.0 && (cote != 1 || famille == 3 || famille == 4)) {
+		if (vertical > 0.5 && (style & 1) != 0 && famille == 3 && epoque == 0) {
+			detail = hangar(vec2(u, y - mix(sol_mur.x, sol_mur.y, clamp(u / max(longueur, 0.1), 0.0, 1.0))), longueur, y_haut - mix(sol_mur.x, sol_mur.y, clamp(u / max(longueur, 0.1), 0.0, 1.0)), graine, c, large_pixel);
+			detail *= mix(0.90, 1.03, smoothstep(0.0, 7.0, y));
+		} else if (vertical > 0.5 && (style & 1) != 0 && longueur > 2.0 && (cote != 1 || famille == 3 || famille == 4)) {
 			// Paramètres propres à chaque bâtiment, tirés de sa graine.
+			bool neuf = epoque >= 2 && famille != 3 && famille != 7;
 			float cellule = mix(2.4, 3.4, hash1(graine * 1.1));
-			float h_etage = 3.0 + 0.1 * float(int(graine) % 7);
+			float h_etage = hauteur_etage(famille, epoque, int(graine), y_haut, (style & 2) != 0);
 			float largeur_f = mix(0.34, 0.46, hash1(graine * 3.7));
 			bool cintre = hash1(graine * 4.1) > 0.7;
 			bool avec_volets = volets && hash1(graine * 5.3) > 0.35;
 			bool chaines = hash1(graine * 6.1) > 0.5;
-			if (famille == 1) { cellule = 2.2; h_etage = 2.9; largeur_f = 0.3; avec_volets = false; }
-			if (famille == 3) { cellule = 1.6; h_etage = 3.4; }
-			if (famille == 4) { cellule = 3.6; h_etage = 4.3; cintre = true; avec_volets = false; }
+			if (famille == 1) { cellule = 2.2; largeur_f = 0.3; avec_volets = false; }
+			if (famille == 3) { cellule = 1.6; }
+			if (famille == 4) { cellule = 3.6; cintre = true; avec_volets = false; }
 			if (famille == 6) { largeur_f = min(largeur_f, 0.38); }
-			if (famille == 7) { cellule = 3.1; h_etage = 2.8; }
+			if (famille == 7) { cellule = 3.1; }
 			// Caractère propre à chaque immeuble : type de fenêtre, décor et appareil de pierre.
 			float type_f = float((int(graine) / 7) % 4);
 			float decor = floor(hash1(graine * 25.9) * 4.0);
@@ -1182,7 +1199,18 @@ void fragment() {
 			}
 			if (type_f == 3.0) { largeur_f = min(largeur_f * 1.4, 0.6); cellule *= 1.2; avec_volets = false; }
 			if (type_f == 2.0) { cintre = false; }
-			if (type_f == 1.0) { largeur_f *= 0.9; h_etage += 0.2; }
+			if (type_f == 1.0) { largeur_f *= 0.9; }
+			if (neuf) {
+				// Un pavillon : de larges fenêtres sans pierre autour, un garage, pas de corniche.
+				type_f = 2.0;
+				decor = 0.0;
+				appareil = 0.0;
+				cintre = false;
+				chaines = false;
+				cellule = mix(3.1, 4.1, hash1(graine * 1.1));
+				largeur_f = mix(0.32, 0.42, hash1(graine * 3.7));
+				avec_volets = volets && epoque == 2 && hash1(graine * 5.3) > 0.25;
+			}
 			float n = max(floor(longueur / cellule), 1.0);
 			cellule = longueur / n;
 			float cu = u / cellule;
@@ -1190,19 +1218,14 @@ void fragment() {
 			float fx = fract(cu);
 			vec2 px = large_pixel / vec2(cellule, h_etage);
 			vec2 glisse = fuite / vec2(cellule, h_etage);
-			// Les boutiques : quatre mètres et demi au moins chacune, comme les stores de constructeur_ville.gd.
-			bool commerce = (style & 2) != 0 && cote != 2 && famille != 3 && famille != 7;
-			float n_b = max(floor(longueur / 4.6), 1.0);
-			float pas_b = longueur / n_b;
-			float rang_b = floor(u / pas_b);
 			// Rue en pente : le trottoir devant cette travée, et l'étage qui y sert de rez-de-chaussée. Les
 			// étages restent d'équerre ; entre le trottoir et le rez-de-chaussée, c'est le soubassement.
-			float trottoir = mix(sol_mur.x, sol_mur.y, commerce ? (rang_b + 0.5) / n_b : (idx + 0.5) / n);
+			float trottoir = mix(sol_mur.x, sol_mur.y, (idx + 0.5) / n);
 			float rdc = floor(trottoir / h_etage + 0.8);
 			float vrai_etage = floor(y / h_etage);
 			float etage = vrai_etage - rdc;
 			float fy = fract(y / h_etage);
-			bool dans = y < y_haut - 1.0;
+			bool dans = y < y_haut - (neuf ? 0.26 : 0.56);
 			float g = hash1(graine * 7.13 + idx * 1.7 + vrai_etage * 3.1);
 			float x0 = 0.5 - largeur_f * 0.5;
 			float x1 = 0.5 + largeur_f * 0.5;
@@ -1210,8 +1233,8 @@ void fragment() {
 			vec3 teinte_volet = TON(kv < 0.3 ? vec3(0.42, 0.55, 0.62) : (kv < 0.55 ? vec3(0.45, 0.60, 0.42) : (kv < 0.75 ? vec3(0.92, 0.90, 0.86) : (kv < 0.9 ? vec3(0.62, 0.30, 0.28) : vec3(0.55, 0.52, 0.70)))));
 			float porte_idx = floor(hash1(graine * 13.1) * n);
 			float garage_idx = floor(hash1(graine * 14.3) * n);
-			bool a_garage = hash1(graine * 15.7) > 0.6 && n >= 3.0 && garage_idx != porte_idx && famille != 4;
-			bool cochere = (famille == 0 || famille == 4 || famille == 6) && hash1(graine * 16.9) > 0.68 && cellule > 2.6;
+			bool a_garage = hash1(graine * 15.7) > (neuf ? 0.25 : 0.6) && n >= 3.0 && cote == 0 && garage_idx != porte_idx && famille != 4;
+			bool cochere = !neuf && (famille == 0 || famille == 4 || famille == 6) && hash1(graine * 16.9) > 0.68 && cellule > 2.6;
 			// Le balcon filant est posé en vrai relief par le constructeur, qui le signale dans COLOR.a.
 			bool filant = COLOR.a > 0.75 && COLOR.a < 0.95;
 			float etage_filant = COLOR.a < 0.85 ? 2.0 : 1.0;
@@ -1272,13 +1295,21 @@ void fragment() {
 				}
 			}
 			// Soubassement, corniche, bandeaux d'étage : l'arête claire dessus, l'ombre dessous.
-			if (famille != 3 && y < rdc * h_etage + 0.8) {
+			if (neuf) {
+				if (y < trottoir + 0.34) {
+					detail = c * 0.80;
+				} else if (y_haut - y < 0.24) {
+					// La gouttière et sa planche de rive.
+					detail = y_haut - y < 0.17 ? vec3(0.93, 0.93, 0.92) * (y_haut - y > 0.14 ? 0.82 : 1.0) : detail * 0.74;
+				}
+			} else if (famille != 3 && y < rdc * h_etage + 0.8) {
 				detail = rdc * h_etage - trottoir > 0.7 && famille != 7 && y < rdc * h_etage ? moellon(vec2(u, y), graine, large_pixel) * 0.92 : c * (y > rdc * h_etage + 0.74 ? 1.02 : 0.78);
 			} else if (etage < 0.0) {
 				detail = c * 0.72;
 			}
 			float sous_toit = y_haut - y;
-			if (sous_toit < 0.78 && famille != 3 && famille != 7) {
+			if (neuf) {
+			} else if (sous_toit < 0.78 && famille != 3 && famille != 7) {
 				detail = sous_toit < 0.20 ? pierre * 0.90 : (sous_toit < 0.55 ? pierre * (sous_toit > 0.47 ? 0.80 : 1.03) : detail * 0.74);
 			} else if (etage >= 1.0 && famille != 1 && famille != 2 && famille != 6) {
 				float epais = appareil == 3.0 ? 0.11 : 0.05;
@@ -1289,16 +1320,18 @@ void fragment() {
 				}
 			}
 
-			if (hash1(graine * 29.3) > 0.90 && !commerce && (famille == 0 || famille == 5 || famille == 6)) {
+			if (hash1(graine * 29.3) > 0.90 && !marchand && !neuf && (famille == 0 || famille == 5 || famille == 6)) {
 				detail = lierre(detail, TON(vec3(0.36, 0.55, 0.25)), vec2(u, y - trottoir), longueur, y_haut - trottoir, graine, max(large_pixel.x, large_pixel.y));
 			}
 
 			bool garage = a_garage && idx == garage_idx;
-			if (etage < 1.0 && (commerce || idx == porte_idx || garage)) {
-				// Vitrines et portes se comptent depuis le trottoir.
+			if (etage < 1.0 && (idx == porte_idx || garage)) {
+				// Les portes se comptent depuis le trottoir.
 				fy = (y - trottoir) / h_etage;
 			}
-			if (dans && etage < 0.0 && (famille == 3 || famille == 7)) {
+			if (marchand && etage < 1.0) {
+				// Les boutiques, et les portes entre elles, se posent devant (vitrines.gd) : ici, rien que le mur.
+			} else if (dans && etage < 0.0 && (famille == 3 || famille == 7)) {
 				detail = c * 0.72;
 			} else if (dans && bandes && etage >= 1.0) {
 				// Grand immeuble : bandes de balcons en béton et loggias dans l'ombre.
@@ -1343,69 +1376,7 @@ void fragment() {
 					detail = bas ? c * 0.9 : allege * (fy >= b.y && fy < b.y + 0.02 ? 0.80 : 1.0);
 				}
 			} else if (dans) {
-				if (etage < 1.0 && commerce) {
-					// Une boutique : boiseries peintes, vitrine en retrait, étalage, rayons au fond, et son nom.
-					int genre = metier(int(graine), int(rang_b), longueur);
-					vec3 teinte = TON(TEINTES_BOUTIQUE[genre]);
-					float g0 = hash1(graine * 1.7 + rang_b * 3.1);
-					bool boisee = g0 > 0.38;
-					vec3 cadre = boisee ? teinte * (0.86 + 0.24 * hash1(g0 * 9.0)) : vec3(0.23, 0.24, 0.28);
-					float us = u - rang_b * pas_b;
-					float ym = y - trottoir;
-					vec2 p = vec2(us, ym);
-					float base = 0.24 + 0.24 * hash1(g0 * 4.3);
-					float xd = mix(0.95, pas_b - 0.95, floor(hash1(g0 * 7.9) * 3.0) * 0.5);
-					bool porte = abs(us - xd) < 0.52 && ym < 2.36;
-					bool glace = ym > base && ym < 2.36 && us > 0.30 && us < pas_b - 0.30;
-					if (porte || glace) {
-						vec2 a = porte ? vec2(xd - 0.52, 0.0) : vec2(0.30, base);
-						vec2 b = porte ? vec2(xd + 0.52, 2.36) : vec2(pas_b - 0.30, 2.36);
-						int joue;
-						vec2 q = creuser(p, a, b, fuite, (porte ? 0.34 : 0.13) * creux, joue);
-						float montant = porte ? min(q.x - a.x, b.x - q.x) : min(min(q.x - a.x, b.x - q.x), abs(fract((q.x - a.x) / (b.x - a.x) * floor((b.x - a.x) / 1.5) + 0.5) - 0.5) * 1.5);
-						float traverse = min(q.y - a.y, b.y - q.y);
-						if (joue != 0) {
-							detail = embrasure(cadre, joue, fuite.x);
-						} else if (min(montant, traverse) < (porte ? 0.09 : 0.05) || (porte && (q.y < 0.62 || abs(q.y - 2.02) < 0.04))) {
-							detail = cadre * (porte && q.y < 0.54 && q.y > 0.12 && montant > 0.16 ? 0.78 : 1.0);
-							if (porte && abs(q.x - b.x + 0.16) < 0.02 && abs(q.y - 1.05) < 0.10) {
-								detail = vec3(0.86, 0.73, 0.38);
-							}
-						} else {
-							vec3 reflet = vitre(vec2(q.x * 0.45, ym / 2.4), g0);
-							float incidence = 1.0 - clamp(-dot(regard, plat), 0.0, 1.0);
-							float voile = 0.20 + 0.55 * incidence * incidence * incidence;
-							vec3 dedans = mix(teinte, vec3(0.90, 0.82, 0.70), 0.7) * mix(0.62, 0.40, clamp(ym / 2.4, 0.0, 1.0));
-							if (creux > 0.0) {
-								vec3 vu = TON(magasin(vec2(rang_b * pas_b + q.x, q.y), longueur, h_etage, fuite, genre, g0)) * 0.86;
-								vec2 e = q + fuite * 0.45;
-								if (!porte && e.x > a.x - 0.3 && e.x < b.x + 0.3) {
-									vec4 devant = etalage(vec2(e.x, e.y - base), genre, g0 * 7.0);
-									vu = mix(vu, TON(devant.rgb), devant.a);
-								}
-								dedans = mix(dedans, vu, creux);
-							}
-							dedans *= mix(vec3(1.0), OUTPUT_IS_SRGB ? vec3(1.16, 1.0, 0.76) : vec3(1.24, 0.90, 0.50), nuit);
-							detail = mix(dedans, reflet, voile * (1.0 - 0.7 * nuit));
-							detail *= mix(0.72, 1.0, smoothstep(0.0, 0.16, b.y - q.y));
-							lum = 1.0;
-						}
-					} else if (ym < 2.36) {
-						// Pilastres et soubassement.
-						detail = boisee ? cadre * (ym < base - 0.05 && ym > 0.08 && abs(fract(us / 0.75) - 0.5) < 0.42 ? 0.82 : 1.0) : c * 0.86;
-					} else if (ym < 3.06) {
-						// Le bandeau et son nom.
-						vec3 fond = g0 < 0.62 ? cadre * (boisee ? 0.72 : 1.0) : mix(teinte, vec3(0.97, 0.93, 0.84), 0.84);
-						detail = ym < 2.42 || ym > 3.0 || us < 0.12 || us > pas_b - 0.12 ? cadre * (ym > 3.0 ? 1.12 : 0.84) : fond;
-						float wt = min(pas_b - 0.8, 4.2);
-						float ht = wt * 0.109375;
-						float encre = mot(vec2(0.5 - (us - pas_b * 0.5) / wt, 0.5 - (ym - 2.72) / ht), genre, (int(graine) * 3 + int(rang_b)) % 4, large_pixel / vec2(wt, ht));
-						detail = mix(detail, g0 < 0.62 ? vec3(0.99, 0.93, 0.76) : teinte * 0.55, encre);
-						lum = encre * 0.7;
-					} else if (ym < 3.14) {
-						detail = c * 0.74;
-					}
-				} else if (etage < 1.0 && idx == porte_idx) {
+				if (etage < 1.0 && idx == porte_idx) {
 					// Porte d'entrée ou porte cochère, en retrait, avec son seuil.
 					float kp = hash1(graine * 21.7);
 					vec3 porte = TON(kp < 0.2 ? vec3(0.16, 0.32, 0.26) : (kp < 0.4 ? vec3(0.45, 0.16, 0.18) : (kp < 0.6 ? vec3(0.18, 0.26, 0.42) : (kp < 0.78 ? vec3(0.45, 0.30, 0.18) : (kp < 0.9 ? vec3(0.45, 0.55, 0.62) : vec3(0.14, 0.14, 0.17))))));
@@ -1471,6 +1442,18 @@ void fragment() {
 				} else {
 					float haut_f = famille == 4 ? 0.9 : 0.84;
 					float bas_f = famille == 4 ? 0.14 : (type_f == 1.0 ? 0.07 : 0.24);
+					// La baie du séjour, côté jardin plus souvent que côté rue, et le volet roulant des maisons récentes.
+					bool baie = neuf && etage < 1.0 && g > (cote == 2 ? 0.45 : 0.80);
+					if (neuf) {
+						haut_f = 0.82;
+						bas_f = baie ? 0.05 : 0.36;
+						if (baie) {
+							largeur_f = min(largeur_f * 1.7, 0.72);
+							x0 = 0.5 - largeur_f * 0.5;
+							x1 = 0.5 + largeur_f * 0.5;
+						}
+					}
+					float baisse = epoque == 3 && neuf ? (g < 0.5 ? 1.0 : (g < 0.72 ? 0.72 - 0.4 * hash1(g * 21.0) : (g > 0.93 ? 0.0 : 1.0))) : 1.0;
 					vec2 p = vec2(fx, fy);
 					vec2 a = vec2(x0, bas_f);
 					vec2 b = vec2(x1, haut_f);
@@ -1527,6 +1510,9 @@ void fragment() {
 							if (joue != 0) {
 								detail = embrasure(famille == 2 || famille == 6 ? vec3(0.90, 0.86, 0.78) : c, joue, glisse.x);
 								lum = 0.0;
+							} else if (neuf && epoque == 3 && (yq > baisse || yq > 0.93)) {
+								detail = vec3(0.92, 0.92, 0.90) * (yq > 0.93 ? 0.94 : 1.0 - 0.12 * traits(yq * 15.0, 0.25, px.y * 30.0));
+								lum = 0.0;
 							}
 						}
 					} else if (famille != 1 && dans_boite(p, vec2(x0 - 0.035, bas_f - 0.034), vec2(x1 + 0.035, bas_f))) {
@@ -1556,14 +1542,14 @@ void fragment() {
 						}
 					}
 					// Balcon en fer forgé au premier étage (et parfois au deuxième).
-					bool a_balcon = balcons && cote == 0 && famille != 1 && hash1(graine * 2.7) > 0.4 && (etage > 0.5 && etage < 1.5 || (etage > 1.5 && etage < 2.5 && hash1(graine * 3.9) > 0.6));
+					bool a_balcon = balcons && !neuf && cote == 0 && famille != 1 && hash1(graine * 2.7) > 0.4 && (etage > 0.5 && etage < 1.5 || (etage > 1.5 && etage < 2.5 && hash1(graine * 3.9) > 0.6));
 					if (type_f == 1.0 && etage >= 1.0) {
 						a_balcon = true;
 					}
 					if (a_balcon && fx > x0 - 0.06 && fx < x1 + 0.06 && fy > bas_f - 0.02 && fy < bas_f + 0.16) {
 						float lisse = step(bas_f + 0.13, fy) + step(fy, bas_f);
 						detail = mix(detail, vec3(0.12, 0.12, 0.16), clamp(traits(fx * 30.0, 0.3, px.x * 30.0) + lisse, 0.0, 1.0));
-					} else if (g > 0.74 && etage >= 1.0 && fx > x0 - 0.02 && fx < x1 + 0.02 && fy > bas_f - 0.045 && fy < bas_f + 0.055) {
+					} else if (g > (neuf ? 0.94 : 0.74) && etage >= 1.0 && fx > x0 - 0.02 && fx < x1 + 0.02 && fy > bas_f - 0.045 && fy < bas_f + 0.055) {
 						// Jardinière fleurie sur l'appui de fenêtre.
 						float kf = hash2(floor(vec2(u * 11.0, y * 14.0)) + graine);
 						vec3 fleur = kf < 0.33 ? vec3(0.88, 0.34, 0.38) : (kf < 0.66 ? vec3(0.95, 0.64, 0.76) : vec3(0.96, 0.83, 0.42));
@@ -1580,7 +1566,7 @@ void fragment() {
 					detail = c * 0.74;
 				}
 				// Descente de gouttière en zinc, ronde, avec son ombre à côté.
-				if (cote != 1 && hash1(graine * 19.9) > 0.45 && longueur > 5.0 && y < y_haut - 0.5 && (etage >= 1.0 || !commerce)) {
+				if (cote != 1 && hash1(graine * 19.9) > 0.45 && longueur > 5.0 && y < y_haut - 0.5 && (etage >= 1.0 || !marchand)) {
 					float dg = u - cellule;
 					if (abs(dg) < 0.055) {
 						detail = vec3(0.52, 0.56, 0.62) * (dg < -0.01 ? 1.12 : 0.88) * (1.0 - 0.25 * traits(y / 1.8, 0.05, large_pixel.y / 1.8));
@@ -1592,7 +1578,7 @@ void fragment() {
 			}
 			// Lumière : façade plus sombre au pied, plus claire en haut, ombre sous la corniche et sous le balcon.
 			detail *= mix(0.88, 1.04, smoothstep(0.0, 9.0, y - mix(sol_mur.x, sol_mur.y, u / longueur)));
-			if (cote != 1 && famille != 3 && famille != 7 && sous_toit < 1.35 && sous_toit > 0.55) {
+			if (cote != 1 && famille != 3 && famille != 7 && !neuf && sous_toit < 1.35 && sous_toit > 0.55) {
 				detail *= mix(0.76, 1.0, (sous_toit - 0.55) / 0.8);
 			}
 			if (filant && y < etage_filant * h_etage - 0.14 && y > etage_filant * h_etage - 0.95) {
@@ -1697,7 +1683,27 @@ void fragment() {
 			detail *= mix(0.86, 1.04, smoothstep(0.0, 16.0, y));
 		}
 
-		if ((style & 32) != 0) {
+		if ((style & 32) != 0 && famille > 0 && vertical < 0.9) {
+			// Le long de l'égout, et le long de la pente.
+			vec2 aval = normale_monde.xz;
+			float pli = length(aval);
+			vec2 t = pli > 0.03 ? vec2(dot(pos_monde.xz, vec2(-aval.y, aval.x) / pli), dot(pos_monde.xz, aval / pli) / max(normale_monde.y, 0.2)) : pos_monde.xz;
+			float wt = pixel_sol;
+			if (famille == 1) {
+				// Tuiles : l'onde de chaque rang, l'ombre au bout de la tuile, une de temps en temps plus cuite.
+				vec2 k = floor(t / vec2(0.24, 0.36));
+				float net = 1.0 - smoothstep(0.10, 0.30, wt);
+				detail *= mix(1.0, 0.90 + 0.22 * hash2(k), net);
+				detail *= 1.0 - 0.20 * traits(t.y / 0.36, 0.14, wt / 0.36) - 0.13 * net * step(0.62, fract(t.x / 0.24));
+			} else if (famille == 2) {
+				// Zinc et bac acier : les joints debout, d'un trait de lumière et d'une ombre.
+				detail *= 1.0 - 0.20 * traits(t.x / 0.55, 0.09, wt / 0.55) + 0.10 * traits(t.x / 0.55 + 0.10, 0.06, wt / 0.55);
+				detail *= 0.96 + 0.08 * bruit(t * vec2(1.8, 0.16));
+			} else {
+				float fer = clamp(traits(t.x / 0.8, 0.08, wt / 0.8) + traits(t.y / 1.6, 0.05, wt / 1.6), 0.0, 1.0);
+				detail = mix(mix(c, vec3(0.70, 0.86, 0.92), 0.35 + 0.25 * hash2(floor(t / vec2(0.8, 1.6)))), vec3(0.96, 0.97, 0.97), fer * 0.85);
+			}
+		} else if ((style & 32) != 0) {
 			// Ardoises : des rangs en quinconce, chacune avec sa nuance, l'ombre du rang du dessus.
 			float x = (pos_monde.x + pos_monde.z) * 1.6;
 			float rang = floor(y / 0.34);
@@ -1753,7 +1759,7 @@ void fragment() {
 #endif
 		c = mix(c, detail, proche);
 	}
-	if (matiere > 0.0) {
+	if (matiere > 0.0 && code % 256 != 48) {
 		c = matiere_peinte(c, distance_vue, feuilles);
 	}
 	if (pluie > 0.0 && pos_monde.y < 300.0) {
@@ -1792,7 +1798,13 @@ void light() {
 		// Trois aplats : l'ombre, une demi-teinte chaude où le soleil rase, la pleine lumière.
 		float eclaire = smoothstep(0.0, douceur, ndl) * smoothstep(0.35, 0.65, ATTENUATION);
 		float plein = smoothstep(0.24, 0.24 + douceur * 2.0, ndl);
-		vec3 teinte = mix(teinte_ombre, mix(vec3(0.90, 0.86, 0.84), vec3(1.0), plein), eclaire);
+#ifdef MURS
+		// Un toit à l'ombre voit tout le ciel : il reste plus clair qu'un mur à l'ombre.
+		vec3 ombre = teinte_ombre * (1.0 + 0.42 * smoothstep(0.15, 0.75, normale_monde.y));
+#else
+		vec3 ombre = teinte_ombre;
+#endif
+		vec3 teinte = mix(ombre, mix(vec3(0.90, 0.86, 0.84), vec3(1.0), plein), eclaire);
 		float bord = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 4.0) * eclaire * lueur_bord;
 		DIFFUSE_LIGHT += (teinte + bord) * LIGHT_COLOR / PI;
 	}
