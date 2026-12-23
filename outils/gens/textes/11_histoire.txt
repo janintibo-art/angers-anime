@@ -34,6 +34,7 @@ f sommet T'as grimpé là-haut À PIED ? On t'a regardé faire. On a eu mal pour
 f prison Le Guet t'a mis en cage ? Moi, c'était une cagette. Mille fois pire. Y avait une salade.
 f grimpe Tu t'accroches aux gouttières. C'est notre rayon, ça. Regarde pas dessous, y a des trucs personnels.
 f soiree T'as dîné chez des gens, et t'as rien rapporté ? Regarde dans la visière. Dans les coudes. Un roi, ça garde toujours une croûte quelque part.
+f squat Des toits troués, des vitres cassées, personne pour crier « ouste ». Mon roi, tu viens d'inventer le pigeonnier.
 g+ C'est… pour MOI ? Tout ? Sans que je le vole ? Attends. Tu me mets mal à l'aise. Donne.
 g= Ça se mange ? Non ? Bon. Je vais le poser sur quelqu'un.
 g- Tu m'as pris pour une poule ? Reprends ça.
@@ -145,6 +146,7 @@ f prison Arrêté ! Deux jours après ma carte ! Vous vous rendez compte que c'e
 f impot Vous percevez un impôt sans timbre fiscal. Je ne parle pas de la violence. Je parle du timbre.
 f fraude Sans ticket, dans le tram. Un ticket, sire, c'est un formulaire qui a réussi. Respectez-le.
 f soiree Vous avez dîné chez un particulier. Vous avez l'attestation de dessert ? Non ? Alors pour l'administration, monsieur, vous avez encore faim.
+f squat Occupation d'un immeuble vacant : formulaire quarante-neuf B. Il faut une adresse pour l'obtenir. Et le formulaire, pour avoir l'adresse.
 g+ C'est… Je n'ai pas de case pour ça. Attendez. Je vais en dessiner une.
 g= J'accuse réception. Poc.
 g- Refusé. Motif : ça.
@@ -386,6 +388,7 @@ f coup Vous avez frappé un passant ! J'ai retourné la page de mon livre où vo
 f theatre Mon neveu avait mis un projecteur doux. Rien que pour vous. J'ai dit à ma voisine : « Je l'ai épousseté, celui-là. »
 f sommet Vous êtes monté là-haut ? Sans barrière ? J'ai crié « on ne touche pas ! » à ma fenêtre. L'habitude.
 f soiree Un roi qui dîne chez l'habitant ! J'ai épousseté de la vaisselle de roi toute ma vie. Personne n'a jamais rien mangé dedans. Ça me console.
+f squat Vous rouvrez de vieilles maisons ? Alors on époussette de haut en bas. Jamais l'inverse. Je ne plaisante pas avec ça.
 g+ Oh, Majesté… Je vais le mettre sous verre. Et le mardi, je le sortirai.
 g= C'est délicat. Il y a un numéro d'inventaire ? Je vais lui en donner un.
 g- Ce n'est pas du tout ma salle, ça. Voyez avec le moderne, au fond du couloir.

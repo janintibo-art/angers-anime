@@ -10,6 +10,7 @@ const DESSINS := {"Q01": "chateau", "Q02": "carte_identite", "Q03": "micro", "Q0
 ## Les collections : leur nom, leur dessin, comment on dit « fait ».
 const RECUEILS := {
 	"sceaux": ["Les sceaux du retour", "sceau_identite", "Gagné"],
+	"squats": ["Les maisons du roi", "squat", "Ouverte"],
 	"domaine": ["Le tour du domaine", "chateau", "Déjà vu"],
 	"sommets": ["Les toits du royaume", "sommet", "Déjà gravi"],
 	"curiosites": ["Le bonjour aux choses", "curiosite", "Salué"],
@@ -109,6 +110,7 @@ func _chapitre(id: String, n: int) -> Button:
 func _compte(cle: String) -> Array:
 	match cle:
 		"sceaux": return [histoire.sceaux().size(), histoire.donnees["sceaux"].size()]
+		"squats": return [histoire.squats.ouvertes().size(), histoire.squats.maisons.size()]
 		"domaine": return [histoire.domaine.combien(), histoire.domaine.lieux.size()]
 		"sommets": return [histoire.sommets.combien(), histoire.sommets.liste().size()]
 		"curiosites": return [_guide.donnees["devinettes"].keys().filter(func(k: String) -> bool: return histoire.vus.has(k)).size(), _guide.donnees["devinettes"].size()]
@@ -306,6 +308,54 @@ func _lieux(dedans: VBoxContainer, sorte: String, ou: Dictionary, fait: Callable
 		c.add_child(Papeterie.court(Papeterie.texte(RECUEILS[sorte][2] if oui else "À %s" % Chronique.distance(loin.call(nom)), 16, Papeterie.SEPIA, false)))
 		h.add_child(c)
 		g.add_child(b)
+
+
+## Les maisons condamnées, et ce qu'il y a mis ; puis tout ce que la rue lui a donné. Celles qu'il n'a pas vues sont là
+## aussi, avec leur rue : la ville est grande.
+func _ecrire_squats(dedans: VBoxContainer) -> void:
+	var q: Node = histoire.squats
+	dedans.add_child(Papeterie.texte("Des planches aux fenêtres, une couronne à la craie sur la porte : trois planches à arracher, et c'est chez vous. Ce que la ville laisse sur ses trottoirs fera les meubles.", 20))
+	var ici := _guide.depart()
+	var loin := func(id: String) -> float:
+		var ou: Vector3 = q.but(id)["ou"]
+		return Vector2(ou.x - ici.x, ou.z - ici.z).length()
+	var rang := func(id: String) -> float: return loin.call(id) + (0.0 if q.ouvert(id) else (1.0e5 if id in q.decouvertes() else 2.0e5))
+	var ids: Array = q.maisons.keys()
+	ids.sort_custom(func(a: String, b: String) -> bool: return rang.call(a) < rang.call(b))
+	var g := _grille()
+	dedans.add_child(g)
+	for id: String in ids:
+		var b := Papeterie.large(Papeterie.carton()) as Button
+		b.custom_minimum_size = Vector2(0, 62)
+		b.pressed.connect(func() -> void:
+			menu.montrer("carte")
+			menu._pages["carte"].montrer_une_maison(id))
+		var h := Papeterie.rangee(8)
+		Papeterie.remplir(b, h, 8.0)
+		var dessin := Apparence.vignette("squat", 40)
+		if not q.ouvert(id):
+			dessin.modulate = Color(0.62, 0.62, 0.70, 0.85)
+		h.add_child(dessin)
+		var c := Papeterie.large(Papeterie.colonne(-2)) as VBoxContainer
+		c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		c.add_child(Papeterie.court(Papeterie.texte(q.nom_dit(id), 19, Apparence.ENCRE, false)))
+		var ou_est := "%s, à %s" % [_guide.nom_du_lieu(q.but(id)["ou"]), Chronique.distance(loin.call(id))]
+		c.add_child(Papeterie.court(Papeterie.texte(q.etat_dit(id) if q.ouvert(id) else ou_est, 16, Papeterie.SEPIA, false)))
+		h.add_child(c)
+		g.add_child(b)
+	var sortes: Array = q.objets()
+	var eus := sortes.filter(func(n: String) -> bool: return histoire.trouvailles.connus.has(n)).size()
+	dedans.add_child(Papeterie.titre("Donné par la rue : %d sur %d" % [eus, sortes.size()], 22))
+	var tas := HFlowContainer.new()
+	tas.add_theme_constant_override("h_separation", 4)
+	tas.add_theme_constant_override("v_separation", 4)
+	tas.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dedans.add_child(tas)
+	for nom: String in sortes:
+		var im := Papeterie.image(Apparence.objet(nom, "trouvailles"), 58)
+		if not histoire.trouvailles.connus.has(nom):
+			im.modulate = Color(0.10, 0.08, 0.16, 0.20)          # une ombre : il sait qu'il manque quelque chose
+		tas.add_child(im)
 
 
 func _grille() -> GridContainer:

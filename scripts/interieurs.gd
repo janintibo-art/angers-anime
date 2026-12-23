@@ -28,6 +28,8 @@ static var desactive := false
 ## Le roi vient de passer une porte, l'écran est encore noir (logis.gd en profite pour mettre la table).
 signal entre(id: String)
 signal sorti(id: String)
+## La lumière d'une pièce vient de changer (chambre.gd : les meubles la suivent).
+signal eclairee(id: String)
 
 ## Pourquoi l'on ne sort pas maintenant : une rubrique des phrases du narrateur (logis.gd) ; vide : la porte s'ouvre.
 var verrou := ""
@@ -64,6 +66,9 @@ func _creer_voile() -> void:
 	couche.add_child(voile)
 	texte = Label.new()
 	texte.set_anchors_preset(Control.PRESET_FULL_RECT)
+	texte.offset_left = 120.0
+	texte.offset_right = -120.0
+	texte.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	Apparence.en_titre(texte, 40, Color("f2e6c7"))
@@ -81,6 +86,8 @@ func _porte_exterieure(d: Dictionary) -> void:
 		# Chez quelqu'un, on n'entre pas en passant devant : on sonne (logis.gd).
 		Seuils.dresser(principal.ville, d, base, Vector2(n.x, n.z))
 		return
+	if d.has("squat"):
+		return          # des planches, qu'il faut arracher (masures.gd, squats.gd)
 	var type := String(d.get("type", ""))
 	var boutique := Devantures.METIERS.has(type)
 	var t := Tas.new()
@@ -237,8 +244,8 @@ func mat_exterieur() -> ShaderMaterial:
 	return m
 
 
-## `message` : ce qui se lit dans le noir, à la place du nom du lieu.
-func entrer(id: String, message := "") -> void:
+## `message` : ce qui se lit dans le noir, à la place du nom du lieu ; `pause` : le temps de le lire.
+func entrer(id: String, message := "", pause := 0.3) -> void:
 	if occupe or desactive or dedans != "" or not portes.has(id):
 		return
 	if portes[id].has("haut"):
@@ -247,7 +254,7 @@ func entrer(id: String, message := "") -> void:
 	occupe = true
 	await _fondu(1.0, message if message != "" else "Chargement…\n%s" % portes[id]["nom"])
 	entrer_direct(id)
-	await get_tree().create_timer(0.3).timeout
+	await get_tree().create_timer(pause).timeout
 	await _fondu(0.0, "")
 	occupe = false
 
@@ -403,7 +410,8 @@ func _salle_de(id: String) -> String:
 static func objet(nom: String, part_ombre := 0.0) -> MeshInstance3D:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://shaders/salle.gdshader")
-	m.set_shader_parameter("lumiere", load(DOSSIER + nom + ".png"))
+	if ResourceLoader.exists(DOSSIER + nom + ".png"):       # un petit objet a toute sa lumière aux sommets
+		m.set_shader_parameter("lumiere", load(DOSSIER + nom + ".png"))
 	m.set_shader_parameter("part_ombre", part_ombre)
 	m.set_shader_parameter("finesse", 1.0 if Qualite.actuel() != Qualite.BASSE else 0.0)
 	var mi := MeshInstance3D.new()
@@ -644,7 +652,7 @@ func _porte_de_sortie(piece: Node3D, milieu: float) -> void:
 ## Vrai quand le roi ne marche pas de lui-même : à table, au lit ou en pleine soirée, il ne sort pas en frôlant la porte.
 func _pris() -> bool:
 	var h = principal.get("histoire")
-	return h != null and h.get("logis") != null and h.logis.occupe()
+	return h != null and h.get("logis") != null and (h.logis.occupe() or h.squats.occupe())
 
 
 ## L'heure de la salle : le jour baisse aux fenêtres, les lampes prennent le relais. `jour` et `lampes` : la force de
@@ -662,7 +670,8 @@ func regler_heure(id: String, jour = null, lampes = null) -> void:
 	if fiche.has("forces"):                 # sans fenêtre, ou réglée comme un spectacle : toujours la même lumière
 		j = Vector3(fiche["forces"][0][0], fiche["forces"][0][1], fiche["forces"][0][2])
 		l = Vector3(fiche["forces"][1][0], fiche["forces"][1][1], fiche["forces"][1][2])
-	j = j if jour == null else jour
+	# Des planches aux fenêtres : le jour entre moins (squats.gd).
+	j = j * float(piece.get_meta("voile_jour", 1.0)) if jour == null else jour
 	l = l if lampes == null else lampes
 	var m: ShaderMaterial = piece.get_meta("matiere")
 	m.set_shader_parameter("force_jour", j)
@@ -692,6 +701,7 @@ func regler_heure(id: String, jour = null, lampes = null) -> void:
 		((o as GeometryInstance3D).material_override as ShaderMaterial).set_shader_parameter("force_jour", j)
 		((o as GeometryInstance3D).material_override as ShaderMaterial).set_shader_parameter("force_lampes", l)
 	_eclairer_personnages(1.0)
+	eclairee.emit(id)
 
 
 ## La lumière au sol, là où se tient le roi, éclaire tous les personnages : ils s'assombrissent loin des fenêtres.

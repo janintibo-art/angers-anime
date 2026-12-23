@@ -54,10 +54,24 @@ connexion et sans service extérieur.
   l'habit du roi, les nouvelles et les souvenirs. Une réplique dite ne revient jamais ; quand tout est dit, il reste un geste.
 - On les croise dans la rue (`scripts/habitants.gd`), chacun dans son quartier et à ses heures. Deux qui se connaissent
   s'arrêtent parfois pour bavarder, et le roi les entend en passant.
-- Les 3 680 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
+- Les 3 768 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
   vérifie qu'aucune n'est écrite deux fois. Le mode d'emploi est dans `outils/gens/LISEZ_MOI.txt`.
 - Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
   revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.
+
+## Chez les amis, et chez soi
+
+- Huit amis finissent par inviter le roi : une soirée jouée de bout en bout, un présent, un petit jeu, puis une maison
+  qui reste ouverte, où l'on mange, dort et range ses affaires (`scripts/logis.gd`, `scripts/soiree.gd`).
+- Dix maisons de la ville sont condamnées : planches aux fenêtres, carreaux cassés, une couronne à la craie sur la
+  porte. Le roi arrache les planches, et la maison est à lui (`scripts/squats.gd`, `scripts/masures.gd`). Chacune a sa
+  curiosité : une cheminée, une batterie, une pendule arrêtée, une piste de danse, un four à pain…
+- Pour la meubler, la rue donne tout : quarante et un objets abandonnés sur les trottoirs, différents chaque jour, que le
+  roi rapporte à bout de bras, sur la tête ou en les poussant (`scripts/trouvailles.gd`, `scripts/portage.gd`).
+- « Aménager » montre la pièce d'en haut, sans son plafond : on glisse les meubles du doigt ou à la souris, on les
+  tourne, on les range (`scripts/amenager.gd`). Mieux la maison est tenue, mieux on y dort, et plus sa façade revit.
+- Dans le livre du roi, les maisons et les objets trouvés sont dans les quêtes, et la carte y mène. Le mode d'emploi
+  est dans `outils/squats/LISEZ_MOI.txt`.
 
 ## Le style anime
 
@@ -69,7 +83,7 @@ connexion et sans service extérieur.
 - `shaders/toon_perso.gdshader` : les personnages, ombre au trait net, visage dessiné (yeux, paupières, sourcils,
   bouche qui suit la voix, larmes, veine de colère) d'après `donnees/visages.json`. Le roi René est le seul
   personnage réaliste, exprès.
-- `shaders/salle.gdshader` : les quatorze salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
+- `shaders/salle.gdshader` : les trente et une salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
   dans une image ; le jour baisse aux fenêtres, les lampes prennent le relais.
 - Pluie, flaques et reflets, cases de manga, signes au-dessus des têtes, fils d'or, et un tram qui n'est sur aucun
   plan, la nuit.
@@ -269,7 +283,10 @@ scripts/portrait.gd    décor derrière les personnages qui parlent à bord
 scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/personnage.gd  crée un personnage : modèle, gestes, visage, allures
 scripts/acteurs.gd     ce que font les personnages quand ils parlent ou qu'ils attendent ; qui regarde le roi
-scripts/interieurs.gd  les quatorze salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/interieurs.gd  les trente et une salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/logis.gd       les invitations ; scripts/soiree.gd : une soirée ; scripts/services.gd, petit_jeu.gd : ce qu'on y fait
+scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ; chambre.gd, amenager.gd, curio.gd : dedans
+scripts/trouvailles.gd les objets laissés dans les rues ; scripts/portage.gd : le roi qui les porte ; textes dans donnees/squats.json
 scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
 scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis
@@ -283,7 +300,7 @@ scripts/vitrines.gd    les devantures des boutiques, une par vrai commerce (plan
 scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles ; scripts/plaques.gd : noms des rues
 scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
 shaders/               toon et ses variantes, personnages, salles, véhicules, contours, eau, ciel, pluie, halos, fils
-salles/                les quatorze salles : forme, lumière peinte et fiche (outils/blender puis outils/salles)
+salles/                les trente et une salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap et l'IGN)
 donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
 outils/                téléchargement et conversion des données, export
@@ -291,7 +308,8 @@ outils/plan/           plan des piétons : à refaire si des murs changent
 outils/blender/        personnages, gestes, véhicules, salles, meubles et décors de quête, tous fabriqués par programme
 outils/interface/      dessine les images de l'interface, les icônes, les objets du sac, les bêtes des marges, les signes et le sceau
 outils/carte/          la carte peinte et le réseau des rues à pied ; à refaire si les rues ou les murs changent
-outils/gens/           les habitants : leurs textes, le compilateur, la toile des portraits
+outils/gens/           les habitants : leurs textes, leurs soirées, le compilateur, la toile des portraits
+outils/squats/         les dix maisons et les quarante et un objets : textes, réglages, vignettes
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
 outils/ign/            plan, relevé laser et photo de l'IGN : bâtiments, toits, arbres, murs et haies, champs
@@ -302,8 +320,8 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
-                       règnes et pelote (--menus-seuls), habitants et mémoire (--gens-seuls) ; outils/exporter.sh les
-                       lance sur GitHub avant l'export
+                       règnes et pelote (--menus-seuls), habitants et mémoire (--gens-seuls), soirées (--logis-seuls),
+                       squats (--squats-seuls) ; outils/exporter.sh les lance sur GitHub avant l'export
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Bâtiments, arbres, champs et relief : IGN (BD TOPO, LiDAR HD, BD ORTHO,

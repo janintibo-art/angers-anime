@@ -644,7 +644,7 @@ func _nommer(delta: float) -> void:
 	_dans -= delta
 	if _dans <= 0.0:
 		_dans = 0.12
-		propose = "lâcher" if etat == MUR else ("grimper" if etat == RIEN and pose() and not chercher().is_empty() else "")
+		propose = "lâcher" if etat == MUR else ("grimper" if etat == RIEN and joueur.fardeau >= 1.0 and pose() and not chercher().is_empty() else "")
 		if joueur.tactile and joueur.tactile.has_method("nommer_saut"):
 			joueur.tactile.nommer_saut(propose)
 	_affiche = move_toward(_affiche, 1.0 if etat != RIEN and _ensuite == MUR or etat == MUR or souffle < capacite - 1.0 else 0.0, delta * 3.0)

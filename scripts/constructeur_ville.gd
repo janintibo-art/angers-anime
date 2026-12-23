@@ -29,6 +29,7 @@ const Arbres := preload("res://scripts/arbres.gd")
 const Phares := preload("res://scripts/phares.gd")
 const Monuments := preload("res://scripts/monuments.gd")
 const Vitrines := preload("res://scripts/vitrines.gd")
+const Masures := preload("res://scripts/masures.gd")
 const SHADER_VERRIERE := preload("res://shaders/verriere.gdshader")
 
 var reglages: Dictionary
@@ -52,6 +53,12 @@ class Morceau:
 	var collisions := PackedVector3Array()
 	var bornes := PackedVector3Array()      # les murs invisibles : solides, mais on n'y grimpe pas
 	var devantures: RefCounted = null       # celles de ses boutiques (vitrines.gd), quand il en a
+	var masures := {}                       # les maisons abandonnées, qui ont leur propre matière : nom -> maillage
+
+	func masure(nom: String) -> RefCounted:
+		if not masures.has(nom):
+			masures[nom] = preload("res://scripts/maillage.gd").new()
+		return masures[nom]
 
 
 ## `modele` : un constructeur déjà prêt, dont on partage les matériaux et les modèles.
@@ -81,6 +88,7 @@ func _init(p_reglages: Dictionary = {}, modele: RefCounted = null) -> void:
 	mat_bati.set_shader_parameter("enseignes", preload("res://textures/enseignes.png"))
 	mat_bati.set_shader_parameter("etalages", preload("res://textures/etalages.png"))
 	mat_bati.set_shader_parameter("haut_dessins", float(Vitrines.fiche["dessins"][0][1]))
+	Masures.preparer(mat_bati)
 	mat_sol = ShaderMaterial.new()
 	mat_sol.shader = SHADER_SOL
 	mat_sol.set_shader_parameter("lueur_bord", 0.0)
@@ -272,7 +280,8 @@ func _prisme(p: Array) -> void:
 			boite_pts = boite_pts.expand(pt)
 		pente = minf(0.85, minf(boite_pts.size.x, boite_pts.size.y) * 0.14)
 	var haut_pos := {}
-	var bati := m.bati
+	var masure := Masures.de(premier) if style & 1 != 0 else ""
+	var bati: Tas = m.bati if masure == "" else m.masure(masure)
 	bati.pentes = true
 	bati.niveau = base
 	var debut := 0
@@ -324,6 +333,8 @@ func _prisme(p: Array) -> void:
 				var oa_haut := Vector3(oa.x, 0.6, oa.y)
 				var ob_haut := Vector3(ob.x, 0.6, ob.y)
 				var cote: int = int(cotes[no_mur]) if no_mur < cotes.size() else 0
+				if masure != "" and no_mur == int(Masures.fiches()[masure]["mur"]):
+					cote = Masures.COTE_NU
 				if grille:
 					var rien := Vector3.ZERO
 					bati.triangle(ba, bb, hb, normale, col, rien, rien, rien, Vector2.ZERO, Vector2(longueur, 0), Vector2(longueur, 1), Vector2(8, 1))
@@ -604,6 +615,10 @@ func _toiture(t: Array) -> void:
 	for i in pts.size():
 		contours.append(_contour_toit(pts[i], centre) if i < nb else Vector3.UP)
 	var m := _morceau(centre.x, centre.z)
+	var bati := m.bati
+	for nom in m.masures:
+		if Masures.couvre(nom, Vector2(centre.x, centre.z)):
+			bati = m.masures[nom]
 	var z := Vector2.ZERO
 	var u2 := Vector2(float(STYLE_ARDOISE + 256 * (int(t[8]) if t.size() > 8 else 0) + 8192 * int(t[7])), 0)
 	var pans: Array = t[5]
@@ -615,7 +630,7 @@ func _toiture(t: Array) -> void:
 		var nrm := (pts[b] - pts[a]).cross(pts[c] - pts[a]).normalized()
 		if nrm.y < 0.0:
 			nrm = -nrm
-		m.bati.triangle(pts[a], pts[b], pts[c], nrm, col, contours[a], contours[b], contours[c], z, z, z, u2)
+		bati.triangle(pts[a], pts[b], pts[c], nrm, col, contours[a], contours[b], contours[c], z, z, z, u2)
 		m.collisions.append_array([pts[a], pts[b], pts[c]])
 		if nrm.y < TRES_RAIDE:
 			for e: Vector3i in [Vector3i(a, b, c), Vector3i(b, c, a), Vector3i(c, a, b)]:
@@ -631,7 +646,7 @@ func _toiture(t: Array) -> void:
 		var nrm := (pts[b] - pts[a]).cross(Vector3.UP).normalized()
 		if nrm.dot(pts[a] - centre) < 0.0:
 			nrm = -nrm
-		m.bati.triangle(pts[a], pts[b], pts[c], nrm, col_mur, contours[a], contours[b], Vector3.UP)
+		bati.triangle(pts[a], pts[b], pts[c], nrm, col_mur, contours[a], contours[b], Vector3.UP)
 		m.collisions.append_array([pts[a], pts[b], pts[c]])
 	# Le dessous du débord, qu'on voit depuis le trottoir.
 	var bas := PackedVector2Array()
@@ -639,7 +654,7 @@ func _toiture(t: Array) -> void:
 		bas.append(Vector2(pts[i].x, pts[i].z))
 	var tris := Geometry2D.triangulate_polygon(bas)
 	for i in range(0, tris.size(), 3):
-		m.bati.triangle(pts[tris[i]], pts[tris[i + 1]], pts[tris[i + 2]], Vector3.DOWN, col_mur, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN)
+		bati.triangle(pts[tris[i]], pts[tris[i + 1]], pts[tris[i + 2]], Vector3.DOWN, col_mur, Vector3.DOWN, Vector3.DOWN, Vector3.DOWN)
 
 
 ## Entre deux pans trop raides pour y tenir debout, une faîtière plate, large comme une semelle, où René marche en
@@ -706,6 +721,8 @@ func _poser_morceaux(racine: Node3D) -> void:
 		racine.add_child(noeud)
 		if not m.bati.vide():
 			_instance(noeud, "Batiments", m.bati.maillage(true), mat_bati, true)
+		for nom in m.masures:
+			_instance(noeud, "Masure_" + nom, m.masures[nom].maillage(true), Masures.matieres[nom], true)
 		if not m.eau.vide():
 			_instance(noeud, "Eau", m.eau.maillage(false), mat_eau, false)
 		if m.devantures and not m.devantures.halos.is_empty():

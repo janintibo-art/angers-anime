@@ -68,6 +68,9 @@ ESSAIS=(
   "soirees_2 --logis-seuls --parties=soirees --maisons=doublure,barnabe --qualite=moyenne"
   "logis --logis-seuls --parties=donnees,portes,invitation,jeux,sauvegarde --qualite=moyenne"
   "chez_les_amis --logis-seuls --parties=vivre --qualite=moyenne"
+  "squats --squats-seuls --parties=donnees,rues,porter,sauvegarde --qualite=moyenne"
+  "squats_0 --squats-seuls --parties=ouvrir,meubler,vivre --maisons=montee,nord,place,doutre,gare --qualite=moyenne"
+  "squats_1 --squats-seuls --parties=ouvrir,meubler,vivre --maisons=madeleine,pyramide,marceau,quai,cholet --qualite=moyenne"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {

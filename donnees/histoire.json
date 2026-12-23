@@ -6201,6 +6201,11 @@
         "bavard": [
           "Passant : « À vous, je ne dis rien. Vous répétez tout. Même ça, vous allez le répéter. »",
           "Passante : « Chut, tout le monde ! C'est lui, c'est celui qui raconte. »"
+        ],
+        "squat": [
+          "Passant : « C'est vous, la lumière dans la maison aux planches ? Ma fille croit que c'est un fantôme. »\nRené : « Rassurez-la, monsieur. C'est seulement un roi. »",
+          "Passante : « Mon vieux canapé ! C'est vous qui l'avez pris ? Il est bien, chez vous ? »\nRené : « Il a déjà ses habitudes, madame. Il prend toute la place. »",
+          "Passant : « Alors, on squatte, Majesté ? »\nRené : « On restaure la monarchie, monsieur. On commence par le salon. »"
         ]
       }
     },

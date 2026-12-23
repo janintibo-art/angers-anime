@@ -204,6 +204,25 @@ static func longueur(t: PackedVector3Array) -> float:
 	return l
 
 
+## Les bouts de rue dont le milieu est dans ce rectangle : [début, fin]. Vide tant que le réseau n'est pas lu.
+static func morceaux(r: Rect2) -> Array:
+	var l := []
+	if _astar == null:
+		return l
+	var vus := {}
+	for x in range(floori(r.position.x / CASE), floori(r.end.x / CASE) + 1):
+		for z in range(floori(r.position.y / CASE), floori(r.end.y / CASE) + 1):
+			for k in _cases.get(Vector2i(x, z), []):
+				if vus.has(k):
+					continue
+				vus[k] = true
+				var t := _tracer(k, _aretes[5 * k])
+				for n in t.size() - 1:
+					if r.has_point(Vector2(t[n].x + t[n + 1].x, t[n].z + t[n + 1].z) * 0.5):
+						l.append([t[n], t[n + 1]])
+	return l
+
+
 ## La rue où l'on se trouve, ou un nom vide au milieu des champs.
 static func rue(p: Vector3, a_moins_de := 45.0) -> String:
 	if not _attendre():

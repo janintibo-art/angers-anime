@@ -808,6 +808,11 @@ func _dormir(maison: String) -> void:
 ## Le même coffre chez tout le monde : il suit le roi, et personne ne pose de questions.
 func _ouvrir_le_coffre(maison: String) -> void:
 	survie.titrer("Le coffre du roi\n%s. %s" % [Repliques.majuscule(String(textes()[maison]["chez"])), Repliques.tirer("logis/coffre", communs("coffre"))], "sac")
+	lister_le_coffre()
+
+
+## Ce qu'il y a dedans, et ce qu'on peut y mettre : aussi pour la commode et la malle des squats (chambre.gd).
+func lister_le_coffre() -> void:
 	survie.section("Dedans" if not coffre.is_empty() else "Il est vide, et il en a l'air fier.")
 	for a in coffre.keys():
 		survie.ligne("%s  × %d" % [String(survie.article(a)["nom"]), int(coffre[a])], "Reprendre", _reprendre.bind(a), a)

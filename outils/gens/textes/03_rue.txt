@@ -50,6 +50,7 @@ f evasion Le Guet vous courait après. Les pigeons vous ont vu passer sous le po
 f aumone Vous demandez la pièce, maintenant. Penchez la tête, faites « crou », ça double la recette.
 f soiree Vous avez dîné chez quelqu'un. Ils étaient sur le rebord de la fenêtre. Leur rapport tient en un mot : miettes. Avec un reproche dedans.
 f+ soiree On dit qu'à ce dîner, quarante pigeons ont servi à table, en gilet. C'est faux. Ils n'ont pas de gilet.
+f squat La boîte aux lettres de la maison aux planches débordait depuis des années. Vous l'avez vidée. Un facteur n'oublie pas ces choses-là.
 g+ Oh. Maurice regarde ailleurs, il est ému. C'est très rare, chez un officier.
 g= Je l'inspecte d'abord. Pas de micro… pas de graine… C'est peut-être un vrai cadeau.
 g- Vous voulez les vexer ? Rangez ça. Doucement. Souriez à la gouttière.
@@ -195,6 +196,7 @@ f guignolet Du guignolet, sur la voie publique ! Il y a un arrêté. Je le sais,
 f prison On vous a enfermé. J'ai dormi comme un nouveau-né. Puis j'ai entendu dire que vous chantiez dans la cellule.
 f coup Vous frappez les gens sans prévenir le voisinage. Le minimum, c'est un mot dans l'ascenseur.
 f soiree On vous reçoit à dîner, le soir, avec de la lumière et des rires ! J'ai mesuré les rires depuis le trottoir, monsieur. Il y en avait de trop.
+f squat Les maisons vides, je suis contre. Qu'on les occupe, je suis contre aussi. Vous ne me facilitez pas la tâche.
 g+ Pour moi ? Sans contrepartie ? Je vais devoir créer une association pour ça.
 g= Merci. Je vérifie seulement que ce n'est ni sonore ni volant.
 g- Ceci est exactement l'objet de ma pétition numéro neuf.
@@ -269,6 +271,7 @@ f papiers Vous avez une carte d'identité ! Donc vous votez ! Mon cher, mon trè
 f aumone Vous demandez de l'argent aux gens, dans la rue, avec le sourire. Il n'y a que l'affiche qui nous sépare.
 f bavard Vous avez laissé fuiter un secret. En politique, on appelle ça une stratégie.
 f soiree On vous invite à table ! Sans tract, sans discours, sans ballon ! Dites-moi comment. Moi, on m'offre un verre d'eau, et sur le paillasson.
+f squat Un roi dans un squat ? Inadmissible. Sauf si c'est bien meublé. Dans ce cas, c'était mon idée, et je viens couper le ruban.
 g+ Un cadeau ! Officiellement, je le refuse. Officieusement, tenez-le bien droit, qu'on voie l'étiquette.
 g= Je le reçois avec une émotion que je définirai plus tard.
 g- Ah. Je le transmettrai à mes adversaires, avec vos amitiés.

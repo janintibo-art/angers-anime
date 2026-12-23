@@ -39,6 +39,9 @@ const Rumeur := preload("res://scripts/rumeur.gd")
 const Causerie := preload("res://scripts/causerie.gd")
 const Habitants := preload("res://scripts/habitants.gd")
 const Logis := preload("res://scripts/logis.gd")
+const Trouvailles := preload("res://scripts/trouvailles.gd")
+const Portage := preload("res://scripts/portage.gd")
+const Squats := preload("res://scripts/squats.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -77,6 +80,9 @@ var guide: Guide
 var rumeur: Rumeur
 var habitants: Habitants
 var logis: Logis
+var trouvailles: Trouvailles
+var portage: Portage
+var squats: Squats
 var pret := false
 
 # État sauvegardé.
@@ -194,6 +200,18 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	logis.name = "Logis"
 	add_child(logis)
 	logis.preparer(self)
+	trouvailles = Trouvailles.new()
+	trouvailles.name = "Trouvailles"
+	add_child(trouvailles)
+	trouvailles.preparer(self)
+	portage = Portage.new()
+	portage.name = "Portage"
+	add_child(portage)
+	portage.preparer(self)
+	squats = Squats.new()
+	squats.name = "Squats"
+	add_child(squats)
+	squats.preparer(principal, self)
 	guide = Guide.new()
 	guide.name = "Guide"
 	add_child(guide)
@@ -224,6 +242,7 @@ func _demarrer() -> void:
 	Repliques.charger(s.get("repliques", {}))
 	rumeur.charger(s.get("gens", {}))
 	logis.charger(s.get("logis", {}))
+	squats.charger(s.get("squats", {}))
 	guide.charger(s.get("guide", {}))
 	survie.transports.installer()
 	_ranger_curiosites()
@@ -1014,7 +1033,14 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or principal.ecran_pris()
+
+
+## L'heure ou le temps ont changé : ce qui attend sur les trottoirs et ce que porte le roi changent de lumière.
+func heure_changee() -> void:
+	trouvailles.heure_changee()
+	if String(interieurs.get("dedans")) == "":
+		portage.eclairer()
 
 
 ## Condition d'un dialogue : une règle, ou une liste de règles qui doivent toutes être vraies.
@@ -1062,7 +1088,7 @@ func _condition(si: Variant) -> bool:
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide). Une scène écrite se joue une fois ; la
 ## fois d'après, la personne puise dans sa mémoire (causerie.gd), et le roi peut encore demander où en est sa quête.
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe():
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe():
 		return false
 	if id == "":
 		id = proche
@@ -1291,6 +1317,16 @@ func _curiosite_proche() -> Array:
 	if not seuil.is_empty():
 		mieux = 0.25          # la porte de quelqu'un : seul un habitant tout près compte davantage
 		choix = ["porte_ami", seuil[0], null, 0.0, seuil[1]]
+	var charge := portage.mains_prises()       # les bras pris, on peut rentrer chez soi, parler, attendre le bus, et c'est tout
+	seuil = squats.porte_proche(ici)
+	if not seuil.is_empty():
+		mieux = 0.25
+		choix = ["porte_squat", seuil[0], null, 0.0, seuil[1]]
+	if not charge:
+		var t := trouvailles.proche(ici)
+		if not t.is_empty() and 0.12 + 0.6 * float(t["pres"]) / Trouvailles.PORTEE < mieux:
+			mieux = 0.12 + 0.6 * float(t["pres"]) / Trouvailles.PORTEE
+			choix = ["trouvaille", t["ou"], null, 0.0, t]
 	var case := Vector2i(floori(ici.x / 8.0), floori(ici.z / 8.0))
 	for dx in [-1, 0, 1]:
 		for dz in [-1, 0, 1]:
@@ -1300,6 +1336,8 @@ func _curiosite_proche() -> Array:
 				var d := Vector2(c[1].x - ici.x, c[1].z - ici.z).length()
 				# On compare la distance rapportée au rayon : un petit objet tout proche passe avant un grand.
 				var fiche: Dictionary = sortes[c[0]]
+				if charge and String(fiche.get("action", "")) != "arret":
+					continue
 				var note := d / float(fiche.get("rayon", 2.2))
 				if note < 1.0 and fiche.get("passe_avant", false):
 					note *= 0.4        # un arrêt de bus sert plus que l'arbre d'à côté
@@ -1326,7 +1364,7 @@ func _curiosite_proche() -> Array:
 						mieux = d * poids
 						choix = ["habitant", (m.noeud as Node3D).global_position, m, 0.0]
 					continue
-				if m.enfant:
+				if m.enfant or charge:
 					continue
 				# Un client de Griotte passe avant tout le reste.
 				if d < 1.0 and survie.trafic.est_client(m):
@@ -1334,7 +1372,7 @@ func _curiosite_proche() -> Array:
 				if d < 1.0 and d < mieux:
 					mieux = d
 					choix = ["passant", (m.noeud as Node3D).global_position, m, 0.0]
-	if sortes.has("agent_guet"):
+	if sortes.has("agent_guet") and not charge:
 		var rayon := float((sortes["agent_guet"] as Dictionary).get("rayon", 2.8))
 		for a in survie.guet.en_patrouille():
 			var d: float = a.c.global_position.distance_to(ici) / rayon
@@ -1342,7 +1380,7 @@ func _curiosite_proche() -> Array:
 				mieux = d
 				choix = ["agent_guet", a.c.global_position, a.c, 0.0]
 	# Le train est long et il bouge : on cherche son flanc, pas son milieu.
-	if sortes.has("train") and principal.get("gare") and mieux > 0.6:
+	if sortes.has("train") and principal.get("gare") and mieux > 0.6 and not charge:
 		var flanc: Vector3 = principal.gare.flanc_du_train(ici, float((sortes["train"] as Dictionary).get("rayon", 1.2)))
 		if flanc != Vector3.INF:
 			return ["train", flanc, null, 0.0]
@@ -1384,12 +1422,19 @@ func agir() -> bool:
 		return true
 	if vehicule_proche != null:
 		return survie.transports.monter(vehicule_proche)
+	if squats.chambre.id != "":
+		return squats.servir()
 	if curiosite.is_empty():
-		return false
+		return portage.porte() and String(interieurs.get("dedans")) == "" and portage.poser_dehors()
 	var sorte := String(curiosite[0])
 	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(sorte, {})
 	if sorte == "porte_ami":
 		return logis.sonner(curiosite[4])
+	if sorte == "porte_squat":
+		return squats.agir(curiosite[4])
+	if sorte == "trouvaille":
+		portage.ramasser(curiosite[4])
+		return true
 	if _cachette_proche():
 		return survie.guet.se_cacher(sorte, curiosite[1], float(curiosite[3]))
 	if sorte == "client":
@@ -1575,9 +1620,9 @@ func _process(delta: float) -> void:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
-	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
-	bandeau.visible = not occupe()
+	bandeau.visible = not occupe() or squats.raconte()
 	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
 	if agite != _agite:
 		_agite = agite
@@ -1618,8 +1663,14 @@ func _process(delta: float) -> void:
 		action = "sortir de sa cachette" if String(joueur.get("cachette")) != "" else "se lever"
 	elif vehicule_proche != null:
 		action = "monter dans %s" % survie.transports.nom_du(vehicule_proche)
+	elif squats.chambre.id != "":
+		action = squats.action()
 	elif not curiosite.is_empty() and curiosite[0] == "porte_ami":
 		action = logis.verbe(curiosite[4])
+	elif not curiosite.is_empty() and curiosite[0] == "porte_squat":
+		action = squats.verbe(curiosite[4])
+	elif not curiosite.is_empty() and curiosite[0] == "trouvaille":
+		action = "ramasser " + String(Trouvailles.fiche(curiosite[4]["nom"])["nom"])
 	elif _cachette_proche():
 		action = "se cacher dans le massif" if curiosite[0] == "massif" else "se cacher derrière un journal"
 	elif not curiosite.is_empty():
@@ -1627,6 +1678,8 @@ func _process(delta: float) -> void:
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
 		if curiosite[0] == "habitant":
 			action = "parler " + habitants.a_qui(curiosite[2].habitant)
+	elif portage.porte() and a_pied:
+		action = "poser " + portage.le()
 	if occupe():
 		action = ""
 	invite.dire("E : %s" % action if action != "" and not tactile else "")
@@ -1751,6 +1804,8 @@ func fermer_panneau() -> bool:
 		survie.fermer()
 	elif epreuve.ouverte:
 		epreuve.fermer(false)
+	elif squats.amenager.ouvert:
+		squats.amenager.fermer()
 	else:
 		return dialogue.ouvert   # une conversation se termine en parlant
 	return true
@@ -1942,7 +1997,7 @@ func sauvegarder() -> void:
 		return
 	_derniere_sauvegarde = _temps
 	var etat := {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
-		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "repliques": Repliques.etat(), "entendus": entendus}
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "repliques": Repliques.etat(), "entendus": entendus}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):

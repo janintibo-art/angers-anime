@@ -1,5 +1,6 @@
-// Ombrage toon (aplats) et détails dessinés de la ville. Six shaders s'en servent, chacun avec ses morceaux :
+// Ombrage toon (aplats) et détails dessinés de la ville. Sept shaders s'en servent, chacun avec ses morceaux :
 //   toon.gdshader         MURS, SOLS     les bâtiments, la gare
+//   masure.gdshader       et MASURE      les maisons abandonnées (masure.gdshaderinc : enduit tombé, carreaux cassés)
 //   toon_sol.gdshader     SOLS           les rues, les pelouses, les falaises, les quais
 //   toon_arbre.gdshader   FEUILLES       les arbres et les buissons
 //   toon_objet.gdshader   rien de plus   le mobilier
@@ -723,6 +724,9 @@ vec4 barre(vec2 p, vec2 lieu, float travees, float graine, vec3 c, vec2 px, vec2
 }
 
 #include "vitrines.gdshaderinc"
+#ifdef MASURE
+#include "masure.gdshaderinc"
+#endif
 #endif
 
 #ifdef PERSO
@@ -1144,9 +1148,22 @@ void fragment() {
 		float fenetre = mix(famille == 3 ? 0.54 : 0.25, e.x * e.y, net) * dessous;
 		float allume = mix(0.45, step(0.55, hash2(floor(q) + graine)), net);
 		vec3 loin = mix(c, c * vec3(0.48, 0.60, 0.78), fenetre * 0.9);
+#ifdef MASURE
+		// Des trous noirs, sauf si l'on y vit de nouveau.
+		allume *= eveil != 0 ? 1.0 : 0.0;
+		loin = mix(c * 0.86, c * vec3(0.22, 0.24, 0.32), fenetre);
+#endif
 		loin = mix(loin, LAMPE, nuit * fenetre * allume);
 		lueur_loin = fenetre * allume * (1.0 - proche);
 		c = mix(loin, c, proche);
+	}
+#endif
+
+#ifdef MASURE
+	if (style == 0 && vertical > 0.5) {
+		// Le pignon sous le toit, les corniches : du même mur, donc de la même misère.
+		vec2 pan = vec2(dot(pos_monde.xz, vec2(-plat.z, plat.x)), pos_monde.y);
+		c = mix(c, salir(c, moellon(pan, 3.0, large_pixel), pan, pan.y + 9.0, 3.0, max(large_pixel.x, large_pixel.y)), proche);
 	}
 #endif
 
@@ -1156,7 +1173,11 @@ void fragment() {
 		float y_haut = UV.y;
 		float longueur = UV2.y;
 		float u = UV.x;
-#ifdef SOLS
+#ifdef MASURE
+		if (vertical > 0.5 && (style & 1) != 0) {
+			detail = masure(vec2(u, y), longueur, y_haut, hauteur_etage(famille, epoque, int(graine), y_haut, false), famille, graine, cote, marchand, c, large_pixel, fuite, creux, lum);
+		}
+#elif defined(SOLS)
 		if (vertical > 0.5 && (style & 1) != 0 && cote == 1 && famille != 3 && famille != 4) {
 			// Mur pignon aveugle : moellons apparents ou enduit nu, rive en haut.
 			if (famille == 6 || (epoque < 2 && hash1(graine * 12.7) > 0.35)) {
@@ -1173,6 +1194,7 @@ void fragment() {
 		}
 #endif
 #ifdef MURS
+#ifndef MASURE
 		if (vertical > 0.5 && (style & 1) != 0 && famille == 3 && epoque == 0) {
 			detail = hangar(vec2(u, y - mix(sol_mur.x, sol_mur.y, clamp(u / max(longueur, 0.1), 0.0, 1.0))), longueur, y_haut - mix(sol_mur.x, sol_mur.y, clamp(u / max(longueur, 0.1), 0.0, 1.0)), graine, c, large_pixel);
 			detail *= mix(0.90, 1.03, smoothstep(0.0, 7.0, y));
@@ -1682,6 +1704,7 @@ void fragment() {
 			}
 			detail *= mix(0.86, 1.04, smoothstep(0.0, 16.0, y));
 		}
+#endif
 
 		if ((style & 32) != 0 && famille > 0 && vertical < 0.9) {
 			// Le long de l'égout, et le long de la pente.

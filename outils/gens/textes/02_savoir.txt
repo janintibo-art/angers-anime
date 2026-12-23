@@ -48,6 +48,7 @@ f vol Le roi René achetait ses épées, monsieur. À crédit. Il ne les décroc
 f prison En cellule ! Remarquez, le vrai fut prisonnier à Dijon. Je note la coïncidence, au crayon.
 f sommet Vous grimpez sur les monuments historiques. J'ai compté : vous avez déplacé quatre tuiles. J'ai les numéros.
 f soiree On vous reçoit à table, paraît-il. Sous le nom de René d'Anjou ! J'espère qu'on a compté les petites cuillères. Et vérifié leurs sources.
+f squat Un squat ! Le vrai René possédait l'Anjou, la Lorraine et la Provence. Il entrait par la porte, lui. On la lui tenait.
 g+ C'est… authentique ? C'est authentique. Laissez-moi un instant, je retire mes gants pour me moucher.
 g= Époque récente, facture industrielle, geste aimable. Je garde surtout le geste.
 g- Un anachronisme. Vous m'offrez un anachronisme. Reprenez cela avant que quelqu'un de l'université ne passe.
@@ -126,6 +127,7 @@ f grimpe Vous montez aux façades, maintenant ? Restez-y vers quinze heures, j'a
 f deguisement Il paraît que vous vous déguisez, par-dessus le déguisement. C'est ce qu'on appelle une offre groupée.
 f soiree J'ai ajouté une étape à ma visite : « Ici, le roi René reprit du fromage. » Les gens adorent. Je change de maison tous les jours.
 f+ soiree On raconte qu'on vous a servi un cygne entier, avec ses plumes. Le cygne, je ne sais pas qui l'a ajouté. Les plumes, c'est moi.
+f squat Votre maison aux planches, je l'ai mise dans ma visite. « Résidence royale, quinzième siècle. » Ne me contredisez pas devant les gens.
 g+ Oh ! Je dirai que ça vient d'un tombeau. Ne me regardez pas comme ça, je dirai que ça vient d'un tombeau heureux.
 g= C'est charmant. Avec une vitrine et une étiquette, ce sera inestimable.
 g- Hm. Même avec une légende sanglante, je ne vois pas comment le vendre.
@@ -201,6 +203,7 @@ f facteur Vous portez les mots des autres. C'est mon métier, mais avec des bott
 f theatre Il paraît qu'au théâtre, vous parliez sans micro. Jusqu'au dernier rang. J'en ai eu la gorge nouée.
 f bavard On vous confie un secret, et le soir, tout le monde l'emprunte. Je vous retire la section « Journaux intimes ».
 f soiree On vous a invité à dîner. … Vous avez ri fort ? … Combien de fois ? … Tant mieux. Ne dites pas que je l'ai dit.
+f squat Il paraît que vous arrachez des planches… Tout doucement, j'espère. Il y a des façades qui dorment.
 g+ Oh. Je vais pleurer, mais ne vous inquiétez pas, ce sera inaudible.
 g= Merci. Je le couvrirai d'un film plastique, et je lui donnerai un numéro.
 g- Oh… Ça fait du bruit, ça, non ? Je vais le mettre dans la réserve. Loin.

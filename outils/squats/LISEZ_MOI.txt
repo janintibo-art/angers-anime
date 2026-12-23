@@ -1,0 +1,38 @@
+Les squats du roi (v43)
+=======================
+
+Dix maisons de la ville sont condamnées : planches aux fenêtres, carreaux cassés, et une couronne à la craie sur la porte.
+Le roi arrache les trois planches de la porte, entre, et l'endroit est à lui. Il le meuble avec ce que la ville abandonne
+sur ses trottoirs. Rien ici ne dit qu'une vraie maison est vide : le jeu l'a décidé tout seul.
+
+Qui fait quoi
+-------------
+  scripts/squats.gd      les dix maisons : la porte, les planches, la visite, le confort, la sauvegarde
+  scripts/masures.gd     l'habit des façades (planches, vitres, crépi, écriteau), selon l'état de la maison
+  scripts/trouvailles.gd les objets dans les rues : tirés au sort par carré de ville, renouvelés chaque jour
+  scripts/portage.gd     le roi qui porte un objet, à deux mains, sur la tête ou en le poussant ; scripts/mains.gd le tient
+  scripts/chambre.gd     l'intérieur : les meubles, ce qu'on fait de chacun, les lumières, dormir, manger, se laver
+  scripts/amenager.gd    l'écran où l'on déplace les meubles, vu d'en haut
+  scripts/curio.gd       la curiosité de chaque maison (scène, coffre, piste de danse, four…), scripts/facettes.gd ses lumières
+  tests/test_squats.gd   les essais : --squats-seuls --parties=… --maisons=…
+
+Changer un texte, un prix, un objet
+-----------------------------------
+  textes_objets.py   les 41 objets : ce que René en dit, où ça se pose, à quoi ça sert, combien de confort, et les cartons
+  textes_squats.py   les dix maisons, les deux phrases de la visite, les rangs, et tout ce que dit le narrateur
+puis, depuis ce dossier :  python3 squats.py ../..      (écrit donnees/squats.json ; il faut numpy et zstandard)
+Une phrase de René a besoin de sa voix :  python3 outils/voix/fabriquer_voix.py <voix> .
+Le narrateur n'a pas de voix. Aucune phrase ne sert deux fois avant que toutes aient servi (scripts/repliques.gd).
+
+Ajouter un objet
+----------------
+  1. le modeler dans outils/blender/trouvailles.py, puis le cuire (outils/blender/fabriquer.py explique comment) : salles/t_<nom>
+  2. sa fiche dans textes_objets.py
+  3. sa vignette : vignettes.gd le photographie, vignettes.py range les images dans interface/trouvailles.png
+     (les deux lignes de commande sont en tête de ces fichiers)
+
+Ajouter une maison
+------------------
+  1. choisir un vrai volume de la ville et donner le milieu du mur de sa porte (`ou`) dans textes_squats.py
+  2. sa pièce dans outils/blender/squats.py : la porte est dans le mur x = 0, x va vers le fond, `curio` dit où est la curiosité
+  3. lancer les essais : --squats-seuls --maisons=<nom>

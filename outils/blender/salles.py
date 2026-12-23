@@ -16,6 +16,8 @@ import demeures  # noqa: E402
 import grandes_salles  # noqa: E402
 import logis  # noqa: E402
 import logis_ville  # noqa: E402
+import squats  # noqa: E402
+import trouvailles  # noqa: E402
 
 SALLES = {
     # nom : (fonction, points d'image par mètre, réglages de la cuisson)
@@ -51,6 +53,8 @@ SALLES = {
     "cathedrale": (grandes_salles.cathedrale, 4.0, dict(cible=0.34, cible_lampes=0.34, teinte=0.6)),
     "theatre": (grandes_salles.theatre, 7.0, dict(cible_lampes=0.32)),
     "rideau_theatre": (grandes_salles.rideau_theatre, 14.0, {}),
+    **squats.SALLES,                             # dix maisons abandonnées, vides : « squat_montee »…
+    **trouvailles.SALLES,                        # ce que l'on ramasse dans la rue pour meubler un squat : « t_matelas », « t_canape »…
     **{"public_%d" % g: (lambda s, g=g: grandes_salles.spectateur(s, g), 10.0, dict(cible=0.42, cible_lampes=0.42)) for g in range(len(grandes_salles.PUBLIC))},
 }
 

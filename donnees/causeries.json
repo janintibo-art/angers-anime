@@ -548,6 +548,12 @@
    "tous": 2,
    "amis": 3,
    "gene": false
+  },
+  "squat": {
+   "dit": "Le roi rouvre des maisons abandonnées, et il les meuble avec les trottoirs.",
+   "tous": 2,
+   "amis": 3,
+   "gene": false
   }
  },
  "gouts": {
@@ -558,7 +564,8 @@
    "guignolet": 5,
    "prison": 3,
    "fraude": 3,
-   "impot": 2
+   "impot": 2,
+   "squat": 4
   },
   "josiane": {
    "fraude": 5,
@@ -581,27 +588,32 @@
   "lucien": {
    "poubelle": 4,
    "aumone": 4,
-   "prison": 2
+   "prison": 2,
+   "squat": 5
   },
   "pixel": {
    "poubelle": 4,
    "grimpe": 3,
-   "sommet": 3
+   "sommet": 3,
+   "squat": 6
   },
   "dede": {
    "ecorcheurs": 6,
    "evasion": 3,
-   "grimpe": 2
+   "grimpe": 2,
+   "squat": 5
   },
   "kevin": {
    "ecorcheurs": 6,
    "evasion": 3,
-   "voiture": 2
+   "voiture": 2,
+   "squat": 6
   },
   "yuki": {
    "ecorcheurs": 5,
    "theatre": 5,
-   "sommet": 4
+   "sommet": 4,
+   "squat": 5
   },
   "sifflet": {
    "evasion": -6,
@@ -612,7 +624,8 @@
    "coup": -6,
    "fraude": -2,
    "prison": 2,
-   "grimpe": -3
+   "grimpe": -3,
+   "squat": -4
   },
   "jeanloup": {
    "evasion": -4,
@@ -632,7 +645,8 @@
    "grimpe": -4,
    "poubelle": -3,
    "aumone": -2,
-   "soiree": -1
+   "soiree": -1,
+   "squat": -4
   },
   "agent": {
    "grimpe": -4,
@@ -641,7 +655,8 @@
   "tampon": {
    "papiers": 6,
    "fraude": -4,
-   "vol": -5
+   "vol": -5,
+   "squat": -3
   },
   "rosalie": {
    "fraude": -6
@@ -667,7 +682,8 @@
   "theodule": {
    "impot": 3,
    "cadeau": -1,
-   "aumone": -3
+   "aumone": -3,
+   "squat": 6
   },
   "gontran": {
    "theatre": 3,
@@ -681,7 +697,8 @@
    "poubelle": -6,
    "aumone": -5,
    "theatre": 4,
-   "deguisement": -4
+   "deguisement": -4,
+   "squat": -3
   },
   "vendeuse": {
    "deguisement": 4,
@@ -690,7 +707,8 @@
   "cornelius": {
    "fraude": -3,
    "vol": -6,
-   "papiers": 5
+   "papiers": 5,
+   "squat": -2
   },
   "directeur": {
    "theatre": 9,
@@ -699,6 +717,15 @@
   "souffleur": {
    "theatre": 7,
    "bavard": -7
+  },
+  "leontine": {
+   "squat": 3
+  },
+  "jeanne": {
+   "squat": 4
+  },
+  "boulangere": {
+   "squat": 5
   }
  },
  "ravis_d_etre_trahis": [

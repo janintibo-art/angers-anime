@@ -147,6 +147,7 @@ f grimpe Escalade en armure lourde. C'est malus de six, ça ! Vous avez fait com
 f evasion Vous avez échappé au Guet ! Jet de discrétion, en plaques ? C'est statistiquement une insulte.
 f prison Au cachot ! Il y avait un squelette dans le coin ? Il y a toujours un squelette dans le coin. Il avait une clé ?
 f soiree Un dîner en ville, sans fiche de personnage ! Vous avez fait combien, à votre jet de politesse ? Moi, chez ma tante, je fais toujours un.
+f squat Une base à toi, meublée avec le butin ! C'est la règle numéro un, et tout le monde l'oublie pour courir après un dragon.
 g+ Butin ! BUTIN ! Je lance pour savoir si je suis content. … Je m'en fiche, je suis content !
 g= Objet mystérieux. Il faudrait un sage pour l'identifier. En attendant, il cale la table.
 g- C'est maudit. Je le sens. Ça a une aura de tiroir du bas.
@@ -276,6 +277,7 @@ f voiture Une voiture fouillée par un homme né avant la roue de secours. Mon a
 f impot Un impôt « à la main » ? Le trésorier de la mairie a demandé si vous donniez des cours.
 f grimpe Descendez des toits, un peu. Mes agents ont le torticolis. J'ai trois minerves en circulation.
 f soiree On me signale un roi qui dîne chez l'habitant. J'ai cherché l'article. Il n'y en a pas. J'ai cherché deux fois. … Il y avait du dessert ?
+f squat Des planches arrachées, une couronne sur la porte. J'ai cherché le coupable toute la semaine. Il me manque un indice.
 g+ C'est… Officiellement, je ne peux pas accepter. Officieusement, je tourne le dos. Posez-le là. Merci.
 g= Je le mets aux objets trouvés. À côté de Bernard-Henri. Il sera content d'avoir de la visite.
 g- Je vais faire semblant de ne pas savoir ce que c'est. Parce que si je sais, j'ai trois formulaires.
@@ -336,6 +338,7 @@ f detrousse Les Écorcheurs vous ont fait les poches ? C'est des amis à moi, ç
 f voiture Vous avez « visité » une voiture. Et l'autoradio ? Vous avez laissé l'autoradio ? Sire. SIRE.
 f soiree On vous a laissé entrer, vous êtes resté trois heures, et vous ressortez les poches VIDES ? Même pas une petite cuillère ? On reprend tout à zéro.
 f+ soiree Paraît que vous êtes reparti de ce dîner avec la soupière, la louche et le buffet. C'est faux ? … Dommage. J'avais un acheteur.
+f squat Une planque avec cheminée, mon prince ? Je dis ça comme ça : la cerise, au sec et au noir, elle prend de la valeur.
 g+ Vous me DONNEZ ça ? Sans que je tourne le dos ? C'est troublant. J'ai envie de vous le voler quand même.
 g= C'est noté. Je le mets dans la manche des sentiments. La gauche.
 g- Remballez. Un truc pareil, je ne le mettrais même pas dans la main de quelqu'un d'autre.
@@ -398,6 +401,7 @@ f evasion Le Guet vous poursuivait, vous êtes passé devant moi. J'ai fait un c
 f chute J'ai entendu un bruit de tôle, j'ai crié « c'est pas moi ! ». C'était vous. Vous tombiez. J'étais soulagée.
 f soiree Alors, on dîne en ville, et on rentre à PIED ? Mais appelez-moi ! Je vous attends en double file, moteur tournant, jusqu'au digestif !
 f+ soiree On m'a dit que vous aviez cassé neuf chaises, à ce dîner ! J'en ai pris deux en course ce matin. Elles ne parlaient que de vous.
+f squat Vous avez une adresse, maintenant ? Enfin ! Sur mes fiches, j'écrivais « roi, à déposer n'importe où ».
 g+ Oh, sire ! Un pourboire, je sais faire. Un CADEAU, je sais pas. On met les mains où ?
 g= C'est mignon ! Je l'accroche au rétro. Je vois déjà plus rien, alors.
 g- Vous savez que je peux vous laisser au bord de la rocade ? Avec ce truc ?

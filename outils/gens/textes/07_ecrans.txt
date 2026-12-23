@@ -53,6 +53,8 @@ f+ sommet Un gars au lycée dit que là-haut, y a un coffre, un boss, et la vrai
 f poubelle T'as fouillé une poubelle. Tout le monde le fait, mais y a que les héros qui trouvent un truc dedans.
 f soiree T'as débloqué l'intérieur des maisons ?! Il faut quoi, du charisme ? Oh non. J'ai tout mis en saut.
 f+ soiree Paraît que t'as fini dix desserts et que ta barre de vie est remontée d'un coup ! C'est quelle touche, pour reprendre du dessert ?
+f squat T'as débloqué un repaire ? Le mode maison, c'est le meilleur du jeu. Par contre, après, plus personne ne finit l'histoire.
+f+ squat Paraît que t'as cent bases, et une avec un figuier qui donne des vies. Attends. Ça, c'est peut-être vrai, en fait.
 g+ TROP BIEN ! « Objet obtenu ! » Attends, je le lève au-dessus de la tête. Voilà. Musique. Merci.
 g= Merci ! Je sais pas à quoi ça sert. Donc c'est important. Donc je le garde quarante heures sans l'utiliser.
 g- Euh, c'est un piège ? Y a une petite étiquette « maudit », ou c'est juste moche ?
@@ -128,6 +130,7 @@ f deguisement Tu changes de tenue ! C'est une transformation ? Elle dure combien
 f cadeau Tu offres des cadeaux aux gens ! Attention, à la troisième fois, ici, on est fiancés. Je l'ai lu.
 f prison Emprisonné au milieu de l'histoire ! C'est très bien. C'est là que le héros rencontre son meilleur allié. C'était qui ?
 f soiree Un dîner chez des amis ! C'est le chapitre calme, juste avant la grande bataille ! Tu as bien mangé ? Repose-toi. Vraiment. Repose-toi.
+f squat Une maison abandonnée, avec une marque sur la porte… Au chapitre suivant, il y a toujours un fantôme. Ou un chat. Espère le chat.
 g+ Oh ! Avec les deux mains ! On reçoit avec les deux mains. Et on fait une tête comme ça. Merci !
 g= Merci beaucoup ! Je ne sais pas ce que c'est, mais je sens que ça servira au dernier chapitre.
 g- Hum… Merci. Dans mon pays, je le mettrais dans un joli papier, et je ne l'ouvrirais plus jamais.
@@ -206,6 +209,7 @@ f prison Vous avez dormi dans une vraie cellule ? Le bas-flanc, il était en quo
 f papiers Des papiers neufs ! Malheureux, vous venez de perdre six cents ans de cote !
 f guignolet On me parle d'un guignolet sans étiquette. Une bouteille sans étiquette, ça me fait froid dans le dos.
 f soiree On vous reçoit dans les bonnes maisons, à présent. La prochaine fois, retournez votre assiette. S'il y a une marque dessous, toussez deux fois.
+f squat Vous meublez votre maison dans la rue, sans passer me voir ! La rue est une concurrente déloyale. Elle ne ferme jamais.
 g+ Oh, la belle pièce ! Attendez, je pose une étiquette. « Pas à vendre. » C'est la première que j'écris.
 g= Merci. Je le mets en vitrine, avec « époque inconnue ». Les gens adorent quand on ne sait pas.
 g- C'est… du jour même ? Reprenez-le, et rapportez-le-moi dans quarante ans.

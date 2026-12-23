@@ -114,7 +114,8 @@ def repliques(projet):
     transports = json.load(open(os.path.join(projet, "donnees/transports.json"), encoding="utf-8"))
     guide = json.load(open(os.path.join(projet, "donnees/guide.json"), encoding="utf-8"))
     accueil = json.load(open(os.path.join(projet, "donnees/accueil.json"), encoding="utf-8"))
-    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), d.get("sommets", {}), d.get("escalade", {}), survie, transports, guide["fil"]]))
+    squats = json.load(open(os.path.join(projet, "donnees/squats.json"), encoding="utf-8"))
+    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), d.get("sommets", {}), d.get("escalade", {}), survie, transports, guide["fil"], squats]))
     # Le livre et l'écran-titre : les conseils de Pixel, les saynètes, et ce que le roi pense de chaque bouton.
     vues += [("Pixel", t) for t in list(guide["conseils"].values()) + list(guide["recueils"].values())]
     vues += [(qui, texte) for scene in accueil["saynetes"] for qui, texte, *_ in scene]

@@ -45,6 +45,7 @@ f ecorcheurs Six garçons en noir, la même nuit, avec des bleus en forme de gan
 f guignolet Le guignolet de contrebande, j'en ai vu les effets. Un monsieur a essayé d'épouser le brancard.
 f poubelle Vous mangez dans les poubelles ? Alors on va parler, vous et moi, des yaourts. Lentement.
 f soiree Vous avez dîné assis ? Un repas chaud ? Avec des légumes dedans ? … Attendez, je le note. C'est la première bonne nouvelle de mon service.
+f squat Vous dormez dans une maison sans chauffage ? Avec une armure ? Vous savez ce que le fer fait aux bronches ?
 g+ Oh, c'est gentil. Je n'ai même pas eu à vous recoudre d'abord.
 g= Merci. Je le mets dans ma poche, avec les compresses et les bonbons à la menthe.
 g- Je vais le mettre en hauteur. Loin des enfants. Et de vous.
@@ -118,6 +119,7 @@ f fraude Sans ticket, dans le tram ! Fallait m'appeler, je vous tractais. J'ai u
 f facteur Vous livrez des messages, maintenant ? À pied ? Sans appli ? On va avoir un problème de territoire, vous et moi.
 f ecorcheurs Ils disent que vous en avez couché six ! Moi, je leur ai livré des pansements. Ils ont mis cinq étoiles à la souffrance.
 f soiree Le dîner où ça riait si fort, c'était vous ? Je passais dans la rue. J'ai ralenti, sire. MOI. J'ai ralenti.
+f squat J'ai un bon de livraison sans numéro : « La maison aux planches, demander le roi. » Ça m'a fait ma semaine. Il n'y avait pas de roi, ailleurs.
 g+ POUR MOI ? D'habitude, c'est moi qui donne et on me ferme la porte. Attendez, je sais plus quoi faire de mes mains.
 g= Ah, merci ! Je signe où ?
 g- Ouh là. Ça, c'est un « client absent ». Je le remets dans le circuit.
@@ -262,6 +264,7 @@ f grimpe Vous escaladez les façades en plaques de métal ? Je veux voir vos sem
 f detrousse Ils vous ont démonté, dans la ruelle ? Ils ont laissé les jantes ? Alors c'est des amateurs.
 f fraude Vous prenez le tram sans payer. Moi, je ne dis rien. J'ai un frère qui le poursuit à pied.
 f soiree On vous a gardé à dîner ? Et la chaise, elle a tenu ? Dites-leur de me l'amener. Je lui pose des renforts, et une petite suspension.
+f squat La vieille bicoque aux planches, c'est vous ? Bien. Une maison, c'est un moteur : si personne ne la fait tourner, elle grippe.
 g+ Oh ben ça ! Attendez que je m'essuie. Non, c'est pire. Bon, je le prends avec les dents.
 g= Merci. Ça peut toujours caler quelque chose.
 g- C'est gentil. Ça va mourir ici, je vous préviens. Tout ce qui pousse meurt, ici.

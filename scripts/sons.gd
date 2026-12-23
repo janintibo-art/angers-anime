@@ -35,6 +35,11 @@ const ROULEMENTS := {"tram": ["tram_roulement", 9.0], "bus": ["moteur_bus", 7.0]
 const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
 ## Les maisons des amis du roi (logis.gd).
 const CHEZ_UN_AMI := "chez_"
+## Et ses squats (squats.gd).
+const CHEZ_LE_ROI := "squat_"
+
+## Les squats où il y a du parquet.
+const PLANCHERS := ["squat_montee", "squat_doutre", "squat_marceau", "squat_quai"]
 
 static var instance: Node = null
 
@@ -466,6 +471,9 @@ func _piste_voulue() -> String:
 	if _dedans.begins_with(CHEZ_UN_AMI):
 		return _disque if _disque != "" and _dedans == "chez_barnabe" else "musique_amis"
 	var histoire := principal.get_node_or_null("Histoire")
+	if _dedans.begins_with(CHEZ_LE_ROI):
+		# Le poste ou le tourne-disque, s'il y en a un qui tourne ; sinon, le silence d'une maison vide.
+		return _disque if _disque != "" else (histoire.squats.chambre.musique() if histoire else "")
 	if _dedans != "" and histoire and histoire.get("logis") and histoire.logis.soiree:
 		return "musique_amis"      # la partie du jeudi, dans la boutique de jeux
 	if histoire and _dedans == "" and histoire.get("pret") and (histoire.survie.guet.poursuite() or not histoire.survie.bagarre.adversaires.is_empty()):
@@ -609,7 +617,7 @@ func _pas_du_roi(delta: float) -> void:
 
 
 func _bruit_de_pas(allure: float) -> void:
-	var bois := _dedans == "theatre" or _dedans.begins_with("commerce")
+	var bois := _dedans == "theatre" or _dedans.begins_with("commerce") or _dedans in PLANCHERS
 	_jouer("pas_%s_%d" % ["bois" if bois else "pierre", alea.randi_range(0, 3)], -10.0 if allure < 6.0 else -7.0, alea.randf_range(0.92, 1.08))
 
 

@@ -122,6 +122,8 @@ func _poser_les_reperes() -> void:
 		l.append({"sorte": "banniere", "place": _guide.banniere, "nom": "Votre bannière", "texture": Apparence.objet("banniere"), "cote": 54.0, "toujours": true})
 	for maison in histoire.logis.invites:
 		l.append(_repere_d_ami(maison))
+	for id in histoire.squats.decouvertes():
+		l.append(_repere_de_maison(id))
 	if _vues.is_empty():
 		for cle in FILTRES:
 			if filtres[cle]:
@@ -202,6 +204,19 @@ func _repere_d_ami(maison: String) -> Dictionary:
 	var venu: bool = histoire.logis.faites.has(maison)
 	return {"sorte": "ami", "maison": maison, "place": but["ou"], "porte": but["porte"], "nom": but["nom"], "texture": Apparence.objet("maison_amie" if venu else "invitation"), "cote": 48.0,
 		"toujours": not venu, "ecrit": true, "ecrit_sous": 1500.0}
+
+
+## Une maison condamnée : grise tant qu'elle a ses planches.
+func _repere_de_maison(id: String) -> Dictionary:
+	var but: Dictionary = histoire.squats.but(id)
+	var ouverte: bool = histoire.squats.ouvert(id)
+	return {"sorte": "squat", "maison": id, "place": but["ou"], "porte": true, "nom": histoire.squats.nom_dit(id), "texture": Apparence.icone("squat"), "cote": 48.0, "ecrit": true, "ecrit_sous": 1500.0,
+		"teinte": Color.WHITE if ouverte else Color(0.62, 0.62, 0.70, 0.85)}
+
+
+## Depuis la page des quêtes : même une maison que le roi n'a pas encore vue.
+func montrer_une_maison(id: String) -> void:
+	montrer(_repere_de_maison(id))
 
 
 ## Ceux que le roi connaît, là où ils sont, ou là où ils traînent d'habitude.
@@ -428,6 +443,7 @@ func _dessin(r: Dictionary) -> String:
 		"point": return "cible"
 		"gens": return "gens"
 		"ami": return "maison_amie" if histoire.logis.faites.has(r["maison"]) else "invitation"
+		"squat": return "squat"
 		_: return String(r["sorte"]) if r["sorte"] in ["sommet", "tram", "bus", "taxi", "boutique"] else "inconnu"
 
 
@@ -445,6 +461,7 @@ func _sorte(r: Dictionary) -> String:
 		"gens": return "Le fil d'or mène à %s" % ("sa porte" if r["porte"] else ("sa personne" if r["la"] else "son quartier"))
 		"banniere": return "Près de : %s" % _guide.nom_du_lieu(r["place"])
 		"ami": return "Cette porte vous est ouverte" if histoire.logis.faites.has(r["maison"]) else "On vous y attend"
+		"squat": return histoire.squats.etat_dit(r["maison"])
 	return "Un endroit comme un autre, donc très bien"
 
 
@@ -466,6 +483,8 @@ func _details(r: Dictionary) -> PackedStringArray:
 			l.append(String(histoire.logis.textes()[r["maison"]]["adresse"]))
 			if histoire.logis.faites.has(r["maison"]):
 				l.append("On y mange, on y dort, on y laisse ses affaires.")
+		"squat":
+			l.append(histoire.squats.idee_dite(r["maison"]))
 		"sommet":
 			l.append("Le toit est à %d mètres au-dessus de la rue." % roundi(float(r["haut"]) - Relief.hauteur(r["place"].x, r["place"].z)))
 		"tram", "bus":
@@ -510,6 +529,9 @@ func _guider() -> void:
 		but = histoire.habitants.but(r["id"])
 	elif r["sorte"] == "ami":
 		but = histoire.logis.but(r["maison"])
+	elif r["sorte"] == "squat":
+		but = histoire.squats.but(r["maison"])
+		but["nom"] = r["nom"]
 	_guide.suivre(but, _moyens[_moyen] if _moyen < _moyens.size() else {})
 	menu.fermer()
 

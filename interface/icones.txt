@@ -18,3 +18,4 @@ couronne
 maison
 pluie
 coche
+squat

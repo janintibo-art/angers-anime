@@ -397,6 +397,9 @@ func terminer() -> void:
 	if dans_la_piece:
 		_soir(false)
 		interieurs.sortir_direct(false)
+	# Prologue passé dès la première image : on n'avait pas encore cherché où le roi se réveille.
+	if statue == Vector3.ZERO:
+		depart = _pres_de_la_statue()
 	if statue != Vector3.ZERO:
 		joueur.set("lacet", atan2(depart.x - statue.x, depart.z - statue.z))
 		(joueur.get("corps_visuel") as Node3D).rotation.y = float(joueur.get("lacet"))

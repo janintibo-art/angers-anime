@@ -31,7 +31,7 @@ LIEUX = {
 }
 
 FAITS = ("vol voiture impot coup ecorcheurs detrousse prison evasion guignolet aumone poubelle malaise chute grimpe sommet papiers clovis theatre "
-         "cadeau facteur fraude deguisement jumelles bavard soiree").split()
+         "cadeau facteur fraude deguisement jumelles bavard soiree squat").split()
 CIELS = ("pluie nuit soir soleil matin").split()
 TRAITS = ("bavard rancune coeur mefiance humour").split()
 SERVICES = ("manger boire argent soin ticket cache temoin habit").split()

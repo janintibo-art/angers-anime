@@ -417,7 +417,7 @@ func _process(delta: float) -> void:
 	if _temps >= _prochaine_recherche:
 		_prochaine_recherche = _temps + 0.15
 		_chercher_passant()
-	if not dialogue_ouvert and not ouvert and not tranquille and not malaise and not joueur.get("camera_libre"):
+	if not dialogue_ouvert and not ouvert and not tranquille and not malaise and not joueur.get("camera_libre") and not _on_amenage():
 		_depenser(delta)
 	# Le ventre vide ou les jambes coupées, le roi ne court plus.
 	joueur.set("essouffle", not tranquille and (faim <= 0.0 or energie < 10.0))
@@ -460,7 +460,7 @@ func _commercant() -> String:
 func _chercher_passant() -> void:
 	_passant = null
 	var vie: Node = histoire.principal.get_node_or_null("Vie")
-	if vie == null or String(histoire.interieurs.get("dedans")) != "" or histoire.get("a_bord") != null or joueur.get("camera_libre"):
+	if vie == null or String(histoire.interieurs.get("dedans")) != "" or histoire.get("a_bord") != null or joueur.get("camera_libre") or histoire.portage.mains_prises():
 		return
 	var mieux := PORTEE_MAIN
 	for m in vie.get("mobiles"):
@@ -476,8 +476,13 @@ func _passant_proche() -> Object:
 	return _passant
 
 
+## On déménage ses meubles, vu d'en haut : ni faim ni jauges pendant ce temps-là (amenager.gd).
+func _on_amenage() -> bool:
+	return histoire.squats and histoire.squats.amenager and histoire.squats.amenager.ouvert
+
+
 func _afficher() -> void:
-	_etat.visible = not ouvert
+	_etat.visible = not ouvert and not _on_amenage()
 	_jauge_faim.value = faim
 	_jauge_energie.value = energie
 	Apparence.teindre(_jauge_faim, ROUGE if faim < 20.0 else Color("f0b35c"))
@@ -489,6 +494,8 @@ func _afficher() -> void:
 	if not ouvert and not malaise:
 		if bagarre.proposition() != "":
 			_action = "G : " + bagarre.proposition()
+		elif histoire.squats and histoire.squats.seconde_action() != "":
+			_action = "G : " + histoire.squats.seconde_action()
 		elif _commercant() != "":
 			_action = "B : acheter ou vendre"
 		elif _passant_proche() != null and not bagarre.menacant():
@@ -541,7 +548,7 @@ func seconde_action() -> String:
 
 
 func _agir() -> void:
-	if bagarre.accepter():
+	if bagarre.accepter() or histoire.squats.amenager.ouvrir():
 		return
 	if _commercant() != "":
 		ouvrir(_commercant())
@@ -886,7 +893,7 @@ func _input(event: InputEvent) -> void:
 	elif touche == KEY_B:
 		transports.choisir_le_reveil()
 	elif touche == KEY_G and not malaise:
-		if not bagarre.accepter() and _passant_proche() != null and not bagarre.menacant():
+		if not bagarre.accepter() and not histoire.squats.amenager.ouvrir() and _passant_proche() != null and not bagarre.menacant():
 			mendier(_passant_proche())
 
 

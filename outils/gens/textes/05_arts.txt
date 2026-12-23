@@ -117,6 +117,7 @@ f poubelle Les poubelles. Bon coin, derrière le marché. Je n'ai rien dit.
 f cadeau Vous offrez des choses. Aux gens. Pour rien. Vous êtes suivi par quelqu'un ?
 f papiers Des papiers en règle. Combien ? … Gratuit ? Où est le piège ?
 f soiree Vous dînez chez les autres. Donc gratis. … Asseyez-vous. Parlez-moi de votre méthode.
+f squat Un logement gratuit, meublé par le trottoir ? Majesté, je vous ai mal jugé. Asseyez-vous. Racontez-moi tout. Lentement.
 g+ C'est pour moi ? … Bon. … Bon. Merci. Voilà. C'était un gros mot, chez nous.
 g= Ça se revend ?
 g- Ça ne sert à rien, et il faut l'arroser.

@@ -42,6 +42,7 @@ const PORTES_ARMES := [
 const PORTE_GUET := {"id": "commerce_guet", "nom": "Poste du Guet", "type": "guet", "x": 282.83, "z": -110.38, "nx": 0.72, "nz": 0.69}
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
+const Squats := preload("res://scripts/squats.gd")
 const Sons := preload("res://scripts/sons.gd")
 ## Les heures et le temps qu'il fait, dans l'ordre de F3 et du menu : [nom, heure (0 jour, 1 heure dorée, 2 nuit), pluie].
 ## Pour partir de l'une d'elles, lancer avec `-- --ambiance=doree` (les clés de CIELS).
@@ -216,6 +217,7 @@ func _ready() -> void:
 	portes_interieurs.append_array(PORTES_ARMES)
 	portes_interieurs.append(PORTE_GUET)
 	portes_interieurs.append_array(Logis.PORTES)
+	portes_interieurs.append_array(Squats.portes())
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# Musique, ambiances et bruitages (fabriqués par programme, libres de droits).
 	var sons := Sons.new()
@@ -245,6 +247,11 @@ func _ready() -> void:
 	if en_vr or Histoire.desactive:
 		if not en_vr and Cinematique.voulue():
 			_cinematique(interieurs)
+		# Pas de roi à loger, mais les maisons condamnées sont là quand même.
+		var squats := Squats.new()
+		squats.name = "Squats"
+		add_child(squats)
+		squats.preparer(self)
 		return
 	if _accueil_voulu():
 		accueil = Accueil.new()
@@ -431,6 +438,8 @@ func ambiance_suivante(sens := 1) -> void:
 	var interieurs := get_node_or_null("Interieurs")
 	if interieurs:
 		interieurs.heure_changee()
+	if histoire:
+		histoire.heure_changee()
 
 
 ## Règle le soleil (ou la lune), le ciel, la brume et l'éclairage des fenêtres.

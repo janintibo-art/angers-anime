@@ -76,6 +76,7 @@ class Atelier:
         self.fiche = {}             # ce que le jeu doit savoir d'autre
         self.repere = (np.eye(3), np.zeros(3))
         self.reprendre = False      # vrai : garder la dernière cuisson, ne refaire que les réglages
+        self.coins = False          # vrai : les boîtes ont leurs huit coins (les objets que l'on porte)
 
     # --- Se placer ---------------------------------------------------------------------------------------------
 
@@ -104,6 +105,32 @@ class Atelier:
         c = np.asarray(coul if isinstance(coul, np.ndarray) and coul.ndim == 2 else np.tile(rvb(coul), (len(p), 1)), float)
         uv = np.zeros((len(p), 2)) if uv is None else np.asarray(uv, float).reshape(-1, 2)
         self.lots.append(dict(p=p, n=n, c=np.clip(c, 0, 1), uv=uv, t=np.asarray(tri, int).reshape(-1, 3), s=style, carte=carte, vitre=vitre, ombre=ombre))
+
+    def colle(self, depuis=-1):
+        """Ce qui vient d'être posé (depuis ce numéro de lot) est peint sur un mur ou un sol : il prend la lumière de ce qui est
+        dessous, et ne lui fait pas d'ombre."""
+        for l in self.lots[depuis:]:
+            l["colle"] = True
+
+    def _dessous(self, l, coins):
+        """La grande surface sur laquelle ce morceau est collé, et où il tombe dans l'image de lumière."""
+        n, c = l["n"][0], l["p"].mean(0)
+        choix = []
+        for i in coins:
+            m = self.lots[i]
+            if m["n"][0] @ n > 0.999 and abs((c - m["p"][0]) @ n) < 0.04 and np.ptp(m["n"], 0).max() < 1e-6:
+                bas, haut = m["p"].min(0) - 0.05, m["p"].max(0) + 0.05
+                if (c > bas).all() and (c < haut).all():
+                    choix.append((m["carte"][0] * m["carte"][1], i))
+        if not choix:
+            return None
+        i = max(choix)[1]
+        m, (x, y, w, h) = self.lots[i], coins[i]
+        tw, th, place = m["carte"]
+        un = lambda p: np.concatenate([p, np.ones((len(p), 1))], 1)
+        vers = np.linalg.lstsq(un(m["p"]), place / [max(tw, 1e-6), max(th, 1e-6)], rcond=None)[0]
+        q = np.clip(un(l["p"]) @ vers, 0, 1)
+        return np.stack([x + 0.5 + q[:, 0] * (w - 1), y + 0.5 + q[:, 1] * (h - 1)], 1)
 
     def _auto(self, large, haut, carte):
         if carte is not None:
@@ -239,6 +266,20 @@ class Atelier:
                             n.append(_unit(cote[i] * 0.45 + nn))
                             uv.append((q[i][a2], q[i][axe]))
                         t += [[k, k + 1, k + 2], [k, k + 2, k + 3]]
+            if self.coins and biseau >= 0.008:           # un objet que l'on regarde de près : les huit coins aussi
+                for s0, s1, s2 in [(i, j, k) for i in (-1.0, 1.0) for j in (-1.0, 1.0) for k in (-1.0, 1.0)]:
+                    if any((noms[axe].upper() if v > 0 else noms[axe]) in sans for axe, v in enumerate((s0, s1, s2))):
+                        continue
+                    sg = np.array([s0, s1, s2])
+                    k = len(p)
+                    q = [sg * (h - biseau * (1.0 - np.eye(3)[axe])) for axe in range(3)]
+                    if np.dot(np.cross(q[1] - q[0], q[2] - q[0]), sg) < 0:
+                        q = q[::-1]
+                    for v in q:
+                        p.append(v)
+                        n.append(_unit(sg))
+                        uv.append((v[0], v[1]))
+                    t.append([k, k + 1, k + 2])
             if p:
                 self.lot(centre + np.array(p) @ b.T, np.array(n) @ b.T, t, clair(coul, 0.10), uv, style)
         if solide:
@@ -479,7 +520,7 @@ class Atelier:
         """Place les morceaux d'image côte à côte ; renvoie la taille de l'image et le coin de chacun."""
         cartes = []
         for i, l in enumerate(self.lots):
-            if l["carte"] and not l["vitre"]:
+            if l["carte"] and not l["vitre"] and not l.get("colle"):
                 w, h = (max(2, int(math.ceil(k * self.densite)) + 1) for k in l["carte"][:2])
                 cartes.append((h, w, i))
         cartes.sort(reverse=True)
@@ -512,9 +553,13 @@ class Atelier:
                 tw, th, place = l["carte"]
                 k[:, 0] = (x + 0.5 + place[:, 0] / max(tw, 1e-6) * (w - 1)) / large
                 k[:, 1] = (y + 0.5 + place[:, 1] / max(th, 1e-6) * (h - 1)) / haut
+            elif l.get("colle"):
+                ou = self._dessous(l, coins)
+                assert ou is not None, "rien sous ce qui est collé en %s" % l["p"].mean(0)
+                k[:] = ou / [large, haut]
             K.append(k)
             T.append(l["t"] + base)
-            vitres.append(np.full(len(l["t"]), l["vitre"] or not l["ombre"]))
+            vitres.append(np.full(len(l["t"]), bool(l["vitre"] or not l["ombre"] or l.get("colle"))))
             base += nb
         P, N, C, UV, S, T, K = (np.concatenate(k) for k in (P, N, C, UV, S, T, K))
         vitres = np.concatenate(vitres)
@@ -574,7 +619,11 @@ class Atelier:
                 sorties.append(np.sqrt(np.clip(x / PLAFOND_LUMIERE, 0, 1)))
         img = np.concatenate([_adoucir(sorties[0], coins), _adoucir(sorties[2], coins)], 1)
         os.makedirs(dossier, exist_ok=True)
-        _ecrire_png(os.path.join(dossier, self.nom + ".png"), img)
+        image = os.path.join(dossier, self.nom + ".png")
+        if coins:
+            _ecrire_png(image, img)
+        elif os.path.exists(image):                      # tout est aux sommets : pas d'image à emporter
+            os.remove(image)
         # Les sommets : place (au millimètre), normale, couleur et style, UV, place dans l'image, les deux lumières.
         ordre = T[:, ::-1].astype("<i4")                 # Godot affiche les faces qui tournent dans le sens horaire
         K2 = K.copy()

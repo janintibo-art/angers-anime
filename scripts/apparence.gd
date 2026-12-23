@@ -16,11 +16,12 @@ const CADRE := preload("res://scripts/cadre_peint.gd")
 const ICONES := preload("res://interface/icones.png")
 ## L'ordre des dessins dans interface/icones.png (cinq par rangée).
 const RANGS := ["lys", "pain", "energie", "bourse", "sac", "journal", "reglages", "photo", "oeil", "epee", "parler", "main", "fleche",
-	"exclamation", "tram", "couronne", "maison", "pluie", "coche"]
+	"exclamation", "tram", "couronne", "maison", "pluie", "coche", "squat"]
 const COTE := 128
 ## Les objets du sac, les sceaux et les lieux de la carte (outils/interface/dessiner_objets.py), et les drôleries des
-## marges (droleries.py). Lourdes : elles ne se chargent qu'au premier menu ouvert.
-const PLANCHES := {"objets": "res://interface/objets", "droleries": "res://interface/droleries"}
+## marges (droleries.py), et ce qui se ramasse dans la rue (outils/squats/vignettes.py). Lourdes : elles ne se chargent
+## qu'au premier menu ouvert.
+const PLANCHES := {"objets": "res://interface/objets", "droleries": "res://interface/droleries", "trouvailles": "res://interface/trouvailles"}
 
 static var _planches := {}
 

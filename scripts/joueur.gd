@@ -46,6 +46,8 @@ var cachette := ""
 var passager := false
 ## Affamé ou épuisé (scripts/survie.gd) : on ne peut plus courir.
 var essouffle := false
+## Ce qu'il lui reste de sa vitesse, avec un meuble sur la tête (portage.gd). Moins de 1 : il ne grimpe plus non plus.
+var fardeau := 1.0
 ## Posture tenue à l'arrêt à la place du repos (« garde », « parer ») ; voir scripts/bagarre.gd.
 var posture := ""
 ## Vrai pendant une parade : les pieds ne quittent pas le sol.
@@ -477,7 +479,7 @@ func _physics_process(delta: float) -> void:
 	_fige = maxf(_fige - delta, 0.0)
 	var e := Vector2.ZERO if bloque or ancre or _fige > 0.0 else _entree()
 	var courir: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
-	var vitesse := VITESSE_COURSE if courir and not essouffle else VITESSE_MARCHE
+	var vitesse := (VITESSE_COURSE if courir and not essouffle else VITESSE_MARCHE) * fardeau
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
 	if dir.length() > 1.0:
 		dir = dir.normalized()
@@ -485,7 +487,7 @@ func _physics_process(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
 	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
 	# Devant un mur, « Sauter » s'y accroche ; en l'air aussi, si l'on y revient. Ailleurs, il saute.
-	if saut_demande() and not escalade.saisir() and escalade.pose():
+	if saut_demande() and not (fardeau >= 1.0 and escalade.saisir()) and escalade.pose():
 		velocity.y = SAUT
 	if escalade.actif():
 		return

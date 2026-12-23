@@ -40,6 +40,7 @@ f malaise Vous êtes tombé d'inanition à cent mètres de mon four ? Vous voule
 f cadeau Il paraît que vous offrez des cadeaux. J'ai regardé mon rebord de fenêtre. On ne sait jamais.
 f theatre Au Grand Théâtre, sans micro, sans rien ! J'ai vendu quarante brioches à l'entracte. Continuez, je vous en prie.
 f soiree Alors la grosse miche, c'était pour votre dîner ! On m'a dit « c'est pour recevoir », avec un clin d'œil. J'en ai mis une deuxième.
+f squat La maison du coin a rallumé sa fenêtre. Dix ans que je passe devant avec ma fournée. Ça m'a fait quelque chose.
 g+ Oh, sire… Avec toute cette farine, je ne peux même pas pleurer, je vais faire de la pâte.
 g= Ah, c'est gentil. Je le mets à côté de la caisse. Les gens demanderont ce que c'est, ça fera la conversation.
 g- Du vieux. Chez moi. Dans une boulangerie. Vous avez de l'humour, vous.

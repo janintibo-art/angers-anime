@@ -35,7 +35,13 @@ func _init() -> void:
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, t, [], {}, (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT) | (Mesh.ARRAY_CUSTOM_RGBA8_UNORM << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT))
 		m.resource_name = nom
 		ResourceSaver.save(m, "res://salles/%s.res" % nom, ResourceSaver.FLAG_COMPRESS)
-		DirAccess.copy_absolute(dossier.path_join(nom + ".png"), ProjectSettings.globalize_path("res://salles/%s.png" % nom))
+		var image := ProjectSettings.globalize_path("res://salles/%s.png" % nom)
+		if FileAccess.file_exists(dossier.path_join(nom + ".png")):
+			DirAccess.copy_absolute(dossier.path_join(nom + ".png"), image)
+		else:                                    # tout est aux sommets
+			for f2: String in [image, image + ".import"]:
+				if FileAccess.file_exists(f2):
+					DirAccess.remove_absolute(f2)
 		fiches[nom] = JSON.parse_string(FileAccess.get_file_as_string(dossier.path_join(nom + ".json")))
 		print("%s : %d triangles, %d Ko" % [nom, tri, FileAccess.get_file_as_bytes("res://salles/%s.res" % nom).size() / 1024])
 	var s := FileAccess.open("res://salles/salles.json", FileAccess.WRITE)

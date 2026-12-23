@@ -147,7 +147,7 @@ func empechement() -> String:
 func interdit_ici(poings := false) -> String:
 	if histoire.occupe() or survie.get("malaise") or joueur.get("bloque") or joueur.get("assis") or joueur.get("passager") or joueur.get("camera_libre") or joueur.get("grimpe"):
 		return "-"
-	if (survie.get("larcin") as Object).call("en_cours"):
+	if (survie.get("larcin") as Object).call("en_cours") or histoire.portage.mains_prises():
 		return "-"
 	var ou := String(histoire.interieurs.get("dedans"))
 	if ou.begins_with("commerce") or ou == "theatre":

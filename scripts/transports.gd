@@ -454,7 +454,10 @@ func monter(m: Object) -> bool:
 		Sons.jouer("ticket", -3.0)
 		var reste := int(survie.sac.get("ticket", 0))
 		billet = String(phrases.get("dernier", "")) if reste == 0 else String(phrases.get("composte", "%d")) % reste
-	histoire.annoncer("%s\n%s" % [Repliques.tirer("transports/montee_" + m.sorte, _rubrique(m.sorte).get("montee", [])), billet], 6.5)
+	var mot: String = histoire.portage.mot_du_voyage()
+	if mot == "":
+		mot = Repliques.tirer("transports/montee_" + m.sorte, _rubrique(m.sorte).get("montee", []))
+	histoire.annoncer("%s\n%s" % [mot, billet], 6.5)
 	return true
 
 
