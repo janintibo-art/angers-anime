@@ -135,6 +135,7 @@ class Mobile:
 	var tics: PackedStringArray = []   # passant : gestes qu'il fait en attendant
 	var enfant := false          # passant : un enfant, à qui l'on ne vend, ne vole et ne fait rien
 	var vers := Vector3.INF      # passant arrêté : ce qu'il regarde, INF pour rester comme il est
+	var ecart := 0.0             # passant : son pas de côté du moment
 	## Ce que vehicule.gdshader doit savoir : les morceaux du véhicule, les mètres parcourus, le clignotant, le frein.
 	var vues: Array[MeshInstance3D] = []
 	var graines: PackedFloat32Array = []
@@ -1266,6 +1267,7 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	if m.d > m.chemin.longueur - 0.5 or m.d < 0.5:
 		m.d = clampf(m.d, 0.5, m.chemin.longueur - 0.5)
 		m.sens = -m.sens
+		m.ecart = -2.0 * m.decalage - m.ecart      # il fait demi-tour où il est
 		m.pause = alea.randf_range(m.repos.x, m.repos.y)
 		if m.modele and m.modele.has_meta("parapluie"):
 			pass                # une main au parapluie, l'autre dans la poche
@@ -1277,7 +1279,8 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	var r: Array = m.chemin.a(m.d)
 	var dir: Vector3 = r[1] * m.sens
 	var droite := dir.cross(Vector3.UP)
-	var p: Vector3 = r[0] + droite * m.decalage
+	m.ecart = move_toward(m.ecart, _laisser_passer(m, r[0], dir, droite), delta * 2.0)
+	var p: Vector3 = r[0] + droite * (m.decalage + m.ecart)
 	if m.chemin.suit:
 		p.y = Relief.hauteur(p.x, p.z)
 	p.y += PIED
@@ -1295,6 +1298,18 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	m.jambes[0].rotation.x = sin(m.phase) * 0.5
 	m.jambes[1].rotation.x = -sin(m.phase) * 0.5
 	m.corps.global_position = p
+
+
+## Le roi vient droit sur lui : il se range d'un pas, du côté où il est déjà, et reprend sa place ensuite.
+func _laisser_passer(m: Mobile, milieu: Vector3, dir: Vector3, droite: Vector3) -> float:
+	if joueur == null or not m.tics.is_empty():
+		return 0.0
+	var v := joueur.global_position - milieu
+	var cote := v.dot(droite)
+	if v.dot(dir) < -1.0 or v.dot(dir) > 9.0 or absf(v.y) > 2.0 or absf(cote - m.decalage) > 0.9:
+		return 0.0
+	var pas := 0.9 if m.decalage > cote else -0.9
+	return (cote + pas if absf(cote + pas) < 1.15 else cote - pas) - m.decalage
 
 
 # --- Pigeons ---------------------------------------------------------------

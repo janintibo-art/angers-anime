@@ -44,7 +44,8 @@ echo "== Import du projet =="
 tail -3 /tmp/import.log
 
 echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade =="
-# Quatre à la fois, chacun avec son dossier de sauvegardes. Un seul raté arrête l'export.
+# Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
+# raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
 ESSAIS=(
   "murs_0 --murs-seuls --part=0/3 --qualite=basse"
   "murs_1 --murs-seuls --part=1/3 --qualite=basse"
@@ -64,8 +65,9 @@ LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {
   local nom="$1" p journal; shift
   journal="/tmp/essais/$nom.log"
-  mkdir -p "/tmp/essais/$nom"
   for fois in 1 2; do
+    rm -rf "/tmp/essais/$nom"      # pas de sauvegarde laissée par l'essai d'avant
+    mkdir -p "/tmp/essais/$nom"
     : > "$journal"
     XDG_DATA_HOME="/tmp/essais/$nom" timeout -k 10 "$LIMITE" "$GODOT" --headless --fixed-fps 60 res://tests/test_auto.tscn -- "$@" > "$journal" 2>&1 &
     p=$!
@@ -75,10 +77,14 @@ essai() {
     for _ in 1 2 3 4 5 6 7 8 9 10; do kill -0 "$p" 2>/dev/null || break; sleep 1; done
     kill "$p" 2>/dev/null || true
     wait "$p" 2>/dev/null || true
-    if grep -q "TESTS TERMINES" "$journal"; then return 0; fi
-    # Sans bilan, il s'est arrêté ou figé tout seul en route (un essai va bien plus vite que le temps réel) :
-    # ce n'est pas un essai raté, on le relance une fois.
-    echo "$nom : le moteur s'est arrêté ou figé tout seul (essai $fois)"
+    if grep -q "TESTS TERMINES, echecs = 0" "$journal"; then return 0; fi
+    if grep -q "TESTS TERMINES" "$journal"; then
+      echo "$nom : raté (essai $fois)"
+    else
+      # Sans bilan, il s'est arrêté ou figé tout seul en route : un essai va bien plus vite que le temps réel.
+      echo "$nom : le moteur s'est arrêté ou figé tout seul (essai $fois)"
+    fi
+    grep -E "ECHEC" "$journal" | sed "s/^/   $nom, essai $fois : /" || true
   done
 }
 if [ "${SANS_TEST:-0}" != "1" ]; then

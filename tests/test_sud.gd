@@ -453,6 +453,7 @@ func _gravir(dom: Node) -> void:
 	t._verifier(not dom.vu("La Roche de Mûrs"), "la Roche se découvre d'en bas")
 	Input.action_press(&"avant")
 	Input.action_press(&"courir")
+	var ecarte := 0
 	for but in SENTIER:
 		var arrive := false
 		for f in 900:
@@ -460,7 +461,12 @@ func _gravir(dom: Node) -> void:
 			arrive = d.length() < 1.5
 			if arrive:
 				break
-			joueur.lacet = atan2(-d.x, -d.y)
+			# Un promeneur en travers du chemin : le roi fait un pas de côté, comme tout le monde.
+			for k in joueur.get_slide_collision_count():
+				if joueur.get_slide_collision(k).get_collider() is AnimatableBody3D:
+					ecarte = 25
+			ecarte -= 1
+			joueur.lacet = atan2(-d.x, -d.y) + (1.0 if ecarte > 0 else 0.0)
 			await t.get_tree().physics_frame
 		t._verifier(arrive, "sentier de la Roche : le roi reste en %s au lieu d'aller vers %s" % [joueur.global_position, but])
 		if not arrive:
