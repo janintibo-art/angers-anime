@@ -1,0 +1,47 @@
+LES HABITANTS D'ANGERS
+======================
+
+textes/*.txt       une cinquantaine de lignes par habitant
+compiler.py        en fait donnees/gens.json, et refuse une phrase écrite deux fois
+tisser_toile.py    place les portraits de la page « Gens » (interface/visages.json, rubrique « places »)
+
+Après un changement de texte :
+    python3 outils/gens/compiler.py
+    python3 outils/voix/fabriquer_gens.py <dossier des modèles> <cache>      les voix des phrases nouvelles, puis les bandes
+    python3 outils/voix/ecouter_voix.py <modèle d'écoute> . --gens --noms "ginette"      les comprend-on ?
+
+UNE PERSONNE
+------------
+@id | Nom complet | nom court | l'allure, tant qu'on ignore son nom | F ou M
+voix F3 1.04 0.94           timbre, lenteur, hauteur ; « voix = Zoé » reprend la voix d'un personnage de l'histoire
+lieux lices:170 ralliement:150      où on la croise, et dans quel rayon (mètres) ; rien pour un personnage de l'histoire
+heures tout | jour | nuit
+traits bavard 6 rancune 7 coeur 6 mefiance 5 humour 6      de 0 à 10
+aime pain bouquet           les articles de donnees/survie.json qui lui font plaisir, ou horreur (deteste)
+bio …                       ce qu'on lit sur sa fiche
+lien paulette -3 sa sœur    de -9 (ennemis) à 9 ; un lien suffit pour les deux
+
+CE QU'ELLE DIT (« / » sépare deux bulles qui se suivent, « > » une réponse)
+--------------------------------------------------------------------------
+1  la toute première phrase            n  quand elle donne son nom
+?  sa question, puis « - clé +2 « Ce que répond le roi. » > sa réaction »     ?2  une seconde, plus tard
+r clé …   quand elle repense à cette réponse          w  quand un ami lui apprend que le roi a dit le contraire
+b bonjour    a bonjour d'ami    x bonjour fâché    d au revoir       (« / » sépare ici des variantes)
+e Ce que demande le roi. > Un morceau de son histoire. # La note pour sa fiche
+e! …  pareil, mais c'est un secret ; « ~ » en donne la version courte, celle qu'on peut répéter
+v id …    ce qu'elle pense de quelqu'un                s id …    « c'est lui qui me l'a dit »
+f nouvelle …   ce qu'elle dit d'une nouvelle (vol, coup, évasion, cadeau…)     f+ …   la même, exagérée par la rumeur
+g+ g= g-   un cadeau qui plaît, qui laisse froid, qui vexe     gm  quand elle y repense
+t  après un tort      p  quand elle pardonne      ni  si le roi nie      av  s'il avoue
+h article …   sur ce que porte le roi         m pluie|nuit|soir|soleil|matin …   sur le temps
+z service …   ce qu'elle offre à un ami (manger, boire, argent, soin, ticket, cache, temoin, habit)     z2  la fois d'après
+c id message = « ce que répète le roi » > réaction de l'autre < réponse rapportée
+o id Ce qu'elle dit. / Ce que l'autre répond.          un échange surpris dans la rue
+cf un ami lui a dit du bien du roi       sr / tr  un secret bien gardé, ou trahi
+fl « Un compliment du roi. » > sa réponse        tq « Une taquinerie. » > sa réponse
+
+RÈGLES
+------
+Le roi est le seul personnage réaliste. Noms de boutiques, de journaux et d'institutions inventés ; rues, places et arrêts
+vrais. Une bulle tient en 158 signes, un choix du roi en 84. Apostrophe droite, « … » en un seul signe. Aucune phrase deux
+fois : c'est une erreur, et compiler.py s'arrête.

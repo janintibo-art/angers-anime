@@ -120,8 +120,33 @@ func _vecu() -> void:
 		h.vus[c] = true
 	s.larcin.delits = 2
 	s.larcin.dettes["griotte"] = 1250
+	_connaitre_du_monde()
 	Chronique.compte = {"duree": 7300.0, "metres": 14210.0, "repas": 7.0, "aumones": 3.0, "bavardages": 21.0, "trajets": 4.0, "victoires": 1.0, "defaites": 1.0,
 		"fouilles": 5.0, "chutes": 2.0, "assis": 190.0}
+
+
+## Des amis, une brouille, des messages en poche, et des rumeurs qui courent.
+func _connaitre_du_monde() -> void:
+	var r: Node = h.rumeur
+	var liens := {"ginette": 58.0, "achille": 84.0, "norbert": 31.0, "boulangere": 35.0, "sifflet": -31.0, "pixel": 52.0, "karim": 4.0, "tampon": -12.0, "clotilde": 22.0, "chef_gare": 12.0}
+	for id in liens:
+		r.connus[id] = true
+		var c: RefCounted = r.cerveaux[id]
+		c.lien = liens[id]
+		c.rencontres = 3
+		for e in c.dit["episodes"]:
+			c.retenir(e["dit"][0])
+		if c.dit.has("question"):
+			c.reponses["question"] = c.dit["question"]["r"][0]["cle"]
+	r.cerveaux["achille"].retenir(r.cerveaux["achille"].dit["secret"]["dit"][0])
+	r.cerveaux["ginette"].recus = {"pain": 200.0, "echarpe": 220.0, "canette": 230.0}
+	r.cerveaux["sifflet"].noter("faute")
+	r.messages = {"ginette>paulette": 1, "clotilde>achille": 2}
+	for n in ["grimpe", "vol", "evasion"]:
+		r._arrive(n, "")
+		for k in 60:
+			Chronique.compte["duree"] = Chronique.valeur("duree") + 6.0
+			r.tour()
 
 
 # --- Les pages, sur tous les écrans ---------------------------------------------------------
@@ -184,6 +209,19 @@ func _pages() -> void:
 							p.montrer(cle)
 							await _images(2)
 							_tenir(ou + ", " + cle)
+					"gens":
+						for id in ["ginette", "achille", "sifflet", "pixel", "mireille", "clovis"]:
+							p.montrer(id)
+							await _images(3)
+							_tenir(ou + ", " + id)
+						t._verifier(p.reculer() and p.choisi == "" and not p._fiche.visible, ou + " : Retour ne ramène pas à la toile")
+						p._tourner_vers("dit")
+						if moment != "au réveil":
+							p._suivre("vol")
+							t._verifier(p._toile._ordre.size() > 3, ou + " : la rumeur n'a pas de trajet")
+						await _images(3)
+						_tenir(ou + ", les rumeurs")
+						p._tourner_vers("gens")
 					"regne":
 						for cle in ["flaner", "grimoire", ""]:
 							p._aller(cle)
@@ -204,8 +242,8 @@ func _pages() -> void:
 				await _images(1)
 	t.get_window().size = ECRANS[0]
 	t._verifier(not t.get_tree().paused and not t.get_viewport().disable_3d, "le livre refermé laisse le jeu en pause")
-	# Les touches : I, M, J, Échap ; la même referme, une autre tourne la page.
-	for x in [[KEY_I, "sac"], [KEY_M, "carte"], [KEY_J, "quetes"], [KEY_ESCAPE, "regne"]]:
+	# Les touches : I, M, J, L, Échap ; la même referme, une autre tourne la page.
+	for x in [[KEY_I, "sac"], [KEY_M, "carte"], [KEY_J, "quetes"], [KEY_L, "gens"], [KEY_ESCAPE, "regne"]]:
 		await _touche(x[0])
 		t._verifier(livre.ouvert and livre.page == x[1], "la touche %s n'ouvre pas « %s »" % [OS.get_keycode_string(x[0]), x[1]])
 		await _touche(x[0])
@@ -223,7 +261,7 @@ func _manette() -> void:
 	await _bouton_de_manette(JOY_BUTTON_START)
 	await _images(18)
 	t._verifier(livre.ouvert and livre.page == "regne", "Start n'ouvre pas le règne")
-	for page in ["sac", "carte", "quetes", "regne"]:
+	for page in ["sac", "carte", "quetes", "gens", "regne"]:
 		await _bouton_de_manette(JOY_BUTTON_RIGHT_SHOULDER)
 		t._verifier(livre.page == page, "la gâchette n'arrive pas à la page « %s »" % page)
 		var vus := {}
@@ -231,7 +269,7 @@ func _manette() -> void:
 			await _bouton_de_manette(b)
 			var f := t.get_viewport().gui_get_focus_owner()
 			t._verifier(f != null and livre._livre.is_ancestor_of(f), "%s : à la manette, plus rien n'est choisi" % page)
-			vus[f] = true
+			vus[[f, f.get("_vise")]] = true      # sur la toile, la croix va de portrait en portrait
 		t._verifier(vus.size() >= 3, "%s : la croix ne choisit que %d boutons" % [page, vus.size()])
 	# Un marque-page se pose et s'ouvre : son bouton disparaît, la croix en retrouve un tout près.
 	var place: int = Parties.place

@@ -1,8 +1,9 @@
 extends CanvasLayer
-## Le menu du roi : un grand livre à quatre signets, le sac, la carte, les quêtes et le règne (page_*.gd). Le jeu s'arrête
-## pendant qu'on le lit, et des bêtes se promènent sur sa tranche (drolerie.gd).
+## Le menu du roi : un grand livre à cinq signets, le sac, la carte, les quêtes, les gens et le règne (page_*.gd). Le jeu
+## s'arrête pendant qu'on le lit, et des bêtes se promènent sur sa tranche (drolerie.gd).
 ##
-## I : le sac. M : la carte. J : les quêtes. Échap (Start à la manette) : le règne. Tab (Select) : la dernière page lue.
+## I : le sac. M : la carte. J : les quêtes. L : les gens. Échap (Start à la manette) : le règne. Tab (Select) : la dernière
+## page lue.
 ## Sur un téléphone, les dessins en haut à droite. La touche qui a ouvert une page la referme.
 
 const Apparence := preload("res://scripts/apparence.gd")
@@ -17,6 +18,7 @@ const PAGES := {
 	"sac": {"nom": "Sac", "dessin": "besace", "teinte": Color("8a4a2a"), "script": "res://scripts/page_sac.gd"},
 	"carte": {"nom": "Carte", "dessin": "carte", "teinte": Color("3f6b3a"), "script": "res://scripts/page_carte.gd"},
 	"quetes": {"nom": "Quêtes", "dessin": "quetes", "teinte": Color("33589e"), "script": "res://scripts/page_quetes.gd"},
+	"gens": {"nom": "Gens", "dessin": "gens", "teinte": Color("6a4a86"), "script": "res://scripts/page_gens.gd"},
 	"regne": {"nom": "Règne", "dessin": "trone", "teinte": Color("7d2533"), "script": "res://scripts/page_regne.gd"},
 }
 ## La place des signets à gauche, et celle de la promenade au-dessus du livre.
@@ -260,7 +262,7 @@ func _unhandled_input(e: InputEvent) -> void:
 		voulue = "quetes"
 	elif e is InputEventKey:
 		# M change de place entre AZERTY et QWERTY : pour elle, c'est la lettre qui compte.
-		voulue = "carte" if e.keycode == KEY_M else {KEY_I: "sac", KEY_TAB: "derniere", KEY_ESCAPE: "sortir"}.get(e.physical_keycode, "")
+		voulue = "carte" if e.keycode == KEY_M else {KEY_I: "sac", KEY_L: "gens", KEY_TAB: "derniere", KEY_ESCAPE: "sortir"}.get(e.physical_keycode, "")
 	elif e is InputEventJoypadButton:
 		voulue = {JOY_BUTTON_START: "sortir", JOY_BUTTON_BACK: "derniere"}.get(e.button_index, "")
 		if ouvert:

@@ -1,0 +1,286 @@
+@raymonde | Raymonde Treille | Raymonde | la dame au panier de raisin | F
+voix F2+F3 1.00 0.86
+lieux murs:220 erigne:220 louet:180
+heures jour
+traits bavard 8 rancune 2 coeur 10 mefiance 1 humour 7
+aime guignolet pain sandwich bouquet
+deteste gps limonade canette
+bio Vigneronne à Mûrs-Érigné. Remplit les verres, les assiettes et les silences.
+lien balthazar 4 un monsieur Météo, elle fait l'inverse, et tout pousse
+lien hector 7 un capitaine, elle fournit le vin du départ
+lien domitille 5 une apicultrice, elles échangent du miel contre du rouge
+lien epicier 4 l'épicier, il lui prend trois caisses et un sourire
+1 Oh, le beau grand gars tout gris ! Mais il est maigre là-dedans, ça flotte ! Vous avez mangé ?
+? Allez, dites-moi, vous êtes de la famille de qui ? Ici, on est toujours de la famille de quelqu'un.
+- roi +2 « De Louis d'Anjou et de Yolande d'Aragon. » > Yolande ! Celle de Brissac ? Non ? Une autre. C'est pas grave, asseyez-vous quand même.
+- acteur +1 « De la famille du spectacle. » > Des saltimbanques ! On en a eu un, à la ferme. Il jonglait avec les œufs. On n'a pas eu d'omelette, on a eu un tapis.
+- perdu +3 « De plus personne, je le crains. » > De plus personne ? Ah non. Pas chez moi. Prenez un verre, vous êtes mon cousin.
+n Raymonde Treille ! Trois hectares, deux chiens, une cave, et la porte qui ferme pas. On l'a jamais réparée, ça sert à rien.
+r roi J'ai demandé à la Yolande de Brissac. Elle dit que vous n'êtes pas son fils, mais elle vous a fait un cake.
+r acteur Et le spectacle, ça va ? J'ai encore mal au tapis, moi, avec votre collègue aux œufs.
+r perdu Mon cousin ! J'ai prévenu la famille. Vous êtes mis au bout de la table, à côté du radiateur. C'est la bonne place.
+b Ah ben voilà ! Je disais justement au chien : il nous manque quelqu'un ! / Vous arrivez à pied ? D'Angers ? Avec ça sur le dos ? Asseyez-vous, buvez, et expliquez-moi après. / Bonjour, bonjour ! Goûtez-moi ça. Ça, c'est la réponse, quelle que soit la question.
+a Mon cousin ! Oh, attendez, je pose le panier, il faut les deux bras. / René ! La soupe est faite, le vin est tiré, et si vous dites « juste une goutte », je me fâche.
+x Moi, quand je suis fâchée, je sers quand même. Mais je sers en silence.
+e Votre vin a-t-il un secret ? > Je lui parle. Le blanc, il aime les histoires d'amour. Le rouge, c'est plutôt les histoires de succession. / Le rosé, lui, il s'en fiche. C'est un rosé. # Raconte des histoires d'amour à son blanc, et des successions à son rouge.
+e Combien de personnes avez-vous à votre table ? > On met douze assiettes. Des fois on est trois, des fois on est trente. Le vingt-cinq août, on ne savait pas qui était le marié. / On l'a retrouvé dans la cave. C'était pas le bon mariage, d'ailleurs. Il est resté. # A nourri un marié qui s'était trompé de mariage. Il est resté.
+e N'avez-vous jamais fermé votre porte ? > Une fois. En hiver. Un courant d'air. Le lendemain, le facteur est entré par la fenêtre, avec le chien, et une tarte. / Alors à quoi bon ? # Sa porte ne ferme pas. Le facteur est entré par la fenêtre, avec une tarte.
+e! Il y a toujours une assiette que personne ne touche. > … Vous avez vu ça, vous. C'est celle de mon Marcel. Six ans. Je lui mets le quignon, il aimait le quignon. / Tout le monde croit que je compte mal. Laissez-les croire, mon cousin. Allez, buvez. # L'assiette en trop, à table, c'est celle de Marcel. ~ met toujours l'assiette de son Marcel, et laisse croire qu'elle compte mal.
+?2 Vous qui avez goûté le vin des rois. Le mien, franchement, il est comment ?
+- franc +2 « Honnête. Il prévient avant de frapper. » > Ha ! C'est exactement ça ! Il prévient ! Mon père, lui, il prévenait pas.
+- divin +1 « Divin, madame. » > Divin… C'est ce qu'a dit le curé. Il a fallu le ramener en brouette, mais il l'a dit.
+- encore +3 « Je n'ai pas bien goûté. Encore un ? » > ÇA ! Ça, c'est un connaisseur ! Donnez votre verre. Non, l'autre, le grand.
+r franc « Il prévient avant de frapper. » Je l'ai fait mettre sur l'étiquette. J'ai vendu quarante caisses et un casque.
+r divin J'ai répété « divin » au curé. Il est revenu vérifier. On a gardé la brouette dehors, au cas où.
+r encore Vous aviez demandé « encore un ». Depuis, je dis à tout le monde : les rois, ça reconnaît du premier coup, au deuxième verre.
+v balthazar Monsieur Zénith ? Un ange ! Il a dit « grêle », j'ai mis la nappe. On a mangé dehors jusqu'à minuit.
+v hector Hector part demain. Ça fait trente ans que je lui fais son panier. J'ai jamais eu un marin aussi bien nourri.
+v domitille Domitille m'apporte son miel. Elle vouvoie ses abeilles. Moi, je tutoie mes barriques, on se complète.
+v epicier Monsieur Rillaud me prend trois caisses. Il goûte chaque bouteille. « Pour contrôler. » Il contrôle très bien, il repart à pied.
+s balthazar Je le tiens de Monsieur Zénith. Vu que c'est lui, j'ai mis longtemps à y croire.
+s hector Hector me l'a raconté, tourné vers l'horizon. Avec la larme. Moi, je coupais le saucisson.
+s domitille Domitille me l'a dit. Elle, c'est les abeilles. Et les abeilles, c'est les fleurs. Enfin, ça vient de loin.
+s epicier Rillaud me l'a glissé avec le bon de commande. Il y avait une tache dessus. Du deux mille seize.
+f guignolet On dit que vous livrez du guignolet ! Mon cousin ! Dans la famille ! Et sans m'en garder une ?
+f detrousse Des voyous vous ont pris vos sous ? Donnez-moi leurs noms. Je les invite. Ils repartiront plus pareils.
+f malaise Évanoui ? De faim ? À Angers ? Mais ils ont donc pas de portes, là-haut ? Tenez. Mangez. Mâchez pas, avalez.
+f cadeau Vous offrez des choses aux gens, il paraît. C'est bien. Ce qu'on donne, on le perd pas. Le reste, on sait jamais où on l'a mis.
+f ecorcheurs Vous vous êtes battu à un contre plusieurs ? Avec le ventre vide ? Ah ben bravo. La prochaine fois, prévenez, j'ai une pelle.
+f poubelle Dans les poubelles. Mon cousin, dans les poubelles. Attendez, je m'assois. … Non. Vous venez dîner. C'est pas une question.
+g+ Oh, mon cousin ! Fallait pas ! Bon, on l'ouvre, on le partage, on le mange, ou on l'accroche ?
+g= C'est bien gentil ! Je vais le mettre sur le buffet. Le buffet, il accepte tout le monde.
+g- Ah. Bon. Le chien va s'en occuper. Il est pas difficile, il a connu la guerre des poubelles.
+gm Votre cadeau, je l'ai montré à tout le monde, dimanche. On était dix-neuf. Il a eu droit à un toast.
+t Ça m'a fait gros au cœur, mon cousin. J'ai trop salé la soupe. Tout le canton l'a su.
+p Allez, c'est bu ! On va pas laisser une bêtise prendre une chaise à table.
+h casquette C'est pas une casquette, ça, c'est un couvercle. Venez, je vais vous trouver un vrai chapeau de paille.
+m pluie Laissez tomber, laissez tomber ! La pluie, c'est du vin qui n'a pas encore réfléchi.
+m soleil Avec un soleil comme ça, on entend le raisin qui pousse. Écoutez. … Ah non, c'est le chien.
+z manger:sandwich Tenez, je vous ai fait un casse-croûte. Aux rillauds. J'en ai fait qu'un, mais il en fait trois.
+z2 Encore les joues creuses ! Reprenez un sandwich. Et regardez pas le prix, y en a pas.
+c domitille Dites à Domitille que j'ai plus de miel. Et qu'elle vienne le dire elle-même, qu'on la voie un peu. = « Raymonde n'a plus de miel. Elle voudrait surtout vous voir. » > Elle en a trois pots. Je le sais, les filles y sont passées. / Alors dites-lui que j'arrive. Et que nous serons environ douze mille. < Douze mille ? Bon. Je mets une rallonge.
+w Vous dites blanc à l'un et rouge à l'autre. Moi, quand on mélange, je le jette.
+tr Dimanche, ils ont tous regardé l'assiette de Marcel. Et ils ont tous reposé leur quignon à côté. Vingt quignons. Fallait pas le dire. Mais bon… vingt.
+cf Personne a rien dit, pour l'assiette. Ils croient toujours que je sais pas compter. Vous êtes bien de la famille, vous.
+sr Un secret ? Attendez, je ferme la porte. Ah non, elle ferme pas. Tant pis, dites-le doucement, en mangeant.
+ni C'est pas vous ? Alors c'est pas vous. Mais regardez pas le chien comme ça, il va croire que c'est lui.
+av Ah, vous le dites. C'est bien. Ça se digère mieux.
+fl « On vient chez vous à pied, et l'on repart en chantant. » > On repart surtout de travers ! Mais c'est joli, comme vous le dites.
+tq « Et de l'eau, vous en avez déjà servi ? » > Une fois. Aux plantes. Elles ont fait la tête.
+d Allez, partez pas les mains vides ! Oh, il est parti les mains vides. / À dimanche ! C'est toujours dimanche, chez nous. / Rentrez bien ! Suivez le fossé. Mais pas dedans, comme le curé.
+o epicier Vous me goûtez celui-là, Monsieur Rillaud ? / Je goûte. … Je n'ai pas bien goûté.
+o domitille Un pot contre une bouteille ? / Deux bouteilles. La dernière piquait plus que mes filles.
+o hector Cette année, vous partez vraiment, capitaine ? / Naturellement. Mettez-moi deux caisses, comme l'an dernier.
+
+@felicie | Félicie Lagrimpe | Félicie | la grimpeuse au casque bleu | F
+voix F1+F2 0.92 1.06
+lieux roche:260 murs:180
+heures jour
+traits bavard 5 rancune 3 coeur 6 mefiance 4 humour 7
+aime pomme eau casquette onigiri
+deteste parapluie bouee guignolet
+bio Grimpeuse à la Roche de Mûrs. N'aime le plancher des vaches que vu d'en haut.
+lien bastien 5 un coureur du dimanche, toujours tout rouge
+lien jeanloup 4 le garde, il la surveille aux jumelles, pour la sécurité
+lien balthazar -3 un monsieur Météo, trois orages à lui faire payer
+1 Hé ! Vous grimpez en ferraille ? Sans corde ? Vous êtes fou, ou vous êtes très mauvais en physique ?
+? Dites, pour le registre de la paroi. En cas de chute, je préviens qui ?
+- roi +1 « La reine de Sicile. » > La reine de… D'accord. J'ai un forfait illimité, mais on verra.
+- acteur 0 « Mon agent. » > Votre agent. C'est ça. « Allô, il est tombé, il était très bien. »
+- perdu +2 « Personne. Ils sont tous morts. » > … Ah. Bon. Mettez-moi, alors. Je suis déjà sur place.
+n Félicie Lagrimpe ! C'est mon vrai nom. Ma sœur s'appelle Rose. Elle a eu plus de choix.
+r roi J'ai cherché le numéro de votre reine. Le standard de Sicile m'a passé une pizzeria. Ils vous saluent.
+r acteur Votre agent a rappelé ? Le mien, c'est la gravité. Elle prend dix pour cent.
+r perdu Je suis toujours votre personne à prévenir. J'ai mis une photo de vous dans mon casque. De dos.
+b Salut ! Vous avez encore vos dix doigts ? Bien. On commence par compter. / Tiens, l'enclume. Vous montez, ou vous descendez d'un coup ? / Bonjour ! Regardez là-haut. Vous voyez la petite fissure ? Moi, je ne vois qu'elle depuis mardi.
+a Mon René ! Encordez-vous, on discute mieux à trente mètres. / Ah, mon partenaire le plus lourd ! Avec vous, je n'ai pas besoin de lest.
+x Je grimpe. Et j'espère que vous avez le vertige.
+e D'où vous vient cette passion du vide ? > Petite, on me disait : « Descends de là. » Je n'ai jamais bien compris le mot « descends ». / À l'école, ils m'ont mise au dernier rang. Je suis montée sur l'armoire. J'ai eu une très bonne vue sur la géographie. # Suivait la géographie depuis le haut de l'armoire.
+e Avez-vous déjà eu peur ? > Une seule fois. En bas. Un monsieur m'a demandé en mariage devant un buffet froid. / J'ai regardé les sorties. Il y avait un lustre. J'ai pris le lustre. # A fui une demande en mariage par le lustre.
+e Que voit-on, tout en haut de la Roche ? > Le Louet, les prés, un clocher, et le dimanche, un petit point rouge qui avance pas. / Je l'aime bien, le petit point rouge. Quand il n'est pas là, la vue est moins bonne. # Depuis la Roche, elle cherche un petit point rouge, le dimanche.
+e! Et le petit point rouge, sait-il que vous l'attendez ? > … Non ! Et vous n'allez pas le lui dire. Je décale mon ascension pour être en haut quand il arrive. / Je fais semblant de bâiller. Je suis accrochée par un doigt, et je bâille. C'est ridicule. # Règle ses ascensions sur l'arrivée de Bastien, et fait semblant de bâiller. ~ règle toutes ses ascensions sur l'arrivée de Bastien, et fait semblant de bâiller.
+?2 Il y a une prise au milieu de la paroi. Trop loin. Vous faites quoi, vous ?
+- sauter +1 « On saute. On réfléchit après. » > En armure ? Vous réfléchiriez très vite, et vers le bas.
+- autre +3 « On cherche qui peut vous tendre la main. » > … Personne ne répond jamais ça. Tout le monde me dit « saute ». Tout le monde.
+- pont 0 « On fait bâtir une échelle. C'est mon côté roi. » > Une échelle ! Et pourquoi pas un ascenseur avec un petit monsieur dedans ?
+r sauter J'ai sauté, pour la prise. Je l'ai eue. J'ai aussi eu une chauve-souris. On était surprises toutes les deux.
+r autre « Qui peut vous tendre la main. » J'y pense à chaque fois, au milieu. C'est agaçant. Je regarde en bas, maintenant.
+r pont Un gamin a posé une échelle contre la falaise. Il a dit : « C'est le roi qui l'a dit. » Je l'ai utilisée. Trois barreaux.
+v bastien Bastien ? Le coureur ? Il court comme on tombe, mais vers l'avant. C'est très courageux, vu de haut.
+v jeanloup Le garde me fait signe avec son képi quand je suis en haut. J'ai répondu, une fois. Avec la main qui tenait.
+v balthazar Zénith ? « Temps sec sur tout l'Anjou. » J'étais à vingt mètres. J'ai pris la douche habillée.
+s bastien Le coureur l'a crié d'en bas. Il a mis quatre minutes. J'ai recollé les morceaux.
+s jeanloup Le garde me l'a dit au mégaphone. Maintenant, la falaise est au courant aussi.
+s balthazar C'est Zénith qui l'a annoncé. C'est pour ça que j'ai failli ne pas y croire.
+f grimpe Il paraît que vous grimpez en ville ! Sur du zinc ! Le zinc, c'est du savon qui a fait des études.
+f chute Vous êtes tombé d'un toit. Et vous êtes entier. Vous avez rebondi, ou vous avez négocié ?
+f sommet Vous avez fait un grand sommet ! Et là-haut, vous avez pensé à quoi ? Moi, je pense toujours à un sandwich.
+f+ sommet On dit que vous êtes monté là-haut d'une main, avec un cheval sur le dos. C'était quelle main ?
+f evasion Le Guet, vous l'avez semé par les toits ? Voilà. C'est ce que je dis aux enfants : grimpez, ça sert.
+f vol Vous grimpez avec une épée volée ? Dans le dos ? Mettez-la devant, malheureux, ou vous allez vous embrocher en faisant le grand écart.
+f malaise Vous êtes tombé dans les pommes, sur du plat ? Sur du PLAT ? C'est là que c'est le plus dangereux, je le dis toujours.
+g+ Oh, trop bien ! Je l'accroche au baudrier. Si ça tombe, criez « caillou ».
+g= Merci ! Ça pèse combien ? Je pèse tout. Même les compliments.
+g- Ça, à trente mètres, c'est un projectile. Gardez-le au sol. Loin du sol, même.
+gm J'ai monté votre cadeau en haut de la Roche. Il y est resté une nuit. Il a vu le lever du soleil, le veinard.
+t Vous m'avez lâchée, l'autre fois. Dans mon sport, c'est un mot qu'on ne pardonne pas vite.
+p On refait le nœud. Voilà. Tirez dessus. Ça tient. Ça tient mieux qu'avant, même.
+h bouee Une bouée. En haut d'une falaise. Je… Non, allez-y, je veux entendre l'explication.
+m pluie Rocher mouillé : on ne grimpe pas. On regarde la paroi, et on se vexe.
+m soleil Le caillou est chaud. Posez la main. On dirait un animal qui dort.
+z soin De la magnésie sur les mains, une bande là, et un peu de sparadrap. Voilà. Avec ça, j'ai survécu à une sœur.
+z2 Encore des bosses ? Donnez. Vous descendez toujours par la face où il n'y a rien.
+c jeanloup Vous direz au garde que ses jumelles, il les tient à l'envers ? Depuis deux ans. Je n'ai jamais osé. = « Félicie dit que vous tenez vos jumelles à l'envers. » > À l'envers ? / … Dites-lui que je comprends mieux. Je la croyais à Nantes. < À Nantes ! Tout s'explique ! C'est pour ça qu'il m'envoyait des cartes postales !
+w Vous avez planté deux pitons dans deux histoires. Un jour, il faudra choisir laquelle vous tient.
+tr Bastien m'a dit : « Il paraît que tu bâilles exprès ? » Je suis tombée. J'avais la corde. Heureusement que j'avais la corde.
+cf Bastien ne se doute de rien. Vous êtes ce qu'on appelle un bon point d'ancrage.
+sr Oh non. Un ragot. À la montée, ça alourdit. Bon, dites, on redescendra avec.
+ni Pas vous. Mais il y a vos empreintes de gantelet dans toute l'histoire.
+av Vous lâchez tout d'un coup, vous ! D'habitude, les gens cherchent des prises.
+fl « Vue d'en bas, on dirait que la falaise vous porte. » > Elle me porte, oui. Certains jours, elle me supporte.
+tq « Il y a un escalier, de l'autre côté. » > Je sais. Je l'ai pris une fois. J'ai eu honte pendant deux cents marches.
+d Je remonte ! En bas, l'air a déjà servi. / Allez, je file vers le haut ! Regardez pas la semelle, elle est moche. / Salut, l'enclume ! Trois points d'appui, toujours ! Même à table !
+o jeanloup Vous m'aviez vue, là-haut ? / Très nettement. Toute petite.
+
+@jeanloup | Jean-Loup Garenne | Jean-Loup | le garde champêtre | H
+voix M4+M5 1.04 0.98
+lieux murs:230 erigne:200 roche:200 louet:170
+heures tout
+traits bavard 6 rancune 3 coeur 6 mefiance 8 humour 4
+aime cafe epee echarpe sandwich
+deteste guignolet autoradio katana
+bio Garde champêtre de Mûrs-Érigné. Aucun délit en dix-sept ans. Il en souffre.
+lien sifflet 7 la Brigadière d'Angers, il collectionne ses affaires
+lien felicie 4 une grimpeuse, il veille sur elle de très loin
+lien domitille 3 une apicultrice, douze mille suspectes
+lien hector 4 un capitaine, il contrôle un bateau qui ne part pas
+1 Halte ! Au nom de la commune ! … Non, continuez, je voulais juste le dire une fois.
+? Contrôle d'identité. Ne prenez pas peur, c'est mon premier de l'année. Vous êtes ?
+- roi +1 « René, roi. J'avais une maison de campagne par ici. » > Une résidence secondaire ! Déclarée ? Oh, dites non. Je vous en prie, dites non.
+- acteur 0 « Comédien. En règle, hélas. » > En règle. Bon. Évidemment. Ils sont tous en règle, ici. C'est une malédiction.
+- perdu +2 « Je n'ai aucun papier. » > AUCUN PAPIER ? Ne bougez pas. J'ai un formulaire exprès. Il est neuf. Il est encore sous plastique.
+n Jean-Loup Garenne, garde champêtre assermenté. Dix-sept ans de service, zéro arrestation. J'ai des menottes, elles sont vierges.
+r roi Votre maison de campagne, je l'ai cherchée au cadastre. Tout est en ordre depuis quatorze cent soixante. J'ai pleuré.
+r acteur Toujours en règle ? Même pas un petit lampadaire abîmé ? Un feu un peu orange ?
+r perdu Votre dossier « aucun papier » ! Je l'ai rempli quatre fois. Pour le plaisir du stylo.
+b Rien à signaler. Comme hier. Comme depuis l'invention du mot « hier ». / Bonjour. Vous n'auriez pas fait quelque chose de mal, par hasard ? Même petit. / Je vous ai vu venir de loin. J'ai eu le temps de cirer la plaque.
+a René ! Je vous laisse passer sans vérifier. Bon, je vérifie un peu, pour le plaisir. / Mon ami ! Si un jour je dois arrêter quelqu'un, j'aimerais que ce soit vous. Je le dis avec affection.
+x Vos roues sont mal gonflées. Je sais que vous n'avez pas de roues. Je verbalise quand même.
+e Quel fut votre plus gros dossier ? > L'affaire de la brouette. Deux mille onze. Disparue un mardi. J'ai interrogé tout le village. / Elle était derrière moi. J'étais assis dessus. L'affaire est classée, mais je la rouvre à chaque anniversaire. # L'affaire de la brouette : il était assis dessus.
+e Comment occupez-vous vos journées ? > Je fais des rondes. Je salue les vaches. Elles ont toutes la tête de quelqu'un qui cache quelque chose. / L'une d'elles est passée sans regarder, en mars. Je l'ai suivie. Elle allait boire. # Suspecte une vache depuis le mois de mars.
+e Vous admirez beaucoup la Brigadière, dit-on. > Sifflet ? Elle a quatorze képis ! QUATORZE ! Elle court après des gens ! De vrais gens, qui courent ! / Je lui écris, quelquefois. « Ici, rien. Et vous ? » Elle m'envoie des photos de courses-poursuites. Je les mets sur le frigo. # Colle sur son frigo les photos de poursuites de la Brigadière.
+e! Et si un vrai délit se présentait ? > … Il s'en est présenté un. Un petit gars. Il avait pris des pommes. Des pommes à tout le monde. / J'ai regardé ailleurs. J'ai même un peu toussé, pour qu'il parte. Mes menottes sont vierges par ma faute. # A laissé filer son seul voleur : un gamin, avec des pommes. ~ a eu un vrai voleur, une fois, et l'a laissé filer. Un petit, avec des pommes.
+?2 Je m'entraîne aux interrogatoires. Où étiez-vous, dans la nuit de mardi à mercredi ?
+- dormir -1 « Je dormais, comme tout le monde. » > Comme tout le monde. Voilà. C'est ça, mon drame. Tout le monde dort.
+- cave +3 « Dans une cave. Avec un complice et un jambon. » > UN JAMBON ! Ne changez rien ! Ne changez surtout rien ! Attendez, je taille mon crayon !
+- lune +1 « Sur un toit. Je parlais à la lune. » > La lune. Et elle peut confirmer ? Non, c'est pour savoir si je la convoque.
+r dormir Vous dormiez, m'aviez-vous dit. J'ai vérifié. Tout concorde. C'est accablant de banalité.
+r cave L'affaire du jambon avance ! J'ai un fil rouge, une punaise et une photo de charcuterie. Je revis.
+r lune La lune ne s'est pas présentée à la convocation. Enfin si, mais en croissant. J'ai noté « témoin partiel ».
+v sifflet La Brigadière m'a répondu, une fois : « Courage, Garenne. » Je l'ai fait encadrer. Le mot « courage » surtout.
+v felicie Mademoiselle Lagrimpe est très loin, là-haut. Je la surveille aux jumelles. Elle est vraiment minuscule, cette petite.
+v domitille Domitille a douze mille abeilles. Aucune n'est déclarée. Je n'ai jamais osé demander les noms.
+v hector Le bateau du capitaine est amarré selon les règles. Il est le seul. Ça m'a brisé le cœur.
+s sifflet C'est la Brigadière qui m'a écrit. En rouge. Avec un point d'exclamation. J'ai lu la lettre debout.
+s felicie Mademoiselle Lagrimpe l'a crié depuis la paroi. Avec le vent, ça donnait « le roi est tombé dans le beurre ». J'enquête sur le beurre.
+s domitille Domitille l'a appris par une informatrice. Une petite, rayée.
+s hector Le capitaine me l'a signalé par pavillons. Il n'en a que deux. J'ai dû deviner le reste.
+f prison Vous avez été arrêté ! Par elle ! Racontez-moi TOUT. Elle a sifflé ? Avec quelle main ?
+f vol Un vol ? Un vrai ? Oh… Et moi qui étais ici, à compter des vaches. Il y a des gens qui ont une vie.
+f grimpe Escalade d'un bâtiment public ! Article… attendez… je ne l'ai jamais utilisé, il est collé à la page d'à côté.
+f evasion Vous vous êtes évadé ! C'est mal. C'est très mal. … Elle courait vite ? Elle était belle, la poursuite ?
+f coup Vous avez frappé quelqu'un ! Vous ne pourriez pas venir faire ça par ici ? Un petit. Consentant.
+f fraude Sans titre de transport ! Nous, le bus passe trois fois par jour. Tout le monde paie. Même le chien.
+g+ Pour moi ? C'est… une tentative de corruption ? Oh, dites oui. Dites-le lentement, que j'écrive.
+g= Je vous remercie. Je le range dans l'armoire à preuves. Il va pouvoir s'étaler, elle est vide.
+g- Non, reprenez. Je ne voudrais pas avoir à me confisquer moi-même.
+gm Votre cadeau est toujours dans l'armoire à preuves. Je l'ouvre le soir, et je lui demande où il était mardi.
+t Ce que vous m'avez fait, j'aurais pu vous arrêter pour ça. J'étais trop ému. C'était mon premier.
+p Affaire classée. Je mets le tampon. Voilà. Oh, j'adore ce bruit.
+h moustache Une fausse moustache ! Un signalement ! Un vrai ! Ne l'enlevez pas, je refais mon avis de recherche !
+m nuit C'est la nuit que tout arrive, dit la Brigadière. Ici, la nuit, il y a un hérisson. Il est très poli.
+z temoin J'ai téléphoné à Angers. J'ai dit que vous étiez avec moi, à compter des vaches. J'ai menti ! C'est mon premier délit. Je tremble.
+z2 Nouveau faux témoignage. Je me suis lu mes droits devant la glace. J'ai gardé le silence.
+c sifflet Si vous voyez la Brigadière, dites-lui qu'ici, tout est calme. Mais dites-le d'un air inquiétant. = « À Mûrs-Érigné, tout est calme. Beaucoup trop calme. » > Trop calme ? Garenne a dit « trop » ? / Dites-lui que samedi, je lui prête une course-poursuite. Le suspect est d'accord, c'est mon adjoint. < UNE POURSUITE ? Samedi ? À moi ? Il faut que j'apprenne à courir. Il faut que je repasse le képi.
+w Deux dépositions, deux versions ! Mais c'est magnifique ! Recommencez, je n'ai pas eu le temps de souligner !
+tr Le petit aux pommes est venu s'excuser. Avec sa mère, et une tarte. Je n'ai plus de coupable du tout. Plus rien. Merci bien.
+cf L'affaire des pommes est restée entre nous. Il a grandi, le petit, vous savez. Il en a planté, des pommiers.
+sr C'est une information ? Un renseignement ? J'ai un indicateur ? MOI ? Attendez, je mets le col relevé.
+ni « Ce n'est pas moi. » Oui, oui ! Et maintenant, essuyez-vous le front ! Regardez la porte !
+av Il avoue. Tout de suite. Sans lampe, sans rien. Mais laissez-moi au moins allumer la lampe !
+fl « Avec vous, le crime n'a aucune chance. » > Je sais. C'est bien ce que je reproche au crime.
+tq « Je crois que la vache, là-bas, a bougé. » > OÙ ? … Laquelle ? La rousse ? Je le savais.
+d Circulez. Doucement. Il n'y a rien à voir, et c'est bien dommage. / Bonne route. Et si vous commettez quelque chose, commencez par ici. / Je reprends ma ronde. Le hérisson m'attend, il est ponctuel.
+o hector Papiers du navire ? / Encore ? Vous les avez signés hier, Garenne. Et avant-hier.
+o domitille Où étaient vos ouvrières, hier à seize heures ? / Au travail, monsieur. Toutes les douze mille.
+o felicie Vous grimpez sans clignotant, mademoiselle. / Je n'ai doublé personne, Monsieur Garenne.
+
+@domitille | Domitille Rucher | Domitille | la dame au chapeau à voile | F
+voix F1 1.10 0.92
+lieux erigne:220 louet:200 murs:180
+heures jour
+traits bavard 4 rancune 4 coeur 7 mefiance 5 humour 6
+aime bouquet couronne_fleurs pissenlit pomme
+deteste limonade autoradio echarpe
+bio Apicultrice. Donne son avis après en avoir parlé aux abeilles.
+lien fleuriste 6 la fleuriste, une fournisseuse de premier ordre
+lien raymonde 5 une vigneronne, un pot de miel contre une bouteille
+lien jeanloup 3 le garde, il soupçonne les ouvrières
+1 Pas de geste brusque. Elles vous trouvent joli. Elles se demandent juste par où ça s'ouvre.
+? Les filles aimeraient savoir à qui elles ont affaire. Répondez doucement, elles sont à cheval sur la politesse.
+- roi +2 « À un roi, mesdames. » > Un roi… Elles n'ont jamais eu de roi. Que des reines. Elles sont désolées pour vous.
+- acteur +1 « À un homme de spectacle. » > Un homme qui danse pour dire où il faut aller ? Elles font ça très bien, vous savez.
+- perdu +1 « À quelqu'un sans ruche. » > Sans ruche ? Oh. Elles se sont toutes tues. Écoutez. Elles ne font jamais ça.
+n Domitille Rucher. Et derrière, c'est tout le monde. Ne serrez pas la main à tout le monde.
+r roi Les filles ont reparlé du roi. Elles proposent de vous nourrir sept ans, si vous pondez.
+r acteur Vous avez dansé, depuis ? Elles, oui. Un huit, très net : « Lavande, trois cents mètres, à gauche après le tracteur. »
+r perdu Vous avez trouvé une ruche ? Elles ont fait une petite place, au cas où. Entre deux cadres. C'est étroit, mais c'est chaud.
+b Bonjour. Elles vous ont senti arriver. Elles disent : « fer, poussière, et un peu de croissant. » / Marchez lentement. Voilà. Vous venez d'éviter une réunion syndicale. / Oh, c'est vous. Nous parlions de vous. Enfin, elles bourdonnaient, et moi, j'acquiesçais.
+a René. Une abeille s'est posée sur votre épaule. Ne la chassez pas, c'est une décoration. / Vous voilà. La ruche a monté d'un demi-ton. C'est qu'elles sont contentes.
+x Elles ne veulent plus vous voir. Elles sont douze mille. Je me range à la majorité.
+e De quoi parlent les abeilles ? > De géographie. Tout le temps. Une abeille qui rentre raconte le chemin en dansant. Les autres vérifient. / Ici, tout le monde vérifie tout. C'est épuisant. Et c'est délicieux. # Les abeilles racontent les chemins en dansant.
+e Vous ont-elles déjà piquée ? > Trois cent douze fois. J'ai gardé les dates. C'est toujours pour de bonnes raisons. / Le jour de mon divorce, elles ont piqué le notaire. J'avais juste dit : « Bon, je vous laisse voir. » # Piquée trois cent douze fois. Le jour du divorce, c'était le notaire.
+e Comment prend-on une décision, avec douze mille avis ? > Elles se cognent la tête jusqu'à ce qu'une moitié s'arrête. Puis elles partent toutes ensemble. / J'ai proposé la méthode à la mairie. Ils avaient déjà la première moitié. # A proposé à la mairie de décider en se cognant la tête.
+e! Vous arrive-t-il de vous sentir seule ? > Avec douze mille ? … Oui. Elles ne vivent que six semaines, vous savez. Je fais beaucoup d'adieux. / J'ai donné un prénom à une seule. Suzette. J'ai eu tellement de peine que je dis « les filles », depuis. # N'a donné un prénom qu'à une seule abeille. Suzette. ~ a donné un prénom à une abeille, une seule, et ne s'en est jamais remise.
+?2 Les filles votent. Le miel, on le garde pour l'hiver, ou on le partage maintenant ?
+- hiver +1 « Pour l'hiver. J'ai connu des sièges. » > Six mille pour. Elles trouvent que vous avez l'étoffe d'une ouvrière.
+- partage +2 « On partage. L'hiver, on se serrera. » > … Neuf mille pour. C'est une vague de fond. Même la reine a bougé une patte.
+- abstention -1 « Je m'abstiens. » > Vous vous abstenez. Dans une ruche. Vous savez ce qu'on fait des abstentionnistes, en septembre ?
+r hiver On a gardé le miel, comme vous disiez. Elles ont fait des réserves de siège. J'ai dû ajouter un étage.
+r partage On a partagé. Trente pots pour l'école. Un petit a écrit : « Merci, les mouches. » Elles hésitent entre la joie et l'assaut.
+r abstention Elles ont inscrit « abstention » sur le cadre de l'entrée. En cire. Avec un petit dessin de vous, dehors.
+v fleuriste Capucine laisse toujours une lavande dehors, pour les filles. Elles la citent dans leurs danses.
+v raymonde Raymonde prend mon miel, et elle le mange sur le pas de la porte, à la cuillère. C'est le plus bel hommage.
+v jeanloup Monsieur Garenne a voulu relever douze mille identités. Il en était à onze quand elles ont changé de place.
+s fleuriste Capucine l'a dit à la lavande. La lavande l'a dit aux filles. Moi, je suis au bout de la chaîne.
+s raymonde Raymonde me l'a dit, la cuillère dans la bouche. C'était collant, mais clair.
+s jeanloup Le garde est venu me le signaler. Il chuchotait, pour ne pas alerter les suspectes.
+f coup Vous avez frappé un homme. Elles, quand elles attaquent, elles en meurent. Ça fait réfléchir avant.
+f cadeau On dit que vous portez de bonnes choses d'une maison à l'autre. C'est du beau travail d'ouvrière.
+f poubelle Vous butinez dans les poubelles. Elles ont fait une minute de silence. Presque une minute.
+f malaise Vous êtes tombé d'épuisement. Il fallait venir. Une cuillère de miel, et vous rebourdonniez.
+f impot Vous prenez aux passants sans rien leur donner. Chez nous, on appelle ça un frelon.
+f detrousse On a pillé votre ruche, là-haut, en ville. Elles ont proposé d'y aller. Toutes. J'ai dû fermer le portail.
+g+ Oh… Elles font le tour. Une fois, deux fois. À trois, c'est qu'elles vous adoptent. … Trois.
+g= C'est aimable. Je vais laisser cela près de l'entrée. Elles me diront.
+g- Elles se sont toutes tournées de l'autre côté. Je ne traduis pas.
+gm Votre cadeau est près de la ruche du fond. Elles ont commencé à le couvrir de cire. C'est comme une médaille.
+t Vous leur avez fait du mal en m'en faisant. Elles n'oublient pas. Moi, si, mais elles me le redisent.
+p Elles ont voté. C'est oui, à une voix près. Je ne vous dirai pas laquelle, elle est derrière vous.
+h couronne_fleurs Vous avez mis des fleurs sur votre tête. Devant douze mille abeilles. Vous êtes… vous êtes très courageux.
+m pluie Quand il pleut, elles restent chez elles, elles se frottent les ailes, et elles disent du mal des bourdons.
+m soir Elles rentrent. Écoutez. On dirait une ville qui enlève ses chaussures.
+z soin Une goutte de miel sur la plaie. Ça pique, ça colle, ça guérit. C'est toute ma philosophie.
+z2 Encore blessé ? Asseyez-vous. Suzette, passe-moi… Enfin, je vais le chercher moi-même.
+c fleuriste Dites à Capucine que les filles ont changé leur danse. Il y a un nouveau pas. C'est sa boutique. = « Les abeilles ont inventé un pas de danse pour votre boutique. » > Un pas ? Pour moi ? Vous me faites marcher ! / Dites-lui que je mets deux lavandes, alors. Et une chaise, pour qu'elle vienne regarder. < Deux lavandes et une chaise ? Oh… Il va falloir refaire toute la chorégraphie.
+w Vous dansez deux chemins à la fois. Elles tournent en rond, maintenant. Quelle est la bonne fleur ?
+tr Les enfants disent bonjour à Suzette, en passant devant la ruche. À la mauvaise Suzette. Vous avez parlé. Ça pique.
+cf Suzette dort tranquille, grâce à vous. Les filles n'ont rien dit non plus. J'ai de la chance, je suis entourée de gens discrets.
+sr Attendez, je m'éloigne de la ruche. Voilà. Non, elles ont suivi. Eh bien, douze mille et une oreilles vous écoutent.
+ni Vous dites que non. Une abeille vient de se poser sur votre nez. C'est leur détecteur.
+av Vous l'avouez. Elles se calment. La vérité a une odeur, il paraît. Un peu comme le thym.
+fl « Vous parlez peu, mais tout est doré. » > C'est la lumière, à travers le voile. Dessous, c'est assez ordinaire.
+tq « Et les guêpes, vous les invitez aussi ? » > … Ne prononcez pas ce mot. Il y a des mineures.
+d Reculez doucement. Souriez. Ne vous retournez pas. Voilà, au revoir. / Bonne route. Suivez les tilleuls, elles disent que c'est par là. / Je vous laisse. J'ai une réunion de douze mille personnes, et c'est moi qui apporte le sucre.
+o raymonde Elles ont dit du bien de votre vigne. / Ah ? Et de mon vin ?
+o jeanloup Vous avez une abeille sur le képi. / Je sais. Je la file.

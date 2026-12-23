@@ -7,16 +7,18 @@ const Chemin := preload("res://scripts/chemin.gd")
 const Guide := preload("res://scripts/guide.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Chronique := preload("res://scripts/chronique.gd")
+const Medaillons := preload("res://scripts/medaillons.gd")
+const Repliques := preload("res://scripts/repliques.gd")
 ## Ce qu'on peut montrer sur la carte : le nom, le dessin.
 const FILTRES := {"marchands": ["Marchands", "ecu"], "visites": ["À visiter", "chateau"], "domaine": ["Le domaine", "banniere"], "sommets": ["Les toits", "sommet"],
-	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"]}
+	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"], "gens": ["Les gens", "gens"]}
 const ENSEIGNES := {"boulangere": "croissant_beurre", "libraire": "livre", "cafetier": "cafe", "fleuriste": "bouquet", "epicier": "pomme", "vendeuse": "casquette",
 	"dede": "de20", "maud": "manga", "griotte": "guignolet"}
 const SALLES := {"logis": "trone", "chapelle": "cathedrale", "apocalypse": "peste", "ronde": "chateau", "cathedrale": "cathedrale", "theatre": "theatre", "commerce_guet": "guet"}
 const MOYENS := {"pied": ["fleche", "À pied"], "tram": ["tram", "Tram"], "bus": ["bus", "Bus"], "taxi": ["taxi", "Taxi"]}
 const TROP := 14                 # au-delà, une liste ne se lit plus
 
-static var filtres := {"marchands": true, "visites": true, "domaine": false, "sommets": false, "arrets": false, "taxis": false}
+static var filtres := {"marchands": true, "visites": true, "domaine": false, "sommets": false, "arrets": false, "taxis": false, "gens": false}
 
 var carte: Carte
 var _jamais_vue := true
@@ -190,6 +192,27 @@ func _taxis() -> Array[Dictionary]:
 	for s in histoire.survie.transports.stations:
 		l.append({"sorte": "taxi", "place": s["josiane"], "nom": "Taxi : " + String(s["nom"]), "texture": Apparence.objet("taxi"), "cote": 40.0, "ecrit": true, "ecrit_sous": 1500.0})
 	return l
+
+
+## Ceux que le roi connaît, là où ils sont, ou là où ils traînent d'habitude.
+func _gens() -> Array[Dictionary]:
+	var l: Array[Dictionary] = []
+	for id in histoire.rumeur.connus:
+		if not histoire.habitants.ou_est(id).is_empty():
+			l.append(_repere_de(id))
+	return l
+
+
+func _repere_de(id: String) -> Dictionary:
+	var ou: Dictionary = histoire.habitants.ou_est(id)
+	var connu: bool = histoire.rumeur.connus.has(id)
+	return {"sorte": "gens", "id": id, "place": ou["ou"], "porte": ou["porte"], "nom": Repliques.majuscule(histoire.rumeur.nom_de(histoire.rumeur.cerveaux[id])), "la": ou["la"],
+		"texture": Medaillons.image(id) if connu else Apparence.objet("gens"), "cote": 54.0, "ecrit": true, "ecrit_sous": 1300.0}
+
+
+## Depuis la page « Gens » : où est cette personne.
+func montrer_quelqu_un(id: String) -> void:
+	montrer(_repere_de(id))
 
 
 func _repere_de_boutique(b: Array) -> Dictionary:
@@ -389,6 +412,7 @@ func _dessin(r: Dictionary) -> String:
 		"visite": return "chateau"
 		"domaine", "banniere": return "banniere"
 		"point": return "cible"
+		"gens": return "gens"
 		_: return String(r["sorte"]) if r["sorte"] in ["sommet", "tram", "bus", "taxi", "boutique"] else "inconnu"
 
 
@@ -403,6 +427,7 @@ func _sorte(r: Dictionary) -> String:
 		"bus": return "Arrêt de bus"
 		"taxi": return "Josiane y attend. Josiane attend partout."
 		"boutique": return _metiers[r["metier"]].get_slice("|", 0)
+		"gens": return "Le fil d'or mène à %s" % ("sa porte" if r["porte"] else ("sa personne" if r["la"] else "son quartier"))
 		"banniere": return "Près de : %s" % _guide.nom_du_lieu(r["place"])
 	return "Un endroit comme un autre, donc très bien"
 
@@ -418,6 +443,9 @@ func _details(r: Dictionary) -> PackedStringArray:
 				var noms := (b.get(q[0], []) as Array).map(func(id: String) -> String: return String(histoire.survie.article(id).get("nom", id)))
 				if not noms.is_empty():
 					l.append("%s : %s." % [q[1], ", ".join(PackedStringArray(noms))])
+		"gens":
+			if histoire.rumeur.connus.has(r["id"]):
+				l.append(String(histoire.rumeur.cerveaux[r["id"]].fiche["bio"]))
 		"sommet":
 			l.append("Le toit est à %d mètres au-dessus de la rue." % roundi(float(r["haut"]) - Relief.hauteur(r["place"].x, r["place"].z)))
 		"tram", "bus":
@@ -458,6 +486,8 @@ func _guider() -> void:
 		but = r["but"]
 	elif r["sorte"] == "banniere":
 		but["cle"] = "banniere"
+	elif r["sorte"] == "gens":
+		but = histoire.habitants.but(r["id"])
 	_guide.suivre(but, _moyens[_moyen] if _moyen < _moyens.size() else {})
 	menu.fermer()
 

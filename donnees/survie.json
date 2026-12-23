@@ -192,7 +192,13 @@
         "René : « Il crie le nom de son coup avant de le porter. Quelle courtoisie. »",
         "René : « Trois pages pour une seule larme. Je connais des trouvères plus pressés. »",
         "René : « Le héros mange autant que mon connétable. Je l'aime bien. »",
-        "René : « Ah. C'était la fin. Je l'ai donc lu de travers. »"
+        "René : « Ah. C'était la fin. Je l'ai donc lu de travers. »",
+        "René : « Un garçon coiffé comme un incendie. Il gagne à la fin de chaque page, et il pleure quand même. »",
+        "René : « On y dessine le silence avec des points. J'aurais dû en mettre dans mes traités. »",
+        "René : « Il court depuis douze pages. Moi, on m'aurait déjà rattrapé. »",
+        "René : « La princesse sauve le chevalier. Voilà un livre bien informé. »",
+        "René : « Il a des yeux comme des soucoupes. C'est donc ici qu'on les apprend. »",
+        "René : « À suivre, dit la dernière page. C'est aussi ce que disait mon créancier. »"
       ]
     },
     "gps": {
@@ -239,7 +245,10 @@
       "pages": [
         "René : « Cerise, sucre et regrets. Je reconnais la maison. »",
         "René : « Une gorgée, pour la science. La bouteille, par politesse. »",
-        "René : « Hélas ! Toujours aussi bon. Toujours aussi imprudent. »"
+        "René : « Hélas ! Toujours aussi bon. Toujours aussi imprudent. »",
+        "René : « Le verre est petit, la conséquence non. »",
+        "René : « Je bois à la santé du siècle suivant. Le dernier m'a coûté cher. »",
+        "René : « Cela réchauffe l'armure par l'intérieur. Aucun forgeron n'y avait pensé. »"
       ]
     },
     "ticket": {
@@ -268,7 +277,10 @@
       "pages": [
         "René : « Cela sent le printemps, et un peu la facture. »",
         "René : « Les fleurs ne parlent pas. C'est ce qu'elles ont de mieux. »",
-        "René : « Je les offrirais bien, mais je commence à m'y attacher. »"
+        "René : « Je les offrirais bien, mais je commence à m'y attacher. »",
+        "René : « Une rose, deux marguerites, et une chose verte qui fait nombre. On dirait ma cour. »",
+        "René : « J'ai mis le nez dedans. Une abeille y était déjà. »",
+        "René : « Elles penchent la tête. Je les comprends, la journée fut longue. »"
       ]
     },
     "moustache": {
@@ -492,38 +504,126 @@
       "",
       ""
     ],
-    "texte": "René : « Un roi ne fouille pas. Il inventorie. »",
-    "rien": "René : « Rien. Même les ordures me snobent. »",
-    "deja": "René : « J'ai déjà inventorié ce coffre. Revenons plus tard. »"
+    "texte": [
+      "René : « Un roi ne fouille pas. Il inventorie. »",
+      "René : « Un coffre public où chacun dépose ses trésors. Les trésors sentent fort. »",
+      "René : « Voyons ce que mon peuple ne veut plus. »",
+      "René : « Le bras y passe en entier. La dignité aussi. »",
+      "René : « J'ai fouillé des archives moins bien remplies. »",
+      "René : « Ce n'est pas un vol. C'est une seconde lecture. »",
+      "René : « Reculez, pigeons. Le roi d'abord. »",
+      "René : « On jette, on jette… Et puis on s'étonne d'être envahi. »",
+      "René : « Une odeur de fin de règne. Je connais. »",
+      "René : « Trois couvercles de couleur, et tout est mélangé. On dirait une succession. »"
+    ],
+    "rien": [
+      "René : « Rien. Même les ordures me snobent. »",
+      "René : « Vide. Quelqu'un de plus noble est passé avant moi. »",
+      "René : « Un gobelet, un mouchoir, et une leçon d'humilité. »",
+      "René : « Rien à sauver là-dedans. On dirait ma dernière campagne. »",
+      "René : « Du papier gras. Ni sceau, ni signature. Je le rends. »",
+      "René : « Une peau de banane. J'ai failli y laisser un gantelet. »",
+      "René : « Néant. J'en ferai une taxe. »",
+      "René : « Une chaussette seule. Je ne me mêle pas des histoires de famille. »",
+      "René : « Des pages de publicité. Même jetées, elles me promettent un canapé. »"
+    ],
+    "deja": [
+      "René : « J'ai déjà inventorié ce coffre. Revenons plus tard. »",
+      "René : « Laissons-lui le temps de se remplir. Cela vaut aussi pour le trésor. »",
+      "René : « Deux fois le même coffre dans la journée, cela fait ministre. »",
+      "René : « Elle n'a rien de neuf à me dire. »",
+      "René : « Déjà vu, déjà senti. »"
+    ]
   },
   "manche": {
     "donne": [
       "Passant : « Joli costume ! Tenez. »",
       "Passante : « C'est pour le festival ? Voilà pour vous. »",
-      "Passant : « Le roi René fait la manche ? La crise est partout. »"
+      "Passant : « Le roi René fait la manche ? La crise est partout. »",
+      "Passant : « Tenez, c'est la monnaie du pain. Le pain, je le garde. »",
+      "Passante : « Voilà. Achetez-vous une chemise, le métal, ça gratte. »",
+      "Passant : « Je donne toujours aux musiciens. Vous jouez de quoi ? »\nRené : « Du gantelet, monsieur. »",
+      "Passante : « C'est bien la première fois qu'un roi me demande. D'habitude, vous prenez. »",
+      "Passant : « Pour la restauration du patrimoine. Commencez par le genou, il grince. »",
+      "Passante : « Prenez. Ma mère disait toujours : sois gentille avec les têtes couronnées. »",
+      "Passant : « Allez, ça porte bonheur. Et ça me porte moins lourd. »",
+      "Passante : « Ce sont des pièces rouges. Ça ira avec rien, mais ça ira. »",
+      "Passant : « Voilà pour le roi. C'est moins cher que le musée, et ça bouge. »",
+      "Passante : « Tenez. Et ne me remerciez pas en vers, je suis pressée. »"
     ],
     "refuse": [
       "Passant : « Désolé, je n'ai que ma carte. »",
       "Passante : « Je suis pressée, Majesté. »",
-      "René : « On ne me regarde même plus dans les yeux. »"
+      "René : « On ne me regarde même plus dans les yeux. »",
+      "Passante : « Je donne déjà à un chat. Il est très exigeant. »",
+      "Passant : « J'allais vous demander la même chose. »",
+      "Passant : « Vous avez une couronne, et c'est moi qui paierais ? Ah non, on a déjà essayé. »",
+      "Passante : « Je n'ai rien sur moi. Mais je vous trouve très digne. »",
+      "Passant : « Désolé, j'ai tout mis dans un canapé. »",
+      "Passante : « J'ai un bon de réduction sur des yaourts. Non ? Tant pis. »",
+      "Passant : « Pas de monnaie. J'ai bien une dent en or, mais j'y tiens. »",
+      "René : « Il a pressé le pas. On m'a fui avec plus de talent. »",
+      "Passante : « Revenez le trois du mois. Je serai riche jusqu'au quatre. »",
+      "René : « Elle a regardé ailleurs. Il n'y avait rien, ailleurs. »"
     ],
-    "deja": "René : « Celui-ci a déjà contribué au trésor royal. »"
+    "deja": [
+      "René : « Celui-ci a déjà contribué au trésor royal. »",
+      "René : « On ne demande pas deux fois à la même personne. C'est ce qui distingue l'aumône de l'impôt. »",
+      "René : « J'ai déjà tendu la main par ici. Le gantelet s'en souvient. »",
+      "René : « Insister, c'est bon pour les huissiers. »",
+      "René : « Cette poche-là m'a déjà donné son avis. »"
+    ]
   },
   "alertes": {
-    "faim": "René : « Mon ventre réclame audience. »\n(La boulangerie, le café et l'épicerie vendent de quoi manger. Un écu ancien se revend à la librairie.)",
-    "energie": "René : « Mes jambes abdiquent. »\n(Un banc, un café ou une fontaine les remettront d'aplomb.)",
+    "faim": [
+      "René : « Mon ventre réclame audience. »\n(La boulangerie, le café et l'épicerie vendent de quoi manger. Un écu ancien se revend à la librairie.)",
+      "René : « Mon estomac demande la parole. Il la prend. »\n(La boulangerie, le café et l'épicerie vendent de quoi manger. Un écu ancien se revend à la librairie.)",
+      "René : « J'ai cru entendre le tonnerre. C'était moi. »",
+      "René : « Un pigeon m'a regardé, et je l'ai trouvé appétissant. Il est temps de manger. »",
+      "René : « Je rêve d'un faisan. Je me contenterais de son portrait. »",
+      "René : « Le trésor est creux, et le roi aussi. »",
+      "René : « Famine au palais. Le palais, c'est moi. »",
+      "René : « J'ai des visions. Elles ont toutes de la croûte. »",
+      "René : « Mon estomac demande la parole. Il la prend. »"
+    ],
+    "energie": [
+      "René : « Mes jambes abdiquent. »\n(Un banc, un café ou une fontaine les remettront d'aplomb.)",
+      "René : « Mes genoux ont déposé les armes. »\n(Un banc, un café ou une fontaine les remettront d'aplomb.)",
+      "René : « Je marche encore, mais c'est par politesse. »",
+      "René : « L'armure tient debout. Moi, je m'y appuie. »",
+      "René : « Il me faudrait un banc, une fontaine, ou un carrosse. Dans cet ordre. »",
+      "René : « Qu'on me pousse du doigt, et je signe la paix. »",
+      "René : « Un pas de plus, et je règne couché. »",
+      "René : « Mes genoux ont déposé les armes. »"
+    ],
     "malaise": "René s'est évanoui… Des passants l'ont ramené près de sa statue. Quelqu'un lui a laissé un quignon, et sa bourse est plus légère.",
     "bienvenue": "René : « Ma bourse contient douze écus de mon temps. Reste à trouver qui en voudra. »",
     "malaise_sud": "René s'est évanoui… On l'a assis à l'arrêt « %s ». Quelqu'un lui a laissé un quignon, et sa bourse est plus légère."
   },
   "armes": {
-    "pas_ici": "René : « On ne dégaine pas chez les marchands. Cela fait monter les prix. »",
+    "pas_ici": [
+      "René : « On ne dégaine pas chez les marchands. Cela fait monter les prix. »",
+      "René : « Une lame sortie en boutique, et l'on vous rend mal la monnaie. »",
+      "René : « Pas ici. Il y a des étagères, et je me connais. »",
+      "René : « Rengainons. On ne marchande pas avec une pointe. »"
+    ],
     "cris": [
       "Passante : « Au secours ! Le festival attaque ! »",
       "Passant : « Il est fou ! Il en a une vraie ! »",
-      "Passante : « C'est pour la caméra cachée ? Dites-moi que c'est pour la caméra cachée ! »"
+      "Passante : « C'est pour la caméra cachée ? Dites-moi que c'est pour la caméra cachée ! »",
+      "Passant : « Planquez les baguettes ! Il est armé ! »",
+      "Passante : « Une épée ! Et il s'en sert comme d'un plumeau ! »",
+      "Passant : « Je me rends ! Je ne sais pas à qui, mais je me rends ! »",
+      "Passante : « Je n'ai rien fait ! J'ai juste dit que le costume brillait trop ! »",
+      "Passant : « Ce n'est plus du patrimoine, c'est un danger public ! »",
+      "Passante : « Courez ! Le Moyen Âge est de retour ! »",
+      "Passant : « Il a dégainé ! Et moi qui venais acheter des piles ! »"
     ],
-    "pas_ici_poings": "René : « On ne boxe pas un marchand. On marchande. »"
+    "pas_ici_poings": [
+      "René : « On ne boxe pas un marchand. On marchande. »",
+      "René : « Ici, on serre les mains. On ne les ferme pas. »",
+      "René : « Frapper un marchand ? Et qui tiendrait la caisse ? »"
+    ]
   },
   "larcin": {
     "vitrines": {
@@ -576,28 +676,76 @@
       "dede": {
         "surpris": [
           "Dédé : « Hep ! On touche avec les yeux. Votre jet de discrétion est raté. »",
-          "Dédé : « Je vous vois, Majesté. Et l'armure, je l'entends. »"
+          "Dédé : « Je vous vois, Majesté. Et l'armure, je l'entends. »",
+          "Dédé : « On repose l'objet maudit. Il est maudit, et il est cher. »",
+          "Dédé : « Jet de perception : dix-huit. J'ai tout vu, Majesté. »",
+          "Dédé : « La main au mur, c'est un tour perdu. C'est la règle de la maison. »",
+          "Dédé : « Je recule d'une case ? Non : vous reculez d'une case. »"
         ],
         "prise": [
-          "René : « Réquisition royale. Discrète, mais royale. »"
+          "René : « Réquisition royale. Discrète, mais royale. »",
+          "René : « Je la rendrai. La date reste à fixer. »",
+          "René : « Un emprunt forcé. Tous les royaumes ont commencé comme cela. »",
+          "René : « Elle m'a regardé la première. »",
+          "René : « Le marchand compte ses dés. Moi, je compte mes pas. »"
         ],
-        "vole": "Dédé : « Mon épée ! Cent quarante-neuf euros de destin ! Au voleur ! »",
-        "reconnu": "Dédé : « C'est MON épée, à votre ceinture ! Je reconnaîtrais ce pommeau entre mille ! »",
-        "dehors": "Dédé : « Échec critique. Dehors ! Et tirez la porte, il y a des courants d'air. »",
-        "paye": "Dédé : « Bon. On relance le dé et on oublie. Mais je vous garde à l'œil. »"
+        "vole": [
+          "Dédé : « Mon épée ! Cent quarante-neuf euros de destin ! Au voleur ! »",
+          "Dédé : « Arrêtez ce monarque ! Il part avec mon mur ! »",
+          "Dédé : « On m'a volé ! Et il n'a même pas lancé le dé ! »"
+        ],
+        "reconnu": [
+          "Dédé : « C'est MON épée, à votre ceinture ! Je reconnaîtrais ce pommeau entre mille ! »",
+          "Dédé : « Tiens, tiens. J'ai justement un trou dans mon mur, de la forme de votre ceinture. »",
+          "Dédé : « Il reste l'étiquette sur cette épée, Majesté. Là, au bout. Celle qui pend. »"
+        ],
+        "dehors": [
+          "Dédé : « Échec critique. Dehors ! Et tirez la porte, il y a des courants d'air. »",
+          "Dédé : « Partie terminée. Rangez votre personnage, et sortez. »",
+          "Dédé : « Dehors ! Et que tous vos dés roulent sous les meubles ! »"
+        ],
+        "paye": [
+          "Dédé : « Bon. On relance le dé et on oublie. Mais je vous garde à l'œil. »",
+          "Dédé : « Payé. J'efface la ligne, mais je garde le brouillon. »",
+          "Dédé : « Affaire réglée. Vous regagnez deux points de sympathie. Sur cent. »"
+        ]
       },
       "maud": {
         "surpris": [
           "Maud : « On repose le sabre. J'ai quatre oreilles, j'entends tout. »",
-          "Maud : « Vous êtes en plein milieu de la case. On ne voit que vous. »"
+          "Maud : « Vous êtes en plein milieu de la case. On ne voit que vous. »",
+          "Maud : « Le sabre ne sort pas. Vous, par contre, ça peut s'arranger. »",
+          "Maud : « Ce chapitre, je l'ai lu. Le voleur trébuche à la page suivante. »",
+          "Maud : « Je tourne ma page, et vous tournez les talons. »",
+          "Maud : « J'ai baissé mon livre, Majesté. C'est très mauvais signe. »"
         ],
         "prise": [
-          "René : « Je l'emprunte à la postérité. Elle a tout son temps. »"
+          "René : « Je l'emprunte à la postérité. Elle a tout son temps. »",
+          "René : « Elle lit. Moi, j'agis. À chacun son art. »",
+          "René : « Un sabre, c'est une épée qui a pris des cours de danse. Nous étions faits pour nous entendre. »",
+          "René : « Chut. La suite au prochain volume. »",
+          "René : « Une page tournée, un sabre en moins. Belle économie de moyens. »"
         ],
-        "vole": "Maud : « Le Sabre d'Encre ! Il a pris le Sabre d'Encre ! Comme dans le tome douze ! »",
-        "reconnu": "Maud : « Le petit chat, là, à votre ceinture. C'est le mien. Deux cent dix-neuf euros. »",
-        "dehors": "Maud : « Dehors ! Fin du chapitre. »",
-        "paye": "Maud : « Merci. Je vous remets dans la liste des gentils. Au crayon. »"
+        "vole": [
+          "Maud : « Le Sabre d'Encre ! Il a pris le Sabre d'Encre ! Comme dans le tome douze ! »",
+          "Maud : « Au voleur ! Il a sauté le passage à la caisse ! »",
+          "Maud : « Mon sabre ! Rattrapez-le ! C'est le seul en métal, vous ne pouvez pas le rater ! »"
+        ],
+        "reconnu": [
+          "Maud : « Le petit chat, là, à votre ceinture. C'est le mien. Deux cent dix-neuf euros. »",
+          "Maud : « Ce sabre a dormi des années au-dessus de ma caisse. Je connais son ronflement. »",
+          "Maud : « Joli sabre. J'avais le même. J'avais exactement celui-là. »"
+        ],
+        "dehors": [
+          "Maud : « Dehors ! Fin du chapitre. »",
+          "Maud : « Sortez. Et de droite à gauche, comme tout le monde ici. »",
+          "Maud : « La porte est derrière vous. Elle est très bien dessinée. »"
+        ],
+        "paye": [
+          "Maud : « Merci. Je vous remets dans la liste des gentils. Au crayon. »",
+          "Maud : « Compte soldé. Je rature le mot bandit. »",
+          "Maud : « On repart d'une page blanche. Ne me la tachez pas. »"
+        ]
       }
     },
     "indices": {
@@ -612,27 +760,65 @@
       "René : « Je frappe à la vitre. Pas de cocher, pas de chevaux. Où met-on le foin ? »",
       "René : « Verrouillé. De mon temps, un carrosse fermait avec un rideau. »",
       "René : « Il dort au bord de la rue comme un gros chien. Je ne le réveillerai pas. »",
-      "René : « La poignée résiste à un roi. Ce siècle manque de manières. »"
+      "René : « La poignée résiste à un roi. Ce siècle manque de manières. »",
+      "René : « Fermé, lui aussi. Tout ce royaume a donc quelque chose à cacher. »",
+      "René : « Je tire, il ne cède pas. C'est un carrosse de caractère. »",
+      "René : « Un petit œil rouge clignote derrière la vitre. On me surveille, et on me méprise. »",
+      "René : « Clos. J'aperçois un parapluie et une vieille frite. Je ne perds rien. »",
+      "René : « Cette porte ne s'ouvre qu'à son maître. J'ai eu des chiens moins fidèles. »",
+      "René : « On ferme à clé un carrosse sans chevaux. Qui volerait l'attelage ? »",
+      "René : « Rien à faire. Je salue la portière, et je me retire. »"
     ],
     "ouverte": [
       "René : « Tiens ! On a laissé ce carrosse ouvert. »",
       "René : « Je ne vole pas. Je perçois l'impôt. »",
-      "René : « Voyons ce que cachent les sujets sous leurs sièges. »"
+      "René : « Voyons ce que cachent les sujets sous leurs sièges. »",
+      "René : « Cela s'ouvre ! Le peuple me fait confiance, ou il a perdu la clé. »",
+      "René : « Une portière mal fermée, c'est presque une invitation. »",
+      "René : « Contrôle des dîmes. Personne à bord ? Parfait. »",
+      "René : « Entrons un bras. Le reste suivra s'il le faut. »",
+      "René : « Quelqu'un a oublié de fermer. Je n'oublierai pas d'entrer. »"
     ],
     "rien": [
       "René : « Des miettes, un ticket, et un sapin en carton. Il sent mauvais. »",
-      "René : « Rien. Ce carrosse est plus pauvre que moi. »"
+      "René : « Rien. Ce carrosse est plus pauvre que moi. »",
+      "René : « Un plan de Cholet, et trois stylos secs. Cet homme a souffert. »",
+      "René : « Une odeur de chien, et pas de chien. C'est presque pire. »",
+      "René : « Des contraventions par dizaines. Voilà quelqu'un qui paie déjà l'impôt. »",
+      "René : « Sous le siège, la moitié d'un biscuit. J'en laisse la moitié. »",
+      "René : « Des disques sans tourne-disque, et un gant sans main. Quelle tristesse. »"
     ],
-    "monnaie": "René : « De la monnaie dans un gobelet. La gabelle est bien rentrée. »",
-    "deja": "René : « J'ai déjà perçu l'impôt sur ce carrosse. »",
+    "monnaie": [
+      "René : « De la monnaie dans un gobelet. La gabelle est bien rentrée. »",
+      "René : « Quelques pièces, entre deux sièges. Elles s'étaient cachées. Elles se rendent. »",
+      "René : « Trois sous dans le cendrier. On range donc l'argent avec les cendres. »",
+      "René : « Une bourse oubliée. Enfin, un sachet. Enfin, de quoi goûter. »",
+      "René : « C'était pour le parcmètre. Le parcmètre comprendra. »"
+    ],
+    "deja": [
+      "René : « J'ai déjà perçu l'impôt sur ce carrosse. »",
+      "René : « Ce carrosse a déjà donné. »",
+      "René : « Je connais ce siège, je connais cette miette. Passons. »",
+      "René : « Une seconde visite ferait mauvais genre. »"
+    ],
     "alarme": [
       "René : « Il hurle ! Couché, la bête ! Couché ! »",
-      "René : « Ce carrosse appelle sa mère. Partons dignement, mais vite. »"
+      "René : « Ce carrosse appelle sa mère. Partons dignement, mais vite. »",
+      "René : « Il pleure ! Je n'ai touché que la poignée ! »",
+      "René : « Quelle voix ! On l'entendrait de Saumur. Ne restons pas. »",
+      "René : « Est-ce une trompette, ou un reproche ? Dans les deux cas, filons. »",
+      "René : « Tous ses yeux clignotent. Je l'ai réveillé du mauvais côté. »",
+      "René : « Il appelle au secours ! Contre moi ! Quelle ingratitude ! »"
     ],
     "temoin": [
       "Passante : « Eh ! C'est votre voiture, ça ? »\nRené : « Non, madame. C'est mon royaume. »",
       "Passant : « Je filme, hein ! »\nRené : « Prenez mon profil gauche. »",
-      "Passante : « Mais il fouille la voiture, lui ! »\nRené : « Contrôle royal. Circulez. »"
+      "Passante : « Mais il fouille la voiture, lui ! »\nRené : « Contrôle royal. Circulez. »",
+      "Passant : « Faut la clé, papy. »\nRené : « La clé est une convention, jeune homme. »",
+      "Passante : « Vous avez perdu quelque chose ? »\nRené : « Un duché, madame. Je commence par les vide-poches. »",
+      "Passant : « C'est la voiture de mon beau-frère ! Allez-y, continuez. »",
+      "Passante : « Je vous vois ! Et je vois très bien, j'ai mes lunettes de loin ! »\nRené : « Alors éloignez-vous, madame. »",
+      "Passant : « Je ne dirai rien. Enfin, si. Mais plus tard. »"
     ],
     "trouve": [
       "gps",
@@ -655,7 +841,16 @@
   "repas": [
     "René : « Fort bon. »",
     "René : « Le roi est servi. Il manque les musiciens. »",
-    "René : « Cela ne vaut pas un faisan, mais cela se laisse manger. »"
+    "René : « Cela ne vaut pas un faisan, mais cela se laisse manger. »",
+    "René : « Une bouchée pour Naples, une pour la Lorraine. »",
+    "René : « C'est chaud, c'est gras, c'est bref. Voilà un siècle qui me comprend. »",
+    "René : « On mange debout, à présent ? Soit. J'ai connu des sièges plus longs. »",
+    "René : « J'ai goûté, j'ai fini. L'un a suivi l'autre de près. »",
+    "René : « Mon ventre retire sa plainte. »",
+    "René : « Il y a des miettes sur l'Histoire de France. »",
+    "René : « Un grain de sel de plus, et j'anoblissais le cuisinier. »",
+    "René : « Avalé. Mon goûteur n'aurait pas eu le temps de dire sa prière. »",
+    "René : « On n'a pas crié mon nom, on n'a pas sonné du cor, et c'était bon quand même. »"
   ],
   "guet": {
     "amende": 500,
@@ -665,90 +860,211 @@
       "Agent du guet : « Halte-là ! Au nom du Guet municipal ! »",
       "Agente du guet : « Stop ! Vous, là, avec la couronne ! »",
       "Agent du guet : « Arrêtez-vous ! Je sors de table, je cours mal ! »",
-      "Agente du guet : « Il est là ! Suivez le bruit de casserole ! »"
+      "Agente du guet : « Il est là ! Suivez le bruit de casserole ! »",
+      "Agent du guet : « Monsieur ! La course à pied en armure est interdite depuis ce matin ! »",
+      "Agente du guet : « Ne bougez plus ! Enfin, bougez moins ! »",
+      "Agent du guet : « On vous tient ! Presque ! Restez là ! »",
+      "Agente du guet : « Majesté ou pas, on s'arrête ! »",
+      "Agent du guet : « Revenez ! J'ai un formulaire à vous lire ! »",
+      "Agente du guet : « À gauche ! Non, l'autre gauche ! Il est devant nous ! »",
+      "Agent du guet : « Je vous préviens, j'ai mes baskets neuves ! »",
+      "Agente du guet : « Halte ! C'est mon dernier avertissement avant le suivant ! »",
+      "Agent du guet : « Stop ! Vous marchez sur une enquête ! »",
+      "Agente du guet : « Les mains en l'air ! Et la couronne aussi ! »"
     ],
     "arret": [
       "Agent du guet : « Je vous arrête. Vous avez le droit de garder la couronne. »",
       "Agente du guet : « Allez, au poste. Attention à la marche, Majesté. »",
-      "Agent du guet : « Tout ce que vous direz sera raconté à la machine à café. »"
+      "Agent du guet : « Tout ce que vous direz sera raconté à la machine à café. »",
+      "Agente du guet : « Vous êtes fait, Majesté. Comme un camembert. »",
+      "Agent du guet : « Les menottes sont en mousse. Faites semblant, c'est pour le moral de l'équipe. »",
+      "Agente du guet : « Je vous lis vos droits. Attendez, non, c'est ma liste de courses. »",
+      "Agent du guet : « Allez, hop, au frais. Il y a du café, mais je vous le déconseille. »",
+      "Agente du guet : « Fini, la promenade. Il reste la visite guidée. »",
+      "Agent du guet : « Je vous arrête. Et croyez-moi, ça m'essouffle plus que vous. »",
+      "Agente du guet : « Attrapé ! Quelqu'un a un stylo ? Quelqu'un a une clé ? Quelqu'un ? »"
     ],
     "oubli": [
       "Agent du guet : « Plus personne. On rentre, j'ai un rapport à ne pas écrire. »",
-      "Agente du guet : « Comment on perd un type en armure ? Il brillait, pourtant ! »"
+      "Agente du guet : « Comment on perd un type en armure ? Il brillait, pourtant ! »",
+      "Agent du guet : « Perdu. On dira que c'était un jogging. »",
+      "Agente du guet : « Il s'est volatilisé. Je note : roi volatil. »",
+      "Agent du guet : « Tant pis. De toute façon, c'est l'heure du goûter. »",
+      "Agente du guet : « On l'a perdu. Si on nous demande, il n'a jamais existé. »",
+      "Agent du guet : « J'ai un point de côté, une ampoule, et plus de roi. On rentre. »",
+      "Agente du guet : « On rentre. Le rapport dira : individu brillant, disparu dans la lumière. »"
     ],
     "renforts": [
-      "Agente du guet : « Des renforts ! Le roi nous assomme les collègues ! »"
+      "Agente du guet : « Des renforts ! Le roi nous assomme les collègues ! »",
+      "Agent du guet : « À toutes les patrouilles ! Enfin, à l'autre patrouille ! »",
+      "Agente du guet : « Il nous faut du monde ! Et un aimant ! »",
+      "Agent du guet : « Collègue à terre ! Il dit que le sol est frais, il veut rester ! »",
+      "Agente du guet : « Envoyez tout le monde ! Même le stagiaire ! »",
+      "Agent du guet : « Des renforts, vite ! Et un dictionnaire, il nous insulte en vieux français ! »"
     ],
     "lame": [
       "Agent du guet : « Monsieur, on range cette épée. C'est un marché, pas une croisade. »",
-      "Agente du guet : « La lame, dans le fourreau. Je compte jusqu'à cinq. »"
+      "Agente du guet : « La lame, dans le fourreau. Je compte jusqu'à cinq. »",
+      "Agente du guet : « Rangez ça. Vous allez éborgner un touriste. »",
+      "Agent du guet : « Une épée ? Ici ? Vous avez vu le prix des vitrines ? »",
+      "Agente du guet : « Monsieur, la lame. Dans son étui. Merci. On respire. »",
+      "Agent du guet : « On avait dit : pas d'objet pointu avant le goûter. »",
+      "Agente du guet : « C'est quoi, ce cure-dent ? Vous le rangez, ou je le range. »",
+      "Agent du guet : « Rangez-moi ça. On n'est plus à Azincourt. »"
     ],
-    "corvee": "René a astiqué quatorze képis. Le casier est vide, et son honneur aussi.",
+    "corvee": [
+      "René a astiqué quatorze képis. Le casier est vide, et son honneur aussi.",
+      "Quatorze képis plus tard, René se voit dans chacun d'eux. Il ne se plaît dans aucun.",
+      "René a frotté, soufflé, poli. Le treizième képi lui a fait un clin d'œil.",
+      "Les képis brillent. La brigadière a dû mettre ses lunettes de soleil.",
+      "René rend le chiffon. On lui propose un abonnement."
+    ],
     "cache_massif": [
       "René : « Un roi ne se cache pas. Il herborise. »",
-      "René : « Chut. Je suis une haie. »"
+      "René : « Chut. Je suis une haie. »",
+      "René : « Ne respirons plus. Un buisson ne tousse pas. »",
+      "René : « J'ai une branche dans le col, et une araignée au conseil. »",
+      "René : « Me voilà en fleur. C'est de saison. »",
+      "René : « Le trône est humide, mais la vue est discrète. »",
+      "René : « Une coccinelle me dévisage. Pourvu qu'elle garde le secret. »",
+      "René : « Toute une vie de cour m'a appris à faire tapisserie. La haie, c'est pareil, en plus frais. »"
     ],
     "cache_banc": [
       "René : « Deux trous dans un journal. Mes espions faisaient pareil avec des tapisseries. »",
-      "René : « La météo annonce des képis, puis une éclaircie. »"
+      "René : « La météo annonce des képis, puis une éclaircie. »",
+      "René : « Je lis. Je ne comprends rien. Personne ne doit le savoir. »",
+      "René : « Mots croisés. Fugitif couronné, en quatre lettres. Voyons… »",
+      "René : « Petites annonces. Cède royaume, bon état, cause départ. »",
+      "René : « Un roi derrière un journal n'est plus qu'une opinion. »",
+      "René : « Page douze, les sports. On y court beaucoup. Comme moi. »",
+      "René : « L'horoscope me conseille la discrétion. J'obéis. »"
     ],
     "cache_vu": [
-      "Agente du guet : « On vous a vu, Monsieur. La couronne dépasse. »"
+      "Agente du guet : « On vous a vu, Monsieur. La couronne dépasse. »",
+      "Agent du guet : « Je vous vois. Je vois même vos pieds. »",
+      "Agente du guet : « Raté, Monsieur. On est arrivés en même temps que vous. »",
+      "Agent du guet : « Se cacher devant nous, c'est audacieux. »",
+      "Agente du guet : « On compte jusqu'à dix et on se retourne ? Non. Debout. »",
+      "Agent du guet : « Bien essayé. J'ai trois enfants, je connais toutes les cachettes. »"
     ],
     "limite": [
       "Agente du guet : « Stop ! Après ce trottoir, c'est une autre paperasse. On rentre. »",
-      "Agent du guet : « Il a franchi la limite. Au-delà, c'est la campagne, et je suis allergique. »"
+      "Agent du guet : « Il a franchi la limite. Au-delà, c'est la campagne, et je suis allergique. »",
+      "Agent du guet : « Fin de mon secteur. Après, je n'ai plus d'assurance. »",
+      "Agente du guet : « On s'arrête là. Mes bottes sont municipales, pas départementales. »",
+      "Agent du guet : « Laisse. Passé le trottoir, il appartient aux vaches. »",
+      "Agente du guet : « Demi-tour. De l'autre côté, il faut le formulaire vert. »"
     ],
     "hors": [
-      "Un passant : « Allô, le Guet ? Ah, vous ne sortez pas du centre… Alors je vous écris une carte postale. »",
-      "Un passant : « Le Guet ne vient pas jusqu'ici. Il y a trop de ponts. Je vais leur envoyer une lettre. »"
+      "Passant : « Allô, le Guet ? Ah, vous ne sortez pas du centre… Alors je vous écris une carte postale. »",
+      "Passant : « Le Guet ne vient pas jusqu'ici. Il y a trop de ponts. Je vais leur envoyer une lettre. »",
+      "Passante : « Pas de Guet, par ici. Alors je vous gronde moi-même. Voilà. »",
+      "Passant : « Allô ? Oui, un roi, chez nous. Personne ne vient ? Bon. Je lui offre un café, alors ? »",
+      "Passante : « Je note tout dans mon carnet. Le Guet viendra le lire dimanche. »",
+      "Passant : « Ici, on règle ça entre voisins. Vous êtes le voisin de qui ? »"
     ],
     "courrier": [
       "Agent du guet : « Une carte postale du sud ! Joli pont. Et derrière, une plainte contre un roi. »",
-      "Agente du guet : « Du courrier pour nous. « Un homme à couronne… » Tiens, le voilà ! »"
+      "Agente du guet : « Du courrier pour nous. « Un homme à couronne… » Tiens, le voilà ! »",
+      "Agent du guet : « Une lettre recommandée. Elle sent la vase et la colère. C'est à votre sujet. »",
+      "Agente du guet : « Trois cartes postales, un seul coupable. Vous voyagez beaucoup, Majesté. »",
+      "Agent du guet : « On a reçu votre portrait, du sud. C'est un enfant qui l'a dessiné. Très ressemblant. »"
     ]
   },
   "bagarre": {
     "sommation": [
       "Loubard : « La bourse, papy. Nous, on est les Écorcheurs. »\nRené : « Encore vous ? On vous avait dissous en 1445 ! »",
-      "Loubard : « File tes sous, le musée. »\nRené : « Le musée vous salue, et garde ses sous. »"
+      "Loubard : « File tes sous, le musée. »\nRené : « Le musée vous salue, et garde ses sous. »",
+      "Loubard : « On fait une quête pour nos bonnes œuvres. Les bonnes œuvres, c'est nous. »\nRené : « Et quel est le saint patron ? »",
+      "Loubard : « Péage, mon prince. »\nRené : « J'ai inventé les péages. Montrez-moi votre licence. »",
+      "Loubard : « Jolie couronne. Elle irait bien à ma mère. »\nRené : « Votre mère a donc du goût. Vous devez tenir du père. »",
+      "Loubard : « Alors, on se promène tout seul, avec tout cet or ? »\nRené : « C'est du laiton. Et je ne suis pas seul : vous êtes là. »",
+      "Loubard : « Vide tes poches, le déguisé. »\nRené : « Une armure n'a pas de poches. C'est tout son drame. »",
+      "Loubard : « T'aurais pas une pièce ? Enfin, disons toutes. »\nRené : « Votre grammaire se relâche. Votre gourdin aussi. »"
     ],
     "sommation_dette": [
-      "Loubard : « Tonton Griotte pleure ses bouteilles. Nous, on essuie les larmes. Et on encaisse. »"
+      "Loubard : « Tonton Griotte pleure ses bouteilles. Nous, on essuie les larmes. Et on encaisse. »",
+      "Loubard : « C'est au sujet d'une ardoise. Elle est lourde, on est venus à plusieurs. »",
+      "Loubard : « Tonton Griotte t'embrasse. Nous, on fait le reste. »",
+      "Loubard : « T'as livré à crédit, mon roi. On vient chercher les intérêts. »"
     ],
     "paye": [
-      "Loubard : « Merci, chef. Joli costume. »\nRené : « C'est ainsi qu'on finance les guerres. Des deux côtés. »"
+      "Loubard : « Merci, chef. Joli costume. »\nRené : « C'est ainsi qu'on finance les guerres. Des deux côtés. »",
+      "Loubard : « Un plaisir, mon prince. On vous fait une facture ? »\nRené : « Adressez-la à mes descendants. »",
+      "Loubard : « Ça, c'est un client. Mes respects à la reine. »",
+      "Loubard : « Vous voyez, quand on discute ! »\nRené : « Vous n'avez pas discuté. Vous avez compté. »",
+      "Loubard : « Merci bien. Si on vous embête dans la rue, dites que vous avez déjà donné. »"
     ],
     "sans_le_sou": [
-      "Loubard : « T'as rien ? Un roi ? Ça me fait de la peine. Allez, on s'en va. »"
+      "Loubard : « T'as rien ? Un roi ? Ça me fait de la peine. Allez, on s'en va. »",
+      "Loubard : « Même pas une pièce ? C'est pas un roi, c'est un symbole. »",
+      "Loubard : « Bourse vide. Pour un peu, c'est nous qui ferions la quête. »",
+      "Loubard : « Laisse, il est plus pauvre que nous. Ça casse l'ambiance. »"
     ],
     "refus": [
       "Loubard : « Ah ! Il veut danser, le monarque ! »",
-      "René : « La bourse, non. La leçon, volontiers. »"
+      "René : « La bourse, non. La leçon, volontiers. »",
+      "Loubard : « Il a dit non ? Personne ne dit non. On n'a pas répété pour le non ! »",
+      "René : « Messieurs, en garde. Et rentrez ces ventres. »",
+      "René : « J'ai refusé des provinces à des gens mieux coiffés. »",
+      "Loubard : « Ah, tu cherches ! Eh ben, tu vas trouver ! Enfin, on va trouver ! »",
+      "René : « Prenez plutôt ceci. C'est un gant, et il y a une main dedans. »"
     ],
     "victoire": [
       "Loubard : « Aïe ! Il tape comme un conseil de discipline ! »\nRené : « Ils ont laissé tomber de la monnaie. J'y vois un hommage. »",
-      "René : « Les Écorcheurs ne sont plus ce qu'ils étaient. Les baguettes non plus. »"
+      "René : « Les Écorcheurs ne sont plus ce qu'ils étaient. Les baguettes non plus. »",
+      "René : « Rentrez chez vous, et dites à vos mères que je salue leur patience. »",
+      "Loubard : « On arrête, on arrête ! J'ai sport demain ! »\nRené : « Vous voilà échauffé. »",
+      "René : « La rue est pacifiée. Elle l'était déjà, mais moins. »",
+      "Loubard : « Pardon, sire ! C'était un sondage ! »\nRené : « Et la réponse est non. »",
+      "René : « Ils ont fui en bon ordre. C'est déjà une qualité militaire. »"
     ],
     "detrousse": [
-      "Loubard : « Dors bien, Majesté. On garde la monnaie. »"
+      "Loubard : « Dors bien, Majesté. On garde la monnaie. »",
+      "Loubard : « Il s'est allongé tout seul. On dira qu'il faisait la sieste. »",
+      "Loubard : « La caisse est faite. Merci de votre visite. »",
+      "Loubard : « Fais de beaux rêves. On éteint la lumière en partant. »",
+      "Loubard : « On laisse la couronne, hein. On n'est pas des sauvages. »"
     ],
     "semes": [
-      "Loubard : « Laisse tomber. Il court en armure, j'ai honte pour nous. »"
+      "Loubard : « Laisse tomber. Il court en armure, j'ai honte pour nous. »",
+      "Loubard : « Il est où ? Il fait le bruit d'une cuisine, et on l'a perdu ! »",
+      "Loubard : « J'en peux plus. On dira qu'on l'a laissé partir. »",
+      "Loubard : « Stop. Moi, j'avais signé pour des petits vieux. »",
+      "Loubard : « Laisse courir. De toute façon, il court. »"
     ],
     "guet_en_vue": [
-      "Loubard : « Le guet ! On décampe ! »"
+      "Loubard : « Le guet ! On décampe ! »",
+      "Loubard : « Des képis ! Fais comme si on attendait le bus ! »",
+      "Loubard : « Vingt-deux ! Je ne sais pas ce que ça veut dire, mais vingt-deux ! »",
+      "Loubard : « Le guet ! Planquez les gourdins, sortez les violons ! »",
+      "Loubard : « Des uniformes ! On n'était pas là ! On n'a jamais été là ! »"
     ],
     "passant_frappe": [
       "René : « Pardon. Je visais l'époque. »",
       "Passant : « Il m'a tapé ! Du plat ! C'est encore plus vexant ! »",
-      "Passante : « Je vois des étoiles. Et une couronne. C'est grave ? »"
+      "Passante : « Je vois des étoiles. Et une couronne. C'est grave ? »",
+      "Passante : « Mais ça ne va pas ? Je vous avais souri ! »",
+      "Passant : « Ouille ! C'est une enquête de satisfaction ? »",
+      "René : « Je voulais l'épousseter. J'ai mal mesuré. »",
+      "Passante : « J'ai un entretien d'embauche, moi ! De quoi j'ai l'air ? »",
+      "Passant : « Une gifle d'acier ! En plein centre ! Et gratuite ! »",
+      "Passante : « Je le dirai à ma sœur ! Elle fait deux mètres ! »",
+      "Passant : « Aïe ! Mon épaule ! La bonne ! »"
     ],
     "passant_battu": [
-      "René : « Elle se battait mieux que mon connétable. »"
+      "René : « Elle se battait mieux que mon connétable. »",
+      "René : « Un coup franc, une chute propre. J'ai honte, mais proprement. »",
+      "René : « J'ai vaincu une piétonne. Les trouvères vont s'ennuyer. »",
+      "René : « Relevez-vous, madame, je vous prie. On nous regarde. »",
+      "René : « Ce combat ne figurera pas dans mes Mémoires. »"
     ],
     "passant_gagne": [
-      "Passante : « Et ça, c'est pour la gabelle ! »\nRené : « Que transporte ce sac ? Une enclume ? »"
+      "Passante : « Et ça, c'est pour la gabelle ! »\nRené : « Que transporte ce sac ? Une enclume ? »",
+      "Passante : « Et encore, j'avais mes sacs ! »\nRené : « Je vous fais chevalier, madame. Ne me touchez plus. »",
+      "Passante : « Ça vous apprendra les bonnes manières ! »\nRené : « J'apprends, madame. J'apprends de très près. »",
+      "Passante : « Fallait pas m'énerver. Je sors de réunion. »",
+      "Passante : « Judo, piscine, et trois ados à la maison. À qui le tour ? »"
     ]
   },
   "racket": {
@@ -762,24 +1078,49 @@
     "paie": [
       "Passant : « Prenez tout ! Sauf la carte de fidélité ! »\nRené : « La gabelle vous remercie. »",
       "Passante : « C'est une taxe sur quoi ? »\nRené : « Sur le trottoir, madame. »",
-      "Passant : « Vous rendez la monnaie ? »\nRené : « Un impôt ne rend jamais la monnaie. »"
+      "Passant : « Vous rendez la monnaie ? »\nRené : « Un impôt ne rend jamais la monnaie. »",
+      "Passante : « Tenez, c'était pour le parking. »\nRené : « Votre carrosse vous remercie, madame. Moi aussi. »",
+      "Passant : « Je peux avoir un reçu ? »\nRené : « Vous avez ma parole. Elle n'est pas déductible. »",
+      "Passante : « Voilà, voilà ! Vous êtes pire que ma banque. »",
+      "Passant : « Prenez. Je dirai à ma femme que c'était le pressing. »",
+      "Passante : « C'est tout ce que j'ai. Avec un bonbon. »\nRené : « Gardez le bonbon. Je ne suis pas un monstre. »",
+      "Passant : « Un impôt de plus… Je ne les compte plus. »\nRené : « Moi, si. »"
     ],
     "appelle": [
       "Passante : « Allô, le guet ? Un roi me rackette. Oui, un roi. Non, je n'ai pas bu ! »",
-      "Passant : « Au voleur ! Il a une couronne et des poings ! »"
+      "Passant : « Au voleur ! Il a une couronne et des poings ! »",
+      "Passante : « Allô ? On me réclame la gabelle. Comment ça, laquelle ? »",
+      "Passant : « Allô, c'est encore moi. Oui. Cette fois, c'est un roi. »",
+      "Passante : « Je fais le numéro ! Je vous préviens, je le fais lentement ! »",
+      "Passant : « Au secours ! Un impôt ! Un impôt me court après ! »"
     ],
     "rit": [
       "Passant : « La dîme ? Ha ha ! Excellent ! Et les photos, c'est combien ? »\nRené : « Mon autorité baisse. »",
-      "Passante : « La gabelle ? C'est pour une caméra cachée ? Je suis bien coiffée ? »\nRené : « Mon peuple est joyeux. C'est très gênant. »"
+      "Passante : « La gabelle ? C'est pour une caméra cachée ? Je suis bien coiffée ? »\nRené : « Mon peuple est joyeux. C'est très gênant. »",
+      "Passant : « Une taxe ? Sur moi ? Mais je suis à mon compte, il n'y a plus rien ! »\nRené : « Toutes mes condoléances. »",
+      "Passante : « Vous êtes trop mignon. »\nRené : « On ne me disait pas cela sur les champs de bataille. »",
+      "Passant : « Elle est bonne ! Je la replacerai au bureau. »\nRené : « J'ai perdu un contribuable. J'y gagne un bouffon. »",
+      "Passante : « J'ai failli y croire ! Bravo ! Vous passez où, ce soir ? »"
     ],
     "riposte": [
-      "Passante : « Moi, monsieur, j'ai fait dix ans de judo et deux divorces. »"
+      "Passante : « Moi, monsieur, j'ai fait dix ans de judo et deux divorces. »",
+      "Passante : « Vous avez choisi la mauvaise dame. Et le mauvais jour. »",
+      "Passante : « J'élève trois garçons, monsieur. Vous croyez me faire peur ? »",
+      "Passante : « Ma bourse ? Viens donc la chercher, boîte de conserve ! »",
+      "Passante : « Une taxe ? Je vais vous en donner une, moi, de taxe ! »"
     ],
     "fuit": [
-      "René : « On fuit l'impôt. Rien n'a changé. »"
+      "René : « On fuit l'impôt. Rien n'a changé. »",
+      "René : « Il court bien, pour un contribuable. »",
+      "René : « Revenez ! C'était une toute petite taxe ! »",
+      "René : « Quelles jambes ! J'ai perdu des batailles moins vite. »",
+      "René : « Encore quelqu'un qui émigre. »"
     ],
     "deja": [
-      "René : « Celui-ci a déjà payé. Deux fois, ce serait de la politique. »"
+      "René : « Celui-ci a déjà payé. Deux fois, ce serait de la politique. »",
+      "René : « Cette personne est à jour. C'est assez rare pour être respecté. »",
+      "René : « On ne tond pas deux fois le même mouton. Il me l'a fait remarquer. »",
+      "René : « Déjà taxé. Mon greffier serait fier de ma mémoire. »"
     ]
   },
   "trafic": {
@@ -787,19 +1128,39 @@
     "prime": 600,
     "valeur": 500,
     "en_civil": 12,
-    "depart": "Trois bouteilles dans le sac. Cherchez les passants qui ont une cerise au-dessus de la tête, et livrez-les loin des képis.",
+    "depart": [
+      "Trois bouteilles dans le sac. Cherchez les passants qui ont une cerise au-dessus de la tête, et livrez-les loin des képis.",
+      "Trois bouteilles de plus. Elles tintent, et les képis ont l'oreille fine.",
+      "Trois bouteilles, trois cerises à trouver dans la foule. René marche sur des œufs.",
+      "La marchandise est dans le sac. Il ne reste qu'à avoir l'air innocent, en armure."
+    ],
     "trop_lourd": "Le sac est trop lourd pour trois bouteilles.",
     "vendu": [
       "Passante : « La cerise ? C'est pour mon clafoutis. Un gros clafoutis. »",
       "Passant : « Chut ! Ma belle-mère croit que c'est du vinaigre. »",
-      "Passant : « Livré en armure ? Le service royal, quoi. »"
+      "Passant : « Livré en armure ? Le service royal, quoi. »",
+      "Passante : « Enfin ! La réunion des copropriétaires commence dans une heure. »",
+      "Passant : « C'est la bonne ? Celle qui fait pleurer les huissiers ? »",
+      "Passante : « Posez-la dans la poussette. Non, il n'y a pas de bébé. »",
+      "Passant : « Je ne vous ai pas vu, vous ne m'avez pas vu, et le chien ne dira rien. »",
+      "Passante : « C'est pour ma grand-mère. Elle la guette à la fenêtre, aux jumelles. »",
+      "Passant : « Parfait. Ma pièce montée vous remercie. »",
+      "Passante : « Un roi qui livre ! Je vais vous mettre cinq étoiles. »",
+      "Passant : « Discret, l'uniforme. On ne vous entend qu'à trois rues. »"
     ],
     "civil": [
       "Passant : « Merci bien. Guet municipal, en civil. Belle journée, non ? »\nRené : « Elle l'était. »",
-      "Passante : « Merci. Guet municipal, brigade des fruits rouges. »\nRené : « On ne peut donc plus se fier à une cerise. »"
+      "Passante : « Merci. Guet municipal, brigade des fruits rouges. »\nRené : « On ne peut donc plus se fier à une cerise. »",
+      "Passante : « Merci, c'est pour la collection. Pièces à conviction, étagère du haut. »\nRené : « J'espère au moins qu'on l'époussette. »",
+      "Passant : « Surprise ! C'est mon premier flagrant délit. On fait une photo ? »\nRené : « Mon meilleur profil est déjà parti. »",
+      "Passante : « Vous voyez cette perruque ? Eh bien, elle est officielle. »\nRené : « Je me disais aussi, madame. »",
+      "Passant : « Guet municipal. J'attends depuis huit heures, j'ai pris racine. »\nRené : « Vous étiez sous couverture, et moi sous le charme. »"
     ],
     "flagrant": [
-      "Agente du guet : « C'est quoi, cette bouteille ? Du sirop ? À d'autres ! »"
+      "Agente du guet : « C'est quoi, cette bouteille ? Du sirop ? À d'autres ! »",
+      "Agent du guet : « Du jus de cerise ? Qui fait des bulles ? Et qui chante ? »",
+      "Agente du guet : « Cette bouteille n'a pas d'étiquette. Vous, par contre, vous avez un nom. »",
+      "Agent du guet : « On livre à domicile, Majesté ? Nous aussi. Suivez-nous. »"
     ]
   }
 }

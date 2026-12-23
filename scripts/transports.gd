@@ -23,6 +23,8 @@ const Sons := preload("res://scripts/sons.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Apparence := preload("res://scripts/apparence.gd")
+const Repliques := preload("res://scripts/repliques.gd")
+const Rumeur := preload("res://scripts/rumeur.gd")
 const DONNEES := "res://donnees/transports.json"
 
 const JAUNE_TAXI := 0xF2B632
@@ -97,15 +99,6 @@ func preparer(p_survie: CanvasLayer, p_histoire: Node3D, p_joueur: CharacterBody
 
 func _rubrique(nom: String) -> Dictionary:
 	return donnees.get(nom, {})
-
-
-## La phrase suivante d'une liste, chacune son tour.
-func _au_tour(cle: String, liste: Array) -> String:
-	if liste.is_empty():
-		return ""
-	var n := int(_tours.get(cle, 0))
-	_tours[cle] = n + 1
-	return String(liste[n % liste.size()])
 
 
 # --- Arrêts, stations, voyageurs --------------------------------------------------------------
@@ -397,7 +390,7 @@ func attendre(p: Dictionary) -> void:
 		return
 	var passe := {"t": 0.0}
 	if _servi(p) == null:
-		await _ellipse(_au_tour("attente", _rubrique("phrases").get("attente", [])) % duree(p["attente"]), func() -> bool:
+		await _ellipse(Repliques.tirer("transports/attente", _rubrique("phrases").get("attente", [])) % duree(p["attente"]), func() -> bool:
 			if p.has("detour"):
 				passe.t += PATIENCE * 0.5
 				vie.rapprocher(p["detour"][0], p["detour"][1], p["detour"][2], true)
@@ -461,7 +454,7 @@ func monter(m: Object) -> bool:
 		Sons.jouer("ticket", -3.0)
 		var reste := int(survie.sac.get("ticket", 0))
 		billet = String(phrases.get("dernier", "")) if reste == 0 else String(phrases.get("composte", "%d")) % reste
-	histoire.annoncer("%s\n%s" % [_au_tour("montee_" + m.sorte, _rubrique(m.sorte).get("montee", [])), billet], 6.5)
+	histoire.annoncer("%s\n%s" % [Repliques.tirer("transports/montee_" + m.sorte, _rubrique(m.sorte).get("montee", [])), billet], 6.5)
 	return true
 
 
@@ -578,7 +571,7 @@ func descendre() -> bool:
 		if annonceur:
 			histoire.annoncer(String(_rubrique("phrases").get("applaudi", "")), 5.0)
 		else:
-			histoire.annoncer(_au_tour("descente_" + m.sorte, _rubrique(m.sorte).get("descente", [])), 5.0)
+			histoire.annoncer(Repliques.tirer("transports/descente_" + m.sorte, _rubrique(m.sorte).get("descente", [])), 5.0)
 	if fuite:
 		fuite = false
 		survie.larcin.denoncer(1, null, true)
@@ -690,7 +683,7 @@ func fermer_les_yeux(jusque := -1) -> void:
 	if proposition() == "" or a_bord.sorte != "taxi" and jusque < 0 and a_bord.pause > 0.0:
 		return
 	var m := a_bord
-	var phrase := _au_tour("sommeil", _rubrique("phrases").get("sommeil", []))
+	var phrase := Repliques.tirer("transports/sommeil", _rubrique("phrases").get("sommeil", []))
 	if m.sorte == "taxi":
 		await _ellipse(phrase, func() -> bool:
 			m.pause = 0.0
@@ -765,6 +758,7 @@ func _controler() -> void:
 		_converser("controle_valide_%d" % (int(_tours.get("controle", 0)) % 3), "controleuse")
 		_tours["controle"] = int(_tours.get("controle", 0)) + 1
 	else:
+		Rumeur.fait("fraude")
 		_converser("controle_fraude", "controleuse", fraudes)
 		fraudes += 1
 
@@ -1039,7 +1033,7 @@ func _vivre_a_bord(delta: float) -> void:
 		_bavarde_dans -= delta
 		if _bavarde_dans <= 0.0:
 			_bavarde_dans = alea.randf_range(13.0, 18.0)
-			histoire.annoncer(_au_tour("bavardages", _rubrique("taxi").get("bavardages", [])), 6.0)
+			histoire.annoncer(Repliques.tirer("transports/bavardages", _rubrique("taxi").get("bavardages", [])), 6.0)
 		return
 	var roule: bool = a_bord.pause <= 0.0
 	if roule and not _roulait:
@@ -1057,15 +1051,19 @@ func _annoncer_en_gare(delta: float) -> void:
 	if gare == null or histoire.occupe() or gare.distance_au_quai(joueur.global_position) > 55.0 \
 			or String(histoire.interieurs.get("dedans")) != "" or survie.guet.recherche():
 		return
-	var r := _rubrique("gare")
 	_annonce_gare -= delta
+	var bouge: bool = gare.humeur != _humeur_du_train
+	# On ne coupe la parole à personne : l'annonce attend son tour, sans être tirée d'avance.
+	if not (bouge or _annonce_gare <= 0.0) or Sons.parle() or histoire.bandeau.modulate.a > 0.0:
+		return
+	var r := _rubrique("gare")
 	var phrase := ""
-	if gare.humeur != _humeur_du_train:
+	if bouge:
 		_humeur_du_train = gare.humeur
-		phrase = String((r.get("train", {}) as Dictionary).get(gare.humeur, ""))
-	elif _annonce_gare <= 0.0:
-		phrase = _au_tour("gare", r.get("annonces", []))
-	if phrase == "" or Sons.parle() or histoire.bandeau.modulate.a > 0.0:
+		phrase = Repliques.phrase("transports/train_" + gare.humeur, (r.get("train", {}) as Dictionary).get(gare.humeur, ""))
+	else:
+		phrase = Repliques.tirer("transports/gare", r.get("annonces", []))
+	if phrase == "":
 		return
 	_annonce_gare = alea.randf_range(38.0, 60.0)
 	Sons.jouer("carillon_gare", -6.0)

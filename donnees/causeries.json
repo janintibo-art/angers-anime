@@ -1,0 +1,862 @@
+{
+ "_": "Ce que dit le roi dans une conversation, ce que raconte le narrateur quand tout est dit, et ce que chaque nouvelle change (scripts/causerie.gd, scripts/rumeur.gd). Aucun de ces textes n'a de voix.",
+ "roi": {
+  "conge": [
+   "Je vous laisse, le royaume m'appelle.",
+   "Je dois filer, mes genoux refroidissent.",
+   "Fort bien. Je me retire.",
+   "À vous revoir, si Dieu et le tram le veulent.",
+   "Restons-en là, c'était parfait.",
+   "Je reprends ma route. Elle a changé de nom, mais c'est elle.",
+   "On m'attend. Je ne sais pas où, mais on m'attend.",
+   "Adieu. Enfin, à tantôt.",
+   "Je vous rends à vos affaires.",
+   "Il se fait tard. Environ cinq siècles.",
+   "Je pars. Faites comme si j'avais du panache.",
+   "Que la journée vous soit douce.",
+   "Je file, ma cape est déjà partie.",
+   "Permettez que j'aille grincer plus loin.",
+   "Voilà. J'ai dit tout ce que je savais.",
+   "Je vous quitte, mais lentement, c'est l'armure.",
+   "Ma statue va s'inquiéter.",
+   "Assez régné sur cette conversation.",
+   "Je m'éclipse. C'est plus dur en métal.",
+   "Bien. Un roi sait quand se taire. Depuis peu.",
+   "J'ai une ville à regarder.",
+   "Je vous salue bien bas. Enfin, aussi bas que ça plie.",
+   "Gardez-vous bien. Et gardez-moi une place.",
+   "Je m'en vais avant de dire une bêtise."
+  ],
+  "avis": [
+   "Vous connaissez {nom} ?",
+   "Et {nom}, qu'en pensez-vous ?",
+   "Parlez-moi de {nom}.",
+   "On m'a cité {nom}. Dois-je m'inquiéter ?",
+   "{nom}, c'est quelqu'un de bien ?",
+   "Que dit-on de {nom}, par ici ?",
+   "Et {nom} ? Vous vous parlez ?",
+   "Entre nous, {nom}, vous en dites quoi ?",
+   "Quelles nouvelles de {nom} ?",
+   "Je cherche à comprendre {nom}. Aidez-moi.",
+   "Si je vous dis « {nom} », vous me dites ?",
+   "{nom} vous connaît, je crois ?",
+   "Racontez-moi {nom}, en une phrase.",
+   "{nom}, à votre avis, ça se fréquente ?"
+  ],
+  "offrir": [
+   "J'ai quelque chose pour vous.",
+   "Permettez-moi un présent.",
+   "Tendez la main. N'ayez crainte.",
+   "Un roi ne vient pas les mains vides.",
+   "J'ai pensé à vous. Et j'ai fouillé mon sac.",
+   "Fermez les yeux. C'est un cadeau.",
+   "Tenez. Ne me remerciez pas trop fort.",
+   "Au nom de la couronne, acceptez ceci.",
+   "J'ai un cadeau. Il était dans mon sac, il est à vous.",
+   "Je vous ai gardé quelque chose."
+  ],
+  "autre_cadeau": [
+   "Attendez, j'ai mieux.",
+   "Non, plutôt autre chose…",
+   "Cherchons encore, au fond du sac.",
+   "Laissez-moi fouiller."
+  ],
+  "pas_de_cadeau": [
+   "Finalement, non. L'intention y était.",
+   "Rien. Oubliez ce geste.",
+   "Le sac refuse. N'insistons pas.",
+   "Une autre fois. C'est promis."
+  ],
+  "excuse": [
+   "Je vous demande pardon.",
+   "J'ai eu tort. C'est rare, profitez-en.",
+   "Un roi s'excuse. Voilà, c'est fait.",
+   "Je regrette. Sincèrement, et en armure.",
+   "Pardonnez-moi, je sors d'une longue sieste.",
+   "Je vous dois des excuses. Les voici.",
+   "J'ai mal agi. Je le sais, ma cape aussi.",
+   "Faisons la paix, voulez-vous ?"
+  ],
+  "nier": [
+   "Ce n'est pas moi.",
+   "Un autre homme en armure, sans doute.",
+   "On m'aura confondu avec une statue.",
+   "Pure calomnie.",
+   "Je dormais. J'ai cinq siècles de témoins.",
+   "Moi ? Jamais. Enfin, pas aujourd'hui.",
+   "Vous me confondez avec un cousin.",
+   "Je nie. Avec dignité."
+  ],
+  "avouer": [
+   "C'est bien moi.",
+   "Oui. Et je le referais.",
+   "J'avoue. Du bout du gantelet.",
+   "C'est exact, hélas.",
+   "Je plaide coupable, et décoiffé.",
+   "C'était moi. Il y avait de la buée dans le casque.",
+   "Tout est vrai. Sauf les détails.",
+   "J'en suis l'auteur."
+  ],
+  "source": [
+   "Qui vous l'a dit ?",
+   "D'où tenez-vous cela ?",
+   "Je voudrais le nom du bavard.",
+   "Et qui raconte cela ?",
+   "Qui a parlé ?",
+   "De quelle bouche cela sort-il ?",
+   "Ah. Et qui s'en vante ?",
+   "Les nouvelles vont vite. Par qui ?"
+  ],
+  "passer": [
+   "Parlons d'autre chose.",
+   "Passons.",
+   "Changeons de sujet, voulez-vous ?",
+   "Laissons cela.",
+   "Une histoire ancienne. Avançons.",
+   "N'en faisons pas une légende."
+  ],
+  "porter": [
+   "Je m'en charge.",
+   "Je porterai ce message.",
+   "Un roi facteur. Soit.",
+   "Comptez sur moi.",
+   "Ce sera dit, et bien dit.",
+   "J'y vais. À pied, mais j'y vais."
+  ],
+  "pas_porter": [
+   "Pas cette fois.",
+   "Je ne fais pas le courrier.",
+   "Demandez à un pigeon.",
+   "J'ai déjà les mains pleines. Voyez.",
+   "Une autre fois, peut-être.",
+   "Ma mémoire a cinq siècles. Ne risquons rien."
+  ],
+  "se_raviser": [
+   "Votre message, je le porte, finalement.",
+   "J'ai réfléchi : confiez-moi ce message.",
+   "Votre commission tient toujours ? Donnez.",
+   "Je passais justement par là-bas. Votre message ?"
+  ],
+  "secret": [
+   "Entre nous : {court} {secret}",
+   "Je ne devrais pas, mais {court} {secret}",
+   "Que cela reste ici : {court} {secret}",
+   "Vous ai-je dit que {court} {secret?}",
+   "Savez-vous que {court} {secret?}",
+   "On me l'a confié : {court} {secret}"
+  ],
+  "quete": [
+   "Rappelez-moi ce que je dois faire.",
+   "Reprenons. Où en étions-nous ?",
+   "J'ai oublié ma quête. C'est l'âge.",
+   "Redites-moi l'essentiel, lentement."
+  ],
+  "taxi": [
+   "Montons !",
+   "En voiture !",
+   "J'ai une ville à traverser.",
+   "Prenez-moi à bord.",
+   "Emmenez-moi, dame Compteur."
+  ],
+  "bavarder": [
+   "Bavardons un instant.",
+   "Rien ne presse. Causons.",
+   "Et vous, comment vont vos pneus ?",
+   "Parlons un peu, moteur coupé.",
+   "Dites-moi plutôt ce qui se raconte."
+  ],
+  "affaires": [
+   "Parlons affaires.",
+   "Et sinon, le guignolet ?",
+   "Venons-en au commerce.",
+   "J'ai les bras libres. Pour l'instant."
+  ],
+  "dossier": [
+   "Je viens pour mon dossier.",
+   "Parlons de mon casier.",
+   "Je viens solder mes comptes.",
+   "On m'a dit que vous me cherchiez."
+  ]
+ },
+ "souvenir": [
+  "{court} s'en souviendra.",
+  "{court} range cela dans un coin de sa tête.",
+  "{court} n'oubliera pas.",
+  "C'est noté, quelque part chez {court_bas}.",
+  "{court} y repensera ce soir."
+ ],
+ "silences": {
+  "gestes": [
+   "{nom} vous salue de deux doigts",
+   "{nom} hoche la tête",
+   "{nom} vous adresse un clin d'œil",
+   "{nom} lève un sourcil",
+   "{nom} vous sourit",
+   "{nom} soulève un chapeau imaginaire",
+   "{nom} montre le ciel et hausse les épaules",
+   "{nom} tapote votre armure",
+   "{nom} met un doigt sur ses lèvres",
+   "{nom} vous fait signe que tout va bien",
+   "{nom} lève le pouce",
+   "{nom} regarde une montre qui n'existe pas",
+   "{nom} vous tend la main, puis la retire",
+   "{nom} salue votre cape",
+   "{nom} fredonne trois notes",
+   "{nom} souffle sur ses doigts",
+   "{nom} compte jusqu'à trois sur ses doigts",
+   "{nom} vous regarde comme on regarde la mer",
+   "{nom} rectifie un pli de votre cape",
+   "{nom} secoue un parapluie imaginaire",
+   "{nom} vous laisse le silence, et le milieu du trottoir",
+   "{nom} mime une couronne au-dessus de sa tête",
+   "{nom} vous montre le soleil, ou un balcon",
+   "{nom} vous ouvre une porte imaginaire",
+   "{nom} se gratte le menton d'un air savant",
+   "{nom} fait semblant de chercher ses clés",
+   "{nom} lève les yeux vers les toits",
+   "{nom} vous tire la langue, très poliment",
+   "{nom} applaudit sans bruit",
+   "{nom} vous envoie un baiser de loin",
+   "{nom} gonfle les joues comme un clairon",
+   "{nom} dessine un point d'interrogation dans l'air",
+   "{nom} époussette votre épaule",
+   "{nom} suit du doigt un nuage",
+   "{nom} vous cherche, une main en visière, à deux pas de vous",
+   "{nom} siffle deux notes et demie",
+   "{nom} vérifie du bout du doigt que vous êtes bien réel",
+   "{nom} bâille derrière sa main",
+   "{nom} frappe trois petits coups sur votre plastron",
+   "{nom} vous désigne du menton à un pigeon",
+   "{nom} tend l'oreille vers le clocher",
+   "{nom} fait tourner une pièce entre ses doigts",
+   "{nom} vous adresse un salut militaire, de la mauvaise main",
+   "{nom} ouvre la bouche, puis se ravise",
+   "{nom} porte un toast, avec un verre qu'on ne voit pas",
+   "{nom} vous souffle un mot que le vent emporte",
+   "{nom} s'éclaircit la gorge, pour le plaisir",
+   "{nom} vous tend un caillou, puis le remet dans sa poche",
+   "{nom} lisse une moustache absente",
+   "{nom} esquisse une courbette",
+   "{nom} s'écarte d'un grand geste",
+   "{nom} fait un petit pas de danse",
+   "{nom} refait un lacet qui n'en avait pas besoin",
+   "{nom} vous imite en train de marcher",
+   "{nom} saute par-dessus un pavé",
+   "{nom} s'incline un peu trop bas, une main sur les reins",
+   "{nom} fait mine de tenir votre traîne",
+   "{nom} offre son bras à personne",
+   "{nom} fait rouler ses épaules avant un combat qui n'aura pas lieu"
+  ],
+  "debout": 10,
+  "suites": [
+   ", puis retourne à ses affaires.",
+   " et reprend le fil de ses pensées.",
+   ". Tout est dit, pour l'instant.",
+   " sans rien ajouter. C'est déjà beaucoup.",
+   ", l'air de dire : « plus tard ».",
+   ". Cela vaut un long discours.",
+   ". Rien de neuf sous le clocher.",
+   ", et la page se tourne.",
+   " et garde la suite pour demain.",
+   ". Vous n'en tirerez pas un mot de plus.",
+   " et vous laisse deviner le reste.",
+   ", avec un naturel très étudié.",
+   ", puis écoute passer un tram.",
+   ". Le silence vous va bien, à tous les deux.",
+   ". Revenez avec une nouvelle, ou un croissant.",
+   ", et cherche déjà quoi vous dire la prochaine fois."
+  ]
+ },
+ "gestes": {
+  "cris": [
+   "{nom} recule de trois pas, et vous regarde, vous et la lame. Surtout la lame.",
+   "{nom} lève les mains. C'est un réflexe, pas une amitié.",
+   "{nom} dit votre nom, très doucement, comme on parle à un cheval.",
+   "{nom} compte vos doigts sur la garde. Il y en a trop.",
+   "{nom} demande si la lame est vraie. La lame est vraie.",
+   "{nom} cherche un arbre plus large. Il n'y en a pas."
+  ],
+  "donne": [
+   "{nom} vous glisse une pièce, et regarde ailleurs pour ne pas vous gêner.",
+   "{nom} fouille une poche, puis l'autre, et vous donne les deux.",
+   "{nom} vous tend de quoi tenir jusqu'au soir.",
+   "{nom} donne, sans demander à quoi cela servira."
+  ],
+  "refuse": [
+   "{nom} retourne ses poches. Il en tombe un bouton.",
+   "{nom} allait justement vous demander la même chose.",
+   "{nom} secoue la tête, et le fait gentiment.",
+   "{nom} vous montre sa bourse. Elle est plus maigre que la vôtre."
+  ],
+  "passant_frappe": [
+   "{nom} tombe sur son séant, et compte des étoiles. Il y en a beaucoup.",
+   "{nom} n'avait rien fait. Cela se racontera.",
+   "{nom} voit passer trois rois. Les trois auront des comptes à rendre.",
+   "{nom} s'en souviendra plus longtemps que la bosse.",
+   "{nom} se retrouve par terre, et n'en revient pas.",
+   "{nom} cherche sa tête, puis votre nom. Les deux reviendront.",
+   "Le trottoir accueille {nom}. Toute la rue a vu.",
+   "{nom} ne dit rien. C'est mauvais signe."
+  ],
+  "paie": [
+   "{nom} paie, et retient votre visage.",
+   "{nom} vide une poche. L'autre, c'est pour l'avocat.",
+   "{nom} vous tend des pièces, une par une, sans vous quitter des yeux.",
+   "{nom} paie l'impôt. L'amitié, elle, vient de faire faillite.",
+   "{nom} demande un reçu. Vous n'avez pas de reçu."
+  ],
+  "appelle": [
+   "{nom} compose le numéro du Guet, très calmement.",
+   "{nom} donne votre signalement au Guet : « Un roi. Non, un seul. »",
+   "{nom} crie si fort que le Guet n'a pas besoin de téléphone.",
+   "{nom} appelle le Guet, qui demande si la couronne est vraie."
+  ],
+  "rit": [
+   "{nom} éclate de rire. L'impôt attendra.",
+   "{nom} vous applaudit. Ce n'était pas l'effet recherché.",
+   "{nom} cherche la caméra. Il n'y en a pas.",
+   "{nom} rit de si bon cœur que vous baissez les poings."
+  ],
+  "fuit": [
+   "{nom} s'enfuit. L'impôt n'a jamais fait courir aussi vite.",
+   "{nom} détale, et emporte un peu de votre réputation.",
+   "{nom} change de trottoir, de rue, et peut-être de ville.",
+   "{nom} prend ses jambes à son cou. Vous restez avec vos poings."
+  ],
+  "temoin": [
+   "{nom} vous a vu, la main dans la boîte à gants.",
+   "{nom} tousse, très fort, derrière vous.",
+   "{nom} vous regarde fouiller, sans cligner des yeux.",
+   "{nom} note quelque chose. Ce n'est pas une liste de courses."
+  ]
+ },
+ "confie": [
+  "{nom} vous confie son message à l'oreille, et compte sur vous.",
+  "{nom} répète son message, plus lentement. Cette fois, vous écoutez.",
+  "{nom} sourit : le message n'attendait que vous.",
+  "{nom} vous glisse son message, et ne vous en veut plus."
+ ],
+ "pas_de_pardon": [
+  "{nom} écoute votre excuse, et la range avec les autres. Il faudra plus qu'un mot.",
+  "{nom} secoue la tête. Un présent parlerait mieux que vous.",
+  "{nom} regarde votre excuse sous toutes les coutures. Elle est trop petite.",
+  "{nom} fait semblant de n'avoir rien entendu. Très bien, d'ailleurs.",
+  "{nom} compte jusqu'à dix, et recommence. Laissez passer un peu de temps.",
+  "{nom} accepte l'excuse, mais pas vous. C'est un début."
+ ],
+ "pardon": [
+  "{nom} soupire, et vous rend votre place. C'est oublié.",
+  "{nom} vous tend la main. Cette fois, pour de bon.",
+  "{nom} hausse les épaules. On ne va pas se fâcher deux fois.",
+  "{nom} vous donne un petit coup dans l'armure. Ça sonne comme un pardon."
+ ],
+ "cadeaux": {
+  "aime": [
+   "{nom} serre le cadeau, et cherche ses mots. Il n'y en a pas d'assez gros.",
+   "{nom} rougit jusqu'aux oreilles, et regarde ailleurs.",
+   "{nom} le range tout de suite, de peur que vous changiez d'avis.",
+   "{nom} vous remercie d'un regard qui vaut trois discours.",
+   "Encore un ! {nom} fait de la place, avec tendresse."
+  ],
+  "bof": [
+   "{nom} remercie poliment, et cherche où le poser.",
+   "{nom} le retourne deux fois. C'est gentil, sûrement.",
+   "{nom} sourit au cadeau, qui ne répond pas.",
+   "{nom} le glisse dans une poche déjà pleine d'attentions."
+  ],
+  "deteste": [
+   "{nom} tient le cadeau du bout des doigts, loin.",
+   "{nom} ouvre la bouche, la referme, et vous rend un merci froissé.",
+   "{nom} regarde le cadeau, puis vous, puis la sortie.",
+   "{nom} le pose par terre, avec beaucoup de politesse."
+  ]
+ },
+ "service": [
+  "{nom} glisse quelque chose dans votre gantelet, sans un mot.",
+  "{nom} vous aide, comme on respire.",
+  "{nom} fait ce qu'il faut, et regarde ailleurs.",
+  "Entre amis, on ne dit rien : {nom} le fait."
+ ],
+ "annonces": {
+  "rencontre": "{nom} : une nouvelle tête dans le livre du roi.",
+  "ami": "{nom} vous compte parmi ses amis.",
+  "frere": "{nom} est de votre parti, à la vie, à la mort.",
+  "fache": "{nom} ne veut plus vous parler.",
+  "reconcilie": "{nom} vous reparle.",
+  "message": "Un message à porter à {nom}. Il est noté dans le livre du roi, page « Gens »."
+ },
+ "services": {
+  "argent": "+ {somme}",
+  "soin": "Vous voilà remis sur pied.",
+  "ticket": "+ 1 ticket",
+  "cache": "Le Guet a perdu votre trace.",
+  "temoin": "Un délit de moins à votre casier.",
+  "manger": "+ {article}",
+  "boire": "+ {article}",
+  "habit": "+ {article}",
+  "repas": "Ça va mieux : l'estomac royal est calmé.",
+  "verre": "Ça va mieux : la soif royale est passée."
+ },
+ "nouvelles": {
+  "vol": {
+   "dit": "Le roi a décroché une arme sans passer par la caisse.",
+   "tous": -3,
+   "amis": -9,
+   "gene": true
+  },
+  "voiture": {
+   "dit": "Le roi visite les voitures garées, sans y être invité.",
+   "tous": -2,
+   "amis": -4,
+   "gene": true
+  },
+  "impot": {
+   "dit": "Le roi lève l'impôt lui-même, à la main.",
+   "tous": -5,
+   "amis": -10,
+   "gene": true
+  },
+  "coup": {
+   "dit": "Le roi a frappé quelqu'un, en pleine rue.",
+   "tous": -5,
+   "amis": -12,
+   "gene": true
+  },
+  "ecorcheurs": {
+   "dit": "Le roi a battu les Écorcheurs, à lui tout seul.",
+   "tous": 4,
+   "amis": 0,
+   "gene": false
+  },
+  "detrousse": {
+   "dit": "Les Écorcheurs ont fait les poches du roi.",
+   "tous": 2,
+   "amis": 0,
+   "gene": false
+  },
+  "prison": {
+   "dit": "Le roi est passé par le poste du Guet, menottes aux gantelets.",
+   "tous": -1,
+   "amis": 0,
+   "gene": true
+  },
+  "evasion": {
+   "dit": "Le roi a semé le Guet, en armure et en plein jour.",
+   "tous": 1,
+   "amis": 0,
+   "gene": true
+  },
+  "guignolet": {
+   "dit": "Le roi livre du guignolet sans vignette.",
+   "tous": -1,
+   "amis": 0,
+   "gene": true
+  },
+  "aumone": {
+   "dit": "Le roi tend la main aux passants.",
+   "tous": 1,
+   "amis": 0,
+   "gene": true
+  },
+  "poubelle": {
+   "dit": "Le roi fouille les poubelles. Il appelle cela « le trésor ».",
+   "tous": 0,
+   "amis": 0,
+   "gene": true
+  },
+  "malaise": {
+   "dit": "Le roi est tombé dans les pommes, en pleine rue.",
+   "tous": 3,
+   "amis": 0,
+   "gene": false
+  },
+  "chute": {
+   "dit": "Le roi est tombé de haut. Le trottoir va bien.",
+   "tous": 1,
+   "amis": 0,
+   "gene": true
+  },
+  "grimpe": {
+   "dit": "Le roi grimpe aux façades.",
+   "tous": 1,
+   "amis": 0,
+   "gene": true
+  },
+  "sommet": {
+   "dit": "Le roi est monté tout là-haut, et il en est redescendu.",
+   "tous": 2,
+   "amis": 0,
+   "gene": false
+  },
+  "papiers": {
+   "dit": "Le roi a enfin ses papiers.",
+   "tous": 2,
+   "amis": 0,
+   "gene": false
+  },
+  "clovis": {
+   "dit": "Le roi a démasqué les faux bravos de Clovis Click.",
+   "tous": 3,
+   "amis": -6,
+   "gene": false
+  },
+  "theatre": {
+   "dit": "Le roi a joué sur la scène du Grand Théâtre.",
+   "tous": 4,
+   "amis": 0,
+   "gene": false
+  },
+  "cadeau": {
+   "dit": "Le roi offre des cadeaux aux gens.",
+   "tous": 2,
+   "amis": 3,
+   "gene": false
+  },
+  "facteur": {
+   "dit": "Le roi porte les messages des uns aux autres.",
+   "tous": 3,
+   "amis": 2,
+   "gene": false
+  },
+  "fraude": {
+   "dit": "Le roi voyage sans ticket.",
+   "tous": -1,
+   "amis": 0,
+   "gene": true
+  },
+  "deguisement": {
+   "dit": "Le roi se déguise par-dessus son armure.",
+   "tous": 1,
+   "amis": 0,
+   "gene": false
+  },
+  "jumelles": {
+   "dit": "Ginette et Paulette Doublure se sont reparlé. Le roi y serait pour quelque chose.",
+   "tous": 5,
+   "amis": 6,
+   "gene": false
+  },
+  "bavard": {
+   "dit": "Le roi répète ce qu'on lui confie.",
+   "tous": -4,
+   "amis": -6,
+   "gene": true
+  }
+ },
+ "gouts": {
+  "griotte": {
+   "vol": 4,
+   "voiture": 5,
+   "evasion": 5,
+   "guignolet": 5,
+   "prison": 3,
+   "fraude": 3,
+   "impot": 2
+  },
+  "josiane": {
+   "fraude": 5,
+   "evasion": 3,
+   "voiture": -6
+  },
+  "karim": {
+   "evasion": 3
+  },
+  "bastien": {
+   "evasion": 4,
+   "grimpe": 4,
+   "sommet": 4
+  },
+  "felicie": {
+   "grimpe": 6,
+   "sommet": 6,
+   "chute": -2
+  },
+  "lucien": {
+   "poubelle": 4,
+   "aumone": 4,
+   "prison": 2
+  },
+  "pixel": {
+   "poubelle": 4,
+   "grimpe": 3,
+   "sommet": 3
+  },
+  "dede": {
+   "ecorcheurs": 6,
+   "evasion": 3,
+   "grimpe": 2
+  },
+  "kevin": {
+   "ecorcheurs": 6,
+   "evasion": 3,
+   "voiture": 2
+  },
+  "yuki": {
+   "ecorcheurs": 5,
+   "theatre": 5,
+   "sommet": 4
+  },
+  "sifflet": {
+   "evasion": -6,
+   "vol": -6,
+   "voiture": -5,
+   "impot": -7,
+   "guignolet": -5,
+   "coup": -6,
+   "fraude": -2,
+   "prison": 2,
+   "grimpe": -3
+  },
+  "jeanloup": {
+   "evasion": -4,
+   "vol": -5,
+   "voiture": -5,
+   "impot": -6,
+   "coup": -6,
+   "prison": 2
+  },
+  "edith": {
+   "evasion": -5,
+   "vol": -6,
+   "voiture": -6,
+   "impot": -6,
+   "coup": -6,
+   "fraude": -4,
+   "grimpe": -4,
+   "poubelle": -3,
+   "aumone": -2
+  },
+  "agent": {
+   "grimpe": -4,
+   "papiers": 4
+  },
+  "tampon": {
+   "papiers": 6,
+   "fraude": -4,
+   "vol": -5
+  },
+  "rosalie": {
+   "fraude": -6
+  },
+  "chef_gare": {
+   "fraude": -1
+  },
+  "aminata": {
+   "malaise": 5,
+   "coup": -8,
+   "impot": -6
+  },
+  "domitille": {
+   "cadeau": 3
+  },
+  "theodule": {
+   "impot": 3,
+   "cadeau": -1,
+   "aumone": -3
+  },
+  "gontran": {
+   "theatre": 3,
+   "papiers": 5
+  },
+  "clovis": {
+   "theatre": -5,
+   "clovis": -14
+  },
+  "snob": {
+   "poubelle": -6,
+   "aumone": -5,
+   "theatre": 4,
+   "deguisement": -4
+  },
+  "vendeuse": {
+   "deguisement": 4,
+   "poubelle": -3
+  },
+  "cornelius": {
+   "fraude": -3,
+   "vol": -6,
+   "papiers": 5
+  },
+  "directeur": {
+   "theatre": 9,
+   "deguisement": 3
+  },
+  "souffleur": {
+   "theatre": 7,
+   "bavard": -7
+  }
+ },
+ "ravis_d_etre_trahis": [
+  "mireille"
+ ],
+ "mineurs": [
+  "kevin",
+  "yuki",
+  "ado"
+ ],
+ "tutoyes": [
+  "kevin",
+  "yuki",
+  "pixel",
+  "clovis",
+  "ado"
+ ],
+ "roi_tu": {
+  "conge": [
+   "Je te laisse, le royaume m'appelle.",
+   "Je dois filer, mes genoux refroidissent.",
+   "Fort bien. Je me retire.",
+   "À te revoir, si Dieu et le tram le veulent.",
+   "Restons-en là, c'était parfait.",
+   "Je reprends ma route. Elle a changé de nom, mais c'est elle.",
+   "On m'attend. Je ne sais pas où, mais on m'attend.",
+   "Adieu. Enfin, à tantôt.",
+   "Je te rends à tes affaires.",
+   "Il se fait tard. Environ cinq siècles.",
+   "Je pars. Fais comme si j'avais du panache.",
+   "Que la journée te soit douce.",
+   "Je file, ma cape est déjà partie.",
+   "Permets que j'aille grincer plus loin.",
+   "Voilà. J'ai dit tout ce que je savais.",
+   "Je te quitte, mais lentement, c'est l'armure.",
+   "Ma statue va s'inquiéter.",
+   "Assez régné sur cette conversation.",
+   "Je m'éclipse. C'est plus dur en métal.",
+   "Bien. Un roi sait quand se taire. Depuis peu.",
+   "J'ai une ville à regarder.",
+   "Je te salue bien bas. Enfin, aussi bas que ça plie.",
+   "Garde-toi bien. Et garde-moi une place.",
+   "Je m'en vais avant de dire une bêtise."
+  ],
+  "avis": [
+   "Tu connais {nom} ?",
+   "Et {nom}, qu'en penses-tu ?",
+   "Parle-moi de {nom}.",
+   "On m'a cité {nom}. Dois-je m'inquiéter ?",
+   "{nom}, c'est quelqu'un de bien ?",
+   "Que dit-on de {nom}, par ici ?",
+   "Et {nom} ? Vous vous parlez ?",
+   "Entre nous, {nom}, tu en dis quoi ?",
+   "Quelles nouvelles de {nom} ?",
+   "Je cherche à comprendre {nom}. Aide-moi.",
+   "Si je te dis « {nom} », tu me dis ?",
+   "{nom} te connaît, je crois ?",
+   "Raconte-moi {nom}, en une phrase.",
+   "{nom}, à ton avis, ça se fréquente ?"
+  ],
+  "offrir": [
+   "J'ai quelque chose pour toi.",
+   "Permets-moi un présent.",
+   "Tends la main. N'aie crainte.",
+   "Un roi ne vient pas les mains vides.",
+   "J'ai pensé à toi. Et j'ai fouillé mon sac.",
+   "Ferme les yeux. C'est un cadeau.",
+   "Tiens. Ne me remercie pas trop fort.",
+   "Au nom de la couronne, accepte ceci.",
+   "J'ai un cadeau. Il était dans mon sac, il est à toi.",
+   "Je t'ai gardé quelque chose."
+  ],
+  "autre_cadeau": [
+   "Attends, j'ai mieux.",
+   "Non, plutôt autre chose…",
+   "Cherchons encore, au fond du sac.",
+   "Laisse-moi fouiller."
+  ],
+  "pas_de_cadeau": [
+   "Finalement, non. L'intention y était.",
+   "Rien. Oublie ce geste.",
+   "Le sac refuse. N'insistons pas.",
+   "Une autre fois. C'est promis."
+  ],
+  "excuse": [
+   "Je te demande pardon.",
+   "J'ai eu tort. C'est rare, profites-en.",
+   "Un roi s'excuse. Voilà, c'est fait.",
+   "Je regrette. Sincèrement, et en armure.",
+   "Pardonne-moi, je sors d'une longue sieste.",
+   "Je te dois des excuses. Les voici.",
+   "J'ai mal agi. Je le sais, ma cape aussi.",
+   "Faisons la paix, veux-tu ?"
+  ],
+  "nier": [
+   "Ce n'est pas moi.",
+   "Un autre homme en armure, sans doute.",
+   "On m'aura confondu avec une statue.",
+   "Pure calomnie.",
+   "Je dormais. J'ai cinq siècles de témoins.",
+   "Moi ? Jamais. Enfin, pas aujourd'hui.",
+   "Tu me confonds avec un cousin.",
+   "Je nie. Avec dignité."
+  ],
+  "avouer": [
+   "C'est bien moi.",
+   "Oui. Et je le referais.",
+   "J'avoue. Du bout du gantelet.",
+   "C'est exact, hélas.",
+   "Je plaide coupable, et décoiffé.",
+   "C'était moi. Il y avait de la buée dans le casque.",
+   "Tout est vrai. Sauf les détails.",
+   "J'en suis l'auteur."
+  ],
+  "source": [
+   "Qui te l'a dit ?",
+   "D'où tiens-tu cela ?",
+   "Je voudrais le nom du bavard.",
+   "Et qui raconte cela ?",
+   "Qui a parlé ?",
+   "De quelle bouche cela sort-il ?",
+   "Ah. Et qui s'en vante ?",
+   "Les nouvelles vont vite. Par qui ?"
+  ],
+  "passer": [
+   "Parlons d'autre chose.",
+   "Passons.",
+   "Changeons de sujet, veux-tu ?",
+   "Laissons cela.",
+   "Une histoire ancienne. Avançons.",
+   "N'en faisons pas une légende."
+  ],
+  "porter": [
+   "Je m'en charge.",
+   "Je porterai ce message.",
+   "Un roi facteur. Soit.",
+   "Compte sur moi.",
+   "Ce sera dit, et bien dit.",
+   "J'y vais. À pied, mais j'y vais."
+  ],
+  "pas_porter": [
+   "Pas cette fois.",
+   "Je ne fais pas le courrier.",
+   "Demande à un pigeon.",
+   "J'ai déjà les mains pleines. Regarde.",
+   "Une autre fois, peut-être.",
+   "Ma mémoire a cinq siècles. Ne risquons rien."
+  ],
+  "se_raviser": [
+   "Ton message, je le porte, finalement.",
+   "J'ai réfléchi : confie-moi ce message.",
+   "Ta commission tient toujours ? Donne.",
+   "Je passais justement par là-bas. Ton message ?"
+  ],
+  "secret": [
+   "Entre nous : {court} {secret}",
+   "Je ne devrais pas, mais {court} {secret}",
+   "Que cela reste ici : {court} {secret}",
+   "T'ai-je dit que {court} {secret?}",
+   "Sais-tu que {court} {secret?}",
+   "On me l'a confié : {court} {secret}"
+  ],
+  "quete": [
+   "Rappelle-moi ce que je dois faire.",
+   "Reprenons. Où en étions-nous ?",
+   "J'ai oublié ma quête. C'est l'âge.",
+   "Redis-moi l'essentiel, lentement."
+  ],
+  "bavarder": [
+   "Bavardons un instant.",
+   "Rien ne presse. Causons.",
+   "Parlons un peu, moteur coupé.",
+   "Dis-moi plutôt ce qui se raconte."
+  ]
+ }
+}

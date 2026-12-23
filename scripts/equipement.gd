@@ -10,6 +10,7 @@ const Modeles := preload("res://scripts/modeles.gd")
 const Poignee := preload("res://scripts/poignee.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Perso := preload("res://scripts/personnage.gd")
+const Repliques := preload("res://scripts/repliques.gd")
 const P := "mixamorig_"
 ## Place du ceinturon et du fourreau sur le roi debout (+X : sa gauche, +Z : devant lui).
 ## roi_gestes.py envoie la main droite au même endroit pour dégainer.
@@ -142,7 +143,7 @@ func empechement() -> String:
 	return "-" if portee == "" else interdit_ici()
 
 
-## Pourquoi l'on ne peut pas se battre ici (« - » : sans explication) ; vide si l'on peut.
+## Pourquoi l'on ne peut pas se battre ici (« - » : sans explication, sinon une rubrique de « armes ») ; vide si l'on peut.
 func interdit_ici(poings := false) -> String:
 	if histoire.occupe() or survie.get("malaise") or joueur.get("bloque") or joueur.get("assis") or joueur.get("passager") or joueur.get("camera_libre") or joueur.get("grimpe"):
 		return "-"
@@ -150,8 +151,13 @@ func interdit_ici(poings := false) -> String:
 		return "-"
 	var ou := String(histoire.interieurs.get("dedans"))
 	if ou.begins_with("commerce") or ou == "theatre":
-		return String((survie.donnees.get("armes", {}) as Dictionary).get("pas_ici_poings" if poings else "pas_ici", "-"))
+		return "pas_ici_poings" if poings else "pas_ici"
 	return ""
+
+
+func expliquer(non: String) -> void:
+	if non != "-":
+		histoire.annoncer(Repliques.phrase("armes/" + non, (survie.donnees.get("armes", {}) as Dictionary).get(non, "")), 3.5)
 
 
 func basculer() -> void:
@@ -166,8 +172,8 @@ func basculer() -> void:
 	var non := empechement()
 	if non == "":
 		_changer(true)
-	elif non != "-":
-		histoire.annoncer(non, 3.5)
+	else:
+		expliquer(non)
 
 
 ## À l'arrêt, le geste se joue en entier ; en marche, la lame change de main d'un coup.
@@ -220,9 +226,7 @@ func _trancher_l_air() -> void:
 			continue
 		if effrayer(m, "Aaah !", true) and not crie:
 			crie = true
-			var cris: Array = (survie.donnees.get("armes", {}) as Dictionary).get("cris", [])
-			if not cris.is_empty():
-				histoire.annoncer(String(cris[randi() % cris.size()]), 4.0)
+			histoire.annoncer(survie.bagarre.phrase_de(m, "cris", "armes"), 4.0)
 			histoire.reputation -= 1
 
 
@@ -239,6 +243,8 @@ func _passants_a(rayon: float) -> Array:
 ## Le passant s'éloigne en pressant le pas : à la vue de la lame, ou parce qu'un coup l'a frôlé.
 ## Faux s'il a déjà réagi à la même chose il y a peu.
 func effrayer(m: Object, cri := "!", frole := false) -> bool:
+	if m.immobile or (not frole and histoire.rumeur.ami(m.habitant)):
+		return false          # une statue ne court pas, et un ami en a vu d'autres
 	var cle := m.get_instance_id()
 	var e: Dictionary = _effrayes.get_or_add(cle, {"vu": -1.0, "frole": -1.0, "fuit": -1.0})
 	if _temps < float(e["frole" if frole else "vu"]):

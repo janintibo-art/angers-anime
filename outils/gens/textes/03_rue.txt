@@ -1,0 +1,290 @@
+@lucien | Lucien Moineau | Lucien | le monsieur au pigeon | H
+voix M3+M4 1.10 0.86
+lieux ralliement:170 maine:200 moliere:160
+heures tout
+traits bavard 7 rancune 3 coeur 7 mefiance 7 humour 7
+aime pain quignon chips
+deteste parapluie bouee
+bio Ancien facteur. A compris avant tout le monde qui dirige vraiment la ville.
+lien pixel 7 un pigeon important, il lui parle avec respect
+lien boulangere 3 la boulangère, elle finance les pigeons sans le savoir
+lien edith -2 elle a une pétition contre ses protégés
+lien placide 5 une statue, l'endroit où l'on se retrouve
+1 Restez naturel. Celui de droite, sur la gouttière, il vous a noté.
+? Chut. Répondez à voix basse, ils lisent sur les lèvres. Vous êtes avec qui ?
+- roi +1 « Avec personne. Je suis le roi. » > Ah. Le poste était pris, vous savez. Ils ont dû oublier de vous prévenir.
+- acteur +1 « Avec une troupe de théâtre. » > Une couverture parfaite. Moi, c'était « facteur ». Trente ans, ça a tenu.
+- perdu +2 « Avec moi-même, et encore. » > Bien. Très bien. Un homme seul, ils ne savent pas où se poser.
+n Lucien Moineau. Et lui, là-haut, c'est Maurice. Ne lui parlez pas en premier, il est lieutenant.
+r roi Je leur ai parlé de votre couronne. Ils veulent bien vous laisser le titre, contre la mie.
+r acteur Votre troupe de théâtre, je l'ai vérifiée. Aucun d'eux n'est un pigeon. Enfin, un doute sur le souffleur.
+r perdu Toujours seul ? Bien. Moi, ils sont dix-sept à me suivre. J'ai compté sur les ombres.
+b Asseyez-vous. Pas là, c'est leur place. Là, voilà. Non plus. Restez debout. / Vous avez remarqué ? Ils font semblant de manger. / Ah, vous. Maurice m'a dit que vous arriviez. Il a dit « crou », mais j'ai l'habitude.
+a Vous êtes des nôtres, maintenant. Ils ont cessé de viser votre épaule. / René ! J'ai levé le béret pour vous. Doucement, il y a quelqu'un dessus.
+x Je n'ai pas le droit de vous parler. Ça vient d'en haut. Du toit.
+e Que préparent-ils, ces pigeons ? > Rien. C'est ça qui est fort. Ils attendent qu'on lâche une miette, et ils ont tout leur temps. / Une ville entière qui laisse tomber son croissant à sept heures. Vous croyez que c'est un hasard ? # Les pigeons attendent. Ils ont tout leur temps.
+e Comment les avez-vous percés à jour ? > J'étais facteur. Un matin, une lettre était déjà arrivée. Sans moi. Avec une plume dessus. / Trente ans de métier, monsieur, battu par un oiseau qui marche en hochant la tête. # Ancien facteur, doublé un matin par un pigeon.
+e Et celui qui dort sur votre béret ? > Maurice ? Il surveille le béret. Au début, je l'ai pris pour une fiente. / Il a un genou fragile. On ne parle pas politique devant lui, ça lui monte dans l'aile. # Maurice dort sur son béret. Genou fragile, grade de lieutenant.
+e! Vous êtes vraiment de leur côté ? > L'hiver, je leur ouvre ma mansarde. Ils sont quarante. Je dors dans la baignoire, avec un manteau. / Je leur dis que c'est de l'espionnage. Sinon, ils auraient honte d'accepter. # Loge quarante pigeons l'hiver, et dort dans la baignoire. ~ loge quarante pigeons chez lui, l'hiver, et dort dans la baignoire.
+?2 Ils m'ont posé une question pour vous. Ils demandent ce que vous leur donneriez, si vous régniez encore.
+- pain +2 « Du pain. Sans discuter. » > Sans discuter… Maurice en a fermé un œil. L'autre, il ne le ferme jamais.
+- statue +1 « Une statue. Ils ont assez décoré la mienne. » > Une statue de pigeon, avec un petit roi dessus ? Je transmets. Ils vont adorer.
+- rien -1 « Rien. Je ne traite pas avec les volailles. » > Vous venez de dire « volailles ». Rentrez par les arcades, et gardez votre casque.
+r pain Votre promesse de pain a fait le tour des toits. Ils l'ont votée à main levée. Enfin, à patte.
+r statue Ils ont choisi la pose, pour la statue. De profil. Et ils veulent valider le petit roi.
+r rien Ils n'ont pas oublié « volailles ». Vous avez regardé votre épaule gauche, récemment ?
+v pixel Pixel ? Baissez d'un ton. On dit qu'il a refusé une gouttière place du Ralliement. Personne ne refuse ça.
+v boulangere Madame Fouace secoue sa nappe à midi. Elle croit que c'est de la propreté. C'est de la diplomatie.
+v edith Madame Palissade veut interdire les graines. Ils ont son adresse, et ils ont tout l'après-midi.
+v placide Placide, c'est leur ambassade. Regardez ses épaules. On y négocie depuis ce matin.
+s pixel Ça vient de Pixel. Je n'ai pas demandé de détails, on ne demande pas de détails à Pixel.
+s boulangere Madame Fouace l'a dit devant sa porte. J'étais derrière le palmier en pot, par hasard, avec un carnet.
+s edith C'était écrit dans une pétition de Madame Palissade. Au dos, il y avait la liste des courses.
+s placide Placide a tout vu. Il ne dit rien, mais un oiseau me l'a répété. Je veux dire, vraiment.
+f poubelle Vous fouillez les poubelles, il paraît. Très bien. Vous mangez à la même table qu'eux, ça crée des liens.
+f grimpe On vous a vu à flanc de façade. Les corniches de plus de trois mètres, c'est chez eux. Frappez avant d'entrer.
+f sommet Vous êtes monté tout en haut. Ils en ont parlé tout l'après-midi. Un sans plume, à cette altitude !
+f+ sommet Là-haut, on dit que vous avez pondu. Je ne les ai pas crus. Pas entièrement.
+f papiers Des papiers d'identité ? Avec votre photo ? Dites-moi qu'il n'y avait pas de pigeon sur le rebord.
+f evasion Le Guet vous courait après. Les pigeons vous ont vu passer sous le porche. Ils n'ont rien dit. C'est un geste.
+f aumone Vous demandez la pièce, maintenant. Penchez la tête, faites « crou », ça double la recette.
+g+ Oh. Maurice regarde ailleurs, il est ému. C'est très rare, chez un officier.
+g= Je l'inspecte d'abord. Pas de micro… pas de graine… C'est peut-être un vrai cadeau.
+g- Vous voulez les vexer ? Rangez ça. Doucement. Souriez à la gouttière.
+gm Votre cadeau, je l'ai montré aux autres. Ils ont marché en rond autour pendant une heure. C'est une ovation.
+t Ce que vous m'avez fait, Maurice l'a vu. Et Maurice, il a de la famille à l'aéroport.
+p On efface. Je le leur dirai ce soir, au pain dur.
+h couronne_galette Une couronne en carton ! Avec des miettes au fond ! Vous êtes fou, ils vont vous élire.
+m nuit La nuit, ils ne dorment pas. Ils roucoulent les comptes de la journée.
+z manger:quignon Prenez ce quignon. J'ai demandé la permission, et ils ont dit de vous donner le gros bout.
+z2 Encore un quignon. Ne remerciez pas, regardez ailleurs, et mâchez comme si de rien n'était.
+c pixel Vous connaissez Pixel, non ? Dites-lui que Maurice a donné sa parole, pour la corniche de la poste. = « Maurice a donné sa parole, pour la corniche de la poste. » > La parole de Maurice ? Tu sais ce que ça vaut, la parole de Maurice ? Trois miettes et un gravier. / Dis-lui que je prends. Mais c'est moi qui garde le côté soleil. < Le côté soleil ? Il est dur en affaires. C'est pour ça qu'ils le craignent.
+w Vous m'avez dit une chose, et ils vous ont entendu en dire une autre. Ils ont des oreilles de chaque côté de la tête.
+tr Tout le quartier sait que je dors dans la baignoire. Les pigeons aussi. Maintenant, ils savent que c'était par gentillesse.
+cf La baignoire, personne n'en parle. Même sous la pluie, même devant du pain, vous avez tenu. Respect.
+sr Moins fort ! Il y en a un juste au-dessus. Voilà, il prend note. C'est trop tard pour cette personne-là.
+ni Ce n'était pas vous. Ils ont pourtant fait un croquis, avec les pattes. On vous reconnaît surtout au casque.
+av Vous avouez en plein air, sous une corniche. Vous avez du cran, ou vous n'écoutez rien de ce que je dis.
+fl « Vous voyez ce que personne ne voit, Lucien. » > C'est une question de cou. Il faut savoir le tourner sans bouger les épaules.
+tq « Celui-là, c'est un moineau. Il est aussi dans le coup ? » > Lui ? C'est un stagiaire. Ne le regardez pas, il rougit.
+d Partez en marchant normalement. Pas comme ça. Comme quelqu'un qui n'a pas de pain. / Bon vent. C'est ce qu'ils disent, et chez eux, ça veut dire quelque chose. / Je dois y aller, Maurice s'engourdit.
+o placide Rien à signaler, Placide ? / Un sur la tête. Deux sur le bras. Tout est calme.
+o edith Ne criez pas, madame. Ils notent. / Moi aussi, je note. J'en suis à trois cahiers.
+
+@placide | Placide Marbre | Placide | la statue qui cligne des yeux | H
+voix M1+M3 1.22 0.98
+lieux ralliement:130 theatre:120 cathedrale:120
+heures jour
+traits bavard 2 rancune 5 coeur 6 mefiance 4 humour 8
+aime ecu eau couronne_fleurs
+deteste parapluie nez_rouge pancarte
+bio Statue vivante. Sait rester immobile, et le raconte volontiers.
+lien barnabe 4 un tuba enthousiaste, juste devant lui
+lien lucien 5 un ami, il lui parle surtout des pigeons
+lien clovis -5 il l'a pris pour un vrai banc
+1 Je n'ai pas bougé. Si on vous demande, je n'ai pas bougé.
+? Question professionnelle, sans remuer les lèvres. Vous aussi, vous êtes statue ?
+- roi +1 « J'en ai une. Un peu plus bas, sur le boulevard. » > La vôtre ? C'est une vraie, en bronze. Elle est excellente. Quelle tenue. Aucune pause en cent soixante-dix ans.
+- acteur +2 « Non, comédien. » > Un métier de nerveux. Vous bougez tout le temps, vous parlez… Et le public, il suit ?
+- perdu +1 « Je suis juste resté planté là. » > C'est comme ça que tout le monde commence.
+n Placide Marbre. Pardonnez-moi si je ne vous serre pas la main, je suis payé pour l'inverse.
+r roi Je suis allé voir votre statue, mon jour de repos. Nous n'avons pas bougé pendant une heure. Très belle rencontre.
+r acteur J'ai essayé de jouer la comédie, comme vous. J'ai cligné au mauvais moment. Tout le public a crié.
+r perdu Vous êtes encore planté quelque part ? Pliez un peu les genoux, sinon ça lâche vers onze heures.
+b Ne vous arrêtez pas. Ou alors faites comme si vous me regardiez. Voilà, parfait. / Un peu à gauche, vous me faites de l'ombre. J'en suis à ma troisième teinte de gris. / Bonjour. J'ai mis une minute à le décider.
+a Vous. Je souris. Ça se verra dans dix minutes. / Mon ami. J'ai failli tourner la tête. J'ai eu peur pour ma carrière.
+x …
+e Comment tient-on si longtemps sans bouger ? > On pense à quelque chose de lourd. Une armoire. Une réunion de famille. / Moi, je pense à mon beau-frère. Je peux tenir jusqu'à dimanche. # Tient la pose en pensant à son beau-frère.
+e Et si le nez vous démange ? > Une fois, une mouche. Onze heures vingt, un samedi. Elle est restée jusqu'à midi. / Je l'ai revue la semaine suivante. Elle avait amené quelqu'un. # A tenu quarante minutes face à une mouche.
+e Pourquoi avoir choisi d'être une statue ? > J'étais vendeur de chaussures. Un jour, on m'a rangé. Je n'ai rien dit. / Je me suis aperçu que, sur l'étagère, on me regardait enfin. # Ancien vendeur de chaussures, rangé un jour par erreur.
+e! Vous ne bougez vraiment jamais ? > Si. Le mardi soir. Je danse le rock, à Trélazé. Très mal, et beaucoup. / Si le public l'apprend, on ne me croira plus jamais immobile. # Danse le rock le mardi soir, à Trélazé. ~ danse le rock tous les mardis soir, à Trélazé.
+?2 On me propose un rôle ailleurs. Un an, sur une fontaine, à Tours. Vous iriez ?
+- partir +1 « Allez-y. Il faut voir du pays, même de loin. » > Voir du pays sans bouger. C'est bien trouvé. Je vais y réfléchir jusqu'au printemps.
+- rester +3 « Restez. La place serait vide, sans vous. » > … Vous venez de faire couler mon maquillage. Un kilo de poudre.
+- eau 0 « Une fontaine ? Vous savez nager debout ? » > Le contrat dit « jets intermittents ». Je me méfie du mot « intermittents ».
+r partir J'ai étudié votre idée de partir. J'ai fait un pas. J'ai trouvé que ça suffisait.
+r rester J'ai refusé la fontaine, à cause de vous. Ils ont pris un triton. Il ne tiendra pas l'hiver.
+r eau J'ai demandé, pour les jets intermittents. C'est toutes les douze secondes. Vous m'avez sauvé la vie.
+v barnabe Barnabé me joue du tuba dans le ventre. Je vibre. Les gens applaudissent la statue qui vibre.
+v lucien Lucien me présente ses pigeons un par un. J'en ai trois que je n'ai pas choisis.
+v clovis Clovis Click s'est assis sur moi, une fois. Pour refaire sa mèche. J'étais un banc, dans sa vidéo.
+s barnabe Barnabé l'a joué au tuba, avec les paroles. J'étais au premier rang, forcément.
+s lucien Lucien me l'a chuchoté dans l'oreille. Il croyait parler au pigeon.
+s clovis Clovis l'a raconté à son téléphone, devant moi. Les gens ne se méfient pas du mobilier.
+f deguisement Vous changez de costume toutes les heures. Moi, il me faut deux jours et une éponge.
+f coup J'étais là, quand vous avez frappé cet homme. J'ai eu envie de réagir. J'ai pensé très fort au mot « halte ».
+f aumone Vous demandez la pièce en parlant. Quel travail. Essayez immobile, le bras tendu : ils croient que c'est de l'art.
+f clovis Le grand Clovis est tombé. J'ai applaudi. Une fois. D'une main. À l'intérieur.
+f grimpe On me dit que vous grimpez aux statues. Prévenez, simplement. Je me préparerai.
+f impot Vous avez vidé les poches d'un passant, devant moi. Et vous avez laissé mon chapeau. J'ai apprécié.
+g+ Posez-le là, dans la main. Fermez les doigts. Voilà. Maintenant, tout le monde croira qu'il a été sculpté.
+g= Merci. Je le regarderai quand on m'aura rentré.
+g- Vous venez de déposer ça sur un monument historique. Reprenez-le discrètement.
+gm Je tiens toujours votre cadeau. Par habitude. Je ne sais plus lequel de mes doigts est le mien.
+t Vous m'avez fait du tort. Je n'ai pas bronché, mais notez bien que c'était par conscience professionnelle.
+p Je vous pardonne. Le cœur aussi a droit à une pause.
+h pancarte « Roi disponible. » Vous avez une pancarte et vous bougez. Choisissez un métier.
+m pluie La pluie, c'est mon ennemie. Dans dix minutes, je serai un monsieur en pyjama gris.
+z argent Prenez la moitié du chapeau. Les gens m'ont donné double, ils nous croyaient ensemble.
+z2 Reprenez dans le chapeau. Pas les boutons, je les garde pour une amie couturière.
+c lucien Pouvez-vous dire à Lucien que le pigeon du bras gauche s'est endormi ? Je n'ose plus respirer. = « Le pigeon du bras gauche s'est endormi. » > Endormi ? En service ? C'est Bernadette. / Dites à Placide de ne pas bouger. Enfin… de continuer. < Elle s'appelle Bernadette ? Bon. C'est différent, quand on se connaît.
+w Je suis resté au même endroit toute la journée. Votre histoire, elle, a beaucoup bougé.
+tr « Danse-nous un rock ! » Ils me l'ont crié tout l'après-midi. J'ai tenu. Puis ils ont mis la musique.
+cf Personne ne m'a parlé de Trélazé. Vous savez vous taire. Vous n'avez jamais pensé à la pierre ?
+sr On me dit tout, vous savez. On me prend pour un mur. J'en sais assez pour écrouler la place.
+ni Ce n'était pas vous. Je veux bien. Mais j'étais en face, les yeux ouverts, sans cligner.
+av Un aveu. Je hoche la tête. Regardez bien, ça va prendre un moment.
+fl « On jurerait du vrai marbre. » > Ne me faites pas rosir. Ça se verrait, et ça se paie en poudre.
+tq « Attention, un pigeon ! » > Je sais. Je le sens depuis dix heures du matin.
+d Partez le premier. Moi, forcément… / Au revoir. Je lève la main. Ne m'attendez pas. / Vous me trouverez ici. C'est l'avantage.
+o clovis Il est passé, l'homme en armure ? / Oh mon Dieu, le banc parle.
+
+@edith | Édith Palissade | Édith | la dame au mégaphone | F
+voix F1+F5 0.94 0.92
+lieux mairie:150 foch:160 lices:150
+heures jour
+traits bavard 7 rancune 7 coeur 4 mefiance 6 humour 3
+aime livre cafe parapluie
+deteste guignolet chips autoradio nez_rouge
+bio Présidente de onze associations. Contre.
+lien sifflet 5 la Brigadière, elle lui écrit deux fois par semaine
+lien barnabe -4 son voisin du dessus, avec tuba
+lien lucien -3 il nourrit des pigeons, elle a des preuves
+lien gontran 1 un élu, il a signé pour et contre le même jour
+lien tampon 6 la seule administration qui réponde, par un refus
+1 Vous là-bas ! Est-ce que vous êtes autorisé à briller comme ça sur la voie publique ?
+? Je dois mettre une profession sur ma feuille de signalement. Vous êtes ?
+- roi 0 « Roi. » > Roi. Je note « sans emploi ». Avez-vous été élu ? Non ? Alors signez ici, contre vous-même.
+- acteur +1 « Comédien, madame. » > Intermittent, donc bruyant par périodes. Je note les horaires.
+- perdu +1 « J'habite un peu partout. » > Partout ? Vous êtes donc concerné par toutes mes pétitions. Prenez le stylo.
+n Édith Palissade. Présidente de l'association des riverains, de l'association des voisins, et de celle contre les associations.
+r roi J'ai lancé une pétition pour l'abolition de la monarchie. On m'a dit que c'était fait. Sans me consulter.
+r acteur J'ai noté vos horaires de comédien. Hier, vous avez été silencieux de neuf à dix. Continuez.
+r perdu Vous habitez toujours partout ? J'ai reçu douze plaintes contre vous, toutes de moi.
+b Vous tombez bien, il me manque une signature. Contre quoi ? Signez d'abord. / Bonjour. C'est un constat, pas une approbation. / Tiens, vos semelles ont changé de bruit. J'ai un relevé.
+a René ! Je vous ai mis sur ma liste. La courte. Celle des gens que je tolère. / Ah, vous. J'ai fait une exception dans le règlement. Elle porte votre nom.
+x Je ne vous dis pas bonjour, et j'ai quarante signatures qui me soutiennent.
+e Contre quoi luttez-vous, exactement ? > Le bruit, les pigeons, les vélos, les gens qui s'arrêtent, et ceux qui ne s'arrêtent pas. / Le mois dernier, j'ai fait interdire un écho. # A fait interdire un écho.
+e Et cette pétition contre le tuba ? > Quarante-deux signatures, dont deux de lui. Il a même mis un cœur. / Comment voulez-vous combattre un homme qui signe contre lui-même en souriant ? # Le joueur de tuba a signé deux fois sa pétition, avec un cœur.
+e Vous reste-t-il un combat à mener ? > J'ai gagné contre le banc. Ils l'ont retiré. Maintenant, je n'ai plus d'endroit où m'asseoir pour surveiller. / J'ai donc lancé une pétition pour le remettre. Je suis très partagée. # A fait retirer un banc, puis a demandé qu'on le remette.
+e! Qu'arrive-t-il, quand il n'y a plus de bruit ? > Le dimanche, il répète chez son cousin. L'immeuble est silencieux. J'ai horreur de ça. / J'enregistre le tuba en semaine. Pour les preuves. Et je le repasse le dimanche. Pour les preuves. # Écoute le tuba enregistré, le dimanche. ~ écoute en cachette des enregistrements du tuba, le dimanche.
+?2 Soyez franc. Qu'est-ce qui dérange le plus, dans cette rue ?
+- pave +1 « Les pavés, madame. Ils tutoient mes chevilles. » > Les pavés ! Exact. Je les ai signalés un par un. J'en suis au six cent douzième.
+- vous -2 « Vous et votre mégaphone, madame. » > Ce mégaphone est déclaré, homologué, et réglé sur « courtois ». Voulez-vous entendre « contrarié » ?
+- silence +2 « Le silence. On s'y entend vieillir. » > … Oui. Enfin, non. Ce n'est pas dans mes statuts. Passons.
+r pave Six cent trente pavés, grâce à vous. J'ai trouvé un complice, au numéro six cent vingt et un. Un pavé qui bouge.
+r vous J'ai baissé le mégaphone d'un cran, depuis votre remarque. Personne ne l'a remarqué. Je vais le remonter.
+r silence J'ai repensé à ce que vous disiez du silence. J'ai laissé la radio allumée. Contre le règlement. Le mien.
+v sifflet La Brigadière me répond toujours : « Nous étudions votre courrier. » Je sais qu'elle s'en sert pour caler la cafetière.
+v barnabe Monsieur Cuivre joue du tuba au-dessus de ma tête. Il croit que je tape au plafond pour battre la mesure.
+v lucien Monsieur Moineau a donné un nom à chaque pigeon. J'ai porté plainte contre trois d'entre eux, nommément.
+v gontran Monsieur Girouette m'a promis d'agir vite. Il est parti dans un sens, puis il est revenu.
+v tampon Madame Tampon a refusé tous mes dossiers, avec un motif précis. C'est la seule personne qui me lise.
+s sifflet La Brigadière me l'a confirmé par courrier. Enfin, elle ne l'a pas démenti par courrier.
+s barnabe Mon voisin l'a hurlé dans l'escalier. J'ai l'heure et le nombre de décibels.
+s lucien Je l'ai lu sur le visage de Monsieur Moineau. Et sur celui de son pigeon.
+s gontran C'est Monsieur Girouette qui me l'a dit, avant de le démentir, en se serrant la main.
+s tampon C'est passé par Madame Tampon. Refusé, tamponné, donc authentique.
+f impot Vous détroussez les passants en appelant cela un impôt ! J'ai lancé une pétition. Les victimes ont signé de l'autre main.
+f grimpe Vous marchez sur les façades ! Il y a des trottoirs pour ça, monsieur, et je me suis battue pour leur largeur.
+f voiture Vous avez fouillé une voiture qui n'était pas à vous. Et elle était mal garée. Je ne sais pas ce qui m'a fait le plus mal.
+f guignolet Du guignolet, sur la voie publique ! Il y a un arrêté. Je le sais, je l'ai demandé, relu et apporté.
+f prison On vous a enfermé. J'ai dormi comme un nouveau-né. Puis j'ai entendu dire que vous chantiez dans la cellule.
+f coup Vous frappez les gens sans prévenir le voisinage. Le minimum, c'est un mot dans l'ascenseur.
+g+ Pour moi ? Sans contrepartie ? Je vais devoir créer une association pour ça.
+g= Merci. Je vérifie seulement que ce n'est ni sonore ni volant.
+g- Ceci est exactement l'objet de ma pétition numéro neuf.
+gm Votre cadeau est sur mon buffet. J'ai fait circuler une feuille : quatre voix pour, une contre. La mienne, par principe.
+t J'ai ouvert un dossier à votre nom. Vert, avec élastique. L'élastique est déjà fatigué.
+p Je retire ma plainte. Je garde l'élastique, il a pris un pli.
+h nez_rouge Un nez rouge sur la voie publique. C'est une manifestation non déclarée, monsieur. À une seule personne, mais tout de même.
+m nuit Vingt-deux heures passées ! Vos éperons font quarante-huit décibels. J'ai l'appareil sur moi.
+z temoin J'ai lancé une pétition pour qu'on vous oublie, au Guet. Douze signatures. Ils ont classé, de peur que je revienne.
+z2 Deuxième pétition en votre faveur. Je ne me reconnais pas. J'ai failli signer contre.
+c barnabe Dites à Monsieur Cuivre qu'il a joué trois minutes de moins, hier. Le règlement, c'est le règlement. = « Madame Palissade a noté trois minutes de moins, hier. » > Trois minutes ? Elle les a comptées ! Quelle oreille, cette femme ! Quelle fidélité ! / Dites-lui que je les lui rends ce soir. Avec les intérêts ! < Avec les intérêts ? Mon Dieu. Bon. J'aurai de quoi écrire, au moins.
+w Vous signez une version ici, une autre là-bas. J'ai comparé les deux. Au feutre, en deux couleurs.
+tr On m'a offert un disque de tuba. Emballé. Avec un nœud. Je sais exactement qui a parlé.
+cf Rien n'a filtré, pour mes dimanches. J'ai cherché une fuite partout. Vous êtes étanche. C'est rare, dans cet immeuble.
+sr Je ne veux pas le savoir. Par écrit, si possible, et signé.
+ni Vous contestez. Très bien. J'ai la date, le lieu, l'heure et le bruit que ça a fait.
+av Il avoue sans qu'on ait eu besoin d'une réunion ! Cela va faire un vide dans mon jeudi.
+fl « Sans vous, cette ville ferait n'importe quoi. » > Elle le fait quand même. Mais elle le fait moins fort.
+tq « Avez-vous une pétition contre les pétitions ? » > Naturellement. Elle marche très bien. J'ai dû voter contre.
+d Je vous laisse. Quelqu'un rit, rue Bressigny. / Circulez. Non, pas si vite. Voilà. / Bonne journée, dans les limites du raisonnable.
+o gontran Vous êtes pour ou contre ce roi, enfin ? / Absolument.
+o barnabe Votre tuba a traversé mon plafond, Monsieur Cuivre. / Il est entier ? Ouf. J'y tiens beaucoup.
+o lucien C'est vous, les miettes ? J'ai des photos. / Vous avez pris leur bon profil, j'espère ?
+
+@gontran | Gontran Girouette | Gontran | le monsieur à l'écharpe tricolore | H
+voix M2+M4 0.98 0.94
+lieux mairie:150 foch:160 ralliement:150
+heures jour
+traits bavard 8 rancune 1 coeur 5 mefiance 3 humour 3
+aime couronne_galette echarpe quernon bouquet
+deteste gps pissenlit
+bio Élu. A des convictions très fortes, il en change souvent.
+lien mireille 4 il lui confie des secrets pour qu'ils se sachent
+lien edith 2 onze associations, donc onze électrices
+lien snob 5 un ami influent, on ne sait pas dans quel domaine
+lien perrine 3 il soutient son dragon, sous réserve d'un sondage
+1 Mon cher ami ! Comme on se retrouve ! Nous ne nous connaissons pas, mais cela ne doit pas nous arrêter.
+? Dites-moi tout : vous représentez quelle tranche de la population ?
+- roi +1 « La monarchie. » > La monarchie ! Vous savez que j'y ai toujours été très favorable. Avec un bon référendum.
+- acteur +1 « Les artistes. » > La culture ! Mon grand combat. Depuis à l'instant.
+- perdu +2 « Les indécis, je crois. » > Les indécis ! Mais c'est ma famille, monsieur ! C'est toute ma vie !
+n Gontran Girouette. Retenez bien ce nom, ou l'autre, je serai peut-être sur deux listes.
+r roi J'ai parlé de la monarchie à mon parti. Ils m'ont changé de parti. Je suis ravi.
+r acteur J'ai prononcé un discours sur les artistes, grâce à vous. J'ai cité votre œuvre. Quelle est votre œuvre ?
+r perdu J'ai fondé le Rassemblement des indécis. On n'arrive pas à fixer la date de la réunion.
+b Quel plaisir ! Ou quelle surprise ! Je vous laisse choisir. / Mon cher concitoyen, vous avez une mine superbe. Et si ce n'est pas le cas, j'en prends l'engagement. / Vous ici ! Et moi aussi ! Voilà une convergence.
+a Sire ! Vous êtes le seul homme avec qui je sois d'accord deux jours de suite. / Mon ami ! Je le dis sans sondage !
+x Je n'ai jamais entendu parler de vous. C'est ma position, et j'en changerai lundi.
+e Quel est donc votre programme ? > Plus de ce que les gens veulent, moins de ce qu'ils ne veulent pas. Tout est dans le détail, et je n'ai pas le détail. / Mon slogan, c'était « Tout droit ! ». L'imprimeur a mis une flèche qui tourne. # Son slogan : « Tout droit ! », avec une flèche qui tourne.
+e N'avez-vous jamais eu d'avis à vous ? > Une fois, en mille neuf cent quatre-vingt-douze. Sur les frites. J'ai perdu onze voix, dont ma tante. / Depuis, je dis que la pomme de terre est un débat. # A eu un avis, une fois, sur les frites. Onze voix perdues.
+e Comment décidez-vous, quand il le faut ? > J'attends que deux personnes se disputent, et je serre la main de celle qui parle en dernier. / Un jour, c'était un perroquet. J'ai tenu ma promesse. Il a eu sa piste cyclable. # A offert une piste cyclable à un perroquet.
+e! Pour qui avez-vous voté, la dernière fois ? > Pour mon adversaire. Il avait une bonne tête, et son programme était clair. / Il a gagné d'une voix. Je vous en supplie, gardez-le pour vous. # A voté pour son adversaire, qui a gagné d'une voix. ~ a voté pour son propre adversaire, qui a gagné d'une voix.
+?2 Vous qui connaissez le peuple. Faut-il plus de places de parking, ou moins ?
+- plus +1 « Plus. Mon cheval tourne depuis ce matin. » > Plus ! C'est ce que je crie depuis toujours, à partir de maintenant.
+- moins +1 « Moins. Qu'on rende les rues aux gens. » > Moins ! Exactement ! Je l'ai pensé si fort que vous l'avez entendu.
+- douves +3 « Remplacez-les par des douves. » > Des douves ! Écologique, historique, et ça règle le stationnement. Je tiens mon mandat !
+r plus J'ai annoncé plus de parkings, selon vos conseils. Un monsieur a crié. J'ai annoncé moins de monsieur.
+r moins J'ai promis moins de places, comme vous me l'aviez soufflé. On a crevé mes pneus. Je n'avais plus de place non plus.
+r douves Vos douves ont fait dix-sept pour cent dans mon entourage. Les canards sont à cent pour cent. C'est un socle.
+v mireille Madame Potin est la voix du peuple. Elle est aussi son oreille, et parfois son imagination.
+v edith Madame Palissade est contre. Moi aussi, je l'ai signé. J'ai également signé l'autre feuille.
+v snob Hippolyte est un homme d'une grande hauteur de vue. Il ne m'a jamais regardé dans les yeux.
+v perrine Le dragon de Madame Colombage, je le soutiens. S'il est populaire. Est-ce qu'il est populaire ?
+s mireille Madame Potin me l'a dit en confidence. J'ai aussitôt convoqué la presse.
+s edith C'était dans une pétition d'Édith Palissade. J'ai signé avant de lire, je lis toujours après.
+s snob Hippolyte l'a dit à quelqu'un d'important, et j'étais juste derrière.
+s perrine C'est Madame Colombage qui me l'a raconté. Avec un évêque dedans. J'ai retiré l'évêque, il votait mal.
+f impot Vous levez un impôt à la main ! Sans vote, sans affiche, sans ennemi ! Apprenez-moi.
+f clovis Clovis Click est fini. J'ai toujours été contre lui. Effacez la photo, voulez-vous ?
+f prison La prison ! Beaucoup de grands hommes y sont passés. C'est excellent pour les mémoires.
+f papiers Vous avez une carte d'identité ! Donc vous votez ! Mon cher, mon très cher, asseyez-vous.
+f aumone Vous demandez de l'argent aux gens, dans la rue, avec le sourire. Il n'y a que l'affiche qui nous sépare.
+f bavard Vous avez laissé fuiter un secret. En politique, on appelle ça une stratégie.
+g+ Un cadeau ! Officiellement, je le refuse. Officieusement, tenez-le bien droit, qu'on voie l'étiquette.
+g= Je le reçois avec une émotion que je définirai plus tard.
+g- Ah. Je le transmettrai à mes adversaires, avec vos amitiés.
+gm J'ai posé avec votre cadeau en couverture du bulletin municipal. Page neuf, sous les horaires de la déchetterie.
+t Sachez que j'ai condamné vos agissements. Fermement. Puis moins fermement, il y avait du monde.
+p Tournons la page ! Je ne sais plus laquelle, mais tournons-la ensemble.
+h echarpe Une écharpe ! De quel club ? Aucune importance, c'est mon préféré.
+m pluie Il pleut. Je suis contre. Sauf auprès des agriculteurs.
+z argent Prenez ceci. C'est une subvention. Vous êtes désormais une association de défense de vous-même.
+z2 Votre subvention est reconduite. Dites simplement partout que je suis grand.
+c edith Assurez Madame Palissade de mon soutien total. Et si elle demande à quoi, dites « oui ». = « Gontran Girouette vous assure de son soutien total. » > Son soutien à quoi ? « Oui » ? / Dites-lui que je prends. J'ai onze associations et zéro élu, je ne vais pas faire la difficile. < Elle accepte ? Formidable. À quoi ai-je dit oui, au juste ?
+w Vous dites blanc aux uns et noir aux autres. Monsieur, il vous manque une écharpe et vous me remplacez.
+tr La ville entière sait que j'ai voté pour l'autre. Mon adversaire m'a envoyé des fleurs. Elles étaient très bien.
+cf Personne ne sait, pour mon bulletin. Vous feriez un excellent élu. Enfin, un mauvais : vous tenez parole.
+sr Restons vagues. Si vous précisez, je serai obligé d'avoir une opinion.
+ni Vous démentez. Bien. Il faut toujours démentir, cela laisse deux jours.
+av Un aveu ! En public ! Mais personne ne fait ça, voyons. Asseyez-vous, buvez quelque chose.
+fl « Vous avez la prestance d'un grand homme d'État. » > D'État, ou de département ? Ne répondez pas tout de suite, je préfère espérer.
+tq « Et demain, vous penserez quoi ? » > Cela dépend. Qui est-ce que je vois, demain ?
+d Je vous laisse, il y a une main à serrer, là-bas, et elle s'éloigne. / Au revoir ! Votez ! Pour qui vous voulez, mais appelez-moi avant. / Je pars à gauche. Ou à droite. Suivez-moi des yeux.
+o snob On dit que le roi est populaire. Je devrais l'aimer, non ? / N'allez pas si loin. Saluez-le, et essuyez-vous la main.
+o edith J'ai signé votre pétition, madame la présidente ! / Et celle d'en face aussi. J'ai comparé les encres.
+o mireille C'est confidentiel, Madame Potin. Vous le dites à combien de gens ? / Quarante. Quarante-cinq, si c'est urgent.
+o perrine Il est de quelle couleur, politiquement, votre dragon ? / Vert. Il devient rouge quand on tarde à payer.

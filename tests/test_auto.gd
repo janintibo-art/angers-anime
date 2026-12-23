@@ -21,7 +21,7 @@ func _ready() -> void:
 			or OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--tactile-seul")
 			or OS.get_cmdline_user_args().has("--transports-seuls") or OS.get_cmdline_user_args().has("--sud-seul")
 			or OS.get_cmdline_user_args().has("--escalade-seule") or OS.get_cmdline_user_args().has("--image-seule")
-			or OS.get_cmdline_user_args().has("--menus-seuls"))
+			or OS.get_cmdline_user_args().has("--menus-seuls") or OS.get_cmdline_user_args().has("--gens-seuls"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
 	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
@@ -79,6 +79,12 @@ func _ready() -> void:
 		return
 	if args.has("--menus-seuls"):
 		await load("res://tests/test_menus.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--gens-seuls"):
+		await load("res://tests/test_gens.gd").new().lancer(self, await _attendre_histoire())
 		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
@@ -1234,7 +1240,7 @@ func _test_survie(h: Node) -> void:
 	s.faim = 40.0
 	_verifier(s.acheter("pain") and s.consommer("pain") and s.faim > 60.0 and not s.sac.has("pain"), "le repas ne nourrit pas")
 	s.fouiller(Vector3(1, 0, 1))
-	_verifier(s.fouiller(Vector3(1, 0, 1)) == String(s.donnees["poubelle"]["deja"]), "une poubelle se vide sans fin")
+	_verifier(s.fouiller(Vector3(1, 0, 1)) in s.donnees["poubelle"]["deja"], "une poubelle se vide sans fin")
 	# La manche : sur beaucoup de passants, il y a des dons, et jamais deux fois de suite le même.
 	var avant: int = s.argent
 	var p0 = null
@@ -1363,7 +1369,7 @@ func _captures_rue(h: Node) -> void:
 	s.faim = 12.0
 	s.energie = 15.0
 	await _aller(h.lieux["reveil"], 0.0, 20)
-	h.annoncer(String(s.donnees["alertes"]["faim"]), 9.0)
+	h.annoncer(String(s.donnees["alertes"]["faim"][0]), 9.0)
 	await get_tree().create_timer(0.6).timeout
 	await _image("39_alerte")
 
@@ -1698,7 +1704,7 @@ func _test_voitures(h: Node) -> void:
 	var rien: bool = h.bandeau.text in s.donnees["voiture"]["rien"]
 	_verifier(not l.en_cours() and (rien or s.argent + s.sac.size() * 1000 != bourse or h.bandeau.text.contains("Trouvé")), "fouiller la voiture ne donne rien (%s)" % h.bandeau.text)
 	h.agir()
-	_verifier(h.bandeau.text == String(s.donnees["voiture"]["deja"]), "la même voiture se fouille sans fin")
+	_verifier(h.bandeau.text in s.donnees["voiture"]["deja"], "la même voiture se fouille sans fin")
 	l._voitures.clear()
 	var delits: int = l.delits
 	h.agir()

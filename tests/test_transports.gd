@@ -449,6 +449,8 @@ func _gare() -> void:
 			if not h.curiosite.is_empty() and h.curiosite[0] == c[0]:
 				ok = true
 				break
+		if not ok and c[0] == "banc" and h.habitants.en_ville.values().any(func(m) -> bool: return m.noeud.global_position.distance_to(ou) < 1.5):
+			continue         # un voyageur y est assis
 		t._verifier(ok, "gare : %s inaccessible en %s" % [c[0], ou])
 		if ok and not vues.has(c[0]):
 			vues[c[0]] = true
@@ -469,7 +471,8 @@ func _gare() -> void:
 	t._verifier(bord != Vector3.INF, "on n'approche pas du train")
 	await _poser_le_roi(bord)
 	t._verifier(not h.curiosite.is_empty() and h.curiosite[0] == "train" and h.agir(), "le train n'est pas proposé : %s" % [h.curiosite])
-	# Les haut-parleurs.
+	# Les haut-parleurs, une fois que le roi se tait (sa voix dure de vraies secondes, l'essai court plus vite).
+	Sons.taire()
 	tr_._annonce_gare = 0.1
 	t._verifier(await _jusqu_a(func(): return h.bandeau.text.begins_with("Voix de la gare"), 14.0), "les haut-parleurs se taisent (bandeau %s « %s », voix %s, à %.0f m)" % [h.bandeau.modulate.a, h.bandeau.text, Sons.parle(), gare.distance_au_quai(joueur.global_position)])
 

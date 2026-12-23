@@ -110,6 +110,8 @@ func replique(qui: String, r: Dictionary) -> void:
 		a.parle = true
 		a.humeur = String(r.get("humeur", humeur_de(texte)))
 		var geste := String(r.get("geste", MAINS[absi(hash(texte)) % MAINS.size()] if texte.length() > 28 else ""))
+		if a.pose == "assis":
+			geste = ""           # on ne se lève pas de son banc pour parler avec les mains
 		a.reste = clampf(texte.length() / 15.0, 1.0, 9.0)
 		if geste != "":
 			_faire(a, geste, a.reste)
@@ -118,6 +120,16 @@ func replique(qui: String, r: Dictionary) -> void:
 		Perso.expression(m, a.humeur)
 		if r.get("humeur", "") in EXCLAMEES:
 			Effets.signe(m, Effets.SIGNE_DE[a.humeur])
+
+
+## Plus rien à dire : un petit signe, et chacun reprend sa route. `m` : le passant, si c'en est un.
+func faire_un_signe(modele: Node3D, m: Object = null) -> void:
+	var geste := String(["saluer", "hausser", "content", "col"].pick_random())
+	Perso.emotion(modele, "gaie", 2.5)
+	if m == null:
+		_faire(_acteur(modele), geste, 2.0)
+	elif not m.immobile:
+		_arreter(m, geste)
 
 
 func se_taire() -> void:
@@ -220,7 +232,7 @@ func _regards() -> void:
 
 ## Un roi dans la rue, ce n'est pas tous les jours.
 func _remarquer(m: Object, distance: float) -> void:
-	if distance > 4.5 or m.pause > 0.0 or _temps < float(_remarque.get(m, 0.0)):
+	if distance > 4.5 or m.pause > 0.0 or m.habitant != "" or _temps < float(_remarque.get(m, 0.0)):       # les habitants ont leur salut à eux
 		return
 	_remarque[m] = _temps + alea.randf_range(25.0, 55.0)
 	var de := alea.randf()

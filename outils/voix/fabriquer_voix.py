@@ -106,11 +106,8 @@ def repliques(projet):
     vues = []
     for dial in d.get("dialogues", {}).values():
         for n in dial.get("noeuds", {}).values():
-            qui, texte = n.get("qui", ""), n.get("texte", "")
-            if n.get("choix") and texte == "…":
-                continue
-            if texte.strip() and texte != "…":
-                vues.append((qui, texte))
+            # « autres » : ce que la même personne dit à la place, les fois suivantes (dialogue.gd).
+            vues += [(n.get("qui", ""), t) for t in [n.get("texte", "")] + n.get("autres", []) if t.strip() and t != "…"]
     survie = json.load(open(os.path.join(projet, "donnees/survie.json"), encoding="utf-8"))
     transports = json.load(open(os.path.join(projet, "donnees/transports.json"), encoding="utf-8"))
     guide = json.load(open(os.path.join(projet, "donnees/guide.json"), encoding="utf-8"))

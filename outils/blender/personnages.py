@@ -18,8 +18,10 @@ import bpy
 from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import attirail  # noqa: E402
 from coiffures import chapeau, cheveux  # noqa: E402
 from corps import ACCENT, CHEVEUX, MANCHES, PEAU, UNI, X, Y, Z, Anneau, Corps, Modele, entre, foncer, lin, lisse  # noqa: E402, F401
+from gens import GENS  # noqa: E402
 
 GROSSEUR_TETE = 1.17
 ## Le jeu réduit un peu les modèles (scripts/personnage.gd) : les vitesses écrites dans visages.json en tiennent compte.
@@ -58,13 +60,17 @@ def construire_maillage(p):
     if p.get("jupe"):
         m.jupe(p)
     m.chaussures(p)
-    tient = {"D": bool(p.get("perche") or p.get("guidon") or p.get("sacoche") or p.get("mallette")), "G": bool(p.get("cabas"))}
+    tient = attirail.tient(p)
+    tient["D"] |= bool(p.get("perche") or p.get("guidon") or p.get("sacoche") or p.get("mallette"))
+    tient["G"] |= bool(p.get("cabas"))
     for cote in ("G", "D"):
         m.main(cote, p, tient[cote])
     m.tete(p)
     cheveux(m, p)
     chapeau(m, p)
+    attirail.coiffe(m, p)
     accessoires(m, p)
+    attirail.attirail(m, p, devant, bandouliere, cercle)
     m.grossir_la_tete(p.get("grosseur_tete", GROSSEUR_TETE))
     return m
 
@@ -733,6 +739,8 @@ PERSONNAGES = {
     "chef_gare": dict(peau=0xF2D2B8, haut=0x26324E, bas=0x26324E, cheveux=0xE6E6EA, coupe="sage", frange="sans", chapeau="kepi", accent=0xB8282E, accent2=0x26324E, manteau=0x26324E, motif=[12, 1, 0, 1], boutons=0xF2C94C, bacchantes=True, guidon=True,
                       chaussure=0x1E1A22, semelle=0x1E1A22, iris=0x4A6A8A, ventre=0.8, carrure=0.8, oeil=[0.23, 0.20, -0.05, 0.42], teint=[0.7, 0.9, 0, 0]),
 }
+# Les habitants qui se souviennent du roi (gens.py) : un modèle chacun.
+PERSONNAGES.update({"gens_" + nom: p for nom, p in GENS.items()})
 
 if __name__ == "__main__":
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]

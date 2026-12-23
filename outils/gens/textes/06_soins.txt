@@ -1,0 +1,282 @@
+@aminata | Aminata Sow | Aminata | la dame en blouse blanche | F
+voix F2+F3 1.02 0.92
+lieux doutre:170 moliere:150 beaurepaire:150
+heures tout
+traits bavard 5 rancune 3 coeur 9 mefiance 4 humour 8
+aime cafe quernon eau croissant_beurre
+deteste guignolet chips epee katana
+bio Infirmière de nuit. A tout vu, plusieurs fois, et a dû nettoyer après.
+lien karim 9 son petit frère, il roule trop vite
+lien emile 4 un pêcheur, le seul patient plus calme qu'elle
+lien sifflet 5 la Brigadière, elles finissent leurs gardes ensemble
+1 Bonsoir. Bonjour. Je sors de garde, choisissez. L'armure, c'est vous qui l'avez mise, ou elle est arrivée toute seule ?
+? Je vais vous poser une question simple. Suivez mon doigt. Comment vous appelez-vous ?
+- roi +1 « René d'Anjou, roi de Sicile. » > D'accord. J'en ai deux autres, à l'étage. Eux sont Napoléon. Vous allez vous plaire.
+- acteur +1 « Comédien, madame, et en pleine santé. » > Tant mieux. Les comédiens, chez nous, c'est surtout le dos. Et l'ego, mais ça ne se plâtre pas.
+- perdu +2 « Cela dépend des jours. » > Bonne réponse. C'est la plus honnête de la semaine. Asseyez-vous deux minutes.
+n Aminata Sow. Infirmière, de nuit. Le jour aussi, dès que quelqu'un me reconnaît.
+r roi J'ai demandé à mes deux Napoléon s'ils vous connaissaient. Ils se sont mis d'accord pour vous envahir.
+r acteur Comment va l'ego ? Vous y mettez de la glace ?
+r perdu Et aujourd'hui, c'est quel jour ? Non, vraiment. Je sors de trois gardes, je ne sais plus.
+b Bonjour. Tirez la langue. Pardon, l'habitude. Rentrez-la, il y a des enfants. / Vous marchez de travers. C'est la hanche gauche, ou c'est le quinzième siècle ? / Tiens, un visage que je n'ai pas recousu. Ça me repose.
+a René ! Vous mangez ? Vous dormez ? Vous mentez aux deux questions, j'imagine. / Ah, mon patient préféré. Je dis ça à tout le monde, mais aujourd'hui, c'est vrai.
+x Sur une échelle de un à dix, mon envie de vous parler est au sous-sol.
+e Comment se passent vos nuits ? > Un monsieur s'était assis sur une ampoule. « En changeant l'ampoule. » Ils changent tous l'ampoule. / Je ne pose plus de questions. J'éteins juste la lumière avant de commencer. # Aux urgences, tout le monde « changeait une ampoule ».
+e Que dites-vous à ceux qui ont peur ? > Je leur demande leur douleur, sur une échelle de un à dix. Un petit m'a dit « girafe ». / Eh bien, je l'ai noté. Et je l'ai soignée, sa girafe. # A soigné une douleur de niveau « girafe ».
+e Vous n'êtes donc jamais fatiguée ? > Si. L'autre matin, j'ai pris la tension du distributeur de café. / Douze huit. Il allait mieux que moi. # A pris la tension du distributeur de café. Douze huit.
+e! Et vous, qui prend soin de vous ? > … Je dors dans la chambre douze, quand elle est vide. Vingt minutes. Avec les bips, comme une berceuse. / Chez moi, c'est trop calme. Je n'arrive plus à dormir sans quelqu'un qui respire à côté. Gardez-le pour vous. # Dort vingt minutes dans la chambre douze, bercée par les machines. ~ ne dort bien qu'à l'hôpital, dans la chambre douze, bercée par les machines.
+?2 Un avis de profane. Un patient refuse sa soupe. Je fais quoi ?
+- goute +2 « Goûtez-la devant lui, madame. » > J'ai essayé, une fois. C'est moi qui l'ai refusée.
+- histoire +3 « Racontez-lui d'où elle vient. » > D'où elle vient… D'un sachet. Mais je peux inventer le champ. Oui. Je peux inventer un champ.
+- ordre -1 « Ordonnez. Un sujet obéit. » > Je vous mets en salle deux avec Monsieur Bernard, et on verra qui obéit.
+r goute J'ai regoûté la soupe, pour voir. J'ai fait une réclamation. Le patient m'a félicitée.
+r histoire J'ai inventé un champ, pour la soupe. Avec un âne. Il a fini le bol. Il demande des nouvelles de l'âne.
+r ordre Monsieur Bernard a demandé si le roi pouvait venir ordonner. Il a envie de rire, et il a encore ses béquilles.
+v karim Mon petit frère livre en neuf minutes. Moi, je soigne en neuf heures. À la maison, on ne se croise que dans le frigo.
+v emile Monsieur Bigorneau a le pouls d'un galet. Je lui prends la tension pour faire baisser la mienne.
+v sifflet La Brigadière vient se faire soigner la cheville. Toujours la même. Elle poursuit les gens dans les escaliers.
+s karim C'est Karim qui me l'a dit, la bouche pleine, une chaussure à la main.
+s emile Monsieur Bigorneau me l'a raconté, le bras dans le tensiomètre. Rien n'a bougé. Ni lui, ni l'aiguille.
+s sifflet La Brigadière me l'a dit, pendant que je lui bandais la cheville. Elle serrait les dents, mais on comprenait.
+f malaise Vous avez fait un malaise. C'est écrit « armure, estomac vide, orgueil ». Je n'ai pas de pansement pour le troisième.
+f coup L'homme que vous avez frappé est passé chez nous. Il a dit « c'est un roi ». J'ai mis « choc à la tête ».
+f chute Vous êtes tombé de haut, et vous marchez. Je vais dire quelque chose de très médical : quoi ?
+f ecorcheurs Six garçons en noir, la même nuit, avec des bleus en forme de gant. Ils ont tous dit : « L'ampoule. »
+f guignolet Le guignolet de contrebande, j'en ai vu les effets. Un monsieur a essayé d'épouser le brancard.
+f poubelle Vous mangez dans les poubelles ? Alors on va parler, vous et moi, des yaourts. Lentement.
+g+ Oh, c'est gentil. Je n'ai même pas eu à vous recoudre d'abord.
+g= Merci. Je le mets dans ma poche, avec les compresses et les bonbons à la menthe.
+g- Je vais le mettre en hauteur. Loin des enfants. Et de vous.
+gm Votre cadeau est au poste de soins. Toute l'équipe l'a touché. Il est donc stérile, ou perdu.
+t Ce que vous avez fait, ça m'a piquée. Et je sais ce que c'est, piquer.
+p Ça a cicatrisé. Il ne restera presque rien. Une petite démangeaison, quand il pleut.
+h nez_rouge Un nez rouge ! Je connais un étage entier qui en a besoin. Vous me le prêtez, mercredi ?
+m nuit C'est mon heure. Le jour, les gens ont mal. La nuit, ils ont peur aussi. On est moins nombreux, mais on parle plus vrai.
+z soin Asseyez-vous. Non, ce n'est rien, c'est votre fierté qui saigne. Je nettoie aussi.
+z2 Encore vous, encore cabossé. J'ai pris l'abonnement. Tendez le bras.
+c karim Si vous attrapez mon frère, dites-lui qu'il y a du riz au frigo. Et un casque sur la chaise. Dans cet ordre. = « Votre sœur dit : riz au frigo, casque sur la chaise. » > Elle a dit riz en premier ? Donc elle n'est pas fâchée ! / Dites-lui que le casque, je l'ai. Il est… sur la chaise. Bon. J'y retourne. < Il y est retourné ? À vélo ? Sans casque, pour chercher le casque ? Je vais aller lui prendre une chambre d'avance.
+w Vous donnez deux versions de vos symptômes. D'habitude, à ce stade, je commande une radio.
+tr Mes collègues ont mis un panneau sur la chambre douze : « Réservé Aminata ». C'est gentil. Je ne vous le pardonnerai pas tout de suite.
+cf La chambre douze n'a pas fait un bruit. Secret médical respecté. Vous auriez fait un bon infirmier. Avec des chaussures.
+sr Oh. Je ne devrais pas sourire. Prescrivez-moi la suite.
+ni « Ce n'est pas moi. » D'accord. C'était l'ampoule.
+av Merci de le dire. On gagne une heure de diagnostic.
+fl « Vous avez les mains d'une sainte, Aminata. » > Elles sentent le désinfectant. Les saintes, je ne sais pas. Ça se tient.
+tq « Et si j'ai mal à la couronne ? » > On l'enlève. On attend dix minutes. En général, le reste va mieux aussi.
+d Allez. Buvez de l'eau. Pas celle de la fontaine. / Je rentre dormir. Si vous tombez, tombez vers l'est, c'est plus près. / Prenez soin de vous. Je suis en congé, ça m'arrangerait.
+o karim Tu as mangé, toi ? / Oui ! Enfin, j'ai livré quelque chose qui sentait bon.
+o emile Dix de tension, Émile. Vous êtes vivant ? / Entre deux bouchons, oui.
+
+@karim | Karim Sow | Karim | le livreur au casque jaune | H
+voix M2+M4 0.84 1.06
+lieux ralliement:180 foch:180 lices:170 gare:150
+heures tout
+traits bavard 8 rancune 1 coeur 8 mefiance 2 humour 8
+aime limonade chips casquette sandwich
+deteste livre parapluie
+bio Livreur. Jamais en retard, jamais assis, jamais passé au vert.
+lien aminata 9 sa grande sœur, elle recoud ce qu'il casse
+lien bastien 5 un coureur, il fait la course avec lui sans le prévenir
+lien cafetier 4 le patron du café, client et poteau d'arrivée
+lien igor 3 un baryton, un pot de miel par semaine
+1 Pardon-pardon-pardon ! Ah, vous ne bougez pas ? Bon. Deux minutes. Une et demie. Vous êtes quoi, un sponsor ?
+? Vite fait, pour l'adresse ! C'est à quel nom, l'armure ?
+- roi +2 « René d'Anjou. » > Attendez. ATTENDEZ. René d'Anjou, « château, demander le roi » ? J'ai un colis pour vous depuis trois ans !
+- acteur +1 « Je joue René d'Anjou. » > Ah non, c'est pas possible. J'ai un colis pour un René d'Anjou. Le vrai. Vous me signez pas, vous, hein.
+- perdu +1 « Sans adresse fixe. » > Sans adresse ! Frère, vous êtes mon cauchemar. Ça bipe rouge, chez moi, « sans adresse ».
+n Karim ! Karim Sow, mais dans la rue, c'est Bolide. C'est moi qui ai lancé le surnom. Ça a mis deux ans à prendre.
+r roi J'ai cherché votre colis ! Il est au dépôt, derrière un aquarium. Ils demandent une pièce d'identité avec une couronne dessus.
+r acteur J'ai essayé de vous donner le colis du vrai roi, par gentillesse. L'appli a dit : « Fraude poétique. » Je savais pas que ça existait.
+r perdu Toujours pas d'adresse ? J'ai mis « le monsieur en fer, vers la fontaine ». Ça a marché. J'ai reçu trois étoiles.
+b Bougez pas, je tourne autour de vous, comme ça je m'arrête pas vraiment ! / Yo, Majesté ! Vous êtes sur une piste cyclable. Vous êtes toujours sur une piste cyclable. / Quoi de neuf ? Vite, vite, vite. Non, doucement, le feu est rouge. Je crois.
+a Mon René ! Tapez là ! Aïe. J'oublie toujours, pour le gant. / Pour vous, je mets la béquille. Regardez. J'ai mis la béquille. Ma sœur va pas le croire.
+x J'ai pas le temps. Et là, c'est vrai pour de vrai.
+e Qu'avez-vous livré de plus étrange ? > Une échelle. À vélo. Dans un ascenseur. Au dixième, la dame m'a dit : « Je l'imaginais plus courte. » / Moi aussi, madame. Moi aussi. # A livré une échelle, à vélo, au dixième étage.
+e Vous arrive-t-il d'arriver en retard ? > Jamais. Une fois, je suis arrivé avant la commande. Le monsieur m'a regardé, il a dit : « C'est vrai que j'ai faim. » / C'est mon chef-d'œuvre. Je pense que je ferai jamais mieux. # Est arrivé une fois avant la commande.
+e Et ce colis, au nom de René d'Anjou ? > Un petit carton. Pas lourd. Ça fait « cling » d'un côté et « plouf » de l'autre. / L'expéditeur, c'est « J. de Laval ». Avec un cœur sur le J. Ça vous dit quelque chose ? # Un colis pour René d'Anjou, signé « J. de Laval ». Cling, et plouf.
+e! Pourquoi êtes-vous toujours si pressé ? > … Je suis pas pressé. Mais quand tu vas vite, les gens te regardent pas vraiment. Et moi non plus, je les regarde pas. / Le soir, je refais ma tournée à pied. Doucement. Je regarde les fenêtres. Dites rien, j'ai une réputation. # Refait sa tournée à pied, le soir, pour regarder les fenêtres. ~ refait toute sa tournée à pied, le soir, très lentement, pour regarder les fenêtres.
+?2 Question de vie ou de mort. Pizza tiède en huit minutes, ou chaude en quinze ?
+- vite +1 « Tiède en huit. L'honneur d'abord. » > L'HONNEUR D'ABORD ! Je le fais broder sur le sac !
+- chaude +2 « Chaude en quinze. Le client d'abord. » > Vous parlez comme ma sœur. Avec moins de menaces, mais comme ma sœur.
+- deux +1 « Chaude en huit. Changez de four. » > … Il dit ça, tranquille. En armure. Et il a raison, le pire.
+r vite « L'honneur d'abord », c'est sur le sac ! La dame qui brode a mis « l'horreur ». Ça marche aussi.
+r chaude J'ai pris quinze minutes, une fois, comme vous m'aviez dit. Le client a ouvert avec une serviette autour du cou. Il a pleuré dedans.
+r deux J'ai mis le four sur le porte-bagages. J'ai plus de sourcils, mais la pizza était à point.
+v aminata Ma sœur, elle a deux voix. Celle de l'hôpital, et celle du « Karim, viens là ». Je préfère l'hôpital.
+v bastien Bastien court derrière moi en croyant courir devant. Je ralentis un peu, pour qu'il ait un horizon.
+v cafetier Ludo chronomètre mes livraisons avec un œuf. Si l'œuf est coque, j'ai un café.
+v igor Monsieur Igor me dit : « Igor est touché. » Je lui dis : « Et Igor, il a la monnaie ? »
+s aminata C'est ma sœur. Elle l'a dit sans donner de nom. Mais « un patient en armure », bon.
+s bastien Bastien me l'a raconté en courant. J'ai eu un mot sur trois. J'ai rempli.
+s cafetier Ludo me l'a balancé avec le café. Pas à côté, dedans, presque.
+s igor Igor me l'a chanté sur le palier. J'ai dû noter « personne satisfaite ».
+f evasion Vous avez semé le Guet À PIED ? Avec trente kilos de ferraille ? Je vous engage. Vous commencez quand ?
+f voiture Vous fouillez les voitures, vous ? Laissez tomber les voitures, elles restent coincées derrière moi.
+f detrousse Ils vous ont tout pris, dans la ruelle ? Moi, ils ont pris le vélo. J'ai couru derrière. Je les ai doublés.
+f fraude Sans ticket, dans le tram ! Fallait m'appeler, je vous tractais. J'ai une corde, un casque et zéro assurance.
+f facteur Vous livrez des messages, maintenant ? À pied ? Sans appli ? On va avoir un problème de territoire, vous et moi.
+f ecorcheurs Ils disent que vous en avez couché six ! Moi, je leur ai livré des pansements. Ils ont mis cinq étoiles à la souffrance.
+g+ POUR MOI ? D'habitude, c'est moi qui donne et on me ferme la porte. Attendez, je sais plus quoi faire de mes mains.
+g= Ah, merci ! Je signe où ?
+g- Ouh là. Ça, c'est un « client absent ». Je le remets dans le circuit.
+gm Votre cadeau, il a fait mille deux cents bornes sur mon porte-bagages. Il a vu plus de pays que vous.
+t Vous m'avez fait un sale coup. J'ai mis une étoile. Même pas pleine.
+p C'est bon, c'est livré, c'est signé, on n'en parle plus.
+h casquette La casquette ! Tournez-la. Non, dans l'autre sens. Voilà, vous venez de perdre deux siècles.
+m pluie La pluie, je passe entre. C'est une question de rythme. Bon, là, j'en ai pris une. Et une autre.
+m soir Le soir, ça se calme. Les gens ont mangé, ils ont tous la même lumière bleue aux fenêtres. Bref. J'ai pas dit ça.
+z cache Montez dans le sac ! Le sac ! Il est isotherme ! Le Guet, il cherche un roi, il cherche pas un couscous.
+z2 Encore ? Allez, dans le sac. Attention aux sushis, vous êtes à côté du wasabi.
+c bastien Dites à Bastien que je l'ai vu courir, ce matin. Vraiment courir. Presque dix secondes d'affilée. = « Karim t'a vu courir. Dix secondes d'affilée. » > Dix… attendez… dix secondes ? Il a compté ? / Dites-lui… pfff… que demain… j'en fais onze. Attendez. Point de côté. < Onze ? Il est fou. Il va se claquer. Je l'adore, ce type.
+w Vous donnez une adresse à l'un, une autre adresse à l'autre. Après, ça tourne en rond, et c'est qui, qui pédale ?
+tr « Alors, Bolide, on se promène ? » Tout le dépôt. TOUT LE DÉPÔT. J'ai dû livrer une armoire pour me refaire.
+cf Personne sait, pour mes tours à pied. Vous êtes un vrai. Un lent, mais un vrai.
+sr Non ! NON ! Attendez, je m'arrête. Je descends même du vélo. Allez-y.
+ni C'est pas vous ? OK. Mais j'ai la photo de la livraison, moi. On fait une photo, maintenant.
+av Cash ! Il dit ça cash ! Respect. J'aurais mis « laissé chez le voisin ».
+fl « Vous volez, Karim. Vous ne roulez pas, vous volez. » > Je le savais ! Personne ne le dit ! Ils disent « il est passé où ? ».
+tq « Il paraît que les escargots livrent aussi. » > Ils livrent. Mais ils arrivent avec la maison. C'est plus cher.
+d Allez, je file ! Vous m'avez coûté quatre minutes ! Je les reprends dans la descente ! / Salut ! Tenez bien votre droite ! Votre AUTRE droite ! / Je bipe, faut que j'y aille ! Quand je bipe, c'est l'amour !
+o aminata Je peux pas, je suis en course ! / Je sais. Mets ton casque.
+o aminata Regarde, j'ai même pas un bleu, aujourd'hui ! / La journée n'est pas finie, Karim. Laisse-toi une chance.
+o bastien Tu me suis depuis combien de temps, toi ? / Depuis… que je ne respire plus.
+o igor Votre miel, Monsieur Trémolo ! Sept minutes trente ! / Ma gorge vous bénit. Elle vous l'écrira.
+
+@bastien | Bastien Foulée | Bastien | le coureur au dossard | H
+voix M1+M2 0.92 1.12
+lieux maine:180 beaurepaire:160 lices:150 leroy:150
+heures jour
+traits bavard 6 rancune 1 coeur 8 mefiance 1 humour 6
+aime eau pomme onigiri casquette
+deteste chips canette parapluie
+bio Coureur à pied. S'entraîne pour un marathon, à raison de quarante secondes par jour.
+lien karim 5 un livreur, son lièvre malgré lui
+lien felicie 6 une grimpeuse, elle est au bout de sa course du dimanche
+lien jeanne 8 sa sœur, elle vérifie ses lacets
+1 Pfff… Bonjour… Attendez… Non, ne partez pas… C'est juste… que je reprends… mon souffle.
+? Pfff… Vous courez… dans quelle catégorie ?
+- roi +1 « Souverains lourds. » > Souverains… lourds… Et vous finissez… les courses ? Moi, je les commence. C'est déjà… beaucoup.
+- acteur +1 « Je cours après un rôle. » > Ah… Moi, après un bus. Ce matin. Il a gagné.
+- perdu +1 « Je ne cours pas, je fuis. » > Fuir… c'est bien aussi. C'est meilleur… pour le chrono.
+n Bastien… Bastien Foulée. Le nom… c'est mon père. Il courait vraiment, lui.
+r roi J'ai demandé, pour les souverains lourds. La fédération me rappelle. Ils avaient l'air intéressés… par le dopage.
+r acteur Votre rôle, vous l'avez rattrapé ? Mon bus, je l'ai revu. Il m'a reconnu. Il a accéléré.
+r perdu Vous fuyez toujours ? J'ai essayé, tiens. J'ai battu mon record. Et ma belle-mère n'a rien vu.
+b Ne me parlez pas… tout de suite… Voilà. Maintenant… Non, attendez. / Vous avez de l'eau ? Une chaise ? Un hélicoptère ? / Ah, l'homme en acier ! Je vous ai vu de loin. J'ai eu le temps, je suis arrivé lentement.
+a René ! Courez avec moi ! Dix mètres ! Bon, on marche. Bon, on s'assoit. / Mon ami ! Pfff… C'est l'émotion. Et un peu… l'escalier.
+x Je ne m'arrête pas… pour vous… Si, je m'arrête… mais pas pour vous.
+e Pour quelle course vous entraînez-vous ? > Le marathon. Dans six mois. Enfin, je dis « dans six mois » depuis quatre ans. / J'ai déjà le dossard. Le quarante-deux. J'ai pris le nombre de kilomètres, pour ne pas l'oublier. # Son marathon est dans six mois, depuis quatre ans.
+e Et vous en êtes où, de cet entraînement ? > Quarante secondes sans m'arrêter. Au début, je faisais trente. Je progresse… de dix secondes… par décennie. / À ce rythme, je finis le marathon à huit cents ans. Vous, vous avez pris de l'avance. # Tient quarante secondes. Finira son marathon à huit cents ans.
+e Qu'est-ce qui vous pousse à courir ? > Ma sœur a dit : « Tu n'arriveras pas au bout de la rue. » C'était il y a quatre ans. / Hier, je suis arrivé au bout de la rue. En taxi, mais je suis arrivé. # Veut prouver à sa sœur qu'il peut atteindre le bout de la rue.
+e! Vous n'aimez pas courir, n'est-ce pas ? > … Je déteste ça. J'aime le survêtement. Et l'après, quand on boit de l'eau et que les gens vous sourient. / Et le dimanche, au bout du parcours, il y a la falaise, et Félicie en haut. Chut. Pfff. C'est l'essoufflement. # Déteste courir. Court quand même, le dimanche, vers Félicie. ~ déteste courir, et ne court que pour apercevoir Félicie Lagrimpe.
+?2 Conseil technique ! Le point de côté, vous le soignez… comment ?
+- souffle +1 « En soufflant comme un bœuf. » > Comme un bœuf… Ils courent peu, les bœufs. C'est peut-être ça, le secret.
+- ignore +1 « En l'ignorant. Comme un impôt. » > J'ai essayé d'ignorer un impôt, une fois. Il est revenu. Avec un ami.
+- arret +3 « En s'arrêtant, et en regardant le ciel. » > … S'arrêter exprès. Et regarder. On a le droit ? Personne ne me l'avait dit.
+r souffle Je souffle comme un bœuf, maintenant. On m'a proposé un pré.
+r ignore J'ignore mon point de côté, comme vous disiez. Il s'est vexé. Il a pris l'autre côté aussi.
+r arret Je m'arrête, je regarde le ciel. J'ai vu un héron. Je n'avais jamais couru assez lentement pour voir un héron.
+v karim Karim me double en sonnant. À chaque tour. Il est très encourageant, je ne vois que son dos.
+v felicie Félicie Lagrimpe monte comme d'autres descendent. Moi, je la regarde. Ça me coupe le souffle. Tout me coupe le souffle, notez.
+v jeanne Ma sœur répare les moteurs. Elle m'a ausculté. Elle a dit : « Il est bon pour la casse, mais je m'y suis attachée. »
+s karim Karim me l'a crié… en me doublant… J'ai eu la suite… au tour suivant.
+s felicie Félicie me l'a dit d'en haut. J'ai répondu « quoi ? » pendant dix minutes, pour qu'elle continue.
+s jeanne C'est Jeanne. Elle avait la tête sous un capot, mais ça résonne bien, un capot.
+f evasion Vous avez couru… avec le Guet derrière… et vous avez GAGNÉ ? Signez mon dossard.
+f grimpe Vous grimpez aussi ? Comme… comme Félicie ? Ah. C'est bien. C'est très bien. Vous faites quelle hauteur ?
+f chute Vous êtes tombé d'un toit et vous vous êtes relevé ! Moi, hier, j'ai trébuché sur une ligne blanche. Peinte.
+f ecorcheurs Vous vous êtes battu contre des types… en noir… à plusieurs… Je suis fatigué rien que de le dire.
+f malaise Le malaise ! Ah, je connais ! Dites, à vous, elles viennent en quelle couleur, les étoiles ?
+f vol Vous avez pris une épée et vous êtes parti en courant ? Avec l'épée ? À la même vitesse ?
+g+ Oh ! Pour moi ! C'est… attendez… laissez-moi être ému… et reprendre mon air… dans cet ordre.
+g= Merci ! Je le laisse là, je le reprends au retour. Je repasse ici… dans une heure. J'habite à cent mètres.
+g- Ça pèse au moins… deux cents grammes. À mon niveau, c'est disqualifiant.
+gm J'ai couru avec votre cadeau dans la poche. Quarante et une secondes. C'est mon nouveau record.
+t Vous m'avez coupé les jambes. Et j'en avais… vraiment… besoin.
+p Allez. On repart. Doucement. Très doucement. On marche, en fait.
+h casquette Belle casquette ! C'est aérodynamique, à l'envers ? J'en ai besoin… du moindre avantage.
+m pluie La pluie, c'est l'excuse parfaite. Mais je suis déjà dehors. J'ai mal géré.
+m soleil Il fait trop chaud pour courir. Hier, il faisait trop froid. Avant-hier, c'était trop mardi.
+z boire:eau Prenez ma gourde. J'en ai trois. Je m'hydrate beaucoup, c'est la partie que je réussis.
+z2 Encore de l'eau ? Tenez. Buvez à ma santé, elle en a besoin.
+c felicie Vous montez à la Roche, des fois ? Dites à Félicie que… que la vue doit être belle, dimanche. = « Bastien pense que la vue sera belle, dimanche. » > Bastien ? Le garçon qui devient tout rouge, en bas ? Je croyais que c'était une allergie. / Dites-lui que d'en bas, la vue est nulle. Qu'il monte. J'ai un deuxième baudrier. < Un deuxième… baudrier ? … Elle a dit « qu'il monte » ? Il faut que je m'entraîne. Il faut que je m'assoie. Il faut que je m'entraîne.
+w Vous avez pris deux départs différents dans la même histoire. Moi… au premier… je suis déjà mort.
+tr Les gens crient « Félicie ! » sur mon passage. Je suis obligé d'accélérer. J'ai fait cinquante secondes. Je vous déteste, merci.
+cf Félicie ne sait… toujours rien. Vous avez de l'endurance. La vraie. Celle où on se tait.
+sr Un secret ? Oh, attendez, si je ris… j'ai mon point de côté… voilà. Ça y est. Aïe.
+ni Pas vous. Très bien. Je n'ai pas l'énergie d'en douter.
+av C'était vous ? Bon. Moi, pour un aveu pareil, il me faut trois jours et une côte.
+fl « Quelle foulée ! On dirait un cerf. » > Un cerf ! … Celui de l'autocollant ? Qui saute ? Non ? Je prends quand même.
+tq « Vous courez, là, ou vous attendez quelqu'un ? » > Je suis en phase… de récupération active. Ça ressemble… beaucoup… à attendre.
+d Allez… je repars. Regardez pas tout de suite… Le début, c'est jamais très beau. / À bientôt ! On se revoit dans vingt mètres. / Je vous laisse… mon corps… m'a posé un rendez-vous.
+o jeanne Tu as vu ? J'ai pas marché ! / J'ai vu. T'as pas couru non plus.
+o karim Je t'ai presque eu, rue Bressigny ! / J'étais au feu rouge. Et je mangeais.
+
+@jeanne | Jeanne Boulon | Jeanne | la garagiste en salopette | F
+voix F3+F4 0.94 0.90
+lieux leroy:170 gare:150 lafayette:170
+heures jour
+traits bavard 5 rancune 5 coeur 7 mefiance 5 humour 8
+aime autoradio cafe sandwich gps
+deteste bouquet couronne_fleurs
+bio Garagiste. Écoute les moteurs, et parfois les gens, quand ils font le même bruit.
+lien josiane 7 la chauffeuse de taxi, son plus gros kilométrage
+lien bastien 8 son petit frère, celui qui court
+lien griotte -1 un revendeur, elle retrouve chez lui ce qu'on lui a volé
+1 Oh, la carrosserie ! C'est de l'époque, ça. Vous avez été rayé sur l'aile droite, vous saviez ?
+? Vous avez combien au compteur, et c'est immatriculé où ?
+- roi +1 « Mille quatre cent neuf. Aix, Angers, Naples. » > Première main ? Et tout d'origine ? Mon vieux, vous valez plus que mon garage.
+- acteur +1 « Armure de location. » > De location ! Et ils vous ont laissé sortir avec ce jeu dans le genou ? C'est criminel.
+- perdu +1 « Je ne sais plus. Le compteur est bloqué. » > Bloqué, ou trafiqué ? On me la fait tous les jours, celle-là.
+n Jeanne Boulon. C'est mon nom de femme mariée. Le mari est parti, le nom est resté. Il était bien serré.
+r roi Mille quatre cent neuf ! J'en ai parlé à un collectionneur. Il demande si vous avez dormi dehors.
+r acteur Rendez-la, votre armure de location. J'ai entendu le genou d'ici. Ils vont vous le compter.
+r perdu J'ai repensé à votre compteur bloqué. Essayez de vous taper sur la tempe. Doucement. Non ? Rien ?
+b Ne coupez pas le contact, j'écoute. … C'est la cheville. / Bonjour. La main, on oublie : moi c'est du cambouis, vous c'est de l'argenterie. / Tiens, le modèle quinzième siècle. Il démarre bien, ce matin ?
+a Mon ancêtre préféré ! Venez là, que je vous mette une goutte d'huile. / René ! J'ai gardé un chiffon propre pour vous. Enfin, un chiffon.
+x Garage fermé. Pour vous, c'est même muré.
+e Quel est le pire moteur que l'on vous ait amené ? > Une tondeuse. Le monsieur l'avait montée sur un lit. « Pour partir en vacances. » / J'ai réparé. Il est allé jusqu'à Trélazé. Il dormait déjà, il a failli dépasser. # A réparé un lit à moteur, parti en vacances à Trélazé.
+e Comment diagnostiquez-vous une panne ? > J'écoute. Les voitures, ça se plaint franchement. « Tac, tac, tac. » C'est clair. C'est poli. / Les gens, ils disent « ça va ». Avec le même bruit dans la voix. # Écoute les moteurs. Les gens font le même bruit, mais ils disent « ça va ».
+e Et le mari, il est parti loin ? > Il est parti acheter une pièce. En deux mille quatorze. Une durite. / Le pire, c'est qu'elle est arrivée par la poste. La durite. Sans lui. Elle ne va pas. # Son mari est parti chercher une durite en deux mille quatorze.
+e! Il y a une voiture bâchée au fond du garage. > … C'est la nôtre. Une petite bleue. Elle marche très bien. Je dis aux gens qu'elle est foutue. / Je monte dedans le vendredi. Je mets la radio. Je ne vais nulle part. Et je rentre. Pas un mot à mon frère. # S'assoit le vendredi dans une voiture bleue, et ne va nulle part. ~ s'assoit tous les vendredis dans une voiture bâchée, écoute la radio, et ne va nulle part.
+?2 Vous qui avez de la bouteille. Une vieille voiture, on la garde, ou on la lâche ?
+- garder +1 « On la garde. Le neuf n'a rien à raconter. » > Voilà ce que je dis aux clients. Après, je leur montre la facture, et ils préfèrent le silence du neuf.
+- rouler +3 « On roule. Le reste, c'est de la mécanique. » > … Rouler. Ouais. Faudrait que je vérifie la batterie. Juste au cas où.
+- vendre 0 « On la vend, et on achète un cheval. » > Un cheval ! Vous avez vu le prix de la révision ? Et ça fuit, un cheval. De partout.
+r garder Un client a gardé sa vieille, après que je lui ai répété votre phrase. Elle l'a lâché avant le portail. Il rigolait.
+r rouler J'ai changé une batterie, l'autre soir. D'une voiture qui ne roule pas. C'est de votre faute.
+r vendre On m'a amené un cheval ! Pour une révision ! J'ai regardé dessous. Tout était d'origine. J'ai mis un coup de chiffon.
+v josiane Josiane a six cent mille kilomètres. Le taxi aussi. J'ai changé tout ce que j'ai pu, sauf la conductrice.
+v bastien Mon frère court comme une voiture sur trois roues. On a envie de le pousser. Je le pousse.
+v griotte Tonton Griotte m'a proposé quatre autoradios. J'ai reconnu les quatre. Je les avais posés moi-même.
+s josiane Josiane me l'a dit par la vitre, moteur tournant. Elle était déjà repartie quand j'ai compris.
+s bastien C'est mon frère. Il m'a dit ça entre deux « pfff ». J'ai enlevé les « pfff ».
+s griotte Ça vient de Griotte. Il me l'a proposé en échange d'un démonte-pneu.
+f voiture Une voiture « visitée ». Et la portière, vous l'avez tirée comme un pont-levis. J'ai pleuré pour les charnières.
+f coup Vous avez cabossé un passant ? Un passant, ça ne se débosselle pas, figurez-vous. J'ai essayé avec mon beau-frère.
+f vol L'épée du magasin, là, celle à crochet. Vous l'avez prise ? C'est de l'alu. Même pas une cote.
+f grimpe Vous escaladez les façades en plaques de métal ? Je veux voir vos semelles. Non, montrez. Oh, la misère.
+f detrousse Ils vous ont démonté, dans la ruelle ? Ils ont laissé les jantes ? Alors c'est des amateurs.
+f fraude Vous prenez le tram sans payer. Moi, je ne dis rien. J'ai un frère qui le poursuit à pied.
+g+ Oh ben ça ! Attendez que je m'essuie. Non, c'est pire. Bon, je le prends avec les dents.
+g= Merci. Ça peut toujours caler quelque chose.
+g- C'est gentil. Ça va mourir ici, je vous préviens. Tout ce qui pousse meurt, ici.
+gm Votre cadeau est accroché au rétro de la dépanneuse. Il se balance. Ça me fait un collègue.
+t Vous m'avez rayée. Et moi, monsieur, je n'ai pas de peinture pour ça.
+p Allez. Un coup de polish. On voit encore la trace à contre-jour, mais bon.
+h bouee Un canard ! C'est la roue de secours ? Il faut la regonfler, il a le cou mou.
+m pluie Écoutez-moi ça. Tous ces essuie-glaces secs qui couinent. C'est ma saison.
+z argent Tenez. Une dame a voulu payer deux fois, elle parlait au téléphone. C'est pour les genoux.
+z2 Reprenez un billet. Achetez-vous de la graisse. De la bonne, pas de la margarine.
+c griotte Dites à Griotte que je sais, pour mes clés de douze. Il a jusqu'à vendredi. Après, je lui revisse les oreilles. = « Jeanne sait, pour ses clés de douze. » > Les clés de… Moi ? Jeune homme, je suis un collectionneur de clés de onze. / Dites-lui qu'elles seront devant sa porte demain. Tombées du ciel. Avec une bouteille, pour les oreilles. < Tombées du ciel ? Avec une bouteille ? Il m'énerve. On n'arrive pas à lui en vouloir à plus de quatre mille tours.
+w Vous changez de vitesse en pleine phrase, vous. Une fois c'est blanc, une fois c'est noir, et ça craque entre les deux.
+tr Mon frère m'attendait dans la petite bleue. Avec des sandwichs. Il avait tout su. Je lui ai dit de descendre. J'ai mis une heure à le dire.
+cf La bleue est toujours un secret. Vous fermez bien. C'est rare, une pièce qui ferme bien.
+sr Oh, la vache. Passez-moi le chiffon. Non, continuez, c'est pour cacher ma tête.
+ni Pas vous. Bien sûr. Et ce bruit, là, quand vous le dites ? Ce petit « tac, tac » ?
+av C'est franc, comme une vis neuve. Je préfère ça.
+fl « Avec vous, même la rouille se tient droite. » > Elle a intérêt. Celle qui se plaint, je la ponce.
+tq « Mon destrier fait un drôle de bruit. Vous le prendriez ? » > Ça dépend. Il est diesel ?
+d Bon, j'ai un joint qui m'attend. De culasse. Ne faites pas cette tête. / Allez, bonne route. Et pliez les genoux, ça grippe. / Je retourne sous une voiture. C'est là qu'on m'ennuie le moins.
+o bastien Allez, frérot, encore vingt mètres ! / Vingt ? On avait dit… dix !
+o bastien T'as encore couru en tongs ? / C'est de la préparation mentale.

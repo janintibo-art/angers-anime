@@ -36,6 +36,7 @@
   "affaire": {
     "arrivee": "%s : vous y êtes.",
     "porte": "%s : c'est ici, il n'y a plus qu'à entrer.",
+    "personne": "%s, en chair et en os.",
     "arret": "Arrêt « %s ». Attendez ici le %s, direction %s.",
     "arret_boucle": "Arrêt « %s ». Attendez ici le %s.",
     "descendre": "C'est le prochain arrêt : « %s ». Demandez-le, puis descendez.",

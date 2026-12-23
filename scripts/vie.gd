@@ -134,6 +134,10 @@ class Mobile:
 	var repos := Vector2(1.0, 5.0)     # passant : durée de ses pauses au bout de son chemin
 	var tics: PackedStringArray = []   # passant : gestes qu'il fait en attendant
 	var enfant := false          # passant : un enfant, à qui l'on ne vend, ne vole et ne fait rien
+	var habitant := ""           # passant : qui il est dans donnees/gens.json, s'il est quelqu'un (habitants.gd)
+	var parle_au_roi := false    # en pleine conversation : il lui fait face, et ses gestes sont à lui (acteurs.gd)
+	var immobile := false        # une statue, quelqu'un sur un banc : celui-là ne marche jamais
+	var ordinaire: Array = []    # ce qu'était ce passant avant de devenir un habitant : [modèle, fiche, vitesse, enfant]
 	var vers := Vector3.INF      # passant arrêté : ce qu'il regarde, INF pour rester comme il est
 	var ecart := 0.0             # passant : son pas de côté du moment
 	## Ce que vehicule.gdshader doit savoir : les morceaux du véhicule, les mètres parcourus, le clignotant, le frein.
@@ -985,6 +989,10 @@ func _finir_la_route() -> Route:
 func _exit_tree() -> void:
 	if _route != null:
 		_finir_la_route()
+	for m in mobiles:
+		if not m.ordinaire.is_empty():
+			(m.ordinaire[0] as Node3D).free()      # ce modèle-là attendait hors de la scène
+			m.ordinaire = []
 
 
 ## Jusqu'où l'on fait vivre la rue autour du joueur.
@@ -1020,8 +1028,8 @@ func _recycler(delta: float) -> void:
 func _trop_loin(m: Mobile) -> bool:
 	if m.sorte == "voiture":
 		return m.chemin is Reseau.Trajet and m.noeud.global_position.distance_to(centre_vie) > _portee() * 1.15 + 25.0
-	# Les figurants de la gare, eux, restent sur leur quai.
-	return m.sorte == "passant" and m.tics.is_empty() and m.noeud.global_position.distance_to(centre_vie) > _portee() * 1.15 + 25.0
+	# Les figurants de la gare, eux, restent sur leur quai ; les habitants vont où habitants.gd les envoie.
+	return m.sorte == "passant" and m.tics.is_empty() and m.habitant == "" and m.noeud.global_position.distance_to(centre_vie) > _portee() * 1.15 + 25.0
 
 
 func _deplacer(m: Mobile) -> bool:
@@ -1067,6 +1075,68 @@ func _sentier_au_hasard() -> Array:
 		if not _visible(s[0].a(s[1])[0]):
 			return s
 	return []
+
+
+## Le bout de trottoir le plus proche de ce point : [chemin, distance], ou un tableau vide.
+func sentier_pres(p: Vector3) -> Array:
+	var mieux := INF
+	var choix := []
+	var case := _case(p)
+	for dx in [-1, 0, 1]:
+		for dz in [-1, 0, 1]:
+			for s in _sentiers.get(case + Vector2i(dx, dz), []):
+				for pas in [-24.0, -12.0, 0.0, 12.0, 24.0]:
+					var d := clampf(float(s[1]) + pas, 0.5, s[0].longueur - 0.5)
+					var ou: Vector3 = s[0].a(d)[0]
+					var loin := Vector2(ou.x - p.x, ou.z - p.z).length()
+					if loin < mieux:
+						mieux = loin
+						choix = [s[0], d]
+	return choix
+
+
+## Pose un passant à cet endroit de ce chemin, prêt à marcher.
+func placer(m: Mobile, chemin: Chemin, d: float) -> void:
+	m.chemin = chemin
+	m.d = clampf(d, 0.5, chemin.longueur - 0.5)
+	m.sens = 1.0 if alea.randf() < 0.5 else -1.0
+	m.pause = 0.0
+	m.geste = ""
+	m.ecart = 0.0
+	_bouger_passant(m, 0.0)
+
+
+## Ce passant devient quelqu'un : il prend le modèle de cet habitant, et garde le sien pour plus tard.
+func incarner(m: Mobile, habitant: String) -> bool:
+	var modele := Perso.creer("gens_" + habitant, bool(reglages.get("contours_passants", true)))
+	if modele == null:
+		return false
+	m.habitant = habitant
+	m.ordinaire = [m.modele, m.fiche, m.vitesse, m.enfant]
+	_changer_de_modele(m, modele, "gens_" + habitant)
+	return true
+
+
+func redevenir_passant(m: Mobile) -> void:
+	var habitant := m.modele
+	m.habitant = ""
+	_changer_de_modele(m, m.ordinaire[0], m.ordinaire[1])
+	habitant.queue_free()
+	m.vitesse = m.ordinaire[2]
+	m.enfant = m.ordinaire[3]
+	m.ordinaire = []
+	m.immobile = false
+	m.tics = PackedStringArray()
+	m.repos = Vector2(1.0, 5.0)
+	_deplacer(m)
+
+
+func _changer_de_modele(m: Mobile, modele: Node3D, fiche: String) -> void:
+	m.noeud.remove_child(m.modele)
+	m.noeud.add_child(modele)
+	m.modele = modele
+	m.fiche = fiche
+	_abriter(m)
 
 
 static func _case(p: Vector3) -> Vector2i:
@@ -1218,7 +1288,7 @@ func _abriter(m: Mobile) -> void:
 	if not _pleut:
 		Parapluie.fermer(m.modele)
 		return
-	if m.phase > TAU * 0.68:
+	if m.phase > TAU * 0.68 or m.habitant != "":       # un habitant a déjà les mains prises : un tuba, une canne à pêche…
 		return            # celui-là a oublié le sien
 	if _mat_parapluie == null:
 		_mat_parapluie = ShaderMaterial.new()
@@ -1245,6 +1315,10 @@ func figurant(de: Vector3, vers: Vector3, gestes: PackedStringArray) -> Mobile:
 
 
 func _bouger_passant(m: Mobile, delta: float) -> void:
+	if m.parle_au_roi or (m.immobile and m.pause <= 0.0):
+		if m.vers != Vector3.INF:
+			_se_tourner(m, delta)
+		return
 	if m.pause > 0.0:
 		m.pause -= delta
 		for j in m.jambes:
@@ -1256,8 +1330,7 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 		if m.modele and m.modele.has_meta("parapluie"):
 			(m.modele.get_meta("parapluie") as Node3D).visible = m.geste == ""     # les mains occupées ailleurs
 		if m.vers != Vector3.INF:
-			var d: Vector3 = m.vers - m.noeud.position
-			m.noeud.rotation.y = lerp_angle(m.noeud.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 7.0))
+			_se_tourner(m, delta)
 		return
 	if m.geste != "" and m.modele and m.modele.has_meta("parapluie"):
 		(m.modele.get_meta("parapluie") as Node3D).visible = true
@@ -1300,9 +1373,14 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	m.corps.global_position = p
 
 
+func _se_tourner(m: Mobile, delta: float) -> void:
+	var d: Vector3 = m.vers - m.noeud.position
+	m.noeud.rotation.y = lerp_angle(m.noeud.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 7.0))
+
+
 ## Le roi vient droit sur lui : il se range d'un pas, du côté où il est déjà, et reprend sa place ensuite.
 func _laisser_passer(m: Mobile, milieu: Vector3, dir: Vector3, droite: Vector3) -> float:
-	if joueur == null or not m.tics.is_empty():
+	if joueur == null or (not m.tics.is_empty() and m.habitant == ""):
 		return 0.0
 	var v := joueur.global_position - milieu
 	var cote := v.dot(droite)

@@ -1102,6 +1102,61 @@ def loupe(p):
     p.lavis("M66 96 C70 70 92 58 112 58 C96 70 84 84 82 106 C76 108 68 104 66 96 Z", BLANC, 220)
 
 
+@dessin
+def gens(p):
+    """Deux portraits qu'un fil d'or relie : on se connaît tous, à Angers."""
+    p.encre("M84 92 C120 40 170 60 176 116", 2.2, c=OR)
+    for x, y, r, fond, cheveux, habit in ((84, 92, 62, 0x9CC4C0, 0x7D4A2E, BORDEAUX), (166, 162, 66, 0xEBC48A, 0x3E3A5C, 0x4F7F6A)):
+        p.forme(cercle(x, y, r), fond, 1.2, ombre=0.0)
+        p.c.save()
+        p.c.clipPath(skia.Path.Circle(x, y, r - 3), skia.ClipOp.kIntersect, True)
+        p.forme(f"M{x - 46} {y + 72} C{x - 46} {y + 30} {x - 24} {y + 26} {x} {y + 26} C{x + 24} {y + 26} {x + 46} {y + 30} {x + 46} {y + 72} Z", habit, 0.9)
+        p.forme(cercle(x, y - 2, 29, 32), CHAIR, 0.9)
+        p.forme(f"M{x - 34} {y + 6} C{x - 42} {y - 46} {x + 42} {y - 46} {x + 34} {y + 6} C{x + 26} {y - 12} {x + 12} {y - 18} {x - 4} {y - 18} C{x - 18} {y - 16} {x - 28} {y - 8} {x - 34} {y + 6} Z", cheveux, 0.9, ombre=0.14)
+        p.encre(f"M{x - 12} {y + 2} L{x - 12} {y + 8} M{x + 12} {y + 2} L{x + 12} {y + 8}", 1.5)
+        p.encre(f"M{x - 9} {y + 18} C{x - 3} {y + 23} {x + 3} {y + 23} {x + 9} {y + 18}", 0.9)
+        p.c.restore()
+        p.encre(cercle(x, y, r), 1.4)
+    p.forme("M128 60 C116 44 96 58 110 76 L128 92 L146 76 C160 58 140 44 128 60 Z", ROUGE, 1.0, ombre=0.12)
+
+
+@dessin
+def coeur(p):
+    p.forme("M128 82 C104 34 28 44 32 112 C34 160 88 196 128 230 C168 196 222 160 224 112 C228 44 152 34 128 82 Z", ROUGE, 1.2, ombre=0.1)
+    p.lavis("M58 98 C62 76 78 66 96 70 C80 80 70 96 68 122 C60 118 56 110 58 98 Z", 0xF2B0A4, 210)
+
+
+@dessin
+def coeur_vide(p):
+    p.forme("M128 82 C104 34 28 44 32 112 C34 160 88 196 128 230 C168 196 222 160 224 112 C228 44 152 34 128 82 Z", 0xE6D3A6, 1.2, ombre=0.0)
+
+
+@dessin
+def coeur_brise(p):
+    p.forme("M122 78 C98 34 28 44 32 112 C34 160 84 194 122 226 L108 180 L136 148 L106 118 Z", 0x8A6F86, 1.2, ombre=0.08)
+    p.forme("M138 78 C158 36 228 46 224 112 C222 160 176 194 138 226 L124 184 L152 150 L122 118 Z", 0x8A6F86, 1.2, ombre=0.12)
+
+
+@dessin
+def oreille(p):
+    """La rumeur : ce qui se dit de quelqu'un, et combien l'ont entendu."""
+    p.forme("M94 226 C70 212 82 180 72 156 C54 110 74 44 132 40 C190 38 214 92 194 134 C182 160 158 166 152 192 C146 222 120 240 94 226 Z", CHAIR, 1.2, ombre=0.12)
+    p.encre("M98 140 C80 96 102 66 134 66 C168 66 180 98 166 122", 1.2)
+    p.encre("M112 148 C130 142 140 124 130 108 C122 98 108 106 112 118", 1.0)
+    for r in (0, 1):
+        p.encre(f"M{214 + r * 18} {78 - r * 12} C{224 + r * 18} {98} {224 + r * 18} {118} {212 + r * 18} {140 + r * 12}", 1.8, c=BORDEAUX)
+
+
+@dessin
+def message(p):
+    """Un mot confié au roi, cacheté."""
+    p.forme("M28 74 L228 74 L228 200 L28 200 Z", CREME, 1.2, ombre=0.06)
+    p.encre("M28 200 L108 132 M228 200 L148 132", 0.9)
+    p.forme("M28 74 L228 74 L128 156 Z", 0xF3E3BC, 1.1, ombre=0.08)
+    p.forme(cercle(128, 146, 25), BORDEAUX, 1.0, ombre=0.16)
+    p.lys(128, 146, 26, OR, 0)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

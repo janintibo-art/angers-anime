@@ -17,6 +17,8 @@ const Tas := preload("res://scripts/maillage.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Repere := preload("res://scripts/repere.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Repliques := preload("res://scripts/repliques.gd")
+const Rumeur := preload("res://scripts/rumeur.gd")
 
 const BOUTEILLES := 3
 const ARTICLE := "guignolet"
@@ -153,10 +155,7 @@ func _donnees() -> Dictionary:
 
 
 func _phrase(cas: String) -> String:
-	var v: Variant = _donnees().get(cas, "")
-	if v is Array:
-		return String(v[alea.randi() % (v as Array).size()]) if not (v as Array).is_empty() else ""
-	return String(v)
+	return Repliques.d_abord("trafic/" + cas, _donnees().get(cas, ""))
 
 
 func etat_sauvegarde() -> Dictionary:
@@ -279,7 +278,7 @@ func _chercher_des_clients() -> void:
 		return
 	var choix := []
 	for m in vie.get("mobiles"):
-		if m.sorte != "passant" or m.enfant or m.modele == null or est_client(m) or not (m.noeud as Node3D).visible:
+		if m.sorte != "passant" or m.enfant or m.habitant != "" or m.modele == null or est_client(m) or not (m.noeud as Node3D).visible:
 			continue
 		var d: float = (m.noeud as Node3D).global_position.distance_to(joueur.global_position)
 		if d > 25.0:
@@ -326,6 +325,7 @@ func livrer(m: Object) -> bool:
 	m.pause = maxf(m.pause, 3.5)
 	livrees += 1
 	Chronique.noter("bouteilles")
+	Rumeur.fait("guignolet")
 	_retirer(c)
 	Sons.jouer("verre", -6.0)
 	var agent: bool = survie.guet.temoin_du_guet()

@@ -300,16 +300,30 @@
     "epuise": [
       "René : « Mes deux bras abdiquent. »",
       "René : « Ces mains ont signé des traités. Elles n'ont jamais promis de tenir. »",
-      "René : « Je ne tombe pas. Je renonce, vers le bas. »"
+      "René : « Je ne tombe pas. Je renonce, vers le bas. »",
+      "René : « Mes doigts demandent leur retraite. »",
+      "René : « Le mur a gagné aux points. »",
+      "René : « J'ai les bras d'un scribe. D'un scribe fatigué. »",
+      "René : « Une pause, et je remonte. Une longue pause. »",
+      "René : « On devrait mettre des escaliers dans les maisons. Ah, c'est fait ? Dedans ? »"
     ],
     "chute": [
       "René : « Le sol d'Angers est ferme. Je le note au registre. »",
       "René : « J'ai pris le chemin le plus court. »",
-      "René : « L'armure a tenu. C'est le roi qui sonne creux. »"
+      "René : « L'armure a tenu. C'est le roi qui sonne creux. »",
+      "René : « Atterri. Ou plutôt, échoué. »",
+      "René : « Personne n'a vu ? Toute la rue a vu. »",
+      "René : « Le pavé est tel que je l'avais laissé. »",
+      "René : « On m'a parlé d'un certain Newton. Il aurait pu m'écrire. »",
+      "René : « J'ai entendu une casserole. C'était ma dignité. »"
     ],
     "chute_haute": [
       "René : « On ne meurt pas deux fois. C'est bien le seul avantage. »",
-      "René : « Cinq siècles sous terre, et j'y retourne en courant. »"
+      "René : « Cinq siècles sous terre, et j'y retourne en courant. »",
+      "René : « J'ai eu le temps de revoir tous mes duchés. Le dernier était flou. »",
+      "René : « Si belle vue, et si peu de temps pour en profiter. »",
+      "René : « Le ciel ne me garde pas, la terre me reçoit mal. »",
+      "René : « Je suis tombé de plus haut. C'était de cinq siècles. »"
     ]
   },
   "pnj": {
@@ -1179,6 +1193,13 @@
       ],
       "angle": 1.5708,
       "dialogues": [
+        {
+          "si": [
+            "drapeau:arrete",
+            "drapeau:vu_sifflet"
+          ],
+          "dialogue": "sifflet_recidive"
+        },
         {
           "si": "drapeau:arrete",
           "dialogue": "sifflet_arrestation"
@@ -4446,6 +4467,111 @@
         }
       }
     },
+    "sifflet_recidive": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Encore vous. J'ai gardé votre chaise, elle a pris la forme.",
+          "suite": "b",
+          "humeur": "severe",
+          "geste": "tamponner",
+          "autres": [
+            "Asseyez-vous, sire. Non, pas sur le dossier : c'est le vôtre.",
+            "Je n'ai même plus besoin de demander votre nom. Il est sur la tasse.",
+            "Vous savez, on peut aussi venir nous voir sans menottes.",
+            "Reprenons. Royauté : toujours. Repentir : toujours pas ?",
+            "Bienvenue au poste. Vous connaissez le chemin, le café et la cellule.",
+            "J'ai ouvert un carton à votre nom. Il est déjà plein.",
+            "Le Guet vous remercie de votre fidélité. Il s'en passerait.",
+            "Levez la main droite. L'autre droite. Bon, laissez.",
+            "J'avais parié que vous tiendriez jusqu'à dimanche. J'ai perdu un flan."
+          ]
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Voici ma rançon. » (payer l'amende)",
+              "vers": "f1",
+              "si": "survie:solvable"
+            },
+            {
+              "texte": "« Passez-moi le chiffon. » (astiquer les képis)",
+              "vers": "f2"
+            },
+            {
+              "texte": "« J'ai des excuses. De très belles excuses. »",
+              "vers": "g"
+            }
+          ]
+        },
+        "g": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Je les collectionne. Celle-ci, je l'ai en double. Alors, l'amende ou les képis ?",
+          "suite": "b2",
+          "humeur": "malice",
+          "autres": [
+            "Très belle. On dirait du théâtre. Justement, c'est l'entracte : vous payez, ou vous frottez ?",
+            "J'ai ri, sire. À l'intérieur, et très loin. L'amende, ou le chiffon ?",
+            "Je la note dans le cahier des excuses. On en est au tome six. Et maintenant, choisissez.",
+            "Un dragon, vraiment ? La dernière fois, c'était le vent. L'amende ou les képis ?",
+            "Nécessité royale ? Je n'ai pas cette case. J'ai amende, et j'ai képis."
+          ]
+        },
+        "b2": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Voici ma rançon. » (payer l'amende)",
+              "vers": "f1",
+              "si": "survie:solvable"
+            },
+            {
+              "texte": "« Passez-moi le chiffon. » (astiquer les képis)",
+              "vers": "f2"
+            }
+          ]
+        },
+        "f1": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Payé comptant. Vous êtes notre meilleur donateur.",
+          "effets": [
+            "guet:amende",
+            "drapeau:vu_sifflet"
+          ],
+          "humeur": "gaie",
+          "geste": "tamponner",
+          "autres": [
+            "Voici votre reçu. Avec les autres, vous pouvez en faire un paravent.",
+            "L'amende est encaissée. La morale, elle, est en option.",
+            "Avec ça, on va changer l'ampoule. Elle portera votre nom.",
+            "La ville vous remercie. Elle ne sait pas de quoi, mais elle vous remercie.",
+            "Parfait. Filez avant que je retrouve la page deux.",
+            "C'est noté, tamponné, classé. À la prochaine, donc."
+          ]
+        },
+        "f2": {
+          "qui": "Brigadière Sifflet",
+          "texte": "Le troisième a une tache. C'est de la confiture. Ne demandez pas.",
+          "effets": [
+            "guet:corvee",
+            "drapeau:vu_sifflet"
+          ],
+          "humeur": "severe",
+          "autres": [
+            "En rond, sire, pas en long. C'est un képi, pas un parquet.",
+            "Vous frottez bien. Vous avez déjà pensé à faire carrière ?",
+            "Quand on se voit dedans, c'est fini. Quand on se plaît, c'est trop.",
+            "J'en ai ajouté un quinzième. C'est celui de mon oncle. Il est pâtissier.",
+            "Astiquez aussi la jugulaire. C'est là que se cache le crime.",
+            "Voilà. Quatorze soleils. On pourrait fermer la lumière."
+          ]
+        }
+      }
+    },
     "sifflet_accueil": {
       "debut": "a",
       "noeuds": {
@@ -4506,7 +4632,15 @@
           "texte": "Tiens donc ! Votre dossier fait cale-porte depuis ce matin. Vous venez le reprendre ?",
           "suite": "b",
           "humeur": "surprise",
-          "case": "TIENS DONC !"
+          "case": "TIENS DONC !",
+          "autres": [
+            "Vous tombez bien : j'allais justement vous chercher.",
+            "Votre nom est au tableau, sire. Et ce n'est pas celui des félicitations.",
+            "On vient solder, ou on vient admirer son affiche ?",
+            "J'ai une chaise, un chiffon et votre dossier. Choisissez par quoi on commence.",
+            "Quelle bonne surprise. Attendez, je cache les autres clés.",
+            "Vous avez du courage de passer cette porte. Ou pas de mémoire."
+          ]
         },
         "b": {
           "qui": "René",
@@ -4534,7 +4668,13 @@
             "guet:amende",
             "drapeau:vu_sifflet"
           ],
-          "humeur": "joie"
+          "humeur": "joie",
+          "autres": [
+            "Un paiement spontané. Je vais devoir inventer un formulaire.",
+            "Merci. Votre casier est si propre qu'il grince.",
+            "Et voilà. On efface tout, sauf le souvenir.",
+            "J'en connais qui fuient. Vous, vous payez. C'est presque vexant."
+          ]
         },
         "c2": {
           "qui": "Brigadière Sifflet",
@@ -4544,7 +4684,13 @@
             "drapeau:vu_sifflet"
           ],
           "humeur": "severe",
-          "geste": "pointer"
+          "geste": "pointer",
+          "autres": [
+            "Là-bas, par ordre de taille. Le plus petit est au commissaire.",
+            "On m'en a rapporté deux tout poussiéreux. Je vous les gardais.",
+            "Retroussez vos gantelets. Enfin, faites ce que vous pouvez.",
+            "Vous avez pris le coup de main. Je m'inquiète pour votre avenir."
+          ]
         },
         "c3": {
           "qui": "Brigadière Sifflet",
@@ -4552,7 +4698,13 @@
           "effets": [
             "drapeau:vu_sifflet"
           ],
-          "humeur": "malice"
+          "humeur": "malice",
+          "autres": [
+            "C'est ça, passez. La porte a votre portrait de l'autre côté.",
+            "Je ne vous ai pas vu. Mais je ne vous ai pas vu très précisément.",
+            "À tout à l'heure, alors. Je laisse la lumière.",
+            "Vous faites une visite ? Le musée du crime, c'est vous."
+          ]
         }
       }
     },
@@ -4661,7 +4813,17 @@
           "texte": "Revoilà mon livreur couronné ! Trois bouteilles, mêmes conditions ?",
           "suite": "b",
           "humeur": "joie",
-          "geste": "saluer"
+          "geste": "saluer",
+          "autres": [
+            "J'ai trois bouteilles qui s'ennuient. Vous leur montrez la ville ?",
+            "Sire ! Justement, je manquais d'un livreur que personne ne soupçonne.",
+            "Trois clients, trois bouteilles, zéro question. On y va ?",
+            "La cerise est mûre, la rue est calme. Ça vous tente ?",
+            "J'ai une commande qui sent bon et qui parle peu. Vous en êtes ?",
+            "On me réclame du guignolet depuis ce matin. Vous avez de bonnes jambes ?",
+            "Toujours la même affaire, sire : trois bouteilles, et de la discrétion.",
+            "Vos poches sont vides, ma réserve est pleine. Arrangeons ça."
+          ]
         },
         "b": {
           "qui": "René",
@@ -4684,12 +4846,27 @@
             "trafic:prendre"
           ],
           "humeur": "severe",
-          "geste": "pointer"
+          "geste": "pointer",
+          "autres": [
+            "Doucement avec le bouchon. Il a plus d'honneur que moi.",
+            "Si on vous arrête, vous ne me connaissez pas. Moi non plus.",
+            "Rasez les murs, sire. Avec l'armure, rasez-les de loin.",
+            "Et souriez. Un livreur qui sourit, c'est un cousin.",
+            "Trois bouteilles. J'en ai compté trois. Je recompterai.",
+            "Évitez les pavés. Elles sont fragiles, et moi aussi."
+          ]
         },
         "c2": {
           "qui": "Tonton Griotte",
           "texte": "Les cerises attendront. Moi aussi, mais plus nerveusement.",
-          "humeur": "inquiet"
+          "humeur": "inquiet",
+          "autres": [
+            "Comme vous voudrez. Je garde la place au frais.",
+            "La prudence, c'est bien. Ça ne nourrit pas, mais c'est bien.",
+            "Dommage. Elles vous aimaient déjà.",
+            "Revenez quand votre bourse fera moins d'écho.",
+            "Un roi qui dit non. Je devrais noter la date."
+          ]
         }
       }
     },
@@ -4699,7 +4876,14 @@
         "a": {
           "qui": "Tonton Griotte",
           "texte": "Elles ne vont pas se livrer toutes seules. Cherchez les cerises, évitez les képis.",
-          "humeur": "inquiet"
+          "humeur": "inquiet",
+          "autres": [
+            "Vous avez encore des bouteilles sur vous, sire. Elles prennent chaud.",
+            "Mes clients s'impatientent. Un client qui s'impatiente, ça chante.",
+            "Pas maintenant, pas ici. D'abord les cerises, ensuite la causette.",
+            "Vous tintez, sire. Un roi qui tinte, c'est un roi qu'on fouille.",
+            "Courage. Une cerise au-dessus d'une tête, ça se voit de loin. Un képi aussi."
+          ]
         }
       }
     },
@@ -4715,11 +4899,29 @@
           ],
           "humeur": "joie",
           "geste": "content",
-          "case": "3 SUR 3 !"
+          "case": "3 SUR 3 !",
+          "autres": [
+            "Pas une bouteille cassée. J'ai connu des facteurs moins fiables.",
+            "Livré, encaissé, oublié. C'est ça, la poésie, sire.",
+            "Voilà votre part. Ne la posez pas sur une table : elle n'a pas de facture.",
+            "Encore un sans-faute. Je devrais vous encadrer, mais ça ferait une preuve.",
+            "Trois clients heureux, et pas un képi. Vous êtes un artiste.",
+            "Je compte, je recompte, c'est juste. Ça me fait tout drôle.",
+            "Prenez. Et si on vous demande, c'est une bourse d'études.",
+            "Vous livrez mieux que mon neveu. Et lui, il a un vélo."
+          ]
         },
         "b": {
           "qui": "René",
-          "texte": "J'ai porté quatre couronnes sans jamais toucher de prime. J'étais bien mal conseillé."
+          "texte": "J'ai porté quatre couronnes sans jamais toucher de prime. J'étais bien mal conseillé.",
+          "autres": [
+            "Une prime ! Mes armées en rêvaient. Elles en rêvent encore.",
+            "J'ai tenu l'Anjou, la Provence, et maintenant la livraison.",
+            "Qu'en dira l'Histoire ? Rien, j'espère.",
+            "Je range cela avec mes autres péchés. Il reste de la place.",
+            "Trois sur trois. Avec les royaumes, je n'ai jamais fait aussi bien.",
+            "L'argent n'a pas d'odeur. Celui-ci sent la cerise."
+          ]
         }
       }
     },
@@ -4730,7 +4932,15 @@
           "qui": "Tonton Griotte",
           "texte": "Il me manque des bouteilles, sire. Et quand il m'en manque, mes amis les Écorcheurs deviennent très tristes.",
           "suite": "b",
-          "humeur": "severe"
+          "humeur": "severe",
+          "autres": [
+            "J'ai fait mes comptes, sire. Mes comptes font la tête.",
+            "Des bouteilles sont parties avec vous. L'argent, lui, n'est pas revenu.",
+            "Vous savez ce qui est plus triste qu'une cerise sans noyau ? Une dette.",
+            "On m'a dit que les rois avaient des dettes. Pas que ce serait chez moi.",
+            "Votre ardoise est si longue que je vais devoir louer un mur.",
+            "Je vous aime bien, sire. J'aimerais autant que mes amis vous aiment aussi."
+          ]
         },
         "b": {
           "qui": "René",
@@ -4753,12 +4963,22 @@
           "effets": [
             "trafic:payer"
           ],
-          "humeur": "joie"
+          "humeur": "joie",
+          "autres": [
+            "Reçu, compté, pardonné. Dans cet ordre.",
+            "Vous payez vos dettes ? Ne le dites pas au quartier, on me croirait tendre.",
+            "Voilà. Maintenant je peux de nouveau vous appeler mon ami."
+          ]
         },
         "c2": {
           "qui": "Tonton Griotte",
           "texte": "Plus tard, c'est quand il fait nuit. Marchez vite.",
-          "humeur": "malice"
+          "humeur": "malice",
+          "autres": [
+            "Plus tard, je connais. C'est le nom de tous mes mauvais clients.",
+            "Très bien. Mais ce soir, marchez au milieu de la rue.",
+            "Je note : plus tard. J'ai un carnet entier de plus tard."
+          ]
         }
       }
     },
@@ -4893,7 +5113,13 @@
           "texte": "Avant de claquer ma portière : vous me devez une course, Majesté.",
           "suite": "b",
           "humeur": "severe",
-          "geste": "bras_croises"
+          "geste": "bras_croises",
+          "autres": [
+            "Le compteur se souvient, lui. Il vous a même donné un surnom.",
+            "On efface l'ardoise, ou vous poussez la voiture ?",
+            "Majesté, votre carrosse n'avance pas au crédit.",
+            "J'ai une portière, un volant, et une facture à votre nom."
+          ]
         },
         "b": {
           "qui": "René",
@@ -4917,12 +5143,22 @@
             "transport:rembourser",
             "transport:taxi"
           ],
-          "humeur": "gaie"
+          "humeur": "gaie",
+          "autres": [
+            "Voilà qui est réglé. Attachez votre couronne, on y va.",
+            "Un roi qui paie, ça se raconte. Où je vous dépose ?",
+            "Merci. Je retire la photo du tableau de bord. Quelle direction ?"
+          ]
         },
         "d": {
           "qui": "Josiane Compteur",
           "texte": "Plus tard, c'est à pied.",
-          "humeur": "severe"
+          "humeur": "severe",
+          "autres": [
+            "Alors bonne marche. C'est excellent pour les rois.",
+            "Je vous aurais bien emmené. Le compteur, non.",
+            "À pied, la ville est plus grande. Vous me direz."
+          ]
         }
       }
     },
@@ -4933,7 +5169,19 @@
           "qui": "Josiane Compteur",
           "texte": "On y est ! Ne regardez pas le compteur, regardez la vue.",
           "suite": "b",
-          "humeur": "joie"
+          "humeur": "joie",
+          "autres": [
+            "Terminus, sire. Enfin, le vôtre.",
+            "Vous voilà rendu. Vérifiez que vous avez bien vos deux gantelets.",
+            "On y est. J'ai pris le chemin le plus joli. Enfin, le plus long.",
+            "Arrivé ! Et personne n'a klaxonné, sauf moi.",
+            "Voilà. Attention en sortant, la couronne dépasse.",
+            "Déposé au bon endroit, Majesté. Ou juste à côté.",
+            "C'est ici. Ou alors, la ville a bougé.",
+            "Je coupe le moteur. Pas le compteur, le moteur.",
+            "Fin du voyage. Si vous avez aimé, parlez-en. Sinon, parlez d'un autre taxi.",
+            "On est arrivés entiers. Je le note, c'est pas tous les jours."
+          ]
         },
         "b": {
           "qui": "René",
@@ -4961,7 +5209,15 @@
           "effets": [
             "transport:payer"
           ],
-          "humeur": "surprise"
+          "humeur": "surprise",
+          "autres": [
+            "Merci, sire. Je vous garde la banquette du fond.",
+            "Compte juste. Le compteur vous salue.",
+            "Voilà un client qui a de la monnaie. Revenez quand vous voulez.",
+            "Merci. Je mets ça dans la boîte à gants, avec les gants.",
+            "Payé sans discuter. Vous êtes sûr d'être un roi ?",
+            "Reçu. La prochaine fois, on prendra par les quais."
+          ]
         },
         "d": {
           "qui": "Josiane Compteur",
@@ -4969,7 +5225,13 @@
           "effets": [
             "transport:ardoise"
           ],
-          "humeur": "gaie"
+          "humeur": "gaie",
+          "autres": [
+            "Encore une ligne dans le carnet. À ce rythme, j'en ferai un roman.",
+            "Je note : une course, un roi, zéro euro.",
+            "D'accord. Mais je vous préviens, j'ai une excellente mémoire, et un très bon moteur.",
+            "Vous paierez la prochaine. Et celle-ci. Et le pourboire."
+          ]
         },
         "e": {
           "qui": "Josiane Compteur",
@@ -4978,7 +5240,13 @@
             "transport:grivelerie"
           ],
           "humeur": "colere",
-          "case": "AU VOLEUR !"
+          "case": "AU VOLEUR !",
+          "autres": [
+            "Mais il court ! Avec trente kilos de ferraille, il court !",
+            "Au voleur ! Arrêtez cette armure !",
+            "Revenez ! On ne quitte pas un taxi comme une bataille !",
+            "Ah, bravo, la noblesse ! Le Guet ! Appelez le Guet !"
+          ]
         }
       }
     },
@@ -5089,17 +5357,35 @@
           "qui": "Madame Poinçon",
           "texte": "Contrôle des titres de transport, Monsieur.",
           "suite": "b",
-          "humeur": "severe"
+          "humeur": "severe",
+          "autres": [
+            "Bonjour, contrôle. On ne bouge plus, sauf le tram.",
+            "Tickets, s'il vous plaît. Même les têtes couronnées.",
+            "Contrôle ! Ne cherchez pas, je vois déjà que vous cherchez.",
+            "Titre de transport, Monsieur. Pas titre de noblesse."
+          ]
         },
         "b": {
           "qui": "René",
           "texte": "Voici, madame. Composté de ma main.",
-          "suite": "c"
+          "suite": "c",
+          "autres": [
+            "Le voilà. Je l'ai gardé contre mon cœur. Enfin, contre la plaque.",
+            "Tenez, madame. Il est encore tiède.",
+            "Voici. J'ai beaucoup aimé le bruit de la machine.",
+            "Mon ticket, madame. Traitez-le bien, il a fait du chemin."
+          ]
         },
         "c": {
           "qui": "Madame Poinçon",
           "texte": "Un ticket valable… Attendez, j'appelle ma collègue. Elle va vouloir voir ça.",
-          "humeur": "surprise"
+          "humeur": "surprise",
+          "autres": [
+            "Valable. Et composté bien droit. Je suis émue.",
+            "Rien à dire. C'est terrible, je n'ai rien à dire.",
+            "C'est bon. Je vous fais un petit trou en forme de couronne.",
+            "En règle. Gardez-le, vous le montrerez à vos descendants."
+          ]
         }
       }
     },
@@ -5110,17 +5396,32 @@
           "qui": "Madame Poinçon",
           "texte": "Votre ticket, Monsieur. Le vrai. Pas le parchemin.",
           "suite": "b",
-          "humeur": "severe"
+          "humeur": "severe",
+          "autres": [
+            "Revoilà l'armure. Et le ticket, il est où ? Dans la jambe gauche ?",
+            "Contrôle. Faites comme tout le monde : soupirez, et montrez-le.",
+            "Votre ticket, Majesté. Et je connais déjà toutes les excuses."
+          ]
         },
         "b": {
           "qui": "René",
           "texte": "Le voici. Il est plus petit que le parchemin, mais il ouvre plus de portes.",
-          "suite": "c"
+          "suite": "c",
+          "autres": [
+            "Voilà, madame. J'ai signé des paix sur moins de papier que cela.",
+            "Il est ici, sous le gantelet. C'est l'endroit le plus sûr du royaume.",
+            "Le voici. J'en suis plus fier que de mes armoiries."
+          ]
         },
         "c": {
           "qui": "Madame Poinçon",
           "texte": "Tout est en ordre. C'est déroutant. Bonne journée.",
-          "humeur": "surprise"
+          "humeur": "surprise",
+          "autres": [
+            "Impeccable. Vous me gâchez ma journée.",
+            "Bon voyage, Majesté. Et ne pliez pas les coins.",
+            "C'est parfait. Je vais m'asseoir un peu."
+          ]
         }
       }
     },
@@ -5131,11 +5432,21 @@
           "qui": "Madame Poinçon",
           "texte": "Encore un ticket valable ? Vous allez me mettre au chômage, Majesté.",
           "suite": "b",
-          "humeur": "surprise"
+          "humeur": "surprise",
+          "autres": [
+            "Un ticket, une couronne, un sourire. Il y a un piège ?",
+            "Toujours en règle ? Mes collègues ne vont pas me croire.",
+            "Ne me dites pas que vous avez payé. Vous avez payé ?"
+          ]
         },
         "b": {
           "qui": "René",
-          "texte": "Un roi honnête ruine toujours quelqu'un, madame."
+          "texte": "Un roi honnête ruine toujours quelqu'un, madame.",
+          "autres": [
+            "Je paie, madame. C'est une expérience.",
+            "L'honnêteté, c'est comme l'armure : au début, cela serre.",
+            "On m'a tant volé que j'ai fini par apprendre les prix."
+          ]
         }
       }
     },
@@ -5156,13 +5467,23 @@
           "qui": "Madame Poinçon",
           "texte": "Encore vous. Toujours une couronne, et toujours pas de ticket.",
           "suite": "b",
-          "humeur": "las"
+          "humeur": "las",
+          "autres": [
+            "Je vous reconnais au bruit. Pas de ticket non plus, aujourd'hui ?",
+            "On se retrouve, Majesté. J'ai pris un carnet neuf."
+          ]
         },
         "a3": {
           "qui": "Madame Poinçon",
           "texte": "Laissez-moi deviner. Le ticket est resté dans l'autre armure ?",
           "suite": "b",
-          "humeur": "malice"
+          "humeur": "malice",
+          "autres": [
+            "Le ticket, sire. Je sais qu'il n'y en a pas, mais j'aime poser la question.",
+            "Alors ? Mangé par un cheval, ou volé par un Bourguignon ?",
+            "Toujours rien ? Je vais vous réserver une page.",
+            "Ne dites rien. Soufflez. Voilà : pas de ticket."
+          ]
         },
         "b": {
           "qui": "René",
@@ -5215,19 +5536,35 @@
           "effets": [
             "transport:amende"
           ],
-          "humeur": "gaie"
+          "humeur": "gaie",
+          "autres": [
+            "Merci. Vous êtes mon premier roi solvable.",
+            "Amende payée. À ce prix-là, vous auriez eu une année de tram.",
+            "C'est encaissé. Un ticket coûte moins cher, je dis ça pour la prochaine fois.",
+            "Reçu, tampon, signature. Je vous ai mis un petit cœur, pour l'habitude."
+          ]
         },
         "e": {
           "qui": "Madame Poinçon",
           "texte": "Alors vous allez travailler. Prenez ce micro : vous annoncez les arrêts jusqu'à votre descente.",
           "suite": "e2",
-          "humeur": "severe"
+          "humeur": "severe",
+          "autres": [
+            "Pas d'argent ? Mais une belle voix. On va s'arranger. Le micro est là.",
+            "Reprenez le micro, sire. Les voyageurs vous ont réclamé.",
+            "Au travail. Et cette fois, articulez : une dame est descendue à Avrillé par erreur."
+          ]
         },
         "e2": {
           "qui": "René",
           "texte": "Moi, héraut d'un omnibus ? Soit. Donnez-moi ce sceptre bruyant.",
           "effets": [
             "transport:micro"
+          ],
+          "autres": [
+            "Encore ce sceptre qui grésille. Soit. Peuple du tram, me revoilà.",
+            "Je crierai vos arrêts, madame. Mon nom aussi, par habitude.",
+            "J'ai fait courir des hérauts toute ma vie. Me voilà puni."
           ]
         },
         "f": {
@@ -5236,7 +5573,12 @@
           "effets": [
             "transport:fuite"
           ],
-          "humeur": "malice"
+          "humeur": "malice",
+          "autres": [
+            "Derrière moi, il y a le conducteur. Et il vient de me faire signe.",
+            "On me l'a déjà faite, Majesté. Avec un éléphant. C'était plus convaincant.",
+            "Je me retourne, je compte jusqu'à trois, et vous serez toujours là. N'est-ce pas ?"
+          ]
         }
       }
     }
@@ -5441,7 +5783,15 @@
       "repliques": [
         "René : « Un banc public. Chez moi, on ne s'assied pas avant le roi. Ici, tout le monde s'assied avant moi. »",
         "René : « Du bois, du fer, et pas un coussin. Ce siècle manque de velours. »",
-        "René : « Voilà donc un trône municipal. Aucun courtisan, mais une vue honnête. »"
+        "René : « Voilà donc un trône municipal. Aucun courtisan, mais une vue honnête. »",
+        "René : « Assis ! Voilà cinq siècles que j'attendais cela. »",
+        "René : « Ce banc connaît tous les secrets du quartier. Il a la bonté de n'en rien dire. »",
+        "René : « On grave ici des cœurs et des prénoms. Moi, je gravais des traités. Les cœurs ont mieux tenu. »",
+        "René : « Un roi ne s'arrête pas : il stationne. »",
+        "René : « Trois lattes neuves, une vieille. C'est tout à fait mon conseil. »",
+        "René : « D'ici, on voit passer le monde. Il marche vite, et il regarde ses mains. »",
+        "René : « Quelqu'un a laissé le journal d'hier. Pour moi, c'est encore de l'avenir. »",
+        "René : « Le dossier est froid, la vue est bonne, et personne ne me demande rien. J'ai connu des trônes plus durs. »"
       ],
       "verbe": "s'asseoir sur",
       "action": "asseoir"
@@ -5450,8 +5800,7 @@
       "nom": "la poubelle",
       "rayon": 2.0,
       "repliques": [
-        "René : « Un coffre public où chacun dépose ses trésors. Les trésors sentent fort. »",
-        "René : « Trois couvercles de couleur pour trier les ordures. Même mes archives sont moins bien rangées. »"
+        "René : « Un coffre public où chacun dépose ses trésors. Les trésors sentent fort. »"
       ],
       "verbe": "fouiller"
     },
@@ -5460,7 +5809,11 @@
       "rayon": 2.0,
       "repliques": [
         "René : « Une torche sans flamme, qui s'allume seule à la nuit. Gaspard aurait crié au démon. »",
-        "René : « Six cents de ces lanternes dans la ville. Qui paie la chandelle ? »"
+        "René : « Six cents de ces lanternes dans la ville. Qui paie la chandelle ? »",
+        "René : « Elle me suit des yeux, celle-ci. Non : c'est moi qui brille. »",
+        "René : « On l'allume quand il fait noir, on l'éteint quand il fait jour. Voilà un bon conseiller. »",
+        "René : « Un papillon tourne autour, se cogne, et recommence. J'ai assiégé des villes comme cela. »",
+        "René : « Un soleil au bout d'un bâton, et personne à genoux. »"
       ]
     },
     "borne_incendie": {
@@ -5468,14 +5821,21 @@
       "rayon": 2.0,
       "repliques": [
         "René : « Un petit chevalier rouge, trapu, planté au bord du chemin. Il ne salue pas. »",
-        "René : « On me dit que l'eau en jaillit pour éteindre les feux. Il m'en aurait fallu vingt au château. »"
+        "René : « On me dit que l'eau en jaillit pour éteindre les feux. Il m'en aurait fallu vingt au château. »",
+        "René : « On l'a peinte en rouge pour que tout le monde la voie. Les chiens l'ont trouvée sans aide. »",
+        "René : « Pas de bras, pas de tête, et toujours à son poste. Un sergent. »",
+        "René : « Elle garde l'eau, moi les distances. »"
       ]
     },
     "potelet": {
       "nom": "le potelet",
       "rayon": 1.8,
       "repliques": [
-        "René : « Un pieu dressé pour arrêter les carrosses. Efficace : il vient d'arrêter mon genou. »"
+        "René : « Un pieu dressé pour arrêter les carrosses. Efficace : il vient d'arrêter mon genou. »",
+        "René : « Je l'ai salué. Il n'a pas plié. Enfin quelqu'un qui me tient tête. »",
+        "René : « Ils sont vingt, en rang, immobiles. J'ai commandé des armées moins fiables. »",
+        "René : « On les plante le matin, un camion les couche le soir. Pauvre infanterie. »",
+        "René : « Un genou, puis l'autre. Il vise bien, pour un poteau. »"
       ]
     },
     "arceau": {
@@ -5483,7 +5843,10 @@
       "rayon": 2.0,
       "repliques": [
         "René : « Une monture de fer à deux roues s'y attache. Elle ne mange pas d'avoine, m'assure-t-on. »",
-        "René : « On enchaîne ici son cheval de fer. Les voleurs de chevaux ont donc survécu aux siècles. »"
+        "René : « On enchaîne ici son cheval de fer. Les voleurs de chevaux ont donc survécu aux siècles. »",
+        "René : « Un arc planté là, sans corde et sans archer. Les budgets ont fondu. »",
+        "René : « Il reste une roue toute seule, attachée avec soin. Le voleur devait avoir une brouette. »",
+        "René : « Un cadenas gros comme mon poing, pour une monture sans tête. On s'attache à ce qu'on peut. »"
       ]
     },
     "statue": {
@@ -5492,7 +5855,12 @@
       "geste": "regarder",
       "repliques": [
         "René : « Du bronze, un socle, et des pigeons dessus. Voilà donc ce qu'on gagne à régner. »",
-        "René : « Tous ces petits personnages à mes pieds… Mes ancêtres, je crois. Ils ont l'air de s'ennuyer. »"
+        "René : « Tous ces petits personnages à mes pieds… Mes ancêtres, je crois. Ils ont l'air de s'ennuyer. »",
+        "René : « Ce sculpteur m'a connu de dos, ou pas du tout. »",
+        "René : « Je me regarde, je me trouve bien. Lui ne me regarde pas. C'est plus prudent. »",
+        "René : « Il pleut sur lui depuis plus de cent ans, et il n'a jamais éternué. »",
+        "René : « Les gens tournent autour sans lever la tête. Je préfère les pigeons : eux, au moins, ils se posent. »",
+        "René : « Il tient bien la pose. Moi, j'aurais demandé une chaise. »"
       ]
     },
     "abribus": {
@@ -5500,7 +5868,10 @@
       "rayon": 3.2,
       "repliques": [
         "René : « Une petite maison de verre où l'on attend un grand carrosse. Personne n'y parle à personne. »",
-        "René : « Des horaires affichés. Promettre l'heure d'un carrosse, quelle audace ! »"
+        "René : « Des horaires affichés. Promettre l'heure d'un carrosse, quelle audace ! »",
+        "René : « Un toit, trois murs, et pas de porte. J'appelais cela une ruine. On appelle cela un service. »",
+        "René : « Quelqu'un a gravé son nom sur la vitre, trois fois. On tient un chroniqueur. »",
+        "René : « On y a mis un siège, mais en pente, pour que personne ne reste. La torture a donc survécu. »"
       ]
     },
     "feu": {
@@ -5508,7 +5879,10 @@
       "rayon": 2.2,
       "repliques": [
         "René : « Rouge, on s'arrête ; vert, on passe. Enfin un seigneur qu'on écoute sans discuter. »",
-        "René : « Trois lanternes et pas un garde. Mes péages coûtaient plus cher en hommes. »"
+        "René : « Trois lanternes et pas un garde. Mes péages coûtaient plus cher en hommes. »",
+        "René : « Le petit bonhomme vert marche, et n'arrive jamais. Un pèlerin. »",
+        "René : « Rouge. J'attends. Voilà donc un siècle où les rois attendent. »",
+        "René : « Il change d'avis toutes les minutes, et tout le monde le suit. J'ai connu des papes comme lui. »"
       ]
     },
     "boite_lettres": {
@@ -5516,7 +5890,10 @@
       "rayon": 2.0,
       "repliques": [
         "René : « On y glisse ses missives, et un messager jaune les emporte. Sans cheval ! »",
-        "René : « J'ai écrit bien des lettres à la reine. Celle-ci serait arrivée avant moi. »"
+        "René : « J'ai écrit bien des lettres à la reine. Celle-ci serait arrivée avant moi. »",
+        "René : « Une bouche toujours ouverte, qui ne parle jamais. À la cour, on se l'arracherait. »",
+        "René : « Dernière levée à seize heures. Les mauvaises nouvelles partent donc reposées. »",
+        "René : « J'y glisserais bien un mot pour ma fille. Reine d'Angleterre, aux bons soins de qui voudra. »"
       ]
     },
     "fontaine": {
@@ -5526,14 +5903,21 @@
       "geste": "boire",
       "repliques": [
         "René : « De l'eau claire, offerte à tous. Voilà qui vaut mieux que le guignolet de Gaspard. »",
-        "René : « Je bois. Rien ne se déchire, personne ne voyage dans le temps. Je suis presque déçu. »"
+        "René : « Je bois. Rien ne se déchire, personne ne voyage dans le temps. Je suis presque déçu. »",
+        "René : « L'eau sort d'un trou, et personne ne crie au miracle. Quelle époque blasée. »",
+        "René : « Fraîche, claire, et sans un seul noyau. Gaspard n'y est donc pour rien. »",
+        "René : « À la santé de ceux qui paient l'eau ! »",
+        "René : « J'ai le col trempé et le cœur léger. »"
       ]
     },
     "poteau_tram": {
       "nom": "le poteau du tram",
       "rayon": 2.0,
       "repliques": [
-        "René : « Des fils tendus au-dessus de la rue. Le grand serpent de fer y boit sa foudre. »"
+        "René : « Des fils tendus au-dessus de la rue. Le grand serpent de fer y boit sa foudre. »",
+        "René : « Danger, dit l'écriteau. Pour une fois qu'on me prévient. »",
+        "René : « Un mât, et pas de voile. Ce navire-là ne prend pas le vent, il prend la foudre. »",
+        "René : « Ils ont attrapé l'éclair, et ils lui font porter des gens. »"
       ]
     },
     "terrasse": {
@@ -5541,7 +5925,10 @@
       "rayon": 3.0,
       "repliques": [
         "René : « Des tables dehors, sous des toiles. On y boit un breuvage noir et amer en regardant un petit miroir lumineux. »",
-        "René : « Quatre euros le café. À ce prix, j'achetais un cheval. Un petit. »"
+        "René : « Quatre euros le café. À ce prix, j'achetais un cheval. Un petit. »",
+        "René : « Trois chaises, un parasol, et la conversation des voisins. Le théâtre coûte plus cher. »",
+        "René : « Le garçon passe, me voit, et fait semblant de ne pas me voir. C'est un métier. Je respecte. »",
+        "René : « On m'offre un siège en osier. Il a gémi avant moi. »"
       ]
     },
     "voiture_garee": {
@@ -5555,7 +5942,12 @@
       "rayon": 2.4,
       "repliques": [
         "René : « Un arbre dans une cage de fer, au milieu des pavés. On l'a mis en prison pour le protéger. »",
-        "René : « J'ai planté des jardins entiers en Anjou. Celui-ci est un descendant, peut-être. Je le salue. »"
+        "René : « J'ai planté des jardins entiers en Anjou. Celui-ci est un descendant, peut-être. Je le salue. »",
+        "René : « Il perd ses feuilles sans perdre sa place. Quel courtisan. »",
+        "René : « On y a accroché un vélo, un ballon et une affiche. Il ne dit rien. C'est un sage, ou un otage. »",
+        "René : « J'appuie mon dos, il appuie le sien. C'est ainsi qu'on signe une alliance. »",
+        "René : « On l'arrose, on le taille, on le numérote. Moi, on m'a seulement numéroté. »",
+        "René : « Combien de rois as-tu vus passer ? Il hausse une branche. »"
       ]
     },
     "passant": {
@@ -5567,8 +5959,250 @@
         "Passant : « Vous faites partie d'une animation de la mairie ? »\nRené : « Je fais partie de l'Histoire de France. C'est presque pareil. »",
         "Passant : « Pardon, je suis pressé, j'ai un tram. »\nRené : « Tout le monde court après ce tram. Est-il au moins de bonne famille ? »",
         "Passante : « Vos yeux sont tout petits ! Ça va, vous êtes malade ? »\nRené : « Ce sont les vôtres qui sont immenses, madame. »",
-        "Passant : « On peut faire une photo ? »\nRené : « Si le peintre est rapide. »"
-      ]
+        "Passant : « On peut faire une photo ? »\nRené : « Si le peintre est rapide. »",
+        "Passant : « Vous êtes le monsieur de la statue ? »\nRené : « Non. C'est elle qui est moi. »",
+        "Passant : « Faut pas rester au milieu, chef, les vélos ne freinent pas. »\nRené : « Mes chevaux non plus. On s'entendra. »",
+        "Passant : « Je cherche la rue Saint-Laud. »\nRené : « Suivez le bruit des verres. »",
+        "Passant : « C'est lourd, une armure ? »\nRené : « Moins qu'un conseil de famille. »",
+        "Passant : « Vous avez l'heure ? »\nRené : « J'ai le siècle, à peu près. »",
+        "Passant : « Mon fils veut la même couronne. »\nRené : « Qu'il prenne la mienne. Et les dettes avec. »",
+        "Passant : « Vous n'auriez pas vu un chien ? Marron, l'air coupable. »",
+        "Passant : « Je rentre du travail, je n'ai pas l'énergie pour un roi. »",
+        "Passant : « Vous dites bonjour aux gens, vous ? À Angers ? En semaine ? »",
+        "Passant : « Attendez, je retire mes écouteurs. Voilà. Non, rien, je les remets. »",
+        "Passant : « Ma femme m'a dit de ne pas parler aux inconnus. Vous êtes connu ? »\nRené : « De profil, surtout. »",
+        "Passant : « Vous tombez bien, il me faut un quatrième à la boule de fort. »\nRené : « Je sais perdre. C'est un début. »",
+        "Passant : « Je ne signe rien, j'ai déjà un abonnement au gaz. »",
+        "Passant : « Vous n'avez pas chaud, en ferraille ? »\nRené : « L'été, je mijote. L'hiver, je sonne. »",
+        "Passant : « Excusez-moi, vous grincez. »\nRené : « C'est la charnière, monsieur. Le roi, lui, se tait. »",
+        "Passant : « J'ai voté pour vous ? »\nRené : « Personne n'a voté pour moi. C'était tout l'intérêt. »",
+        "Passant : « Vous êtes dessiné bizarre. On voit vos pores. »\nRené : « On voit surtout votre franchise. »",
+        "Passant : « La mairie, c'est par là. Les plaintes, c'est le mardi. »",
+        "Passant : « Je fais mes dix mille pas. Je n'en ai pas un pour m'arrêter. »",
+        "Passant : « Un roi ? Moi, je suis chef de rayon. À chacun sa croix. »\nRené : « Et combien de rayons gouvernez-vous ? »",
+        "Passant : « Vous avez marché dans quelque chose, Majesté. »\nRené : « Dans l'Histoire. Cela ne part pas au lavage. »",
+        "Passant : « Ne me dites rien : enterrement de vie de garçon ? »\nRené : « Enterrement, oui. Il y a longtemps. »",
+        "Passant : « J'ai perdu mes clés, mon parapluie et ma patience. Si vous retrouvez la troisième, gardez-la. »",
+        "Passant : « Vous faites les anniversaires ? »\nRené : « J'ai fait deux mariages et un siège. Un anniversaire, je dois pouvoir. »",
+        "Passant : « Mon voisin joue du clairon. Vous ne pourriez pas lui déclarer la guerre ? »\nRené : « Donnez-moi son nom, et l'état de sa cave. »",
+        "Passant : « Moi, les rois, je les préfère en galette. »\nRené : « Et moi les sujets, en silence. »",
+        "Passant : « Jolie tenue ! On dirait la cocotte de ma belle-mère. »",
+        "Passant : « Je vous préviens, je suis du genre à raconter ma vie. »\nRené : « Faites court. J'ai déjà perdu cinq siècles. »",
+        "Passant : « Le café a encore augmenté. Vous ne pouvez rien faire ? »\nRené : « J'ai ruiné deux duchés. Je préfère ne toucher à rien. »",
+        "Passant : « Ah non, moi je suis républicain. Mais je vous tiens la porte. »",
+        "Passant : « Ça vous dérange si je vous suis ? Mon téléphone est à plat, je m'ennuie. »",
+        "Passant : « Pardon, je vous ai pris pour un distributeur de tickets. C'est le reflet. »",
+        "Passant : « Vous connaissez un bon coiffeur ? »\nRené : « Je porte une couronne depuis cinq siècles, monsieur. Devinez pourquoi. »",
+        "Passant : « À votre place, je ne resterais pas sous ce pigeon. »",
+        "Passant : « Je rends des livres à la bibliothèque. Ils ont du retard. Vous aussi, non ? »",
+        "Passant : « Je suis en télétravail. Là, je suis en réunion. Ne bougez pas, vous faites un très bon fond. »",
+        "Passant : « J'ai couru après le bus. Il a gagné. »",
+        "Passant : « Quelqu'un a mis un cône sur votre statue, samedi soir. »\nRené : « Enfin un couronnement sincère. »",
+        "Passant : « On ne s'est pas vus à la réunion de copropriété ? »\nRené : « Je possédais l'Anjou. C'est une copropriété, maintenant ? »",
+        "Passant : « J'ai mis une heure à garer ma voiture. Je la laisse là en héritage. »",
+        "Passant : « Excusez-moi, je ne suis pas d'ici. »\nRené : « Moi, si. Et pourtant personne ne me reconnaît. »",
+        "Passant : « Vous avez un accent, non ? C'est de quel coin ? »\nRené : « Du quinzième, monsieur. Siècle. »",
+        "Passant : « Il paraît que vous peigniez ? Mon salon est à refaire. »\nRené : « Je ne fais que les enluminures. Votre salon est-il petit ? »",
+        "Passant : « Vous devriez faire du yoga. Vous êtes raide comme une porte. »\nRené : « Une porte de ville, monsieur. »",
+        "Passant : « Mon docteur dit que je vois des chefs partout. »\nRené : « Changez de trottoir. Moi, je reste. »",
+        "Passant : « Un casque, et pas de vélo. C'est louche, ça. »",
+        "Passant : « Vous cherchez le château ? On ne peut pas le rater : il est noir, et il fait la tête. »\nRené : « C'est le mien. Il m'attend. »",
+        "Passant : « Deux ans que je passe ici, et je découvre qu'il y a un trottoir. »",
+        "Passant : « Je vais au marché acheter des tomates, je reviens toujours avec une lampe. »",
+        "Passant : « Vous croyez qu'il va neiger ? Non ? Alors pourquoi j'ai mis trois pulls ? »",
+        "Passante : « Votre armure est vraie ? Je peux toquer ? »\nRené : « Toquez. Personne ne répondra. »",
+        "Passante : « J'ai un rendez-vous dans deux minutes, à trente minutes d'ici. Priez pour moi. »",
+        "Passante : « Vous me rappelez quelqu'un. Un jeu de cartes, je crois. »\nRené : « J'en suis sorti, madame. On y perd trop souvent. »",
+        "Passante : « Vous avez un ticket ? »\nRené : « J'avais un royaume, madame. »",
+        "Passante : « C'est pour un film ? Je peux repasser derrière, l'air de rien ? »",
+        "Passante : « On m'avait dit que le centre-ville était mort. Vous me rassurez. Enfin, je crois. »",
+        "Passante : « Méfiez-vous des gens qui sourient, ici. Ils ont quelque chose à vendre. »\nRené : « Je ne souris pas, madame. C'est l'armure qui serre. »",
+        "Passante : « Vous auriez un mouchoir ? »\nRené : « De soie, et brodé. Il a connu deux reines. »",
+        "Passante : « Ma fille vous a pris pour un grille-pain. Elle a trois ans, ne le prenez pas mal. »",
+        "Passante : « Vous êtes influenceur ? »\nRené : « J'ai influencé la Lorraine. Elle ne m'a pas écouté. »",
+        "Passante : « Je vous ai vu dans le journal ! Ah non, c'était la météo. »",
+        "Passante : « J'ai acheté des chaussures. Pas un mot à mon banquier, il est juste derrière vous. »",
+        "Passante : « Il y a une queue, ici ? »\nRené : « Derrière moi, madame. C'est l'étiquette. »",
+        "Passante : « Vous avez de la chance. Vous, au moins, le matin, vous savez quoi mettre. »",
+        "Passante : « J'ai une théorie : les pigeons ont un chef. »\nRené : « J'en connais un. Il demande beaucoup. »",
+        "Passante : « La rue des Lices, vous connaissez ? »\nRené : « J'y ai vu des tournois. On y tombait déjà pour des chaussures. »",
+        "Passante : « Je sors du dentiste. Parlez, moi j'écoute. »",
+        "Passante : « Vous n'auriez pas une fourchette sur vous ? J'ai une salade et des regrets. »",
+        "Passante : « On se connaît ? »\nRené : « De réputation, madame. La mienne. »",
+        "Passante : « Je vous échange ma réunion contre votre croisade. »",
+        "Passante : « Vous êtes un vrai ? »\nRené : « On m'a enterré à Angers, madame. C'est dire si je suis sérieux. »",
+        "Passante : « Ça se lave comment, une armure ? »\nRené : « À la pluie. Elle est municipale et gratuite. »",
+        "Passante : « J'ai oublié ce que je venais faire. »\nRené : « Moi, j'ai oublié de mourir. Chacun ses courses. »",
+        "Passante : « Vous montez place du Ralliement ? Saluez le théâtre pour moi. »",
+        "Passante : « Mon mari fait la tête depuis dimanche. Vous ne voudriez pas lui parler, entre hommes têtus ? »",
+        "Passante : « C'est vous qui sentez le métal ? Non, non, j'aime bien. »",
+        "Passante : « Je ne dis bonjour qu'aux chiens. Mais vous avez fait un effort. Bonjour. »",
+        "Passante : « Vous avez un plan de la ville ? »\nRené : « Je l'ai connue petite. Elle a beaucoup grandi. »",
+        "Passante : « Mon horoscope disait : un homme de fer entrera dans votre vie. Je pensais au repassage. »",
+        "Passante : « Vous avez un drôle de relief. Vous êtes en trois dimensions ? »\nRené : « En cinq siècles, madame. »",
+        "Passante : « On m'attend pour dîner. On m'attend depuis une heure, d'ailleurs. »",
+        "Passante : « J'ai mis mon pull à l'envers. Vous ne dites rien, et je ne dis rien pour la couronne. »",
+        "Passante : « Vous êtes en plein dans ma photo. Restez, finalement, elle est mieux. »",
+        "Passante : « Moi, je fais les vitrines. C'est comme les magasins, mais sans la note. »",
+        "Passante : « Vous parlez tout seul depuis le coin de la rue. »\nRené : « Je tenais conseil. J'étais minoritaire. »",
+        "Passante : « Elle penche, cette rue, ou c'est moi ? »\nRené : « C'est l'Anjou, madame. Il penche vers la cave. »",
+        "Passante : « On recrute, chez les rois ? »\nRené : « On licencie, surtout. »",
+        "Passante : « Vous attendez les soldes, vous aussi ? »\nRené : « J'ai vu mon duché soldé, madame. C'était moins gai. »",
+        "Passante : « Bougez pas ! Voilà. C'était une guêpe. Elle a eu plus peur que vous. »",
+        "Passante : « Une plante qui meurt, un chat qui me juge, et maintenant un roi qui me salue. Drôle de journée. »",
+        "Passante : « Vous me faites penser à mon ex. Lui aussi croyait régner. »",
+        "Passante : « Vous marchez comme un lave-vaisselle qu'on déménage. »",
+        "Passante : « On m'avait dit que le roi était revenu. Je l'imaginais plus grand. »\nRené : « C'est la statue. Elle me fait du tort. »",
+        "Passante : « Je vais chercher mon pain. C'est le seul projet que je termine. »",
+        "Passante : « Vous avez des enfants ? »\nRené : « Une reine d'Angleterre. Elle n'écrit jamais. »",
+        "Passante : « Vous dormez comment, avec tout ça sur le dos ? »\nRené : « Debout, madame. Comme les chevaux et les ministres. »",
+        "Passante : « J'ai gagné au grattage ! Deux euros. Ne le dites à personne. »",
+        "Passante : « Une couronne en pleine rue… Et après, on me dit que mon chapeau est trop voyant. »",
+        "Passante : « Je cours, je cours, et je ne sais plus après quoi. Bonne journée quand même ! »",
+        "Passante : « Vous savez où on peut s'asseoir, ici, sans prendre un café à quatre euros ? »\nRené : « Partout, madame. J'en ai fait un métier. »"
+      ],
+      "pluie": [
+        "Passant : « Avec cette pluie, vous n'allez pas rouiller ? »\nRené : « On m'a graissé pour l'éternité, monsieur. Il faut bien que cela serve. »",
+        "Passant : « J'ai oublié mon parapluie. Vous permettez que je marche derrière vous ? »",
+        "Passant : « Il pleut, je cours, on se parlera au sec ! »",
+        "Passant : « En Anjou, il ne pleut pas. Ça arrose. »",
+        "Passant : « Restez là, vous faites gouttière. C'est très pratique. »",
+        "Passante : « Vous avez de la chance, vous êtes étanche. Moi, j'ai mis des chaussures en toile. »",
+        "Passante : « On dirait la pluie sur ma véranda. Ne bougez pas, c'est très apaisant. »",
+        "Passante : « Abritez-vous, Majesté ! Vous faites un bruit de batterie. »\nRené : « C'est la météo qui joue, madame. Je ne fais que la caisse. »",
+        "Passante : « Ils avaient annoncé du soleil. Ils n'avaient pas dit où. »",
+        "Passante : « Je ne m'arrête pas, j'ai du linge dehors et de la rancune. »"
+      ],
+      "nuit": [
+        "Passant : « Il est tard, pour un bal costumé. »\nRené : « Il est surtout tard pour les bals. »",
+        "Passant : « La nuit, la ville est à ceux qui ont perdu leurs clés. »",
+        "Passant : « Rentrez donc, Majesté. Même les pigeons sont couchés. »",
+        "Passant : « J'ai cru voir un fantôme. »\nRené : « Vous n'étiez pas loin, monsieur. »",
+        "Passant : « Je rentre. Si on vous demande, je suis rentré il y a deux heures. »",
+        "Passante : « Vous brillez sous les lampadaires. C'est beau, et c'est un peu louche. »",
+        "Passante : « Je promène mon insomnie. Elle tire sur la laisse. »",
+        "Passante : « Vous faites votre ronde ? »\nRené : « Je vérifie que tout est encore là. »",
+        "Passante : « Chut. Il y a des gens qui dorment, et une dame au deuxième qui écoute. »",
+        "Passante : « À cette heure-ci, je ne parle qu'aux chats et aux souverains. »"
+      ],
+      "dore": [
+        "Passant : « Avec cette lumière, même mes impôts seraient beaux. »",
+        "Passant : « C'est l'heure où je rentre. Et où je me demande pourquoi. »",
+        "Passante : « Restez là ! Le soleil se couche dans votre coude. »",
+        "Passante : « Regardez-moi ce ciel. On dirait du sirop de pêche. »"
+      ],
+      "encore": [
+        "Passant : « Encore ? On vient de se parler. Vous comptez les gens ? »",
+        "Passant : « Oui, oui. Bonjour bis. »",
+        "Passant : « C'est vous qui me suivez, ou c'est moi ? »",
+        "Passant : « J'ai tout dit tout à l'heure, Majesté. Je n'ai qu'une phrase par jour. »",
+        "Passant : « Rebonjour. À force, on va devoir se tutoyer. »",
+        "Passant : « Si vous cherchez une conversation, elle est partie avec le monsieur d'avant. »",
+        "Passante : « On s'est déjà salués. Celui-là, je le garde pour demain. »",
+        "Passante : « Encore vous ! Je vais finir par vous inviter au mariage de ma sœur. »",
+        "Passante : « Deux bonjours dans la même journée ? À Angers, c'est une demande en mariage. »",
+        "Passante : « Vous avez oublié ? C'est l'âge, ou c'est le casque ? »",
+        "Passante : « Je n'ai pas changé depuis tout à l'heure. Vous non plus, hélas. »",
+        "Passante : « Vous revenez ? J'ai oublié quelque chose, ou c'est vous ? »"
+      ],
+      "nouvelles": {
+        "vol": [
+          "Passant : « Il paraît que vous décrochez les épées comme des pommes. »\nRené : « Elles étaient mûres, monsieur. »",
+          "Passante : « C'est vous, le roi qui ne passe pas à la caisse ? »\nRené : « Le trésor public, madame, c'est moi. »"
+        ],
+        "voiture": [
+          "Passant : « C'est vous qui visitez les voitures ? Dans la mienne, il n'y a que des tickets. Servez-vous. »",
+          "Passante : « J'ai mis un mot sur mon pare-brise : rien à prendre, pas même la voiture. »"
+        ],
+        "impot": [
+          "Passant : « C'est vous, la gabelle ? Je ne sale plus rien depuis hier. »",
+          "Passante : « Reculez ! J'ai déjà donné la dîme à mon syndic. »"
+        ],
+        "coup": [
+          "Passant : « C'est vous qui avez tapé quelqu'un ? Alors je vous salue de loin. De très loin. »",
+          "Passante : « Vous avez la main lourde, paraît-il. Gardez-la derrière votre dos. »"
+        ],
+        "ecorcheurs": [
+          "Passant : « Les Écorcheurs ? À vous tout seul ? Je vous paie une limonade. En pensée. »",
+          "Passante : « Grâce à vous, j'ai repris la petite rue, ce matin. Elle est jolie, finalement. »"
+        ],
+        "detrousse": [
+          "Passant : « On vous a fait les poches ? Dans une armure, ils ont dû chercher longtemps. »",
+          "Passante : « Ils vous ont tout pris, sauf la couronne ? C'est qu'elle est fausse. »\nRené : « C'est surtout qu'elle est coincée, madame. »"
+        ],
+        "prison": [
+          "Passant : « Alors, le poste ? Le café est toujours aussi mauvais ? »\nRené : « Il tient debout sans la tasse. »",
+          "Passante : « Je vous ai vu passer, menottes aux gantelets. C'était très assorti. »"
+        ],
+        "evasion": [
+          "Passant : « C'est vous qu'ils cherchaient ? J'ai dit à gauche. Vous étiez à droite. De rien. »",
+          "Passante : « Semer le Guet en armure ! Moi, je n'arrive même pas à semer ma belle-sœur. »"
+        ],
+        "guignolet": [
+          "Passant : « On dit que vous avez des cerises. Hein ? Qui a parlé ? Pas moi. »",
+          "Passante : « Il paraît que vous livrez. Ma porte, c'est la verte. Ne sonnez pas, toussez. »"
+        ],
+        "aumone": [
+          "Passant : « C'est vous qui tendez la main ? Le trône ne paie plus ? »\nRené : « Il grince, et il n'indemnise rien. »",
+          "Passante : « Un roi qui fait la manche. J'aurai tout vu, sauf la mer cette année. »"
+        ],
+        "poubelle": [
+          "Passant : « C'est vous qui fouillez les poubelles ? Chez moi, le mardi, c'est le verre. Je dis ça pour vous. »",
+          "Passante : « Si vous tombez sur mes lettres d'amour, dans la bleue, laissez-les. Elles sont bien où elles sont. »"
+        ],
+        "malaise": [
+          "Passant : « Il paraît que vous êtes tombé dans les pommes. Mangez-en une, au moins. »",
+          "Passante : « Vous avez meilleure mine ! L'autre fois, vous étiez étalé comme une serviette. »"
+        ],
+        "chute": [
+          "Passant : « C'était vous, le grand bruit ? J'ai cru à un camion de casseroles. »",
+          "Passante : « Il paraît que vous tombez bien. Enfin, souvent. »"
+        ],
+        "grimpe": [
+          "Passant : « Vous êtes passé devant ma fenêtre. Au troisième. J'étais en peignoir. »\nRené : « Je n'ai regardé que les géraniums. »",
+          "Passante : « C'est vous qui montez aux façades ? La prochaine fois, faites mes carreaux. »"
+        ],
+        "sommet": [
+          "Passant : « Alors, de là-haut, on voit la mer ? »\nRené : « On voit des toits, et des gens qui me montrent du doigt. »",
+          "Passante : « Vous êtes monté là-haut sans ascenseur ? Moi, je pleure au deuxième. »"
+        ],
+        "papiers": [
+          "Passant : « Félicitations pour vos papiers ! Moi, j'attends les miens depuis mars. »",
+          "Passante : « Alors ça y est, vous existez ? Vous verrez, c'est surtout des factures. »"
+        ],
+        "clovis": [
+          "Passant : « Sans les faux bravos, j'ai dû applaudir pour de vrai. Ça pique les mains. »",
+          "Passante : « Bien fait pour ce Clovis. Il m'avait vendu un abonnement à mon propre balcon. »"
+        ],
+        "theatre": [
+          "Passant : « Je vous ai vu au Grand Théâtre ! J'étais derrière le poteau. Vous étiez très bien, à l'oreille. »",
+          "Passante : « J'ai pleuré à votre pièce. Ou c'était mon rhume. Bravo quand même. »"
+        ],
+        "cadeau": [
+          "Passant : « Il paraît que vous faites des cadeaux. Justement, c'est mon anniversaire. Enfin, en mai. »",
+          "Passante : « On dit que vous êtes généreux. C'est louche, mais c'est agréable. »"
+        ],
+        "facteur": [
+          "Passant : « C'est vous, le facteur en armure ? Rien pour moi ? Comme d'habitude. »",
+          "Passante : « Vous qui portez les messages : dites donc au troisième d'arrêter la flûte. »"
+        ],
+        "fraude": [
+          "Passant : « Sans ticket, à votre âge ! Moi, j'ai composté deux fois, pour compenser. »",
+          "Passante : « Il paraît que vous prenez le tram à l'œil. Lequel ? Le gauche ? »\nRené : « Celui que je ferme, madame. »"
+        ],
+        "deguisement": [
+          "Passant : « Un déguisement par-dessus un déguisement ? C'est du millefeuille, votre affaire. »",
+          "Passante : « Je vous ai reconnu tout de suite. Vous sonnez, quand vous marchez. »"
+        ],
+        "jumelles": [
+          "Passant : « Les sœurs Doublure se reparlent ! Toute la rue avait ouvert ses fenêtres pour écouter. »",
+          "Passante : « C'est vous, pour Ginette et Paulette ? Ma mère en a pleuré. Elle avait parié. »"
+        ],
+        "bavard": [
+          "Passant : « À vous, je ne dis rien. Vous répétez tout. Même ça, vous allez le répéter. »",
+          "Passante : « Chut, tout le monde ! C'est lui, c'est celui qui raconte. »"
+        ]
+      }
     },
     "massif": {
       "nom": "le massif",
@@ -5577,7 +6211,11 @@
       "repliques": [
         "René : « Des fleurs en pleine rue, et personne pour les garder. Ce peuple est donc honnête, ou distrait. »",
         "René : « J'ai rapporté la rose de Provins en Anjou, dit-on. Celles-ci n'ont pas l'air au courant. »",
-        "René : « Un buisson taillé au carré. Même la verdure obéit au règlement, ici. »"
+        "René : « Un buisson taillé au carré. Même la verdure obéit au règlement, ici. »",
+        "René : « Une abeille me salue, et retourne au travail. Que mes ministres en prennent de la graine. »",
+        "René : « Cela sent le printemps et le chien. Surtout le chien. »",
+        "René : « On plante des fleurs pour que les carrosses ralentissent. Voilà une politique. »",
+        "René : « J'ai cueilli une fleur du regard. Le règlement ne l'interdit pas. »"
       ]
     },
     "agent_guet": {
@@ -5587,7 +6225,17 @@
       "repliques": [
         "Agent du guet : « Circulez, Majesté. Et rentrez-moi ce menton. »\nRené : « C'est un menton d'État. »",
         "Agente du guet : « On patrouille depuis huit heures. On a déjà verbalisé un pigeon. »\nRené : « Je crois que je le connais. »",
-        "Agent du guet : « La matraque est en mousse. Restriction budgétaire. »\nRené : « Mes hallebardiers auraient adoré. »"
+        "Agent du guet : « La matraque est en mousse. Restriction budgétaire. »\nRené : « Mes hallebardiers auraient adoré. »",
+        "Agent du guet : « On ne nous dit jamais bonjour. Vous voulez quoi ? »\nRené : « Vous dire bonjour. C'est raté. »",
+        "Agente du guet : « J'ai un carnet tout neuf. Ne me tentez pas. »",
+        "Agent du guet : « Moi, je voulais être pompier. Mais j'ai le vertige, et peur du feu. »",
+        "Agente du guet : « Tout va bien, Monsieur ? »\nRené : « Tout allait bien jusqu'à cette question. »",
+        "Agent du guet : « On cherche un vélo rouge volé. Vous l'avez vu ? »\nRené : « Je reconnais les chevaux. Les vélos, ils se ressemblent. »",
+        "Agente du guet : « Votre armure, elle est homologuée ? »\nRené : « Par trois forgerons et un archevêque. »",
+        "Agent du guet : « Je finis dans dix minutes. Soyez sage dix minutes. »",
+        "Agente du guet : « Mon collègue a mangé les preuves. C'étaient des madeleines. »",
+        "Agent du guet : « Le règlement dit : dix mètres entre un roi et une vitrine. Je l'ai écrit ce matin. »",
+        "Agente du guet : « Mon sifflet est tombé dans mon café. Il fait des bulles. »"
       ]
     },
     "client": {
@@ -5615,7 +6263,10 @@
       "rayon": 2.6,
       "repliques": [
         "René : « Ils écrivent le nom de la ville à l'entrée. Sans doute pour les habitants qui rentrent tard. »",
-        "René : « Et si je retournais ce panneau ? Une ville de prise, sans déranger personne. »"
+        "René : « Et si je retournais ce panneau ? Une ville de prise, sans déranger personne. »",
+        "René : « Jumelée avec des villes lointaines, dit le panneau. Et pas une ne m'a écrit. »",
+        "René : « En sortant, on barre le nom de la ville. C'est vexant pour elle. »",
+        "René : « Trois fleurs peintes sous le nom. De mon temps, on y accrochait des avertissements. »"
       ]
     },
     "borne_taxi": {
@@ -5623,7 +6274,9 @@
       "rayon": 1.6,
       "repliques": [
         "René : « Une lanterne jaune au sommet d'un piquet. On y attend une dame qui est déjà là. »",
-        "René : « Station de taxis. J'ai connu des stations plus longues, à genoux et sur la pierre. »"
+        "René : « Station de taxis. J'ai connu des stations plus longues, à genoux et sur la pierre. »",
+        "René : « J'appuie sur le bouton, et une voix me demande où je vais. Grande question. »",
+        "René : « Cinq places marquées au sol, et une seule dame pour les remplir toutes. »"
       ],
       "passe_avant": true
     },
@@ -5632,7 +6285,9 @@
       "rayon": 2.4,
       "repliques": [
         "René : « Un bélier rouge, tourné vers les rails. Qui donc assiège-t-on ici ? »",
-        "René : « Les rails s'arrêtent net, contre un tampon. Madame Tampon a donc de la famille. »"
+        "René : « Les rails s'arrêtent net, contre un tampon. Madame Tampon a donc de la famille. »",
+        "René : « Ici finit le chemin de fer. Il l'a appris brutalement. »",
+        "René : « Deux gros poings rouges tendus vers les trains. Voilà enfin un accueil franc. »"
       ]
     },
     "chariot": {
@@ -5640,7 +6295,9 @@
       "rayon": 1.8,
       "repliques": [
         "René : « Trois malles sans propriétaire. J'ai perdu Naples avec moins de bagages. »",
-        "René : « Personne ne garde ces coffres. Dans mon siècle, ils auraient déjà changé de famille. »"
+        "René : « Personne ne garde ces coffres. Dans mon siècle, ils auraient déjà changé de famille. »",
+        "René : « Une malle à roulettes. Il a fallu cinq mille ans pour inventer la roue, et on la met sous des chemises. »",
+        "René : « L'étiquette dit Naples. Cette malle a donc plus de chance que moi. »"
       ]
     },
     "horloge": {
@@ -5649,7 +6306,9 @@
       "geste": "regarder",
       "repliques": [
         "René : « La seule chose exacte de cette gare. On l'a accrochée très haut, pour qu'elle ne contamine pas le reste. »",
-        "René : « Une horloge à l'heure, et personne pour la croire. »"
+        "René : « Une horloge à l'heure, et personne pour la croire. »",
+        "René : « Elle avance d'une minute, puis elle attend qu'on la rattrape. »",
+        "René : « Les aiguilles courent, les voyageurs courent, et le train réfléchit. »"
       ]
     },
     "departs": {
@@ -5659,7 +6318,9 @@
       "geste": "regarder",
       "repliques": [
         "René : « Saumur, Aix, Naples, Jérusalem… Ce tableau connaît toutes mes terres, et n'en dessert aucune. »",
-        "René : « Complet depuis 1456. Voilà donc pourquoi personne n'est venu me chercher. »"
+        "René : « Complet depuis 1456. Voilà donc pourquoi personne n'est venu me chercher. »",
+        "René : « Je lis, je relis, et la ligne a changé. Ce tableau négocie. »",
+        "René : « Retardé, supprimé, complet. On croirait la liste de mes alliés. »"
       ]
     },
     "bus_gare": {
@@ -5667,7 +6328,9 @@
       "rayon": 3.6,
       "repliques": [
         "René : « Un carrosse garé, portes closes. Le cocher a laissé un mot : « Je reviens. » Le mot a jauni. »",
-        "René : « Celui-ci ne va nulle part, et il y va très bien. »"
+        "René : « Celui-ci ne va nulle part, et il y va très bien. »",
+        "René : « Il rêve, moteur éteint, sous une couverture de poussière. »",
+        "René : « J'ai frappé au carreau. Un pigeon m'a fait signe que c'était occupé. »"
       ]
     },
     "train": {
@@ -5677,7 +6340,9 @@
       "repliques": [
         "Voix de la gare : « Ce train est complet depuis 1456. »\nRené : « J'étais donc attendu. »",
         "René : « Il part, il hésite, il revient. J'ai mené des campagnes comme ça. »",
-        "René : « Les portes restent closes. Mes propres ponts-levis étaient plus aimables. »"
+        "René : « Les portes restent closes. Mes propres ponts-levis étaient plus aimables. »",
+        "René : « Tant de fenêtres, et derrière chacune, quelqu'un qui regarde ailleurs. »",
+        "René : « J'ai fait signe au conducteur. Il a fait signe aussi. Nous en sommes restés là. »"
       ]
     },
     "tram": {

@@ -164,11 +164,39 @@
       "Voix de la gare : « Un roi a été trouvé sur le quai numéro un. Son propriétaire est prié de se présenter à l'accueil. »",
       "Voix de la gare : « Éloignez-vous de la bordure du quai. Le train est timide. »",
       "Voix de la gare : « Le buffet de la gare est fermé depuis mille neuf cent quatre-vingt-sept. Merci de ne plus insister. »",
-      "Voix de la gare : « Le train au départ est complet. Le train à l'arrivée aussi. C'est le même. »"
+      "Voix de la gare : « Le train au départ est complet. Le train à l'arrivée aussi. C'est le même. »",
+      "Voix de la gare : « Le train en provenance de Tours fait encore un tour. »",
+      "Voix de la gare : « Un parapluie, un dentier et une trompette attendent aux objets trouvés. Ils commencent à bien s'entendre. »",
+      "Voix de la gare : « Le train de neuf heures est remplacé par le train de huit heures, qui est absent. »",
+      "Voix de la gare : « Nous rappelons aux pigeons que les quais ne sont pas des chambres. »",
+      "Voix de la gare : « Attention à la fermeture des portes. Elles sont fermées depuis ce matin. »",
+      "Voix de la gare : « Le petit train touristique a été pris au sérieux, par erreur. Il est à Rennes. »",
+      "Voix de la gare : « Nous recherchons un conducteur. Il faut savoir aller tout droit. »",
+      "Voix de la gare : « Mesdames et messieurs, tout va bien. C'est ce qui nous inquiète. »",
+      "Voix de la gare : « Le chef de gare informe les voyageurs qu'il a retrouvé sa casquette. Merci de votre patience. »",
+      "Voix de la gare : « Votre train est annoncé. Il n'est pas venu, mais il est annoncé. »"
     ],
     "train": {
-      "part": "Voix de la gare : « Le train pour Saumur part. Prenez-le en photo. »",
-      "revient": "Voix de la gare : « Le train pour Saumur a réfléchi. Il revient. »"
+      "part": [
+        "Voix de la gare : « Le train pour Saumur part. Prenez-le en photo. »",
+        "Voix de la gare : « Le train quitte le quai. Le quai, lui, reste à votre disposition. »",
+        "Voix de la gare : « Départ du train. Les retardataires sont priés de courir avec élégance. »",
+        "Voix de la gare : « Le train s'en va. Il n'a pas dit où, mais il avait l'air décidé. »",
+        "Voix de la gare : « Fermeture des portes. Les adieux se font maintenant, ou par courrier. »",
+        "Voix de la gare : « Le train s'éloigne. Vous pouvez arrêter de saluer, il ne se retourne jamais. »",
+        "Voix de la gare : « Le train démarre. Monsieur Valise, ce n'était pas encore le vôtre. »",
+        "Voix de la gare : « Attention au départ. Ceux qui restent ont choisi Angers. Ils ont bien fait. »"
+      ],
+      "revient": [
+        "Voix de la gare : « Le train pour Saumur a réfléchi. Il revient. »",
+        "Voix de la gare : « Un train entre en gare. C'est le même, en plus fatigué. »",
+        "Voix de la gare : « Le train est de retour. Il dit que Saumur était fermé. »",
+        "Voix de la gare : « Le train arrive. Applaudissez, il fait des efforts. »",
+        "Voix de la gare : « Le train rentre à quai. Il avait oublié quelqu'un. Ce n'est pas vous. »",
+        "Voix de la gare : « Arrivée du train. Laissez descendre les souvenirs avant de monter. »",
+        "Voix de la gare : « Un train arrive, à l'heure d'hier. C'est un progrès. »",
+        "Voix de la gare : « Retour du train. Les voyageurs remercient le conducteur, qui remercie les rails. »"
+      ]
     }
   },
   "reseau": {
@@ -185,24 +213,48 @@
     "montee": [
       "René : « Un carrosse pour quarante personnes, et le cocher ne salue pas. »",
       "René : « Cela sent le plastique et la soupe. Voilà donc l'odeur du progrès. »",
-      "René : « On me secoue. Mes gens faisaient pareil avec les pommiers. »"
+      "René : « On me secoue. Mes gens faisaient pareil avec les pommiers. »",
+      "René : « Une place assise ! Le peuple s'est levé pour moi. Non : il descend. »",
+      "René : « Je présente mon ticket, la machine sonne. On m'annonce enfin. »",
+      "René : « Tenez-vous à la barre, disent-ils. Me voilà donc marin. »",
+      "René : « Le cocher vit derrière une vitre. Je comprends cet homme. »",
+      "René : « Quarante têtes penchées sur quarante petites lumières. Quelle ferveur. »",
+      "René : « On s'écarte pour ne pas toucher l'armure. Ou pour ne pas m'entendre. »"
     ],
     "descente": [
       "René : « Rendu à bon port, et sans perdre un seul éperon. »",
       "René : « J'ai voyagé debout contre un inconnu. Nous n'avons pas échangé nos noms. »",
-      "René : « Mes vertèbres demandent l'asile politique. »"
+      "René : « Mes vertèbres demandent l'asile politique. »",
+      "René : « Le carrosse s'agenouille pour me laisser sortir. On y vient, au protocole. »",
+      "René : « J'ai demandé l'arrêt, on me l'a donné. Si la paix avait été aussi simple. »",
+      "René : « Me voilà à terre. Elle est plus stable que dans mon souvenir. »",
+      "René : « J'ai appuyé sur le bouton rouge. C'était grisant. »",
+      "René : « On me bouscule, on s'excuse. C'est déjà une conversation. »",
+      "René : « Quelqu'un m'a dit au revoir. C'était la porte. »"
     ]
   },
   "tram": {
     "montee": [
       "René : « Un carrosse long comme une procession, et pas un cheval. Qui donc tire ? »",
       "René : « Personne ne se lève quand j'entre. Ce siècle voyage assis et malpoli. »",
-      "René : « Cela glisse sans cahot. Mes vertèbres royales approuvent. »"
+      "René : « Cela glisse sans cahot. Mes vertèbres royales approuvent. »",
+      "René : « On ferme les portes derrière moi. Je reconnais la manœuvre : c'est un siège. »",
+      "René : « Des vitres, des barres, un public : il ne manque que les lions. »",
+      "René : « Il part sans un cri, sans un coup de fouet. Je le trouve sournois. »",
+      "René : « Un homme parle tout seul, dans sa main. Nous avons tous nos saints. »",
+      "René : « Debout, coincé entre une poussette et un violoncelle. Voilà la cour. »",
+      "René : « La machine m'a souhaité bon voyage. Elle est plus aimable que le douanier de Provence. »"
     ],
     "descente": [
       "René : « Le trajet fut bref. De mon temps, on aurait eu le temps de composer un rondeau. »",
       "René : « Les portes s'ouvrent toutes seules devant moi. Enfin un peu de protocole. »",
-      "René : « Je descends. Que le serpent de fer poursuive sans moi. »"
+      "René : « Je descends. Que le serpent de fer poursuive sans moi. »",
+      "René : « Déjà ? Je commençais à régner sur la rangée du fond. »",
+      "René : « Attention à la marche, dit la voix. Personne ne m'avait prévenu, en 1442. »",
+      "René : « Le serpent m'a recraché. Je ne devais pas être frais. »",
+      "René : « Je garde le ticket. C'est la seule relique de ce voyage. »",
+      "René : « Au revoir, bonnes gens. Personne ne répond. Au revoir, la barre. »",
+      "René : « J'ai traversé la ville sans la voir. C'est pratique, et c'est dommage. »"
     ]
   },
   "phrases": {
@@ -212,12 +264,24 @@
     "attente": [
       "René attend %s, très droit. Le banc est pris par un sac.",
       "René attend %s. Il compte trois pigeons et un huissier.",
-      "René attend %s. Personne ne lui parle : c'est l'usage."
+      "René attend %s. Personne ne lui parle : c'est l'usage.",
+      "René attend %s. Il a déjà salué trois fois le même vélo.",
+      "René attend %s. Une dame lui a offert un bonbon. Il a gardé le papier.",
+      "René attend %s. Il récite ses titres. Il lui en reste un.",
+      "René attend %s. Il soupçonne l'horaire d'être une légende.",
+      "René attend %s, et toute la ville fait semblant de ne pas le remarquer.",
+      "René attend %s, les mains dans le dos, comme un homme qui n'attend pas."
     ],
     "sommeil": [
       "René ferme les yeux. Il ronfle en latin.",
       "René s'assoupit contre la vitre. Elle gardera une trace de couronne.",
-      "René ferme les yeux. Il rêve de chevaux."
+      "René ferme les yeux. Il rêve de chevaux.",
+      "René s'endort debout. L'armure fait le reste.",
+      "René pique du nez. La couronne suit.",
+      "René dort. Un enfant lui a collé une gommette sur l'épaule.",
+      "René ferme les yeux et rêve qu'il règne. Il sourit.",
+      "René somnole. Il a marmonné un nom de reine, et une recette.",
+      "René dort la bouche ouverte. Tout le monde regarde ses chaussures."
     ],
     "recherche": "Pas le temps d'attendre : on vous cherche !",
     "arret": "Arrêt demandé. On vous dépose à « %s ».",
@@ -242,7 +306,21 @@
       "René : « Cette femme crie sur les autres carrosses, et ils lui obéissent. Je prends des notes. »",
       "Josiane Compteur : « Mûrs-Érigné ? Mûrs, c'est fait. Érigné, on attend encore. »",
       "Josiane Compteur : « Aux Ponts-de-Cé, il y a des ponts. Cé, par contre, personne ne l'a jamais vu. »",
-      "René : « Et ce grand fleuve, comment se nomme-t-il ? »\nJosiane Compteur : « La Loire. C'est la Maine, mais sûre d'elle. »"
+      "René : « Et ce grand fleuve, comment se nomme-t-il ? »\nJosiane Compteur : « La Loire. C'est la Maine, mais sûre d'elle. »",
+      "Josiane Compteur : « Mon siège chauffant marche une fois sur deux. Là, c'est laquelle ? »",
+      "Josiane Compteur : « Il me reste trois points sur le permis. Les autres sont en vacances. »",
+      "René : « Pourquoi cet homme nous montre-t-il le poing ? »\nJosiane Compteur : « C'est un cycliste. C'est leur façon de dire bonjour. »",
+      "Josiane Compteur : « Je connais un raccourci. Il est plus long, mais il est à moi. »",
+      "Josiane Compteur : « Le sapin qui pend, c'est mon copilote. Il ne se trompe jamais : il ne dit rien. »",
+      "René : « Vous parlez à votre tableau de bord, madame ? »\nJosiane Compteur : « Oui. Et il me répond en rouge. »",
+      "Josiane Compteur : « Un client m'a dit : suivez cette voiture. C'était la mienne. Je tournais en rond. »",
+      "Josiane Compteur : « Les ronds-points, c'est ma passion. Le dimanche, j'en fais deux fois le tour. »",
+      "René : « Cette route monte, il me semble. »\nJosiane Compteur : « La route, non. Le compteur, oui. »",
+      "Josiane Compteur : « Votre armure capte la radio. J'ai entendu la météo dans votre coude. »",
+      "Josiane Compteur : « Je ne klaxonne pas. Je ponctue. »",
+      "Josiane Compteur : « On m'a commandé un trajet silencieux, un jour. J'ai tenu deux feux rouges. »",
+      "Josiane Compteur : « Vous êtes mon troisième roi de la semaine. Les deux autres sortaient d'une galette. »",
+      "René : « Et si nous heurtions quelque chose ? »\nJosiane Compteur : « Vous êtes déjà en armure. Moi, j'ai un gilet jaune. »"
     ]
   },
   "tram_z": "René : « Un tram pour 1456… et il ne s'arrête même pas. Rien n'a donc changé. »"

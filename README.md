@@ -29,15 +29,35 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
   marque-pages où revenir. Le jeu enregistre tout seul. La partie d'avant la v40 devient le règne I.
 - Le « grimoire » : un règne entier dans un texte à copier (Menu, « Grimoire… ») et à recoller dans les archives du titre.
   Utile sur téléphone, où l'on désinstalle le jeu avant chaque nouvelle version.
-- Le livre du roi (`scripts/menu_roi.gd`) a quatre signets, et le jeu s'arrête pendant qu'on le lit :
+- Le livre du roi (`scripts/menu_roi.gd`) a cinq signets, et le jeu s'arrête pendant qu'on le lit :
   - le sac : le roi en pied, qu'on tourne du doigt et qu'on habille (dix habits), et tout ce qu'il transporte ;
   - la carte : la ville entière peinte sur parchemin, d'Angers à Mûrs-Érigné. On cherche un lieu, une rue ou l'une des
     2 968 boutiques, et on choisit d'y aller à pied, en tram, en bus ou en taxi ;
   - les quêtes : les chapitres, les étapes, les collections, et l'avis de Pixel (`donnees/guide.json`) ;
+  - les gens : les portraits de tous ceux qu'on a rencontrés, reliés par des fils, et ce qui se raconte en ville ;
   - le règne : la chronique, le surnom, les marque-pages, les réglages, le mode photo, l'écran-titre.
 - « Me guider » : une pelote de fil d'or roule devant le roi, par les vraies rues, et laisse son fil au sol. Elle ne sort
   du livre que si on le demande.
 - Des bêtes peintes se promènent sur le bord du livre, comme dans les vieux manuscrits (`scripts/drolerie.gd`).
+
+## Les gens, et ce dont ils se souviennent
+
+Cinquante-trois habitants ont un nom, un caractère, des goûts, des amis et une mémoire. Tout se passe dans le jeu, sans
+connexion et sans service extérieur.
+
+- Une tête par personne (`scripts/cerveau.gd`) : ce qu'elle pense du roi, ce qu'elle sait de lui, ce qu'il lui a répondu,
+  offert ou fait. On devient connaissance, ami, puis « frère d'armes » ; on se fâche, et l'on se fait pardonner.
+- Une tête pour toute la ville (`scripts/rumeur.gd`) : ce que fait le roi devient une nouvelle. Ceux qui l'ont vu la
+  racontent à ceux qu'ils connaissent, de proche en proche ; passée par trop de bouches, elle enfle. Deux amis comparent
+  ce que le roi leur a répondu, et un secret répété revient à son propriétaire.
+- Une conversation n'est écrite nulle part d'avance (`scripts/causerie.gd`) : elle se compose selon l'heure, le temps,
+  l'habit du roi, les nouvelles et les souvenirs. Une réplique dite ne revient jamais ; quand tout est dit, il reste un geste.
+- On les croise dans la rue (`scripts/habitants.gd`), chacun dans son quartier et à ses heures. Deux qui se connaissent
+  s'arrêtent parfois pour bavarder, et le roi les entend en passant.
+- Les 3 680 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
+  vérifie qu'aucune n'est écrite deux fois. Le mode d'emploi est dans `outils/gens/LISEZ_MOI.txt`.
+- Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
+  revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.
 
 ## Le style anime
 
@@ -121,8 +141,8 @@ F caméra libre (vol à travers tout, pour visiter), 1 à 9 aller à un lieu,
 O les réglages, F1 la liste des touches, P le mode photo, F3 l'heure et le temps, F4 couper le son, molette la distance
 de la caméra. En caméra libre : Espace monter, C descendre.
 
-Le livre du roi : I le sac, M la carte, J les quêtes, Échap le règne (marque-pages, réglages, quitter), Tab la dernière
-page lue. Dans le livre : la même touche ou Échap referment, les flèches et Entrée suffisent sans souris.
+Le livre du roi : I le sac, M la carte, J les quêtes, L les gens, Échap le règne (marque-pages, réglages, quitter), Tab la
+dernière page lue. Dans le livre : la même touche ou Échap referment, les flèches et Entrée suffisent sans souris.
 
 Pendant l'histoire : E parler, prendre, fouiller, se cacher, B acheter ou vendre, G tendre la main,
 R lever les poings ou dégainer, clic gauche frapper, clic droit parer, G devant un passant poings levés
@@ -220,7 +240,8 @@ scripts/vie.gd         tram, voitures, passants, pigeons
 scripts/qualite.gd     les 4 niveaux de qualité, les options une à une, le confort
 scripts/accueil.gd     l'écran-titre ; scripts/logo.gd : le titre qui déraille ; scripts/chargement.gd : l'attente
 scripts/parties.gd     les six règnes, leurs marque-pages, le grimoire ; scripts/archives.gd : où on les choisit
-scripts/menu_roi.gd    le livre du roi ; scripts/page_sac.gd, page_carte.gd, page_quetes.gd, page_regne.gd : ses pages
+scripts/menu_roi.gd    le livre du roi ; page_sac.gd, page_carte.gd, page_quetes.gd, page_gens.gd, page_regne.gd : ses pages
+scripts/toile.gd       les portraits et leurs fils, dans la page des gens ; scripts/medaillons.gd : les portraits
 scripts/carte.gd       la carte en relief ; scripts/carte_noms.gd : les noms et les repères écrits dessus
 scripts/chemin.gd      aller à pied par les rues (donnees/rues.bin) ; scripts/guide.gd : la pelote de fil d'or
 scripts/garde_robe.gd  les habits du roi ; scripts/mannequin.gd : le roi en pied dans son livre
@@ -232,6 +253,9 @@ scripts/joueur.gd      le roi : marcher, sauter, caméra libre (PC, Android)
 scripts/escalade.gd    grimper, se hisser, franchir, tourner un coin, tomber ; le souffle
 scripts/sommets.gd     les dix sommets (textes dans donnees/histoire.json) ; scripts/domaine.gd : les lieux du sud
 scripts/histoire.gd    quêtes, dialogues, touche E ; textes dans donnees/histoire.json
+scripts/cerveau.gd     la mémoire d'un habitant ; scripts/rumeur.gd : ce que la ville se raconte (donnees/causeries.json)
+scripts/causerie.gd    une conversation, composée au fil des réponses ; scripts/habitants.gd : qui l'on croise, et où
+scripts/repliques.gd   tirer une phrase sans jamais redire la même ; textes des habitants dans donnees/gens.json
 scripts/survie.gd      faim, énergie, bourse, sac, boutiques ; réglages dans donnees/survie.json
 scripts/larcin.gd      vols et fouille des voitures ; scripts/equipement.gd : épée et katana
 scripts/guet.gd        la police : rondes, poursuite, cachettes, arrestation
@@ -267,6 +291,7 @@ outils/plan/           plan des piétons : à refaire si des murs changent
 outils/blender/        personnages, gestes, véhicules, salles, meubles et décors de quête, tous fabriqués par programme
 outils/interface/      dessine les images de l'interface, les icônes, les objets du sac, les bêtes des marges, les signes et le sceau
 outils/carte/          la carte peinte et le réseau des rues à pied ; à refaire si les rues ou les murs changent
+outils/gens/           les habitants : leurs textes, le compilateur, la toile des portraits
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
 outils/ign/            plan, relevé laser et photo de l'IGN : bâtiments, toits, arbres, murs et haies, champs
@@ -277,7 +302,8 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
-                       règnes et pelote (--menus-seuls) ; outils/exporter.sh les lance sur GitHub avant l'export
+                       règnes et pelote (--menus-seuls), habitants et mémoire (--gens-seuls) ; outils/exporter.sh les
+                       lance sur GitHub avant l'export
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Bâtiments, arbres, champs et relief : IGN (BD TOPO, LiDAR HD, BD ORTHO,

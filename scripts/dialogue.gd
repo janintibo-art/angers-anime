@@ -5,6 +5,9 @@ extends CanvasLayer
 ##
 ## Avancer : E, Entrée, Espace, clic, appui du doigt n'importe où, bouton A de la manette.
 ## Choisir : touches 1 à 4, ou haut / bas puis valider, ou appui sur le choix.
+##
+## Une réplique déjà entendue ne se redit pas : une autre la remplace (« autres »), sinon on passe à la suite. Seule une
+## réplique marquée « redite » revient telle quelle, parce que le joueur l'a demandée.
 
 signal effet(nom: String)
 ## Quelqu'un dit cette réplique : à lui de la jouer (acteurs.gd).
@@ -16,6 +19,7 @@ const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Portrait := preload("res://scripts/portrait.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Perso := preload("res://scripts/personnage.gd")
+const Repliques := preload("res://scripts/repliques.gd")
 const POINTE := preload("res://interface/pointe.png")
 
 const VITESSE := 55.0
@@ -25,6 +29,8 @@ var ouvert := false
 var condition := Callable()
 ## Remplace les montants d'une réponse, comme « {amende} », par leur valeur (transports.gd).
 var montants := Callable()
+## Fabrique une réplique qui n'est pas écrite d'avance, à partir de son nom (causerie.gd) ; vide : on se quitte.
+var source := Callable()
 var noeuds := {}
 var courant := ""
 var choisi := 0
@@ -39,6 +45,7 @@ var _choix: VBoxContainer
 var _pied: HBoxContainer
 var _touche: Label
 var _aide: Label
+var _souvenir: Label             # « Ginette s'en souviendra. »
 var _bulle: StyleBox
 var _cartouche: StyleBox
 var _plaque_pnj: StyleBox
@@ -80,6 +87,11 @@ func _ready() -> void:
 	_pied.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_pied.add_theme_constant_override("separation", 9)
 	colonne.add_child(_pied)
+	_souvenir = Label.new()
+	_souvenir.add_theme_font_size_override("font_size", 20)
+	_souvenir.add_theme_color_override("font_color", Apparence.BORDEAUX)
+	_souvenir.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pied.add_child(_souvenir)
 	_touche = Apparence.touche("E", 17)
 	_pied.add_child(_touche)
 	_aide = Label.new()
@@ -132,8 +144,10 @@ func _placer() -> void:
 
 ## Lance un dialogue : `d` vient de donnees/histoire.json ({"debut", "noeuds"}). `visage` : le modèle
 ## de la personne qui parle, quand elle n'est pas debout devant le roi (dans un bus, un taxi).
+## « source » : ce qui fabrique les répliques au fur et à mesure, quand elles ne sont pas toutes dans « noeuds ».
 func ouvrir(d: Dictionary, visage := "") -> void:
 	noeuds = d.get("noeuds", {})
+	source = d.get("source", Callable())
 	_portrait.montrer(visage)
 	ouvert = true
 	visible = true
@@ -143,31 +157,59 @@ func ouvrir(d: Dictionary, visage := "") -> void:
 	_montrer(String(d.get("debut", "")))
 
 
+## Cette réplique écrite a-t-elle déjà été dite dans la partie ?
+static func entendue(texte: String) -> bool:
+	return Repliques.marque(texte) in Repliques.servies.get("dialogues", [])
+
+
+## Ce que dit ce nœud aujourd'hui : son texte, une autre façon de le dire, ou rien s'il n'a plus rien de neuf.
+func _texte_de(n: Dictionary) -> String:
+	var texte := String(n.get("texte", ""))
+	if texte in ["", "…"] or n.has("bande") or n.has("muet") or n.get("redite", false):
+		return texte
+	if not entendue(texte):
+		Repliques.servies.get_or_add("dialogues", []).append(Repliques.marque(texte))
+		return texte
+	return Repliques.tirer("autres/" + Repliques.marque(texte), n.get("autres", []), true)
+
+
 func _montrer(id: String) -> void:
 	if not noeuds.has(id):
-		fermer()
-		return
+		var neuf: Dictionary = source.call(id) if source.is_valid() else {}
+		if neuf.is_empty():
+			fermer()
+			return
+		noeuds[id] = neuf
 	courant = id
 	var n: Dictionary = noeuds[id]
 	for e in n.get("effets", []):
 		effet.emit(String(e))
-	var roi := String(n.get("qui", "")) == "René"
+	var liste := _choix_de(n)
+	var texte := _texte_de(n)
+	if texte == "" and liste.is_empty():       # rien à dire, ou rien de neuf : l'effet suffit
+		_montrer(String(n.get("suite", "")))
+		return
+	var qui := String(n.get("qui", ""))
+	var roi := qui == "René"
 	_cadre.add_theme_stylebox_override("panel", _cartouche if roi else _bulle)
 	_plaque.add_theme_stylebox_override("panel", _plaque_roi if roi else _plaque_pnj)
 	var encre := Apparence.CREME if roi else Apparence.ENCRE
-	_nom.text = String(n.get("qui", ""))
+	_nom.text = String(n.get("affiche", qui))       # on ne connaît pas toujours le nom de celui qui parle
 	_plaque.reset_size()
 	_texte.add_theme_color_override("font_color", encre)
 	_aide.add_theme_color_override("font_color", encre)
-	_parleur = null if roi else _celui_qui_parle(_nom.text)
+	_parleur = null if roi else _celui_qui_parle(n.get("parleur", qui))
 	for b in _choix.get_children():
 		b.queue_free()
-	var liste := _choix_de(n)
-	_texte.text = "" if not liste.is_empty() and String(n.get("texte", "")) == "…" else String(n.get("texte", ""))
+	_texte.text = "" if not liste.is_empty() and texte == "…" else texte
 	_texte.visible = _texte.text != ""
 	_portrait.nommer(_nom.text)
-	replique.emit(_nom.text, n)
-	Sons.dire(_nom.text, _texte.text)
+	replique.emit(n.get("parleur", qui), n)
+	if n.get("muet", false):
+		Sons.taire()
+	else:
+		Sons.dire(qui, _texte.text, true, String(n.get("bande", "")))
+	_souvenir.text = String(n.get("souvenir", ""))
 	choisi = 0
 	for i in liste.size():
 		var b := Button.new()

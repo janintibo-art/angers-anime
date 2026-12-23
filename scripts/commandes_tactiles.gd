@@ -6,7 +6,7 @@ extends CanvasLayer
 ## nom de ce qu'on peut faire (« Parler », « Monter »…) dès que quelque chose est à portée ; une
 ## étiquette au-dessus dit avec qui ou avec quoi. Poings levés, il laisse sa place à « Frapper »,
 ## et « Parer » vient au-dessus de « Sauter » (equipement.gd et bagarre.gd les posent ici).
-## En haut à droite, une rangée de dessins : se battre, puis les quatre pages du menu du roi (menu_roi.gd).
+## En haut à droite, une rangée de dessins : se battre, puis les pages du livre du roi (menu_roi.gd).
 ##
 ## Attention : project.godot coupe la conversion du doigt en clic de souris (sinon le joystick
 ## cliquerait). Les boutons de Godot répondent au doigt tout seuls, plusieurs à la fois ; mais ce
@@ -123,7 +123,8 @@ func bouton_barre(texte: String, action: Callable, rang: int, dessin: String) ->
 func bouton_etiquette(action: Callable) -> Button:
 	var b := _bouton_texte("", action)
 	b.custom_minimum_size = Vector2(0, 66)
-	b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART      # « Parler à la statue qui cligne des yeux » tient sur deux lignes
+	b.add_theme_font_size_override("font_size", 24)
 	b.visible = false
 	_etiquettes.add_child(b)
 	return b

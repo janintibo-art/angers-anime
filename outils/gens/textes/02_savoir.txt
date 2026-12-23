@@ -1,0 +1,296 @@
+@achille | Professeur Achille Parchemin | le professeur | le vieux monsieur aux livres | H
+voix M1+M3 1.08 0.90
+lieux chateau:170 academie:140 cathedrale:150
+heures jour
+traits bavard 6 rancune 5 coeur 4 mefiance 9 humour 4
+aime livre cafe ecu
+deteste couronne_galette nez_rouge manga
+bio Historien. Neuf cents pages sur le roi René, et une certitude : ce n'est pas vous.
+lien perrine -4 son ex-femme, elle invente ce qu'il vérifie
+lien libraire 4 le libraire, qui a encore tous les exemplaires de son livre
+lien clotilde 5 la bibliothécaire, elle lui garde le fauteuil du fond
+lien leontine 2 une brocanteuse, il authentifie ses vieilleries
+1 Ne bougez plus. Heaume fantaisiste, collier discutable, éperons à l'envers. Non, à l'endroit. Tiens.
+? Vous prétendez être René d'Anjou, je suppose. J'en ai déjà reçu quatre cette année. Quels sont vos arguments ?
+- roi -1 « J'y étais, professeur. » > « J'y étais. » Monsieur, ce n'est pas une source. C'est à peine un alibi.
+- acteur +2 « Aucun. Je suis comédien. » > Enfin un René honnête ! Asseyez-vous, je vous corrigerai le costume.
+- perdu +1 « J'ai surtout des doutes. » > Des doutes ! Vous êtes plus près de la méthode historique que la plupart de mes collègues.
+n Professeur Achille Parchemin. Neuf cents pages sur le roi René. Vous n'y êtes nulle part, j'ai relu l'index.
+r roi J'ai relu mes sources, à cause de vous. Page quatre cent douze, René est mort. C'est écrit en gras.
+r acteur Mon comédien ! J'ai trouvé une erreur dans votre costume. Le roi, lui, avait l'air plus convaincu.
+r perdu Vos doutes avancent ? Les miens ont fait un chapitre de plus.
+b Ah, l'imposteur. Vous avez dormi en armure, ou c'est votre dos d'origine ? / Vous tombez bien, je cherchais une erreur vivante pour illustrer une note. / Bonjour. J'ai trois objections, mais commencez.
+a Mon imposteur préféré ! Vous vous trompez avec une telle constance que cela force l'amitié. / Asseyez-vous près de moi. Pas trop près, vous rouillez sur mes fiches.
+x Page quatre cent treize, monsieur : « Le roi avait de l'éducation. » Je vous laisse vérifier l'écart.
+e De quoi parlent donc ces neuf cents pages ? > De vos impôts, de vos dettes et de vos tapisseries. Enfin, des siennes. / Il y a aussi un chapitre sur son nez. Il a été très mal reçu par le nez. # Neuf cents pages sur René, dont un chapitre sur son nez.
+e Combien d'exemplaires avez-vous vendus ? > Onze. Dix achetés par ma mère. Elle les a offerts, on les lui a rendus. / Le onzième, je n'ai jamais su. Cela me tient éveillé. # Onze livres vendus, dont dix à sa mère.
+e Pourquoi avoir consacré votre vie à René ? > Il a tout perdu. Naples, la Lorraine, l'argent. Et il a continué à peindre des perdrix. / J'ai trouvé cela rassurant. J'ai perdu une montre, moi, et j'ai pleuré. # Admire René d'avoir tout perdu sans se fâcher.
+e! Et si c'était vraiment moi, professeur ? > J'y ai pensé. Une nuit. J'ai mesuré votre nez sur une photo. Il tombe juste, au millimètre. / Si vous le dites, je nie. J'ai une retraite à toucher. # Il a mesuré le nez du roi sur une photo. Il tombe juste. ~ sait que le nez du roi est le bon, au millimètre.
+?2 Une question piège. Quel animal René préférait-il dans sa ménagerie ?
+- lion +1 « Les lions. Le gardien, un peu moins. » > Les lions ! C'est exact. Et le gardien, c'est au bas de la page. Vous m'avez lu.
+- chameau 0 « Le chameau. Il écoutait. » > Il n'y a aucun chameau dans mes sources. Quoique… une facture de foin, page six cents. Ciel.
+- professeur +2 « Le professeur. Mais on l'a laissé sortir. » > Hm. Je devrais me fâcher. Je vais plutôt mettre cela en note de bas de page.
+r lion J'ai demandé à dix personnes, pour les lions. Vous êtes le seul à avoir pensé au gardien.
+r chameau J'ai retrouvé un reçu, pour votre chameau. Il s'appelait Bertrand. Comment le saviez-vous ?
+r professeur « On l'a laissé sortir. » J'en ris encore, seul, à la bibliothèque. On m'a demandé de partir.
+v perrine Perrine ? Vingt ans de mariage. Elle racontait déjà notre rencontre avec un dragon dedans.
+v libraire Monsieur Vélin cale sa porte avec mon tome deux. Il dit que cela le met en valeur.
+v clotilde Mademoiselle Murmure m'a grondé une fois. Il m'a fallu dix minutes pour m'en apercevoir.
+v leontine Madame Grenier m'a vendu le peigne de Jeanne de Laval. En plastique. J'ai vérifié trois fois, par politesse.
+s perrine Je le tiens de mon ex-femme. J'ai donc retiré les pirates et divisé par trois.
+s libraire Monsieur Vélin me l'a dit, à la page, enfin, à la minute où je partais.
+s clotilde Mademoiselle Murmure me l'a soufflé. J'ai compris « le roi a volé une lampe ». C'est peut-être autre chose.
+s leontine Madame Grenier me l'a vendu, avec un lot de cuillères.
+f papiers Le BAP vous a délivré une identité ? Leur archiviste est une imprimante, monsieur. Je ne me laisserai pas impressionner.
+f theatre On vous a vu jouer René au Grand Théâtre. On me dit que vous étiez crédible. Je n'ai pas dormi.
+f clovis Vous avez démasqué ce Clovis. Sur ce point, et sur ce point seulement, je vous citerai.
+f vol Le roi René achetait ses épées, monsieur. À crédit. Il ne les décrochait pas.
+f prison En cellule ! Remarquez, le vrai fut prisonnier à Dijon. Je note la coïncidence, au crayon.
+f sommet Vous grimpez sur les monuments historiques. J'ai compté : vous avez déplacé quatre tuiles. J'ai les numéros.
+g+ C'est… authentique ? C'est authentique. Laissez-moi un instant, je retire mes gants pour me moucher.
+g= Époque récente, facture industrielle, geste aimable. Je garde surtout le geste.
+g- Un anachronisme. Vous m'offrez un anachronisme. Reprenez cela avant que quelqu'un de l'université ne passe.
+gm Votre présent est sur mon bureau, entre la loupe et le doute.
+t J'ai ajouté une note sur vous dans la prochaine édition. Elle commence par « voyou ».
+p J'accepte vos regrets. Je les daterai, je les classerai, et nous n'en parlerons plus.
+h couronne_galette Une couronne en carton doré. Vous êtes moins ressemblant avec. Je n'aurais jamais cru dire cela.
+m pluie René détestait la pluie, page deux cent trois. Vous aussi, je vois. Tout le monde, remarquez.
+z temoin J'ai juré au Guet que vous étiez, à cette heure-là, dans mon chapitre neuf. Ils n'ont pas osé vérifier.
+z2 J'ai encore menti pour vous. Avec des notes en bas de page. Je ne me reconnais plus.
+c clotilde Dites à Mademoiselle Murmure que je lui rendrai le tome trois. Bientôt. Il me tient compagnie. = « Le professeur vous rendra le tome trois. Bientôt. » > Bientôt ? Il l'a depuis dix-neuf ans. / Dites-lui de le garder. Comme ça, il a une raison de revenir. < Le garder ? Elle a dit cela ? Tout haut ? Enfin, tout bas ?
+c perrine Si vous croisez Perrine, dites-lui que pour le dragon de notre rencontre… j'ai relu mes notes. Il y avait bien une ombre. = « Achille a relu ses notes. Il y avait bien une ombre. » > Il a dit ça ? Achille ? Une ombre ? / Dites-lui que c'était un héron. Je le sais depuis le début. Mais que l'ombre, elle, était magnifique. < Un héron. Évidemment. Vingt ans que j'attendais une source fiable, et c'est elle.
+w Vous donnez deux versions de vous-même. J'ai l'habitude : les chroniqueurs du quinzième siècle font pareil.
+tr « Au millimètre. » Tout le monde me parle de votre nez ! Ma chaire est en danger, monsieur. Pour un nez.
+cf Vous n'avez rien dit, pour le nez. Un imposteur aurait parlé. C'est très contrariant.
+sr Un témoignage oral, indirect, et sans date. Je n'en crois rien. Continuez.
+ni Vous niez. Il me faudrait un second document. Je l'ai, d'ailleurs. Il a un bleu.
+av Un aveu ! De première main ! Vous n'imaginez pas ce que cela représente pour un historien.
+fl « J'ai rarement été aussi bien étudié, professeur. » > Vous dites cela à tous vos biographes. Lequel préférez-vous ? Non, ne répondez pas.
+tq « Neuf cents pages, et pas une où l'on rit ? » > Page sept cent huit, il glisse. J'ai mis un point d'exclamation. J'ai hésité un an.
+d Je vous laisse, une date m'attend. Mille quatre cent quarante-deux. / Au revoir. Je vous attribue, avec réserves. / Je retourne à mes sources. Elles, au moins, elles sont mortes.
+o perrine Il te ressemble, ton faux roi. / Il est meilleur que toi, il ne met pas de notes.
+o clotilde Vous auriez mon livre en rayon, Clotilde ? / Deux exemplaires, professeur. Ils se tiennent compagnie.
+o leontine Ce fauteuil n'a jamais vu Versailles, Léontine. / Il a vu le salon de ma tante. C'était déjà une cour.
+o perrine Tu leur as encore parlé du souterrain ? / Ils ont adoré. Le souterrain aussi, d'ailleurs.
+
+@perrine | Perrine Colombage | Perrine | la guide au fanion rouge | F
+voix F1+F4 0.94 1.0
+lieux chateau:180 cathedrale:160 saint_aubin:150
+heures jour
+traits bavard 9 rancune 3 coeur 7 mefiance 2 humour 8
+aime couronne_fleurs quernon epee bouquet
+deteste gps livre
+bio Guide. Raconte l'histoire d'Angers, avec quelques améliorations.
+lien achille -3 son ex-mari, il vérifie ce qu'elle invente
+lien agent 3 l'agent du château, il fait semblant de ne pas l'entendre
+lien gontran 1 un élu, il a promis de subventionner son dragon
+lien yuki 6 sa meilleure cliente, elle prend tout en photo
+1 Et sur votre droite, mesdames et messieurs, un authentique… Ah, je n'ai pas de groupe. L'habitude.
+? J'ai besoin d'un détail pour ma visite de quinze heures. Vous êtes qui, exactement ?
+- roi +2 « Celui à qui appartient le château que vous faites visiter. » > Le propriétaire ! Parfait. Les gens adorent qu'il soit encore en colère.
+- acteur +1 « Un figurant de la reconstitution. » > Je prends quand même. Avec moi, vous serez mort au combat trois fois par jour.
+- perdu +1 « Un visiteur resté trop longtemps. » > Enfermé dans la tour depuis six siècles ! Oh, c'est bon, ça. Ça se vend avec un porte-clés.
+n Perrine Colombage, guide. Tout ce que je raconte est vrai, ou le deviendra.
+r roi J'ai dit à mon groupe que le propriétaire rôdait. Ils ont visité beaucoup plus vite. Et mieux payé.
+r acteur Le public me réclame votre mort au combat. Je leur ai dit : demain, avec du ketchup.
+r perdu Le visiteur enfermé, ça marche du tonnerre ! J'ai ajouté un boulet. Vous n'auriez pas un boulet ?
+b Vous voilà ! Dites que vous êtes un fantôme, j'ai deux familles qui regardent. / Bonjour ! Savez-vous que vous marchez sur l'endroit exact où il ne s'est rien passé ? Je travaille dessus. / Ah, du vrai métal ! Tournez un peu. Voilà. Les gens adorent quand ça brille.
+a Mon attraction préférée ! Vous êtes gratuit, vous parlez, et vous grincez tout seul. / René ! J'ai prononcé votre nom devant une classe entière. Un enfant s'est réveillé.
+x La visite est terminée, monsieur. La sortie est derrière vous, à côté de la boutique.
+e Que racontez-vous à ces gens sur mon château ? > Qu'il y a dix-sept tours, un dragon et un trésor. Les tours, on les compte. Le reste, on le sent. / Un monsieur a demandé où était le dragon. J'ai dit : en travaux. Il a pris une photo de la bâche. # Son château a dix-sept tours et un dragon, en travaux.
+e Vous n'avez jamais peur d'être démentie ? > Une fois. Une petite fille a levé le doigt. « C'est faux. » Huit ans, des lunettes. / Je l'ai embauchée. Elle fait les mercredis. Elle ment mieux que moi. # A embauché la seule personne qui l'ait démentie. Huit ans.
+e Pourquoi ne pas dire simplement la vérité ? > J'ai essayé, la première année. « Construit entre telle date et telle date. » Ils regardaient les canards. / Alors j'ai noyé un évêque. Plus personne n'a regardé les canards. # A noyé un évêque imaginaire, à cause des canards.
+e! Y a-t-il une histoire que vous n'arrangez jamais ? > Une seule. Celle d'un étudiant qui m'a lu sa thèse sur un banc, sous la pluie, jusqu'à la fin. / C'était Achille. J'ai tout compris, j'ai tout retenu. Je ne la raconte pas, on me croirait. # Connaît par cœur la thèse d'Achille. ~ connaît par cœur la thèse de son ex-mari, notes comprises.
+?2 Aidez-moi, je sèche. Dans la grande cheminée du logis, on a retrouvé… ?
+- tresor +1 « Un trésor. Modeste, mais bien rangé. » > Modeste… non. Immense. Mais bien rangé, je garde, ça fait vrai.
+- chat +3 « Un chat. Vivant. Et vexé. » > Oh, un chat vexé ! Je vais avoir des larmes et des pourboires.
+- suie -1 « De la suie, madame. » > De la suie. Vous avez dû vous entendre à merveille avec mon ex-mari, vous.
+r tresor Un touriste a mis la tête dans la cheminée, pour votre trésor. On l'a sorti à quatre. Il a laissé cinq étoiles.
+r chat Le chat vexé de la cheminée est devenu la vedette de la visite. Les gens lui apportent des croquettes. Dans la cheminée.
+r suie J'ai essayé, la suie. Un monsieur a bâillé si fort que sa femme a cru à un courant d'air.
+v achille Achille ? Il a corrigé nos vœux de mariage. Au stylo rouge, pendant la cérémonie.
+v agent L'agent d'accueil m'écoute tous les jours. Il sait tout sur le dragon. Il a demandé une prime de risque.
+v gontran Monsieur Girouette soutient mon dragon. Il soutient aussi ceux qui veulent le fermer.
+v yuki Yuki a photographié la bâche du dragon sous dix-huit angles. J'ai failli pleurer.
+s achille Achille me l'a dit, avec la date, l'heure et la tête qu'il fait quand il a raison.
+s agent C'est l'agent d'accueil qui me l'a dit. Sans bouger les lèvres, il était en service.
+s gontran Monsieur Girouette m'en a parlé dans un discours. Je m'étais trompée de salle.
+s yuki Yuki l'a filmé. On voit surtout son doigt, mais on entend tout.
+f sommet Vous étiez sur le toit, tout à l'heure ? J'ai dit à mon groupe que c'était compris dans le billet.
+f+ sommet J'ai raconté que vous aviez escaladé la tour à mains nues pour délivrer un évêque. Ils ont applaudi l'évêque.
+f clovis Vous avez fait taire l'homme aux vidéos ! J'ai rajouté un duel. Vous gagnez, rassurez-vous.
+f evasion Vous avez semé le Guet. Dans ma version, c'était à cheval, et le cheval parlait.
+f theatre Le Grand Théâtre complet, et vous sur les planches. Je leur ai dit que vous jouiez sans texte, sans filet et sans pantalon.
+f grimpe Vous montez aux façades, maintenant ? Restez-y vers quinze heures, j'aurai un groupe de Tours.
+f deguisement Il paraît que vous vous déguisez, par-dessus le déguisement. C'est ce qu'on appelle une offre groupée.
+g+ Oh ! Je dirai que ça vient d'un tombeau. Ne me regardez pas comme ça, je dirai que ça vient d'un tombeau heureux.
+g= C'est charmant. Avec une vitrine et une étiquette, ce sera inestimable.
+g- Hm. Même avec une légende sanglante, je ne vois pas comment le vendre.
+gm Votre cadeau est exposé dans mon sac. Je fais payer pour le voir.
+t Je vous avais mis dans la visite, au beau milieu. Vous êtes maintenant dans les toilettes, entre deux dates.
+p C'est oublié. Je vous remets avant la boutique, c'est la meilleure place.
+h couronne_fleurs Des fleurs sur la tête ! Vous venez de me donner un printemps, une bergère et un mariage secret.
+m soleil Regardez cette lumière sur l'ardoise. Je leur dis que c'est moi qui l'ai commandée.
+z argent Tenez, votre part. Trois personnes ont payé pour vous regarder marcher.
+z2 Votre pourcentage de la semaine. Un monsieur a donné un supplément pour le grincement.
+c yuki Si vous voyez Yuki, dites-lui que le dragon sort de travaux jeudi. J'ai trouvé un grand parapluie vert. = « Le dragon sort de travaux jeudi. » > Jeudi ? Vraiment ? J'annule mon cours de statistiques ! / Dites-lui que j'amène un sabre. Un petit. Pour la photo. < Elle vient avec un sabre ? Parfait. Il me faut un évêque. Vous êtes libre, jeudi ?
+w Vous changez votre histoire selon le public ? Confrère ! Mais pas avec moi, voyons, je connais les coulisses.
+tr On m'a demandé de réciter la thèse d'Achille. Devant lui. Je l'ai fait. Il a corrigé une virgule. Je vous déteste un peu.
+cf Vous n'avez pas parlé de la thèse. J'aurais inventé mieux, comme trahison. Merci.
+sr C'est vrai, ça ? Peu importe. Donnez-moi cinq minutes et ce sera formidable.
+ni « Ce n'est pas moi. » C'est exactement ce que dit mon fantôme, à la troisième salle.
+av Vous l'avouez ? Sans torture, sans bougie, sans rien ? Mon Dieu, quel gâchis.
+fl « Je ne connaissais pas la moitié de mon histoire, avant vous. » > Moi non plus. Je l'ai trouvée hier soir, dans mon bain.
+tq « Le dragon, il a un nom ? » > Ghislaine. Et elle est très susceptible, alors parlez moins fort.
+d Suivez le fanion ! Non, pas vous. L'habitude. / N'oubliez pas le guide. Même quand il ne vous a pas guidé. / Je file. J'ai un siège à raconter, et il manque les Anglais.
+o agent Il fait vrai, hein ? / Je n'ai pas le droit de répondre à ça.
+o achille J'ai ajouté une princesse à ma visite. / Et la vérité, Perrine, elle entre au tarif réduit ?
+o gontran Et ma subvention, pour le dragon ? / Elle avance. À la même allure que le dragon.
+o yuki Tu as photographié quoi, aujourd'hui ? / Quatre cents pavés. Et un roi. Flou, le roi.
+
+@clotilde | Clotilde Murmure | Clotilde | la dame qui parle tout bas | F
+voix siwis 1.14 1.0 chuchote
+lieux lices:170 academie:160 foch:140
+heures jour
+traits bavard 3 rancune 3 coeur 7 mefiance 5 humour 6
+aime livre manga bouquet cafe
+deteste autoradio gps chips
+bio Bibliothécaire. N'a pas élevé la voix depuis vingt-deux ans.
+lien barnabe 6 le fanfaron d'en face, le bruit le plus gentil de la ville
+lien rosalie 4 une admiratrice, de sa voix, sans le savoir
+lien libraire 5 un confrère, il vend ce qu'elle prête
+lien achille 5 son plus vieux lecteur, dix-neuf ans de retard
+1 Chut. Vous grincez dans les graves. C'est déjà beaucoup, pour un quartier d'étudiants.
+? Pour votre carte de lecteur, monsieur. À quel nom ? Tout bas, je vous prie.
+- roi +1 « Le roi René. » > … René, avec un accent. Profession : roi. Vous avez droit à cinq livres et à une amende.
+- acteur +1 « Un comédien, madame. » > Un comédien. Je vous range au théâtre, entre Molière et la porte de service.
+- perdu +2 « Je ne sais plus où je suis rangé. » > Oh… Un exemplaire sans cote. C'est ce que nous avons de plus rare.
+n Clotilde Murmure. Ne le répétez pas trop fort, il porte mal.
+r roi Votre carte est prête, sire. J'ai mis « roi » au crayon. Au cas où vous seriez destitué.
+r acteur J'ai lu une pièce avec votre personnage dedans. Il meurt au milieu. Je ne vous dis pas la page.
+r perdu Je vous ai cherché une étagère. Pour le moment, vous êtes entre « Voyages » et « Remords ».
+b Bonjour. Je l'ai dit. Vous ne l'avez pas entendu, mais je l'ai dit. / Ah, l'armure. J'ai cru qu'on rangeait la vaisselle. / Vous marchez sur la pointe des pieds ? C'est la première fois qu'on fait ça pour moi.
+a Vous me manquiez. Je l'ai crié, à ma façon. / Oh, c'est vous. Je suis folle de joie. Ça ne s'entend pas, mais croyez-moi.
+x …
+e Vous parlez toujours aussi bas ? > Depuis vingt-deux ans. Une fois, j'ai éternué. Il y a une plaque. / Au restaurant, je mange ce que le serveur a compris. Hier, un pneu. # Commande tout bas au restaurant, et mange ce que le serveur a compris.
+e Quel est le livre le plus en retard de la ville ? > Le tome trois du professeur Parchemin. Dix-neuf ans. Je lui dois presque un salaire. / Je pourrais le réclamer. Mais il revient chaque semaine s'excuser, et il apporte des biscuits. # Ne réclame pas le livre du professeur, à cause des biscuits.
+e Et le bruit, vous le détestez donc ? > Pas tous. Il y a un monsieur, en face, avec un tuba. / C'est horrible. Il joue faux, et si gentiment. J'ouvre la fenêtre, le jeudi. # Ouvre la fenêtre le jeudi, pour écouter le tuba.
+e! J'ai déjà entendu cette voix. Dans un tramway. > Oh non. Parlez moins fort. C'était un petit travail d'été. « Prochain arrêt. » / On m'a fait répéter « Molière » quarante fois. Personne ne le sait. J'ai rougi dans toutes les stations. # C'est elle, la voix du tram. ~ est la voix du tram.
+?2 On me demande souvent : à quoi sert une bibliothèque, quand on a un téléphone ?
+- silence +2 « À entendre ce que l'on pense. » > … J'aimerais vous répondre, mais vous avez dit la phrase entière.
+- chauffage +1 « À se réchauffer, madame. » > C'est vrai. En janvier, nous avons beaucoup de passionnés du radiateur.
+- voler -1 « À emprunter ce qu'on ne rend pas. » > Vous et le professeur, vous devriez dîner ensemble. Et rapporter les couverts.
+r silence J'ai fait graver votre phrase au-dessus de la porte. En tout petit. Personne ne l'a vue.
+r chauffage J'ai poussé le radiateur près des romans russes. Vous aviez raison, on lit enfin Tolstoï.
+r voler J'ai mis un antivol sur le dictionnaire, après notre conversation. On m'a volé l'antivol.
+v barnabe Monsieur Cuivre me dit bonjour depuis l'autre trottoir. Et depuis l'autre rive aussi.
+v rosalie Rosalie prend le tram pour écouter la voix. Elle m'a dit : « Quelle femme ! » J'ai dû ranger des fiches.
+v libraire Monsieur Vélin vend les livres. Moi, je les prête. Nous nous regardons comme deux sœurs qui ont mal tourné.
+v achille Le professeur souligne les livres de la bibliothèque. Puis il se corrige dans la marge. Puis il s'excuse.
+s barnabe Monsieur Cuivre me l'a dit. Toute la rue l'a su en même temps que moi.
+s rosalie Rosalie me l'a raconté entre deux stations, les yeux fermés.
+s libraire C'est Monsieur Vélin. Il a glissé le mot dans un livre. Comme autrefois.
+s achille Le professeur me l'a dit, avec trois références. L'une d'elles était moi.
+f fraude Vous avez pris le tram sans ticket ? La voix du tram en était toute retournée. Enfin, j'imagine.
+f clovis Vous avez fait taire Clovis Click. Monsieur, si j'avais une voix, je vous acclamerais.
+f coup On dit que vous avez frappé quelqu'un. J'espère que c'était en silence.
+f facteur Vous portez les mots des autres. C'est mon métier, mais avec des bottes.
+f theatre Il paraît qu'au théâtre, vous parliez sans micro. Jusqu'au dernier rang. J'en ai eu la gorge nouée.
+f bavard On vous confie un secret, et le soir, tout le monde l'emprunte. Je vous retire la section « Journaux intimes ».
+g+ Oh. Je vais pleurer, mais ne vous inquiétez pas, ce sera inaudible.
+g= Merci. Je le couvrirai d'un film plastique, et je lui donnerai un numéro.
+g- Oh… Ça fait du bruit, ça, non ? Je vais le mettre dans la réserve. Loin.
+gm J'ai pensé à votre cadeau, pendant l'inventaire. J'ai perdu le compte. J'ai recommencé avec plaisir.
+t Vous m'avez blessée. J'ai fait un scandale, hier soir. Mon chat a levé une oreille.
+p N'en parlons plus. De toute façon, on ne m'entendait pas.
+h bouee Une bouée canard. J'ai beaucoup lu, monsieur, mais je n'ai pas lu ça.
+m nuit La nuit, on n'entend plus que moi. Je me fais un peu peur.
+z ticket Tenez, un ticket. La dame du tram vous fait dire… enfin, j'imagine qu'elle vous ferait dire de le garder.
+z2 Un autre ticket. Et tenez-vous à la barre, dans le virage. C'est moi… c'est mieux.
+c barnabe Dites à Monsieur Cuivre que jeudi, il a sauté une note. La troisième. J'écoutais. = « Clotilde vous fait dire que jeudi, vous avez sauté une note. » > HEIN ? ELLE ÉCOUTAIT ? Tous les jeudis ? / Alors dites-lui que la troisième note, je la garderai pour elle. Je la jouerai doucement. Je vais apprendre ! < Doucement ? Il a dit ça comment ? Fort ? Oh… C'est la plus belle chose qu'on m'ait hurlée.
+w Vous m'avez rendu une version différente de celle que vous avez empruntée. Il y a une pénalité pour ça.
+tr On me demande de dire « Prochain arrêt » dans la rue. J'ai le visage de la couleur d'un signal d'alarme.
+cf Vous n'avez parlé à personne de la voix du tram. Il reste donc des gens silencieux. Je croyais être la dernière.
+sr Chut… Non, pas « chut, taisez-vous ». « Chut, approchez-vous. »
+ni Vous niez très doucement. C'est donc vrai, mais bien élevé.
+av Vous avouez à voix basse. J'apprécie beaucoup la forme.
+fl « Votre voix est un velours, madame. » > Oh… On me l'a déjà dit. Enfin, on l'a dit d'une autre. Merci pour elle.
+tq « Pardon ? Vous disiez ? » > J'ai dit… Oh. Vous vous moquez. C'est malin. Je l'ai pensé en majuscules.
+d Au revoir. Refermez la rue doucement derrière vous. / Je vous laisse. J'ai une page qui m'attend, la suivante. / À bientôt. Rendez-vous en bon état.
+o barnabe Bonsoir, Monsieur Cuivre. / QUOI ? OUI ! IL FAIT TRÈS BEAU !
+o achille Dix-neuf ans de retard, professeur. / Je lis lentement. C'est une marque de respect.
+o barnabe Vous jouerez, ce soir ? / PARDON ? OUI, IL RESTE DU CAFÉ !
+o rosalie Vous rapportez le livre sur les tramways ? / Je l'ai relu onze fois. Ça finit toujours au terminus.
+
+@barnabe | Barnabé Cuivre | Barnabé | le monsieur au tuba | H
+voix M4+M5 0.98 0.92
+lieux lices:180 haras:160 ralliement:150
+heures jour
+traits bavard 8 rancune 1 coeur 10 mefiance 0 humour 5
+aime sandwich croissant_beurre limonade echarpe
+deteste gps pissenlit
+bio Tuba solo de la fanfare, et tuba unique de l'immeuble. Entend de travers.
+lien edith -3 elle a lancé une pétition contre son tuba
+lien clotilde 8 la dame d'en face, il croit qu'elle ne parle jamais
+lien igor 4 un baryton, ils répètent sans s'écouter
+lien placide 4 une statue, son meilleur public
+1 BONJOUR ! Ah, enfin quelqu'un d'aussi bruyant que moi ! C'est du laiton, votre costume ?
+? PARDON SI JE CRIE, C'EST LE TUBA ! Vous êtes qui, vous, dans la fanfare ?
+- roi +2 « Je suis le roi ! » > La poix ? Quelle poix ? Ah, LE ROI ! Enchanté ! Nous, on joue surtout pour les pompiers.
+- acteur +1 « Je suis acteur ! » > Un tracteur ? Vous n'avez pas une tête à tracteur !
+- perdu +1 « Je suis perdu ! » > Pendu ? Mais non, vous avez bonne mine ! Allez, du souffle !
+n Barnabé Cuivre ! Tuba ! Je m'appelle Barnabé, et lui, c'est Mireille… non, Marcelle. Lui, c'est Marcelle.
+r roi J'ai composé une marche pour vous : « La Poix René ». Ne changez rien, les partitions sont imprimées !
+r acteur Alors, le tracteur ? Ça laboure ? Moi, je joue dans une grange samedi, ça tombe bien !
+r perdu Vous n'êtes toujours pas pendu ! C'est la bonne humeur, ça ! Et le cuivre !
+b AH ! Je vous ai entendu venir ! Vous sonnez en si bémol ! / BONJOUR ! Vous avez dit quelque chose ? Non ? Moi non plus ! / Vous tombez pile sur le silence ! J'allais le finir !
+a RENÉ ! Mon ami ! Venez que je vous joue un petit rien ! Ça dure vingt minutes ! / Le voilà ! J'ai dit à Marcelle que vous viendriez, elle a fait pouêt !
+x Je ne vous joue plus rien. Et je vous le dis sans crier, c'est dire.
+e Pourquoi le tuba ? > À l'école, il restait le tuba ou le triangle. J'ai pris ce qui tenait chaud ! / Ma mère m'a dit : « Joue dehors. » J'avais huit ans. Je ne suis jamais rentré ! # Joue dehors depuis ses huit ans, sur ordre de sa mère.
+e On m'a parlé d'une pétition contre votre instrument. > Une répétition ? Mais oui, tous les jours ! Madame Palissade m'a fait signer pour ! / Quarante-deux signatures ! Quarante-deux admirateurs ! J'ai signé deux fois ! # A signé deux fois la pétition contre lui, par enthousiasme.
+e Pour qui jouez-vous, le jeudi ? > Il y a une fenêtre, en face, qui s'ouvre à seize heures. Toujours la même ! / On ne voit personne. Juste un rideau, et une tasse. Alors je joue pour la tasse ! # Joue le jeudi pour une fenêtre, un rideau et une tasse.
+e! Vous entendez vraiment si mal ? > … Non. J'entends très bien. J'ai commencé à crier pour qu'on ne me demande pas de me taire. / Et puis les gens sont plus drôles quand on les comprend de travers. Gardez ça pour vous. DITES, IL FAIT CHAUD, NON ? # Il entend parfaitement. Tout. ~ entend parfaitement, depuis toujours.
+?2 DITES ! Pour plaire à une dame qui aime le calme, il faut jouer quoi ?
+- doux +3 « Une seule note. Très doucement. » > Une seule… Doucement ? Ça existe, doucement, au tuba ? Je vais demander au luthier !
+- rien 0 « Rien. Posez-le et parlez-lui. » > Poser Marcelle ? Et avec quoi je me cache, moi ?
+- fort +1 « Tout, et très fort. Au moins, c'est franc. » > VOILÀ ! C'est ce que je dis ! La franchise, ça se joue forte !
+r doux J'ai essayé votre note, tout doucement. Un pigeon s'est approché ! D'habitude, ils déménagent !
+r rien J'ai posé le tuba, comme vous disiez. Une minute entière. On m'a demandé si j'étais mort !
+r fort J'ai joué franchement, comme vous l'aviez conseillé ! La vitrine d'en face a été très émue. Elle est tombée.
+v edith Madame Palissade est ma plus grande admiratrice ! Elle note même les heures où je joue !
+v clotilde La demoiselle d'en face ? Une grande discrète. Elle bouge les lèvres quand elle me voit. Elle chante, je crois !
+v igor Trémolo et moi, on forme un duo ! Il chante quand je respire, et je respire peu !
+v placide Placide m'écoute trois heures sans bouger. Un puits de musique, cet homme-là !
+s edith Madame Palissade me l'a crié par la fenêtre, avec un article de loi !
+s clotilde La demoiselle d'en face me l'a dit. Ou elle bâillait. J'ai complété !
+s igor C'est Trémolo qui me l'a chanté ! En allemand, mais j'ai saisi l'idée !
+s placide Placide me l'a dit. Avec un sourcil. Ça lui a coûté sa matinée !
+f theatre Vous étiez au Grand Théâtre ? Et personne ne m'a prévenu ? J'aurais couvert les applaudissements !
+f coup Vous avez cogné un passant ? En rythme, au moins ? Le poing, c'est le temps fort !
+f ecorcheurs Vous avez battu les Écorcheurs ! J'ai joué la charge tout seul, chez moi, à minuit. Les voisins étaient debout !
+f aumone On vous donne la pièce dans la rue ! Moi, on m'en donne pour que je change de rue !
+f clovis Clovis Click n'a plus d'abonnés ! Je lui ai proposé le tuba. C'est un bon remède contre les abonnés.
+f malaise Vous êtes tombé dans les pommes ? Quelles pommes ? Ah, dans LES POMMES ! Il faut manger, mon vieux !
+g+ POUR MOI ? Oh, attendez, je vous fais un merci en ré mineur ! Non ? Un petit ?
+g= Ah ! Très bien ! Ça rentre dans le pavillon. Tout rentre dans le pavillon !
+g- Ah. Bon. Je vais m'en servir comme sourdine. Rarement.
+gm J'ai mis votre cadeau dans Marcelle. Ça donne un son plus tendre, je trouve.
+t Vous m'avez fait mal au cœur, là. J'ai joué une valse triste. Au tuba, c'est très long.
+p N'EN PARLONS PLUS ! Voyez, je recrie, c'est que ça va !
+h echarpe Une écharpe des tribunes ! VOUS AUSSI, vous criez le samedi ? On devrait crier ensemble !
+m pluie Avec la pluie, le tuba se remplit. À la fin du morceau, je peux arroser un balcon !
+z cache Mettez-vous derrière le pavillon ! Le Guet n'approche jamais à moins de cent mètres. C'est les oreilles.
+z2 Encore eux ? Je leur joue la version longue. Ils vont rebrousser chemin.
+c placide Vous direz à Placide que je lui dédie ma sonate de samedi ? Qu'il ne se retienne pas de danser ! = « Barnabé vous dédie sa sonate de samedi. » > Une sonate. Avec ce rhume que j'ai dans la mâchoire. / Dites-lui que j'en frémis. Intérieurement. Dehors, je n'ai pas le droit. < IL A FRÉMI ? Placide ? Mais c'est un délire, chez lui ! Un triomphe !
+w HEIN ? Vous m'avez dit une chose, et à l'autre, une autre ? J'ai l'oreille absolue, vous savez. Pour ça aussi.
+tr Vous l'avez dit, que j'entends bien. Maintenant, les gens parlent normalement. C'est beaucoup moins drôle.
+cf Personne ne sait, pour mes oreilles. Vous êtes un bon. Un silencieux. On a besoin de silences, en musique.
+sr Un SECRET ? NON ! C'EST VRAI ? Oh pardon. Toute la place a entendu. Mais elle l'a pris comme une chanson !
+ni Ce n'était pas vous ! Ah ! J'avais mal entendu ! J'entends toujours mal les choses méchantes.
+av C'était vous ? Eh bien, au moins, ça sonne juste.
+fl « Quel souffle, maître ! On vous entend jusqu'en Lorraine. » > Jusqu'en Lorraine ? Alors je vais pousser un peu, il y a ma cousine à Strasbourg !
+tq « Et en silence, vous jouez quoi ? » > Le silence ? C'est mon morceau préféré ! Je le rate à chaque fois !
+d ALLEZ ! Je vous fais une sortie ! Pom, pom, pooom ! / À BIENTÔT ! Je vous reconnaîtrai au bruit ! / Je file, j'ai rendez-vous avec un trottoir qui résonne !
+o clotilde Vous avez vu passer le roi, Mademoiselle ? / Il est là, juste derrière votre tuba.
+o edith Je vous ai dédié une marche, madame ! / Je vous ai dédié une pétition. Nous sommes quittes.
+o igor On répète dans la même pièce, cette fois ? / Surtout pas. Nous risquerions de nous entendre.

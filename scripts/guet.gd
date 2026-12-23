@@ -18,6 +18,8 @@ const Equipement := preload("res://scripts/equipement.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Apparence := preload("res://scripts/apparence.gd")
+const Repliques := preload("res://scripts/repliques.gd")
+const Rumeur := preload("res://scripts/rumeur.gd")
 const Effets := preload("res://scripts/effets.gd")
 
 const POSTE := "commerce_guet"
@@ -158,11 +160,12 @@ func _donnees() -> Dictionary:
 	return survie.donnees.get("guet", {})
 
 
-func _phrase(cas: String) -> String:
+## `qui` : l'agent qui parle, pour que la voix soit la sienne.
+func _phrase(cas: String, qui: Agent = null) -> String:
 	var v: Variant = _donnees().get(cas, "")
-	if v is Array:
-		return String(v[alea.randi() % (v as Array).size()]) if not (v as Array).is_empty() else ""
-	return String(v)
+	if qui and v is Array:
+		return Repliques.tirer("guet/%s/%s" % [cas, qui.c.nom], Repliques.de(qui.c.nom, v))
+	return Repliques.phrase("guet/" + cas, v)
 
 
 func _nuit() -> bool:
@@ -293,6 +296,7 @@ func oublier(phrase := true) -> void:
 		a.c.posture = ""
 		survie.bagarre.lacher(a.c)
 	if phrase:
+		Rumeur.fait("evasion")
 		histoire.annoncer(_phrase("oubli"), 5.0)
 		Sons.jouer("jingle_bon", -8.0)
 
@@ -489,7 +493,7 @@ func _flairer(delta: float) -> void:
 			_vu_se_cacher = true
 			survie.equipement.exclamer(a.c, "Ah ah !", 2.2)
 			Sons.jouer("sifflet", -3.0)
-			histoire.annoncer(_phrase("cache_vu"), 4.5)
+			histoire.annoncer(_phrase("cache_vu", a), 4.5)
 			return
 
 
@@ -619,6 +623,7 @@ func arreter_le_roi() -> void:
 		return
 	arrestation = true
 	Chronique.noter("arrestations")
+	Rumeur.fait("prison")
 	_prise = 0.0
 	survie.malaise = true
 	joueur.set("bloque", true)
@@ -666,6 +671,7 @@ func arreter_le_roi() -> void:
 
 ## Poussé la porte du poste en pleine poursuite : autant s'épargner la course.
 func _se_livrer() -> void:
+	Rumeur.fait("prison")
 	niveau = 0
 	vu = false
 	vider()
@@ -760,7 +766,7 @@ func _surveiller_les_lames(delta: float) -> void:
 	if _avertissement == 0.0:
 		Sons.jouer("sifflet", -6.0)
 		survie.equipement.exclamer(qui.c, "!", 2.2)
-		histoire.annoncer(_phrase("lame"), 4.5)
+		histoire.annoncer(_phrase("lame", qui), 4.5)
 	qui.c.regarder(joueur.global_position)
 	qui.c.pause = maxf(qui.c.pause, 0.4)
 	_avertissement += delta

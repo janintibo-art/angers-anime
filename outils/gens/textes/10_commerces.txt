@@ -1,0 +1,357 @@
+@boulangere | Madame Fouace | Madame Fouace | la boulangère | F
+voix = Madame Fouace
+heures tout
+traits bavard 7 rancune 2 coeur 8 mefiance 3 humour 7
+aime bouquet cafe pomme livre
+deteste quignon canette
+bio Boulangère. Ses croissants sont tièdes, ses nouvelles sont fraîches.
+lien lucien -1 un monsieur derrière le palmier, il se croit discret
+lien yuki 7 une étudiante, elle l'appelle « ma petite »
+lien ginette 6 une cliente, toujours le pain le plus cuit
+lien epicier 4 son voisin de commerce, ils se rendent la monnaie
+lien pixel -2 un pigeon, elle le soupçonne pour les miettes
+b Bonjour, sire ! Attention à la vitrine, vos coudes ont une histoire avec ma vitrine. / Ah, vous voilà. La fournée de dix heures vous a demandé. / Entrez, entrez ! Fermez la porte, on a du feuilletage timide.
+a Mon roi ! J'ai mis un croissant de côté. Et puis un autre, pour qu'il ne s'ennuie pas. / Vous avez une petite mine. Ça tombe bien, j'ai une grosse brioche.
+x Il ne reste plus rien. Et ça, derrière moi, c'est de la décoration.
+e À quelle heure vous levez-vous donc ? > Deux heures et demie. À cette heure-là, il n'y a que moi, les pigeons et les menteurs. / Je connais tous les menteurs du quartier. Ils achètent des chouquettes, en rentrant. # Reconnaît les menteurs aux chouquettes de cinq heures.
+e D'où vient cette recette de croissant ? > De mon grand-père. Il disait : « Une pâte, c'est comme un homme : il faut la laisser tranquille, et la frapper un peu. » / Ma grand-mère disait que pour les hommes, on pouvait inverser. # La pâte se frappe et se repose. Les hommes aussi, disait sa grand-mère.
+e Que se passe-t-il, quand tout est vendu ? > Il reste toujours un pain. Je ne sais pas comment. Je compte, je recompte, il en reste un. / Alors je le pose sur le rebord. Le matin, il n'y est plus. Et il y a parfois une fleur. # Laisse chaque soir un pain sur le rebord. Le matin, parfois, il y a une fleur.
+e! Et ces fameux pigeons, vous les détestez vraiment ? > … Je secoue la nappe exprès. Le midi. Avec un peu de brioche dedans, pour les vieux. / Officiellement, je les chasse. J'ai un balai, j'ai une réputation. Pas un mot à Monsieur Moineau. # Nourrit les pigeons en cachette, en secouant sa nappe. ~ nourrit les pigeons en secret, avec de la brioche.
+?2 Vous qui êtes gourmand : le croissant, on commence par le bout, ou par le milieu ?
+- bout +1 « Par le bout. Avec méthode. » > Les gens du bout paient en pièces. Ils plient le sachet, après. Je vous aurais cru du milieu.
+- milieu +2 « Par le milieu. À l'assaut. » > Un conquérant ! Mon mari était du milieu. Il en avait partout. J'ai gardé la chemise.
+- partage +3 « On le casse en deux, et on en donne la moitié. » > Oh… Ça ne se fait plus, ça. Attendez. Je vous en donne un troisième, on ne s'en sortira jamais.
+r bout Vous, le bout. J'ai fait le compte : douze bouts, neuf milieux. Le quartier est plus prudent qu'on ne croit.
+r milieu J'ai repensé à vous, sire, l'homme du milieu. Il y en a un qui s'est étouffé hier. De joie, dit-il.
+r partage Depuis votre histoire de moitié, je vends des croissants à deux bouts coupés. Les amoureux en raffolent. Les autres aussi, en cachette.
+v lucien Monsieur Moineau se cache derrière mon palmier. Je l'arrose avec. Le palmier, je veux dire. Enfin, les deux.
+v yuki La petite Yuki mange son croissant les yeux fermés. Elle murmure des choses. Je crois qu'elle lui dit merci.
+v ginette Madame Ginette veut son pain brûlé. « Bien cuit », elle dit. Je lui vends le soleil, monsieur, et elle le trouve pâle.
+v epicier Monsieur Rillaud vient me faire de la monnaie. Trois fois par jour. Il repart avec un éclair. C'est une drôle de banque.
+v pixel Votre Pixel m'a regardée à travers la vitre, ce matin. Il a tapoté l'heure. Il a osé.
+s lucien Je l'ai entendu derrière le palmier. Il parlait à sa manche.
+s yuki C'est ma petite Yuki qui me l'a raconté, avec des grands gestes. On a perdu un présentoir.
+s ginette Madame Ginette me l'a dit en tâtant les baguettes. Quand elle tâte fort, c'est que c'est grave.
+s epicier C'est Monsieur Rillaud. Il venait changer un billet, il a laissé la nouvelle en pourboire.
+s pixel Je l'ai lu dans l'œil de ce pigeon. Il avait l'air fier de vous. C'est mauvais signe.
+f poubelle Vous fouillez les poubelles, avec moi à deux pas ? Mais enfin, sire ! La porte est ouverte et les invendus sont à droite !
+f aumone On vous a vu demander des sous. J'ai mis une tirelire à votre nom. Il y a un bouton et un jeton de caddie, ça démarre.
+f malaise Vous êtes tombé d'inanition à cent mètres de mon four ? Vous voulez ma mort ? Asseyez-vous.
+f cadeau Il paraît que vous offrez des cadeaux. J'ai regardé mon rebord de fenêtre. On ne sait jamais.
+f theatre Au Grand Théâtre, sans micro, sans rien ! J'ai vendu quarante brioches à l'entracte. Continuez, je vous en prie.
+g+ Oh, sire… Avec toute cette farine, je ne peux même pas pleurer, je vais faire de la pâte.
+g= Ah, c'est gentil. Je le mets à côté de la caisse. Les gens demanderont ce que c'est, ça fera la conversation.
+g- Du vieux. Chez moi. Dans une boulangerie. Vous avez de l'humour, vous.
+gm Votre cadeau est sur l'étagère du haut. Je le regarde pendant que ça lève. Il ne lève pas, mais il est poli.
+t Ce que vous m'avez fait, ça m'est resté sur l'estomac. Et j'ai un estomac de boulangère.
+p C'est digéré. Tenez, on n'en parle plus, prenez une chouquette. Honnête, celle-là.
+h couronne_galette La couronne de ma galette ! Vous avez donc eu la fève ! Ne l'avalez pas, elle est en porcelaine, et j'y tiens.
+m matin Vous sentez ? C'est l'heure où toute la rue est amoureuse de moi. À midi, c'est fini.
+m pluie Avec cette pluie, le pain ramollit et les clients aussi. Venez vous sécher près du four.
+z manger:croissant_beurre Tenez, celui-ci est tordu. Il ne se vendra pas. Bon, je l'ai tordu exprès.
+z2 Encore un tordu. Que voulez-vous, j'ai la main qui glisse, dès que vous avez faim.
+c ginette Si vous croisez Madame Ginette, dites-lui que son pain est prêt. Il est noir. J'ai cru qu'il y avait le feu. = « Votre pain est prêt. Il est noir. » > Noir comment ? Noir clair ? / Bon. Dites-lui que j'arrive. Et qu'elle ne le gratte pas, malheureuse, c'est le meilleur ! < Ne pas le gratter ! J'ai failli. Il a une odeur de fin du monde, ce pain. Elle va être ravie.
+c yuki Vous verrez sûrement ma petite Yuki. Dites-lui que la brioche a levé toute seule, cette nuit. Comme si elle l'attendait. = « La brioche a levé toute seule. Elle t'attendait. » > Elle m'attendait… MOI ? / Une brioche qui attend quelqu'un ! Dis à Madame Fouace que j'arrive ! Et dis à la brioche de ne pas s'inquiéter ! < Dire à la brioche de ne pas s'inquiéter ? … C'est fait. Je lui ai parlé. J'ai regardé d'abord s'il n'y avait personne.
+w Vous m'avez servi du chaud, et du réchauffé à quelqu'un d'autre. Ça se sent au nez, vous savez.
+tr Monsieur Moineau est venu me remercier. Au nom de quarante pigeons. Avec une révérence. Je n'ai plus de balai, plus de réputation, plus rien.
+cf Rien n'a filtré, pour ma nappe. Monsieur Moineau continue de me croire féroce. Merci, sire.
+sr Oh non ! Attendez que je retourne la pancarte. Voilà. « Fermé cinq minutes. » Alors ?
+ni Pas vous ? Ah bon. Vous avez pourtant une miette de mensonge, là, au coin.
+av Ah, vous le dites tout net. Croûte dure, mie tendre. Je préfère ça.
+fl « Chez vous, on mangerait l'odeur. » > On me l'a déjà volée, une fois. Un monsieur, avec un bocal. Il revient le mardi.
+tq « Et ce croissant, il est de la semaine ? » > De la semaine ! Sortez. Non, revenez. Goûtez. Sortez.
+d Allez, filez, j'ai trente baguettes qui réfléchissent ! / Au revoir, sire ! Et secouez-vous avant la porte, vous avez des miettes dans les charnières. / Bonne journée ! Tenez, pour la route. Non, ce n'est rien. C'est du beurre.
+o epicier Vous avez de la monnaie, Monsieur Rillaud ? / J'en ai plein. Mais donnez-moi un éclair, qu'elle serve.
+
+@libraire | Monsieur Vélin | Monsieur Vélin | le libraire | H
+voix = Monsieur Vélin
+heures tout
+traits bavard 5 rancune 3 coeur 6 mefiance 5 humour 6
+aime livre cafe manga
+deteste chips limonade autoradio
+bio Libraire. Attend un auteur, tous les jeudis, avec des petits gâteaux.
+lien achille 4 un auteur, onze exemplaires vendus, dont un mystérieux
+lien clotilde 5 une bibliothécaire, il vend ce qu'elle prête
+lien maud 3 une consœur, elle vend des livres qui commencent par la fin
+lien leontine 4 une brocanteuse, ils s'échangent des cartons fermés
+b Ah, sire. Essuyez vos pieds sur le prix littéraire de l'an dernier, il est là pour ça. / Bonjour. Vous cherchez un livre, ou un endroit où ne pas pleuvoir ? / Vous voilà. Un client a feuilleté votre roman, ce matin. Il a éternué dedans. C'est un début.
+a Mon cher auteur ! Le seul que j'aie qui vienne quand ce n'est pas jeudi. / Entrez, sire. J'ai repoussé les nouveautés pour que vous puissiez vous asseoir sur les classiques.
+x Je suis au milieu d'une phrase. Elle est longue. Elle finira quand vous serez parti.
+e Et l'auteur du jeudi, viendra-t-il un jour ? > Il vient toujours d'annuler. Une fois, il était malade. Une fois, il était mort depuis quarante ans. On l'a su trop tard. / Les gens restent pour les gâteaux. On parle du livre. C'est bien mieux que quand il y a quelqu'un pour nous contredire. # Un de ses auteurs invités était mort depuis quarante ans.
+e Quel livre conseillez-vous le plus souvent ? > Celui que les gens ont déjà. Ils sont tellement contents de l'avoir lu. / L'autre jour, j'ai vendu un dictionnaire à un monsieur. Il est revenu. Il voulait connaître la fin. # A vendu un dictionnaire à un homme qui voulait en connaître la fin.
+e Et votre propre roman, Monsieur Vélin ? > Mon… Comment savez-vous ? Tous les libraires en ont un. Le mien fait une page. / Une très bonne page. Je la relis chaque soir. Je n'ose pas tourner. # Son roman fait une page. Il n'ose pas la tourner.
+e! Ce onzième exemplaire du professeur, qui l'a acheté ? > … Moi. Je l'ai payé, je l'ai emballé, je me suis dit au revoir. / Il était venu voir, ce jour-là, si quelqu'un l'avait pris. Vous auriez vu sa tête. Il a sautillé, sire. Un professeur. Silence là-dessus. # C'est lui qui a acheté le onzième livre du professeur Parchemin. ~ a acheté lui-même le onzième livre du professeur, pour lui faire plaisir.
+?2 Un client demande un livre « bien, mais pas trop ». Vous lui donnez quoi ?
+- annuaire +1 « L'annuaire. Beaucoup de personnages, peu d'action. » > Je l'ai proposé, une fois. Il a trouvé que ça manquait d'amour. Il a rappelé quelqu'un.
+- mien +1 « Le mien, évidemment. » > Le vôtre est bien, et trop. Il y a une dame dans une forêt, elle ne sort plus. Moi non plus.
+- vide +3 « Un cahier vide. Et un crayon. » > … Un cahier vide. « Bien, mais pas trop. » Sire, vous venez de tuer mon métier avec beaucoup de grâce.
+r annuaire J'ai mis un annuaire en vitrine. Avec un bandeau : « On n'en sort pas indemne. » Parti dans l'heure.
+r mien J'ai proposé votre roman au monsieur « bien, mais pas trop ». Il a mis trois jours à me répondre. « Trop. » Mais il pleurait.
+r vide Le client au cahier vide est revenu. Il l'avait rempli. Il m'a demandé si c'était bien. J'ai dit : « Pas trop. » On s'est embrassés.
+v achille Le professeur Parchemin vient voir s'il est toujours en rayon. Il se remet à l'endroit, il se dépoussière, il repart.
+v clotilde Mademoiselle Murmure m'a dit quelque chose de très beau, un jour. J'ai fait répéter. Elle a rougi, et c'est tombé à l'eau.
+v maud Maud lit de droite à gauche. Nous nous croisons au milieu des livres. C'est là qu'on s'entend le mieux.
+v leontine Madame Grenier me donne des cadres sans tableau. Je lui donne des romans sans fin. Tout le monde est content.
+s achille Le professeur me l'a dit, avec une note en bas de phrase.
+s clotilde Mademoiselle Murmure me l'a dit. J'ai lu sur ses lèvres. C'est ce que je lis de mieux, en ce moment.
+s maud Maud me l'a raconté en commençant par la fin. J'ai préféré comme ça.
+s leontine C'était écrit au dos d'un cadre de Madame Grenier. Encadré, donc officiel.
+f theatre Vous avez parlé au théâtre, et la salle écoutait. J'ai eu une petite pointe. Moi, le jeudi, c'est la salle qui mange.
+f vol Une épée ! Vous volez une épée ! Alors que personne ne vole jamais un livre. Vous savez comme c'est vexant ?
+f papiers Une carte d'identité, enfin. J'ai changé votre fiche d'auteur. J'avais mis : « né, mort, contacter la famille ».
+f clovis Votre ami aux vidéos est tombé, m'a-t-on dit. Il avait présenté mon livre du mois, une fois. À l'envers.
+g+ Oh ! Sire… Je vais le mettre en rayon, tourné vers moi. Pas vers les clients.
+g= C'est aimable. Je cherche sous quelle lettre le ranger. « B », comme « bon ».
+g- Sur les livres ? Vous voulez poser ça SUR les livres ? Avec les miettes ?
+gm Votre cadeau sert de marque-page dans mon roman. Page une. Forcément.
+t Vous m'avez corné, sire. Dans le coin. Et ça ne se repasse pas.
+p Allons, tournons cette page. Elle, au moins, elle est faite pour.
+h lunettes Des verres noirs pour lire ? Remarquez, avec certains romans de la rentrée, je comprends.
+m pluie Il pleut. Les gens entrent, ils disent « je regarde ». Ils regardent la pluie. Mais entre des livres.
+z argent Vos droits d'auteur, sire. Un exemplaire, six siècles. Ça fait trois pièces, j'ai arrondi avec un gâteau.
+z2 De nouveaux droits d'auteur ! On vous a rendu un livre, puis on l'a racheté. C'est le même monsieur, il hésite.
+c achille Dites au professeur que son livre a été touché, ce matin. Pas acheté. Mais longuement touché. = « Votre livre a été longuement touché, ce matin. » > Touché ? Où ? Quelle page ? / Dites à Vélin de noter l'empreinte. Et de remettre le livre droit. J'arrive. Je mets ma cravate. < Il met sa cravate ? Mon Dieu. Il va falloir que je retrouve quelqu'un pour le toucher encore.
+w Deux éditions de la même histoire, et le texte change. Je veux bien, mais prévenez : « version remaniée ».
+tr Le professeur sait, pour le onzième. Il est resté devant la porte sans entrer. Puis il est entré. Il en a acheté un. Pour moi.
+cf Le professeur ne sait toujours pas, pour le onzième. Il continue de se demander qui est son lecteur. C'est ce qui le tient debout.
+sr Un secret ? Attendez, je ferme les livres. Ils répètent tout.
+ni « Ce n'est pas moi. » Très bon incipit. J'aimerais lire la suite.
+av Un aveu dès la première page ! Vous venez de tuer deux cents pages de suspense.
+fl « On respire mieux, entre vos étagères. » > C'est la colle. Au bout de trente ans, on l'aime.
+tq « Lequel de ces livres brûle le mieux ? » > La rentrée littéraire. Mais ça fume, et ça se regarde brûler.
+d Au revoir, sire. Marchez doucement, la poésie est mal fixée. / Je vous laisse. Quelqu'un tient un livre à l'envers, il faut l'accompagner. / À jeudi, peut-être. Il y aura des sablés, et une absence de tout premier plan.
+o clotilde Vous en avez beaucoup, qui reviennent ? / Des livres ? Non. Des gens, oui.
+
+@cafetier | Ludo, le patron | Ludo | le patron du café | H
+voix = Ludo
+heures tout
+traits bavard 7 rancune 3 coeur 7 mefiance 3 humour 8
+aime guignolet sandwich echarpe casquette
+deteste eau pissenlit
+bio Patron de café. Écoute tout le monde, répète à la moitié, oublie l'addition de personne.
+lien emile 5 un pêcheur, sa photo de poisson a un très beau cadre
+lien karim 5 un livreur, chronométré à l'œuf
+lien directeur 4 un directeur de théâtre, il paie en places
+lien fleuriste 4 une fleuriste, elle lui met une fleur au comptoir le lundi
+b Tiens, l'ardoise qui marche ! Bonjour, sire. / Installez-vous. Pas là, ça, c'est la chaise de Bernard. Il est mort, mais il y tient. / Salut, chef. Vous avez la tête de quelqu'un qui va commander un truc et ne pas le payer.
+a Ah, mon meilleur débiteur ! Venez, je vous mets un tabouret qui ne penche presque pas. / René ! J'ai dit au comptoir de se pousser. Il s'est poussé.
+x On est complet. Oui, je vois bien que c'est vide. On est complet pour vous.
+e Que raconte-t-on, à un comptoir ? > Toujours la même chose, sire : « Non mais moi, je dis ça, je dis rien. » Et après, ils disent tout. / J'en ai un qui refait le monde depuis onze ans. Il en est à la plomberie. # Un client y refait le monde depuis onze ans. Il en est à la plomberie.
+e Qui est ce Bernard, dont la chaise reste vide ? > Un habitué. Quarante ans de café-calva, sept heures dix. Le jour de l'enterrement, on a tous levé la tasse à sept heures dix. / La machine s'est mise en route toute seule. On n'a rien dit. On a bu. # La chaise de Bernard reste vide. À sept heures dix, on lève la tasse.
+e Et vous, à qui vous confiez-vous, patron ? > À la machine à café. Elle siffle au bon moment. C'est rare, chez les gens. / Une psychologue est venue, une fois. C'est elle qui a pleuré. Je lui ai offert le croissant. # Se confie à sa machine à café, qui siffle au bon moment.
+e! Cette ardoise, vous comptez vraiment la réclamer ? > … Je ne les lis jamais. Je les efface le soir, avec l'éponge. Tout le monde. Et je réécris un chiffre au hasard, le matin. / Un gars qui a une dette, il revient. Un gars qui n'en a pas, il s'en va. Motus, sire. # Efface toutes les ardoises le soir, et réécrit un chiffre au hasard. ~ efface toutes les ardoises le soir, et invente les dettes le lendemain.
+?2 J'ai un client qui ne dit jamais un mot. Tous les matins. Je fais quoi ?
+- parler 0 « Parlez pour deux. C'est le métier. » > Je l'ai fait. Je me suis raconté ma vie. À la fin, je me suis trouvé un peu long.
+- rien +3 « Rien. Il vient peut-être pour ça. » > … Mouais. C'est vrai qu'il a l'air bien. Il tient sa tasse comme un oiseau. Je vais le laisser à son oiseau.
+- biscuit +1 « Mettez deux biscuits au lieu d'un. » > Deux ? Doucement, sire. Après ils s'habituent, et on finit en restaurant.
+r parler J'ai encore parlé pour deux, au client muet. Il a levé un doigt. Il voulait l'addition.
+r rien Le muet, vous vous souvenez ? Je n'ai rien dit, comme vous disiez. Hier, il a dit « Merci ». J'ai cassé un verre.
+r biscuit J'ai mis deux biscuits, au muet. Il en a rendu un. Avec un mot : « C'est trop. » On s'écrit, maintenant.
+v emile Émile me raconte ses poissons. J'ai mis un cadre au mur, pour le premier. On aime bien le regarder, tous les deux.
+v karim Le petit Karim boit debout, un pied sur la pédale. J'ai collé son sous-verre au comptoir, sinon il partait avec.
+v directeur Monsieur Rideau commande toujours « un noir, comme la salle ». Le mercredi, je lui en mets deux. C'est relâche.
+v fleuriste Capucine pose une fleur sur le comptoir, le lundi. Les gars parlent moins fort. On dirait que quelqu'un dort.
+s emile Émile me l'a dit. À sa vitesse. J'ai eu le temps de faire la vaisselle.
+s karim Karim me l'a jeté en passant, avec sa monnaie. Il en manquait un bout. De la nouvelle, pas de la monnaie.
+s directeur C'est Monsieur Rideau, au comptoir. Il l'a joué. Il a fait votre rôle, il était pas mal.
+s fleuriste Capucine me l'a dit lundi, avec la fleur. C'était une blanche. Je me suis dit : aïe.
+f ecorcheurs Les Écorcheurs sont venus ici, après vous. Ils ont commandé des tisanes, sire. Des TISANES. Avec une paille.
+f detrousse On vous a dépouillé, dans la ruelle ? Asseyez-vous, je vous le mets sur la note. Non, je rigole. À moitié.
+f guignolet Vous livrez du guignolet, il paraît. Moi, je n'ai rien vu. J'en ai pris deux. Mais je n'ai rien vu.
+f evasion Le Guet est entré ici en courant, ils vous cherchaient. J'ai montré la cuisine. Ils ont fait la vaisselle, les braves gens.
+f prison Une nuit au poste ! J'ai gardé votre tabouret chaud. Enfin, Bernard l'a gardé.
+g+ Eh ben. On m'avait déjà laissé des dettes, des chapeaux et un chien. Mais un cadeau, ça… Merci, chef.
+g= Ah, c'est sympa. Je le mets entre les coupes de pétanque et le poisson en plastique.
+g- De l'eau, à moi ? Enfin, c'est l'idée. Sire, vous êtes dans un établissement sérieux.
+gm Votre cadeau est au-dessus de la caisse. Un client a voulu l'acheter. J'ai dit : « Demandez à Bernard. »
+t Ce que vous m'avez fait, je l'ai noté. Et ça, sire, ce n'est pas écrit à la craie.
+p Allez, ardoise effacée. La grande, je parle. Celle du café, elle est là, elle vous regarde.
+h echarpe L'écharpe ! Alors là, vous êtes chez vous ! On chante ? Non. On pleure ? Bon, on commande.
+m soir C'est l'heure où les gens disent « allez, le dernier ». C'est le début de la soirée.
+m pluie Il pleut, et la terrasse est pleine. L'Angevin, sire, il ne rentre pas. Il attend que le verre se remplisse.
+z boire:cafe Tenez, un café. Offert. Je ne le note pas. Enfin, je note que je ne le note pas.
+z2 Encore un, serré, pour la route. Celui-là, c'est Bernard qui l'offre.
+c emile Dites à Émile que son cadre est tombé. Je l'ai remis. Le poisson n'a rien. = « Votre cadre est tombé. Le poisson n'a rien. » > Il n'a rien ? Tant mieux. Il est fragile, à cet âge-là. / Dites à Ludo de le tourner vers la fenêtre. Il aime voir passer l'eau, sur les pare-brises. < Vers la fenêtre ? D'accord. On a un client de plus, quoi. Et lui, au moins, il ne réclame pas de cacahuètes.
+w Vous avez servi une version à lui, une version à moi. Au comptoir, sire, tout finit dans le même évier.
+tr Tout le monde sait que j'efface les ardoises. Personne ne revient payer. Enfin si, ils reviennent TOUS payer. Même Bernard, presque. C'est insupportable.
+cf Rien n'a bougé, pour l'histoire de l'éponge. Ils croient tous me devoir une fortune. La maison vous dit merci.
+sr Attendez, je mets la machine en route, pour le bruit. … Pshhh. Allez-y, chef.
+ni Pas vous. Bien sûr. Vous savez combien de « pas moi » j'essuie, sur ce comptoir ? Tous les soirs.
+av Au moins, c'est cash. Ça me change du comptoir.
+fl « On n'est nulle part aussi bien qu'à votre comptoir. » > Dites ça à ma femme. Elle me demande où j'habite.
+tq « Ce café a un goût de reviens-y. Ou de vaisselle. » > C'est le secret de la maison : on ne lave jamais la même tasse deux fois.
+d Allez, à tout à l'heure. Tout le monde dit « au revoir », et ils sont là à six heures. / Filez, sire, je dois écouter quelqu'un se plaindre du bruit. / Bonne route ! Et si vous croisez l'addition, dites-lui qu'on l'attend.
+o directeur Un noir, comme la salle ? / Comme la salle, Ludo. Et mettez deux sucres, il y a eu du monde.
+
+@fleuriste | Capucine | Capucine | la fleuriste | F
+voix = Capucine
+heures tout
+traits bavard 6 rancune 3 coeur 8 mefiance 4 humour 7
+aime pissenlit livre cafe parapluie
+deteste canette epee autoradio
+bio Fleuriste. Sait, à la fleur choisie, ce que les gens ont fait.
+lien violette 6 une poétesse, elle prend les fleurs que personne ne prend
+lien domitille 6 une apicultrice, elle partage la lavande
+lien cafetier 4 le patron du café, une fleur par lundi
+b Bonjour, sire ! Voyons… un homme sans fleurs, à cette heure-ci. Il ne s'est donc rien passé de grave. / Attention où vous mettez les bottes, les pensées sont au sol. / Vous arrivez à la bonne heure. Je dépouillais une marguerite. Elle ne m'aime pas du tout.
+a René ! J'ai gardé une rose pour vous. Elle est de travers. On s'est dit que vous iriez bien ensemble. / Ah, c'est vous ! Les tulipes ont tourné la tête. Elles font ça pour le soleil, d'habitude.
+x Pour vous, il me reste des cactus. Prenez-les à pleines mains.
+e Que raconte une fleur sur celui qui l'achète ? > Tout ! Des roses rouges : il a oublié la date. Des blanches : il a oublié la personne. / Un bouquet énorme, un mardi, à dix-neuf heures ? Là, sire, je ne demande rien. J'emballe, et je prie. # Lit les fautes des clients dans les fleurs qu'ils choisissent.
+e Vous arrive-t-il de vous tromper de bouquet ? > Une fois. J'ai interverti un mariage et un enterrement. « Regrets éternels », sur le gâteau. / La mariée a gardé la carte. Ils ont divorcé, d'ailleurs. Mais on ne m'a pas crue. # A livré « Regrets éternels » à un mariage. Ils ont divorcé.
+e Que deviennent les fleurs invendues ? > Les abîmées, Violette les prend. Les autres, je les laisse sur un banc, le soir, avec une étiquette : « Pour vous. » / Je regarde de loin. Les gens cherchent à qui elles sont. Ils font trois fois le tour du banc. # Laisse des fleurs sur un banc, le soir, avec une étiquette : « Pour vous. »
+e! Et vous, Capucine, qui vous offre des fleurs ? > … Tout le monde croit que j'en ai assez. C'est comme les pâtissiers. Personne ne leur fait de gâteau. / Le lundi, j'en pose une au café, et je fais semblant de la trouver. « Oh, une fleur ! » Ne dites rien à Ludo. # Pose une fleur au café, le lundi, et fait semblant de la trouver. ~ dépose elle-même la fleur du lundi au café, et fait semblant qu'on la lui offre.
+?2 Un monsieur veut se faire pardonner quelque chose d'énorme. Quelle fleur ?
+- roses 0 « Des roses. Cent. » > Cent roses. Il va ruiner son mois, et elle va manquer de vases. On aggrave.
+- une +3 « Une seule. Cueillie, pas achetée. » > … Une seule. Vous me coûtez quatre-vingt-dix-neuf roses, vous. Mais vous avez raison.
+- fuite +1 « Aucune. Un cheval, et vite. » > Un cheval ! On a eu le cas. Il a offert le cheval. Elle a gardé le cheval.
+r roses Les cent roses, je les ai vendues. Elle a dit : « Qu'est-ce que tu as fait ? » Il ne lui avait encore rien dit, le pauvre.
+r une Le monsieur a cueilli une seule fleur, comme vous me l'aviez soufflé. Dans mon pot, devant la boutique. Mais elle a pardonné.
+r fuite Encore un qui a pris votre option du cheval. Il est revenu à pied. Il voulait quand même les roses.
+v violette Violette choisit la plus fanée, elle la regarde, et elle dit : « Enfin quelqu'un. » Je lui fais moins cinquante pour cent.
+v domitille Domitille vient avec deux ou trois de ses filles. Je leur ouvre la porte. Elles essuient presque leurs pattes.
+v cafetier Ludo change l'eau de la fleur tous les jours. Il croit que je ne le sais pas. Il lui met du sucre.
+s violette C'est Violette qui me l'a dit. J'ai enlevé les adjectifs, il restait un verbe.
+s domitille Domitille me l'a appris. Par les abeilles. Ce sont les seules qui vérifient leurs sources.
+s cafetier Ludo me l'a raconté au comptoir. Il essuyait le même verre depuis dix minutes, c'est que c'était important.
+f cadeau Vous faites des cadeaux ! Et vous n'êtes pas passé par moi ? Il n'y avait même pas un petit ruban ?
+f coup Vous avez frappé quelqu'un. J'ai préparé un bouquet d'excuses. Il est lourd, prenez-le à deux mains.
+f malaise On m'a dit que vous aviez fané, en pleine rue. Il faut boire, sire. Couper un peu la tige, et boire.
+f grimpe Vous escaladez les murs, maintenant ? Comme un lierre ? Attention, le lierre, on finit toujours par l'arracher.
+f theatre Au théâtre, on vous a jeté des fleurs ! J'en ai reconnu trois. Je les avais vendues pour une belle-mère.
+g+ Pour moi ? Un vrai ? On vient m'offrir quelque chose, à moi ? Attendez, je vais chercher un vase. Même si ça ne se met pas dans un vase.
+g= Merci, sire ! Je vais mettre une feuille autour. Tout est plus joli avec une feuille autour.
+g- Oh. Ça sent… Ça sent comme quand on oublie l'eau trois semaines.
+gm J'ai mis votre cadeau au milieu des pivoines. Une dame a voulu en acheter douze.
+t Vous m'avez marché sur les semis, sire. Au figuré. Et au figuré, ça repousse mal.
+p Allez. J'arrache la mauvaise herbe, et on replante.
+h couronne_fleurs Mais ce sont les miennes ! Oh, elles vous vont bien. Elles ne me vont pas comme ça, à moi.
+m soleil Avec ce soleil, elles ont toutes la bouche ouverte. Moi aussi, remarquez.
+m pluie La pluie du jour, elles adorent. C'est comme la soupe de quelqu'un qui vous aime.
+z manger:pissenlit Tenez, des pissenlits. En salade, c'est très bon. Par la racine, c'est plus tard.
+z2 Encore des pissenlits. Ils poussent dès que vous arrivez, je ne sais pas ce que vous leur faites.
+c violette Dites à Violette qu'une rose vient de perdre ses pétales, d'un coup, pendant que je parlais des impôts. = « Une rose a perdu ses pétales pendant qu'on parlait des impôts. » > D'un coup ? Au mot « impôts » ? / Oh… Dites à Capucine de ne toucher à rien. J'arrive avec mon carnet, et une chaise. < Une chaise ! Elle va veiller la rose. Bon, je fais du thé. C'est la troisième veillée ce mois-ci.
+w À l'un, vous dites « rose », à l'autre, « chou ». Sire, il va falloir choisir votre potager.
+tr Ludo m'a offert une fleur, ce lundi. Une vraie. De chez un concurrent. Il était rouge comme une tomate. Vous avez parlé… Merci, espèce de pie.
+cf Ludo ne sait toujours rien, pour le lundi. Vous êtes un tombeau. Fleuri, mais un tombeau.
+sr Oh ! Parlez plus près des lys, ils sont sourds.
+ni Pas vous ? La marguerite dit que si. Il lui restait un pétale.
+av Vous le dites avec des fleurs, ou il n'y a pas de fleurs ? … Bon. C'est déjà bien, sans les fleurs.
+fl « Même vos épines ont de bonnes manières. » > C'est du dressage. Regardez mes doigts.
+tq « Elles sont naturelles, vos plantes en plastique ? » > Laquelle est en plastique ? … Celle-ci ? Ça fait deux ans que je l'arrose !
+d Au revoir, sire ! Refermez doucement, le mimosa dort. / Je vous laisse, un monsieur regarde les roses avec une tête de coupable. / Filez, et sentez ce que vous croisez. C'est gratuit, et ça sert à savoir où on est.
+o cafetier Encore une fleur, lundi ? Je me demande bien qui… / On ne saura jamais, Ludo. On ne saura jamais.
+
+@epicier | Monsieur Rillaud | Monsieur Rillaud | l'épicier | H
+voix = Monsieur Rillaud
+heures tout
+traits bavard 6 rancune 6 coeur 7 mefiance 6 humour 6
+aime guignolet pain cafe ecu
+deteste chips onigiri limonade
+bio Épicier. Fournisseur officiel du roi René, sous réserve qu'il paie un jour.
+lien paulette 8 une cliente, il choisit ses pommes une par une
+lien raymonde 4 une vigneronne, trois caisses et beaucoup de contrôles
+lien boulangere 4 sa voisine, il change ses billets et repart avec un éclair
+b Sire ! Entrez, entrez. Les mains dans le dos, comme au musée. / Bonjour. Vous venez pour acheter, ou pour être inspiré ? / Vous revoilà. J'ai pesé votre dette, hier soir. Elle a pris du poids.
+a Majesté ! J'ai caché les rillauds, ils vous reconnaissent de loin. / Ah, mon roi ! Pour vous, je rajoute une tranche. Ne regardez pas, ça m'est douloureux.
+x C'est fermé. Et c'est fermé avec rancœur.
+e D'où vous vient l'amour du rillaud ? > De mon père. À cinq ans, il m'a montré un porc, puis un pot. Il a dit : « Voilà. Tout l'univers est entre les deux. » / J'ai demandé où était l'école. Il a dit : « Dans le pot. » # Tout l'univers est entre un porc et un pot, disait son père.
+e Quel est votre client le plus difficile ? > Un Tourangeau. Il a dit « rillettes ». Dans MA boutique. Il a montré les rillauds, et il a dit « rillettes ». / Je l'ai servi. Je ne suis pas un monstre. Mais j'ai mis le couvercle de travers. # Un Tourangeau a dit « rillettes » en montrant les rillauds. Il ne s'en remet pas.
+e Et cette balance, elle est toujours juste ? > Au gramme. Sauf le lundi, elle est un peu dépressive, elle affiche moins. / Je la comprends. Je mets un petit pouce dessus, pour lui remonter le moral. # Sa balance est dépressive le lundi. Il l'aide avec le pouce.
+e! Ces pommes, dans le cageot du haut, à qui sont-elles ? > … À personne. Enfin, à une dame. En vert. Je les frotte. Je prends les plus rondes. / J'écris un petit mot dans le journal, en les emballant. Très petit. Elle ne l'a jamais vu. Vous ne dites RIEN, sire. # Écrit un petit mot dans le papier qui emballe les pommes de Paulette. ~ écrit des petits mots doux dans le journal qui emballe les pommes d'une cliente.
+?2 Une question de commerce. Une cliente vient tous les jours acheter une seule pomme. Qu'est-ce que ça veut dire ?
+- faim 0 « Qu'elle a faim. Une petite faim. » > Une petite faim. Oui. C'est l'explication la plus simple. Et la plus triste, merci bien.
+- pomme +3 « Que ce n'est pas pour la pomme. » > … Sire, voulez-vous répéter ? Non. Ne répétez pas. J'ai entendu. Il fait chaud, ici, avec les jambons.
+- prix -1 « Qu'elles sont trop chères par deux. » > Trop chères ? TROP CHÈRES ? Soixante centimes ! Frottées à la main !
+r faim J'ai mis deux pommes, au cas où elle aurait faim. Elle en a rendu une. « Je reviendrai demain », elle a dit. Je n'y comprends rien.
+r pomme « Ce n'est pas pour la pomme. » Ça m'a tenu éveillé. J'ai pesé la phrase. Deux fois. Elle est lourde, sire.
+r prix J'ai baissé la pomme à cinquante centimes, par votre faute. Elle a eu l'air déçue. Elle n'avait plus à chercher sa monnaie.
+v paulette Madame Paulette ? Elle vient. Elle dit : « Une pomme, s'il vous plaît. » Voilà. Je ne vois pas pourquoi vous me regardez comme ça.
+v raymonde Raymonde Treille a un petit rouge qui prévient. Je le contrôle régulièrement. C'est une grosse responsabilité.
+v boulangere Madame Fouace a un éclair au café… Je veux dire, une boutique très bien tenue. Avec de la monnaie.
+s paulette Une cliente me l'a dit. Une pomme à la main. Je n'ai retenu que la moitié, j'étais… occupé.
+s raymonde Je l'ai appris chez Raymonde, au troisième verre. Au quatrième, je l'ai oublié. Au cinquième, ça m'est revenu.
+s boulangere Madame Fouace l'a dit à la caisse. J'étais venu faire de la monnaie. Il y avait des éclairs.
+f poubelle On vous a vu dans les poubelles, sire. Et vous avez trouvé mes couvercles ? Ils sont consignés !
+f impot Vous levez l'impôt vous-même, au coin des rues ! Et mes rillauds, vous comptez les déduire ?
+f guignolet Il circule un guignolet qui n'a pas ma vignette. Je suis outré. Je suis très curieux. Il est bon ?
+f aumone Un roi qui tend la main ! Avec mon enseigne dans le dos ! « Fournisseur officiel », et on vous donne vingt centimes !
+f cadeau On me dit que vous offrez des choses. À d'autres que vos créanciers ? C'est une piste, sire, réfléchissez.
+g+ Pour moi ? Gratuit ? Sire, asseyez-vous, je crois que l'un de nous deux ne va pas bien.
+g= Merci. Je vais le peser. Par affection.
+g- C'est… industriel. Il y a un code-barres. Sur un cadeau. Reprenez-le, le jambon nous regarde.
+gm Votre cadeau est à côté de la caisse, avec un petit écriteau : « Le roi a donné. Une fois. »
+t Vous m'avez fait un tort, sire. Cent quarante grammes. J'ai arrondi au kilo.
+p Allez, pesé, emballé, oublié. J'ai mis un double nœud.
+h cabas Ce cabas ! À carreaux ! Ma mère avait le même, avec des poireaux qui dépassaient. Remplissez-le, sire, ne le laissez pas comme ça.
+m matin Le matin, les fromages se réveillent avant moi. Je les entends du trottoir.
+m soir Le soir, je compte. Les bocaux, les sous, les gens qui ont dit « à demain ».
+z manger:quernon Des quernons. Cassés. Enfin… je les ai cassés moi-même, sinon je ne peux pas les donner, ça me fait mal.
+z2 Tenez, encore des quernons cassés. J'ai le marteau dans le tiroir. Ne me remerciez pas, ça réveille le comptable.
+c paulette Si vous croisez une dame en vert, avec un chapeau… Dites-lui de lire le journal. Avant de le jeter. = « Un épicier vous conseille de lire le journal. Celui des pommes. » > Le journal ? Mais je les garde tous ! Pour les dates ! / Attendez, il y a quelque chose, là, au crayon… « Vous avez un joli chapeau. » Oh. OH. C'était en mars ! < Elle les a TOUS gardés ? Tous ? Même celui de juin ? Sire, tenez la boutique cinq minutes. Je dois aller respirer derrière.
+w Vous avez deux poids et deux mesures, sire. Moi, j'ai un pouce, mais c'est toujours le même.
+tr Tout le quartier me demande si j'écris dans leur journal aussi. Je n'ai plus qu'un crayon et plus aucune dignité.
+cf Pas une allusion, pas un sourire en coin. Mes petits mots vont bien, et vous aussi. Je vous rajoute une tranche.
+sr Doucement, il y a des clients. … Ce sont des jambons. Allez-y.
+ni Ce n'est pas vous. Très bien. Et la trace de gantelet, dans le beurre ?
+av Vous l'avouez, comme ça, au milieu des bocaux. J'en ai connu qui avaient plus de mal à avouer une tranche.
+fl « Votre boutique sent l'éternité bien salée. » > Mon arrière-boutique n'a jamais reçu un tel compliment. Elle rougit. C'est la charcuterie.
+tq « Un kilo de rillettes, je vous prie. » > … Je vais compter jusqu'à dix. Un. Sortez à neuf.
+d Au revoir, sire. Je vous raccompagne, pour les bocaux. / Bonne journée, et n'oubliez pas ce que vous me devez. Moi, je dors avec. / Revenez vite. Mais avec un porte-monnaie, cette fois, qu'on fasse connaissance.
+o raymonde Il est bon, votre petit rouge ? / Vous l'avez déjà contrôlé trois fois, Monsieur Rillaud.
+
+@vendeuse | Inès, la styliste | Inès | la styliste | F
+voix = Inès
+heures tout
+traits bavard 7 rancune 3 coeur 5 mefiance 3 humour 6
+aime lunettes casquette couronne_fleurs moustache bouee
+deteste sandwich quignon cabas
+bio Styliste. Voit l'avenir de la mode, et le regrette la semaine suivante.
+lien snob 3 son meilleur client, il n'achète jamais rien
+lien clovis 4 un influenceur, elle l'habille, il oublie de le dire
+lien ado 6 sa stagiaire du samedi, elle a plus de goût que tout le monde
+b Oh, l'armure, encore ! Vous osez la répétition. C'est très fort. / Bonjour ! Ne bougez pas, vous êtes devant le mur blanc, c'est un shooting involontaire. / Ah, sire. J'ai une nouvelle collection. Elle est déjà finie, mais je l'ai adorée.
+a Mon icône ! Mon intemporel ! Je dis ça à trois personnes, mais vous, vous l'êtes vraiment. / René ! J'ai baptisé un ourlet à votre nom. Il tombe très bien.
+x Vous êtes passé de mode, sire. D'un seul coup. Il y a deux jours.
+e Qui décide donc de ce qui est à la mode ? > Personne. Un jour, quelqu'un sort avec une chaussette sur la tête, par erreur, et un photographe passe. / C'était moi, la chaussette. J'étais en retard. J'en ai vendu quatre cents. # A lancé la mode de la chaussette sur la tête, par erreur.
+e Et si personne n'achète ? > Alors c'est de l'art. On met un cordon devant, et on baisse la lumière. / Mon manteau à une manche est au musée. Le gardien l'a accroché avec le sien. Il est rentré avec. # Son manteau à une manche est au musée. Un gardien est rentré avec.
+e Qu'est-ce qu'être bien habillé, selon vous ? > C'est quand on ne pense plus à ce qu'on porte. Vous, par exemple. Vous avez oublié que vous êtes en fer. / Moi, je n'y arrive jamais. Je pense à mes chaussures depuis ce matin. Elles aussi, elles pensent à moi. # Être bien habillé, c'est ne plus y penser. Elle n'y arrive jamais.
+e! Que portez-vous, quand personne ne vous regarde ? > … Un pull. Un vieux pull bleu, avec un ours. Mon père l'a tricoté. L'ours a trois pattes, il ne savait pas finir. / C'est le vêtement le mieux coupé que j'aie jamais vu. Si ça se sait, je suis ruinée. # Porte en secret un pull avec un ours à trois pattes, tricoté par son père. ~ porte en cachette un vieux pull avec un ours à trois pattes.
+?2 J'hésite pour l'hiver. On lance le gris, ou on lance rien du tout ?
+- gris 0 « Le gris. Ils ne verront pas la différence avec le ciel. » > Mais c'est dramatique ! C'est donc très bien. Je l'appelle « Angers, novembre ».
+- rien +1 « Rien du tout. Très cher. » > Rien du tout, très cher… Sire, c'est exactement ce que font les grandes maisons.
+- ours +3 « Quelque chose qui tienne chaud, fait par quelqu'un qu'on aime. » > … Vous avez parlé à mon père ? Non. Non, bien sûr. Il fait un peu chaud, ici, non ?
+r gris Le gris « Angers, novembre » est sorti. On ne le trouve plus. Vraiment. Posé sur un trottoir, on ne le trouve plus.
+r rien La collection « Rien » cartonne ! J'ai une cliente qui est repartie avec deux cintres. Vides. Radieuse.
+r ours J'ai mis une étiquette « fait par quelqu'un », à cause de vous. Les gens la touchent. Ils n'achètent pas toujours. Mais ils la touchent.
+v snob Hippolyte essaie tout, se regarde de dos, soupire, et repose. Il plie très bien. Je devrais l'embaucher.
+v clovis Clovis a porté ma veste dans une vidéo. Il a dit : « Merci à… euh… ma veste. » C'est presque une mention.
+v ado Zoé range la boutique en écoutant de la musique. Elle a mis une écharpe sur un mannequin, sans regarder. J'ai pleuré de rage.
+s snob Hippolyte me l'a dit, à moitié tourné. L'autre moitié était pour le miroir.
+s clovis Clovis l'a dit dans une vidéo, avec ma veste. Il n'a pas cité la veste.
+s ado Zoé me l'a montré sur son téléphone. Deux secondes. Avec elle, c'est un documentaire.
+f deguisement Alors, vous portez ENFIN autre chose par-dessus ! On m'a tout raconté ! Les superpositions, sire, c'est tellement courageux !
+f clovis Clovis a dû rendre ma veste. Elle a une odeur de défaite. C'est introuvable, ça, comme odeur.
+f vol Vous avez pris l'épée du magasin de jeux ? Avec un crochet et pas de ticket ? C'est très « collection capsule ».
+f theatre On m'a dit que sur scène, sous le projecteur, l'armure… Ne me dites rien. Je le vois. Je le couds déjà.
+g+ Pour moi ? C'est tellement vous que ça devient moi ! Je le porte tout de suite. Où est-ce que ça se porte ?
+g= Oh, c'est… c'est une matière. On ne peut pas lui enlever ça.
+g- Ça tache. Ça sent. Et ça ne se retourne même pas. Je suis fascinée, mais non.
+gm J'ai monté votre cadeau en broche. Trois personnes m'ont demandé où j'avais trouvé « la pièce ».
+t Vous m'avez froissée, sire. Et je ne suis pas en lin, ça ne fait pas chic.
+p Voilà, un coup de vapeur, et on n'y voit plus rien.
+h casquette La casquette, PAR-DESSUS la couronne ! Mais qui vous conseille ? Personne ? Ça se voit, et c'est sublime.
+h bouee Le canard. Oh, le canard. Attendez que je m'asseye. C'est l'été prochain, ça, sire. Vous êtes l'été prochain.
+m pluie La pluie, c'est l'ennemie du daim et l'amie du drame.
+z habit:lunettes Prenez ces lunettes. Un défaut de fabrication : elles vont à tout le monde. Je ne peux pas vendre ça.
+z2 Prenez-en une autre paire, pour quand vous serez deux. Ou pour le côté pile.
+c snob Dites à Hippolyte que la veste qu'il n'achète pas depuis six mois est soldée. Demain, elle part. = « La veste que vous n'achetez pas est soldée. » > Soldée ? Quelle horreur. Quelqu'un va l'acheter ! / Dites à cette personne de la retirer immédiatement. Et de la mettre de côté. Au nom de… d'un ami. < Il l'achète ! Enfin, « un ami » l'achète. Je vais pouvoir lui montrer celle d'à côté, qu'il n'achètera pas non plus.
+w Un jour vous dites noir, un jour vous dites blanc. En mode, c'est parfait. En amitié, ça fait des plis.
+tr Mon père est venu à la boutique. Avec un deuxième pull. Quelqu'un lui a dit que j'aimais le premier. L'ours en a cinq, de pattes, cette fois. Bravo.
+cf Personne ne sait, pour l'ours. J'ai failli vous le montrer, tellement vous êtes discret. Failli.
+sr Attendez, je me mets de profil. J'écoute mieux de profil.
+ni Pas vous ? Pourtant, il y avait votre coupe, votre tombé, et votre bruit.
+av Vous assumez ! Assumer, sire, c'est quatre-vingts pour cent du look.
+fl « Vous habilleriez une borne incendie qu'on l'inviterait à danser. » > Mais c'est fait ! Rue Lenepveu ! Elle a refusé deux cavaliers !
+tq « Ce mannequin, il a mangé ? » > Pas depuis la vitrine de Noël. Il ne se plaint pas, il pose.
+d Au revoir, sire ! Marchez comme si quelqu'un regardait. Voilà. Moins. / Je vous laisse, il y a un client qui touche le velours sans émotion. / Filez, vous allez devenir une tendance, et je n'ai plus de stock !
+o ado Tu mettrais quoi, avec une armure ? / Rien. Il est complet, le monsieur.

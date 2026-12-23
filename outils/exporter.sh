@@ -62,6 +62,7 @@ ESSAIS=(
   "image --image-seule --qualite=moyenne"
   "livre --menus-seuls --parties=pages,manette,habits,carte,regnes,quetes,mots --qualite=basse"
   "pelote --menus-seuls --parties=fil,trajets --qualite=basse"
+  "gens --gens-seuls --qualite=moyenne"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {

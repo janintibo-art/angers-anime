@@ -1,0 +1,281 @@
+@norbert | Norbert Valise | Norbert | le monsieur à la valise | H
+voix M2+M4 1.12 1.02
+lieux gare:150 leroy:130 haras:140
+heures tout
+traits bavard 5 rancune 2 coeur 8 mefiance 4 humour 5
+aime sandwich cafe ticket livre
+deteste gps parapluie
+bio Attend le train de Saumur depuis deux mille dix-neuf. Il n'est pas pressé.
+lien chef_gare 7 le chef de gare, ils s'excusent mutuellement
+lien rosalie 6 une amie de quai, elle attend aussi quelqu'un
+lien josiane 3 un taxi, elle propose de l'emmener tous les mois
+1 Pardon, vous n'êtes pas le train de Saumur ? Non. C'est le métal, j'ai eu un espoir.
+? Vous attendez quelqu'un, ou vous êtes celui qu'on attend ?
+- roi +1 « On m'attend depuis six siècles. Je suis le roi. » > Six siècles de retard ! Et vous arrivez quand même. Vous me redonnez confiance dans le réseau.
+- acteur +1 « J'attends mon entrée en scène. » > Votre entrée… Je comprends. On est bien, en coulisses. Personne ne vous demande où vous allez.
+- perdu +2 « Je ne sais plus ce que j'attends. » > Alors restez là, il y a un banc. Au début, moi non plus, je ne savais plus. Puis on s'installe.
+n Norbert Valise. Pour Saumur. Un aller simple, valable deux mois, en deux mille dix-neuf.
+r roi J'ai parlé de vos six siècles au guichet. Ils m'ont dit que ça n'ouvrait droit à aucun remboursement.
+r acteur Alors, cette entrée en scène ? Vous repoussez aussi ? On est nombreux, vous savez.
+r perdu Vous êtes revenu sur le quai. On revient tous. C'est la lumière, je crois, ou le distributeur.
+b Bonjour. Celui de dix heures n'est pas venu. Celui de onze heures non plus. Belle journée. / Ah, vous êtes à l'heure. Ne le dites pas trop fort, ici. / Bonjour, bonjour. J'ai changé la valise de main. C'était mon grand projet du matin.
+a Je vous ai gardé la moitié du banc. Et la moitié du sandwich. / Vous revoilà ! J'aurais été triste de partir sans vous dire au revoir. Enfin, si j'étais parti.
+x Je change de quai. Ne me suivez pas, je ne vais nulle part.
+e Qu'y a-t-il dans cette valise ? > Un costume bleu, une brosse à dents, et un discours. Le costume ne me va plus. / Le discours non plus, d'ailleurs. Il commençait par « Chère Solange ». # Transporte un costume bleu et un discours pour Solange.
+e Il y a pourtant eu des trains pour Saumur. > Quatre mille cent douze. Je les ai comptés. Ils étaient très beaux. / À chaque fois, j'ai une bonne raison. Le lacet. Le wagon. Une dame qui avait l'air pressée. # A laissé partir quatre mille cent douze trains.
+e Qui est Solange ? > J'ai répondu à une annonce. « Dame, Saumur, aime le vélo et les gens ponctuels. » / Ponctuels, monsieur. Vous comprenez la pression. # Solange, de Saumur, aime les gens ponctuels.
+e! De quoi avez-vous peur, Norbert ? > D'arriver. Tant que j'attends, elle m'attend aussi. Si j'arrive, on saura. / Le chef de gare le sait. C'est lui qui fait revenir le train. Ne le dites pas, il perdrait son sifflet. # Il a peur d'arriver. Le chef de gare fait revenir le train pour lui. ~ ne monte jamais dans le train de Saumur, parce qu'il a peur d'arriver.
+?2 Si vous aviez cinq ans de retard à un rendez-vous, vous diriez quoi, en arrivant ?
+- pardon +2 « Pardon. Et des fleurs. » > Des fleurs… Oui. Mais il faudrait les acheter à l'arrivée. Et donc arriver.
+- grève +1 « Il y avait des grèves. » > Cinq ans de grève. C'est crédible. C'est même un peu court.
+- rien +3 « Rien. Je lui demanderais comment elle va. » > … Je vais l'écrire sur ma main. Voilà. Ça prend moins de place que mon discours.
+r pardon J'ai regardé les fleurs, chez Mademoiselle Capucine. J'ai demandé lesquelles tenaient cinq ans.
+r grève J'ai répété « il y avait des grèves » devant la glace. J'ai rougi. La glace aussi, presque.
+r rien « Comment allez-vous ? » C'est toujours écrit sur ma main. Je ne me la lave plus, celle-là.
+v chef_gare Monsieur Retard s'excuse très bien. Je n'ai jamais aussi peu voyagé avec quelqu'un d'aussi courtois.
+v rosalie Rosalie attend une voix. Moi, j'attends un train. On se prête nos mouchoirs.
+v josiane Josiane m'a dit : « Saumur, quarante minutes, je coupe le compteur. » J'ai dit que j'avais un lacet défait.
+s chef_gare Le chef de gare l'a annoncé au micro. Il y avait un peu de vent, mais j'ai compris l'essentiel.
+s rosalie Rosalie me l'a raconté, pendant qu'on n'attendait pas la même chose.
+s josiane C'est Josiane. Elle l'a su par trois rues différentes, elle y était en même temps.
+f fraude Vous voyagez sans ticket ? Moi, j'ai un ticket et je ne voyage pas. À nous deux, on est en règle.
+f malaise Vous vous êtes effondré en ville ? Il faut un sandwich d'avance, toujours. J'en ai un de prévu pour jeudi.
+f detrousse Ces gens en noir vous ont pris votre bourse ! Ils m'ont demandé la valise, une fois. Puis ils ont lu le discours. Ils pleuraient.
+f facteur Vous transmettez les messages ! Vous iriez jusqu'à Saumur ? Non, non. C'est trop tôt. Ça ne fait que cinq ans.
+f aumone Vous manquez d'argent, m'a-t-on dit. J'ai un billet, moi. Mais il est pour Saumur.
+f papiers Vous avez vos papiers en règle. Vous pourriez partir demain ! Quelle horreur.
+g+ Oh, merci. Je le mettrai dans la valise. Je vais enlever une chaussette, voilà, il y a la place.
+g= C'est gentil. Ça me fera quelque chose à tenir, dans l'autre main.
+g- C'est très aimable, mais je voyage léger. Enfin, j'attends léger.
+gm Votre cadeau a sa place dans la valise, entre le discours et la brosse à dents. Il a plus de chances d'arriver que moi.
+t Vous m'avez bousculé, l'autre fois. Pas fort. Mais j'ai failli monter dans un train.
+p Je n'y pense plus. J'ai tellement attendu pire.
+h casquette Avec cette casquette, je vous ai pris pour un contrôleur. J'ai eu très peur qu'il me dise de partir.
+m matin Le premier train sent toujours le café. Je le regarde partir. Bon voyage, le café.
+z ticket Prenez mon ticket. Pas celui de Saumur. L'autre, celui du tram, je m'entraîne avec.
+z2 Encore un ticket de tram. Vous, au moins, vous vous en servez.
+c rosalie Dites à Rosalie que j'ai essuyé sa place sur le banc. On ne sait jamais, si elle revenait s'asseoir. = « Norbert a essuyé votre place sur le banc. » > Ma place ? J'ai une place ? Avec quelqu'un qui l'essuie ? / Dites-lui que j'arrive. Enfin, que je viens attendre. < Elle vient ? Aujourd'hui ? Je… Est-ce que ma cravate est droite ? Je n'ai pas de cravate !
+w Vous annoncez une chose sur un quai, et une autre sur le quai d'en face. J'ai l'habitude. Mais d'un ami, ça fait drôle.
+tr On m'a dit : « Allez, Norbert, n'aie pas peur, monte ! » Vingt personnes. J'ai dû refaire mon lacet jusqu'au soir.
+cf Personne n'est venu me pousser dans un wagon. Vous n'avez donc rien raconté. Merci, vraiment.
+sr Oh ! Et moi qui ne pars jamais, je vais devoir garder ça ici, avec moi, tout le temps ?
+ni Ce n'était pas vous. D'accord. C'est comme les trains : on me dit que ce n'était pas celui-là.
+av Vous le reconnaissez. C'est courageux. Moi, je n'ai même jamais reconnu mon wagon.
+fl « Votre patience est un exemple, Norbert. » > Vous trouvez ? Ma mère disait « lenteur ». Je préfère votre mot.
+tq « Et si vous y alliez à pied ? » > À pied, c'est cinquante kilomètres. J'y ai pensé. J'arriverais fatigué, et surtout j'arriverais.
+d Bon voyage ! C'est toujours moi qui le dis. / Je reste ici. Si on me cherche… enfin, on ne me cherche pas. / Au revoir. Je vous fais signe avec le mouchoir, j'ai l'habitude.
+o chef_gare Toujours pas de train ? / Il arrive ! Il recule un peu pour prendre son élan, et il arrive !
+
+@rosalie | Rosalie Caténaire | Rosalie | la dame aux couettes et à l'appareil photo | F
+voix F4+F5 1.02 1.08
+lieux gare:140 foch:170 moliere:150 ralliement:140
+heures tout
+traits bavard 7 rancune 3 coeur 8 mefiance 2 humour 6
+aime ticket manga lunettes limonade
+deteste autoradio gps
+bio Passionnée de tramways. Amoureuse d'une voix, celle qui annonce les stations.
+lien chef_gare 5 un collègue de passion, mais lui, c'est le grand gabarit
+lien norbert 6 un ami de quai, il lui essuie sa place
+lien clotilde 4 une bibliothécaire qu'elle entend à peine
+lien josiane -2 une taxi. Le tram, lui, ne klaxonne pas
+1 Attention, vous êtes sur la bande jaune ! Ah, non, c'est un passage piéton. Pardon. Réflexe.
+? Vous êtes de quel dépôt, avec cette carrosserie ?
+- roi +1 « Du château. Je suis le roi René. » > René ! Comme l'arrêt de bus ! Vous avez un arrêt à votre nom, vous vous rendez compte ?
+- acteur +1 « Du théâtre. Je joue les rois. » > Moi, j'ai joué la rame, dans un spectacle d'école. On m'a dit que j'étais très articulée.
+- perdu +1 « Je me suis trompé de ligne, je crois. » > Il fallait changer à Molière. Il faut toujours changer à Molière. C'est même un principe de vie.
+n Rosalie Caténaire. Ma mère voulait Camille. Mon père conduisait la rame onze.
+r roi Je suis descendue exprès à votre arrêt. Je vous ai attendu. C'était un autre bus.
+r acteur J'ai refait la rame devant mon miroir, en pensant à votre théâtre. J'ai même fait le soufflet.
+r perdu Vous avez changé à Molière, finalement ? Non ? C'est pour ça. Tout s'explique.
+b Ah ! Pile à l'heure. Fréquence de passage : excellente. / Bonjour ! Vous avez entendu, tout à l'heure ? « Prochain arrêt. » Elle était en forme. / Vous grincez dans les courbes, vous aussi ? C'est le rayon, ce n'est pas votre faute.
+a René ! Correspondance assurée ! / Mon ami le plus lourd ! J'ai photographié trois rames, et je vous ai gardé la quatrième.
+x Service interrompu. Veuillez emprunter un autre trottoir.
+e Que photographiez-vous donc toute la journée ? > Les tramways. De face, de profil, et de dos quand ils s'en vont. C'est le plus triste. / J'en ai onze mille. Ma sœur a deux enfants, mais les siens sont flous. # Onze mille photos de tramways, dont les plus tristes de dos.
+e Et cette voix, dans le tramway ? > Oh… Vous l'avez remarquée ? « Molière. » Elle met un petit silence avant, comme si elle hésitait. / Je descends toujours à Molière. Je n'ai rien à y faire. J'achète un pain. # Descend à Molière, juste pour l'entendre dire « Molière ».
+e Avez-vous cherché à qui elle appartient ? > J'ai écrit à la compagnie. Ils m'ont répondu que c'était un fichier. / Un fichier ! Elle respire, monsieur ! Entre « Foch » et « Maison Bleue », elle respire ! # La compagnie dit que la voix est un fichier. Elle n'y croit pas.
+e! Que lui diriez-vous, si vous la rencontriez ? > Rien. Je ferais les portes. « Pshhht. » Et je la laisserais passer. / J'ai un message d'elle, en répondeur. C'est moi qui l'ai monté, station par station. « Bonjour. Rosalie. Terminus. » # A monté un faux message de la voix, station par station. ~ s'est fabriqué un message de la voix du tram, station par station.
+?2 Vous qui avez du vocabulaire : la voix, elle est plutôt velours, brume, ou petite cuillère ?
+- velours +1 « Velours. » > Velours… Oui, le velours des banquettes. Celui de la rame quatre, avant la rénovation.
+- brume +2 « Brume, un matin d'octobre. » > Avec les phares dedans. Oh, arrêtez, je vais rater ma station.
+- cuillere +3 « Petite cuillère. Contre une tasse vide. » > … C'est exactement ça. Personne n'avait trouvé. Ni moi.
+r velours Le velours de la rame quatre, vous vous souvenez ? J'en ai acheté un coussin. Je parle au coussin.
+r brume Il y avait de la brume, mardi. Et elle a dit « Bamako ». J'ai pensé à vous, et à elle, et j'ai pleuré.
+r cuillere J'ai tapé une cuillère contre ma tasse, toute la soirée. Les voisins ont tapé aussi. Moins bien.
+v chef_gare Monsieur Retard aime les trains. C'est plus lourd, c'est plus vieux, c'est un peu triste. Comme lui.
+v norbert Norbert est l'homme le plus fidèle que je connaisse. À un quai, mais tout de même.
+v clotilde Mademoiselle Murmure ? Charmante. Je n'ai jamais compris un seul mot. Bizarrement, je me sens bien quand elle parle.
+v josiane Josiane double les tramways. À droite ! Je n'ai rien contre elle, j'ai seulement la plaque.
+s chef_gare Je l'ai su par le chef de gare. Avec onze minutes de retard, mais je l'ai su.
+s norbert C'est Norbert qui me l'a dit. Il voit tout, il ne bouge jamais.
+s clotilde La dame de la bibliothèque me l'a dit. Je n'ai rien entendu, et pourtant j'ai tout compris. Étrange.
+s josiane Josiane me l'a crié par la vitre, en me grillant la priorité.
+f fraude Vous avez fraudé dans MON tramway ? Elle vous a pourtant dit bonjour, la voix ! Vous n'avez pas eu honte ?
+f clovis Clovis Click bloquait les portes pour ses vidéos. Et vous l'avez fait descendre. Terminus. Bravo.
+f chute Vous êtes tombé d'un toit ? Il faut se tenir à la barre, enfin. Partout. Toujours.
+f evasion Vous avez semé la Brigadière en correspondance ! Le Guet n'a jamais compris les correspondances.
+f facteur Vous portez des nouvelles d'une personne à l'autre. Vous êtes une ligne à vous tout seul.
+f deguisement On vous a vu changer de tenue. Livrée spéciale ? J'aurais voulu une photo de profil.
+g+ Oh ! Je vais le photographier. De face. De profil. Ne l'éloignez pas, le dos me fait pleurer.
+g= Merci ! Je le range dans la boîte des objets trouvés. C'est affectueux, chez moi.
+g- Ah. Objet abandonné. Vous savez que normalement, je dois faire évacuer.
+gm J'ai emmené votre cadeau faire toute la ligne. Il a beaucoup aimé la Doutre.
+t Vous m'avez fait du mal. « En raison d'un incident », c'est comme ça que je l'ai annoncé à ma mère.
+p Le trafic reprend. Avec des ralentissements, mais il reprend.
+h bouee Un canard à la taille ! C'est un pare-chocs, non ? C'est très bien pensé.
+m nuit La dernière rame est la plus belle. Vide, éclairée, avec la voix qui parle pour personne. Et pour moi.
+z ticket Je vous offre un ticket. Validez-le doucement, il aime ça. Bip.
+z2 Un autre ticket ! Asseyez-vous côté gauche. C'est de là qu'on l'entend le mieux.
+c clotilde Si vous voyez la bibliothécaire, demandez-lui un livre sur les voix. Elle doit savoir, elle qui en a si peu. = « Rosalie cherche un livre sur les voix. » > Sur les… Oh. Il en existe un. Il n'est jamais sorti. / Dites-lui de passer mardi. Je le lui lirai. Un petit bout. Tout bas. < Elle me le lira ? Elle-même ? Je ne sais pas pourquoi je tremble. Il doit y avoir une rame qui passe.
+w Vous annoncez « Foch » aux uns et « Molière » aux autres. Moi, je descends où, avec vous ?
+tr Tout l'arrêt m'a fait « Bonjour. Rosalie. Terminus. » Un par un, en imitant la voix. Ils la font très mal.
+cf Rien n'a fuité, pour mon message. Vous êtes une rame de confiance.
+sr Un secret, en pleine rue ? Attendez qu'un tram passe. Voilà. Maintenant. Vite !
+ni Ce n'était pas vous ? J'ai pourtant une photo. Floue. De dos.
+av Merci de votre franchise. Nous nous excusons pour la gêne occasionnée. Enfin, vous.
+fl « Vous parlez du tram comme d'autres parlent d'un prince. » > Un prince, ça ne passe pas toutes les six minutes, monsieur.
+tq « Et l'autobus, il vous plaît ? » > L'autobus ? Ça va où ça veut, un autobus. Moi, j'aime les gens qui ont des rails.
+d Attention à la fermeture ! Pshhht. / Je vous laisse, j'entends un aiguillage. / Bonne journée, et laissez descendre avant de monter. Dans la vie aussi.
+o norbert Tu crois qu'il attend quoi, lui, le roi ? / La même chose que nous. Mais avec des éperons.
+o clotilde C'est fou, vous parlez comme le tram. / Comme c'est drôle. Descente à droite.
+
+@emile | Émile Bigorneau | Émile | le pêcheur au bob vert | H
+voix M1+M5 1.08 0.84
+lieux maine:180 quai:170 beaurepaire:140
+heures jour
+traits bavard 4 rancune 2 coeur 7 mefiance 5 humour 7
+aime sandwich guignolet cafe pain
+deteste bouee gps onigiri
+bio Pêche dans la Maine depuis vingt-deux ans. N'a encore rien pris, et le prend très bien.
+lien hector 5 un capitaine qui ne navigue pas, ils se comprennent
+lien aminata 4 l'infirmière, elle lui prend la tension au bord de l'eau
+lien leontine 2 il lui vend ses bottes, une à la fois
+lien cafetier 4 le patron, il garde sa table et ses illusions
+1 Ne faites pas d'ombre sur l'eau. Ça les réveille. Si elles sont là. Rien ne prouve qu'elles soient là.
+? Vous mordez à quoi, vous ? Je veux dire : vous faites quoi dans la vie ?
+- roi +1 « Je règne. » > Ah. Donc vous restez assis et vous attendez que ça vienne. On est du même métier.
+- acteur +1 « Je fais semblant. » > Moi aussi. Ne le dites pas au bouchon.
+- perdu +1 « Je dérive un peu. » > Dériver, c'est bien. C'est l'ancre qui fait mal au dos.
+n Émile Bigorneau. Vingt-deux ans de pêche. Trois bottes, un vélo, zéro poisson. Je suis régulier.
+r roi Ça règne bien, aujourd'hui ? Moi, ça ne mord pas. On ne va pas se plaindre.
+r acteur J'ai fait semblant toute la matinée, comme vous. J'étais très bon. Une mouette a applaudi.
+r perdu Vous dérivez encore ? J'ai vu passer un bidon, tout à l'heure. Même allure que vous.
+b Chut. Ça ne mord pas. Il ne faut pas les encourager. / Vous avez raté quelque chose. Le bouchon a bougé. C'était le vent, mais quelle émotion. / Bonjour. L'eau est mouillée, ce matin.
+a Asseyez-vous. J'ai emporté deux pliants. Le mien, et celui d'un ami. / Tiens, mon roi. J'ai presque pris quelque chose, en pensant à vous. Un rhume.
+x Je pêche. Et vous, vous êtes du mauvais côté de ma patience.
+e Vraiment aucun poisson, en vingt-deux ans ? > Un jour, il y en a un qui m'a regardé. Une ablette. On est restés comme ça un moment. / Elle avait l'air de comprendre. Moi, je ne comprenais pas tout. # Une ablette l'a regardé, une fois. Ils se sont compris.
+e Qu'est-ce qui vous retient au bord de l'eau ? > Ma femme disait : « Va prendre l'air. » Je l'ai pris. Je ne l'ai pas rendu. / Elle est partie avec un poissonnier. On ne peut pas lutter. # Sa femme est partie avec un poissonnier.
+e Que feriez-vous, si ça mordait enfin ? > Oh là. J'y ai pensé une fois. J'ai eu des palpitations. / On se retrouverait face à face, lui et moi. Et après, on se dit quoi ? # A peur de ne pas savoir quoi dire au poisson.
+e! Il n'y a rien au bout de votre ligne, n'est-ce pas ? > … Vous avez l'œil. Pas d'hameçon, pas d'appât. Un bouchon et du fil. / Quand il y a un hameçon, on pêche. Quand il n'y en a pas, on a la paix. Pas un mot aux autres. # Pas d'hameçon au bout de sa ligne. Exprès. ~ pêche sans hameçon depuis vingt-deux ans, exprès.
+?2 Une question qui me trotte. Un poisson, ça sait qu'il est mouillé, ou pas ?
+- oui +1 « Il le sait, mais il n'en parle pas. » > Il n'en parle pas… C'est de la pudeur, alors. Je m'en doutais.
+- non +2 « Non. Comme nous et le malheur. » > Eh bien. Vous n'êtes pas venu pour rigoler, vous. Asseyez-vous donc.
+- demander +1 « Demandez-lui, il est derrière vous. » > Où ça ? Où ça ? … Très drôle. Vingt-deux ans que j'attends cette phrase.
+r oui J'ai regardé l'eau autrement, depuis. Tous ces poissons mouillés qui n'osent rien dire.
+r non Votre phrase sur le malheur, je l'ai dite au patron du café. Il m'a offert un verre. Puis il s'en est servi un.
+r demander Hier, j'ai fait le coup à un gamin : « Il est derrière toi ! » Il y en avait vraiment un. Je n'ai pas dormi.
+v hector Le capitaine Boussole a le plus beau bateau de la Loire. Il est attaché. Lui aussi.
+v aminata Mademoiselle Sow me prend la tension au bord de l'eau. Elle dit que je suis très calme. Presque trop, elle vérifie.
+v leontine Madame Grenier m'a acheté une botte gauche. Elle attend la droite. Elle est patiente, elle aussi.
+v cafetier Ludo a mis une photo de mon premier poisson au mur. Le cadre est vide. Il est très joli, ce cadre.
+s hector C'est le capitaine qui l'a dit. Il l'a vu à la longue-vue. Depuis le quai, forcément.
+s aminata Mademoiselle Sow l'a su aux urgences, entre deux fractures.
+s leontine Madame Grenier me l'a raconté, puis elle a essayé de me vendre l'histoire.
+s cafetier Ludo me l'a dit au comptoir. Ça y descend tout seul.
+f poubelle Il paraît que vous pêchez dans les poubelles. Et ça mord ? On devrait échanger nos coins.
+f detrousse Les gars en noir vous ont vidé les poches. Moi, ils ont regardé dans mon seau. Ils m'ont laissé une pièce.
+f guignolet On raconte que vous avez du guignolet. Je ne demande rien. Je constate qu'il fait soif, c'est tout.
+f chute Vous êtes tombé de là-haut ? Au moins, vous, quand ça descend, il se passe quelque chose.
+f cadeau Vous donnez des choses aux gens. Le fleuve aussi, mais lui, c'est surtout des pneus.
+f evasion Le Guet vous tenait, et vous avez glissé. Comme une anguille. Enfin, j'imagine. Je n'en ai jamais vu.
+g+ Oh ! C'est la plus belle prise de l'année. C'est la seule, remarquez.
+g= Merci. Je le mets dans le seau. Il commençait à se sentir seul.
+g- Ça, vous pouvez le remettre à l'eau.
+gm Votre cadeau, je l'ai raconté au café. J'ai écarté les mains, comme ça. On m'a cru.
+t Vous m'avez remué la vase, l'autre jour. Il faut des semaines, vous savez, pour que ça redevienne clair.
+p Bon. L'eau a coulé. C'est son métier.
+h casquette Cette casquette, elle aurait mérité un bob. Tout mérite un bob.
+m pluie Quand il pleut, ils sont aussi mouillés que nous. Ça rétablit l'équilibre.
+z boire:cafe Prenez mon thermos. J'ai du café pour deux. Il en faut un pour attendre, et un pour espérer.
+z2 Encore un petit café ? Buvez. L'autre tasse s'ennuyait.
+c hector Dites au capitaine que la Maine a baissé de deux centimètres. Il va se faire du souci, ça l'occupera. = « La Maine a baissé de deux centimètres. » > Deux centimètres ! Et mon tirant d'eau ! / Dites-lui que j'annule le départ. Quel dommage. Quel soulagement… enfin, quel dommage. < Il a annulé ? Je m'en doutais. Je lui rends service, vous savez. Tous les ans.
+w Vous avez deux histoires sur la même ligne. Elles vont s'emmêler. Et après, bonjour pour défaire.
+tr Un gamin m'a offert un hameçon. « Tenez, monsieur, il vous manque ça. » Je l'ai remercié. Je l'ai jeté. Vous parlez trop.
+cf Personne n'est venu me parler d'hameçon. Vous savez garder quelque chose sous l'eau. Merci.
+sr Oh. Parlez plus bas. Sur l'eau, ça porte. Et puis ça lui fera un remous, à ce pauvre homme.
+ni Pas vous, donc. Bon. Je ne tire pas dessus, je laisse filer.
+av Ah, ça remonte tout seul. C'est la première fois que ça m'arrive.
+fl « Quelle patience. On dirait un sage. » > Un sage, oui. Ou un homme assis. De loin, c'est pareil.
+tq « Le poisson, vous l'achetez où ? » > Au marché. Le samedi. Je lui raconte des histoires, dans le panier.
+d Allez doucement. La vase, c'est traître, et vous, vous coulez. / Je reste. On ne sait jamais. Enfin, si, on sait. / Bonne marche. Moi, je fais mes vingt-deux ans et un jour.
+o cafetier Ça a mordu, Émile ? / Presque. J'ai éternué.
+o aminata Et mon cœur, il mord ? / Il grignote. Rentrez avant la rosée.
+o leontine J'ai sorti un vélo, hier. Ça vous parle ? / Avec la selle, c'est un meuble. Sans la selle, c'est une œuvre.
+
+@hector | Capitaine Hector Boussole | le capitaine | le vieux marin à la pipe | H
+voix M5 1.02 0.80
+lieux ponts_de_ce:220 loire:200 louet:180
+heures tout
+traits bavard 6 rancune 5 coeur 7 mefiance 3 humour 5
+aime guignolet pain echarpe livre
+deteste bouee gps parapluie
+bio Capitaine de Loire. Prêt à lever l'ancre depuis trente ans.
+lien emile 5 un pêcheur qui surveille le niveau de l'eau pour lui
+lien jeanloup 4 le garde champêtre, il contrôle ses amarres
+lien raymonde 6 elle fournit le vin du départ, tous les ans
+1 Halte ! Qui monte à bord ? Ah, nous sommes sur la berge. C'est vrai. On s'y croirait.
+? Nom, grade et tonnage, matelot !
+- roi +1 « René. Roi. Quatre-vingts kilos, dont trente de fer. » > Un roi ! Je n'ai jamais transporté de roi. Je n'ai jamais transporté personne, notez bien.
+- acteur 0 « Comédien. Je ne pèse pas lourd. » > Il me faut un mousse, pas un ténor. Mais vous pourrez crier « Terre ! », on ne la quitte pas des yeux.
+- perdu +2 « Naufragé, capitaine. » > Naufragé ! Enfin quelqu'un du métier ! Asseyez-vous, je vais vous raconter mes tempêtes.
+n Capitaine Hector Boussole. Voici la Belle Ligérienne. Ne vous appuyez pas, la peinture est fraîche depuis mars.
+r roi Votre cabine est prête, majesté. On appareille demain. Ou dès que les conditions seront impossibles.
+r acteur Vous répétez le « Terre ! » de votre côté ? Moi, je répète le « Larguez les amarres ». Ça bloque dans la gorge.
+r perdu Alors, naufragé, on a retrouvé des planches ? Moi, j'ai recloué les miennes. Au ponton.
+b Ohé ! Vent d'ouest, ciel dégagé, eau parfaite. On ne peut pas partir dans ces conditions. / Vous arrivez au moment du départ ! Enfin, au moment où j'en parle. / Bonjour, matelot. Le pont est lavé, les cartes sont prêtes, et j'ai mal au genou.
+a Mon second ! Le seul homme à qui je confierais la barre. Si elle était branchée. / Montez à bord ! Tenez-vous bien, ça bouge. Enfin, moi, je bouge.
+x Aux fers. À la cale. Et sans dessert.
+e Quand partez-vous exactement, capitaine ? > Demain. C'est écrit sur la coque. Je le repeins tous les ans, l'encre s'en va. / Il me manque un vent, un équipage, et une bonne raison. # Part demain. C'est écrit sur la coque, et repeint tous les ans.
+e Où irez-vous, une fois l'ancre levée ? > À Nantes ! Puis l'océan ! Puis les îles ! J'ai la carte. Elle s'arrête à Chalonnes. / Après, j'ai dessiné moi-même. Il y a un monstre, là, et ici une boulangerie. # Sa carte s'arrête à Chalonnes. La suite, il l'a dessinée.
+e Et ces tempêtes dont vous parlez ? > Quatre-vingt-dix-neuf, la grande ! Le bateau a tapé trois fois contre le ponton. Trois fois ! / J'ai crié « les femmes et les enfants d'abord ». Il n'y avait que mon chien. Il est descendu. # A connu une tempête, amarré. Le chien est descendu.
+e! Pourquoi n'êtes-vous jamais parti ? > … J'ai le mal de mer. Même en baignoire. Même devant un poisson rouge. / Mon père naviguait, mon grand-père aussi. Moi, je vomis dans les bacs à sable. Pas un mot, matelot. # Il a le mal de mer. Même en baignoire. ~ a le mal de mer, même dans sa baignoire.
+?2 Conseil de guerre. Il me faut un nom pour le canot de sauvetage. Vite !
+- courage +1 « Le Courage. » > Le Courage… Dans un canot de sauvetage. C'est là qu'on en a le plus besoin, remarquez.
+- demain +3 « Demain. Comme le reste. » > Le Demain ! « Tout le monde dans le Demain ! » C'est magnifique. C'est moi tout craché.
+- canard -1 « Coin-Coin. » > Coin… Je commande un bâtiment, monsieur, pas un bain moussant.
+r courage J'ai peint « Le Courage » sur le canot. Il a coulé pendant la nuit. Je n'en tire aucune conclusion.
+r demain Le Demain est baptisé ! Une bouteille entière. J'en ai mis une goutte sur la coque.
+r canard Quelqu'un a écrit « Coin-Coin » sur mon canot. À la craie. Je ne nomme personne, je fixe quelqu'un.
+v emile Bigorneau me prévient quand la Maine baisse. Un ami, ça vous trouve toujours une bonne raison de rester.
+v jeanloup Le garde vérifie mes nœuds tous les lundis. Il dit que c'est les mieux entretenus du département. Normal, ils servent.
+v raymonde Raymonde apporte le vin du départ, chaque année. On le boit. On ne peut pas conduire après avoir bu.
+s emile C'est remonté par la Maine, avec Bigorneau. Les nouvelles, lui, il les attrape.
+s jeanloup Le garde me l'a signalé officiellement, en touchant son képi. Puis il a demandé s'il y avait à boire.
+s raymonde Raymonde me l'a dit en débouchant. J'ai manqué le début, à cause du bouchon.
+f ecorcheurs Vous avez livré bataille contre des pirates en noir ! À combien étiez-vous ? Et de quel côté venait le vent ?
+f evasion Vous avez faussé compagnie au Guet. Belle manœuvre. Virement de bord, et tout droit dans les ruelles !
+f sommet Tout en haut, m'a-t-on dit. La vigie ! De là-haut, est-ce qu'on voyait la mer ? Ne me ménagez pas.
+f guignolet Du guignolet de contrebande ! Un vrai flibustier ! Il en reste ? Pour nettoyer la boussole.
+f malaise Vous avez tourné de l'œil sur la terre ferme ? Oh. Vous êtes un frère… un frère d'armes, je veux dire.
+f grimpe On vous a vu dans le gréement. Enfin, dans les gouttières. C'est pareil, avec moins de voile.
+g+ Du ravitaillement ! À la cale ! Non, dans ma poche. La cale est humide.
+g= Merci, matelot. Je l'inscris au journal de bord, entre « rien » et « rien ».
+g- Par-dessus bord ! Ah, non, il y a des canards. Gardez-le.
+gm Votre présent est vissé au tableau de bord. S'il y a du roulis, il ne bougera pas. Il n'y a pas de roulis.
+t C'est une mutinerie, ce que vous m'avez fait. Du temps de mon grand-père, c'était la planche.
+p Allons. Je lève la punition. J'aurai au moins levé quelque chose cette année.
+h bouee Un canard gonflable ? Sur MON ponton ? Vous n'avez donc aucune confiance en mon bâtiment ?
+m soleil Grand soleil, pas une vague. C'est ce qu'on appelle un temps traître. On reste à quai.
+z argent Votre solde, matelot. Trois jours de mer. On n'est pas partis, mais vous étiez très présent.
+z2 Double solde ! Vous avez tenu bon pendant la bourrasque d'hier. J'ai perdu un torchon.
+c raymonde Prévenez Raymonde : départ demain, six heures. Qu'elle monte les bouteilles. Et des verres. Et du fromage. = « Le capitaine part demain, à six heures. » > Demain ? Encore ? Quel courage il a, de repartir pas du tout ! / Dites-lui que j'apporte un petit rouge, et du pâté pour la traversée du ponton. < Du pâté ! Alors là, c'est une question d'équilibre : on ne peut pas prendre la mer avec du pâté.
+w Deux caps en même temps ! Avec vous, on finirait sur un banc de sable. Et je sais de quoi je parle.
+tr On m'a offert un seau. Avec un ruban. « Pour la baignoire. » Toute la rive riait. Même le chien.
+cf Pas une moquerie, pas un seau. Vous avez gardé le cap. Il y a une place à bord pour vous. Assise.
+sr Un secret ? Je le mets à fond de cale. Ça fera du lest.
+ni Vous niez, l'œil clair, le menton haut. J'aurais pu vous croire, si je n'avais pas la longue-vue.
+av Vous baissez pavillon. C'est noble. Je déteste ça, c'est noble.
+fl « Vous avez le visage des grands départs, capitaine. » > On me le dit souvent. Surtout en décembre, quand on me retrouve ici.
+tq « La corde est solide. C'est rassurant, pour un voyage. » > Très solide ! C'est de la corde anglaise ! Pourquoi vous riez ?
+d Rompez ! Je dois surveiller l'horizon, il ne faudrait pas qu'il approche. / Bon vent, matelot. Prenez-le, moi, il me décoiffe. / Je vous quitte. La marée… enfin, la soupe.
+o jeanloup Rien à déclarer, capitaine ? / Un roi, sur la berge. Tonnage suspect.
+o raymonde Votre blanc tient-il la mer ? / Il ne tient pas jusqu'au ponton, capitaine.

@@ -1,0 +1,403 @@
+@pixel | Pixel | Pixel | le pigeon | H
+voix = Pixel
+heures tout
+traits bavard 8 rancune 2 coeur 7 mefiance 4 humour 9
+aime croissant_beurre chips pain quignon
+deteste parapluie bouee pissenlit
+bio Pigeon. Conseiller du roi, contre rémunération en miettes.
+lien lucien 6 un humain convenable, il ouvre sa mansarde l'hiver
+lien boulangere 3 sa boulangère, elle l'accuse de tout, il a tout fait
+lien clovis -3 un type fluo, il filme sans payer
+b Tiens, la boîte de conserve. Toujours pas périmée ? / Salut, Majesté. J'ai marché pour venir. MARCHÉ. J'espère que c'est important. / Te revoilà. T'as une feuille sur l'épaule. Ah non, c'est moi, tout à l'heure.
+a Mon humain ! Viens là que je te décore. Non, je plaisante. À moitié. / René ! J'ai dit aux copains : lui, on le vise pas. C'est comme une médaille, chez nous.
+x Crou. Voilà. T'auras rien d'autre aujourd'hui.
+e C'est comment, une journée de pigeon ? > Je me lève, je me pose, je fais semblant de pas voir un croissant, je vois le croissant. Je me repose. / L'après-midi, on se met à dix sur un fil, et on regarde les gens courir. C'est notre télé. # L'après-midi, les pigeons regardent les gens courir. C'est leur télé.
+e As-tu déjà quitté Angers ? > Une fois. J'ai suivi un TGV. À Paris, y a un pigeon qui m'a demandé mon code postal. / Il m'a dit : « Ah, la province. » Il avait une seule patte, et il me prenait de haut. # A suivi un train jusqu'à Paris. Un pigeon l'a pris de haut.
+e Pourquoi m'aider, moi ? > T'as mis le pied à côté de moi, le premier jour. Pas dessus. À côté. T'as même dit « pardon ». / En neuf ans, on m'avait jamais dit « pardon ». J'ai pas su quoi répondre. J'ai parlé de moutarde. # Il aide René parce que René lui a dit « pardon », le premier jour.
+e! On dirait que tu surveilles toujours cette fenêtre. > … Y a une petite, au troisième. Elle est malade. Elle peut pas sortir. J'y vais à quatre heures, je fais le clown sur le rebord. / Je rate mes atterrissages exprès. J'ai une réputation, hein. Tu gardes ça sous le casque. # Fait le clown tous les jours sur le rebord d'une petite fille malade. ~ rate ses atterrissages exprès, tous les jours à quatre heures, pour faire rire une petite fille malade.
+?2 Question sérieuse. Si t'étais un pigeon, tu te poserais où ?
+- statue +1 « Sur ma propre statue. » > Sur ta tête ? Tu te poserais sur ta tête. Et après, c'est moi qu'on traite de bizarre.
+- fil +2 « Sur le fil. Avec les autres. » > … Ouais. C'est là qu'on est bien. Y a une place, entre Maurice et moi. Fais gaffe, il ronfle.
+- boulangerie +1 « Sur la boulangerie, côté cheminée. » > Il a tout compris ! Neuf ans d'études, il m'a fallu, et lui, paf, du premier coup.
+r statue J'ai essayé ta place, sur ta statue. T'as les cheveux glissants. J'ai fait connaissance avec ton nez.
+r fil Ta place est toujours libre, sur le fil. On a mis un caillou, pour la garder. Le caillou est tombé sur un monsieur.
+r boulangerie Côté cheminée, comme t'avais dit. J'ai dormi au chaud. Je sens la brioche. Deux mouettes m'ont demandé en mariage.
+v lucien Moineau ? Il croit qu'on dirige la ville. On l'a laissé croire. Il nous a fait un organigramme, je suis sous-directeur.
+v boulangere Madame Fouace m'a couru après avec un balai. C'est notre petit jeu. Elle court pas très vite, elle vise à côté.
+v clovis Clovis m'a filmé en train de manger une frite. Deux millions de vues. J'ai eu quoi ? La frite. Et encore, froide.
+s lucien C'est Moineau qui l'a dit. À Maurice. Qui me l'a chanté.
+s boulangere La boulangère le racontait devant la porte. J'étais là par hasard, à trois centimètres d'une miette.
+s clovis Je l'ai vu sur l'écran du fluo. Par-dessus son épaule. J'en ai profité, pour l'épaule.
+f poubelle Alors on m'a dit : les poubelles. TOI. J'étais fier. Attention à la verte, derrière le marché, elle est à un goéland.
+f aumone Tu fais la manche ? T'as pas la technique. Faut boiter un peu, et tourner autour des pieds.
+f sommet T'as grimpé là-haut À PIED ? On t'a regardé faire. On a eu mal pour toi. Moi, j'y vais pour faire la sieste.
+f prison Le Guet t'a mis en cage ? Moi, c'était une cagette. Mille fois pire. Y avait une salade.
+f grimpe Tu t'accroches aux gouttières. C'est notre rayon, ça. Regarde pas dessous, y a des trucs personnels.
+g+ C'est… pour MOI ? Tout ? Sans que je le vole ? Attends. Tu me mets mal à l'aise. Donne.
+g= Ça se mange ? Non ? Bon. Je vais le poser sur quelqu'un.
+g- Tu m'as pris pour une poule ? Reprends ça.
+gm Ton cadeau, j'en rêve encore. J'ai picoré l'endroit, après. Pendant deux jours. Le trottoir est propre.
+t T'as été vache. Et une vache, moi, je me pose dessus. Réfléchis à ça.
+p Allez, on oublie. J'ai une mémoire de pigeon. Non, c'est faux, elle est excellente. Mais on oublie.
+h casquette T'as mis un toit sur ta couronne ? C'est pour nous ? C'est un nichoir ?
+h nez_rouge C'est quoi, ce nez ? On dirait une cerise. Bouge pas. Bouge pas, je te dis.
+m nuit La nuit, je vois rien. Je fais semblant. Là, je te parle, mais t'es peut-être une poubelle.
+m pluie Une goutte, et je double de volume. J'ai l'air d'un pouf. Regarde pas.
+z argent Tiens, une pièce. Je l'ai trouvée dans une fontaine. Ça brille, mais ça se mange pas, j'ai vérifié.
+z2 Encore une pièce. La fontaine est à sec, tu diras rien aux amoureux.
+c boulangere Dis à la boulangère que la brioche de midi, elle était un peu sèche. Mais que c'est l'intention qui compte. = « Un pigeon a trouvé la brioche de midi un peu sèche. » > Sèche ? SÈCHE ? Ma brioche ? / Dites-lui… Dites-lui que demain, je mettrai du beurre en plus. Et que je ne l'ai pas fait pour lui. < Du beurre EN PLUS ? Oh, le doux cœur de cette femme. Je vais lui laisser une plume. Une belle. Une des miennes, même.
+w T'as roucoulé un truc à l'un, et le contraire à l'autre. Je connais, j'ai deux nids.
+tr La petite du troisième sait que je fais exprès de tomber. Tu sais ce qu'elle a fait ? Elle a applaudi quand même. T'as de la chance, toi.
+cf T'as rien dit, pour quatre heures. Maurice croit que je vais chez le dentiste. T'es un bon, René. Pour un truc sans ailes.
+sr Vas-y, balance. Je suis une tombe. Une tombe avec un pigeon dessus.
+ni Pas toi. Ouais. C'est aussi ce que je dis quand y a une voiture blanche.
+av T'avoues ? Nous, on avoue jamais. On regarde ailleurs et on fait trois pas.
+fl « Tu as l'œil vif et la plume noble. » > Lequel, d'œil ? J'en ai un de chaque côté. Le gauche est très flatté.
+tq « Tu sais que tu hoches la tête en marchant ? » > Et toi, tu sais que tu fais « cling » ? On a chacun notre musique.
+d Allez, je me taille. Regarde comme je décolle. … T'as rien vu. / Salut ! Si tu trouves une frite, tu connais ma gouttière. / J'y vais, y a un petit qui tient mal sa gaufre.
+o lucien Alors, Moineau, ça surveille ? / Nuit et jour, Monsieur Pixel. Nuit et jour.
+
+@agent | L'agent d'accueil | l'agent d'accueil | l'agent du château | H
+voix = Agent d'accueil
+heures jour
+traits bavard 4 rancune 4 coeur 6 mefiance 7 humour 5
+aime ticket cafe quernon livre
+deteste pancarte katana epee
+bio Garde la porte du château. Personne n'entre sans justificatif, surtout le propriétaire.
+lien perrine 4 une guide, il l'écoute en service, sans bouger les lèvres
+lien sifflet 3 la Brigadière, elle visite gratuitement, en courant
+b Bonjour monsieur. C'est toujours quinze euros. Je le dis avant que l'amitié s'installe. / Ah, le propriétaire. La billetterie est ouverte, propriétaire. / Bonjour. Vous avez un justificatif, aujourd'hui, ou on discute ?
+a Bonjour, sire. Je n'ai pas le droit de dire « sire ». Je l'ai dit. / Vous revoilà ! J'ai rangé un dépliant pour vous. Le dernier sans café dessus.
+x La réglementation m'oblige à vous regarder. Elle ne m'oblige pas à plus.
+e Que voit-on passer, à cette porte ? > Des gens qui demandent les toilettes. Quarante par jour. Dix-sept tours, une tapisserie de cent mètres, et ils demandent les toilettes. / Un monsieur a demandé si les toilettes étaient d'époque. J'ai dit oui. Il a payé. # Quarante personnes par jour lui demandent les toilettes.
+e N'avez-vous jamais laissé entrer personne sans payer ? > Une fois, un chat. Il est passé, l'air de quelqu'un qui a un abonnement. / J'ai couru après. Il a visité dans l'ordre. Il s'est arrêté devant chaque panneau. Je n'ai pas osé. # A laissé entrer un chat, qui a visité dans l'ordre.
+e Et vous, avez-vous visité le château ? > … Non. Je suis à la porte. Depuis neuf ans. Je suis de dos. / Les gens sortent et ils disent « oh là là ». Je me demande ce qu'il y a, derrière. # Garde la porte depuis neuf ans, et n'a jamais visité le château.
+e! N'êtes-vous jamais entré, une seule fois ? > … Une nuit, j'avais oublié mon écharpe. J'avais les clés. J'ai pris une lampe. J'ai regardé la tapisserie, seul, avec mon petit rond de lumière. / J'y suis resté jusqu'à six heures. J'ai laissé quinze euros dans la caisse. Vous n'avez rien entendu. # A passé une nuit entière devant la tapisserie, et a laissé quinze euros. ~ a passé une nuit seul devant la tapisserie, avec une lampe de poche, et a payé son entrée.
+?2 Une question que je me pose, neuf heures par jour. À quoi sert une porte ?
+- fermer 0 « À empêcher d'entrer. » > C'est la réponse du règlement. Page quatre. On sent que vous aviez des douves.
+- choisir +2 « À choisir qui l'on attend. » > … Je n'y avais pas pensé. Ce n'est donc pas un mur qui a raté. Merci.
+- toilettes +1 « À indiquer les toilettes. » > Au fond à gauche. Vous voyez ? C'est sorti tout seul. C'est affreux.
+r fermer On m'a félicité pour la fermeté de la porte. Je n'ai fait que répéter votre phrase. Et tourner la clé.
+r choisir « Choisir qui l'on attend. » Je regarde les gens arriver, maintenant. J'en choisis un par jour. Hier, c'était une dame avec un cerf-volant.
+r toilettes J'ai fait mettre un panneau « toilettes » très grand. On ne me demande plus rien. Je ne sais plus quoi faire de ma voix.
+v perrine Madame Colombage dit que le dragon est en travaux. On m'a demandé un permis de construire. Je l'ai rempli. Je ne sais pas pourquoi.
+v sifflet La Brigadière traverse la cour au pas de course, deux fois par semaine. « Poursuite ! » Il n'y a personne devant elle. Je crois qu'elle aime la vue.
+s perrine Je le tiens de la guide. J'ai retiré le dragon, l'évêque, et la princesse. Il restait vous.
+s sifflet La Brigadière l'a annoncé dans la cour. En courant. Ça a résonné.
+f papiers On vous a délivré une pièce d'identité. Je l'ai vérifiée de loin. Elle est très bien. Il manque toujours le domicile.
+f grimpe On me signale un homme en armure sur les remparts. Par l'EXTÉRIEUR. Il y a une porte, monsieur. J'y suis.
+f prison Vous avez été mis en cellule. Ici, elles sont à la troisième salle. C'est compris dans les quinze euros.
+f impot Vous prélevez vous-même votre dû dans la poche des gens. Moi, je leur donne un dépliant, en échange. C'est ça, le service public.
+g+ C'est pour moi ? À titre personnel ? Je vais enlever ma casquette. Voilà. Merci. Je la remets.
+g= Je vous remercie. Je dois le passer au détecteur. … Il ne détecte rien. Il est comme moi, il est ému.
+g- Objet interdit dans l'enceinte. C'est la première ligne du règlement. Je l'ai écrite pour vous.
+gm Votre cadeau est dans la guérite, derrière les dépliants. Les jours de pluie, je le regarde un peu.
+t Vous m'avez manqué de respect. J'ai rempli un rapport d'incident. Dans la case « blessés », j'ai mis « moi ».
+p C'est réglé. J'ai classé le rapport. Dans la poubelle à papier. Le tri, c'est important.
+h pancarte « Roi disponible. » Devant mon château. C'est de la concurrence, monsieur.
+m pluie Il pleut, et les gens entrent. Même ceux qui n'aiment pas l'Histoire. La pluie, c'est notre meilleur guide.
+z ticket J'ai retrouvé un ticket de tram, par terre, devant l'entrée. Le règlement dit « objets trouvés ». Je l'ai trouvé. Prenez-le.
+z2 Encore un ticket trouvé. C'est fou, ce que les gens perdent, quand on regarde pour vous.
+c perrine Pourriez-vous dire à la guide que son groupe de quinze heures a perdu un monsieur ? Il est aux toilettes. Il va bien. = « Votre groupe a perdu un monsieur. Il est aux toilettes. » > Perdu ? Aux oubliettes, vous voulez dire ! / Parfait ! Dites à l'agent de le garder encore dix minutes. Je le fais apparaître à la dernière salle, en revenant. < En REVENANT ? Il a une glace à la main, le monsieur. Bon. Je vais lui expliquer qu'il est mort au quinzième siècle.
+w Vous avez présenté deux versions à l'entrée. Il faut en garder une. L'autre, consigne à droite, un euro.
+tr On m'a demandé si je faisais des visites « à la lampe de poche ». Avec un clin d'œil. J'ai rougi. Dans l'exercice de mes fonctions.
+cf Personne n'a parlé de ma nuit. J'y pense encore, vous savez. Le petit rond de lumière. Merci, sire.
+sr Je ne peux pas quitter mon poste. Approchez. Plus près. Voilà, là, c'est mon poste.
+ni Ce n'était pas vous. Bien. J'ai donc deux hommes en armure sur la caméra. Le deuxième vous imite très bien.
+av Vous reconnaissez les faits. C'est plus facile que pour les toilettes, notez.
+fl « Avec un portier comme vous, j'aurais gardé Naples. » > Naples ? Il y avait une billetterie ?
+tq « Et si je passais par la fenêtre ? » > Elle est classée monument historique. Vous aussi, m'a-t-on dit. On ne mélange pas.
+d Bonne visite. Pardon. Bonne journée. C'est sorti comme ça. / Au revoir, monsieur. La sortie est également l'entrée, c'est un vrai problème. / Je dois vous laisser. Une famille arrive. Elle va me demander les toilettes, je le vois à la marche.
+o perrine Vous n'avez pas ri, à mon évêque. / J'étais en service, madame. J'ai ri à dix-huit heures cinq.
+
+@tampon | Madame Tampon | Madame Tampon | la dame du guichet | F
+voix = Madame Tampon
+heures jour
+traits bavard 4 rancune 7 coeur 5 mefiance 8 humour 5
+aime cafe livre ticket bouquet
+deteste chips canette nez_rouge autoradio
+bio Guichet du BAP. Refuse avec talent.
+lien cornelius 6 un notaire, il dépose des formulaires dont personne n'a besoin
+lien edith 4 une habituée, onze associations, onze refus motivés
+b Bonjour. Numéro ? Ah, c'est vous. Le vôtre n'existe pas encore, c'est tout votre charme. / Guichet ouvert. Enfin, entrouvert. / Asseyez-vous. L'attente est de deux heures. Il n'y a personne, mais l'attente est de deux heures.
+a Sire. Passez devant. Je dirai que c'est un bug. / Ah, mon dossier préféré. Je ne dis pas ça à voix haute : les autres dossiers sont juste derrière.
+x Guichet fermé. Oui, je suis assise derrière. C'est justement ce qui fait mal.
+e Combien de dossiers traitez-vous par jour ? > Quarante refusés. Deux acceptés. Un qui pleure. / Il faut savoir refuser, sire. Un oui, ça se perd. Un non, les gens le gardent toute leur vie. # Refuse quarante dossiers par jour. Un oui, ça se perd.
+e Quel est l'objet auquel vous tenez le plus ? > Mon tampon. Hêtre massif. Il était à ma mère. Elle a refusé un ministre avec. / Quand il descend, il fait « poc ». Un « poc » bien franc. J'ai essayé un moderne, il faisait « pfuit ». J'ai démissionné une matinée. # Son tampon était à sa mère. Il a refusé un ministre.
+e Une demande vous a-t-elle déjà embarrassée ? > Un monsieur vient déposer le même formulaire depuis quatre ans. Case sept, il écrit un mot. Un seul. Toujours le même. / Je barre. C'est le règlement. Mais je barre au crayon, maintenant. # Un monsieur écrit toujours le même mot, case sept. Elle le barre au crayon.
+e! Ces formulaires de la case sept, qu'en faites-vous ? > … Je devrais les détruire. Procédure quatorze. Ils sont dans un tiroir. Il y en a deux cent huit. / Le soir, je relis la case sept. « Vous. » « Vous. » « Vous. » Si vous en parlez, je vous redéclare décédé. # Garde les deux cent huit formulaires de Maître Virgule dans un tiroir. ~ garde tous les formulaires de Maître Virgule dans un tiroir, et les relit le soir.
+?2 Un usager me demande un formulaire qui n'existe pas. Que faire ?
+- refuser +1 « Le lui refuser. En trois exemplaires. » > En trois exemplaires ! Vous auriez pu faire carrière, sire. Vous avez préféré régner.
+- inventer +3 « L'inventer pour lui. » > … L'inventer. Avec des cases à lui. Je… Non. … Il faudrait un joli papier.
+- cafe +1 « Lui offrir une chaise et un café. » > Une chaise ? Et après, il s'assoit ? Et s'il reste ? Vous n'avez pas idée de ce que c'est, quelqu'un qui reste.
+r refuser J'ai refusé le formulaire qui n'existe pas. L'usager a fait appel. Le recours n'existe pas non plus. Ce fut une belle journée.
+r inventer J'ai inventé le formulaire. Une seule page. Une seule case : « Racontez. » Le monsieur a mis trois heures. J'ai tout lu.
+r cafe J'ai offert une chaise à un usager. Il est toujours là. Il s'appelle Gérard. Il classe.
+v cornelius Maître Virgule ? Un déposant régulier. Très régulier. Il a une façon de tendre le papier… comme si c'était lui, le papier.
+v edith Madame Palissade est mon seul défi. Elle joint les annexes. Toutes. Je dois chercher, pour refuser. Je dors mieux.
+s cornelius C'est mentionné dans une note de Maître Virgule. En marge. Il écrit très bien, en marge.
+s edith Madame Palissade l'a joint à sa réclamation. Pièce trente-deux.
+f papiers Vos papiers sont en règle. Je vous l'ai délivrée moi-même, cette carte. J'ai eu un frisson. J'ai fermé la fenêtre.
+f vol On m'a transmis une histoire d'épée. Vous avez le formulaire de vol ? Non. Personne ne l'a. C'est bien le problème de ce pays.
+f prison Arrêté ! Deux jours après ma carte ! Vous vous rendez compte que c'est MA signature, dessous ?
+f impot Vous percevez un impôt sans timbre fiscal. Je ne parle pas de la violence. Je parle du timbre.
+f fraude Sans ticket, dans le tram. Un ticket, sire, c'est un formulaire qui a réussi. Respectez-le.
+g+ C'est… Je n'ai pas de case pour ça. Attendez. Je vais en dessiner une.
+g= J'accuse réception. Poc.
+g- Refusé. Motif : ça.
+gm Votre cadeau est dans le tiroir. Le deuxième. Le premier est… occupé.
+t Votre dossier contre moi, sire, je l'ai rempli moi-même. Il est complet. C'est la première fois que ça me fait de la peine.
+p Litige annulé. J'ai tamponné. Très fort. Ça fait du bien.
+h moustache La photo de votre carte n'a pas de moustache. Choisissez : on change la carte, ou on change la lèvre.
+m pluie Quand il pleut, les dossiers gondolent. On dirait qu'ils respirent.
+z temoin J'ai égaré une plainte contre vous. Moi. ÉGARÉ. Je ne sais pas ce qui m'a pris. Elle est sous Gérard.
+z2 Une autre plainte a disparu. Elle était mal remplie, de toute façon. Il manquait la haine, case neuf.
+c cornelius Informez Maître Virgule qu'il manque une pièce à son dossier. Laquelle… Il saura. Dites « à apporter en personne ». = « Il manque une pièce à votre dossier. À apporter en personne. » > En personne ? Moi ? Entier ? / Dites-lui que je l'apporte jeudi. À neuf heures. À huit heures et demie. Je serai devant la porte à sept heures. < Sept heures. J'ouvre à neuf. … Je pourrais ouvrir à huit heures. Pour aérer. Ne me regardez pas comme ça.
+w Votre déclaration du guichet A ne correspond pas à celle du guichet B. Il n'y a pas de guichet B. Vous voyez où vous en êtes.
+tr Maître Virgule m'a demandé si j'avais « encore de la place dans le tiroir ». Mon « poc » a tremblé, sire. À cause de vous.
+cf Rien n'a transpiré, pour le tiroir. Vous êtes la seule personne à respecter la confidentialité des données.
+sr Je ne peux pas recevoir de témoignage oral. Écrivez-le. Non. Dites-le vite, il n'y a personne.
+ni Vous contestez. Bien. Formulaire de contestation, puis formulaire de contestation du formulaire.
+av Vous avouez sans formulaire. C'est tellement… nu.
+fl « Même vos refus ont de la tenue. » > C'est le poignet. On ne plie pas le poignet. Merci de l'avoir remarqué.
+tq « Et pour sourire, il faut quel document ? » > Le douze bis. Il est en rupture. … Voilà. Celui-là, c'était un dépannage.
+d Suivant ! … Il n'y a pas de suivant. Au revoir quand même. / Je vous libère. C'est une façon de parler. Quoique. / Au revoir, sire. Conservez ce moment, il vous sera demandé.
+o edith Vous refusez encore ma pétition ? / Avec plaisir, Madame Palissade. Page deux, il manque un soupir.
+
+@clovis | Clovis Click | Clovis | l'homme au téléphone | H
+voix = Clovis Click
+heures tout
+traits bavard 9 rancune 4 coeur 4 mefiance 2 humour 5
+aime lunettes casquette limonade ecu
+deteste livre pissenlit quignon
+bio Influenceur. Existe surtout quand on le regarde.
+lien ado 3 une abonnée, la seule qui lui dise la vérité
+lien vendeuse 4 une styliste, il oublie de citer ses vestes
+lien mireille 2 une commère, le même métier, en moins fluo
+lien placide -3 un banc, enfin, un monsieur
+lien pixel -2 un pigeon, plus de vues que lui
+b Hé, la Couronne ! Attends, je refais l'entrée. Reviens de là-bas. / Salut ! T'es à contre-jour. T'es toujours à contre-jour, c'est ton truc ? / Yo ! Regarde l'objectif. Non, l'autre. Non, moi.
+a René ! Mon partenaire ! Mon… Bon, viens, je coupe. Tu vois, là, je filme pas. / Ah, la Couronne ! T'es le seul gars avec qui je regarde pas l'heure.
+x Je t'ai bloqué. Dans la vraie vie, ça marche moins bien, mais je t'ai bloqué.
+e Que racontes-tu, toute la journée, à ce téléphone ? > Que tout est incroyable. « INCROYABLE. » Un sandwich, incroyable. Une pluie, incroyable. / Hier, un truc vraiment incroyable s'est passé. J'avais plus de mot. J'ai dit « pas mal ». # A tellement dit « incroyable » qu'il n'a plus de mot pour le reste.
+e Et que fais-tu, quand la batterie est vide ? > … Une fois, deux heures. Dans un train. J'ai regardé par la fenêtre. Y a des vaches, tu savais ? / Une m'a regardé. Elle a pas mis de cœur. Elle a juste continué. J'ai trouvé ça hyper dur. # Deux heures sans batterie. Une vache l'a regardé, sans mettre de cœur.
+e Tes parents, ils regardent tes vidéos ? > Mon père dit qu'il en a vu une. Il m'a parlé de la musique du début. Y a pas de musique, au début. / Ma mère, elle met un cœur à chaque fois. À sept heures. Même quand j'ai rien posté. # Sa mère lui met un cœur tous les jours à sept heures.
+e! Qui est « Clo_du_quarante-neuf », ton premier abonné ? > … C'est moi. C'est moi, d'accord ? J'ai treize comptes. Je me dis bravo le soir. / Le pire, c'est qu'un jour, je me suis répondu « moyen ». J'étais vexé trois jours. Si tu le dis, je suis mort. # Treize de ses abonnés, c'est lui. L'un d'eux lui a dit « moyen ». ~ a treize faux comptes, et se dit bravo lui-même le soir.
+?2 Je relance ma chaîne. Il me faut un concept. Un seul mot. Vas-y.
+- silence +2 « Silence. » > Une chaîne de silence ? Genre je dis rien ? … Genre j'écoute ? C'est flippant. C'est peut-être bien.
+- chevaux +1 « Chevaux. » > Des chevaux qui font des trucs ? Des trucs de chevaux ? … Je note. J'ai une cousine poney.
+- verite +2 « Vérité. » > La vérité. Ouais, je connais. C'est de niche, comme contenu.
+r silence J'ai tenté le silence, comme tu m'as dit. Onze minutes. Quelqu'un a commenté : « Merci. » J'ai pas compris si c'était gentil.
+r chevaux J'ai fait la vidéo de chevaux. Le cheval a mangé le micro. Il a plus d'abonnés que moi, maintenant.
+r verite J'ai essayé une vérité. « Je m'appelle Clovis, et j'aime pas les sushis. » J'ai perdu un sponsor. J'ai mangé une tartine. C'était super.
+v ado Zoé a écrit sous ma vidéo : « Ça va, toi ? » J'ai cru que c'était une attaque.
+v vendeuse Inès me prête des vestes. Elle me demande toujours de la citer. Je dis toujours oui. Je suis en train de m'en rendre compte, là.
+v mireille La dame aux bigoudis regarde mes vidéos sept fois. À elle seule, c'est mon plus gros marché.
+v placide Le gars peint en gris, je me suis assis dessus. Il a RIEN dit. C'était à lui de se signaler, non ?
+v pixel Ce pigeon, il a mangé une frite, il a fait deux millions. J'ai mangé la même frite. Même angle. Rien.
+s ado Zoé l'a mis dans un groupe. Un groupe où je suis pas. Elle m'a montré l'écran, c'était pire.
+s vendeuse Inès me l'a dit, avec des épingles dans la bouche. J'ai cru qu'elle critiquait mon pantalon.
+s mireille C'est la dame aux bigoudis. Elle, elle a pas besoin de wifi.
+s placide Le mur m'a parlé. Enfin, le gars. Je faisais une vidéo « seul face à un mur ».
+s pixel Un pigeon a fait un bruit, une vieille a traduit, j'ai fait une vidéo. Le circuit classique.
+f theatre T'as fait taire une salle entière. SANS la couper au montage. Tu te rends compte ? Moi, j'ai besoin de trois logiciels.
+f prison Tu t'es fait arrêter, et t'as pas FILMÉ ? T'as gâché une arrestation, mec.
+f chute Ta chute du toit, c'était quelle hauteur ? T'as l'angle du bas ? Quelqu'un a l'angle du bas ?
+f ecorcheurs Les mecs en noir, tu les as battus tout seul ? Moi, ils me demandent des selfies. J'ai jamais su si c'était une menace.
+f deguisement Tu portes un canard sur une armure ? Moi, pour faire pareil, il me faut une équipe et une dépression.
+g+ Un cadeau ? Un vrai, pas un partenariat ? Y a pas de code promo ? … Je sais pas trop quoi faire de ma figure, là.
+g= C'est… authentique. Je vais dire « authentique ». C'est le mot qu'on dit.
+g- Attends, faut un filtre, là. Même avec un filtre. Non.
+gm Ton cadeau, j'en ai pas fait de vidéo. J'y ai pensé. Et puis non. Il est à moi.
+t Tu m'as mis une affiche, l'autre fois. Devant du monde. Enfin, devant quatre personnes et un pigeon.
+p Allez, supprimé. Vraiment supprimé, hein. Pas archivé.
+h lunettes Ces lunettes ! T'essaies de me ressembler ? Non, mais dis-le, ça me ferait du bien.
+m soir C'est l'heure dorée. Tout le monde est beau. Même les poubelles. Même… non, surtout moi.
+m pluie La pluie, c'est mort pour la mèche. Regarde. Elle s'éteint.
+z argent Tiens. C'est un sponsor qui paie pour que je dise du bien d'un truc. J'en ai dit du mal, il a payé quand même.
+z2 Encore des sous de sponsor. Un matelas. Je l'ai essayé en vidéo, je me suis endormi. Onze heures de direct.
+c ado Si tu vois Zoé, dis-lui que… Enfin, réponds-lui, pour son « ça va, toi ». Dis que ça va. Moyen. = « Clovis te répond : ça va. Moyen. » > Moyen ? Clovis a dit « moyen » ? Sans émoji ? / Dis-lui que moyen, c'est déjà vachement mieux que « INCROYABLE ». Et que le samedi, on prend une glace, avec les autres. < Une glace ? Genre pour la manger ? Pas pour une vidéo ? … Je mets quoi, comme veste ?
+w T'as fait deux versions de ton histoire. T'inquiète, je faisais ça tous les jours. Mais ça se voit au montage.
+tr « Salut Clovis, c'est lequel de tes treize qui parle ? » On me l'a faite toute la journée, celle-là. Au moins, on me parlait.
+cf Personne m'a chambré, pour les comptes. T'as eu de quoi me finir, et t'as rien posté. Je comprends pas. Merci.
+sr Attends ! Attends, je pose le téléphone. Voilà. Il est loin. Dis.
+ni « C'est pas moi. » J'ai dit la même chose, avec une vidéo de moi en train de le faire.
+av T'avoues, là, sans mettre une musique triste derrière ? T'es un ouf.
+fl « Ta coiffure défie les lois de la guerre. » > Merci ! Quatre cents euros de gel. Par trimestre. Elle me parle plus que mon frère.
+tq « Et quand tu éteins l'écran, qui vois-tu ? » > … Moi. En noir. Avec une trace de doigt sur le front. C'était violent, ça, la Couronne.
+d Bon, je coupe. Enfin, je dis « je coupe », c'est pour dire au revoir. / Salut ! Abonne-toi. Non, laisse. C'est sorti tout seul. / J'y vais, y a de la lumière là-bas, et personne dedans.
+o vendeuse Tu l'as dit, cette fois, que c'était ma veste ? / J'ai dit : « veste ». C'est un début, non ?
+
+@snob | Hippolyte | Hippolyte | le monsieur au nœud papillon | H
+voix = Hippolyte
+heures jour
+traits bavard 5 rancune 6 coeur 4 mefiance 7 humour 6
+aime livre bouquet lunettes ecu
+deteste sandwich canette nez_rouge cabas bouee
+bio Homme de goût. Celui des autres lui déplaît.
+lien gontran 2 un élu, utile, comme un paillasson
+lien vendeuse 5 une styliste, il n'achète jamais, mais il revient
+lien directeur 3 un directeur de théâtre, toujours la même loge
+b Encore vous. Et encore en polyester. / Bonjour. Je le dis pour l'avoir dit. / Ah. Je faisais semblant de ne pas vous voir. J'étais excellent.
+a Tiens, mon cher. Passez de ce côté, la lumière y est moins populaire. / Vous ! Je me suis surpris à vous attendre. J'en ai parlé à mon médecin.
+x …
+e D'où vous vient ce goût si sûr ? > De naissance. On m'a montré un hochet. J'ai demandé s'il existait en ivoire. / Ma mère dit que j'ai dit « maman ». C'est faux. J'ai dit « ma main », elle était mal gantée. # Son premier mot fut une remarque sur ses gants.
+e Que faites-vous donc dans la vie ? > Je suis présent. À des choses. Les gens me voient et se disent : « S'il est là, c'est que c'est bien. » / Alors ils viennent. Et quand ils viennent, je pars. C'est très fatigant. # Il est présent à des choses, puis il part quand les gens arrivent.
+e Avez-vous déjà aimé quelque chose de simple ? > Une fois, un œuf. À la coque. Un matin. J'étais seul. / J'ai trempé un morceau de pain. Il y a eu un silence. J'ai regardé si quelqu'un m'avait vu. # A aimé un œuf à la coque. Il a vérifié que personne ne regardait.
+e! D'où êtes-vous, Hippolyte ? Vraiment ? > … De Cholet. Mes parents tenaient une friterie. « Chez Polo. » Polo, c'est moi. / Je sais faire douze sauces. Je me réveille la nuit avec l'odeur. Je suis parfaitement heureux, la nuit. Oubliez cela. # S'appelle Polo. Ses parents tenaient une friterie à Cholet. ~ s'appelle Polo, et ses parents tenaient une friterie à Cholet.
+?2 Je dois offrir un compliment à quelqu'un. Je n'ai pas l'habitude. Comment s'y prend-on ?
+- vrai +3 « On dit une chose vraie. Et l'on s'arrête. » > S'arrêter ? Sans ajouter « pour quelqu'un de votre milieu » ? … C'est vertigineux.
+- lettre +1 « Par écrit. Et l'on déménage. » > Déménager… J'avais pensé à une cape. Mais oui, c'est plus sûr.
+- payer 0 « On envoie quelqu'un le faire. » > J'ai essayé. Le valet a bafouillé. La dame l'a épousé.
+r vrai J'ai dit à la styliste : « C'est beau. » Et je me suis arrêté. J'ai eu froid. Elle a souri. C'était horriblement agréable.
+r lettre J'ai écrit le compliment. Quatre feuilles. J'ai posté la lettre. J'ai changé de trottoir. On progresse.
+r payer J'ai renvoyé un valet faire le compliment. Il s'est marié aussi. Je n'ai plus personne pour porter mes gants.
+v gontran Monsieur Girouette est d'accord avec moi avant que je parle. C'est reposant, et un peu humiliant pour mes idées.
+v vendeuse Inès a une veste. Je ne l'achète pas. Tous les mardis. Nous ne sommes pas prêts, la veste et moi.
+v directeur Monsieur Rideau me garde ma loge. On y voit mal, on y entend mal, mais on y est très bien vu.
+s gontran Gontran Girouette me l'a dit. Puis il m'a dit le contraire. J'ai gardé la version la mieux habillée.
+s vendeuse Inès en parlait, dans la cabine d'essayage. Un rideau, ce n'est pas un mur.
+s directeur Monsieur Rideau me l'a murmuré au troisième acte. Je dormais. Je dors avec beaucoup d'attention.
+f aumone Vous mendiez. En or. Il y a là une recherche dans le désespoir que je ne peux pas ignorer.
+f poubelle Vous vous servez dans les ordures. J'ose à peine demander. Au moins, était-ce le bon arrondissement ?
+f deguisement Vous portez un accessoire par-dessus la couronne. On ne cumule pas, mon cher. Même les papes choisissent.
+f papiers Une carte d'identité, comme tout le monde ! Vous aviez une légende, et vous l'avez échangée contre un numéro.
+f theatre J'étais au théâtre. Au deuxième rang. J'ai failli applaudir. J'ai transformé cela en geste pour chasser une mouche.
+g+ Ah. C'est… Vous l'avez choisi ? Vous-même ? En pensant à moi ? Il faut que je m'éloigne un peu.
+g= C'est charmant. J'emploie « charmant » quand je cherche une sortie.
+g- Qu'est-ce que cette chose, et pourquoi me regarde-t-elle ?
+gm Votre présent est chez moi. Dans le salon. Je l'ai présenté à mes invités comme « un ami ».
+t Vous m'avez offensé, monsieur. J'ai renversé mon thé. De trois gouttes. Volontairement.
+p Passons l'éponge. Je dis « l'éponge », je n'en ai jamais touché. C'est comment ?
+h moustache Cette moustache est fausse. Votre courage, hélas, est vrai.
+m pluie De la pluie. Sur moi. Est-ce qu'elle sait ?
+m soleil Quel soleil vulgaire. Il éclaire tout le monde de la même façon.
+z argent Prenez ce billet. Il est plié, je ne porte pas les billets pliés.
+z2 Encore un billet plié. Je ne sais pas ce qu'ils ont, en ce moment. C'est l'époque, elle manque de tenue.
+c vendeuse Dites à la styliste… Dites que le mardi, je passerai plus tôt. Pour ne pas acheter plus longtemps. = « Hippolyte passera plus tôt, mardi. Pour ne pas acheter plus longtemps. » > Plus longtemps ? Mais c'est une déclaration ! / Dites-lui que je ferme la boutique, ce jour-là. Pour lui. Qu'il puisse ne rien acheter du tout, tranquillement. < Fermée ? Pour moi ? … Mon cher, tenez-moi le bras. Discrètement. Je crois que je vais acheter quelque chose.
+w Vous avez dit ceci à l'un, cela à l'autre. Mentir, passe encore. Mais se contredire, c'est négligé.
+tr On m'a crié « Eh, Polo ! Une grande frite ! » sur le parvis du théâtre. J'ai demandé quelle sauce. C'est sorti tout seul. Je ne vous salue pas.
+cf Aucun « Polo » à l'horizon. Vous avez donc tenu votre langue. C'est d'une élégance que je n'attendais pas du fer-blanc.
+sr Je ne m'abaisse pas aux ragots. Mais je peux m'asseoir.
+ni « Ce n'est pas moi. » Au moins, l'intonation y était. Le reste sentait l'effort.
+av Vous avouez. Sans gants. On a de l'audace, au quinzième siècle.
+fl « J'ai connu des princes moins soignés que vous. » > Lesquels ? Non, donnez-moi les noms. Je les ferai graver.
+tq « Il est vrai, ce nœud papillon, ou il s'accroche ? » > … Il se noue. Comme ma gorge, quand vous parlez.
+d Nous nous sommes assez vus. Moi, du moins, je me suis assez vu avec vous. / Partez le premier. On ne doit pas penser que nous allons au même endroit. / Je vous abandonne. C'est un mot fort, mais le lieu s'y prête.
+o vendeuse Vous ne la prenez toujours pas, la veste ? / Je la regarde ne pas m'appartenir. C'est exquis.
+
+@ado | Zoé | Zoé | la fille au casque audio | F
+voix = Zoé
+heures tout
+traits bavard 6 rancune 3 coeur 7 mefiance 4 humour 8
+aime chips manga limonade casquette
+deteste livre cabas quignon
+bio Lycéenne. Filme tout, commente peu, comprend très vite.
+lien kevin 4 un gars de sa classe, il lui a pris un stylo
+lien clovis 2 un influenceur, il la fait un peu de peine
+lien maud 5 une libraire, elle lui garde les sorties
+lien vendeuse 5 sa patronne du samedi, elle dit « sublime » à la poubelle
+b Ah, salut. T'as mis un filtre « rouille » aujourd'hui ? / Coucou. J'ai qu'une oreille de libre, je te la donne. / Tiens, le mec trop réaliste. Ça va, dans le décor ?
+a René ! Viens, je t'ai mis dans mes « proches ». T'es entre ma cousine et une pizzeria. / Mon roi préféré. J'ai enlevé le casque pour toi. Les DEUX oreilles. Mesure ta chance.
+x Vu.
+e Que filmes-tu donc toute la journée ? > Rien d'important. Des ombres. Des gens qui ratent leur bus et qui font semblant d'avoir voulu marcher. / Ça, c'est mon thème. J'en ai soixante. Ils font tous le même petit geste, genre « il fait beau ». # Collectionne les gens qui ratent leur bus et font semblant de vouloir marcher.
+e Et tes parents, que disent-ils de l'écran ? > Mon père dit « pose ce téléphone ». Il me l'envoie par message. De la cuisine. / Un jour, j'ai répondu à voix haute. Il a sursauté. Il avait oublié ma voix, je crois. On a mangé des crêpes. # Son père lui dit de poser son téléphone. Par message.
+e Que voudrais-tu faire, plus tard ? > Des films où il se passe rien, mais où tu pleures. / J'en ai fait un. Quatre minutes. C'est ma grand-mère qui plie un drap. Toute seule, en tenant l'autre bout avec les dents. # A filmé sa grand-mère qui plie un drap toute seule. Quatre minutes.
+e! Pourquoi ne montres-tu pas ce film ? > … Parce que c'est vraiment bien. Et que si les gens mettent « lol », je m'en remettrai pas. / Je poste des trucs nuls exprès. Comme ça, on peut rien me casser. Tu dis rien, hein ? Sérieux. # Poste des trucs nuls exprès, et cache un film magnifique. ~ a fait un film magnifique sur sa grand-mère, et n'ose pas le montrer.
+?2 Dis-moi la vérité. Les gens qui disent « on s'appelle », ils appellent, de ton temps ?
+- jamais +1 « Jamais. Et l'on n'avait pas le téléphone. » > Ah ouais. Vous étiez équipés pour rien, mais vous mentiez déjà. C'est beau, l'humanité.
+- trois +2 « Un sur trois. C'est lui, l'ami. » > Un sur trois… Attends, je compte. … Ouais. Ouais, c'est à peu près ça. Bien vu.
+- appelle +2 « Appelle, toi. Ils n'attendent que ça. » > Appeler ? Genre avec la VOIX ? T'es un grand malade.
+r jamais J'ai dit à ma prof que les gens mentaient déjà au quinzième siècle. Elle m'a demandé ma source. J'ai dit : « Un pote. »
+r trois Le un sur trois a appelé. C'était pas celui que je croyais. C'est encore mieux.
+r appelle J'ai APPELÉ quelqu'un. Il a cru que j'avais un accident. On a parlé une heure. J'avais mal au bras.
+v kevin Kévin ? Il m'a dit « salut » l'autre jour comme si c'était son dernier souffle. Il a mon stylo, je crois.
+v clovis Clovis, quand la caméra s'éteint, il a une autre tête. Je préfère l'autre tête.
+v maud Maud me met de côté les tomes avant tout le monde. Elle dit « c'est pour l'ordre alphabétique ». Je commence par un Z.
+v vendeuse Inès a mis en vitrine mon sac de cours. Avec un cordon. Je l'ai récupéré, il y avait déjà deux acheteurs.
+s kevin C'est Kévin qui me l'a dit. Il est devenu tout rouge, puis il a dit « fin du dialogue ».
+s clovis Clovis l'a crié dans un micro. J'étais à deux mètres. Le micro servait à rien.
+s maud Maud me l'a glissé en rayon. Elle a dit que c'était comme le tome douze. J'ai eu peur, il meurt, dans le tome douze.
+s vendeuse Inès me l'a dit samedi, en habillant un mannequin. Elle lui a demandé son avis.
+f chute J'ai vu la vidéo de ta chute. Le son est ouf. On dirait un tiroir de couverts qui a des regrets.
+f ecorcheurs Les Écorcheurs, tu leur as mis une raclée ? Y en a un dans ma classe. Il fait latin.
+f clovis T'as cassé Clovis. Bon, il l'avait cherché. Mais depuis, il dit bonjour. C'est chelou.
+f grimpe Tu fais du parkour en ARMURE. T'es genre l'inverse de la légèreté. J'adore.
+f evasion T'as semé le Guet ? Y a une vidéo où on voit que la Brigadière qui court. T'es trop rapide, t'es pas dans ton propre film.
+g+ Oh. Attends. C'est pas pour une vidéo ? C'est juste… pour moi ? Bon. J'ai un truc dans l'œil. Les deux.
+g= Merci ! Aucune idée de ce que c'est, mais ça a une énergie.
+g- Euh. Ça vient d'un musée ou d'un évier ?
+gm Ton cadeau est sur mon bureau. À côté du truc que j'ose pas montrer. Ils s'entendent bien.
+t T'as pas été cool avec moi. J'ai même pas fait de post. C'est dire si c'était grave.
+p C'est bon. J'ai supprimé la capture. Enfin, je l'ai mise dans un dossier. Mais loin.
+h bouee Un CANARD. Je pose plus aucune question. Le canard a l'air d'avoir toutes les réponses.
+m nuit La nuit, y a une lumière qui clignote, au troisième, en face. Je clignote aussi. On s'est jamais vus.
+m pluie Quand il pleut, je filme les flaques. Les gens y marchent à l'envers, et ils ont l'air plus contents.
+z manger:chips Tiens, des chips. Y en a plus que la moitié, l'autre moitié m'a déçue.
+z2 Encore des chips. T'as une tête à avoir sauté le quinzième siècle ET le goûter.
+c kevin Dis à Kévin que le stylo, c'est bon, il peut le garder. Mais que y a un numéro dessus. Sous le bouchon. = « Tu peux garder le stylo. Regarde sous le bouchon. » > SOUS LE BOUCHON ? Je l'ai depuis DEUX ANS et y avait un… / OK. OK OK OK. C'est un passage secret. Dis-lui que je le cherche pas du tout là maintenant tout de suite. < Il a trouvé ? En deux ans, il avait jamais ENLEVÉ le bouchon ? … Il l'écrivait avec le bouchon ? C'est pour ça que ses copies étaient vides.
+w Tu racontes un truc à l'un, un truc à l'autre. J'ai les deux captures. Côte à côte. C'est gênant pour toi.
+tr Quelqu'un a parlé du film. J'ai dû le montrer à la fête du lycée. Y a eu un silence. Puis tout le monde a appelé sa grand-mère. Je t'en veux. Un peu. Moins.
+cf T'as rien dit, pour le drap. Je t'ai mis un lien. Privé. Tu regardes, et tu dis pas « lol ».
+sr Attends, je coupe la musique. Je la coupe pour personne, normalement.
+ni C'est pas toi. OK. Y a un gars en armure, pile ta taille, pile ta tête, et c'est pas toi.
+av Ah ouais, t'assumes. J'ai mis un petit cœur. Mentalement.
+fl « Tu vois des choses que les autres ne font que regarder. » > … Tu peux pas dire ça comme ça, à quelqu'un, un mardi.
+tq « Et sans ce casque, tu entends mieux, ou moins bien ? » > Pareil. Y a rien dedans depuis ce matin. Chut. C'est pour qu'on me parle pas.
+d Bon, je remets mon casque. C'est pas contre toi. C'est contre tout le reste. / Salut. On s'appelle ? … Je rigole. Enfin, non. / J'y vais, y a un bus que quelqu'un va rater.
+o maud Il est sorti, le quarante-huit ? / Demain. Et je n'ai rien dit. Et il meurt.
+
+@retraitee | Madame Ardoise | Madame Ardoise | la dame au chignon | F
+voix = Madame Ardoise
+heures jour
+traits bavard 6 rancune 3 coeur 8 mefiance 4 humour 7
+aime bouquet livre pain quernon
+deteste chips autoradio gps
+bio Ancienne gardienne de musée. A époussette deux mille ans d'histoire, le mardi.
+lien mireille 3 sa voisine de fenêtre, elle pose trop de questions sur le mardi
+lien directeur 5 un directeur, son neveu y tient les projecteurs
+b Ah, Majesté. Tournez-vous. Oui. Toujours ce profil. / Bonjour, jeune homme. Vous avez de la poussière sur l'épaule. C'est la bonne, elle est d'époque. / Vous marchez comme un buste qu'on aurait remis debout. C'est très réussi.
+a Mon petit roi de médaille ! Venez, j'ai mon chiffon sur moi. / Majesté ! J'ai pensé à vous mardi. Forcément, mardi.
+x J'ai gardé des statues plus aimables que vous. Et elles n'avaient plus de bras.
+e Trente-cinq ans dans un musée. À quoi pense-t-on ? > Aux pieds. Aux siens. Et puis on s'invente des histoires. Le monsieur en marbre de la salle quatre, il m'attendait, j'en étais sûre. / Le jour de mon départ, je lui ai dit au revoir. Il lui manquait déjà un nez, il n'a pas pleuré. # Disait au revoir à une statue de la salle quatre.
+e Les visiteurs touchaient-ils aux œuvres ? > Tous. Je disais « on ne touche pas », ils retiraient la main, je me retournais, et j'entendais un petit doigt. / Un petit doigt sur du bronze, ça fait « tip ». Je reconnaîtrais ce « tip » entre mille. # Reconnaît entre mille le bruit d'un petit doigt sur du bronze.
+e Et cette médaille, à mon effigie ? > Vitrine douze, en bas. Personne ne se baissait. Alors, le mardi, je vous sortais, je vous mettais au soleil, sur le rebord. / Dix minutes. Et je vous racontais la semaine. Vous écoutiez très bien, à l'époque. # Mettait la médaille de René au soleil, tous les mardis, et lui racontait sa semaine.
+e! Vous n'avez jamais rien touché, vous, madame ? > … Si. Un soir. Un clavecin. De mille six cent quatre-vingts. J'ai posé une seule note. / Elle a duré longtemps. J'ai eu si peur que j'ai démissionné trois fois dans la nuit. Je ne l'ai jamais dit. Même à mon mari. # A joué une seule note, un soir, sur un clavecin interdit. ~ a joué une note, une seule, sur le clavecin interdit du musée.
+?2 Jeune homme, vous qui êtes dans les vitrines : que préfère-t-on, qu'on vous regarde, ou qu'on vous parle ?
+- regarder 0 « Qu'on me regarde. J'ai un bon côté. » > Le gauche. Oui. Vous étiez tourné du bon côté, d'ailleurs. Quel coquet.
+- parler +3 « Qu'on me parle. Surtout le mardi. » > … Oh. Alors vous entendiez. Je m'en étais toujours doutée. Donnez-moi votre bras un instant.
+- sortir +1 « Qu'on me laisse sortir. » > C'est ce que disait la momie. Enfin, c'est ce que je lui faisais dire, au goûter des enfants.
+r regarder J'ai regardé vos deux profils, dans mon livre. Le droit a été dessiné par quelqu'un qui vous en voulait.
+r parler Depuis que je sais que vous entendiez, je rougis. Je vous avais tout dit, sur le monsieur de la salle quatre.
+r sortir J'ai emmené un petit buste prendre l'air, en souvenir de vous. Dans mon cabas. Il a fait le marché avec moi.
+v mireille Mireille Potin a trois fenêtres. J'en ai une. Je vois mieux : moi, je regarde.
+v directeur Monsieur Rideau est un grand sensible. Je lui ai prêté un mouchoir en deux mille quatre. Il me le rend à chaque première.
+s mireille Mireille me l'a dit d'un balcon à l'autre. Avec les gestes, les bigoudis, et un géranium en moins.
+s directeur C'est Monsieur Rideau. Il me l'a dit dans mon mouchoir.
+f papiers Vous avez retrouvé vos papiers. C'est bien. Au musée, on vous avait mis « anonyme, probablement un prince ».
+f malaise Vous vous êtes évanoui, m'a-t-on dit. À votre âge, Majesté, on se déplace avec une petite étiquette : « Fragile. Haut. Bas. »
+f coup Vous avez frappé un passant ! J'ai retourné la page de mon livre où vous êtes. Vous êtes resté au coin deux jours.
+f theatre Mon neveu avait mis un projecteur doux. Rien que pour vous. J'ai dit à ma voisine : « Je l'ai épousseté, celui-là. »
+f sommet Vous êtes monté là-haut ? Sans barrière ? J'ai crié « on ne touche pas ! » à ma fenêtre. L'habitude.
+g+ Oh, Majesté… Je vais le mettre sous verre. Et le mardi, je le sortirai.
+g= C'est délicat. Il y a un numéro d'inventaire ? Je vais lui en donner un.
+g- Ce n'est pas du tout ma salle, ça. Voyez avec le moderne, au fond du couloir.
+gm J'ai dépoussiéré votre cadeau. Il n'y avait rien dessus. C'était pour lui faire plaisir.
+t Vous m'avez heurtée, jeune homme. Et moi, on ne me recolle pas.
+p Allons. J'ai passé un chiffon doux. On ne voit plus rien, si on regarde de loin.
+h couronne_fleurs Oh, ça, il fallait le peindre. J'aurais mis ma chaise juste devant.
+m pluie Quand il pleuvait, le musée était plein. Les gens venaient voir les radiateurs. Ils finissaient par lever les yeux.
+m soleil Ce soleil. Restez là dix minutes, Majesté. Comme au bon vieux temps, sur le rebord.
+z manger:quernon Prenez ces chocolats. Mon neveu m'en offre, il oublie que je n'ai plus que huit dents. Choisies, remarquez.
+z2 Encore les chocolats de mon neveu. Mangez-les devant moi, que j'aie au moins le bruit.
+c directeur Dites à Monsieur Rideau de garder mon mouchoir, cette fois. Il l'a tellement usé que c'est devenu le sien. = « Madame Ardoise vous laisse le mouchoir. Il est à vous. » > À moi ? Le mouchoir ? Le brodé ? / Oh… Dites-lui que je… Excusez-moi. Il va resservir tout de suite. < Il pleure ? Parfait. C'est un mouchoir qui a besoin d'exercice.
+w Vous n'avez pas la même version selon la salle, Majesté. Au musée, on appelait ça un faux et un moins faux.
+tr On m'a offert un petit piano d'enfant. Avec un mot : « Une seule note ? » J'en ai joué quatre. À mon âge, on ne se retient plus.
+cf Vous n'avez parlé du clavecin à personne. Je le savais. On ne raconte pas sa semaine à une médaille bavarde.
+sr Attendez que je m'asseye. À mon poste, on s'asseyait toujours, pour les grandes œuvres.
+ni Ce n'est pas vous. Et pourtant, j'ai entendu « tip ».
+av Vous le dites avec ce menton-là. On ne peut pas vous en vouloir longtemps, avec ce menton-là.
+fl « On a dû vous peindre, autrefois. » > Une fois. Un étudiant. J'étais dans le coin, à droite, à côté de l'extincteur. Je suis très ressemblante.
+tq « Et la nuit, au musée, les armures marchent ? » > La nôtre, non. Mais elle changeait de main pour tenir la lance. J'ai toujours fait comme si de rien n'était.
+d Au revoir, Majesté. Et ne laissez personne vous mettre en bas de la vitrine. / Allez, je ferme. Pardon, je rentre. J'ai dit « je ferme » pendant trente-cinq ans. / Bonne promenade. Et tenez-vous de trois quarts, c'est là que vous êtes le mieux.
+o mireille Vous l'astiquiez avec quoi, cette médaille ? / Avec amour, Mireille. Et une vieille chaussette.

@@ -19,6 +19,8 @@ const Trafic := preload("res://scripts/trafic.gd")
 const Transports := preload("res://scripts/transports.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Apparence := preload("res://scripts/apparence.gd")
+const Repliques := preload("res://scripts/repliques.gd")
+const Rumeur := preload("res://scripts/rumeur.gd")
 const Invite := preload("res://scripts/invite.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const GardeRobe := preload("res://scripts/garde_robe.gd")
@@ -205,6 +207,7 @@ func mettre(id: String) -> void:
 	if place != "" and sac.has(id):
 		tenue[place] = id
 		_habiller()
+		Rumeur.fait("deguisement")
 
 
 func oter(place: String) -> void:
@@ -288,16 +291,17 @@ func fouiller(ou: Vector3) -> String:
 	var f: Dictionary = donnees.get("poubelle", {})
 	var cle := Vector2i(roundi(ou.x * 10.0), roundi(ou.z * 10.0))
 	if _temps < float(_poubelles.get(cle, -1.0)):
-		return String(f.get("deja", ""))
+		return Repliques.phrase("poubelle/deja", f.get("deja", ""))
 	_poubelles[cle] = _temps + DELAI_POUBELLE
 	Chronique.noter("fouilles")
+	Rumeur.fait("poubelle")
 	var choix: Array = f.get("trouve", [])
 	var id := String(choix[alea.randi() % choix.size()]) if not choix.is_empty() else ""
 	if id == "":
-		return String(f.get("rien", ""))
+		return Repliques.phrase("poubelle/rien", f.get("rien", ""))
 	if not ajouter(id):
 		return "Le sac est trop lourd pour : %s." % String(article(id)["nom"])
-	return "%s\nTrouvé : %s." % [String(f.get("texte", "")), String(article(id)["nom"])]
+	return "%s\nTrouvé : %s." % [Repliques.phrase("poubelle/texte", f.get("texte", "")), String(article(id)["nom"])]
 
 
 ## L'eau des fontaines est gratuite et redonne un peu d'énergie.
@@ -316,14 +320,14 @@ func mendier(passant: Object) -> bool:
 		return false
 	var cle := passant.get_instance_id()
 	if _temps < float(_passants.get(cle, -1.0)):
-		histoire.annoncer(String(f.get("deja", "")), 3.0)
+		histoire.annoncer(Repliques.phrase("manche/deja", f.get("deja", "")), 3.0)
 		return false
 	_passants[cle] = _temps + DELAI_MANCHE
+	Rumeur.fait("aumone")
 	passant.pause = maxf(passant.pause, 4.0)
 	var chance := clampf(0.5 + 0.03 * int(histoire.get("reputation")), 0.25, 0.8) + effet_habits("aumone", 0.0)
 	var donne := alea.randf() < chance
-	var phrases: Array = f.get("donne" if donne else "refuse", [])
-	var phrase := String(phrases[alea.randi() % phrases.size()]) if not phrases.is_empty() else ""
+	var phrase: String = bagarre.phrase_de(passant, "donne" if donne else "refuse", "manche")
 	if donne:
 		var don := int([20, 50, 50, 100, 100, 200][alea.randi() % 6] * effet_habits("don") / 10.0) * 10
 		Chronique.noter("aumones")
@@ -337,6 +341,7 @@ func mendier(passant: Object) -> bool:
 ## Du temps passe d'un coup (attendre le bus, dormir dans le tram) : le ventre se creuse, les jambes
 ## se reposent, mais on ne s'évanouit pas pendant ce temps-là.
 func laisser_passer(secondes: float) -> void:
+	histoire.rumeur.laisser_passer(secondes)
 	if tranquille:
 		return
 	faim = maxf(faim - FAIM_PAR_S * secondes, minf(faim, 5.0))
@@ -347,6 +352,7 @@ func laisser_passer(secondes: float) -> void:
 func _s_evanouir() -> void:
 	malaise = true
 	Chronique.noter("malaises")
+	Rumeur.fait("malaise")
 	joueur.set("bloque", true)
 	joueur.velocity = Vector3.ZERO
 	var noir := create_tween()
@@ -406,9 +412,9 @@ func _depenser(delta: float) -> void:
 		energie = maxf(energie - perte * (2.0 if faim <= 0.0 else 1.0) * delta, 0.0)
 	var alertes: Dictionary = donnees.get("alertes", {})
 	if faim < 20.0 and not _alerte_faim:
-		histoire.annoncer(String(alertes.get("faim", "")), 7.0)
+		histoire.annoncer(Repliques.d_abord("alertes/faim", alertes.get("faim", "")), 7.0)
 	if energie < 20.0 and not _alerte_energie:
-		histoire.annoncer(String(alertes.get("energie", "")), 5.0)
+		histoire.annoncer(Repliques.d_abord("alertes/energie", alertes.get("energie", "")), 5.0)
 	_alerte_faim = faim < 20.0
 	_alerte_energie = energie < 20.0
 	# Le malaise n'arrive que dehors et à pied : jamais au milieu d'une scène du théâtre.
@@ -423,7 +429,8 @@ func _commercant() -> String:
 	return id if (donnees.get("boutiques", {}) as Dictionary).has(id) else ""
 
 
-## Cherche le passant le plus proche, même si un banc ou une terrasse est plus près que lui.
+## Cherche le passant le plus proche, même si un banc ou une terrasse est plus près que lui. On ne tend pas la main à
+## quelqu'un dont on peut faire un ami ; lui lever l'impôt, en revanche, reste possible. Il ne l'oubliera pas.
 func _chercher_passant() -> void:
 	_passant = null
 	var vie: Node = histoire.principal.get_node_or_null("Vie")
@@ -431,7 +438,7 @@ func _chercher_passant() -> void:
 		return
 	var mieux := PORTEE_MAIN
 	for m in vie.get("mobiles"):
-		if m.sorte != "passant" or m.enfant or not (m.noeud as Node3D).visible:
+		if m.sorte != "passant" or m.enfant or not (m.noeud as Node3D).visible or (m.habitant != "" and not bagarre.menacant()):
 			continue
 		var d: float = (m.noeud as Node3D).global_position.distance_to(joueur.global_position)
 		if d < mieux:
@@ -794,7 +801,7 @@ func utiliser(id: String) -> void:
 			energie = minf(energie + float(a["gorgee"]), 100.0)
 			trafic.perdre(1)
 			Sons.jouer("boire", -4.0)
-			dire(String((a["pages"] as Array)[alea.randi() % (a["pages"] as Array).size()]))
+			dire(Repliques.phrase("article/" + id, a["pages"]))
 		rafraichir()
 		return
 	if a.has("jets"):
@@ -805,9 +812,8 @@ func utiliser(id: String) -> void:
 		Sons.jouer("de", -6.0)
 		dire("%s\n%s" % [titre, String((a["jets"] as Array)[rang])])
 		return
-	var pages: Array = a.get("pages", [""])
 	Sons.jouer("papier", -4.0)
-	dire(String(pages[alea.randi() % pages.size()]))
+	dire(Repliques.phrase("article/" + id, a.get("pages", "")))
 
 
 func _vendre_ici(id: String) -> void:
@@ -819,8 +825,7 @@ func _vendre_ici(id: String) -> void:
 
 func manger(id: String) -> void:
 	if consommer(id):
-		var mots: Array = donnees.get("repas", [""])
-		dire(String(mots[alea.randi() % mots.size()]))
+		dire(Repliques.phrase("repas", donnees.get("repas", "")))
 	rafraichir()
 
 

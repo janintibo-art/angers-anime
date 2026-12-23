@@ -1,0 +1,227 @@
+@kevin | Kévin Respawn | Kévin | le garçon aux cheveux verts | H
+voix M2 0.92 1.14
+lieux ralliement:170 foch:160 lices:150
+heures tout
+traits bavard 7 rancune 1 coeur 7 mefiance 2 humour 7
+aime chips limonade de20 manga figurine
+deteste pissenlit livre
+bio Persuadé de vivre dans un jeu vidéo. Difficile de lui donner tort.
+lien dede 6 il tient la boutique de jeux, donc c'est un marchand important
+lien maud 5 elle vend des mangas, donc c'est une quête secondaire
+lien ado 4 une camarade de classe, niveau inconnu
+lien yuki 6 une joueuse étrangère, ils ont fait alliance
+lien ursule 3 une voyante, il la prend pour le tutoriel
+1 Oh, un personnage unique ! Avec armure et tout ! T'as un point d'exclamation au-dessus de la tête, ou c'est la lampe ?
+? Attends, je te parle exprès, voir si t'as du texte. T'es qui, dans l'histoire ?
+- roi +2 « Je suis le roi René. » > Le héros ! C'est TOI, le héros ! Et moi je suis quoi, alors ? Oh non. Je suis un passant.
+- acteur +1 « Je suis un comédien. » > Ah, t'es doublé. C'est pour ça, la bonne voix.
+- perdu +1 « Je n'ai pas tout compris au début. » > T'as passé la cinématique ? Il faut jamais passer la cinématique !
+n Moi c'est Kévin, mais mon pseudo, c'est Respawn. Mon vrai nom, il est dans le générique.
+r roi J'ai réfléchi, si t'es le héros. Quand tu t'en vas de la rue, moi, je continue ? Ou on m'éteint ?
+r acteur J'ai cherché ton doubleur sur internet. Ils disent « voix de synthèse ». N'importe quoi, t'as trop d'émotion.
+r perdu T'as retrouvé la cinématique ? Moi, j'ai essayé de revoir ma naissance. Pas dispo.
+b Re ! T'as sauvegardé, avant de venir me parler ? / Ah, t'es revenu dans la zone. Tout le monde se remet à marcher, t'as vu ? / Salut ! Appuie pas trop vite, j'ai peut-être une réplique importante.
+a Mon pote le héros ! Je t'ai mis en favori ! / René ! T'es mon seul dialogue de la journée, prends ton temps !
+x …
+e Comment as-tu su que c'était un jeu ? > La boulangère. Elle dit « et avec ceci ? ». Tous les jours. Même ton. Même croissant. / J'ai répondu : « Une épée. » Elle a dit : « Et avec ceci ? » Là, j'ai su. # La boulangère dit « et avec ceci ? » tous les jours. Preuve numéro un.
+e As-tu d'autres preuves ? > Le bus. Quand tu le regardes pas, il est pas là. Et t'as déjà vu un monsieur sortir avec une baguette et rentrer sans ? / Moi si. Il l'avait mangée. Mais ça, c'est ce qu'ils veulent que tu croies. # Le bus n'existe que quand on le regarde.
+e Et quel est le but du jeu ? > Au début, je croyais que c'était l'argent. Après, la moto. Après, Zoé m'a prêté un stylo. / Je l'ai toujours. Il marche plus. C'est un objet de quête, ça se jette pas. # Garde un stylo vide prêté par Zoé. Objet de quête.
+e! Y crois-tu vraiment, à ton jeu ? > … Non. Mais quand mes parents se sont séparés, j'ai appuyé sur « réessayer » pendant deux mois. / Si c'est un jeu, c'est pas grave de perdre. Tu le dis à personne. S'te plaît. # Fait semblant de croire au jeu. C'est plus facile, pour perdre. ~ sait très bien que ce n'est pas un jeu, et fait semblant pour se rassurer.
+?2 Choix important, réfléchis. T'as une seule vie. Tu la joues comment ?
+- prudent +1 « Lentement. J'en suis à la deuxième. » > Lentement ? T'as six siècles au compteur, t'es genre… un speedrun à l'envers.
+- fond +2 « À fond. On regrette surtout les dimanches. » > Ouais. OUAIS. Je vais aller parler à… Non, demain. Bon. À fond, demain.
+- tricher +1 « En trichant. J'ai déjà recommencé. » > T'as un code ? Il a un code ! Il le dit tranquille, dans la rue !
+r prudent Je joue lentement, comme t'as dit. J'ai mis une heure à manger un kebab. J'ai tout lu, sur le papier.
+r fond J'ai parlé à Zoé. À fond, comme tu m'as dit. J'ai dit : « Salut. » C'est tout, mais c'était vraiment à fond.
+r tricher J'ai cherché ton code partout. Haut, haut, bas, bas, devant la mairie. Un monsieur m'a demandé si ça allait.
+v dede Dédé, c'est le marchand de départ. Il te vend toujours l'épée dont t'as pas besoin. Je l'adore.
+v maud Maud, faut pas lui dire que t'as vu la série avant de lire. Elle passe en deuxième phase.
+v ado Zoé ? Euh. Non, rien. Pourquoi ? Elle a parlé de moi ? Avec un stylo ?
+v yuki Yuki se croit dans un manga. Moi dans un jeu. On s'entend bien, mais on a pas les mêmes bruitages.
+v ursule Madame Ursule, c'est le tutoriel. Elle t'explique tout ce que t'as déjà fait.
+s dede C'est Dédé qui l'a dit. Il a lancé un dé pour savoir si c'était vrai. Dix-neuf.
+s maud Maud m'a raconté, mais elle m'a spoilé la fin.
+s ado Zoé l'a mis en story. J'ai regardé quarante fois. L'info, je veux dire. Pour l'info.
+s yuki Yuki me l'a dit, avec le ralenti et les pétales.
+s ursule Madame Ursule l'a vu dans sa boule. Tuto numéro sept : « Le passé. »
+f ecorcheurs T'as battu les Écorcheurs ! Ils ont lâché quoi, comme butin ? Attends, ils ont laissé un peigne ? Rare ?
+f vol T'as eu l'épée sans payer ? Y a un passage secret, ou t'as juste marché vers la sortie en regardant le plafond ?
+f chute T'es tombé d'un toit et t'as perdu, quoi, deux cœurs ? Moi, je m'assois mal, je suis bloqué trois jours.
+f evasion T'as semé les gardes ! Fallait se cacher dans un buisson ? Ça marche, les buissons ? Je le SAVAIS.
+f sommet T'es monté sur la grande tour ? Ça t'a révélé la carte ? Dis oui. Dis juste oui.
+f+ sommet Un gars au lycée dit que là-haut, y a un coffre, un boss, et la vraie fin. T'as eu la vraie fin ?
+f poubelle T'as fouillé une poubelle. Tout le monde le fait, mais y a que les héros qui trouvent un truc dedans.
+g+ TROP BIEN ! « Objet obtenu ! » Attends, je le lève au-dessus de la tête. Voilà. Musique. Merci.
+g= Merci ! Je sais pas à quoi ça sert. Donc c'est important. Donc je le garde quarante heures sans l'utiliser.
+g- Euh, c'est un piège ? Y a une petite étiquette « maudit », ou c'est juste moche ?
+gm J'ai toujours ton cadeau. Je l'ai mis en raccourci. C'est la poche gauche.
+t T'as été méchant avec moi, l'autre fois. J'ai perdu un cœur. Ici, il repousse pas en restant debout.
+p C'est bon, j'ai rechargé. On fait comme si t'avais choisi l'autre réponse.
+h casquette La casquette ! Bonus ? Elle a un bonus ? Elle a forcément un bonus.
+m nuit La nuit, y a de meilleures musiques. Et les gens marchent droit vers rien. T'as remarqué ?
+m pluie Ils ont activé la pluie. Ça rame un peu, non ? Ah non, c'est un kayak.
+z boire:limonade Tiens, une potion. Enfin, une limonade. Ça rend de la vie, regarde la bille.
+z2 Autre potion ! Garde-la pour le boss. Je sais que tu vas la boire là, maintenant. Garde-la.
+c ado Si tu croises Zoé, tu peux lui dire que… j'ai toujours son stylo ? Tu le dis cool, hein. Pas comme ça. = « Kévin a toujours ton stylo. » > Le stylo ? Attends, il l'a GARDÉ ? Depuis la seconde ? / Dis-lui que j'en ai un autre, s'il veut. Qui marche. Mais dis-le normalement, hein. Trop pas grave. < Elle en a un AUTRE ? « S'il veut » ? Elle a dit « s'il veut » ? Je crois que je viens de débloquer un truc.
+w T'as pas dit la même réplique à l'autre personne. T'as fait deux sauvegardes, avoue.
+tr Tout le monde m'a dit « c'est pas grave de perdre ». Même le prof de sport. C'était gentil. C'était horrible. T'avais dit que tu dirais rien.
+cf Personne m'a reparlé de… tu sais. Le truc. T'as gardé le silence. C'est ta meilleure stat.
+sr OH ! Attends, attends, c'est canon, ça, ou c'est une théorie de fans ?
+ni C'est pas toi ? OK. Mais y avait ta tête, ton armure et ta barre de vie.
+av Tu l'avoues direct ? T'as pris le dialogue le plus court ! Respect.
+fl « Tu as l'étoffe d'un personnage principal. » > Sérieux ? Tu crois ? J'aurais une musique à moi ? Un truc avec du piano, mais qui s'énerve ?
+tq « Attention, ton lacet est mal programmé. » > Hein ? Ah ! Oh la… C'est vrai ! C'est un bug de collision !
+d Vas-y, continue l'histoire. Moi, je reste dans la zone. / Je te fais « au revoir » avec l'animation. Regarde. Voilà. / J'y vais. Si je disparais au coin de la rue, dis-moi si c'était propre.
+o ado T'as vu, le mec en armure, il est trop fort. / T'as toujours mon stylo ou pas ?
+o ursule Vous voyez un boss de fin, dans ma main ? / Je vois surtout du sirop, mon petit.
+o yuki J'ai trouvé un passage secret derrière la supérette ! / C'est les toilettes, Kévin. Mais bravo.
+
+@yuki | Yuki Hanamura | Yuki | la jeune fille à l'appareil photo | F
+voix F4 0.98 1.12
+lieux chateau:170 theatre:140 cathedrale:150 maine:150
+heures tout
+traits bavard 7 rancune 2 coeur 8 mefiance 2 humour 6
+aime onigiri manga croissant_beurre katana bouquet
+deteste canette chips
+bio Étudiante. Convaincue d'être l'héroïne d'un manga, et d'en être au tome deux.
+lien maud 7 sa libraire, sa confidente, sa fournisseuse
+lien kevin 6 un allié, il se trompe seulement de genre
+lien boulangere 5 la boulangère, le croissant est un personnage à part entière
+lien perrine 6 la guide, elle a de très bons dragons
+1 Le vent se lève. Un chevalier apparaît. Et moi, j'ai un croissant dans la bouche ! C'est un début de chapitre !
+? Vite, avant que la page se tourne ! Tu es le rival, le mentor, ou le mystérieux inconnu ?
+- roi +1 « Le roi. » > Le roi ? Oh non, tu vas mourir au tome trois, pour me donner du courage !
+- acteur +2 « L'inconnu. Mais pas très mystérieux. » > C'est ce que disent TOUS les mystérieux inconnus !
+- perdu +2 « Je crois que je suis dans le mauvais livre. » > Un personnage d'une autre série ! C'est un chapitre spécial ! Il faut qu'on se batte ou qu'on mange ensemble !
+n Je m'appelle Yuki Hanamura. J'étudie les statistiques le jour. La nuit aussi. C'est très dur, les statistiques.
+r roi Tu es toujours vivant ! On est au milieu du tome trois ! Ne dis surtout pas « après cette bataille, je me marie ».
+r acteur Alors, inconnu pas mystérieux ? J'ai fait des recherches sur toi. Je n'ai rien trouvé. C'est TRÈS mystérieux.
+r perdu Tu es toujours dans ma série ! Ils ont dû voir que les lecteurs t'aimaient bien.
+b Ne bouge pas ! Un pétale vient de passer derrière toi. … Ah, c'est un prospectus. / Bonjour ! J'ai couru, je suis en retard, et je n'ai rien renversé. Quel mauvais chapitre. / Tiens, le chevalier ! Tu as fait une entrée en bas à droite de la case. C'est la meilleure place.
+a René ! Mon compagnon d'aventure ! On a une couverture en couleurs, aujourd'hui ! / Tu es là ! Je savais que tu viendrais. Il ne restait que deux pages.
+x Hmpf. Je me retourne. Mes cheveux volent. Imagine que c'est très froid.
+e Comment es-tu arrivée jusqu'à Angers ? > J'ai mis le doigt sur une carte, les yeux fermés. Je voulais Paris. J'ai glissé. / Et le premier jour, il y avait un château noir, de la brume, et un monsieur qui parlait à un pigeon. J'ai compris que c'était ici. # Est arrivée à Angers parce que son doigt a glissé sur la carte.
+e Quel est donc ton pouvoir ? > Je peux arriver en retard partout, même quand je pars avant. Mon professeur appelle ça « une anomalie statistique ». / Il m'a mis dix-huit. J'étais en retard pour le savoir. # Son pouvoir : arriver en retard, même en partant avant.
+e Et ta famille, là-bas ? > Ma mère m'envoie des algues, et une lettre. Elle écrit : « Tu manges ? » Je réponds : « Oui. » C'est notre meilleur dialogue. / Ma grand-mère ajoute un dessin de chat. Le chat pleure un peu, dans le coin. C'est elle, le chat. # Sa grand-mère ajoute un chat qui pleure, dans le coin des lettres.
+e! Tu as l'air triste, tout à coup. > … Je n'ai pas renouvelé mon billet de retour. Il expire vendredi. Je ne l'ai dit à personne, là-bas. / Ici, j'ai un croissant, une libraire et un dragon en travaux. Mais chaque soir, je regarde l'heure de là-bas. Garde-le dans une bulle fermée. # N'a pas dit à sa famille qu'elle ne rentrerait pas tout de suite. ~ a laissé expirer son billet de retour, et n'a pas osé le dire à sa famille.
+?2 Aide-moi, c'est la grande scène ! Sous la pluie, je dois dire une phrase. Laquelle ?
+- merci +3 « Merci. Simplement. » > Merci… Tout petit, dans une grande case blanche. Oh. C'est toi, le mentor, en fait.
+- parapluie +1 « As-tu un parapluie ? » > C'est exactement ce que dirait le rival ! Et après, il le lui laisse et il part en courant !
+- cri +1 « Rien. Criez vers le ciel. » > Comme ça ? « AAAH ! » … Une fenêtre s'est ouverte. On m'a demandé de penser aux voisins.
+r merci J'ai dit merci, sous la pluie, comme tu m'avais conseillé. À la boulangère. Elle m'a donné un deuxième croissant.
+r parapluie J'ai laissé mon parapluie à un garçon et je suis partie en courant. C'était son parapluie. Je l'avais pris. C'est très confus.
+r cri J'ai recrié vers le ciel. Un chien a répondu. Maintenant, on se voit tous les jeudis.
+v maud Maud lit le dernier tome avant de l'ouvrir. Elle pose la main dessus, et elle pleure. C'est une maîtresse.
+v kevin Kévin pense que c'est un jeu. Je l'aide dans son combat. On a tous un ami qui se trompe d'univers.
+v boulangere Madame Fouace me dit : « Doucement, ma petite. » Personne ne m'avait jamais appelée « ma petite » en croissant.
+v perrine Perrine raconte des dragons avec les mains. Un jour, elle a failli en sortir un vrai. J'étais au premier rang.
+s maud C'est Maud. Elle me l'a dit en baissant ses lunettes. Tu sais que c'est sérieux, quand elle baisse ses lunettes.
+s kevin Kévin me l'a dit. Il appelle ça « l'info du marchand ».
+s boulangere La boulangère l'a su avant la première fournée. Elle sait tout avant le soleil.
+s perrine Perrine l'a raconté à un groupe de quarante personnes. J'étais la quarante et unième.
+f vol Tu as volé la lame maudite ! Elle va te parler la nuit, maintenant. Si elle ne parle pas, c'est qu'elle boude.
+f theatre Tu as fait un discours au théâtre, et la salle s'est tue ! Tout le monde avait la larme au coin, là ? Très grosse ?
+f grimpe On t'a vu sauter d'un toit à l'autre ! Avec les traits de vitesse derrière ? Dis-moi qu'il y avait les traits de vitesse.
+f deguisement Tu changes de tenue ! C'est une transformation ? Elle dure combien de pages ? Tu cries le nom, avant ?
+f cadeau Tu offres des cadeaux aux gens ! Attention, à la troisième fois, ici, on est fiancés. Je l'ai lu.
+f prison Emprisonné au milieu de l'histoire ! C'est très bien. C'est là que le héros rencontre son meilleur allié. C'était qui ?
+g+ Oh ! Avec les deux mains ! On reçoit avec les deux mains. Et on fait une tête comme ça. Merci !
+g= Merci beaucoup ! Je ne sais pas ce que c'est, mais je sens que ça servira au dernier chapitre.
+g- Hum… Merci. Dans mon pays, je le mettrais dans un joli papier, et je ne l'ouvrirais plus jamais.
+gm J'ai dessiné ton cadeau dans mon carnet. Je lui ai mis des yeux. Il s'appelle René Deux.
+t Tu m'as trahie, l'autre jour. J'ai regardé la rivière très longtemps. Il n'y avait même pas de musique.
+p D'accord. On se bat une fois, on se comprend, on rit dans l'herbe. Voilà, c'est fait.
+h couronne_fleurs Des fleurs, et une armure ! C'est l'illustration de fin de volume ! Tourne-toi de trois quarts !
+m pluie Il pleut ! C'est l'heure des confessions ! Quelqu'un va dire quelque chose d'important sous un abribus !
+m nuit La nuit, à Angers, l'ardoise devient toute bleue. On dirait que quelqu'un a encré les toits.
+z manger:onigiri Tiens, j'en ai fait deux. Un pour moi, un pour le personnage qui a faim. C'est toujours toi.
+z2 Encore un onigiri ! J'ai mis une prune dedans. C'est pour les combats difficiles.
+c boulangere Tu peux dire à la boulangère que j'ai rêvé en français, cette nuit ? Il y avait elle, et une brioche. = « Yuki a rêvé en français. De vous, et d'une brioche. » > En français ? Cette petite ? De moi ? / Dites-lui de passer demain à six heures, par derrière. Je lui montrerai comment on fait lever une pâte. Et une matinée. < Par DERRIÈRE ? L'entrée secrète ? C'est le chapitre de l'entraînement ! J'y serai ! En retard, mais j'y serai !
+w Dans une case, tu dis oui, et dans l'autre, tu dis non. Le dessinateur a fait une erreur, ou c'est toi ?
+tr Maman a su, pour le billet. Quelqu'un l'a dit à quelqu'un, et voilà. Elle a pleuré, puis elle a dit : « Tu manges ? » C'est toi qui as parlé.
+cf Tu n'as rien dit pour mon billet. J'ai pu le dire moi-même, hier. Avec un chat dans le coin. Merci, René.
+sr Hiii ! Un secret ! Attends, je me mets derrière un arbre, avec un seul œil qui dépasse. Vas-y.
+ni Ce n'est pas toi. Alors c'est ton jumeau maléfique. Il y a toujours un jumeau.
+av Tu avoues ! Tu baisses la tête, tes yeux sont dans l'ombre… C'est magnifique. Mais c'est mal.
+fl « Tu ferais une héroïne parfaite. » > Oh ! Mes joues ! J'ai les petits traits, là, sur les joues, non ? Je les sens !
+tq « Et si nous n'étions que des figurants ? » > … Alors on serait les meilleurs figurants. Avec un fan-club de deux personnes.
+d À suivre ! / Je file ! J'ai cours dans quatre minutes, j'ai donc onze minutes de retard ! / Au revoir ! Regarde, je ne me retourne pas. … Bon, si. Au revoir !
+o kevin On est dans un manga, je te dis. / Et moi, je te dis que tu clignotes.
+o kevin Il est niveau combien, le roi René ? / Cinq cents, minimum. Il a des siècles d'expérience.
+o perrine Et le dragon, il est où ? / Derrière la prochaine porte. Toujours. C'est tout le métier.
+
+@leontine | Léontine Grenier | Léontine | la dame aux étiquettes | F
+voix F4+F5 1.06 0.88
+lieux saint_aubin:160 cathedrale:150 doutre:160
+heures jour
+traits bavard 7 rancune 5 coeur 6 mefiance 7 humour 7
+aime ecu canette figurine gps couronne_galette
+deteste quernon pomme
+bio Brocanteuse. Tout ce qu'elle touche prend cinquante ans et vingt pour cent.
+lien griotte 3 un confrère de la marchandise tombée
+lien achille 4 un professeur, il authentifie en soupirant
+lien theodule -2 le seul homme qui négocie une étiquette
+lien libraire 4 un libraire, ils s'échangent des cartons
+lien emile 3 un pêcheur, il lui vend ses bottes à l'unité
+1 Oh là là. Quinzième. Fer forgé. Patine d'origine. Et ça marche tout seul ! C'est à vendre ?
+? Je vous fais une fiche. Époque, provenance, défauts ?
+- roi +2 « Quatorze cent neuf, Angers, quelques dettes. » > Avec les dettes d'origine ! Mais ça double la valeur, monsieur !
+- acteur -1 « Copie. Très récente. » > Une copie. Je m'en doutais, vous sentez le neuf derrière les oreilles.
+- perdu +2 « Provenance inconnue. » > « Provenance inconnue » ! C'est mon rayon préféré. C'est aussi mon adresse.
+n Léontine Grenier. Je vends des choses anciennes à des gens qui vont le devenir.
+r roi J'ai un acheteur pour vous. Un Belge. Il demande si vous tenez debout sans le socle.
+r acteur J'ai regardé si les copies se vendaient. Non. Mais les copies de copies, un peu.
+r perdu J'ai fait des recherches sur votre provenance. J'ai trouvé trois propriétaires. Je peux vous rendre à celui du milieu.
+b Ne touchez à rien ! Ah, vous n'avez rien touché. Vous auriez pu, tout de même. / Tiens, ma plus belle pièce. Qui a encore déplacé ma plus belle pièce ? / Bonjour ! Votre étiquette s'est décollée. Je vous en remets une ?
+a René ! Pour vous, c'est moins dix pour cent sur tout. Les prix ont monté de douze. / Ah, mon authentique ! Venez voir, j'ai rentré une chaise qui a connu quelqu'un.
+x Vous êtes retiré de la vente. Au fond, sous la bâche, avec le minitel.
+e Quel est l'objet le plus ancien de votre boutique ? > Mon mari. Non, je plaisante, il est parti dans un lot. / C'est un bol. Gaulois. J'y ai mis des clés, et maintenant il est de mille neuf cent quatre-vingts, d'après le professeur. # Possède un bol gaulois, sauf d'après le professeur.
+e Et ces étiquettes, sur vous ? > L'habitude. Je ne sais plus réfléchir sans prix. Le matin, je m'en mets une. / Aujourd'hui, c'est quarante euros. Hier, il pleuvait, j'étais à trente-deux. # S'étiquette tous les matins. Trente-deux euros, les jours de pluie.
+e Vous est-il arrivé de refuser de vendre ? > Un landau. Vide. Une dame en voulait pour ses géraniums. J'ai dit : « Déjà réservé. » / Il est réservé depuis trente ans. On ne sait pas à qui. # Refuse de vendre un landau, réservé depuis trente ans.
+e! À qui était ce landau ? > … À personne. Je l'avais acheté neuf. C'est la seule chose neuve que j'aie jamais achetée. / Et puis non. Il n'y a pas eu de quoi mettre dedans. N'en parlez pas, je dis que c'est du Napoléon Trois. # Le landau était neuf. Elle l'avait acheté pour elle. ~ garde un landau qu'elle avait acheté neuf, pour un enfant qui n'est pas venu.
+?2 Une cliente cherche un cadeau pour quelqu'un qui a déjà tout. Je lui vends quoi ?
+- rien +2 « Rien, dans une très belle boîte. » > Une boîte vide ! Je viens d'en vendre une à Pincemaille. Vous avez l'œil, vous.
+- temps +2 « Une horloge arrêtée. » > Elle donne l'heure juste deux fois par jour. C'est plus que la mienne.
+- chat +1 « Un chat. Il cassera le reste. » > Un chat ! Et après, elle revient tout racheter. Vous étiez dans le commerce ?
+r rien Votre idée de la boîte vide ! J'en ai vendu sept. Un monsieur est revenu : la sienne avait un défaut.
+r temps L'horloge arrêtée est partie. La dame dit que depuis, elle a enfin le temps.
+r chat J'ai prêté le chat. Trois vases, une lampe, une tante. Un chiffre d'affaires magnifique.
+v griotte Griotte et moi, on a le même métier. Moi, j'attends juste que les gens soient morts.
+v achille Le professeur date mes meubles en les reniflant. Il a daté mon buffet. Puis il a daté mon sandwich.
+v theodule Pincemaille me demande le prix, il s'assoit, il attend que je vieillisse. Il me connaît bien.
+v libraire Monsieur Vélin m'échange un carton de romans contre un carton de cadres. On n'a jamais ouvert ni l'un ni l'autre.
+v emile Émile m'a vendu une botte gauche, puis une autre botte gauche. Je cherche un client. Il existe forcément.
+s griotte Griotte me l'a donné. Donné ! C'est donc que c'était volé.
+s achille Le professeur me l'a certifié, avec un gros soupir de la fin du dix-neuvième.
+s theodule C'est Pincemaille. Il voulait me le vendre. J'ai attendu les soldes.
+s libraire Monsieur Vélin me l'a glissé dans un carton, entre deux atlas.
+s emile Émile l'a su par la rivière. Il me l'a livré avec une botte.
+f vol Une épée volée ? Je ne juge pas. Je demande juste : avec ou sans certificat ?
+f poubelle Vous fouillez les poubelles, vous aussi ! Mercredi, rue Toussaint, c'est mon secteur. Le reste, je vous le laisse.
+f voiture Vous avez fouillé une voiture ? Moderne ? Oh, le mauvais goût.
+f prison Vous avez dormi dans une vraie cellule ? Le bas-flanc, il était en quoi ? Du chêne ? Il était vissé ?
+f papiers Des papiers neufs ! Malheureux, vous venez de perdre six cents ans de cote !
+f guignolet On me parle d'un guignolet sans étiquette. Une bouteille sans étiquette, ça me fait froid dans le dos.
+g+ Oh, la belle pièce ! Attendez, je pose une étiquette. « Pas à vendre. » C'est la première que j'écris.
+g= Merci. Je le mets en vitrine, avec « époque inconnue ». Les gens adorent quand on ne sait pas.
+g- C'est… du jour même ? Reprenez-le, et rapportez-le-moi dans quarante ans.
+gm Votre cadeau, un monsieur m'en a proposé un prix fou. J'ai dit non. J'ai dû m'asseoir, après.
+t Vous m'avez ébréchée, monsieur. Une pièce ébréchée, ça ne vaut plus rien. Et ça coupe.
+p C'est restauré. On ne voit presque pas la colle. Ne me mettez pas en plein soleil.
+h couronne_galette Oh, un carton doré, époque Épiphanie ! Gardez la fève, c'est elle qui fait le prix.
+m pluie Ne restez pas dessous ! Du fer du quinzième, sous l'eau ! Je ne peux pas regarder ça.
+z argent Prenez, c'est votre commission. J'ai vendu une photo de vous. Je l'ai datée de quatorze cent cinquante.
+z2 Encore un petit billet. J'ai vendu la même photo, en noir et blanc. Plus cher.
+c theodule Dites à Pincemaille que son vide, je le lui reprends. À moitié prix. C'est mon dernier mot. = « Madame Grenier reprend votre vide. À moitié prix. » > Moitié prix. … Il est neuf, ce vide. Jamais ouvert. / Dites-lui… trois quarts. Et un café. Le café, c'est elle. < Trois quarts et un café ! Mais c'est qu'il devient romantique, ce vieux coffre-fort.
+w Vous avez deux certificats, et ils ne disent pas la même chose. Le professeur va encore renifler.
+tr On m'a demandé si le landau était « enfin à vendre ». Avec une petite voix. J'ai fermé la boutique jusqu'au lendemain.
+cf Personne n'est venu me demander à voir le landau. Merci. J'ai enlevé la bâche, ce matin. Juste une heure. Il a pris le soleil.
+sr Oh ! Ça, c'est de l'inédit. Attendez, je cherche mon plus petit stylo.
+ni « Ce n'est pas moi. » Belle phrase. Très copiée. J'en ai une pleine boîte à l'arrière.
+av Un aveu d'origine, sans retouche ! Ça se fait rare, monsieur.
+fl « Vous donnez une âme aux vieilles choses. » > Non, elles l'avaient déjà. Moi, je mets juste un prix dessus, pour que les gens la voient.
+tq « Et la poussière, elle est d'époque ? » > Garantie. J'en rajoute un peu le jeudi, mais c'est la même famille.
+d Allez, je remballe. Attention à la marche, elle est du dix-septième. / Revenez, je ferme quand plus personne n'hésite. / Je vous laisse. Quelqu'un regarde une commode avec amour.
+o achille C'est du Louis Quinze, professeur ? / C'est du contreplaqué, Léontine. Mais il a souffert.
+o emile Vous auriez la deuxième botte, Émile ? / Elle est encore à l'eau. Repassez en mars.
+o theodule Je vous emballe le vase ? / Je prends l'emballage. C'est combien, sans le vase ?

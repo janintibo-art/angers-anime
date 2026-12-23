@@ -8,6 +8,8 @@ const Equipement := preload("res://scripts/equipement.gd")
 const Modeles := preload("res://scripts/modeles.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Apparence := preload("res://scripts/apparence.gd")
+const Repliques := preload("res://scripts/repliques.gd")
+const Rumeur := preload("res://scripts/rumeur.gd")
 
 enum Regard { LIBRE, BIENTOT, VU }
 
@@ -113,9 +115,7 @@ func _vitrines() -> Dictionary:
 ## Une des phrases d'un vendeur (rubrique larcin.vendeurs).
 func _phrase(vendeur: String, cas: String) -> String:
 	var v: Variant = ((_donnees("larcin").get("vendeurs", {}) as Dictionary).get(vendeur, {}) as Dictionary).get(cas, "")
-	if v is Array:
-		return String(v[alea.randi() % (v as Array).size()]) if not (v as Array).is_empty() else ""
-	return String(v)
+	return Repliques.phrase("larcin/%s/%s" % [vendeur, cas], v)
 
 
 func en_cours() -> bool:
@@ -266,6 +266,7 @@ func _constater(vendeur: String) -> void:
 			continue
 		dettes[vendeur] = int((survie.call("article", article) as Dictionary).get("prix", 0))
 		histoire.drapeaux["dette_" + vendeur] = true
+		Rumeur.fait("vol", vendeur)
 		denoncer()
 		survie.equipement.exclamer(histoire.pnj[vendeur], "!!", 2.0)
 		histoire.annoncer("%s\n(Il faudra le payer au comptoir, ou filer.)" % _phrase(vendeur, "reconnu" if portee else "vole"), 6.0)
@@ -288,6 +289,7 @@ func payer(vendeur: String) -> bool:
 			retirer_de_la_vitrine(article, "achat")
 	delits = maxi(delits - 1, 0)
 	histoire.reputation += 1
+	histoire.rumeur.reparer(vendeur)
 	Sons.jouer("pieces", -4.0)
 	return true
 
@@ -324,7 +326,7 @@ func essayer_voiture(ou: Vector3) -> void:
 		_voitures[cle] = {"essais": 0, "libre_a": -1.0}
 	var e: Dictionary = _voitures[cle]
 	if _temps < float(e["libre_a"]):
-		histoire.annoncer(String(f.get("deja", "")), 4.0)
+		histoire.annoncer(Repliques.phrase("voiture/deja", f.get("deja", "")), 4.0)
 		return
 	if fermee(ou):
 		e["essais"] += 1
@@ -332,10 +334,10 @@ func essayer_voiture(ou: Vector3) -> void:
 		if int(e["essais"]) >= 3:
 			_alarme(ou, e)
 		else:
-			histoire.annoncer(_au_hasard(f.get("fermee", [])), 4.0)
+			histoire.annoncer(Repliques.phrase("voiture/fermee", f.get("fermee", "")), 4.0)
 		return
 	Sons.jouer("portiere", -4.0)
-	histoire.annoncer(_au_hasard(f.get("ouverte", [])), 3.0)
+	histoire.annoncer(Repliques.phrase("voiture/ouverte", f.get("ouverte", "")), 3.0)
 	_commencer({"sorte": "voiture", "cle": cle, "ou": ou, "duree": DUREE_VOITURE, "alarme": _caractere(ou, 1) < int(f.get("alarmes", 14))})
 
 
@@ -364,10 +366,12 @@ func _alarme(ou: Vector3, e: Dictionary) -> void:
 	for m in survie.equipement.call("_passants_a", VUE_ALARME):
 		_se_tourner(m)
 		survie.equipement.exclamer(m.noeud, "?!")
-		vu = m
+		if not histoire.rumeur.ami(m.habitant):
+			vu = m
 	if vu != null or survie.guet.temoin_du_guet(VUE_ALARME):
 		denoncer(1, vu, survie.guet.temoin_du_guet(VUE_ALARME))
-	histoire.annoncer(_au_hasard(_donnees("voiture").get("alarme", [])), 5.0)
+	Rumeur.fait("voiture")
+	histoire.annoncer(Repliques.phrase("voiture/alarme", _donnees("voiture").get("alarme", "")), 5.0)
 
 
 func _butin(ou: Vector3) -> void:
@@ -378,9 +382,9 @@ func _butin(ou: Vector3) -> void:
 		var pieces: int = [50, 80, 100, 150, 200, 300][alea.randi() % 6]
 		survie.argent += pieces
 		Sons.jouer("pieces", -5.0)
-		histoire.annoncer("%s\n+ %s" % [String(f.get("monnaie", "")), survie.call("euros", pieces)], 4.5)
+		histoire.annoncer("%s\n+ %s" % [Repliques.phrase("voiture/monnaie", f.get("monnaie", "")), survie.call("euros", pieces)], 4.5)
 	elif id == "":
-		histoire.annoncer(_au_hasard(f.get("rien", [])), 4.5)
+		histoire.annoncer(Repliques.phrase("voiture/rien", f.get("rien", "")), 4.5)
 	else:
 		var a: Dictionary = survie.call("article", id)
 		if not survie.call("ajouter", id):
@@ -490,8 +494,9 @@ func _protester() -> void:
 		_se_tourner(m)
 		survie.equipement.exclamer(m.noeud, "Hé !")
 	denoncer(1, m, m == null)
+	Rumeur.fait("voiture")
 	if m != null:
-		histoire.annoncer(_au_hasard(_donnees("voiture").get("temoin", [])), 5.0)
+		histoire.annoncer(survie.bagarre.phrase_de(m, "temoin", "voiture"), 5.0)
 	histoire.sauvegarder()
 
 
@@ -545,8 +550,8 @@ func _chercher_temoin(sauf: Object = null) -> Object:
 	var espace := joueur.get_world_3d().direct_space_state
 	var cible := joueur.global_position + Vector3(0, 1.5, 0)
 	for m in survie.equipement.call("_passants_a", VUE_PASSANT):
-		if m == sauf or m.geste == "assomme" or not (m.noeud as Node3D).visible:
-			continue
+		if m == sauf or m.geste == "assomme" or not (m.noeud as Node3D).visible or histoire.rumeur.ami(m.habitant):
+			continue             # un ami n'a rien vu
 		var yeux: Vector3 = m.noeud.global_position + Vector3(0, 1.5, 0)
 		var d := cible - yeux
 		if d.length() > 2.0 and (-(m.noeud as Node3D).global_basis.z).normalized().dot(d.normalized()) < 0.3:

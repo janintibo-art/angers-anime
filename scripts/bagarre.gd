@@ -12,6 +12,8 @@ const Plan := preload("res://scripts/plan.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Apparence := preload("res://scripts/apparence.gd")
+const Repliques := preload("res://scripts/repliques.gd")
+const Rumeur := preload("res://scripts/rumeur.gd")
 
 const PORTEE_POING := 1.75
 const PORTEE_ADVERSAIRE := 2.15
@@ -97,17 +99,17 @@ func _donnees(rubrique := "bagarre") -> Dictionary:
 
 
 func _phrase(cas: String, rubrique := "bagarre") -> String:
-	var v: Variant = _donnees(rubrique).get(cas, "")
-	if v is Array:
-		return String(v[alea.randi() % (v as Array).size()]) if not (v as Array).is_empty() else ""
-	return String(v)
+	return Repliques.phrase("%s/%s" % [rubrique, cas], _donnees(rubrique).get(cas, ""))
 
 
-## Une phrase dite par ce passant-là : « Passante » pour une femme, « Passant » pour un homme.
+## Une phrase dite par ce passant-là : « Passante » pour une femme, « Passant » pour un homme. Un habitant, lui, a sa
+## voix et sa rancune (rumeur.gd) : c'est le narrateur qui raconte.
 func phrase_de(m: Object, cas: String, rubrique: String) -> String:
+	if m.habitant != "":
+		return histoire.rumeur.raconter("gestes/" + cas, histoire.rumeur.cerveaux[m.habitant])
 	var autre := "Passant :" if String(m.fiche) in PASSANTES else "Passante :"
 	var liste: Array = (_donnees(rubrique).get(cas, []) as Array).filter(func(t: String) -> bool: return not t.begins_with(autre))
-	return String(liste[alea.randi() % liste.size()]) if not liste.is_empty() else _phrase(cas, rubrique)
+	return Repliques.tirer("%s/%s/%s" % [rubrique, cas, autre], liste) if not liste.is_empty() else _phrase(cas, rubrique)
 
 
 # --- La garde du roi ------------------------------------------------------------------------
@@ -134,8 +136,8 @@ func basculer_garde() -> void:
 	var non: String = survie.equipement.call("interdit_ici", true)
 	if non == "":
 		en_garde = true
-	elif non != "-":
-		histoire.annoncer(non, 3.5)
+	else:
+		survie.equipement.expliquer(non)
 
 
 ## Fin du combat (arrestation, boutique, dialogue) : chacun baisse les bras.
@@ -280,6 +282,7 @@ func heurter(m: Object) -> void:
 	Sons.jouer("etoiles", -8.0)
 	histoire.reputation -= 1
 	histoire.annoncer(phrase_de(m, "passant_frappe", "bagarre"), 4.5)
+	Rumeur.fait("coup", m.habitant)
 	survie.larcin.denoncer(2, survie.larcin.call("_chercher_temoin", m), survie.guet.temoin_du_guet())
 
 
@@ -476,6 +479,7 @@ func subir_l_impot(m: Object, issue: String, temoin: Object, agent: bool) -> voi
 		_:
 			survie.equipement.effrayer(m, "Aaah !", true)
 	histoire.annoncer(phrase, 4.5)
+	Rumeur.fait("impot", m.habitant)
 	if temoin != null or agent:
 		survie.larcin.denoncer(1, temoin, agent)
 	histoire.sauvegarder()
@@ -637,6 +641,7 @@ func _victoire() -> void:
 	if phase == "depart" or phase == "":
 		return
 	Chronique.noter("victoires")
+	Rumeur.fait("ecorcheurs")
 	var butin: int = [150, 200, 250, 300, 400][alea.randi() % 5]
 	survie.argent += butin
 	histoire.reputation += 1
@@ -651,6 +656,7 @@ func _victoire() -> void:
 func _detrousser() -> void:
 	var somme: int = survie.argent * 3 / 10
 	survie.argent -= somme
+	Rumeur.fait("detrousse")
 	var phrase := "%s\n− %s" % [_phrase("detrousse"), survie.call("euros", somme)]
 	if survie.call("retirer", "guignolet"):
 		survie.trafic.perdre(1)

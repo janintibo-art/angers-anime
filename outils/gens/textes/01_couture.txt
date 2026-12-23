@@ -1,0 +1,388 @@
+@ginette | Ginette Doublure | Ginette | la dame au manteau violet | F
+voix F3 1.04 0.94
+lieux lices:170 saint_aubin:150 haras:150
+heures tout
+traits bavard 6 rancune 7 coeur 6 mefiance 5 humour 6
+aime pain croissant_beurre bouquet echarpe
+deteste canette manga sandwich
+bio Couturière, l'aînée des sœurs Doublure. De quatre minutes, mais ça compte.
+lien paulette -3 sa sœur jumelle, fâchées depuis onze ans
+lien boulangere 6 sa boulangère, qui lui garde le pain le plus cuit
+lien mireille 3 une cliente qui parle pendant les essayages
+lien cornelius 3 son notaire, soixante pages de testament
+1 Encore un costume. Celui-là, au moins, a été cousu par quelqu'un de patient.
+? Vous êtes en représentation, ou vous vous habillez comme ça même le mardi ?
+- roi +2 « Je règne, madame. Le mardi aussi. » > Alors tenez-vous droit. La maille, ça ne pardonne pas le dos rond.
+- acteur 0 « Je joue la comédie, un peu plus loin. » > Dites à votre costumière que l'ourlet est à refaire. De ma part.
+- perdu +1 « Je me suis égaré, madame. De six siècles. » > Six siècles ! Et moi qui râle quand le bus a deux minutes de retard.
+n Ginette Doublure. L'aînée. De quatre minutes, mais ça compte.
+r roi Toujours roi ? C'est bien. Il ne faut jamais laisser un ouvrage en plan.
+r acteur Et la comédie ? J'ai regardé les affiches. Je ne vous ai pas vu. J'ai mis mes lunettes, pourtant.
+r perdu Vous avez retrouvé votre chemin, depuis l'autre jour ? Non ? C'est ce que je pensais.
+b Ah, le monsieur en fer. Approchez, vous avez un fil qui dépasse. / Vous tombez bien. Enfin, non. Mais vous êtes là, alors parlons. / Bonjour. Vous avez maigri, ou c'est l'armure qui a grandi ?
+a Mon petit René ! Venez là que je vous arrange ce col. / Je vous ai reconnu avant le virage. Personne d'autre ne grince comme vous.
+x Je n'ai rien à vous dire. Et je le dis bien fort.
+e À qui destinez-vous tout ce fil ? > Je raccommode tout le quartier. Des rideaux, des manteaux, deux mariages. / Les gens déchirent, moi je recouds. C'est un équilibre. # Raccommode tout le quartier, mariages compris.
+e Vous aviez commencé une phrase sur votre sœur. > Je n'ai pas de sœur. J'ai une erreur d'impression. / Onze ans que je ne lui parle plus. À cause d'un gratin. Ne riez pas. # Ne parle plus à sa sœur depuis onze ans, à cause d'un gratin.
+e Que s'est-il donc passé avec ce gratin ? > Elle a mis du fromage. Dans un gratin dauphinois ! Devant douze invités. / J'ai dit ce que je pensais. Elle a pris son manteau. Enfin, le mien. # Paulette a mis du fromage dans le gratin. Douze témoins.
+e! Elle vous manque ? > Le dimanche, je mets deux assiettes. Et puis j'en range une. / Si vous le répétez, je vous couds la bouche. Au point arrière. # Met deux assiettes le dimanche, puis en range une. ~ met encore l'assiette de sa sœur, le dimanche.
+?2 Vous qui avez connu du monde : entre sœurs, qui doit parler la première ?
+- ainee -1 « L'aînée. C'est la charge du rang. » > L'aînée, c'est moi. Vous auriez pu vérifier avant.
+- cadette +1 « La cadette, par respect. » > Voilà. Merci. Quatre minutes, et aucun respect.
+- gratin +3 « Celle qui a le plus faim. » > … Vous êtes moins bête que votre coiffure, vous.
+r ainee Vous m'aviez dit que c'était à l'aînée de parler. J'y ai pensé toute la nuit. Je vous en veux beaucoup.
+r cadette Elle n'a toujours pas appelé, la cadette. Vous aviez raison, et ça ne m'avance à rien.
+r gratin Celle qui a le plus faim, vous disiez. J'ai acheté des pommes de terre. Pour rien. Pour voir.
+v paulette Ma sœur ? Elle me ressemble beaucoup. En moins bien repassé.
+v boulangere Madame Fouace me garde le pain le plus cuit. Ça, c'est de l'amitié. Le reste, c'est de la mie.
+v mireille Mireille ? Elle parle plus vite que ma machine à coudre. Et elle pique plus.
+v cornelius Maître Virgule a rédigé mon testament. Soixante pages. Je n'ai que trois machines et un chat.
+s paulette Ma sœur l'a crié assez fort pour que je l'entende.
+s boulangere Je l'ai appris à la boulangerie, entre deux baguettes.
+s mireille C'est Mireille qui me l'a dit. Trois fois.
+s cornelius Maître Virgule me l'a confié, sous réserve que je n'en parle pas.
+f deguisement On me dit que vous portez n'importe quoi par-dessus l'armure. J'ai prié pour vous, et pour les coutures.
+f cadeau Vous distribuez des cadeaux, à ce qu'on dit. Un homme qui offre, c'est un homme qui a quelque chose à recoudre.
+f vol Une lame volée chez un marchand ! Et ça porte une couronne. De mon temps, les voleurs avaient la casquette de l'emploi.
+f malaise Vous êtes tombé dans les pommes, en pleine rue. Mangez, enfin ! On ne coud rien de solide sur du vide.
+f prison Le Guet vous a passé les menottes. Avec ces manches-là, ça n'a pas dû être commode.
+f papiers Vous avez vos papiers, maintenant ! Faites-les plastifier. Un roi, ça se tache.
+g+ Oh. Il ne fallait pas. Enfin si. Il fallait.
+g= C'est gentil. Je trouverai bien quelqu'un qui en a l'usage.
+g- Qu'est-ce que c'est que ça ? Vous avez vidé vos poches, ou vous m'en voulez ?
+gm J'ai repensé à votre cadeau. Personne ne m'avait rien offert depuis le gratin.
+t Vous osez m'adresser la parole, après ce que vous m'avez fait ? J'ai des aiguilles, vous savez.
+p Bon. C'est recousu. Mais la cicatrice reste, et je sais où elle est.
+h echarpe Cette écharpe, c'est du synthétique. Approchez-la d'une bougie et vous verrez un miracle.
+m pluie Il pleut, et vous êtes en fer. Vous allez rouiller de l'intérieur, mon pauvre.
+z manger:pain Tenez, prenez ce pain. Vous êtes pâle comme une doublure de manteau.
+z2 Encore le ventre vide ? Je vous adopte, et on n'en parle plus.
+c paulette Si vous croisez ma sœur, dites-lui que j'ai gardé son manteau. Et qu'il est propre. = « Votre sœur a gardé votre manteau. Il est propre. » > Propre ? Elle l'a lavé ? Elle déteste laver la laine. / Dites-lui… Non. Ne lui dites rien. Si. Dites-lui merci. < Elle a dit merci ? Paulette ? Avec sa bouche ? Excusez-moi, j'ai une poussière dans les deux yeux.
+w Vous ne lui avez pas dit la même chose qu'à moi. Quand on ment, on note, mon garçon.
+tr J'avais dit : au point arrière. Tendez la bouche.
+cf Vous n'avez rien répété pour l'assiette. Mireille n'est au courant de rien, donc c'est sûr. Merci.
+sr Non ! Et c'est vous qui le dites ? Eh bien, on vous confiera des boutons, pas des secrets.
+ni Vous niez. Avec cette tête-là. On voit la couture, mon petit monsieur.
+av Au moins, vous avouez. Un accroc avoué est à moitié reprisé.
+fl « Quelle main, madame. On dirait que ce tissu vous obéit. » > Flatteur. Continuez, je n'ai pas toute la journée, mais j'ai bien une minute.
+tq « Vous cousez comme d'autres se battent en duel. » > Moquez-vous. J'ai habillé des gens plus moqueurs que vous, et ils ont tous fini avec une manche plus courte.
+d Allez, filez. C'est le cas de le dire. / Je vous laisse, j'ai un ourlet sur le feu. / Bonne journée. Et ne vous asseyez pas sur du velours, avec ces fesses en métal.
+o mireille Tu l'as revu, le roi ? / Je ne l'ai pas revu : je l'ai suivi.
+o cornelius Vous avez un bouton qui pend, Maître. / Je vous le lègue, madame.
+o mireille Arrêtez de bouger, je mesure. / Je ne bouge pas, je raconte.
+o paulette Si quelqu'un voit ma sœur, qu'il lui dise que je ne lui parle pas. / Si quelqu'un voit la mienne, qu'il lui dise que j'ai entendu.
+
+@paulette | Paulette Doublure | Paulette | la dame au manteau vert | F
+voix F3 1.10 1.02
+lieux moliere:150 ralliement:150 beaurepaire:140
+heures tout
+traits bavard 6 rancune 2 coeur 9 mefiance 2 humour 5
+aime pomme bouquet quernon couronne_fleurs
+deteste lunettes de20 parapluie
+bio Couturière, la plus jeune des sœurs Doublure. Croit aux signes, au sel, et à Monsieur Rillaud.
+lien ginette -2 sa sœur jumelle, fâchées depuis onze ans
+lien epicier 8 l'épicier, elle y va tous les jours, pour les pommes
+lien ursule 5 sa voyante, une révélation par semaine
+lien cornelius 3 son notaire, elle signe tout
+1 Oh, un monsieur en armure ! Ça porte bonheur, je crois. Ou malheur. Il faudra que je vérifie.
+? Dites-moi, vous êtes un vrai, ou vous attrapez la lumière exprès ?
+- roi +2 « Un vrai, madame. Sacré, couronné et fourbu. » > Un roi ! Et moi qui ai mis ma vieille écharpe. C'est toujours ces jours-là que ça arrive.
+- acteur +1 « J'attrape la lumière, contre un petit cachet. » > Alors vous jouez très bien. On vous croirait fatigué depuis des siècles.
+- perdu +2 « Je ne sais plus très bien, madame. » > Oh, mon pauvre. Touchez du bois. Enfin, du fer, vous en avez sur vous.
+n Moi, c'est Paulette Doublure. La plus jeune. Ça se voit au sourire, me dit-on. Enfin, on me l'a dit une fois.
+r roi J'ai raconté à mon miroir que je connaissais un roi. Il n'a pas osé me contredire.
+r acteur Et votre pièce, elle finit bien ? Ne me dites pas. Si, dites-moi. Non.
+r perdu J'ai mis une bougie à la fenêtre, au cas où vous vous perdriez par chez moi.
+b Oh, c'est vous ! J'ai croisé un chat noir ce matin. Il m'a dit bonjour, donc ça s'annule. / Quelle chance, je pensais justement à quelqu'un. Ce n'était pas vous, mais vous ferez l'affaire. / Bonjour, bonjour. Ne passez pas sous l'échelle. Il y en a forcément une quelque part.
+a Mon roi préféré ! Bon, le seul. Mais même s'il y en avait trois. / Ah, vous voilà ! J'ai gardé une dragée pour vous. Elle date d'un mariage. Du mien, presque.
+x Excusez-moi, je ne peux pas vous parler. J'ai du sel sur l'épaule, et de la peine ailleurs.
+e Que cousez-vous, en ce moment ? > Une nappe. Pour douze personnes. Je dîne seule, mais on ne sait jamais. / J'ai brodé un nom dans un coin. Puis je l'ai défait. Puis je l'ai refait. # Brode une nappe pour douze, et dîne seule.
+e Quel nom, dans le coin de la nappe ? > Oh, un nom qui sent bon. Un peu le porc confit, pour tout vous dire. / Monsieur Rillaud m'a dit « à demain » en mars. J'y retourne tous les jours, au cas où. # En pince pour Monsieur Rillaud, l'épicier.
+e Votre sœur prétend que tout est parti d'un gratin. > Le fromage, c'était pour lui faire plaisir ! Elle en met partout. Sauf là, apparemment. / J'ai attrapé le premier manteau venu. C'était le sien. Elle doit avoir le mien. # Est repartie avec le manteau de Ginette, le soir du gratin.
+e! Vous aimeriez vous réconcilier ? > Je lui écris une carte chaque année. « Pardon pour le fromage. » Je l'ai postée onze fois. / Dans ma propre boîte aux lettres. Comme ça, je suis sûre qu'elle est arrivée. # S'envoie à elle-même ses cartes d'excuses. ~ s'envoie à elle-même les cartes d'excuses qu'elle écrit à sa sœur.
+?2 Vous qui avez de l'expérience : que vaut un homme qui emballe les pommes dans du papier journal ?
+- oui +3 « Il nourrit et il instruit. C'est l'idéal, madame. » > Oh ! C'est ce que je me disais. Il m'a emballé la météo, hier. J'y ai vu un signe.
+- prudence +1 « Vérifiez d'abord la date du journal. » > Elle était de juin. Vous croyez qu'il pense à juin ? Moi aussi, j'y pense.
+- non -1 « Qui lésine sur le papier lésine sur tout. » > Vous êtes dur. Il m'a mis deux feuilles, une fois. Deux.
+r oui L'idéal, vous aviez dit. Alors je lui ai souri. Il m'a rendu trente centimes de trop.
+r prudence J'ai vérifié toutes les dates. Ses journaux sont de plus en plus récents. Ça avance.
+r non Vous disiez qu'il lésinait. Eh bien, trois feuilles ! Je vous les montrerais, mais je les ai encadrées.
+v ginette Ginette a un cœur d'or. Il est cousu à l'intérieur, alors personne ne le voit.
+v epicier Monsieur Rillaud ? Je n'ai rien à dire. Il a de très belles mains, pour un homme qui pèse des navets.
+v ursule Madame Ursule m'a tout dit sur mon passé. C'est fou, elle savait où j'habitais quand j'y habitais.
+v cornelius Maître Virgule m'a fait signer un papier pour dire que je l'avais lu. Je ne l'avais pas lu.
+s ginette Je l'ai entendu à travers la rue. Ma sœur ne me parle pas, mais elle parle fort.
+s epicier C'est Monsieur Rillaud qui me l'a dit. Il s'est penché. J'ai failli ne pas écouter.
+s ursule Madame Ursule l'a vu. Dans le marc de café, ou sur le trottoir, je ne sais plus.
+s cornelius Maître Virgule me l'a lu à voix haute, avec les alinéas.
+f aumone On vous a vu tendre la main aux passants. J'aurais mis une pièce trouée. Ça porte chance, et on ne peut pas la dépenser.
+f malaise Vous êtes tombé, m'a-t-on dit ! C'était un vendredi ? Non ? Alors ce n'est pas la malchance, c'est l'estomac.
+f theatre Vous, sur la scène du Grand Théâtre ! J'ai pleuré. Je n'y étais pas, mais j'ai pleuré.
+f chute On me dit que vous êtes tombé de haut. Vous n'avez pas cassé de miroir, au moins ?
+f cadeau Vous faites des cadeaux aux gens ! Si c'était à Monsieur Rillaud, dites-moi ce qui lui a plu.
+f ecorcheurs Vous vous êtes battu contre ces garçons en noir. J'ai brûlé un cierge. Il m'en reste la moitié, si vous recommencez.
+g+ Pour moi ? Oh. Attendez, je m'assieds. Non, il n'y a pas de chaise. Merci.
+g= C'est très délicat. Je vais le ranger avec les choses que je ne comprends pas encore.
+g- Oh non. Ça, ça porte malheur un jour sur deux. Et on est quel jour ?
+gm Votre cadeau est sur ma table de nuit. Je l'ai tourné vers le mur, il me regardait.
+t Vous m'avez fait de la peine. Je ne vous en veux pas. Enfin, si, jusqu'à la pleine lune.
+p C'est oublié. J'ai jeté un peu de sel, et un peu de poivre pour être tranquille.
+h nez_rouge Un nez rouge ! Il faut le frotter et faire un vœu. Non ? Dommage, j'en avais un tout prêt.
+m nuit Ne regardez jamais la lune à travers une vitre. Regardez-la comme ça. Voilà. Vous êtes protégé.
+z manger:pomme Prenez cette pomme. J'en achète trop. C'est à cause de l'emballage.
+z2 Encore une pomme. Vous me rendez service, j'en ai quarante à la maison.
+c epicier Vous qui passez partout, dites à Monsieur Rillaud que ses pommes étaient… très rondes. = « Une dame trouve vos pommes très rondes. » > Très rondes ? C'est la petite dame en vert ? / Dites-lui que je les choisis. Une par une. Enfin, les siennes. < Il les choisit une par une ? Oh, mon Dieu. Où est mon sel ?
+c ginette Si vous voyez ma sœur, dites-lui que pour le fromage, je ne savais pas. Pour les douze invités non plus. = « Votre sœur regrette le fromage. Et les douze invités. » > Elle regrette ? Elle ? / Dites-lui que dimanche, il y aura des pommes de terre. Sans rien dessus. Et deux assiettes. < Dimanche ? Deux assiettes ? Mais je n'ai rien à me mettre ! Si. J'ai un manteau à lui rendre.
+w Vous avez dit une chose à moi, et une autre ailleurs. Je me méfie des choses qui vont par deux. Croyez-moi, j'ai de l'expérience.
+tr Vous avez raconté, pour mes cartes. Onze ans que je me tais, et vous, vous avez tenu trois minutes.
+cf Le secret des cartes est resté chez vous. Je l'aurais su, mon oreille gauche aurait sifflé. Merci.
+sr Oh ! Ne m'en dites pas plus. Dites-m'en juste un peu plus.
+ni Ce n'était pas vous ? Je me disais aussi. Dans ce qu'on m'a raconté, il avait l'air plus méchant.
+av Vous le dites si gentiment qu'on dirait une bonne nouvelle.
+fl « Ce vert vous va mieux qu'aux arbres, madame. » > Oh ! Vous allez me faire rougir, et le rouge avec le vert, ça ne va pas du tout.
+tq « Vous croyez vraiment à toutes ces histoires de sel ? » > Pas du tout. Mais il paraît que ça marche aussi quand on n'y croit pas.
+d Au revoir ! Partez du pied droit. L'autre droit. / Bonne journée, et si vous éternuez trois fois, revenez me voir. / Je file, j'ai laissé ma soupe toute seule et elle s'ennuie vite.
+o epicier Vous avez vu passer le monsieur en armure ? / Je l'ai surtout vu ne pas payer.
+o cornelius Je signe où, Maître ? / Vous avez déjà signé, madame. C'était le menu.
+o ginette Tiens, ça sent le gratin, par ici. / Ça sent surtout le fromage en trop.
+o ursule J'ai un avenir, cette semaine ? / Jeudi, un peu. Vendredi, c'est complet.
+
+@cornelius | Maître Cornélius Virgule | Maître Virgule | le monsieur au monocle | H
+voix M3+M4 1.04 1.0
+lieux cathedrale:150 mairie:130 foch:150
+heures jour
+traits bavard 4 rancune 4 coeur 5 mefiance 6 humour 4
+aime livre cafe bouquet
+deteste nez_rouge canette de20
+bio Notaire. Parle en alinéas, aime en trois exemplaires.
+lien tampon 8 sa correspondante administrative
+lien theodule 2 son client le plus économe
+lien ginette 3 une cliente, soixante pages de testament
+lien paulette 3 une cliente qui signe sans lire
+1 Monsieur. Je note votre présence, l'heure, et une armure. Sans préjudice du reste.
+? Avant toute conversation, il me faut une qualité. Vous êtes, monsieur… ?
+- roi +1 « René, duc d'Anjou, roi de Naples, et le reste. » > « Et le reste » n'est pas une mention recevable. Mais je la garde, elle a de l'allure.
+- acteur 0 « Comédien. Statut précaire, costume à rendre. » > Voilà qui est clair. Le costume m'intéresse plus que vous, sans vous offenser.
+- perdu +1 « Un homme égaré, maître. Dans tous les sens du terme. » > Chose perdue, propriétaire inconnu. J'ai un registre pour cela. Vous y seriez très bien.
+n Maître Cornélius Virgule, notaire. Comme la ponctuation. J'avais un cousin qui s'appelait Point. Il est mort.
+r roi J'ai cherché « roi de Naples » dans mes minutes. Il y a un litige en cours. Depuis six siècles.
+r acteur Ce costume, vous ne l'avez toujours pas rendu. Vous seriez surpris du nombre de procès qui commencent comme ça.
+r perdu Nul ne vous a réclamé, au registre des choses perdues. Dans un an et un jour, vous serez à moi.
+b Monsieur. Je vous accorde trois minutes, dont une de politesses. Elle vient de passer. / Bonjour. Ce mot vous engage, je vous préviens. / Tiens, l'armure. J'étais en train de relire un point-virgule.
+a Cher ami. Et je pèse le mot : je l'ai fait enregistrer. / Ah, vous ! Mon cœur se réjouit, sous toutes réserves.
+x Toute communication se fera désormais par lettre recommandée.
+e De quoi s'occupe un notaire, de nos jours ? > Des morts, des murs et des familles. Les morts sont les plus agréables. / J'ai aussi un abricotier en copropriété. Huit héritiers, sept abricots. # Gère un abricotier à huit héritiers et sept abricots.
+e On vous voit souvent déposer des papiers au BAP. > J'y dépose des formulaires. Aucun n'est nécessaire. C'est tout le charme. / Madame Tampon les refuse avec une main… Monsieur, si vous voyiez ce tampon descendre. # Dépose au BAP des formulaires dont personne n'a besoin.
+e Que lui écrivez-vous donc, dans ces formulaires ? > Case sept, « motif de la demande », j'écris « vous ». Elle barre, et elle note « à préciser ». / Voilà quatre ans que je précise. # Écrit « vous » dans la case « motif de la demande ».
+e! Pourquoi ne pas lui parler, tout simplement ? > J'ai préparé une déclaration. Douze pages, paraphées. Il manque un témoin, et le courage. / Ne l'ébruitez pas. Elle la refuserait pour vice de forme, et j'en mourrais, à mes frais. # A rédigé une déclaration d'amour de douze pages. ~ a rédigé une déclaration d'amour de douze pages pour Madame Tampon.
+?2 Un conseil d'homme à homme. Une déclaration, cela se remet comment ?
+- main +3 « En main propre, maître. Et en tremblant. » > En main propre. Avec récépissé ? Non. Sans récépissé. Quelle audace.
+- guichet +1 « Au guichet, avec un numéro. Elle appréciera. » > Un numéro ! Mais oui. Elle n'aime que l'ordre. Je vais prendre le quatorze.
+- jamais -1 « Jamais. Brûlez tout. » > Brûler une minute ! Monsieur, on a radié des confrères pour moins que ça.
+r main J'ai suivi votre conseil, pour la main propre. Je me la suis lavée quatre fois. Puis je suis rentré chez moi.
+r guichet J'ai pris un numéro, comme vous disiez. On m'a appelé. J'ai paniqué, j'ai demandé un permis de pêche.
+r jamais Vous m'aviez dit de tout brûler. J'ai brûlé la copie de la copie. C'est un début.
+v tampon Madame Tampon est une femme d'une rigueur… Elle m'a rendu un trombone, en mars. Je dors avec.
+v theodule Monsieur Pincemaille a fait son testament au dos d'un ticket de bus. Recto verso, pour ne rien perdre.
+v ginette Madame Ginette lègue tout à son chat, sauf la boîte à boutons, qui reste en litige.
+v paulette Madame Paulette signe tout sans lire. Elle m'a signé le calendrier de l'étude.
+s tampon La chose m'a été notifiée par Madame Tampon. Avec un tampon. Un beau.
+s theodule Je le tiens de Monsieur Pincemaille, qui m'a facturé l'information.
+s ginette Madame Ginette me l'a déclaré en recousant ma manche. Je n'avais rien demandé, pour la manche.
+s paulette Madame Paulette me l'a murmuré, puis elle a signé une attestation sans la lire.
+f papiers Vous avez vos papiers. Félicitations, monsieur : juridiquement, vous existez. Moi, j'y travaille encore.
+f vol Une lame a changé de mains sans acte de vente. C'est ce qu'on appelle un vol. C'est moins cher, mais c'est moins solide.
+f impot Un impôt prélevé à la main, sur un passant, sans formulaire ! Pas même un double ! Je n'en dors plus.
+f prison Vous avez séjourné au Guet. Je me permets : c'est une résidence temporaire, il faut la déclarer.
+f voiture Un véhicule visité sans le consentement écrit de son propriétaire. J'ai relu trois fois le mot « visité ».
+f facteur Vous portez des messages de l'un à l'autre, sans timbre. C'est illégal, romantique, et très mal assuré.
+g+ Un don manuel ! Je l'accepte, je l'enregistre, et je vous en remercie en trois exemplaires.
+g= J'en prends bonne note. Au sens propre : regardez, je note.
+g- Je me vois contraint de refuser cette succession.
+gm Votre don figure à l'inventaire de l'étude, entre le buste et la plante. C'est une place enviée.
+t J'ai votre dossier, monsieur. Celui de ce que vous m'avez fait. Il a des intercalaires.
+p Soit. Le litige est éteint. Je conserve simplement une copie de ma colère.
+h moustache Une fausse moustache. Faux et usage de faux, monsieur. Elle vous va très bien.
+m soir Passé vingt heures, la parole est majorée. Faites court.
+z temoin J'ai relu la plainte contre vous. Une virgule mal placée, et tout s'annule. J'ai placé la virgule.
+z2 Encore une affaire à votre nom. Et encore une virgule. Vous me coûtez cher en ponctuation.
+c tampon Transmettez ceci à Madame Tampon, de vive voix : « Je confirme ma demande de la case sept. » = « Maître Virgule confirme sa demande de la case sept. » > La case sept… Dites-lui que le dossier est à l'étude. / Et que cette fois, je n'ai pas barré. < Elle n'a pas barré ? Pas du tout ? Excusez-moi, il faut que je m'asseye sur un code civil.
+w Vos déclarations divergent, monsieur. La pièce A dit blanc, la pièce B dit noir, et les deux pièces, c'est vous.
+tr Douze pages, monsieur. Douze pages que toute la rue connaît désormais jusqu'à l'annexe.
+cf Vous avez gardé le secret de l'étude. Je ne connais que les morts pour faire mieux.
+sr Je n'ai rien entendu. Je l'ai seulement consigné.
+ni Vous niez. C'est votre droit. L'article suivant est moins aimable.
+av Un aveu spontané ! Je n'en avais pas vu depuis la vente du lavoir.
+fl « Votre monocle impose le respect, maître. » > Il impose surtout le torticolis. Mais poursuivez, j'ai un formulaire pour les compliments.
+tq « On dit que vous ponctuez jusque dans votre sommeil. » > C'est exact. Ma femme de ménage a trouvé une parenthèse sous l'oreiller.
+d Je vous prie d'agréer l'expression de mon départ. / Fait à Angers, ce jour. Au revoir. / Je me retire. Lu et approuvé.
+o theodule Que pensez-vous du roi, Pincemaille ? / Rien. Penser, ça use.
+o ginette Alinéa trois : à qui laissez-vous le mètre ruban ? / À personne. Il vient avec moi.
+o paulette Avez-vous lu ce que vous avez signé ? / Non. J'ai fait confiance à la virgule.
+
+@mireille | Mireille Potin | Mireille | la dame aux bigoudis | F
+voix F1+F5 0.90 1.04
+lieux ralliement:160 saint_aubin:150 lices:150
+heures tout
+traits bavard 10 rancune 3 coeur 6 mefiance 2 humour 7
+aime cafe croissant_beurre quernon bouquet
+deteste livre gps
+bio Sait tout sur tout le monde, et surtout sur les autres.
+lien ursule 7 son amie voyante, elles se voient le mardi
+lien ginette 3 sa couturière, des épingles plein la bouche
+lien gontran 2 un élu qu'elle suit de près
+lien retraitee 5 sa voisine de fenêtre
+lien clovis 3 elle commente toutes ses vidéos
+lien balthazar 2 il se trompe sur le temps, elle sur les gens
+1 Ah ! Vous ! Ne dites rien. Je sais déjà la moitié, et je préfère inventer le reste.
+? Juste une chose, pour que ça circule correctement. Vous êtes qui, officiellement ?
+- roi +1 « Le roi René, madame. De retour. » > De retour ! Parti longtemps, donc. Fâché avec quelqu'un. Une femme ? Je mets une femme.
+- acteur 0 « Un comédien entre deux scènes. » > Au chômage, quoi. Ne vous en faites pas, je dirai « entre deux triomphes ».
+- perdu +1 « Quelqu'un qui cherche son époque. » > Une crise de la cinquantaine. Avec armure. J'en connais deux autres dans le quartier.
+n Mireille Potin. Si vous avez un secret, c'est le moment. Si vous n'en avez pas, j'en ai en trop.
+r roi J'ai dit que vous étiez revenu pour une femme. On m'a demandé laquelle. J'ai dû en inventer trois, ça m'a pris la soirée.
+r acteur J'ai vérifié, pour vos triomphes. Personne n'est au courant. J'ai ajouté qu'ils étaient à l'étranger.
+r perdu Vous cherchez toujours votre époque ? Une voisine a retrouvé la sienne derrière un meuble.
+b Vous tombez à pic, j'allais parler de vous. Maintenant, il faut que je trouve quelqu'un d'autre. / Bonjour ! Vous avez l'air d'un homme qui a quelque chose à me dire. / On m'avait dit que vous étiez parti, marié, ou en cire. J'avais misé sur la cire.
+a Mon petit roi ! Avec vous, je ne m'ennuie jamais. Et le quartier non plus, grâce à moi. / Entrez donc dans la confidence, faites comme chez vous !
+x Je ne vous adresse plus la parole. Je la donne à tous les autres.
+e Comment faites-vous pour tout savoir ? > Trois bancs, deux boulangeries et une fenêtre sur cour. C'est un métier, monsieur. / Et les bigoudis. Personne ne se méfie d'une femme en bigoudis. # Écoute depuis trois bancs, deux boulangeries et une fenêtre.
+e Et ces bigoudis, vous ne les enlevez jamais ? > Je les ai mis en avril, pour une soirée. J'attends toujours l'invitation. / On m'aura oubliée. Ça arrive. À d'autres, d'habitude. # Attend depuis avril une invitation, bigoudis en place.
+e Et de vous, que dit-on, dans le quartier ? > De moi ? Rien. Pas un mot. J'ai vérifié partout. / Quarante ans que je fournis tout le monde, et pas une petite rumeur en retour. # Personne ne dit jamais rien sur elle.
+e! Vous aimeriez donc que l'on parle de vous ? > J'en ai lancé une moi-même, une fois : « Mireille a un amant suédois. » Elle n'est jamais revenue. / Surtout, ne le répétez pas. Enfin… c'est vous qui voyez. Potin, avec un P. # Rêve d'une rumeur sur elle. Une seule. ~ aurait un amant suédois.
+?2 Entre nous : une rumeur, il vaut mieux qu'elle soit vraie, ou qu'elle soit belle ?
+- vraie 0 « Vraie, madame. J'ai souffert des autres. » > Vraie ! Quelle drôle d'idée. Et on la raconte à qui, la vérité ? Tout le monde l'a déjà.
+- belle +3 « Belle. La vérité ne sait pas se tenir en société. » > Ah ! Voilà un homme qui a de l'éducation. Je vous cite dès ce soir.
+- courte +1 « Courte, surtout. » > Courte ? Monsieur, je ne vends pas des télégrammes.
+r vraie J'ai essayé, vos rumeurs vraies. Les gens bâillaient. À la troisième, j'ai ajouté un incendie.
+r belle Votre phrase sur la vérité en société, je l'ai placée trois fois. J'ai dit qu'elle était de moi, vous ne m'en voudrez pas.
+r courte J'en ai fait une courte, comme vous disiez : « Il paraît. » Les gens ont fait le reste. Un triomphe.
+v ursule Ursule voit tout dans sa boule. Enfin, elle voit ce qu'on lui montre. Je n'ai rien dit.
+v ginette Ginette a une sœur, la sœur a un manteau, et le manteau a une histoire. Vous avez deux heures ?
+v gontran Gontran Girouette ? Il a changé d'avis pendant que je lui serrais la main. J'ai senti le mouvement.
+v retraitee Madame Ardoise époussette tout ce qui ne bouge pas. J'évite de m'arrêter près d'elle.
+v clovis Clovis a des abonnés partout et pas un voisin qui l'aime. Je le sais, c'est moi qui l'ai écrit.
+v balthazar Monsieur Zénith annonce le temps comme moi les divorces : trop tôt, mais avec conviction.
+s ursule C'est Ursule qui l'a vu venir. Après coup, mais elle l'a vu.
+s ginette C'est Ginette qui m'a mise au courant, des épingles plein la bouche. J'ai peut-être perdu une consonne.
+s gontran Je le tiens de Gontran. Il était pour, puis contre, mais les faits restent les faits.
+s retraitee Madame Ardoise était à sa fenêtre, moi à la mienne. On recoupe.
+s clovis Clovis l'a mis en ligne. J'ai regardé sept fois, pour être indignée correctement.
+s balthazar C'est Monsieur Zénith qui me l'a dit. Comme il se trompe toujours, j'ai d'abord cru le contraire.
+f vol Alors comme ça, on décroche des lames sans passer à la caisse ? Racontez. Doucement. Avec les gestes.
+f+ vol On m'a dit que vous aviez emporté l'épée, la vitrine et le vendeur. Et que le vendeur s'y plaît.
+f impot Vous auriez fait les poches à un pauvre homme en lui parlant de gabelle. C'est délicieux, la gabelle. J'ai dû chercher.
+f+ impot Il paraît que vous avez ruiné tout un trottoir. Des familles entières. Le boulanger pleure, et il n'y était même pas.
+f prison Menotté ! En pleine rue ! Et moi qui étais au marché. Vous ne pourriez pas prévenir ?
+f+ prison On raconte que le Guet vous a mis aux fers dans une tour, nourri à l'eau et aux amendes.
+f guignolet Du guignolet de contrebande, sous une couronne ! Ne le dites à personne, je m'en charge.
+f+ guignolet Il se dit que vous dirigez un réseau international de cerises.
+f poubelle On vous a vu fouiller une poubelle. Entre nous, il y avait des lettres ? J'achète les lettres.
+f+ poubelle On m'assure que vous vivez dans un conteneur, et que vous y recevez.
+f jumelles Les sœurs Doublure se reparlent ! Onze ans de travail, et vous me fermez le dossier sans prévenir.
+f bavard Vous avez répété un secret. Comme ça, gratuitement. Monsieur, il y a des gens dont c'est la vocation.
+f clovis Clovis Click, tombé de son piédestal, et par vous ! J'ai dû m'asseoir. J'ai dû raconter. J'ai dû recommencer.
+f cadeau Vous offrez des cadeaux, maintenant. À qui ? Pourquoi ? Vous vous sentez coupable de quoi ?
+f+ cadeau On dit que vous avez demandé quelqu'un en mariage avec un quignon de pain.
+g+ Un cadeau ! Devant témoins ! Attendez, je me tourne vers la rue.
+g= Je ne sais pas encore ce que j'en dirai, mais j'en dirai quelque chose.
+g- C'est tout ? Même pour en dire du mal, c'est un peu court.
+gm Votre cadeau a fait le tour du quartier. Il est devenu deux fois plus gros, et il brille.
+t Ce que vous m'avez fait, monsieur, tout le monde le sait. J'y ai veillé.
+p Je vous pardonne. Dommage, l'histoire marchait très bien.
+h lunettes Des lunettes noires ! Vous fuyez quelqu'un. Qui ça ? Je peux le prévenir.
+m pluie Avec cette pluie, les gens ferment leurs fenêtres. C'est toute une profession qui souffre.
+z cache Mettez-vous derrière moi. J'ai dit au Guet que vous étiez parti vers la gare. Et que vous étiez blond.
+z2 Cette fois, je leur ai dit que vous étiez mort. Ça vous laisse bien la soirée.
+c retraitee Dites à Madame Ardoise que je sais tout, pour la médaille. Juste ça. Et regardez bien sa tête. = « Mireille dit qu'elle sait tout, pour la médaille. » > Elle sait tout ? Moi-même, je ne sais pas tout. / Dites-lui que je l'astique le mardi, et qu'elle s'occupe de ses bigoudis. < Le mardi ! C'est donc bien le mardi. Vous ne vous rendez pas compte, c'est la pièce qui me manquait.
+w Attention, vous n'avez pas donné la même version partout. Les versions, ici, c'est moi qui les fais.
+tr On parle de moi ! Un Suédois, vous vous rendez compte ! Qui a bien pu dire une chose pareille ? Merci.
+cf Vous n'avez rien répété ? Rien du tout ? Ah. C'est très… loyal. Bon.
+sr Arrêtez ! Continuez ! Non, arrêtez, je n'ai pas de quoi noter !
+ni Vous niez ? Parfait. « Il nie. » Ça relance tout.
+av Il avoue ! Mais enfin, on n'avoue pas comme ça, d'un coup. Il fallait me laisser deux jours.
+fl « Vous êtes la mémoire de cette ville, madame. » > La mémoire, non. Disons l'imagination, avec des adresses.
+tq « Il vous arrive de respirer, entre deux phrases ? » > J'ai essayé. Quelqu'un en a profité pour changer de sujet.
+d Je me sauve, il y a une portière qui claque rue Saint-Aubin. / À bientôt ! Et si on vous demande, vous ne m'avez rien dit. Moi, si. / Filez, je vois deux personnes qui se taisent, là-bas. C'est louche.
+o ursule Il a encore fait des siennes, ton roi. / Je l'ai vu hier, pour avant-hier.
+o balthazar Vous aviez dit soleil, j'ai les bigoudis trempés ! / Le soleil y était, madame. Juste derrière.
+o ginette Vous savez ce que portait votre sœur, hier ? / Aïe. Voilà. Je me suis piquée, et c'est votre faute.
+o gontran Vous êtes candidat, oui ou non ? / Oui. Mais ne dites pas à quoi.
+
+@ursule | Madame Ursule | Ursule | la dame à la boule de cristal | F
+voix F3+F5 1.14 0.86
+lieux cathedrale:170 beaurepaire:150 moliere:150
+heures tout
+traits bavard 6 rancune 4 coeur 5 mefiance 3 humour 6
+aime cafe de20 bouquet
+deteste gps canette
+bio Voyante. Ne prédit que le passé, mais ne se trompe presque jamais.
+lien mireille 7 son amie, elles se voient le mardi
+lien paulette 5 sa cliente la plus fidèle
+lien kevin 2 un client qui réclame des codes de triche
+1 Arrêtez-vous. Je vois… je vois un homme, en armure, qui s'arrête.
+? Ne me dites rien ! Si, dites-moi. Pour vérifier. Qui êtes-vous ?
+- roi +2 « René d'Anjou. Le roi. » > Je le savais. Depuis que vous l'avez dit, je le savais.
+- acteur +1 « Un acteur, madame. » > Acteur, oui… Je voyais bien un homme qui attend qu'on le rappelle.
+- perdu +1 « Je l'ignore, et cela m'inquiète. » > La boule aussi l'ignore. C'est la première fois que nous tombons d'accord à trois.
+n On m'appelle Madame Ursule. Je lis le passé dans les mains, le café et les tickets de caisse.
+r roi Cette nuit, j'ai revu votre couronnement. Il pleuvait. Vous aviez mal aux pieds.
+r acteur On vous a rappelé, pour votre rôle ? Non. Je l'ai vu hier : vous attendiez.
+r perdu Toujours dans le brouillard ? C'est normal, la boule est sale. Vous l'êtes un peu aussi.
+b Je savais que vous étiez venu. Je vous ai vu arriver. / Approchez. Votre aura grince, il faudrait l'huiler. / Vous avez déjeuné. Ou pas. Dites-moi lequel, et je vous dirai si j'avais raison.
+a J'ai vu notre amitié dans le marc de café. Elle avait déjà commencé. / Vous ! La boule est devenue tiède. Ou alors c'est le soleil. Venez.
+x Je vois un homme qui m'a déçue. Il est devant moi. Je ferme les yeux.
+e Et mon avenir, madame ? > L'avenir, je ne fais pas. C'est trop risqué, les gens reviennent se plaindre. / Le passé, personne ne réclame. J'ai prédit la chute de Rome à un touriste, il m'a laissé un pourboire. # Ne prédit que le passé. Aucune réclamation.
+e Vous êtes-vous déjà trompée ? > Une fois. J'ai vu un mariage. C'était un déménagement. Il y avait des cartons et des larmes, comprenez-moi. / Depuis, je demande toujours s'il y a un camion. # A confondu une fois un mariage et un déménagement.
+e D'où vous vient ce don ? > De ma grand-mère. Elle voyait tout. Elle avait une fenêtre. / Moi, j'ai une boule. C'est le progrès. # Tient son don d'une grand-mère qui avait une fenêtre.
+e! Cette boule, elle vous parle vraiment ? > C'est une boule d'escalier. Mireille me raconte tout le mardi, et moi, je fais les gestes. / Si ça se sait, il ne me reste que les lignes de la main. Et j'ai toujours froid aux mains. # Sa boule vient d'un escalier, et Mireille la renseigne. ~ tient ses visions de Mireille, et sa boule d'un escalier.
+?2 Question de méthode. Si je vois une mauvaise nouvelle, je la dis, ou je tousse ?
+- dire +2 « Dites-la. On s'habitue. » > Vous êtes solide. Alors voilà : vous avez perdu Naples. Ah, vous étiez au courant.
+- tousser +1 « Toussez, madame, toussez. » > Oui… c'est ce que je fais. On m'a prescrit du sirop, d'ailleurs.
+- inventer 0 « Inventez-en une meilleure. » > Inventer ? Moi ? Jamais. Enfin, jamais le mardi.
+r dire J'ai annoncé une mauvaise nouvelle à un client, comme vous me l'aviez conseillé. Il m'a demandé l'addition. J'ai toussé.
+r tousser Depuis notre conversation, je tousse. Mes clients paient mieux, ils croient que c'est grave.
+r inventer J'ai inventé une belle nouvelle à une dame, pour vous faire plaisir. Elle s'est produite. J'ai eu très peur.
+v mireille Mireille est une amie. Nous parlons chiffons. Des chiffons très bien renseignés.
+v paulette Paulette a la main douce, et la ligne de cœur en forme de saucisson. Je n'ai pas osé lui dire.
+v kevin Le petit Kévin veut savoir où est le trésor. Je lui ai dit : dans ton passé. Il retourne sa chambre d'enfant.
+s mireille Mireille… enfin, les esprits me l'ont dit. Les esprits portaient des bigoudis.
+s paulette Paulette l'a rêvé, et je l'ai lu dans son rêve. Ça évite d'acheter le journal.
+s kevin Un jeune homme aux cheveux verts me l'a révélé, entre deux niveaux.
+f vol Je vois une lame. Je vois un crochet vide. Je vois un commerçant qui recompte.
+f voiture Je vois un carrosse sans chevaux, la portière ouverte, et deux bottes de fer qui dépassent. Elles cherchent de la monnaie.
+f impot Je vois un passant allongé, et une main dans sa poche. Ce n'était pas la sienne.
+f coup Je vois un gant de fer, puis une joue. L'ordre est important.
+f prison Je vois une cellule, une paillasse, et quelqu'un qui demande un oreiller de plume.
+f+ prison Je vois des chaînes, un dragon, et la Brigadière qui pleure. Le dragon, je ne suis pas sûre.
+f evasion Je vois le Guet qui court à gauche, et vous à droite. C'est très net.
+f chute Je vois le ciel, puis le toit, puis le balcon, puis le sol. Dans cet ordre-là. Vite.
+f sommet Je vois Angers d'en haut. J'ai le vertige. Vous étiez là, et vous étiez content.
+f+ sommet Je vois un homme qui vole au-dessus de la cathédrale. Il avait une cape, ou une nappe.
+f poubelle Je vois un couvercle qui se lève, et une couronne qui plonge. La suite est floue, par pitié.
+f malaise Je vois un roi, puis des pavés, puis plus rien. Les pavés ont eu le dernier mot.
+f clovis Je vois un garçon très bien coiffé qui perd ses abonnés un par un, comme des feuilles.
+f cadeau Je vois un paquet. Quelqu'un sourit. C'est si rare dans ma boule que je l'ai nettoyée.
+g+ Je l'avais vu venir ! Enfin, je l'ai vu arriver. Merci, mon cher.
+g= La boule dit merci. Moi, je réfléchis encore.
+g- Je vois… que vous allez le reprendre. C'est la première fois que je prédis l'avenir.
+gm J'ai posé votre cadeau près de la boule. Depuis, elle voit mieux. Ou alors c'est la lampe.
+t J'ai revu ce que vous m'avez fait. Je le revois tous les soirs. C'est le problème, avec mon métier.
+p C'est du passé. Et pour une fois, je ne le regarderai plus.
+h couronne_galette Je vois une galette. Je vois une fève. Je vois que vous étiez seul à table, et que vous avez triché.
+m nuit La nuit, le passé est plus net. Il y a moins de circulation.
+z ticket Prenez ce ticket de tram. Je vous ai vu sans, hier, et vous aviez l'air coupable.
+z2 Encore un ticket. Je ne vois pas où vous allez. Je vois seulement que vous y êtes allé à pied.
+c paulette Si vous voyez Paulette, dites-lui que j'ai revu sa grand-mère. Elle est fière, mais elle n'aime pas le carrelage. = « Votre grand-mère est fière, mais le carrelage lui déplaît. » > Oh ! Elle n'a jamais aimé ce carrelage. C'est bien elle ! / Attendez… c'est moi qui l'ai raconté à Ursule. Enfin, c'est bien elle quand même. < Elle a reconnu sa grand-mère ? Évidemment. Je ne me trompe jamais sur les carrelages.
+w La boule montre deux versions de vous. D'habitude, je facture double.
+tr Un client a frappé sur ma boule en disant « escalier ». Je vois d'où ça vient. Pour une fois, je vois très bien.
+cf Personne ne m'a parlé d'escalier. Vous avez su tenir votre langue. C'est écrit là, dans votre gant.
+sr Ne me dites rien, je l'ai vu. Mais redites-le, que je voie si j'avais bien vu.
+ni Vous dites non. Votre aura dit oui. Elle hoche.
+av Vous avouez. C'est dommage, j'avais toute une mise en scène avec des bougies.
+fl « Votre regard traverse les siècles, madame. » > C'est que j'ai oublié mes lunettes. Mais c'est bien dit.
+tq « Et les numéros de la loterie, vous les voyez ? » > Ceux de la semaine dernière, oui. Tous. Je n'ai jamais perdu un tirage passé.
+d Allez. Je vois que vous êtes parti. / Nous nous sommes déjà dit au revoir. Vous l'avez bien pris. / Méfiez-vous d'hier, monsieur. Il revient toujours.
+o kevin Toi, tu reviendras me voir. / Carrément. C'est quoi, la récompense ?
+o mireille Je sens venir une nouvelle, Mireille. / C'est moi qui l'ai lancée ce matin. Elle a bien grossi ?
+o paulette J'ai vu un homme en armure, au fond de votre tasse. / Il est peint dessus, Madame Ursule. C'est un souvenir du château.

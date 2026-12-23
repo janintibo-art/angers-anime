@@ -280,6 +280,9 @@ func _reflechir() -> void:
 			_oublier_le_chemin()
 			return
 		vise = q
+	elif histoire.habitants.voulu() != "" and not _suivre_quelqu_un(histoire.habitants.voulu()):
+		cesser()
+		return
 	if histoire.a_bord != null:
 		_transporte = true
 		_oublier_le_chemin()
@@ -309,6 +312,18 @@ func _reflechir() -> void:
 			_dire_une_fois("egare")
 
 
+## Celui que l'on cherche marche, lui aussi. Le fil ne se retend que s'il s'est vraiment éloigné.
+func _suivre_quelqu_un(id: String) -> bool:
+	var o: Dictionary = histoire.habitants.ou_est(id)
+	if o.is_empty():
+		return false
+	var loin := (o["ou"] as Vector3).distance_to(joueur.global_position)
+	if (o["ou"] as Vector3).distance_to(vise["ou"]) > clampf(loin * 0.25, 3.0, 30.0):
+		vise["ou"] = o["ou"]
+	vise["la"] = o["la"]
+	return true
+
+
 ## Rend vrai si le guide a fini.
 func _arriver(but: Vector3) -> bool:
 	var mots: Dictionary = donnees["affaire"]
@@ -324,9 +339,9 @@ func _arriver(but: Vector3) -> bool:
 		else:
 			histoire.annoncer(String(mots["arret"]) % [de, "%s %s" % [trajet["moyen"], trajet["ligne"]], trajet["direction"]], 6.0)
 		return false
-	if vise["cle"] == "quete":
-		return false       # la suite de la quête relancera la pelote
-	histoire.annoncer(String(mots["porte" if vise.get("porte") else "arrivee"]) % String(vise["nom"]), 5.0)
+	if vise["cle"] == "quete" or not vise.get("la", true):
+		return false       # la suite de la quête relancera la pelote ; ou bien celui qu'on cherche n'est pas encore là
+	histoire.annoncer(String(mots["porte" if vise.get("porte") else ("personne" if vise.has("la") else "arrivee")]) % String(vise["nom"]), 5.0)
 	Sons.jouer("jingle_bon", -10.0)
 	if vise["cle"] == "banniere":
 		banniere = Vector3.INF

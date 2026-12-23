@@ -1,0 +1,287 @@
+@balthazar | Balthazar Zénith | Balthazar | le monsieur en bleu ciel au parapluie | H
+voix M1+M2 0.96 1.08
+lieux foch:170 mendes:150 maine:170 moliere:140
+heures jour
+traits bavard 8 rancune 2 coeur 7 mefiance 1 humour 5
+aime parapluie lunettes limonade couronne_fleurs
+deteste gps canette
+bio Monsieur Météo. Se trompe tous les jours, avec une régularité admirable.
+lien raymonde 3 une vigneronne, elle fait le contraire de ce qu'il dit
+lien mireille 3 une commère, elle au moins vérifie après
+lien felicie -1 une grimpeuse, trempée trois fois par sa faute
+1 Grand soleil toute la journée ! N'enlevez pas le casque, on ne sait jamais.
+? Vous qui êtes en métal, vous êtes un genre d'instrument ? Baromètre ? Girouette ?
+- roi +1 « Roi. Je monte, je descends, selon les siècles. » > Comme l'anticyclone des Açores ! Lui aussi, on ne le voit jamais, et tout le monde en parle.
+- acteur +1 « Comédien. Je fais la pluie et le beau temps. » > Enfin un homme qui y arrive ! Comment faites-vous ? Le mien n'obéit pas.
+- perdu +1 « Je varie, avec des éclaircies. » > Variable ! Je mets toujours « variable ». C'est la seule fois où j'ai eu raison.
+n Balthazar Zénith ! Le ciel, c'est moi. Enfin, je le regarde, et il fait ce qu'il veut.
+r roi J'ai annoncé le retour de la monarchie sur tout le quart nord-ouest. Il a grêlé.
+r acteur J'ai essayé d'être comédien, comme vous. J'ai joué le beau temps. On m'a jeté un parapluie.
+r perdu Toujours variable ? Tenez bon. À force, le hasard finit par nous donner raison.
+b Je vous annonce de la brume ! Vous la voyez ? Non ? Voilà, c'est ça, la brume. / Bonjour ! Enfin, bonjour, je m'avance peut-être. / Une dépression arrive par l'ouest. Ah non, c'est vous.
+a Mon ami ! Sur mon cœur, un grand ciel bleu ! Et là-dessus, je ne me trompe pas. / Sire ! J'avais annoncé que vous ne viendriez pas. Tout est normal.
+x Refroidissement brutal, monsieur. Il vient de moi.
+e Quel est votre taux de réussite ? > Zéro. Rond, parfait, sur onze ans. Un collègue du hasard ferait mieux. / Un mathématicien est venu m'étudier. Il a pleuré. C'était aussi annoncé sec. # Zéro bonne prévision en onze ans. Un mathématicien en a pleuré.
+e Les gens vous écoutent donc encore ? > Plus que jamais ! Ils m'écoutent, et ils font l'inverse. Les vignerons m'envoient des bouteilles. / Je suis le seul météorologue fiable du pays. À l'envers, mais fiable. # Les vignerons font l'inverse de ce qu'il dit, et le remercient.
+e Comment préparez-vous vos bulletins ? > Je regarde les cartes, les satellites, les isobares. Puis je regarde par la fenêtre, et je n'y crois pas. / Ce matin, il pleuvait sur ma manche. J'ai dit : « erreur de mesure ». # Quand il pleut sur sa manche, il appelle ça une erreur de mesure.
+e! Vous est-il arrivé de tomber juste ? > Une fois. Un quatorze juillet. J'ai vu l'orage, j'en étais sûr. Et j'ai annoncé le soleil. / Les enfants avaient déjà leurs lampions, vous comprenez. Je n'ai pas pu. Ne me trahissez pas. # A vu venir un orage, et a menti pour ne pas gâcher un quatorze juillet. ~ a menti sur un orage, pour ne pas gâcher le quatorze juillet des enfants.
+?2 Que feriez-vous d'un parapluie qui ne s'ouvre que par beau temps ?
+- ombre +2 « Une ombrelle, monsieur. » > Une ombrelle ! Onze ans que j'accuse le parapluie, et il avait une vocation.
+- cadeau +1 « Un cadeau. Pour quelqu'un que je n'aime pas. » > J'en ai déjà offert neuf. Je croyais être gentil.
+- sceptre +2 « Un sceptre. » > Oh. Attendez, je me redresse. Oui. Oui ! On me regarde déjà autrement.
+r ombre Mon ombrelle fait sensation. Il pleut dedans, mais avec élégance.
+r cadeau J'ai offert le dixième parapluie, après notre conversation. À vous. Vous ne l'avez pas reçu ? Tant mieux.
+r sceptre Je présente la météo avec mon sceptre, maintenant. Personne n'ose me demander s'il pleut.
+v raymonde Madame Treille vendange le jour où je dis de ne pas vendanger. Meilleur millésime du siècle. Elle m'a embrassé.
+v mireille Madame Potin répète mes bulletins. Elle ajoute un ouragan, pour l'ambiance. L'ouragan est venu, une fois.
+v felicie Félicie Lagrimpe m'a téléphoné du haut de sa paroi. Sous l'averse. J'ai cru que c'était l'enthousiasme.
+s raymonde Madame Treille me l'a dit, un verre à la main. Moi, je tenais l'autre.
+s mireille C'est Madame Potin. Fiabilité : supérieure à la mienne. Ce n'est pas un compliment.
+s felicie Félicie Lagrimpe l'a vu d'en haut. Elle voit tout, là-haut. Surtout les nuages que je n'ai pas vus.
+f chute On signale une chute de roi, en milieu de journée, avec rebonds. J'avais annoncé « stable ».
+f sommet Vous êtes monté si haut ! Et le ciel, de près, il est comment ? Il a parlé de moi ?
+f clovis Fin de la vague de Clovis ! Je l'avais prévue pour encore dix ans. J'étais donc tranquille.
+f malaise Pression en chute libre, puis perte de connaissance. Il faut manger, monsieur. Ou pas. Ne m'écoutez pas.
+f deguisement On me rapporte des changements de tenue rapides et imprévisibles. Vous êtes un vrai mois de mars.
+f theatre Tonnerre d'applaudissements au Grand Théâtre ! J'avais dit « averse de tomates ». Pardon.
+g+ Mon après-midi s'ensoleille ! Ne le répétez pas, il risquerait de pleuvoir.
+g= Merci. Je prévois d'en avoir l'usage. Donc jamais.
+g- Oh. Une petite perturbation. Elle passera. Reprenez-la, elle passera plus vite.
+gm Votre cadeau est sur mon balcon, à côté du thermomètre. Il donne une meilleure température que lui.
+t Il est tombé quelque chose sur notre amitié, monsieur. De la taille d'une balle de golf.
+p C'est dégagé. Et je vous le dis sans regarder les cartes.
+h lunettes Des lunettes de soleil ! Vous me faites confiance ? Vous ? Oh, asseyez-vous, je suis bouleversé.
+m pluie Ce que vous sentez là, c'est du soleil liquide. C'est très rare.
+m soleil Je ne comprends pas ce ciel bleu. J'ai tout vérifié. Il ne devrait pas être là, il va avoir des ennuis.
+z manger:quernon Prenez ces chocolats. On m'en envoie pour me remercier de mes erreurs. J'en reçois beaucoup.
+z2 Encore des chocolats ! J'ai annoncé une tempête pour la communion d'un petit. Grand soleil. Quelle famille charmante.
+c raymonde Dites à Madame Treille : gel sévère cette nuit. Ne sortez rien, couvrez tout. J'en suis certain. = « Balthazar annonce un gel sévère. Il en est certain. » > Certain ? Alors je sors les transats ! / Dites-lui merci, et que je lui mets six bouteilles de côté. Une par degré. < Six ? Il fera donc très doux. Je suis content pour elle. J'ai mis mes moufles.
+w Vos déclarations sont contradictoires : beau ici, orage là-bas. Voyons, monsieur, c'est mon métier.
+tr Des mamans m'arrêtent dans la rue, pour le quatorze juillet. Elles m'embrassent. Je suis trempé. Vous n'auriez pas dû. Merci.
+cf Personne ne m'a reparlé de cet orage. Vous êtes la seule chose stable de mon année.
+sr Un avis de tempête, dites-moi ! Je le garde. De toute façon, si je l'annonce, personne n'y croira.
+ni Vous dites que non. D'après mon expérience, quand on est aussi sûr de soi, il pleut.
+av Ah, c'était vous. J'aurais parié sur quelqu'un d'autre. J'aurais dû me méfier de mon pari.
+fl « Votre conviction réchauffe l'atmosphère. » > De deux degrés, oui ! Enfin, je l'ai lu dans un de mes bulletins.
+tq « Rappelez-moi de prendre un manteau quand vous dites beau. » > C'est noté ! Un manteau, une pelle, et si je dis « canicule », des chaînes pour les pneus.
+d Au revoir ! Ça va se lever ! Ne sortez pas. / Je vous laisse, j'ai rendez-vous avec une éclaircie, et je ne sais pas où. / Bonne soirée ! Elle sera bonne, sauf si je l'ai dit.
+o mireille Et demain, Monsieur Zénith ? / Splendide ! Rentrez le linge.
+o mireille Et dans l'immeuble, on annonce quoi ? / Un divorce au deuxième, des éclaircies au troisième.
+
+@theodule | Théodule Pincemaille | Théodule | le vieux monsieur au haut-de-forme | H
+voix M4 1.10 0.84
+lieux saint_aubin:150 cathedrale:140 mairie:130 foch:140
+heures jour
+traits bavard 1 rancune 6 coeur 6 mefiance 9 humour 6
+aime quignon ecu pissenlit canette
+deteste bouquet couronne_fleurs lunettes
+bio Rentier. Économise l'argent, la lumière et les mots.
+lien violette 4 sa voisine poétesse, elle dépense tout en adjectifs
+lien cornelius 2 son notaire, facturé à la minute, donc vu rarement
+lien leontine -2 une brocanteuse, il marchande, elle étiquette
+1 Combien, l'armure ? Non. Trop cher.
+? Métier ?
+- roi 0 « Roi. » > Dépenses de bouche. Mauvais placement.
+- acteur -1 « Comédien. » > Ne me demandez rien.
+- perdu +2 « Aucun. Et plus un sou. » > Enfin une conversation honnête.
+n Pincemaille. Théodule. Le prénom, c'est en supplément.
+r roi Toujours roi ? Et ça rapporte ?
+r acteur Vous avez joué ? Payant ? Alors je n'ai pas vu.
+r perdu Toujours pas un sou ? Bravo. Ne changez rien.
+b Bonjour. Le premier est gratuit. / Vous. Court. / J'écoute. Sans engagement.
+a Asseyez-vous. C'est un banc public, profitez-en. / Mon ami. Voilà. Deux mots, et je ne les regrette pas.
+x Non.
+e Comment devient-on aussi économe ? > On commence par ne pas répondre. / … Le reste, c'est de l'entraînement. # Économe. Commence par ne pas répondre.
+e On dit que vous comptez vos pas. > Huit cents par jour. Au-delà, c'est la semelle qui paie. / Je marche à côté de mes chaussures, le dimanche. # Huit cents pas par jour. Le dimanche, pieds nus.
+e Avez-vous jamais fait une folie ? > Une fois. Un éclair au café. Mille neuf cent soixante-dix-huit. / J'en ai mangé la moitié. L'autre est au coffre. # A acheté un éclair au café en mille neuf cent soixante-dix-huit. Il lui en reste.
+e! On murmure qu'un inconnu paie la cantine de l'école. > … On murmure. / Un gosse, ça mange. Ça ne rapporte rien, et ça mange. Si vous parlez, je nie. Et je vous facture. # C'est lui qui paie la cantine de l'école. En secret. ~ paie en secret la cantine des enfants de l'école.
+?2 Trouvé une pièce par terre. On fait quoi ?
+- garder +1 « On la garde. » > Évidemment. On la remercie aussi. C'est gratuit.
+- rendre 0 « On cherche à qui elle est. » > J'ai cherché. Deux minutes. J'ai mis mes lunettes d'un seul œil.
+- donner +2 « On la donne à plus pauvre. » > … Je connais quelqu'un qui fait ça. Un imbécile. Je le vois tous les matins, en me rasant.
+r garder La pièce. Je l'ai gardée, comme vous disiez. Je lui ai trouvé une sœur.
+r rendre Le propriétaire de la pièce, je l'ai retrouvé. C'était moi. Poche trouée.
+r donner La pièce est partie. Un petit, devant l'école. Il a acheté des billes. C'est du gaspillage. Il riait.
+v violette Violette Soupir parle en vers. Quatre pieds de trop, chaque fois. Je l'écoute quand même. Un peu.
+v cornelius Maître Virgule prend trois cents euros la page. Mon testament fait une ligne.
+v leontine Grenier. Elle m'a vendu une boîte vide. J'ai négocié le vide.
+s violette La poétesse. Elle l'a mis en sonnet. J'ai résumé.
+s cornelius Mon notaire. J'ai raccroché avant la deuxième minute.
+s leontine Madame Grenier. Trois euros, l'information. J'ai lu l'étiquette de loin.
+f impot Un impôt au coin de la rue. Pas de guichet, pas de timbre. Efficace.
+f aumone Vous mendiez avec une couronne en or. Vendez la couronne. Mendiez après.
+f vol Une épée, sans payer. Moralement, non. Comptablement… passons.
+f poubelle Les poubelles. Bon coin, derrière le marché. Je n'ai rien dit.
+f cadeau Vous offrez des choses. Aux gens. Pour rien. Vous êtes suivi par quelqu'un ?
+f papiers Des papiers en règle. Combien ? … Gratuit ? Où est le piège ?
+g+ C'est pour moi ? … Bon. … Bon. Merci. Voilà. C'était un gros mot, chez nous.
+g= Ça se revend ?
+g- Ça ne sert à rien, et il faut l'arroser.
+gm Votre truc. Je l'ai toujours. Je ne l'ai pas vendu. On m'en a proposé deux euros.
+t Vous me devez des excuses. Avec les intérêts.
+p Soldé. N'y revenez pas.
+h couronne_galette Carton. Bien. Voilà un roi raisonnable.
+m nuit Il fait noir. C'est gratuit, et personne n'en profite.
+z argent Prenez. Ne dites rien. Ce n'est pas un don, c'est… une erreur de caisse.
+z2 Encore une erreur de caisse. Je vieillis.
+c violette Dites à la poétesse qu'elle laisse sa lampe allumée la nuit. Ça m'éclaire. Qu'elle continue. = « Votre lampe éclaire Monsieur Pincemaille, la nuit. Il en est content. » > Ma lampe ? Il lit donc, à ma lumière, de l'autre côté de la cour ? / Dites-lui que je veillerai plus tard. J'ai toujours rêvé d'être un phare. < Un phare. Elle a dit ça. … C'est joli. Ne lui répétez pas que j'ai dit « joli ».
+w Deux versions. J'en paie une. Laquelle ?
+tr Toute l'école m'a dit bonjour. Trois cents bonjours. J'ai dû répondre. Je suis ruiné.
+cf Rien n'a coûté. Rien n'a fui. Vous êtes un bon placement.
+sr Je n'ai rien entendu. L'oreille, c'est en option.
+ni « Pas moi. » Deux mots. Bien. Faux, mais bien.
+av Un oui. Net. Ça m'épargne une enquête.
+fl « Votre chapeau est magnifique, monsieur. » > Il était à mon père. Et à son père. On fait durer.
+tq « Un sourire, c'est combien ? » > Pour vous ? Hors de prix. … Voilà. Ne le perdez pas.
+d Bonsoir. Bonjour. Je les fais ensemble. / Au revoir. C'est assez. / Je rentre. La marche arrière use moins.
+o violette Il fait beau. / « Il fait beau » ! Trois mots ! Théodule, vous êtes en pleine folie.
+o cornelius Vous facturez, là ? / La minute vient de finir. Voulez-vous la suivante ?
+o leontine Un euro. / Il coûte trente, Monsieur Pincemaille. Et c'est mon chapeau.
+
+@violette | Violette Soupir | Violette | la dame au long manteau violet | F
+voix F1+F2 1.20 0.96
+lieux beaurepaire:170 maine:160 doutre:160 lices:130
+heures tout
+traits bavard 6 rancune 4 coeur 8 mefiance 3 humour 5
+aime bouquet livre couronne_fleurs cafe
+deteste chips gps epee
+bio Poétesse. Cherche depuis neuf ans une rime à « Angers ».
+lien theodule 4 son voisin, l'homme le plus bref du monde
+lien fleuriste 6 sa fleuriste, elle lui garde les roses fanées
+lien igor 5 un baryton, il souffre en musique, elle en silence
+lien souffleur 4 le souffleur, il lui rend les mots qu'elle perd
+1 Ô chevalier de fer, au regard de… de… Vous avez les yeux de quelle couleur ? Ça ne rime avec rien.
+? Vous venez d'où, sombre inconnu ? Attention, il me faut un mot de trois syllabes.
+- roi +2 « D'un royaume… Sicile. » > Si-ci-le ! Fragile, exil, asile ! Oh, vous êtes une mine !
+- acteur +1 « Du théâtre. » > Théâtre… verdâtre, marâtre. C'est un départ. C'est un mauvais départ.
+- perdu +2 « D'autrefois. » > Autrefois… J'ai froid. Ne bougez plus, je le tiens, ce vers. Il s'en va. Il est parti.
+n Violette Soupir. Prononcez-le en regardant ailleurs, c'est mieux.
+r roi Votre royaume m'a donné onze vers. J'en ai gardé un. J'ai rayé le royaume.
+r acteur « Théâtre, verdâtre. » J'ai présenté ça à un concours. J'ai fini derrière un monsieur qui faisait des mots croisés.
+r perdu « Autrefois », m'aviez-vous répondu. Je l'ai écrit sur ma fenêtre, avec le doigt. Il a plu. C'était encore mieux.
+b Oh… Vous arrivez au milieu d'une strophe. Marchez sur la pointe des vers. / Bonjour, ombre d'acier. Je vous dis « ombre », il est onze heures, mais laissez-moi faire. / Vous avez un air tragique, ce matin. Gardez-le, je prends mon carnet.
+a Mon cher désastre ! Venez, le ciel est bas, tout va très bien. / Vous voilà enfin. J'étais en train d'être mélancolique toute seule, c'est moins drôle.
+x Mon silence, monsieur, compte douze pieds.
+e Qu'écrivez-vous, en ce moment ? > Un grand poème sur la ville. Il commence par « Angers ». Et depuis neuf ans, il s'y arrête. / Rien ne rime avec Angers. « Danger », disent les gens. Les gens, monsieur, n'ont pas de cœur. # Cherche depuis neuf ans une rime à « Angers ».
+e N'avez-vous rien publié ? > Un recueil : « Les Automnes de janvier ». Un seul lecteur m'a écrit. Il voulait savoir si c'était un livre de jardinage. / Il a suivi mes conseils. Ses tomates sont mortes en beauté. # Son recueil a été pris pour un livre de jardinage.
+e De quoi vivez-vous donc ? > J'écris les cartes d'anniversaire. « Bon anniversaire, Jean-Marc. » On m'a rendu la première version. / Elle faisait six pages. Jean-Marc mourait à la quatrième. # Écrit des cartes d'anniversaire. Jean-Marc mourait à la quatrième page.
+e! Êtes-vous vraiment si triste que cela ? > … Pas du tout. Je dors bien. J'adore les gaufres. Hier, j'ai ri d'un chien qui portait un bonnet. / Mais qui voudrait lire une poétesse qui aime les gaufres ? Silence, je vous en supplie. # Elle est très heureuse, et adore les gaufres. ~ est parfaitement heureuse, et mange des gaufres en cachette.
+?2 Il me manque un mot. « La Maine coule, et mon cœur… »
+- deborde +1 « … déborde. Tous les hivers. » > Tous les hivers ! Avec la voie sur berge fermée. C'est bouleversant de réalisme.
+- flotte +2 « … flotte, à côté d'un bidon. » > Le bidon ! Oh, le bidon ! Neuf ans que j'évite le bidon, et tout était là.
+- nage 0 « … prend des cours de natation. » > Vous vous moquez. Mais c'est un alexandrin, ou presque. Je suis furieuse, je le garde.
+r deborde Mon cœur déborde tous les hivers, comme vous l'aviez dit. La mairie m'a écrit. C'est une lettre type.
+r flotte Le poème du bidon est fini. J'ai pleuré. Le pêcheur aussi. Il connaissait le bidon.
+r nage Mon cœur prend des cours de natation, par votre faute. Il en est au dos crawlé. C'est très demandé.
+v theodule Monsieur Pincemaille m'a dit « Mouais », hier. Dans sa bouche, c'est une épopée.
+v fleuriste Capucine me donne ses fleurs mortes. Nous nous comprenons. Elles, un peu moins.
+v igor Igor chante la douleur. On entend surtout la douleur.
+v souffleur Firmin me souffle les mots que j'oublie. Hier, il m'a soufflé « facture ». Ce n'était pas pour le poème.
+s theodule Mon voisin me l'a révélé, en un mot. Je n'ose imaginer ce que cela lui a coûté.
+s fleuriste Une rose me l'a dit. Enfin, Capucine, mais elle tenait la rose.
+s igor Igor me l'a chanté. Trois fois le même mot. J'ai fini par comprendre « lave-vaisselle ». J'ai dû me tromper.
+s souffleur C'est Firmin qui me l'a soufflé. Il souffle bien, il ne sait plus parler autrement.
+f theatre On m'a dit que vous étiez sur scène, seul, sous la lumière, avec votre légende. J'ai été jalouse de la lumière.
+f chute Vous êtes tombé du ciel, dit-on. Comme Icare. Avec un bruit de casserole.
+f malaise Évanoui, au crépuscule, sur le pavé ! Oh, la chance ! Quelle position, le bras ?
+f coup Vous avez frappé un homme. La main se lève, le jour s'éteint… C'est affreux. J'ai la deuxième strophe.
+f facteur Vous portez les mots d'un cœur à l'autre. C'est ce que je fais. Mais les vôtres arrivent.
+f detrousse On vous a dépouillé dans une ruelle. Que reste-t-il à un roi sans sa bourse ? Quatre strophes, minimum.
+g+ Oh… Je le presserai entre deux pages, et je le retrouverai dans dix ans, en pleurant. Quelle joie.
+g= C'est curieux, froid, inutile. C'est presque un poème.
+g- Non. Pas ça. Même la nuit, même avec un rayon de lune dessus, non.
+gm J'ai écrit une ode à votre cadeau. Elle est plus longue que lui.
+t Vous avez marché sur mon âme. Avec des semelles de fer. J'ai tout noté.
+p Je vous pardonne. À regret : la rancune me donnait de si beaux adjectifs.
+h couronne_fleurs Des fleurs sur ce front de guerrier ! Ne parlez plus jamais, et restez comme ça.
+m pluie Écoutez… Elle pleure pour nous, la gouttière. Et puis elle fuit, aussi, il faudrait appeler quelqu'un.
+m soir Le soir tombe. Personne ne se baisse jamais pour le ramasser.
+z manger:quernon Prenez ces chocolats. Bleus. Je les avais achetés pour la rime. « Quernon, prénom. » C'est faible, mais ça nourrit.
+z2 Encore du bleu à croquer. Vous étiez si pâle, j'ai cru que c'était une métaphore.
+c souffleur Demandez à Firmin s'il n'a pas une rime à « Angers ». Tout bas. Qu'il cherche dans les vieilles pièces. = « Violette cherche une rime à Angers. » > Angers… Il y en a une, dans une pièce de dix-huit cent douze. « Ranger. » On l'a sifflée. / Dites-lui qu'elle peut la prendre. Moi, je la garde au chaud depuis trente ans, pour quelqu'un comme elle. < « Ranger » ! C'est horrible. C'est d'une banalité… Il l'a gardée trente ans pour moi ? C'est le plus beau mot du monde.
+w Vous avez deux visages, et ils ne riment pas entre eux.
+tr On m'a crié « Alors, elle est bonne, la gaufre ? » en plein récital. Ma carrière est couverte de sucre glace.
+cf Personne ne sait, pour les gaufres. Vous portez ma joie comme on porte un cercueil : sans un mot.
+sr Oh ! Taisez-vous. Attendez, mon crayon. Taisez-vous lentement.
+ni « Ce n'est pas moi. » Cinq syllabes. Le mensonge est toujours bref.
+av Vous avouez. Et le vent se lève. Vous l'aviez commandé, ce vent ?
+fl « Vos silences ont plus de style que mes discours. » > Oh… Continuez. Mais avec un regret dans la voix.
+tq « Et avec “ oranger ”, ça ne rime pas ? » > Ne dites pas ce mot. J'ai eu un oranger, une fois. Il allait très bien. C'était insupportable.
+d Adieu. Ou à jeudi, je ne sais pas ce qui rime le mieux. / Je m'éloigne. Regardez-moi m'éloigner, s'il vous plaît. / Partez sans vous retourner. C'est pour le poème.
+o igor Vous souffrez aussi, Igor ? / Igor a une angine. C'est presque pareil.
+o theodule Dites-moi un mot doux, Théodule. Un seul. / Soldes.
+
+@igor | Igor Trémolo | Igor | le monsieur à l'écharpe rouge | H
+voix M1+M5 1.08 0.76
+lieux theatre:140 ralliement:150 foch:140
+heures tout
+traits bavard 7 rancune 6 coeur 5 mefiance 3 humour 4
+aime echarpe bouquet cafe quernon
+deteste autoradio nez_rouge limonade
+bio Baryton. Parle de lui à la troisième personne, par respect.
+lien directeur 3 le directeur du théâtre, il lui promet un rôle depuis six ans
+lien barnabe 4 un tuba, il couvre ses fausses notes
+lien violette 5 une poétesse, elle pleure en rythme
+lien karim 2 un livreur, il lui apporte du miel en huit minutes
+1 Igor s'arrête. Igor vous voit. Igor ne chantera pas, n'insistez pas.
+? Vous avez un coffre magnifique. En acier, mais magnifique. Quel est votre emploi ?
+- roi +1 « Roi. Je suis les rois, dans tous les opéras. » > Igor a joué onze rois. Tous mourants. Vous, vous tenez debout, c'est un choix de mise en scène.
+- acteur 0 « Comédien. » > Ah. Vous parlez, sur scène. Sans musique. Comme les gens. Igor vous plaint.
+- perdu +1 « Doublure, sans doute. De moi-même. » > Doublure ! Igor connaît. Igor a doublé un arbre. L'arbre n'est jamais tombé malade.
+n Igor Trémolo. Baryton. Vous pouvez dire « Igor ». Igor le dit bien, lui.
+r roi Igor a étudié votre démarche de roi. Il l'a mise dans son Philippe Deux. On lui a demandé s'il boitait.
+r acteur Igor a essayé de parler sans chanter, pour vous comprendre. Au marché. Il a obtenu un poireau.
+r perdu Toujours doublure de vous-même ? Igor vous envoie du courage, en fa.
+b Igor vous salue. Il baisse la tête. Il la relève. Voilà. / Parlez moins fort que lui, je vous prie. C'est tout ce qu'Igor demande. / Igor a mal dormi. Le monde entier le sentira ce soir.
+a Mon ami ! Igor ouvre les bras. Entrez dans l'opéra ! / Igor pensait à vous, dans son bain. Il chantait. Le voisin a pleuré, ou tapé.
+x Igor ne voit personne.
+e Pourquoi parler de vous comme d'un autre ? > Igor a essayé « je ». C'était petit. On ne remplissait pas la salle, avec « je ». / Et puis, quand Igor rate une note, ce n'est pas moi. C'est lui. # Dit « Igor » pour que ce ne soit pas lui qui rate la note.
+e Quel fut votre plus grand triomphe ? > Milan ! Igor y a chanté. Dans la gare. Il cherchait son quai. Une dame a donné deux euros. / Igor les a gardés. Ils sont encadrés. L'un des deux est faux, mais l'émotion était vraie. # A chanté à Milan. Dans la gare. Deux euros, encadrés.
+e Et pourquoi ne chantez-vous pas aujourd'hui ? > Un courant d'air. Mille neuf cent quatre-vingt-dix-huit. Depuis, Igor ménage l'instrument. / Un baryton qui ne chante pas ne peut pas décevoir. C'est très demandé. # Ne chante plus depuis un courant d'air, en mille neuf cent quatre-vingt-dix-huit.
+e! Qu'arrive-t-il, si vous chantez ? > … Igor chante juste. Seulement dans la cuisine. Seulement des berceuses. / Le petit de la voisine ne s'endort pas sans lui. Si ça se sait, on attendra Igor partout. Il a peur, Igor. Moi aussi. # Chante des berceuses parfaites, dans sa cuisine, pour un bébé. ~ chante des berceuses au bébé de sa voisine, à travers le mur de la cuisine.
+?2 Igor hésite. Pour son grand retour, il devrait mourir de quoi, sur scène ?
+- amour +1 « D'amour. C'est toujours élégant. » > D'amour… En combien de minutes ? Igor voit bien vingt-cinq.
+- poison +1 « D'un vin suspect. Ça laisse le temps de chanter. » > Exact ! On titube, on s'accroche au rideau. Igor adore le rideau.
+- vieillesse +3 « De vieillesse. Très tard. Et entouré. » > … Personne n'a jamais proposé ça à Igor. Il faudrait beaucoup de chaises. Et un petit, qui dort.
+r amour Igor a répété la mort d'amour. Trente-deux minutes. La concierge a fini par lui dire qu'elle l'aimait aussi.
+r poison Igor est mort trois fois ce matin, avec le rideau de la douche. Le rideau n'a pas survécu.
+r vieillesse Igor a commandé douze chaises, pour mourir vieux. Il s'assoit sur l'une ou l'autre, en attendant. C'est doux.
+v directeur Monsieur Rideau dit à Igor : « Bientôt. » C'est un très beau mot. Il tient la note depuis six ans.
+v barnabe Barnabé joue trop fort. Dieu le bénisse. Personne n'entend où Igor respire.
+v violette Violette écrit des livrets pour Igor. Tout le monde meurt à la première page. Après, c'est long.
+v karim Le jeune Karim apporte le miel d'Igor en huit minutes. Igor met plus longtemps à dire « merci ».
+s directeur Monsieur Rideau l'a confié à Igor, dans le couloir. L'acoustique y est très bavarde.
+s barnabe Barnabé l'a joué. Igor a reconnu votre nom, au milieu, entre deux canards.
+s violette Violette l'a pleuré sur l'épaule d'Igor. Il a tout reconstitué, d'après les taches.
+s karim Le petit livreur l'a crié sans descendre de vélo. Igor n'a eu que la fin, mais quelle fin.
+f theatre Vous avez chanté au Grand Théâtre avant Igor. Il ne vous en veut pas. Il est simplement allongé.
+f clovis Clovis Click a fait une vidéo sur Igor, une fois. « Le monsieur qui tousse. » Vous l'avez vengé.
+f coup Vous avez frappé un homme sur un temps faible. Igor a de la peine pour l'homme, et pour le tempo.
+f chute Vous êtes tombé de plusieurs étages. Quelle sortie ! Il manquait les cymbales.
+f deguisement On dit que vous changez de costume entre deux rues. Igor aussi, mais il a une loge et trois dames.
+f ecorcheurs Vous avez affronté une bande entière, dans la nuit ! Igor voit ça. Acte deux. Il fait le chœur à lui seul.
+g+ Un présent ! Pour Igor ! Il a les larmes aux yeux. L'un après l'autre, comme à la Scala.
+g= Igor remercie le public. Il est peu nombreux, mais il est généreux.
+g- Qu'on retire cet objet de la loge d'Igor. Qu'on trouve aussi une loge.
+gm Votre cadeau assiste à toutes les répétitions. Il est très bon public. Il n'a jamais toussé.
+t Vous avez blessé Igor. Il a tenu un la bémol toute la nuit. C'était de rage.
+p Igor pardonne. Lentement. Avec un geste du bras. Regardez le bras.
+h echarpe Une écharpe ! Vous protégez l'instrument ! Et moi qui… et Igor qui vous croyait un amateur.
+m nuit La nuit, la voix d'Igor descend. On l'a retrouvée une fois à la cave.
+m pluie De l'humidité ! Malheureux ! Ne respirez pas, vous allez abîmer Igor.
+z manger:sandwich Igor vous donne son sandwich d'entracte. Il n'y a pas d'entracte. Il n'y a pas de spectacle. Mangez.
+z2 Encore ce teint de troisième acte ! Tenez, mangez. Ne mourez pas avant Igor, ce serait lui voler la scène.
+c directeur Dites à Monsieur Rideau qu'Igor est prêt. Qu'il est même prêt depuis longtemps. Et qu'il a une chaise. = « Igor est prêt. Il a même une chaise. » > Prêt ? Quel malheur. / Dites-lui « bientôt ». Non. Dites-lui… dites-lui que j'ai un petit rôle. Un grand-père, qui s'endort. < Un grand-père ? Qui s'endort ? Sans mourir ? … Igor accepte. J'accepte.
+w Vous chantez deux airs à la fois. Seul Mozart avait le droit.
+tr Cinq mamans ont sonné chez Igor, avec cinq bébés. À vingt heures. Il les a tous endormis. Il vous maudit très doucement.
+cf Personne n'a parlé de la cuisine d'Igor. Vous connaissez donc le silence. C'est la note la plus difficile.
+sr Oh ! Quelle révélation ! Igor porte la main à son front. Il en redemande.
+ni « Ce n'est pas moi. » Igor connaît cet air. Il se termine toujours mal, au quatrième acte.
+av Vous l'avouez d'une voix claire, bien placée. Igor est choqué, mais il applaudit.
+fl « Même quand vous vous taisez, on vous écoute. » > C'est vrai. Igor a longtemps travaillé son silence. Il est de l'école italienne.
+tq « Et Igor, il paie son café, d'habitude ? » > Igor est au-dessus de ça. C'est moi qui paie. Je lui en ai déjà parlé.
+d Igor sort côté jardin. / Ne raccompagnez pas Igor. Il reviendra saluer. / Rideau ! … Rien ne descend. Bon. Igor marche, donc.
+o directeur Bientôt ? / Bientôt, Igor. Bientôt.
+o barnabe Pourriez-vous couvrir mon contre-ut, maestro ? / Je peux couvrir l'immeuble, si ça vous aide.
+o karim Chantez-vous, jeune homme ? / Dans les descentes, oui. C'est plutôt un cri.
+o violette Vos vers m'ont fait pleurer, Violette. / C'est la rime en « oignon », Igor. J'y ai passé l'hiver.

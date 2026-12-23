@@ -3,12 +3,18 @@ extends Node
 ## Tous les sons sont fabriqués par outils/sons/fabriquer_sons.py (synthèse, donc libres de droits).
 ## Les voix enregistrées, quand elles existent, sont dans sons/voix/<empreinte>.ogg, où l'empreinte
 ## vient du nom du personnage et de sa réplique (voir empreinte()). Sinon le personnage « babille ».
+## Les habitants, eux, ont trop à dire pour un fichier par phrase : chacun a sa bande, sons/gens/<habitant>.ogg, et
+## sons/gens/index.json dit où commence chaque réplique (outils/voix/fabriquer_gens.py).
 ## Touche F4 : couper ou remettre le son. La force de chaque sorte de son se règle dans le menu « Réglages ».
 
 const Relief := preload("res://scripts/relief.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Qualite := preload("res://scripts/qualite.gd")
+const Repliques := preload("res://scripts/repliques.gd")
 const DOSSIER := "res://sons/"
+const INDEX_DES_BANDES := "res://sons/gens/index.json"
+## Combien de bandes on garde en mémoire : elles pèsent un mégaoctet chacune.
+const BANDES_GARDEES := 3
 const BUS := {"Musique": -11.0, "Bruits": -5.0, "Voix": -1.0}
 ## Voix de babil (grave, moyen, aigu, tres_aigu) et hauteur pour chaque personnage.
 const TIMBRES := {
@@ -54,6 +60,9 @@ var _dedans := ""
 var _pigeon := 12.0
 var _parole := false
 var _a_dire := []                                          # répliques d'une annonce, à dire à la suite
+var _index := {}                                           # habitant -> { marque : [début, durée] }, en centièmes de seconde
+var _bandes := {}                                          # habitant -> sa bande, la dernière servie à la fin
+var _jusqu_a := 0.0                                        # où s'arrête, sur la bande, la réplique en cours
 var _replique := RegEx.create_from_string("^([^«»:]+) : « (.+) »")   # la même que dans fabriquer_voix.py
 var _qui := ""                          # celui qui parle en ce moment
 var _bouche := Vector2.ZERO             # son ouverture et sa rondeur
@@ -245,11 +254,18 @@ static func empreinte(qui: String, texte: String) -> String:
 
 
 ## Une réplique commence : sa voix enregistrée si elle existe, sinon un babil au timbre du personnage.
-## `babil` faux pour la voix off : rien plutôt qu'un babil.
-static func dire(qui: String, texte: String, babil := true) -> void:
+## `babil` faux pour la voix off : rien plutôt qu'un babil. `bande` : l'habitant qui parle, s'il a la sienne.
+static func dire(qui: String, texte: String, babil := true, bande := "") -> void:
 	if instance:
 		instance._a_dire.clear()
-		instance._dire(qui, texte, babil)
+		instance._dire(qui, texte, babil, bande)
+
+
+## Plusieurs répliques, l'une après l'autre : [[nom, texte, bande]…].
+static func dire_a_la_suite(lignes: Array) -> void:
+	if instance:
+		instance._a_dire = lignes
+		instance._ligne_suivante()
 
 
 ## Une voix se fait-elle entendre ?
@@ -261,6 +277,7 @@ static func taire() -> void:
 	if instance:
 		instance._a_dire.clear()
 		instance._voix.stop()
+		instance._jusqu_a = 0.0
 		instance._babil_reste = 0.0
 
 
@@ -286,16 +303,46 @@ func _dire_annonce(phrase: String) -> void:
 func _ligne_suivante() -> void:
 	if not _a_dire.is_empty():
 		var l: Array = _a_dire.pop_front()
-		_dire(l[0], l[1], false)
+		_dire(l[0], l[1], false, l[2] if l.size() > 2 else "")
 
 
-func _dire(qui: String, texte: String, babil: bool) -> void:
+## Un habitant a-t-il cette phrase sur sa bande ? Si oui, il la dit.
+func _dire_sur_bande(qui: String, texte: String) -> bool:
+	if _index.is_empty():
+		var lu: Variant = JSON.parse_string(FileAccess.get_file_as_string(INDEX_DES_BANDES)) if FileAccess.file_exists(INDEX_DES_BANDES) else null
+		_index = lu if lu is Dictionary else {"": {}}
+	var ou: Variant = (_index.get(qui, {}) as Dictionary).get(Repliques.marque(texte))
+	if ou == null:
+		return false
+	var bande: AudioStream = _bandes.get(qui)
+	_bandes.erase(qui)
+	if bande == null:
+		bande = load("res://sons/gens/%s.ogg" % qui) as AudioStream
+		if bande == null:
+			return false
+		if _bandes.size() >= BANDES_GARDEES:
+			_bandes.erase(_bandes.keys()[0])
+	_bandes[qui] = bande
+	_voix.stream = bande
+	_voix.pitch_scale = 1.0
+	_voix.volume_db = 0.0
+	_voix.play(float(ou[0]) / 100.0)
+	_jusqu_a = float(ou[0] + ou[1]) / 100.0
+	return true
+
+
+func _dire(qui: String, texte: String, babil: bool, bande := "") -> void:
 	# Une ligne vide (choix de réponse, sous-titre effacé) laisse finir la phrase en cours.
 	if texte.strip_edges() == "" or texte == "…":
 		return
 	_voix.stop()
+	_jusqu_a = 0.0
 	_babil_reste = 0.0
 	_qui = qui
+	if bande != "" and _dire_sur_bande(bande, texte):
+		if bande == "pixel":
+			_jouer("pigeon_%d" % alea.randi_range(0, 2), -12.0, 1.1)
+		return
 	var enregistree := _son("voix/" + empreinte(qui, texte))
 	if enregistree:
 		_voix.stream = enregistree
@@ -416,6 +463,10 @@ func _process(delta: float) -> void:
 	var histoire := principal.get_node_or_null("Histoire")
 	_parole = histoire != null and histoire.get("dialogue") != null and bool(histoire.get("dialogue").get("ouvert"))
 	_fondre(delta)
+	if _jusqu_a > 0.0 and (not _voix.playing or _voix.get_playback_position() >= _jusqu_a):
+		_jusqu_a = 0.0       # la bande continue avec une autre phrase : on coupe dans le silence entre les deux
+		_voix.stop()
+		_ligne_suivante()
 	_babiller()
 	_articuler(delta)
 	_pas_du_roi(delta)

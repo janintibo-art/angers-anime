@@ -9,6 +9,8 @@ const Sons := preload("res://scripts/sons.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Escalade := preload("res://scripts/escalade.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Repliques := preload("res://scripts/repliques.gd")
+const Rumeur := preload("res://scripts/rumeur.gd")
 ## Souffle gagné à chaque sommet, sur les 100 du départ.
 const PAR_SOMMET := 8.0
 ## Ce que coûte une chute : un peu d'énergie par mètre, jamais jusqu'au malaise.
@@ -16,6 +18,8 @@ const PAR_METRE := 0.9
 const CHUTE_AU_PLUS := 20.0
 ## Au-dessus de cette hauteur (m), René parle de la chute autrement.
 const TRES_HAUT := 16.0
+## Un muret ne fait parler personne.
+const ASSEZ_HAUT := 4.0
 
 var histoire: Node3D
 var joueur: CharacterBody3D
@@ -39,7 +43,7 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
 		set_process(false)
 		return
 	escalade.accroche.connect(_accroche)
-	escalade.perche.connect(func(_haut: float) -> void: _a_bras = true)
+	escalade.perche.connect(_perche)
 	escalade.tombe.connect(_tombe)
 	escalade.epuise.connect(func() -> void: _dire("epuise"))
 
@@ -104,6 +108,7 @@ func _gravir(nom: String) -> void:
 	escalade.capacite = 100.0 + PAR_SOMMET * combien()
 	escalade.souffle = escalade.capacite
 	Sons.jouer("jingle_objet", -5.0)
+	Rumeur.fait("sommet")
 	histoire.annoncer("%s, sommet %d sur %d : un peu plus de souffle\n%s" % [nom, combien(), liste().size(), String(liste()[nom]["mot"])], 8.0)
 	if combien() == liste().size() and not (histoire.drapeaux as Dictionary).has("sommets_finis"):
 		histoire.drapeaux["sommets_finis"] = true
@@ -123,8 +128,15 @@ func _accroche() -> void:
 		histoire.annoncer("%s\n%s" % [String(mots.get("prise", "")), _aide("aide")], 7.0)
 
 
+func _perche(haut: float) -> void:
+	_a_bras = true
+	if haut > ASSEZ_HAUT:
+		Rumeur.fait("grimpe")
+
+
 func _tombe(haut: float) -> void:
 	_a_bras = false
+	Rumeur.fait("chute")
 	if not histoire.survie.tranquille:
 		var perte := clampf((haut - Escalade.HAUTE_CHUTE) * PAR_METRE + 2.0, 2.0, CHUTE_AU_PLUS)
 		histoire.survie.energie = maxf(histoire.survie.energie - perte, minf(histoire.survie.energie, 5.0))
@@ -137,9 +149,7 @@ func _dire(sorte: String) -> void:
 	if l.is_empty() or _silence > 0.0 or not _au_calme():
 		return
 	_silence = 12.0
-	var rang := int((histoire.drapeaux as Dictionary).get("escalade." + sorte, 0))
-	histoire.drapeaux["escalade." + sorte] = rang + 1
-	histoire.annoncer(String(l[rang % l.size()]), 4.5)
+	histoire.annoncer(Repliques.tirer("escalade/" + sorte, l), 4.5)
 
 
 func _premiere_fois(sorte: String) -> void:

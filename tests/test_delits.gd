@@ -277,11 +277,9 @@ func _arrestation() -> void:
 	h.interieurs.entrer_direct(Guet.POSTE)
 	t._verifier(await _jusqu_a(func() -> bool: return h.dialogue.ouvert, 5.0) and g.niveau == 0, "se livrer au poste ne marche pas")
 	var energie: float = s.energie
+	# La Brigadière l'a déjà vu : elle passe les présentations.
 	h.dialogue.avancer(true)
-	h.dialogue.choisir(0)
-	h.dialogue.avancer(true)
-	h.dialogue.avancer(true)
-	t._verifier(h.dialogue._choix_de(h.dialogue.noeuds["e"]).size() == 2, "on propose de payer à un roi sans le sou")
+	t._verifier(h.dialogue._choix_de(h.dialogue.noeuds["b"]).size() == 2, "on propose de payer à un roi sans le sou")
 	await t._derouler(h, 0)
 	await _attendre(0.3)
 	t._verifier(s.larcin.delits == 0 and s.energie < energie - 20.0, "la corvée de képis ne compte pas")
@@ -346,7 +344,7 @@ func _combat() -> void:
 	t._verifier(await _jusqu_a(func() -> bool: return h.dialogue.ouvert, 20.0), "vaincu, le roi n'arrive pas au poste")
 	t._verifier(not b.en_garde and b.adversaires.is_empty(), "le combat continue au poste")
 	await t._derouler(h, 1)
-	t._verifier(s.equipement.interdit_ici(true) == String(s.donnees["armes"]["pas_ici_poings"]), "on boxe la Brigadière")
+	t._verifier(s.equipement.interdit_ici(true) == "pas_ici_poings", "on boxe la Brigadière")
 
 
 func _impot() -> void:
