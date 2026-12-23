@@ -90,6 +90,13 @@ GENS = {
                      ventre=0.5, carrure=0.7, iris=0x5A7A3A, oeil=[0.24, 0.20, -0.06, 0.42], teint=[0.6, 0.4, 0, 0.4], humeur="las"),
     "domitille": dict(peau=0xF5D2B4, haut=0xF6F0DC, bas=0xEDE6CE, cheveux=0xC88A3A, coupe="natte", chapeau="voile", accent=0xE8A83A, accent2=0xE6EAEE, motif=[4, 1, 0, 1], motif_a=0xC8A86A, sorte_col="sans", ample=0.8, enfumoir=0x8A4A2E, gants=0xE8A83A, bottes=0.30, chaussure=0x8A6A3A,
                       buste=0.5, carrure=0.2, iris=0x7A5A1E, oeil=[0.27, 0.27, -0.03, 0.42], teint=[0.5, 0.1, 0.7, 0], cils=0.7, humeur="gaie"),
+    # Sous la ville (outils/dessous/) : l'égoutière de la Régie des Profondeurs, le dernier fidèle de Mithra, le caviste.
+    "regine": dict(peau=0xF2C4A4, haut=0xF2C94C, bas=0xE8663C, cheveux=0xB8583A, coupe="natte", chapeau="casque_lampe", accent=0xF6F4EE, accent2=0x2F6F8F, motif=[10, 1, 0, 1], motif_a=0xE8663C, gants=0x3A3F4A, cle=0xB9C4D8, bottes=0.46, chaussure=0x3E7A5A,
+                   semelle=0x1E1A22, buste=0.8, ventre=0.5, carrure=0.8, jambes_larges=0.4, iris=0x3A7A5A, oeil=[0.27, 0.24, 0.02, 0.42], teint=[0.7, 0.3, 0.8, 0], cils=0.7, levres=0xB8483A, humeur="gaie"),
+    "taurin": dict(peau=0xE8B890, haut=0xEFE6D2, bas=0xE6DABF, cheveux=0xF2F0EC, sourcils=0xD8D4CC, coupe="chauve", chapeau="phrygien", accent=0xC0342C, accent2=0xE8B84A, sorte_col="sans", jupe=True, ourlet=0.34, plis=12, evase=0.5, echarpe=0xA83A2E,
+                   collants=0xE8B890, chaussure=0x8A5A32, semelle=0x5A3A22, barbe=0.26, moustache=True, canne=0x8A5A32, ample=0.8, carrure=0.3, iris=0x5A7A9A, oeil=[0.25, 0.23, -0.06, 0.42], teint=[0.4, 1.0, 0, 0]),
+    "celestin": dict(peau=0xF2C4A4, haut=0xF4F1E8, bas=0x4A3A44, cheveux=0x9A8A84, coupe="court", chapeau="beret", accent=0x26324E, tablier=0x7A4A2E, sorte_col="chemise", col=0xF4F1E8, bacchantes=True, bouteille=0x2E5A3A, tastevin=0xD8DEE8, ventre=1.2, carrure=0.9,
+                     chaussure=0x3A2A22, semelle=0x1E1A22, iris=0x6A4A2A, oeil=[0.24, 0.20, -0.03, 0.42], teint=[1.0, 0.5, 0.4, 0.3], humeur="gaie"),
 }
 # Chez lui, Barnabé pose Marcelle dans le bon fauteuil : le même homme, les bras vides.
 GENS["barnabe_libre"] = {cle: v for cle, v in GENS["barnabe"].items() if cle != "tuba"}

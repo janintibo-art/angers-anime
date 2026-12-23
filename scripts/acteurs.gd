@@ -28,6 +28,9 @@ const MANIES := {
 	"griotte": ["repos", ["regarder_autour", "regarder_autour", "col", "hausser"], 5.0],
 	"chauffeuse": ["bras_croises", ["regarder_autour", "mains_hanches"], 7.0],
 	"chef_gare": ["repos", ["regarder_autour", "col", "mains_hanches"], 6.0],
+	"gens_regine": ["mains_hanches", ["regarder_autour", "bras_croises", "tamponner"], 6.0],
+	"gens_taurin": ["repos", ["regarder_autour", "servir", "hausser"], 7.0],
+	"gens_celestin": ["repos", ["servir", "content", "regarder_autour"], 5.0],
 }
 ## Les mains de quelqu'un qui parle, quand la réplique ne demande rien de précis.
 const MAINS := ["parler", "expliquer", "parler", "parler", "mains_hanches", "expliquer"]

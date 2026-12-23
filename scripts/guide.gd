@@ -1,9 +1,11 @@
 extends Node3D
 ## Le guide : où aller, par quel moyen, et par quelles rues. Quand le roi demande « Me guider », une pelote de fil d'or roule
 ## devant lui et laisse son fil au sol ; elle l'attend, s'impatiente, et change d'avis s'il prend une autre rue. Sans
-## demande, rien ne s'affiche. Les conseils de Pixel et les phrases sont dans donnees/guide.json, les rues dans chemin.gd.
+## demande, rien ne s'affiche. Les conseils de Pixel et les phrases sont dans donnees/guide.json, les rues dans chemin.gd ;
+## sous la ville, la pelote suit les galeries (sentiers.gd) et mène d'elle-même à la bonne échelle, ou à la bonne plaque.
 
 const Chemin := preload("res://scripts/chemin.gd")
+const Sentiers := preload("res://scripts/sentiers.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Fils := preload("res://scripts/fils.gd")
 const Tas := preload("res://scripts/maillage.gd")
@@ -16,6 +18,8 @@ const DONNEES := "res://donnees/guide.json"
 const RAYON := 0.23
 ## De combien la pelote devance le roi à l'arrêt : assez pour se voir au-dessus de sa couronne. Et le fil tendu d'avance.
 const DEVANT := 15.0
+## Sous une voûte, l'oeil est trop bas pour la voir de si loin : elle roule plus près, un peu sur le côté.
+const DEVANT_DESSOUS := 8.0
 const TENDU := 56.0
 const ARRIVE := 5.0
 ## Plus loin que cela du chemin, le roi a choisi une autre rue.
@@ -31,7 +35,8 @@ const ECARTS := [0.4, 0.75, 1.1, 1.6, 2.2]
 var histoire: Node3D
 var joueur: CharacterBody3D
 var donnees := {}
-## Où l'on va : {cle, nom, ou, icone, porte}. La clé « quete » suit l'objectif en cours, quel qu'il soit.
+## Où l'on va : {cle, nom, ou, icone, porte}. La clé « quete » suit l'objectif en cours, quel qu'il soit ; « dessous », celui
+## du royaume des rats. Un lieu sous la ville a en plus « lieu », son nom sur le plan, et parfois « place », dedans.
 var vise := {}
 ## Le tram, le bus ou le taxi à prendre d'abord : une des réponses d'itineraires().
 var trajet := {}
@@ -57,6 +62,8 @@ var _marque: Repere
 var _lignes := []
 var _prevenu := false
 var _transporte := false
+var _sous := false           # le chemin tracé suit les galeries, pas les rues
+var _etage := ""             # la plaque ou l'échelle par où il faut passer d'abord
 
 
 func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
@@ -75,6 +82,7 @@ func etat() -> Dictionary:
 		e["banniere"] = [snappedf(banniere.x, 0.1), snappedf(banniere.z, 0.1)]
 	if not vise.is_empty():
 		e["vise"] = vise.duplicate()
+		e["vise"].erase("place")
 		e["vise"]["ou"] = [snappedf(vise["ou"].x, 0.1), snappedf(vise["ou"].z, 0.1)]
 	return e
 
@@ -85,6 +93,8 @@ func charger(s: Dictionary) -> void:
 	var v: Dictionary = s["vise"] if s.get("vise") is Dictionary else {}
 	if v.has("cle") and _lire_place(v.get("ou")) != Vector3.INF:
 		vise = {"cle": String(v["cle"]), "nom": String(v.get("nom", "")), "ou": _lire_place(v["ou"]), "icone": String(v.get("icone", "fleche")), "porte": v.get("porte") == true}
+		if histoire.dessous.plan()["regards"].has(v.get("lieu", "")) or histoire.dessous.plan()["salles"].has(v.get("lieu", "")):
+			vise["lieu"] = String(v["lieu"])
 
 
 static func _lire_place(p: Variant) -> Vector3:
@@ -145,8 +155,19 @@ func retirer_banniere() -> void:
 
 ## Les façons d'y aller : à pied d'abord, puis les lignes et le taxi quand ils font gagner du temps.
 ## [{moyen, secondes, metres, …}] ; pour un tram ou un bus : ligne, de, ou, vers, direction, reste (les derniers mètres).
-func itineraires(vers: Vector3) -> Array:
+## `lieu` : un endroit sous la ville. S'il y est, ou s'il y va, c'est à pied : {par} dit quelle plaque ou quelle échelle.
+func itineraires(vers: Vector3, lieu := "") -> Array:
 	var de := depart()
+	if lieu != "" or histoire.dessous.dedans():
+		var m := 0.0
+		var par := ""
+		if lieu != "" and histoire.dessous.dedans():
+			m = Sentiers.metres(de, lieu)
+		else:
+			var e: Array = Sentiers.par_ou_descendre(histoire.dessous.ouvertes, de, lieu) if lieu != "" else Sentiers.par_ou_remonter(de, vers)
+			par = e[0]
+			m = e[1]
+		return [{"moyen": "dessous", "metres": m, "secondes": m / ALLURE, "par": par}] if m < INF else []
 	var metres := Chemin.longueur(Chemin.trouver(de, vers))
 	if metres == 0.0:
 		metres = de.distance_to(vers) * 1.35
@@ -226,6 +247,23 @@ static func duree(secondes: float) -> String:
 	return "%d s" % (ceili(secondes / 10.0) * 10) if secondes < 55.0 else "%d min" % maxi(roundi(secondes / 60.0), 1)
 
 
+## Le chemin en entier, pour la carte : par les rues, par les galeries, ou par les unes puis les autres.
+func tout_le_chemin(vers: Vector3, lieu := "") -> PackedVector3Array:
+	var de := depart()
+	var sous: bool = histoire.dessous.dedans()
+	if lieu == "" and not sous:
+		return Chemin.trouver(de, vers)
+	if lieu != "" and sous:
+		return Sentiers.trouver(de, lieu)
+	var par := String((Sentiers.par_ou_descendre(histoire.dessous.ouvertes, de, lieu) if lieu != "" else Sentiers.par_ou_remonter(de, vers))[0])
+	if par == "":
+		return PackedVector3Array()
+	var plaque: Vector3 = histoire.dessous.tampons.ou(par)
+	if lieu != "":
+		return Chemin.trouver(de, plaque) + Sentiers.trouver(histoire.dessous.pied(par), lieu)
+	return Sentiers.trouver(de, par) + Chemin.trouver(plaque, vers)
+
+
 # --- Suivre le fil ------------------------------------------------------------------------------------------
 
 ## « Me guider ». `quoi` : {cle, nom, ou, icone, porte} ; `par` : le tram, le bus ou le taxi à prendre d'abord.
@@ -253,6 +291,7 @@ func cesser() -> void:
 func _oublier_le_chemin() -> void:
 	chemin.clear()
 	_but = Vector3.INF
+	_etage = ""
 	if _pelote:
 		_pelote.visible = false
 		_fil.visible = false
@@ -280,6 +319,16 @@ func _reflechir() -> void:
 			_oublier_le_chemin()
 			return
 		vise = q
+	elif vise["cle"] == "dessous":
+		var b: Dictionary = histoire.dessous.royaume.but()
+		if b.is_empty():
+			cesser()
+			return
+		if b["lieu"] != vise.get("lieu", ""):
+			_oublier_le_chemin()          # une étape de plus : la suite est ailleurs
+		vise = b
+		if _etage != "" and not _sous:
+			vise["ou"] = histoire.dessous.tampons.ou(_etage)
 	elif histoire.habitants.voulu() != "" and not _suivre_quelqu_un(histoire.habitants.voulu()):
 		cesser()
 		return
@@ -292,24 +341,51 @@ func _reflechir() -> void:
 		_transporte = false
 		trajet = {}
 		_prevenu = false
-	if String(histoire.interieurs.get("dedans")) != "" or not Chemin.pret() or joueur.get("camera_libre"):
+	var sous: bool = histoire.dessous.dedans()
+	if (String(histoire.interieurs.get("dedans")) != "" and not sous) or not Chemin.pret() or joueur.get("camera_libre"):
 		_oublier_le_chemin()
 		return
-	var but: Vector3 = trajet.get("ou", vise["ou"])
+	if sous != _sous:
+		_sous = sous
+		_oublier_le_chemin()
 	var ici := joueur.global_position
+	var but := _but_a_cet_etage(ici)
+	if but == Vector3.INF:
+		return
 	var reste := Vector2(but.x - ici.x, but.z - ici.z).length()
-	if reste < ARRIVE and absf(but.y - ici.y) < 4.0 and _arriver(but):
+	if reste < ARRIVE and absf(but.y - ici.y) < 4.0 and _etage == "" and _arriver(but):
 		return
 	if chemin.is_empty() or but.distance_to(_but) > 1.0:
 		_tracer(but)
 		return
 	var trouve := _projeter(ici)
 	_s = trouve[0]
-	_hors = _hors + 0.25 if trouve[1] > EGARE and joueur.is_on_floor() else 0.0
+	_hors = _hors + 0.25 if trouve[1] > (EGARE if not sous else EGARE * 0.5) and joueur.is_on_floor() else 0.0
 	if _hors > 1.2:
+		if _etage != "":
+			_etage = ""                   # il a pris un autre chemin : une autre échelle est peut-être plus près
+			but = _but_a_cet_etage(ici)
 		_tracer(but)
 		if reste > 60.0:
 			_dire_une_fois("egare")
+
+
+## Où mène le fil à cet instant : au but, ou d'abord à la plaque ou à l'échelle qui y conduit (`_etage`).
+func _but_a_cet_etage(ici: Vector3) -> Vector3:
+	var lieu := String(vise.get("lieu", ""))
+	var d: Node3D = histoire.dessous
+	if not _sous and lieu == "":
+		return trajet.get("ou", vise["ou"])
+	if _sous and lieu != "":
+		if vise.has("place"):
+			return vise["place"]
+		var fil := Sentiers.trouver(ici, lieu) if _but == Vector3.INF else PackedVector3Array([_but])
+		return fil[-1] if not fil.is_empty() else d.pied(lieu) if d.plan()["regards"].has(lieu) else d.repere_de(lieu).origin
+	if _etage == "":
+		_etage = String((Sentiers.par_ou_remonter(ici, vise["ou"]) if _sous else Sentiers.par_ou_descendre(d.ouvertes, ici, lieu))[0])
+	if _etage == "":
+		return Vector3.INF
+	return d.pied(_etage) if _sous else d.tampons.ou(_etage)
 
 
 ## Celui que l'on cherche marche, lui aussi. Le fil ne se retend que s'il s'est vraiment éloigné.
@@ -339,9 +415,10 @@ func _arriver(but: Vector3) -> bool:
 		else:
 			histoire.annoncer(String(mots["arret"]) % [de, "%s %s" % [trajet["moyen"], trajet["ligne"]], trajet["direction"]], 6.0)
 		return false
-	if vise["cle"] == "quete" or not vise.get("la", true):
+	if vise["cle"] in ["quete", "dessous"] or not vise.get("la", true):
 		return false       # la suite de la quête relancera la pelote ; ou bien celui qu'on cherche n'est pas encore là
-	histoire.annoncer(String(mots["porte" if vise.get("porte") else ("personne" if vise.has("la") else "arrivee")]) % String(vise["nom"]), 5.0)
+	if not _sous:          # dans un lieu du dessous, le narrateur a mieux à dire
+		histoire.annoncer(String(mots["porte" if vise.get("porte") else ("personne" if vise.has("la") else "arrivee")]) % String(vise["nom"]), 5.0)
 	Sons.jouer("jingle_bon", -10.0)
 	if vise["cle"] == "banniere":
 		banniere = Vector3.INF
@@ -373,7 +450,11 @@ func _dire_une_fois(quoi: String) -> void:
 func _tracer(but: Vector3) -> void:
 	_but = but
 	_hors = 0.0
-	var t := Chemin.trouver(joueur.global_position, but, joueur.get_world_3d().direct_space_state)
+	var t := PackedVector3Array()
+	if _sous:
+		t = Sentiers.trouver(joueur.global_position, _etage if _etage != "" else String(vise["lieu"]), but)
+	else:
+		t = Chemin.trouver(joueur.global_position, but, joueur.get_world_3d().direct_space_state)
 	if t.is_empty():
 		t = PackedVector3Array([joueur.global_position, but])
 	chemin = _arrondir(t)
@@ -417,8 +498,21 @@ static func _arrondir(t: PackedVector3Array) -> PackedVector3Array:
 	return res
 
 
+## Sous la ville, le fil se pose sur les vraies dalles, à mesure que les galeries se construisent devant le roi.
+func _poser_au_sol(jusqu_a: int) -> void:
+	var espace := joueur.get_world_3d().direct_space_state
+	for k in range(maxi(_vus - 3, 0), mini(jusqu_a, chemin.size())):
+		var t := espace.intersect_ray(PhysicsRayQueryParameters3D.create(chemin[k] + Vector3(0, 1.1, 0), chemin[k] - Vector3(0, 1.2, 0), 1))
+		if not t.is_empty() and t["normal"].y > 0.5 and absf(t["position"].y - chemin[k].y) < 0.6:
+			chemin[k].y = t["position"].y
+	_vus = maxi(jusqu_a - 12, 3)          # les derniers mètres n'étaient peut-être pas encore bâtis
+
+
 ## Le plan des rues ne connaît que les murs : ce qui se dresse sur le trottoir se contourne en approchant.
 func _contourner(jusqu_a: int) -> void:
+	if _sous:
+		_poser_au_sol(jusqu_a)
+		return
 	var fin := mini(jusqu_a, chemin.size() - 3)
 	if fin <= _vus:
 		return
@@ -490,9 +584,14 @@ func _rouler(delta: float) -> void:
 	if not _pelote.visible:
 		_pelote.visible = true
 		_fil.visible = true
+	# Sous terre, il fait nuit à toute heure : elle luit de son or.
+	var halo := _pelote.get_child(0) as MeshInstance3D
+	halo.visible = _sous or Phares.allumes
+	(halo.material_override as ShaderMaterial).set_shader_parameter("toujours", 0.45 if _sous else 0.0)
+	(_pelote.material_override as ShaderMaterial).set_shader_parameter("toujours_allume", 1.0 if _sous else 0.0)
 	var allure := Vector2(joueur.velocity.x, joueur.velocity.z).length()
 	var fin := chemin.size() - 1.0
-	var voulu := minf(_s + DEVANT + allure * 0.9, maxf(fin - 0.6, 0.0))
+	var voulu := minf(_s + (DEVANT_DESSOUS if _sous else DEVANT) + allure * 0.9, maxf(fin - 0.6, 0.0))
 	_v = move_toward(_v, clampf((voulu - _p) * 2.4, -7.0, 17.0), 26.0 * delta)
 	_p = clampf(_p + _v * delta, 0.0, fin)
 	var ici := _point(_p)
@@ -567,8 +666,9 @@ func _defaire() -> void:
 ## Une boule d'or, trois nappes de fil enroulées dans trois sens.
 static func _faire_la_pelote() -> ArrayMesh:
 	var t := Tas.new()
-	t.boule(Vector3.ZERO, Vector3.ONE * RAYON * 0.955, Tas.couleur(0xC9922A), 20, 12)
-	var teintes := [Tas.couleur(0xF0C04A), Tas.couleur(0xE3AC36), Tas.couleur(0xF7D777)]
+	# Une opacité de 0,60 : cette couleur-là brille dans le noir (toon.gdshaderinc).
+	t.boule(Vector3.ZERO, Vector3.ONE * RAYON * 0.955, Color(Tas.couleur(0xC9922A), 0.6), 20, 12)
+	var teintes := [Tas.couleur(0xF0C04A), Tas.couleur(0xE3AC36), Tas.couleur(0xF7D777)].map(func(c: Color) -> Color: return Color(c, 0.6))
 	for k in 3:
 		var axe: Vector3 = [Vector3(0.25, 1.0, 0.15), Vector3(1.0, 0.2, -0.45), Vector3(-0.35, 0.3, 1.0)][k].normalized()
 		var u := axe.cross(Vector3(0.3, 0.1, 0.9)).normalized()

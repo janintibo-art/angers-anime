@@ -838,6 +838,8 @@ func _perdre_la_trace(delta: float) -> void:
 		rythme = 2.0
 	elif _dedans().begins_with("squat_"):
 		rythme = 3.0        # personne ne fouille une maison où il n'y a personne
+	elif _dedans() == "dessous":
+		rythme = 4.0        # et personne ne descend là-dedans en uniforme
 	elif _dedans() != "":
 		rythme = 1.2
 	_reste -= delta * rythme

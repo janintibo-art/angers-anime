@@ -8,6 +8,8 @@ const FIN := preload("res://interface/AlegreyaSans-Medium.ttf")
 const PAPIER := Color("f5ead0")
 const EAU := Color("2f6272")
 const VERDURE := Color("46602f")
+const NUIT := Color("0f1826")
+const LUNE := Color("93a4b8")
 ## Le champ (mètres montrés en hauteur) en dessous duquel chaque sorte de lieu s'écrit, selon son importance.
 const SEUILS := {
 	"c": [20000.0, 20000.0], "e": [9000.0, 9000.0, 9000.0, 5200.0, 3000.0],
@@ -23,6 +25,9 @@ var rues := []                   # [nom, x, z, angle, rang, longueur]
 ## Les repères posés par le jeu : {place, texture, cote, nom, teinte, toujours, …}, le plus important d'abord.
 var reperes := []
 var choisi := {}
+## Le dessous, quand la carte y descend : des lignes (les galeries connues) et des contours (les salles vues), en mètres.
+var galeries := []
+var salles := []
 ## Un chemin à suivre, en mètres : le fil d'or.
 var chemin := PackedVector3Array()
 
@@ -51,6 +56,7 @@ func _draw() -> void:
 		return
 	_pris.clear()
 	var e := _echelle()
+	_tracer_le_dessous(e)
 	_tracer_le_chemin(e)
 	var poses := _placer_les_reperes(e)
 	_ecrire_les_lieux(e)
@@ -126,8 +132,10 @@ func _ecrire(texte: String, p: Vector2, taille: int, police: Font, encre: Color,
 	_pris.append(boite)
 	draw_set_transform(p, angle)
 	var o := Vector2(-demi.x, taille * 0.32)
-	draw_string_outline(police, o, texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, maxi(int(taille * 0.42), 5), Color(PAPIER, 0.82))
-	draw_string(police, o, texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, encre)
+	# La nuit, l'encre et le papier échangent leurs places.
+	var n: float = carte.nuit
+	draw_string_outline(police, o, texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, maxi(int(taille * 0.42), 5), Color(PAPIER.lerp(NUIT, n), lerpf(0.82, 0.55, n)))
+	draw_string(police, o, texte, HORIZONTAL_ALIGNMENT_LEFT, -1, taille, encre.lerp(LUNE, n))
 	draw_set_transform(Vector2.ZERO, 0.0)
 	return true
 
@@ -238,6 +246,41 @@ func sous_le_doigt(p: Vector2) -> Dictionary:
 			d_mieux = d
 			mieux = r
 	return mieux
+
+
+# --- Le dessous ------------------------------------------------------------------------------------------------
+
+## Les galeries à leur vraie largeur dès qu'on est assez près ; de plus loin, un trait qui se voit encore.
+func _tracer_le_dessous(e: float) -> void:
+	if galeries.is_empty() and salles.is_empty():
+		return
+	var large := maxf(5.5 * e, 3.4 * carte.pixels_par_metre())
+	var traces := []
+	for g: PackedVector3Array in galeries:
+		var pts := PackedVector2Array()
+		for p in g:
+			var q := _a(p.x, p.z)
+			if _dedans(q, 400.0):
+				pts.append(q)
+		if pts.size() > 1:
+			traces.append(pts)
+	var fonds := []
+	for s: PackedVector2Array in salles:
+		var pts := PackedVector2Array()
+		for p in s:
+			pts.append(_a(p.x, p.y))
+		if _dedans(pts[0], 400.0) and not Geometry2D.triangulate_polygon(pts).is_empty():
+			fonds.append(pts)
+	for passe in [[4.5 * e, Color("0a0f18")], [2.0 * e, Color("7a5a34")], [0.0, Color("d9b679")]]:
+		for pts: PackedVector2Array in traces:
+			draw_polyline(pts, passe[1], large + float(passe[0]) * 2.0, true)
+			for bout in [pts[0], pts[-1]]:
+				draw_circle(bout, large * 0.5 + float(passe[0]), passe[1], true, -1.0, true)
+		for pts: PackedVector2Array in fonds:
+			if passe[0] > 0.0:
+				draw_polyline(pts + PackedVector2Array([pts[0], pts[1]]), passe[1], float(passe[0]) * 2.0, true)
+			else:
+				draw_colored_polygon(pts, Color("efd5a2"))
 
 
 # --- Le fil d'or ---------------------------------------------------------------------------------------------

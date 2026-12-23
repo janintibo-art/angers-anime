@@ -7,6 +7,8 @@ render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabl
 global uniform float nuit;
 uniform vec3 couleur : source_color = vec3(1.0, 0.78, 0.42);
 uniform float force = 0.5;
+// Sous la ville, il fait nuit à toute heure.
+uniform float toujours = 0.0;
 uniform bool face_camera = false;
 // Rapproche le halo de l'œil, pour que la carrosserie ne le coupe pas en deux.
 uniform float avance = 0.0;
@@ -48,5 +50,5 @@ void fragment() {
 		float brise = 0.72 + 0.28 * sin(UV.y * 34.0 + sin(UV.x * 9.0) * 2.0 + TIME * 2.0);
 		a = (1.0 - smoothstep(0.35, 1.0, u)) * smoothstep(0.0, 0.25, UV.y) * (1.0 - smoothstep(0.55, 1.0, UV.y)) * brise;
 	}
-	ALBEDO = couleur * COLOR.rgb * a * force * nuit;
+	ALBEDO = couleur * COLOR.rgb * a * force * max(nuit, toujours);
 }

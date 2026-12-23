@@ -8,17 +8,19 @@ const Guide := preload("res://scripts/guide.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Medaillons := preload("res://scripts/medaillons.gd")
+const Album := preload("res://scripts/album.gd")
+const Dessous := preload("res://scripts/dessous.gd")
 const Repliques := preload("res://scripts/repliques.gd")
 ## Ce qu'on peut montrer sur la carte : le nom, le dessin.
 const FILTRES := {"marchands": ["Marchands", "ecu"], "visites": ["À visiter", "chateau"], "domaine": ["Le domaine", "banniere"], "sommets": ["Les toits", "sommet"],
-	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"], "gens": ["Les gens", "gens"]}
+	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"], "gens": ["Les gens", "gens"], "dessous": ["Le dessous", "plaque"]}
 const ENSEIGNES := {"boulangere": "croissant_beurre", "libraire": "livre", "cafetier": "cafe", "fleuriste": "bouquet", "epicier": "pomme", "vendeuse": "casquette",
 	"dede": "de20", "maud": "manga", "griotte": "guignolet"}
 const SALLES := {"logis": "trone", "chapelle": "cathedrale", "apocalypse": "peste", "ronde": "chateau", "cathedrale": "cathedrale", "theatre": "theatre", "commerce_guet": "guet"}
-const MOYENS := {"pied": ["fleche", "À pied"], "tram": ["tram", "Tram"], "bus": ["bus", "Bus"], "taxi": ["taxi", "Taxi"]}
+const MOYENS := {"pied": ["fleche", "À pied"], "tram": ["tram", "Tram"], "bus": ["bus", "Bus"], "taxi": ["taxi", "Taxi"], "dessous": ["echelle", "Par en dessous"]}
 const TROP := 14                 # au-delà, une liste ne se lit plus
 
-static var filtres := {"marchands": true, "visites": true, "domaine": false, "sommets": false, "arrets": false, "taxis": false, "gens": false}
+static var filtres := {"marchands": true, "visites": true, "domaine": false, "sommets": false, "arrets": false, "taxis": false, "gens": false, "dessous": false}
 
 var carte: Carte
 var _jamais_vue := true
@@ -71,6 +73,8 @@ func entrer() -> void:
 	carte.deplier()
 	var ou := _guide.depart()
 	carte.placer_le_roi(ou, float(joueur().get("lacet")))
+	filtres["dessous"] = histoire.dessous.dedans()        # sous la ville, c'est le plan du dessous qu'on veut voir
+	_descendre()
 	carte.viser(Vector2(ou.x, ou.z), 560.0 if _jamais_vue or carte.champ > 3000.0 else 0.0, true)
 	_jamais_vue = false
 	_vues.clear()
@@ -80,6 +84,41 @@ func entrer() -> void:
 
 func ranger() -> void:
 	carte.ranger()
+	Album.ranger()
+
+
+## La carte s'éteint, et les galeries que le roi connaît s'allument : une tranche par endroit où il est passé.
+func _descendre() -> void:
+	var d: Node3D = histoire.dessous
+	var galeries := []
+	var salles := []
+	if filtres["dessous"]:
+		for g: String in d.chemins:
+			var faites := String(d.chemins[g])
+			var long := Dessous.longueur(g)
+			var debut := -1
+			for k in faites.length() + 1:
+				var vue := k < faites.length() and faites[k] == "1"
+				if vue and debut < 0:
+					debut = k
+				elif not vue and debut >= 0:
+					galeries.append(_troncon(g, debut * Dessous.TRANCHE, minf(k * Dessous.TRANCHE, long)))
+					debut = -1
+		for n: String in Dessous.plan()["salles"]:
+			if d.vus.has(n):
+				var c := PackedVector2Array()
+				for q: Array in Dessous.plan()["salles"][n]["contour"]:
+					c.append(Vector2(q[0], q[1]))
+				salles.append(c)
+	carte.descendre(filtres["dessous"], galeries, salles)
+
+
+static func _troncon(galerie: String, de: float, a: float) -> PackedVector3Array:
+	var t := PackedVector3Array()
+	var n := maxi(ceili((a - de) / 3.0), 1)
+	for k in n + 1:
+		t.append(Dessous.au_long(galerie, lerpf(de, a, float(k) / n))[0])
+	return t
 
 
 func joueur() -> Node3D:
@@ -126,7 +165,8 @@ func _poser_les_reperes() -> void:
 		l.append(_repere_de_maison(id))
 	if _vues.is_empty():
 		for cle in FILTRES:
-			if filtres[cle]:
+			# Le plan du dessous se lit seul : la ville d'en haut attend qu'il se referme.
+			if filtres[cle] and (cle == "dessous" or not filtres["dessous"]):
 				l.append_array(call("_" + cle))
 	else:
 		l.append_array(_vues)
@@ -228,6 +268,68 @@ func _gens() -> Array[Dictionary]:
 	return l
 
 
+## Les plaques et les lieux du dessous que le roi connaît ; et tant que l'histoire l'y attend, l'endroit où elle l'attend.
+func _dessous() -> Array[Dictionary]:
+	var l: Array[Dictionary] = []
+	var d: Node3D = histoire.dessous
+	var r: Node3D = d.royaume
+	if r.etape == "vannes":
+		for v: String in r.VANNES:
+			if not r.vannes.has(v):
+				l.append(_repere_du_but(v, "Une vanne à ouvrir", "vanne"))
+	else:
+		var but: Dictionary = r.but()
+		if not but.is_empty() and but["lieu"] != "":
+			l.append(_repere_du_but(but["lieu"], but["nom"], "rat"))
+	for n: String in d.vus.keys() + d.ouvertes.keys().filter(func(k: String) -> bool: return not d.vus.has(k)):
+		if not l.any(func(q: Dictionary) -> bool: return q["lieu"] == n):
+			l.append(_repere_du_dessous(n))
+	return l
+
+
+func _repere_du_dessous(n: String) -> Dictionary:
+	var d: Node3D = histoire.dessous
+	var regard: bool = Dessous.plan()["regards"].has(n)
+	var ouvert: bool = not regard or d.ouvertes.has(n)
+	return {"sorte": "dessous", "lieu": n, "place": d.tampons.ou(n) if regard else Relief.au_sol(_milieu(n)), "nom": String(Dessous.textes()["lieux"][n]["nom"]),
+		"texture": Album.rond(n) if n in Album.LIEUX else Apparence.objet("plaque"), "cote": 52.0 if n in Album.LIEUX else 38.0, "ecrit": true, "ecrit_sous": 1900.0 if n in Album.LIEUX else 800.0,
+		"teinte": Color.WHITE if ouvert else Color(0.62, 0.62, 0.70, 0.85)}
+
+
+func _repere_du_but(n: String, nom: String, dessin: String) -> Dictionary:
+	var r := _repere_du_dessous(n)
+	r["nom"] = nom
+	r["texture"] = Apparence.objet(dessin)
+	r["cote"] = 54.0
+	r["toujours"] = true
+	r["teinte"] = Color.WHITE
+	r["but"] = true
+	return r
+
+
+static func _milieu(salle: String) -> Vector3:
+	var s := Vector3.ZERO
+	var c: Array = Dessous.plan()["salles"][salle]["contour"]
+	for q: Array in c:
+		s += Vector3(q[0], 0, q[1]) / c.size()
+	return s
+
+
+## Depuis le journal : le plan du dessous, autour du roi s'il y est, sinon en entier.
+func montrer_le_plan() -> void:
+	filtres["dessous"] = true
+	_descendre()
+	_accueil()
+	if not histoire.dessous.dedans():
+		carte.viser(Vector2(-110.0, 60.0), 1500.0)
+
+
+func montrer_un_dessous(n: String) -> void:
+	filtres["dessous"] = true
+	_descendre()
+	montrer(_repere_du_dessous(n))
+
+
 func _repere_de(id: String) -> Dictionary:
 	var ou: Dictionary = histoire.habitants.ou_est(id)
 	var connu: bool = histoire.rumeur.connus.has(id)
@@ -285,7 +387,7 @@ func _tracer() -> void:
 		var vers: Vector3 = _choisi["place"]
 		if _moyen > 0 and _moyen < _moyens.size():
 			vers = _moyens[_moyen]["ou"]
-		t = Chemin.trouver(_guide.depart(), vers)
+		t = _guide.tout_le_chemin(vers, String(_choisi.get("lieu", "")))
 	carte.noms.chemin = t
 	carte.noms.queue_redraw()
 
@@ -364,22 +466,36 @@ func _accueil() -> void:
 		b.add_theme_font_size_override("font_size", 19)
 		b.add_theme_constant_override("icon_max_width", 36)
 		b.set_meta("filtre", cle)
-		Papeterie.choisir(b, filtres[cle])
 		g.add_child(Papeterie.large(b))
 	_panneau.add_child(g)
+	_montrer_les_filtres()
 	_panneau.add_child(Papeterie.plein(Control.new()))
 	_panneau.add_child(Papeterie.bouton("Chercher une boutique…", _aller.bind(_recherche), "loupe", "Reponse"))
 
 
 func _basculer(cle: String) -> void:
-	filtres[cle] = not filtres[cle]
-	for b in _panneau.find_children("*", "Button", true, false):
-		if b.get_meta("filtre", "") == cle:
-			Papeterie.choisir(b, filtres[cle])
+	var sous: bool = filtres["dessous"]
+	if sous and cle != "dessous":
+		filtres["dessous"] = false           # il veut revoir la ville
+		filtres[cle] = true
+	else:
+		filtres[cle] = not filtres[cle]
+	_montrer_les_filtres()
 	_poser_les_reperes()
+	if sous != filtres["dessous"]:
+		_descendre()
+		if filtres[cle] and cle == "dessous" and carte.champ > 2200.0:
+			carte.viser(Vector2(-110.0, 60.0), 1500.0)
 	# Le domaine s'étend loin au sud : autant le voir.
 	if filtres[cle] and cle == "domaine" and carte.champ < 5000.0:
 		carte.viser(Vector2(500, 4000), 9500.0)
+
+
+func _montrer_les_filtres() -> void:
+	for b in _panneau.find_children("*", "Button", true, false):
+		var cle := String(b.get_meta("filtre", ""))
+		if cle != "":
+			Papeterie.choisir(b, filtres[cle] and (cle == "dessous" or not filtres["dessous"]))
 
 
 ## Une ligne qu'on peut toucher : un dessin, un nom, un détail dessous.
@@ -412,6 +528,11 @@ func _fiche() -> void:
 	_nouveau(r["nom"], _sorte(r), _dessin(r))
 	var dedans := Papeterie.colonne(8)
 	_panneau.add_child(Papeterie.defile(dedans))
+	if r["sorte"] == "dessous" and r["lieu"] in Album.LIEUX and histoire.dessous.vus.has(r["lieu"]):
+		var im := Papeterie.image(Album.photo(r["lieu"]), 10.0)
+		im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		im.custom_minimum_size = Vector2(0, 190)
+		dedans.add_child(im)
 	for t in _details(r):
 		dedans.add_child(Papeterie.texte(t, 19))
 	if not Chemin.pret():
@@ -419,7 +540,7 @@ func _fiche() -> void:
 		dedans.add_child(Papeterie.texte("La pelote démêle ses fils…", 18, Papeterie.SEPIA))
 	else:
 		if _moyens.is_empty():
-			_moyens = _guide.itineraires(r["place"])
+			_moyens = _guide.itineraires(r["place"], String(r.get("lieu", "")))
 		for i in _moyens.size():
 			dedans.add_child(_ligne_de_trajet(_moyens[i], i))
 	if r["sorte"] == "point":
@@ -444,6 +565,7 @@ func _dessin(r: Dictionary) -> String:
 		"gens": return "gens"
 		"ami": return "maison_amie" if histoire.logis.faites.has(r["maison"]) else "invitation"
 		"squat": return "squat"
+		"dessous": return "vanne" if r.has("but") and histoire.dessous.royaume.etape == "vannes" else ("rat" if r.has("but") or not Dessous.plan()["regards"].has(r["lieu"]) else "plaque")
 		_: return String(r["sorte"]) if r["sorte"] in ["sommet", "tram", "bus", "taxi", "boutique"] else "inconnu"
 
 
@@ -462,12 +584,23 @@ func _sorte(r: Dictionary) -> String:
 		"banniere": return "Près de : %s" % _guide.nom_du_lieu(r["place"])
 		"ami": return "Cette porte vous est ouverte" if histoire.logis.faites.has(r["maison"]) else "On vous y attend"
 		"squat": return histoire.squats.etat_dit(r["maison"])
+		"dessous": return _profondeur(r["lieu"])
 	return "Un endroit comme un autre, donc très bien"
+
+
+func _profondeur(n: String) -> String:
+	var f: Dictionary = Dessous.plan()["regards"].get(n, Dessous.plan()["salles"].get(n, {}))
+	return "À %d mètres sous le pavé" % maxi(roundi(Relief.hauteur(f["x"], f["z"]) - float(f["y"])), 2)
 
 
 func _details(r: Dictionary) -> PackedStringArray:
 	var l := PackedStringArray()
 	match r["sorte"]:
+		"dessous":
+			if r.has("but"):
+				l.append(String(Dessous.textes()["lieux"][r["lieu"]]["nom"]) + ".")
+			if Dessous.plan()["regards"].has(r["lieu"]):
+				l.append("La plaque s'ouvre d'en haut comme d'en bas." if histoire.dessous.ouvertes.has(r["lieu"]) else "La plaque est coincée : on la pousse d'en dessous, une fois, et elle s'ouvre.")
 		"quete":
 			l.append(String(r["but"]["nom"]))
 		"marchand":
@@ -506,6 +639,9 @@ func _ligne_de_trajet(t: Dictionary, i: int) -> Button:
 		detail = "%s, puis %s" % [String(t["de"]).trim_suffix(", retour"), String(t["vers"]).trim_suffix(", retour")]
 	elif t["moyen"] == "taxi":
 		detail = "%s, puis %s" % [t["de"], t["vers"]]
+	elif t["moyen"] == "dessous" and t["par"] != "":
+		var n := String(Dessous.plan()["regards"][t["par"]]["nom"])
+		detail += ", par " + ("le " if n.begins_with("Regard") else "") + n[0].to_lower() + n.substr(1)
 	return _ligne(Apparence.objet(m[0]), nom, detail, func() -> void:
 		_moyen = i
 		_fiche()
@@ -532,6 +668,8 @@ func _guider() -> void:
 	elif r["sorte"] == "squat":
 		but = histoire.squats.but(r["maison"])
 		but["nom"] = r["nom"]
+	elif r["sorte"] == "dessous":
+		but = histoire.dessous.royaume.but() if r.has("but") and histoire.dessous.royaume.etape != "vannes" else {"cle": "sous", "lieu": r["lieu"], "nom": r["nom"], "ou": r["place"], "icone": "fleche", "porte": false}
 	_guide.suivre(but, _moyens[_moyen] if _moyen < _moyens.size() else {})
 	menu.fermer()
 

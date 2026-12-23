@@ -1321,6 +1321,126 @@ def message(p):
     p.lys(128, 146, 26, OR, 0)
 
 
+# --- Le dessous (scripts/dessous.gd) ----------------------------------------------------------------------------
+
+@dessin
+def tastevin(p):
+    """La petite tasse d'argent de la Confrérie du Goulot sec, son anneau et son ruban."""
+    p.encre("M44 40 C60 96 88 118 128 122 C168 118 196 96 212 40", 3.4, c=BORDEAUX)
+    p.encre("M44 40 C60 96 88 118 128 122 C168 118 196 96 212 40", 0.7, c=OR)
+    p.forme(cercle(204, 156, 26, 24), 0xD5DCE4, 1.1, ombre=0.14)
+    p.forme(cercle(206, 156, 12, 11), CREME, 0.9)
+    p.forme("M42 146 C44 196 78 220 118 220 C158 220 192 196 194 146 Z", 0xCBD4DE, 1.2, ombre=0.16)
+    for k in range(6):
+        p.encre(f"M{66 + 21 * k} {176 + 9 * math.sin(k * 0.63)} Q{71 + 21 * k} {190 + 9 * math.sin(k * 0.63)} {80 + 21 * k} {178 + 9 * math.sin((k + 0.6) * 0.63)}", 0.8)
+    p.forme(cercle(118, 146, 76, 25), 0xE9EEF3, 1.2)
+    p.forme(cercle(118, 149, 60, 17), 0x8E2438, 0.8)
+    p.lavis(cercle(102, 146, 22, 5), 0xC25A68, 190)
+    p.lys(128, 118, 26, OR, 0)
+    eclat(p, 62, 142, 11)
+
+
+def _jeton(p, fond, clair, creux):
+    p.forme(cercle(128, 128, 96), fond, 1.3, ombre=0.0 if creux else 0.10)
+    if creux:
+        return
+    p.encre(cercle(128, 128, 82), 0.7, c=clair, a=210)
+    for k in range(24):
+        a = k * math.tau / 24
+        p.point(128 + 89 * math.cos(a), 128 + 89 * math.sin(a), 2.6, clair)
+
+
+@dessin
+def jeton(p):
+    """Un jeton du temple de Mithra : un soleil levant au-dessus d'un taureau très fatigué."""
+    _jeton(p, 0xB9853C, 0xF1CF86, False)
+    for k in range(9):
+        a = math.pi * (1.0 + (k + 0.5) / 9)
+        p.encre(f"M{128 + 34 * math.cos(a):.1f} {116 + 34 * math.sin(a):.1f} L{128 + 58 * math.cos(a):.1f} {116 + 58 * math.sin(a):.1f}", 1.3, c=0xF1CF86)
+    p.forme("M98 116 C98 76 158 76 158 116 Z", OR, 0.9)
+    p.forme("M70 172 C70 146 96 138 128 138 C160 138 178 144 184 156 L200 150 C206 160 200 172 188 172 L182 172 L182 190 L168 190 L166 174 L92 174 L90 190 L76 190 Z", 0x8A5A26, 0.9)
+    p.encre("M186 154 C194 144 194 136 186 130 M196 152 C206 146 210 138 206 130", 1.1)
+
+
+@dessin
+def jeton_vide(p):
+    p.lavis(cercle(128, 128, 94), ENCRE, 26)
+    p.encre(cercle(128, 128, 94), 1.0, a=150, pointille=[9, 9])
+    ecrit(p, "?", 128, 124, 84, 0x8A7A66)
+
+
+@dessin
+def plaque(p):
+    """Une plaque d'égout, et la couronne que quelqu'un y a tracée à la craie."""
+    p.forme(cercle(128, 134, 104, 98), 0x4A5160, 1.4, ombre=0.08)
+    p.encre(cercle(128, 134, 88, 82), 0.8, c=0x9AA3B2)
+    for k in range(20):
+        a = k * math.tau / 20
+        p.lavis(cercle(128 + 96 * math.cos(a), 134 + 90 * math.sin(a), 4.2), 0x8A94A4)
+    for k in range(-3, 4):
+        w = math.sqrt(max(1 - (k * 21 / 82) ** 2, 0)) * 80
+        p.encre(f"M{128 - w:.1f} {134 + 21 * k} L{128 + w:.1f} {134 + 21 * k}", 0.7, c=0x6C7688, pointille=[15, 11])
+    p.encre("M74 168 L66 100 L98 130 L128 86 L158 130 L190 100 L182 168 Z", 2.3, c=BLANC)
+    p.encre("M76 184 L180 184", 2.3, c=BLANC)
+
+
+@dessin
+def echelle(p):
+    """Un trou, et une échelle qui en sort."""
+    p.forme(cercle(128, 196, 104, 38), 0x5B6272, 1.2)
+    p.forme(cercle(128, 192, 84, 28), NOIR, 0.9)
+    p.encre("M96 206 L96 48 C96 26 122 26 122 44 M160 206 L160 48 C160 26 186 26 186 44", 2.6, c=OCRE)
+    p.encre("M96 206 L96 48 C96 26 122 26 122 44 M160 206 L160 48 C160 26 186 26 186 44", 0.5)
+    for y in (78, 112, 146, 180):
+        p.encre(f"M96 {y} L160 {y}", 2.4, c=OCRE)
+        p.encre(f"M98 {y + 5} L158 {y + 5}", 0.5)
+    p.encre("M46 196 C48 214 90 230 128 230 C166 230 208 214 210 196", 1.2)
+
+
+@dessin
+def rat(p):
+    """Grignote Ier, roi des rats, de profil : c'est son meilleur."""
+    p.encre("M60 212 C20 214 16 176 40 170", 2.2, c=ROSE)
+    p.forme(cercle(98, 112, 30, 32), 0x9A8F9C, 1.1, ombre=0.1)
+    p.forme(cercle(98, 114, 17, 19), 0xE8A8A4, 0.7)
+    p.forme("M64 214 C50 160 78 116 122 110 C164 104 214 136 230 158 C236 168 228 176 216 176 C196 178 190 190 178 214 Z", 0x9A8F9C, 1.2, ombre=0.10)
+    p.forme("M112 214 C108 190 122 178 142 180 C162 182 168 198 164 214 Z", 0xE6D9CF, 0.9)
+    p.forme(cercle(228, 160, 9, 8), 0xE07A86, 0.9)
+    p.oeil(168, 142, 11, (0.35, 0.1))
+    p.encre("M206 170 C214 184 230 188 244 186 M202 172 C206 190 220 200 236 204", 0.6)
+    p.encre("M196 176 C184 186 170 184 164 176", 0.9)
+    p.forme("M100 92 L92 40 L118 66 L136 30 L152 64 L178 42 L168 98 C146 86 122 84 100 92 Z", OR, 1.1, ombre=0.12)
+    p.point(136, 78, 6, ROUGE)
+    p.point(114, 82, 4, AZUR)
+    p.point(156, 84, 4, VERT)
+
+
+@dessin
+def canard(p):
+    """Un canard de baignoire qui a fait trois cents mètres d'égout."""
+    p.forme("M36 156 C52 164 70 158 84 148 C92 132 98 124 98 110 C82 58 158 34 178 82 C186 104 178 122 166 136 C196 142 220 158 214 184 C206 214 160 222 118 220 C70 218 34 200 36 156 Z", 0xF8D232, 1.2, ombre=0.12)
+    p.forme("M178 88 C196 84 214 92 226 102 C212 112 194 114 180 108 Z", 0xF08A2C, 1.0)
+    p.encre("M184 100 Q202 100 218 102", 0.6)
+    p.oeil(150, 88, 12, (0.4, 0.0))
+    p.forme("M94 176 C110 158 150 156 170 172 C160 196 116 202 94 176 Z", 0xEDB91E, 0.9)
+    p.encre("M14 226 Q32 214 50 226 Q68 238 86 226 M170 230 Q188 218 206 230 Q224 242 242 230", 1.2, c=AZUR)
+
+
+@dessin
+def vanne(p):
+    """Le volant d'une vanne, et trois gouttes qui n'attendaient que cela."""
+    p.forme("M112 128 L144 128 L148 236 L108 236 Z", 0x6C7380, 1.1, ombre=0.14)
+    p.encre(cercle(128, 104, 76), 5.0, c=ROUGE)
+    p.encre(cercle(128, 104, 84), 0.9)
+    p.encre(cercle(128, 104, 67), 0.9)
+    for k in range(5):
+        a = k * math.tau / 5 - math.pi / 2
+        p.encre(f"M{128 + 16 * math.cos(a):.1f} {104 + 16 * math.sin(a):.1f} L{128 + 66 * math.cos(a):.1f} {104 + 66 * math.sin(a):.1f}", 3.2, c=ROUGE)
+    p.forme(cercle(128, 104, 19), 0xE2B24A, 1.1, ombre=0.14)
+    for x, y in ((188, 206), (214, 176), (52, 212)):
+        p.forme(f"M{x} {y - 20} C{x + 8} {y - 6} {x + 14} {y + 2} {x + 14} {y + 10} C{x + 14} {y + 28} {x - 14} {y + 28} {x - 14} {y + 10} C{x - 14} {y + 2} {x - 8} {y - 6} {x} {y - 20} Z", BLEU, 0.9)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

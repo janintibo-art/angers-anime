@@ -1,0 +1,62 @@
+Le dessous d'Angers (v44)
+=========================
+
+Sous la ville, trois kilomètres de galeries relient quatorze plaques d'égout et treize lieux. On descend par la plaque du
+Roi-René, près de la statue ; les autres s'ouvrent d'en dessous, puis servent de raccourcis. Un royaume de rats y tient
+sa cour. SOURCES.md dit ce qui est relevé et ce qui est inventé.
+
+Le dessous est rangé à 700 m au-dessus de la ville (morceaux.gd, ALTITUDE) : aucun mur du dehors ne gêne, et la hauteur au-dessus
+de la Maine reste la bonne. Le roi n'y grimpe pas, la police n'y vient pas, l'heure n'y change rien.
+
+Qui fait quoi
+-------------
+  scripts/dessous.gd        descendre, remonter, la lumière, ce qu'on trouve et ce qu'on dit dans chaque lieu, la sauvegarde
+  scripts/tampons.gd        les quatorze plaques dans les rues, et Régine sous son parasol
+  scripts/morceaux.gd       pose et range les morceaux autour du roi, leurs flammes, leurs rais de lumière, leurs écriteaux
+  scripts/royaume.gd        l'histoire : Régine, la cour, les trois vannes, la baignoire, le traité ; les jetons, la Confrérie
+  scripts/cour.gd           qui se tient où, l'orchestre des rats, le Gras ; rat.gd et rongeurs.gd : les rats
+  scripts/nacelle.gd        la descente en baignoire ; silure.gd : le silure ; objets_dessous.gd : les objets
+  scripts/periscope.gd      le périscope ; train_fantome.gd : le Petit Anjou ; jeu_boule.gd : la boule de fort
+  scripts/lanterne.gd       la lanterne du roi ; cadreur.gd : où se met la caméra quand on parle
+  scripts/sentiers.gd       aller d'un point à un autre sous terre, pour la pelote et la carte ; album.gd : les photos des lieux
+  tests/test_dessous.gd     les essais : --dessous-seul --parties=marche,passages,salles,fil,histoire --galeries=0/3
+
+Changer un texte
+----------------
+  textes_gens.py    les scènes et les conversations
+  textes_lieux.py   les lieux, les choses que l'on regarde, les jetons, le journal, le narrateur
+puis, depuis le dossier du projet :  python3 outils/dessous/textes.py .        (écrit donnees/dessous.json)
+Une phrase de personnage a besoin de sa voix :  python3 outils/voix/fabriquer_voix.py <voix> .
+Le narrateur et le Gras n'ont pas de voix. Aucune phrase ne sert deux fois ; quand tout est dit, la chose se tait.
+
+Changer le réseau
+-----------------
+  1. reseau.py : les regards, les salles, les galeries et les rues qu'elles suivent
+     python3 outils/dessous/reseau.py plan.png        vérifie que rien ne se croise, et dessine le plan
+  2. outils/blender/galeries.py (galeries et regards) et souterrains.py (les salles), puis la cuisson, morceau par morceau :
+     python3 outils/blender/dessous.py <brut> g_<nom>_0 r_<nom> s_<nom> --ech=192        (sans nom : les 87, plusieurs heures)
+     godot --headless --path . -s outils/dessous/ranger_dessous.gd -- <brut> [noms…]
+  3. python3 outils/dessous/plan.py <brut>        écrit donnees/dessous_plan.json : la carte, la pelote et la place du roi
+  4. les essais : marche et passages au moins
+
+Ajouter un objet
+----------------
+  outils/blender/objets_dessous.py, une fonction par objet, puis :
+     python3 outils/blender/objets_dessous.py <sortie> <nom>
+     godot --headless --path . -s outils/dessous/ranger_objets.gd -- <sortie> <nom>
+
+Refaire une photo du journal
+----------------------------
+  La prendre dans le jeu (mode photo), la nommer <lieu>.jpg dans un dossier avec les quatorze autres, puis :
+     python3 outils/dessous/photos.py <dossier> .
+
+À savoir
+--------
+  - Le Gras bouche la rue Baudrière tant que la première descente n'a pas eu lieu : la pelote fait le tour (sentiers.gd, GRAS).
+  - Tout ce qui se voit sous terre est enfant de Dessous ou de Principal : le noeud Histoire se cache dès que le roi est dedans.
+  - Une galerie basse passe la caméra par-dessus l'épaule (joueur.gd, a_l_etroit) : au milieu, le roi cacherait tout.
+  - Au bord d'un trou ou devant une échelle, c'est le trou ou l'échelle qui répond, même si quelqu'un veut parler
+    (tampons.gd, AU_BORD ; dessous.gd, SOUS_LE_NEZ).
+  - Quitté sous terre, un règne reprend en haut, à côté de la plaque la plus proche, qui reste ouverte.
+  - Les morceaux se chargent en avance (dessous.gd, PRES et LOIN) ; en descendant, on attend le premier sous un voile noir.
+  - Pas de dessous en VR, comme pour l'histoire.

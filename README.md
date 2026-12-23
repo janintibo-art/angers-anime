@@ -73,6 +73,18 @@ connexion et sans service extérieur.
 - Dans le livre du roi, les maisons et les objets trouvés sont dans les quêtes, et la carte y mène. Le mode d'emploi
   est dans `outils/squats/LISEZ_MOI.txt`.
 
+## Le dessous d'Angers
+
+- Trois kilomètres de galeries sous le centre, de la rue Marceau à la Doutre, en passant sous la Maine. On y descend par
+  une plaque d'égout, près de la statue du roi ; treize autres s'ouvrent d'en dessous (`scripts/dessous.gd`).
+- Treize lieux, presque tous partis d'une vraie trouvaille : la crypte du Ralliement, le caveau du roi René, le temple de
+  Mithra, la nécropole de la gare, le cairn et la casemate du château, la crypte du Ronceray, un tunnel du Petit Anjou…
+  `outils/dessous/SOURCES.md` dit, lieu par lieu, ce qui est vrai et ce qui est inventé.
+- Une histoire : Grignote Ier, roi des rats, sa cour, trois vannes à ouvrir, une descente en baignoire (`scripts/royaume.gd`,
+  `scripts/nacelle.gd`). À côté : les sept jetons de Mithra, la boule de fort, un périscope, un silure, un train.
+- La carte du livre a un second étage, et la pelote de fil d'or passe d'un étage à l'autre (`scripts/sentiers.gd`).
+- Le mode d'emploi est dans `outils/dessous/LISEZ_MOI.txt`. Les vrais souterrains, eux, ne se visitent pas.
+
 ## Le style anime
 
 - `shaders/toon.gdshaderinc` : tout le dessin de la ville, en aplats (lumière franche, ombre bleutée). Quatre petits
@@ -287,6 +299,9 @@ scripts/interieurs.gd  les trente et une salles (salles/) ; scripts/spectacle.gd
 scripts/logis.gd       les invitations ; scripts/soiree.gd : une soirée ; scripts/services.gd, petit_jeu.gd : ce qu'on y fait
 scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ; chambre.gd, amenager.gd, curio.gd : dedans
 scripts/trouvailles.gd les objets laissés dans les rues ; scripts/portage.gd : le roi qui les porte ; textes dans donnees/squats.json
+scripts/dessous.gd     le dessous de la ville ; tampons.gd : les plaques ; morceaux.gd : galeries et salles autour du roi
+scripts/royaume.gd     l'histoire d'en dessous ; cour.gd : ses habitants ; nacelle.gd : la baignoire ; textes dans donnees/dessous.json
+scripts/sentiers.gd    les trajets sous terre ; periscope.gd, silure.gd, train_fantome.gd, jeu_boule.gd : ce qu'on y trouve
 scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
 scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis
@@ -301,6 +316,7 @@ scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles
 scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
 shaders/               toon et ses variantes, personnages, salles, véhicules, contours, eau, ciel, pluie, halos, fils
 salles/                les trente et une salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
+dessous/               galeries, regards et salles du dessous, avec leur lumière peinte, et leurs objets (outils/dessous)
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap et l'IGN)
 donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
 outils/                téléchargement et conversion des données, export
@@ -310,6 +326,7 @@ outils/interface/      dessine les images de l'interface, les icônes, les objet
 outils/carte/          la carte peinte et le réseau des rues à pied ; à refaire si les rues ou les murs changent
 outils/gens/           les habitants : leurs textes, leurs soirées, le compilateur, la toile des portraits
 outils/squats/         les dix maisons et les quarante et un objets : textes, réglages, vignettes
+outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
 outils/ign/            plan, relevé laser et photo de l'IGN : bâtiments, toits, arbres, murs et haies, champs
@@ -321,7 +338,7 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
                        règnes et pelote (--menus-seuls), habitants et mémoire (--gens-seuls), soirées (--logis-seuls),
-                       squats (--squats-seuls) ; outils/exporter.sh les lance sur GitHub avant l'export
+                       squats (--squats-seuls), dessous (--dessous-seul) ; outils/exporter.sh les lance sur GitHub avant l'export
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Bâtiments, arbres, champs et relief : IGN (BD TOPO, LiDAR HD, BD ORTHO,

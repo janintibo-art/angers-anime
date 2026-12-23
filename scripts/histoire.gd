@@ -42,6 +42,7 @@ const Logis := preload("res://scripts/logis.gd")
 const Trouvailles := preload("res://scripts/trouvailles.gd")
 const Portage := preload("res://scripts/portage.gd")
 const Squats := preload("res://scripts/squats.gd")
+const Dessous := preload("res://scripts/dessous.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -83,6 +84,7 @@ var logis: Logis
 var trouvailles: Trouvailles
 var portage: Portage
 var squats: Squats
+var dessous: Dessous
 var pret := false
 
 # État sauvegardé.
@@ -212,9 +214,13 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	squats.name = "Squats"
 	add_child(squats)
 	squats.preparer(principal, self)
+	dessous = Dessous.new()
+	dessous.name = "Dessous"
+	principal.add_child(dessous)
+	dessous.preparer(self)
 	guide = Guide.new()
 	guide.name = "Guide"
-	add_child(guide)
+	principal.add_child(guide)            # et non ici : sous la ville, tout ce qui est à l'histoire se cache
 	guide.preparer(self, joueur)
 	dialogue.montants = survie.transports.montants
 	_interface()
@@ -243,6 +249,7 @@ func _demarrer() -> void:
 	rumeur.charger(s.get("gens", {}))
 	logis.charger(s.get("logis", {}))
 	squats.charger(s.get("squats", {}))
+	dessous.charger(s.get("dessous", {}))
 	guide.charger(s.get("guide", {}))
 	survie.transports.installer()
 	_ranger_curiosites()
@@ -970,6 +977,8 @@ func _effet(e: String) -> void:
 			objets.erase(morceaux[1])
 		"guet", "trafic", "transport":
 			survie.effet(e)
+		"royaume":
+			dessous.royaume.effet(morceaux[1])
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
 				_epreuve_voulue = morceaux[1]
@@ -1033,7 +1042,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or principal.ecran_pris()
 
 
 ## L'heure ou le temps ont changé : ce qui attend sur les trottoirs et ce que porte le roi changent de lumière.
@@ -1088,7 +1097,7 @@ func _condition(si: Variant) -> bool:
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide). Une scène écrite se joue une fois ; la
 ## fois d'après, la personne puise dans sa mémoire (causerie.gd), et le roi peut encore demander où en est sa quête.
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe():
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe():
 		return false
 	if id == "":
 		id = proche
@@ -1322,6 +1331,10 @@ func _curiosite_proche() -> Array:
 	if not seuil.is_empty():
 		mieux = 0.25
 		choix = ["porte_squat", seuil[0], null, 0.0, seuil[1]]
+	seuil = dessous.plaque_proche(ici)
+	if not seuil.is_empty() and not charge:
+		mieux = 0.25
+		choix = ["plaque", seuil[0], null, 0.0, seuil[1]]
 	if not charge:
 		var t := trouvailles.proche(ici)
 		if not t.is_empty() and 0.12 + 0.6 * float(t["pres"]) / Trouvailles.PORTEE < mieux:
@@ -1424,6 +1437,8 @@ func agir() -> bool:
 		return survie.transports.monter(vehicule_proche)
 	if squats.chambre.id != "":
 		return squats.servir()
+	if dessous.dedans():
+		return dessous.servir()
 	if curiosite.is_empty():
 		return portage.porte() and String(interieurs.get("dedans")) == "" and portage.poser_dehors()
 	var sorte := String(curiosite[0])
@@ -1432,6 +1447,8 @@ func agir() -> bool:
 		return logis.sonner(curiosite[4])
 	if sorte == "porte_squat":
 		return squats.agir(curiosite[4])
+	if sorte == "plaque":
+		return dessous.soulever(curiosite[4])
 	if sorte == "trouvaille":
 		portage.ramasser(curiosite[4])
 		return true
@@ -1620,9 +1637,9 @@ func _process(delta: float) -> void:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
-	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
-	bandeau.visible = not occupe() or squats.raconte()
+	bandeau.visible = not occupe() or squats.raconte() or dessous.raconte()
 	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
 	if agite != _agite:
 		_agite = agite
@@ -1665,10 +1682,14 @@ func _process(delta: float) -> void:
 		action = "monter dans %s" % survie.transports.nom_du(vehicule_proche)
 	elif squats.chambre.id != "":
 		action = squats.action()
+	elif dessous.dedans():
+		action = dessous.action()
 	elif not curiosite.is_empty() and curiosite[0] == "porte_ami":
 		action = logis.verbe(curiosite[4])
 	elif not curiosite.is_empty() and curiosite[0] == "porte_squat":
 		action = squats.verbe(curiosite[4])
+	elif not curiosite.is_empty() and curiosite[0] == "plaque":
+		action = dessous.verbe(curiosite[4])
 	elif not curiosite.is_empty() and curiosite[0] == "trouvaille":
 		action = "ramasser " + String(Trouvailles.fiche(curiosite[4]["nom"])["nom"])
 	elif _cachette_proche():
@@ -1976,6 +1997,8 @@ func sceaux() -> Array:
 ## Où se tient le roi, en toutes lettres : une salle, un tram, une rue.
 func ou_est_il() -> String:
 	var dedans := String(interieurs.get("dedans"))
+	if dessous.dedans():
+		return dessous.nom_du_lieu()
 	if dedans != "":
 		return String((interieurs.get("portes") as Dictionary).get(dedans, {}).get("nom", ""))
 	if a_bord != null:
@@ -1997,11 +2020,15 @@ func sauvegarder() -> void:
 		return
 	_derniere_sauvegarde = _temps
 	var etat := {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
-		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "repliques": Repliques.etat(), "entendus": entendus}
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "repliques": Repliques.etat(), "entendus": entendus}
 	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):
 		var p := joueur.global_position
+		etat["position"] = [snappedf(p.x, 0.01), snappedf(p.y + 0.1, 0.01), snappedf(p.z, 0.01)]
+		etat["lacet"] = float(joueur.get("lacet"))
+	elif dessous.dedans():
+		var p := dessous.au_dessus()
 		etat["position"] = [snappedf(p.x, 0.01), snappedf(p.y + 0.1, 0.01), snappedf(p.z, 0.01)]
 		etat["lacet"] = float(joueur.get("lacet"))
 	elif ancien.has("position"):

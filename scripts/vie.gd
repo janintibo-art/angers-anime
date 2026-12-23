@@ -1050,11 +1050,12 @@ func _deplacer(m: Mobile) -> bool:
 	return true
 
 
-## Le joueur arrive d'un coup dans un autre quartier : tout le monde l'y rejoint, pendant l'écran noir.
-func repeupler() -> void:
+## Le joueur arrive d'un coup dans un autre quartier : tout le monde l'y rejoint, pendant l'écran noir. `ou` : là où l'on
+## regarde, si ce n'est pas là où il est (periscope.gd).
+func repeupler(ou := Vector3.INF) -> void:
 	if joueur == null:
 		return
-	centre_vie = joueur.global_position
+	centre_vie = ou if ou.is_finite() else joueur.global_position
 	if _route != null:
 		_finir_la_route()
 	for m in mobiles:

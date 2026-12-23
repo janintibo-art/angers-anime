@@ -36,6 +36,8 @@ uniform float matiere = 0.0;
 uniform bool couleurs_de_blender = false;
 // 0 le jour, 1 la nuit : allume les fenêtres et les vitrines.
 global uniform float nuit;
+// Sous la ville, il fait toujours nuit : 1 pour ce qui y brille (objets_dessous.gd).
+uniform float toujours_allume = 0.0;
 // La couleur des ombres : bleue le jour, mauve au couchant, profonde la nuit.
 global uniform vec3 teinte_ombre : source_color;
 // 1 quand il pleut : les murs et les toits foncent, la rue luit et se couvre de flaques (« mouiller »).
@@ -832,14 +834,15 @@ void fragment() {
 	// Véhicules : une opacité de 0,60 brille la nuit de sa propre couleur (phares, feux, lanterne) ;
 	// 0,68 est une vitre, éclairée du dedans (modeles.gd, `lumieres`) ; 0,74 un article en vitrine, sous les lampes.
 	float eclat = 0.0;
+	float allume = max(nuit, toujours_allume);
 	if (COLOR.a > 0.72 && COLOR.a < 0.76) {
-		c *= mix(vec3(1.0), vec3(1.0, 0.90, 0.74), nuit);
-		eclat = nuit * 0.8;
+		c *= mix(vec3(1.0), vec3(1.0, 0.90, 0.74), allume);
+		eclat = allume * 0.8;
 	}
 	if (COLOR.a > 0.55 && COLOR.a < 0.72) {
-		eclat = nuit;
+		eclat = allume;
 		if (COLOR.a > 0.64) {
-			c = mix(c, LAMPE, nuit);
+			c = mix(c, LAMPE, allume);
 		}
 	}
 	float feuilles = 0.0;

@@ -28,6 +28,8 @@ var lacet := 0.0
 var tangage := -0.25
 ## La hauteur que la caméra ne dépasse pas, dans une pièce basse : au-dessus, les poutres boucheraient la vue.
 var plafond := INF
+## Dans une galerie, son dos boucherait la vue : la caméra passe d'office par-dessus son épaule (dessous.gd).
+var a_l_etroit := false
 var camera_libre := false
 var reperes: Array = []
 ## Bâtit les quartiers autour d'un point avant qu'on y arrive ; vrai s'il a fallu en bâtir (principal.gd).
@@ -431,9 +433,9 @@ func _degager_vue(delta: float) -> void:
 	var choisie := int(Qualite.camera["epaule"])
 	var voulu := 0.0
 	if not passager:
-		if choisie != 0:
-			voulu = 0.5
-			if longueur >= bras.spring_length - 0.1:
+		if choisie != 0 or a_l_etroit:
+			voulu = 0.5 if not a_l_etroit else 0.62
+			if longueur >= bras.spring_length - 0.1 and choisie != 0:
 				_epaule = float(choisie)
 		if longueur < bras.spring_length - 0.1:
 			voulu = maxf(voulu * clampf(longueur / 2.2, 0.0, 1.0), 0.7 * clampf(1.0 - longueur / 2.2, 0.0, 1.0))

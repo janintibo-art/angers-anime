@@ -4,12 +4,14 @@ extends "res://scripts/page.gd"
 
 const Guide := preload("res://scripts/guide.gd")
 const Chronique := preload("res://scripts/chronique.gd")
+const Album := preload("res://scripts/album.gd")
 const ROMAINS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 ## Le dessin de chaque chapitre ; un chapitre pas encore atteint n'en a pas.
 const DESSINS := {"Q01": "chateau", "Q02": "carte_identite", "Q03": "micro", "Q04": "theatre", "Q05": "sceau_vide"}
 ## Les collections : leur nom, leur dessin, comment on dit « fait ».
 const RECUEILS := {
 	"sceaux": ["Les sceaux du retour", "sceau_identite", "Gagné"],
+	"dessous": ["Le dessous", "plaque", "Trouvé"],
 	"squats": ["Les maisons du roi", "squat", "Ouverte"],
 	"domaine": ["Le tour du domaine", "chateau", "Déjà vu"],
 	"sommets": ["Les toits du royaume", "sommet", "Déjà gravi"],
@@ -47,6 +49,11 @@ func entrer() -> void:
 	var id: String = histoire.quete_active()
 	choisi = id if id != "" else "sceaux"
 	rafraichir()
+
+
+func ranger() -> void:
+	Papeterie.vider(_fiche)
+	Album.ranger()
 
 
 func rafraichir() -> void:
@@ -110,6 +117,7 @@ func _chapitre(id: String, n: int) -> Button:
 func _compte(cle: String) -> Array:
 	match cle:
 		"sceaux": return [histoire.sceaux().size(), histoire.donnees["sceaux"].size()]
+		"dessous": return [Album.LIEUX.filter(func(l: String) -> bool: return histoire.dessous.vus.has(l)).size(), Album.LIEUX.size()]
 		"squats": return [histoire.squats.ouvertes().size(), histoire.squats.maisons.size()]
 		"domaine": return [histoire.domaine.combien(), histoire.domaine.lieux.size()]
 		"sommets": return [histoire.sommets.combien(), histoire.sommets.liste().size()]
@@ -148,6 +156,8 @@ func _ecrire_la_fiche() -> void:
 		_fiche.add_child(Papeterie.defile(dedans))
 		call("_ecrire_" + choisi, dedans)
 		_pixel(choisi)
+		if choisi == "dessous":
+			_aller_dessous()
 
 
 func _titrer(dessin: String, nom: String, dessous: String) -> void:
@@ -358,9 +368,112 @@ func _ecrire_squats(dedans: VBoxContainer) -> void:
 		tas.add_child(im)
 
 
-func _grille() -> GridContainer:
+## Le royaume des rats : où l'on en est, puis l'album des lieux ; un lieu pas encore trouvé n'a qu'un indice.
+func _ecrire_dessous(dedans: VBoxContainer) -> void:
+	var d: Node3D = histoire.dessous
+	var r: Node3D = d.royaume
+	var etapes: Dictionary = d.textes()["etapes"]
+	var recit := PackedStringArray()
+	for k in r.rang() + 1:
+		recit.append(String(etapes[r.ETAPES[k]]["histoire"]))
+	dedans.add_child(Papeterie.texte(" ".join(recit), 20))
+	var reste := String(etapes[r.etape]["objectif"])
+	if reste != "":
+		dedans.add_child(_etape("lys", reste + (" (%d sur 3)" % r.vannes.size() if r.etape == "vannes" else ""), Apparence.BORDEAUX, 21))
+	var g := _grille(3)
+	dedans.add_child(g)
+	for lieu: String in Album.LIEUX:
+		g.add_child(_photo(lieu, d.vus.has(lieu), d.textes()["lieux"][lieu]))
+	if d.vus.size() > 0:
+		var plaques: int = d.plan()["regards"].size()
+		dedans.add_child(_etape("coche", "Plaques ouvertes : %d sur %d. Galeries parcourues : %d %%." % [d.ouvertes.size(), plaques, roundi(d.part_du_plan() * 100.0)], Papeterie.SEPIA, 19))
+	if r.jetons.size() > 0 or r.faits.has("scene/taurin_rencontre"):
+		_grades(dedans, r)
+	if r.faits.has("confrerie"):
+		dedans.add_child(_ligne_d_objet("tastevin", "Membre de la Confrérie du Goulot sec. La carte est un tastevin, et il est lourd."))
+	if r.record > 0:
+		dedans.add_child(_ligne_d_objet("canard", "Record de la baignoire : %d canards rattrapés." % r.record))
+	if r.adresse >= 0:
+		dedans.add_child(_ligne_d_objet("cible", "Boule de fort : %s." % ("tout contre le maître" if r.adresse == 0 else "à %d cm du maître, au mieux" % r.adresse)))
+
+
+func _photo(lieu: String, vu: bool, fiche: Dictionary) -> Control:
+	var b := Papeterie.large(Papeterie.carton()) as Button
+	b.custom_minimum_size = Vector2(0, 172)
+	b.disabled = not vu
+	b.pressed.connect(func() -> void:
+		menu.montrer("carte")
+		menu._pages["carte"].montrer_un_dessous(lieu))
+	var c := Papeterie.colonne(4)
+	Papeterie.remplir(b, c, 11.0)
+	var im := TextureRect.new()
+	im.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	im.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	im.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	im.clip_contents = true
+	Papeterie.plein(im)
+	if vu:
+		im.texture = Album.photo(lieu)
+		c.add_child(im)
+		var l := Papeterie.court(Papeterie.texte(String(fiche["nom"]), 17, Apparence.ENCRE, false))
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		c.add_child(l)
+	else:
+		b.focus_mode = Control.FOCUS_NONE
+		var l := Papeterie.texte(String(fiche["indice"]), 17, Papeterie.SEPIA)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		c.add_child(Papeterie.plein(l))
+	return b
+
+
+## Les sept grades de Mithra. Un jeton trouvé brille ; Taurin veut le voir pour y croire.
+func _grades(dedans: VBoxContainer, r: Node3D) -> void:
+	dedans.add_child(Papeterie.titre("Les sept grades de Mithra : %d sur 7" % r.jetons.size(), 22))
+	var h := HFlowContainer.new()
+	h.add_theme_constant_override("h_separation", 6)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dedans.add_child(h)
+	for k in range(1, 8):
+		var c := Papeterie.colonne(0)
+		c.custom_minimum_size.x = 92
+		var im := Papeterie.image(Apparence.objet("jeton" if r.jetons.has(k) else "jeton_vide"), 64)
+		im.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		c.add_child(im)
+		var l := Papeterie.texte(Papeterie.phrase(String(histoire.dessous.textes()["grades"][str(k)])), 15, Apparence.ENCRE if r.jetons.has(k) else Papeterie.SEPIA)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		c.add_child(l)
+		h.add_child(c)
+	if not r._a_rendre().is_empty() and r.faits.has("scene/taurin_rencontre"):
+		dedans.add_child(Papeterie.texte("Taurin, au temple, veut les voir pour y croire.", 18, Papeterie.SEPIA))
+
+
+func _ligne_d_objet(dessin: String, texte: String) -> Control:
+	var h := Papeterie.rangee(10)
+	h.add_child(Apparence.vignette_objet(dessin, 40))
+	var l := Papeterie.large(Papeterie.texte(texte, 19)) as Label
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	h.add_child(l)
+	return h
+
+
+func _aller_dessous() -> void:
+	var but: Dictionary = histoire.dessous.royaume.but()
+	var h := Papeterie.rangee(10)
+	h.alignment = BoxContainer.ALIGNMENT_END
+	_fiche.add_child(h)
+	h.add_child(Papeterie.bouton("Voir le plan", func() -> void:
+		menu.montrer("carte")
+		menu._pages["carte"].montrer_le_plan(), "carte", "Reponse"))
+	if not but.is_empty():
+		h.add_child(Papeterie.bouton("Me guider", func() -> void:
+			_guide.suivre(but)
+			menu.fermer(), "pelote"))
+
+
+func _grille(colonnes := 2) -> GridContainer:
 	var g := GridContainer.new()
-	g.columns = 2
+	g.columns = colonnes
 	g.add_theme_constant_override("h_separation", 8)
 	g.add_theme_constant_override("v_separation", 8)
 	g.mouse_filter = Control.MOUSE_FILTER_IGNORE

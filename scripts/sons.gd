@@ -28,6 +28,8 @@ const TIMBRES := {
 	"Brigadière Sifflet": ["aigu", 0.95], "Agent du guet": ["moyen", 0.98], "Agente du guet": ["aigu", 1.05],
 	"Tonton Griotte": ["grave", 1.02], "Loubard": ["moyen", 0.88],
 	"Josiane Compteur": ["aigu", 0.90], "Madame Poinçon": ["aigu", 1.02], "Anselme Retard": ["grave", 1.18],
+	"Régine": ["aigu", 0.90], "Célestin Goulot": ["grave", 1.04], "Taurin": ["grave", 0.96],
+	"Grignote Ier": ["tres_aigu", 1.25], "Le chambellan": ["tres_aigu", 1.10], "Garde à la fourchette": ["tres_aigu", 1.18], "Le pilote": ["tres_aigu", 1.05],
 }
 ## Bruit de roulement de chaque véhicule, et la distance où il s'entend encore bien.
 const ROULEMENTS := {"tram": ["tram_roulement", 9.0], "bus": ["moteur_bus", 7.0], "taxi": ["moteur_taxi", 5.0]}
@@ -37,6 +39,11 @@ const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedra
 const CHEZ_UN_AMI := "chez_"
 ## Et ses squats (squats.gd).
 const CHEZ_LE_ROI := "squat_"
+
+## Les égouts, les caves et les cryptes (dessous.gd).
+const SOUS_LA_VILLE := "dessous"
+## L'air des galeries passe une fois (80 s), puis laisse la place aux gouttes, et revient : on ne se promène pas dans un disque rayé.
+const AIR_DES_GALERIES := Vector3(5.0, 85.0, 150.0)
 
 ## Les squats où il y a du parquet.
 const PLANCHERS := ["squat_montee", "squat_doutre", "squat_marceau", "squat_quai"]
@@ -71,6 +78,7 @@ var _index := {}                                           # habitant -> { marqu
 var _bandes := {}                                          # habitant -> sa bande, la dernière servie à la fin
 var _disque := ""                                           # celui que le roi a choisi chez Barnabé
 var _sans_musique := false
+var _sous_terre := 0.0                                      # depuis combien de temps on est dessous
 var _tablee: Array = []                                     # les convives d'une soirée : leurs bandes restent chargées
 var _jusqu_a := 0.0                                        # où s'arrête, sur la bande, la réplique en cours
 var _replique := RegEx.create_from_string("^([^«»:]+) : « (.+) »")   # la même que dans fabriquer_voix.py
@@ -104,6 +112,7 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 	if AudioServer.get_bus_effect_count(bus_voix) == 0:
 		AudioServer.add_bus_effect(bus_voix, AudioEffectSpectrumAnalyzer.new())
 	_spectre = AudioServer.get_bus_effect_instance(bus_voix, 0) as AudioEffectSpectrumAnalyzerInstance
+	_batir_l_echo()
 	for i in 2:
 		var m := AudioStreamPlayer.new()
 		m.bus = "Musique"
@@ -139,6 +148,36 @@ static func regler_les_volumes() -> void:
 			var force := int(Qualite.sons[nom]) / 10.0
 			AudioServer.set_bus_mute(i, force <= 0.0)
 			AudioServer.set_bus_volume_db(i, BUS[nom] + linear_to_db(maxf(force * force, 0.001)))
+
+
+## L'écho des galeries, sur les bruits et un peu sur les voix ; il ne sert que sous la ville.
+func _batir_l_echo() -> void:
+	for e in [["Bruits", 0.24, 0.74], ["Voix", 0.09, 0.55]]:
+		var bus := AudioServer.get_bus_index(e[0])
+		for k in AudioServer.get_bus_effect_count(bus):
+			if AudioServer.get_bus_effect(bus, k) is AudioEffectReverb:
+				bus = -1
+				break
+		if bus < 0:
+			continue
+		var r := AudioEffectReverb.new()
+		r.wet = e[1]
+		r.room_size = e[2]
+		r.dry = 1.0
+		r.damping = 0.55
+		r.predelay_msec = 30.0
+		r.predelay_feedback = 0.2
+		r.hipass = 0.10
+		AudioServer.add_bus_effect(bus, r)
+	_resonner(false)
+
+
+func _resonner(oui: bool) -> void:
+	for nom in ["Bruits", "Voix"]:
+		var bus := AudioServer.get_bus_index(nom)
+		for k in AudioServer.get_bus_effect_count(bus):
+			if AudioServer.get_bus_effect(bus, k) is AudioEffectReverb:
+				AudioServer.set_bus_effect_enabled(bus, k, oui)
 
 
 ## Le roulement du tram suit chaque rame ; les fontaines clapotent là où la carte en place.
@@ -474,11 +513,26 @@ func _piste_voulue() -> String:
 	if _dedans.begins_with(CHEZ_LE_ROI):
 		# Le poste ou le tourne-disque, s'il y en a un qui tourne ; sinon, le silence d'une maison vide.
 		return _disque if _disque != "" else (histoire.squats.chambre.musique() if histoire else "")
+	if _dedans == SOUS_LA_VILLE:
+		return _air_du_dessous(histoire.dessous) if histoire else ""
 	if _dedans != "" and histoire and histoire.get("logis") and histoire.logis.soiree:
 		return "musique_amis"      # la partie du jeudi, dans la boutique de jeux
 	if histoire and _dedans == "" and histoire.get("pret") and (histoire.survie.guet.poursuite() or not histoire.survie.bagarre.adversaires.is_empty()):
 		return "musique_poursuite"
 	return "musique_ville_nuit" if int(principal.get("ambiance")) == 2 else "musique_ville_jour"
+
+
+## La baignoire a son galop, le caveau l'air du château ; à la cour, l'orchestre des rats joue pour de vrai. Le reste du temps,
+## une promenade sur la pointe des pieds, puis plus rien que l'eau.
+func _air_du_dessous(dessous: Node3D) -> String:
+	if dessous.royaume.nacelle != null:
+		return "musique_descente"
+	if dessous.place.get("nom", "") == "caveau":
+		return "musique_cinematique"
+	if dessous.royaume.cour.on_joue(joueur.global_position) or dessous.place.get("nom", "") in ["mithra", "necropole"]:
+		return ""
+	var ou := fmod(_sous_terre, AIR_DES_GALERIES.z)
+	return "musique_dessous" if ou > AIR_DES_GALERIES.x and ou < AIR_DES_GALERIES.y else ""
 
 
 func _fondre(delta: float) -> void:
@@ -498,15 +552,15 @@ func _fondre(delta: float) -> void:
 		_musiques[i].volume_db = move_toward(_musiques[i].volume_db, cible, delta * 25.0)
 		if i != _musique_active and _musiques[i].volume_db <= -59.0:
 			_musiques[i].stop()
-	var amb := "ambiance_ville" if _dedans == "" else "ambiance_salle"
+	var amb := "ambiance_ville" if _dedans == "" else ("ambiance_dessous" if _dedans == SOUS_LA_VILLE else "ambiance_salle")
 	if amb != _ambiance_nom:
 		_ambiance_nom = amb
 		_ambiance.stream = _son(amb, true)
 		if _ambiance.stream:
 			_ambiance.play()
-	_ambiance.volume_db = -14.0 if _dedans == "" and int(principal.get("ambiance")) == 2 else -8.0
+	_ambiance.volume_db = -14.0 if _dedans == "" and int(principal.get("ambiance")) == 2 else (-3.0 if _dedans == SOUS_LA_VILLE else -8.0)
 	# L'averse, étouffée quand on l'entend du dedans.
-	var averse := -60.0 if not bool(principal.get("pluie")) else (-9.0 if _dedans == "" else -25.0)
+	var averse := -60.0 if not bool(principal.get("pluie")) or _dedans == SOUS_LA_VILLE else (-9.0 if _dedans == "" else -25.0)
 	if averse > -60.0 and not _pluie.playing:
 		_pluie.stream = _son("ambiance_pluie", true)
 		_pluie.play()
@@ -521,8 +575,12 @@ func _process(delta: float) -> void:
 	var interieurs := principal.get_node_or_null("Interieurs")
 	var dedans := String(interieurs.get("dedans")) if interieurs else ""
 	if dedans != _dedans:
-		_jouer("porte", -2.0, 1.0)
+		if dedans != SOUS_LA_VILLE and _dedans != SOUS_LA_VILLE:       # sous la ville, on passe par une plaque : elle a son bruit
+			_jouer("porte", -2.0, 1.0)
+		_resonner(dedans == SOUS_LA_VILLE)
+		_sous_terre = 0.0
 		_dedans = dedans
+	_sous_terre += delta
 	var histoire := principal.get_node_or_null("Histoire")
 	_parole = histoire != null and histoire.get("dialogue") != null and bool(histoire.get("dialogue").get("ouvert"))
 	_fondre(delta)
@@ -617,8 +675,10 @@ func _pas_du_roi(delta: float) -> void:
 
 
 func _bruit_de_pas(allure: float) -> void:
-	var bois := _dedans == "theatre" or _dedans.begins_with("commerce") or _dedans in PLANCHERS
-	_jouer("pas_%s_%d" % ["bois" if bois else "pierre", alea.randi_range(0, 3)], -10.0 if allure < 6.0 else -7.0, alea.randf_range(0.92, 1.08))
+	var sol := "bois" if _dedans == "theatre" or _dedans.begins_with("commerce") or _dedans in PLANCHERS else "pierre"
+	if _dedans == SOUS_LA_VILLE and principal.get_node("Histoire").dessous.dans_l_eau(joueur.global_position):
+		sol = "eau"
+	_jouer("pas_%s_%d" % [sol, alea.randi_range(0, 3)], -10.0 if allure < 6.0 else -7.0, alea.randf_range(0.92, 1.08))
 
 
 func _unhandled_input(event: InputEvent) -> void:

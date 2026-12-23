@@ -482,7 +482,7 @@ func _on_amenage() -> bool:
 
 
 func _afficher() -> void:
-	_etat.visible = not ouvert and not _on_amenage()
+	_etat.visible = not ouvert and not _on_amenage() and not (histoire.dessous and histoire.dessous.occupe())
 	_jauge_faim.value = faim
 	_jauge_energie.value = energie
 	Apparence.teindre(_jauge_faim, ROUGE if faim < 20.0 else Color("f0b35c"))

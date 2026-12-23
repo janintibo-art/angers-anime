@@ -297,6 +297,9 @@ func entrer_direct(id: String) -> void:
 
 
 func sortir_direct(teleporter: bool) -> void:
+	if dedans == "dessous":
+		principal.histoire.dessous.sortir_direct()
+		return
 	for cle in pieces:
 		(pieces[cle] as Node3D).visible = false
 	var ou := dedans
@@ -348,6 +351,8 @@ func heure_changee() -> void:
 		_montrer_ville(false)
 		_clarte_de_la_salle()
 		regler_heure(dedans)
+	if dedans == "dessous":
+		principal.histoire.dessous.eclairer()
 
 
 func _clarte_de_la_salle() -> void:
@@ -652,7 +657,7 @@ func _porte_de_sortie(piece: Node3D, milieu: float) -> void:
 ## Vrai quand le roi ne marche pas de lui-même : à table, au lit ou en pleine soirée, il ne sort pas en frôlant la porte.
 func _pris() -> bool:
 	var h = principal.get("histoire")
-	return h != null and h.get("logis") != null and (h.logis.occupe() or h.squats.occupe())
+	return h != null and h.get("logis") != null and (h.logis.occupe() or h.squats.occupe() or h.dessous.occupe())
 
 
 ## L'heure de la salle : le jour baisse aux fenêtres, les lampes prennent le relais. `jour` et `lampes` : la force de

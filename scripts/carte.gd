@@ -25,6 +25,8 @@ signal touche_en(place: Vector3, pixel: Vector2)
 
 var paquet := Paquet.new()
 var noms: Noms
+## 0 : la ville ; 1 : la nuit d'en dessous (shaders/carte_dessous.gdshader), et les galeries que le roi connaît par-dessus.
+var nuit := 0.0
 var centre := Vector2.ZERO       # le point qu'on regarde
 var champ := 1600.0              # la hauteur de carte visible, en mètres
 var limites := Rect2()
@@ -46,6 +48,7 @@ var _relief: ImageTexture
 var _finesses: Array[PlaneMesh] = []
 var _mat_murs: ShaderMaterial
 var _mat_encre: ShaderMaterial
+var _voile: ColorRect
 var _pion: Node3D
 var _roi: Node3D
 var _t := 0.0
@@ -75,6 +78,13 @@ func preparer() -> bool:
 	_vue.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
 	add_child(_vue)
 	_batir_le_monde()
+	_voile = ColorRect.new()
+	_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_voile.material = ShaderMaterial.new()
+	(_voile.material as ShaderMaterial).shader = preload("res://shaders/carte_dessous.gdshader")
+	_voile.visible = false
+	add_child(_voile)
 	noms = Noms.new()
 	noms.carte = self
 	noms.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -226,6 +236,31 @@ func placer_le_roi(p: Vector3, lacet: float) -> void:
 	_pion.position.y = haut(Vector2(p.x, p.z))
 
 
+## Descend sous la ville, ou en remonte : `galeries` et `salles` sont des lignes et des contours, en mètres.
+func descendre(oui: bool, galeries := [], salles := []) -> void:
+	noms.galeries = galeries if oui else []
+	noms.salles = salles if oui else []
+	var tw := create_tween()
+	tw.tween_method(_assombrir, nuit, 1.0 if oui else 0.0, 0.35 if souple else 0.01)
+
+
+func _assombrir(k: float) -> void:
+	nuit = k
+	_voile.visible = k > 0.0
+	(_voile.material as ShaderMaterial).set_shader_parameter("force", k)
+	_eclairer_le_voile()
+	noms.queue_redraw()
+
+
+func _eclairer_le_voile() -> void:
+	if not _voile.visible:
+		return
+	var m := _voile.material as ShaderMaterial
+	m.set_shader_parameter("taille", size)
+	m.set_shader_parameter("roi", a_l_ecran(_pion.position + Vector3(0, champ * TAILLE_DU_ROI * 0.6, 0)))
+	m.set_shader_parameter("rayon", maxf(size.y * 0.19, 70.0 * pixels_par_metre()))
+
+
 ## La hauteur de la feuille en ce point, comme dans carte_sol.gdshader.
 func haut(p: Vector2) -> float:
 	var b := minf(minf(p.x - limites.position.x, limites.end.x - p.x), minf(p.y - limites.position.y, limites.end.y - p.y))
@@ -273,6 +308,7 @@ func _cadrer() -> void:
 	_pion.scale = Vector3.ONE * champ * TAILLE_DU_ROI
 	for m in [_mat_murs, _mat_encre]:
 		(m as ShaderMaterial).set_shader_parameter("pion", Vector3(_pion.position.x, _pion.position.z, champ * TAILLE_DU_ROI * 0.5))
+	_eclairer_le_voile()
 	noms.queue_redraw()
 
 

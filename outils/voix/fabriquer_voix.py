@@ -55,6 +55,20 @@ DISTRIBUTION = {
     "Voix de la gare": (SUPERTONIC, "F1+F4", 1.02, 1.03),
     "Loubard": [(SUPERTONIC, "M1", 0.90, 0.88), (SUPERTONIC, "M4", 0.88, 1.12)],
     "Une voix, dans la cave": (SUPERTONIC, "M2+M4", 0.98, 1.0),
+    # Le dessous (v44). Les rats sont petits : leur voix aussi. Le puits répond au roi avec sa propre voix.
+    "Régine": (SUPERTONIC, "F3+F5", 0.92, 0.91),
+    "Célestin Goulot": (SUPERTONIC, "M1+M3", 1.02, 0.90),
+    "Taurin": (SUPERTONIC, "M4+M5", 1.08, 0.91),
+    "Grignote Ier": (SUPERTONIC, "M1+M2", 1.04, 1.36),
+    "Le chambellan": (SUPERTONIC, "M5", 1.06, 1.30),
+    "Garde à la fourchette": (SUPERTONIC, "M4", 0.92, 1.33),
+    "Garde de la cour": (SUPERTONIC, "M3", 0.92, 1.30),
+    "Le pilote": (SUPERTONIC, "M1+M5", 0.90, 1.24),
+    "Dame Rillette": (SUPERTONIC, "F2", 0.98, 1.26),
+    "Bourgeois Croûton": (SUPERTONIC, "M2+M4", 1.0, 1.24),
+    "Le batteur": (SUPERTONIC, "M1+M4", 0.90, 1.34),
+    "Le percussionniste": (SUPERTONIC, "M1+M3", 0.92, 1.28),
+    "Le puits": ("upmc-medium", 1, 1.12, 0.94),
     "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
     "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
 }
@@ -63,7 +77,8 @@ DEFAUT = (SUPERTONIC, "M3", 1.0, 1.0)
 EFFETS = {"L'imprimante": "robot", "Firmin, le souffleur": "chuchote"}
 # Filtres de ffmpeg : la gare parle dans ses haut-parleurs, et le quai lui répond ; la cave de Raymonde est sous le plancher.
 FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|170:0.22|0.12,",
-           "Une voix, dans la cave": "lowpass=f=1500,aecho=0.8:0.7:55|120:0.35|0.2,"}
+           "Une voix, dans la cave": "lowpass=f=1500,aecho=0.8:0.7:55|120:0.35|0.2,",
+           "Le puits": "lowpass=f=1900,aecho=0.8:0.85:230|460|720:0.5|0.34|0.2,"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
 TAUX = 22050
@@ -82,6 +97,30 @@ def a_dire(texte):
     # Un mot crié en capitales serait épelé lettre par lettre.
     t = re.sub(r"\b[A-ZÀ-Ý]{4,}\b", lambda m: m.group(0).lower(), t)
     return re.sub(r"\s+", " ", t).strip()
+
+
+_UNITES = ("zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf").split()
+_DIZAINES = {2: "vingt", 3: "trente", 4: "quarante", 5: "cinquante", 6: "soixante", 7: "soixante", 8: "quatre-vingt", 9: "quatre-vingt"}
+
+
+def en_lettres(n):
+    """De 0 à 2999 : Supertonic se perd dans les années (« 1998 »)."""
+    if n < 20:
+        return _UNITES[n]
+    if n < 100:
+        d, u = n // 10, n % 10
+        if d in (7, 9):
+            u += 10
+        if u == 0:
+            return _DIZAINES[d] + ("s" if d == 8 else "")
+        return _DIZAINES[d] + (" et " if u in (1, 11) and d < 8 else "-") + _UNITES[u]
+    grand, nom = (1000, "mille") if n >= 1000 else (100, "cent")
+    tete, reste = n // grand, n % grand
+    return ((en_lettres(tete) + " " if tete > 1 else "") + nom + (" " + en_lettres(reste) if reste else "")).strip()
+
+
+def annees(texte):
+    return re.sub(r"\b[12]\d{3}\b", lambda m: en_lettres(int(m.group(0))), texte)
 
 
 def voix_de(qui, texte):
@@ -116,6 +155,12 @@ def repliques(projet):
     accueil = json.load(open(os.path.join(projet, "donnees/accueil.json"), encoding="utf-8"))
     squats = json.load(open(os.path.join(projet, "donnees/squats.json"), encoding="utf-8"))
     vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), d.get("sommets", {}), d.get("escalade", {}), survie, transports, guide["fil"], squats]))
+    # Le dessous (outils/dessous/textes.py) : les scènes, les causeries, et tout ce qui se dit en passant.
+    dessous = json.load(open(os.path.join(projet, "donnees/dessous.json"), encoding="utf-8"))
+    for dial in list(dessous["scenes"].values()) + [c for liste in dessous["causeries"].values() for c in liste]:
+        for n in dial["noeuds"].values():
+            vues += [(n["qui"], t) for t in [n["texte"]] + n.get("autres", []) if t.strip() and t != "…" and not n.get("muet")]
+    vues += list(annonces([v for k, v in dessous.items() if k not in ("scenes", "causeries")]))
     # Le livre et l'écran-titre : les conseils de Pixel, les saynètes, et ce que le roi pense de chaque bouton.
     vues += [("Pixel", t) for t in list(guide["conseils"].values()) + list(guide["recueils"].values())]
     vues += [(qui, texte) for scene in accueil["saynetes"] for qui, texte, *_ in scene]
@@ -204,7 +249,7 @@ def fabriquer(travail):
     nom, locuteur, lenteur, hauteur = voix_de(qui, texte)
     # La hauteur se règle en relisant plus vite : la lenteur compense, pour garder le même débit.
     if nom == SUPERTONIC:
-        son, taux = _supertonic(dossier, locuteur, a_dire(texte), lenteur * hauteur, int(empreinte(qui, texte), 16) + essai)
+        son, taux = _supertonic(dossier, locuteur, annees(a_dire(texte)), lenteur * hauteur, int(empreinte(qui, texte), 16) + essai)
     else:
         son, taux = _piper(dossier, nom, locuteur, a_dire(texte), lenteur * hauteur)
     if qui in EFFETS:

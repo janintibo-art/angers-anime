@@ -43,7 +43,7 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées, squats, dessous =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
 # raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
 ESSAIS=(
@@ -71,6 +71,14 @@ ESSAIS=(
   "squats --squats-seuls --parties=donnees,rues,porter,sauvegarde --qualite=moyenne"
   "squats_0 --squats-seuls --parties=ouvrir,meubler,vivre --maisons=montee,nord,place,doutre,gare --qualite=moyenne"
   "squats_1 --squats-seuls --parties=ouvrir,meubler,vivre --maisons=madeleine,pyramide,marceau,quai,cholet --qualite=moyenne"
+  "galeries_0 --dessous-seul --parties=marche --galeries=0/3 --qualite=moyenne"
+  "galeries_1 --dessous-seul --parties=marche --galeries=1/3 --qualite=moyenne"
+  "galeries_2 --dessous-seul --parties=marche --galeries=2/3 --qualite=moyenne"
+  "passages_0 --dessous-seul --parties=passages --galeries=0/3 --qualite=moyenne"
+  "passages_1 --dessous-seul --parties=passages --galeries=1/3 --qualite=moyenne"
+  "passages_2 --dessous-seul --parties=passages --galeries=2/3 --qualite=moyenne"
+  "dessous --dessous-seul --parties=salles,fil --qualite=moyenne"
+  "royaume --dessous-seul --parties=histoire --qualite=moyenne"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {

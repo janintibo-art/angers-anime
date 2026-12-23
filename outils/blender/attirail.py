@@ -13,7 +13,7 @@ from corps import ACCENT, UNI, X, Y, Z, Anneau, foncer
 
 MAIN_G, MAIN_D = "avant_bras_G", "avant_bras_D"
 ## Ce qui se tient à la main droite, à la main gauche : elle se referme dessus.
-TENUS_D = ("canne_peche", "parapluie_tenu", "megaphone", "cle", "enfumoir", "manette", "canne")
+TENUS_D = ("canne_peche", "parapluie_tenu", "megaphone", "cle", "enfumoir", "manette", "canne", "bouteille")
 TENUS_G = ("seau", "valise", "panier", "carnet", "planchette", "boule_cristal")
 
 
@@ -110,6 +110,24 @@ def coiffe(m, p):
         profil([(0.175, 1.672), (0.172, 1.700)], accent, bouts=(False, False))
         m.volume([Anneau((0, -0.070, z), rx, ry, {"tete": k, "torse": 1.0 - k}, ax=X, ay=Y) for rx, ry, z, k in ((0.262, 0.190, 1.638, 1.0), (0.236, 0.176, 1.560, 1.0), (0.214, 0.160, 1.470, 0.7), (0.206, 0.150, 1.400, 0.4))],
                  accent2, UNI, 20, relief=lambda a, i, t: (1.0 + 0.025 * math.cos(a * 11)) * (1.0 if math.cos(a) < 0.35 else 0.80))
+    elif sorte == "casque_lampe":
+        # Le casque de la Régie des Profondeurs : une coque, son arête, une visière, et la lampe au front.
+        profil([(0.190, 1.632), (0.205, 1.628), (0.206, 1.640), (0.198, 1.662), (0.190, 1.712), (0.156, 1.764), (0.088, 1.794), (0.030, 1.800)], accent, bombe=0.004)
+        profil([(0.201, 1.652), (0.199, 1.672)], accent2, UNI, bouts=(False, False))
+        m.lame([(0, 0.176, 1.716), (0, 0.130, 1.764), (0, 0.060, 1.800), (0, -0.040, 1.806), (0, -0.130, 1.772), (0, -0.186, 1.700)], (0.016, 0.020, 0.012), 0.012, accent, "tete", vers=(0, 0.2, 1), zone=ACCENT, etapes=8)
+        visiere(m, accent, False)
+        m.tube((0, 0.186, 1.704), (0, 0.226, 1.708), 0.034, 0.041, 0x3A3A44, "tete", 14)
+        m.tube((0, 0.226, 1.708), (0, 0.231, 1.708), 0.035, 0.033, 0xFFF2B8, "tete", 14)
+        for sx in (1, -1):
+            _fil_courbe(m, [(sx * 0.180, 0.030, 1.640), (sx * 0.160, 0.046, 1.520), (sx * 0.070, 0.066, 1.424), (0, 0.072, 1.414)], 0.0055, 0x1E1F26, "tete")
+    elif sorte == "phrygien":
+        # Le bonnet de Mithra, dont la pointe retombe toujours en avant.
+        profil([(0.182, 1.606), (0.190, 1.618), (0.190, 1.650), (0.183, 1.706), (0.158, 1.752)], accent, bouts=(False, False), bombe=0.003)
+        profil([(0.187, 1.604), (0.194, 1.616), (0.189, 1.632)], accent2, UNI, bouts=(False, False))
+        m.volume([Anneau((0, y, z), r, r * 1.03, "tete", ax=X, ay=ay) for y, z, r, ay in ((-0.006, 1.740, 0.163, Y), (0.004, 1.776, 0.140, Vector((0, 0.94, -0.34))), (0.042, 1.806, 0.112, Vector((0, 0.74, -0.67))), (0.096, 1.814, 0.086, Vector((0, 0.25, -0.97))),
+                  (0.150, 1.792, 0.064, Vector((0, -0.35, -0.94))), (0.182, 1.752, 0.044, Vector((0, -0.75, -0.66))), (0.192, 1.722, 0.014, Vector((0, -0.90, -0.44))))], accent, ACCENT, 16, (False, True))
+        for sx in (1, -1):
+            m.lame([(sx * 0.184, -0.020, 1.630), (sx * 0.190, -0.014, 1.530), (sx * 0.172, 0.006, 1.430)], (0.050, 0.040, 0.012), 0.010, accent, "tete", vers=(sx, 0, 0), zone=ACCENT, etapes=5)
     elif sorte == "laurier":
         # La couronne de laurier de la statue vivante.
         for k in range(18):
@@ -258,6 +276,13 @@ def attirail(m, p, devant, bandouliere, cercle):
         c = p["canne"]
         m.tube((-0.236, 0.060, 0.030), (-0.236, 0.036, 0.740), 0.011, 0.012, c, MAIN_D, 8)
         m.boule((-0.236, 0.036, 0.752), (0.021, 0.021, 0.019), 0xE8C860, MAIN_D, 10, 7)
+    if p.get("bouteille"):
+        # Une bouteille tenue par le col, étiquette vers le client.
+        c = p["bouteille"]
+        m.volume([Anneau((-0.240, 0.062, z), r, r, MAIN_D, ax=X, ay=Y) for z, r in ((0.440, 0.036), (0.446, 0.041), (0.590, 0.041), (0.632, 0.030), (0.668, 0.0155), (0.752, 0.0145), (0.756, 0.0175), (0.772, 0.0175))], c, UNI, 16, (True, True))
+        m.volume([Anneau((-0.240, 0.062, z), 0.0425, 0.0425, MAIN_D, ax=X, ay=Y) for z in (0.486, 0.562)], 0xF4EAD0, UNI, 16)
+        m.volume([Anneau((-0.240, 0.062, z), 0.0432, 0.0432, MAIN_D, ax=X, ay=Y) for z in (0.500, 0.510)], 0x9A2440, UNI, 16)
+        m.tube((-0.240, 0.062, 0.770), (-0.240, 0.062, 0.786), 0.012, 0.013, 0xC89A66, MAIN_D, 9)
     if p.get("boule_cristal"):
         c = p["boule_cristal"]
         m.boule((0.254, 0.092, 0.795), (0.072, 0.072, 0.072), c, MAIN_G, 18, 12)
@@ -310,6 +335,13 @@ def attirail(m, p, devant, bandouliere, cercle):
         for k in range(15):
             a = math.radians(-98 + 14 * k)
             m.boule((0.098 * math.sin(a), 0.018 + 0.092 * math.cos(a), 1.364 - 0.046 * max(0.0, math.cos(a)) ** 2), (0.0125, 0.0125, 0.0125), p["collier"], "torse", 8, 6)
+    if p.get("tastevin"):
+        # La petite coupe d'argent des cavistes, au bout de sa chaîne.
+        y = devant(p, 0.0, 1.17) + 0.012
+        for sx in (1, -1):
+            _fil_courbe(m, [(sx * 0.098, -0.010, 1.372), (sx * 0.082, devant(p, 0.082, 1.30) + 0.010, 1.300), (sx * 0.034, y + 0.002, 1.215), (0, y + 0.002, 1.190)], 0.0050, p["tastevin"], "torse", 5)
+        m.tube((0, y, 1.160), (0, y + 0.010, 1.160), 0.024, 0.036, p["tastevin"], "torse", 16)
+        m.tube((0, y + 0.010, 1.160), (0, y + 0.0105, 1.160), 0.030, 0.030, 0x8A1E3A, "torse", 14)
     if p.get("monocle"):
         c = Vector((-0.0635, 0.162, 1.5385))
         cercle(m, c, 0.050, 0.0050, p["monocle"], haut=0.96, bombe=0.010)

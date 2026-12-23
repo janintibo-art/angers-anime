@@ -77,6 +77,8 @@ class Atelier:
         self.repere = (np.eye(3), np.zeros(3))
         self.reprendre = False      # vrai : garder la dernière cuisson, ne refaire que les réglages
         self.coins = False          # vrai : les boîtes ont leurs huit coins (les objets que l'on porte)
+        self.fantome = False        # vrai : ce qu'on pose est chez le voisin ; il renvoie la lumière, mais on ne l'emporte pas
+        self.expositions = None     # (jour, lampes) : l'exposition imposée, quand plusieurs morceaux se touchent (galeries.py)
 
     # --- Se placer ---------------------------------------------------------------------------------------------
 
@@ -104,7 +106,7 @@ class Atelier:
         n = _unit(np.asarray(n, float).reshape(-1, 3) @ b.T)
         c = np.asarray(coul if isinstance(coul, np.ndarray) and coul.ndim == 2 else np.tile(rvb(coul), (len(p), 1)), float)
         uv = np.zeros((len(p), 2)) if uv is None else np.asarray(uv, float).reshape(-1, 2)
-        self.lots.append(dict(p=p, n=n, c=np.clip(c, 0, 1), uv=uv, t=np.asarray(tri, int).reshape(-1, 3), s=style, carte=carte, vitre=vitre, ombre=ombre))
+        self.lots.append(dict(p=p, n=n, c=np.clip(c, 0, 1), uv=uv, t=np.asarray(tri, int).reshape(-1, 3), s=style, carte=carte, vitre=vitre, ombre=ombre, fantome=self.fantome))
 
     def colle(self, depuis=-1):
         """Ce qui vient d'être posé (depuis ce numéro de lot) est peint sur un mur ou un sol : il prend la lumière de ce qui est
@@ -160,7 +162,10 @@ class Atelier:
         o, u, v = np.asarray(o, float), _unit(u), _unit(v)
         boucles = [np.asarray(contour, float)] + [np.asarray(k, float) for k in trous]
         plats = np.concatenate(boucles)
-        tri = np.array(tessellate_polygon([[Vector((a[0], a[1], 0)) for a in k] for k in boucles]), int)
+        if not trous and _bombe(plats):              # un contour bombé partout : un éventail, sans surprise
+            tri = np.array([[0, k, k + 1] for k in range(1, len(plats) - 1)], int)
+        else:
+            tri = np.array(tessellate_polygon([[Vector((a[0], a[1], 0)) for a in k] for k in boucles]), int)
         a, b, c = plats[tri[:, 0]], plats[tri[:, 1]], plats[tri[:, 2]]
         aire = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
         tri[aire < 0] = tri[aire < 0][:, ::-1]
@@ -468,7 +473,7 @@ class Atelier:
         b, o = self.repere
         p = b @ np.asarray(ou, float) + o
         self.lumieres.append((groupe, "POINT", dict(ou=p, force=force, coul=rvb(coul), rayon=rayon)))
-        if perso > 0.0:
+        if perso > 0.0 and not self.fantome:
             self.fiche.setdefault("lampes", []).append([round(float(k), 2) for k in p] + [perso, portee, _hexa(coul), groupe])
 
     def ciel(self, centre, normale, large, haut, force, coul=0xBFD8FF, groupe=JOUR):
@@ -483,23 +488,31 @@ class Atelier:
         self.lumieres.append((groupe, "SPOT", dict(ou=np.asarray(ou, float), vers=_unit(np.asarray(vers, float) - np.asarray(ou, float)), force=force, coul=rvb(coul), ouverture=ouverture, doux=doux, rayon=rayon)))
 
     def solide(self, centre, taille, angle=0.0):
+        if self.fantome:
+            return
         b, o = self.repere
         c = b @ np.asarray(centre, float) + o
         a = angle + math.atan2(b[0, 2], b[0, 0])
         self.solides.append([round(float(k), 3) for k in (*c, *np.abs(np.asarray(taille, float)), a)])
 
     def colonne_solide(self, x, y, z, rayon, haut):
+        if self.fantome:
+            return
         b, o = self.repere
         c = b @ np.array([x, y, z], float) + o
         self.colonnes.append([round(float(k), 3) for k in (*c, rayon, haut)])
 
     def flamme(self, ou, taille=0.06):
         """Une flamme dessinée par le jeu (shaders/flamme.gdshader), stable, à peine vivante."""
+        if self.fantome:
+            return
         b, o = self.repere
         self.fiche.setdefault("flammes", []).append([round(float(k), 3) for k in (b @ np.asarray(ou, float) + o)] + [taille])
 
     def ecriteau(self, texte, ou, angle, taille=30, coul=0x291F33, bord=0):
         """Un texte que le jeu écrit dans la salle (il se lit depuis +z quand l'angle est nul)."""
+        if self.fantome:
+            return
         b, o = self.repere
         p = b @ np.asarray(ou, float) + o
         a = angle + math.atan2(b[0, 2], b[0, 0])
@@ -507,6 +520,8 @@ class Atelier:
 
     def dessin(self, nom, o, u, v):
         """Un dessin à l'encre (outils/logis/dessins.py) : un coin et deux côtés, il regarde vers u × v. Le jeu le pose."""
+        if self.fantome:
+            return
         b, d = self.repere
         self.fiche.setdefault("dessins", []).append([nom] + [round(float(k), 4) for k in (*(b @ np.asarray(o, float) + d), *(b @ np.asarray(u, float)), *(b @ np.asarray(v, float)))])
 
@@ -520,7 +535,7 @@ class Atelier:
         """Place les morceaux d'image côte à côte ; renvoie la taille de l'image et le coin de chacun."""
         cartes = []
         for i, l in enumerate(self.lots):
-            if l["carte"] and not l["vitre"] and not l.get("colle"):
+            if l["carte"] and not l["vitre"] and not l.get("colle") and not l["fantome"]:
                 w, h = (max(2, int(math.ceil(k * self.densite)) + 1) for k in l["carte"][:2])
                 cartes.append((h, w, i))
         cartes.sort(reverse=True)
@@ -538,6 +553,8 @@ class Atelier:
 
     def cuire(self, dossier, echantillons=96, cible=0.46, cible_lampes=0.36, fond=0.05, ao=0.55, ao_portee=1.0, teinte_fond=0xC4BEDC, rebonds=4, teinte=0.42):
         """Calcule les deux lumières avec Cycles et écrit <nom>.brut (triangles), <nom>.png (lumière) et la fiche."""
+        voisins = [l for l in self.lots if l["fantome"] and l["ombre"] and not l["vitre"]]
+        self.lots = [l for l in self.lots if not l["fantome"]]
         large, haut, coins = self._ranger_cartes()
         P, N, C, UV, S, T, K = [], [], [], [], [], [], []
         base = 0
@@ -577,6 +594,10 @@ class Atelier:
             renvoi = np.where(np.isin(S, (TENTURE, TRAME6))[:, None], rvb(0x8C6A5C), np.maximum(C, 0.10))
             A = _objet("grandes", P, N, renvoi, T[en_carte & ~vitres], K)
             B = _objet("petites", P, N, renvoi, T[~en_carte & ~vitres], None)
+            if voisins:
+                debut = np.cumsum([0] + [len(l["p"]) for l in voisins])
+                _objet("voisins", *(np.concatenate([l[k] for l in voisins]) for k in ("p", "n")), np.maximum(np.concatenate([l["c"] for l in voisins]), 0.10),
+                       np.concatenate([l["t"] + k for l, k in zip(voisins, debut)]), None)
             _poser_vitraux([l for l in self.lots if "vitrail" in l])
             lampes = {g: _poser_lumieres([l for l in self.lumieres if l[0] == g]) for g in (JOUR, LAMPES)}
             im = bpy.data.images.new("lumiere", large, haut, float_buffer=True, alpha=False)
@@ -606,6 +627,9 @@ class Atelier:
             v = v @ [0.3, 0.6, 0.1]
             v = v[(a[..., 0] > 0.45) & (v > 1e-7)]
             expo[g] = but / float(np.percentile(v, 60)) if len(v) else 0.0
+        if self.expositions:
+            print("%s : expositions propres %.4f %.4f" % (self.nom, expo[JOUR], expo[LAMPES]))
+            expo = dict(zip((JOUR, LAMPES), self.expositions))
         fond_c = rvb(teinte_fond) * fond
         sorties = []
         for g, e, f in ((JOUR, expo[JOUR], 1.0), (LAMPES, expo[LAMPES], 1.0)):
@@ -678,6 +702,14 @@ class Atelier:
 def _hexa(c):
     r = np.round(rvb(c) * 255).astype(int)
     return "%02x%02x%02x" % tuple(r)
+
+
+def _bombe(p):
+    """Vrai si le contour tourne toujours du même côté."""
+    d = np.roll(p, -1, 0) - p
+    e = np.roll(d, -1, 0)
+    c = d[:, 0] * e[:, 1] - d[:, 1] * e[:, 0]
+    return bool((c >= -1e-9).all() or (c <= 1e-9).all())
 
 
 def _grille(nu, nv):

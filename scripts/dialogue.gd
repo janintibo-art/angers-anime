@@ -131,7 +131,7 @@ func _placer() -> void:
 	var camera := get_viewport().get_camera_3d()
 	var vu := is_instance_valid(_parleur) and not _portrait.visible and camera != null
 	if vu:
-		var tete := _parleur.global_position + Vector3(0, 1.3, 0)
+		var tete := _parleur.global_position + Vector3(0, float(_parleur.get_meta("bulle", 1.3)), 0)
 		vu = not camera.is_position_behind(tete)
 		if vu:
 			var x := camera.unproject_position(tete).x
