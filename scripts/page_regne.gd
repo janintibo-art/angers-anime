@@ -1,14 +1,18 @@
 extends "res://scripts/page.gd"
 ## Le règne : son image et son surnom, la chronique de ce que le roi a fait sans y penser, trois marque-pages où revenir,
-## et tout ce qui ne va pas ailleurs : réglages, photo, promenade, grimoire, écran-titre, sortie.
+## et tout ce qui ne va pas ailleurs : réglages, photo, promenade, grimoire, pigeonnier, écran-titre, sortie.
 
 const Archives := preload("res://scripts/archives.gd")
 const Parties := preload("res://scripts/parties.gd")
 const Chronique := preload("res://scripts/chronique.gd")
+const Colombier := preload("res://scripts/colombier.gd")
+const PagePigeonnier := preload("res://scripts/page_pigeonnier.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 ## Les deux façons de régner : le dessin, le nom, ce que cela change.
 const ALLURES := {false: ["quignon", "À la dure", "La faim et la fatigue comptent"], true: ["pantoufles", "En pantoufles", "Ni faim ni fatigue"]}
 
+var _colonnes: HBoxContainer
+var _pigeonnier: PagePigeonnier   # il prend toute la page à la place des colonnes
 var _portrait: VBoxContainer
 var _pages: VBoxContainer
 var _droite: VBoxContainer
@@ -19,6 +23,7 @@ var _sortir := false
 
 func batir() -> void:
 	var h := Papeterie.rangee(18)
+	_colonnes = h
 	Papeterie.remplir(self, h)
 	_portrait = Papeterie.colonne(5)
 	_portrait.custom_minimum_size.x = 284 if etroit() else 320
@@ -37,10 +42,19 @@ func entrer() -> void:
 	_panneau = ""
 	_marque = 0
 	_sortir = false
+	_fermer_le_pigeonnier()
 	rafraichir()
 
 
+func quitter() -> void:
+	_fermer_le_pigeonnier()
+
+
 func reculer() -> bool:
+	if _pigeonnier:
+		if not _pigeonnier.reculer():
+			_fermer_le_pigeonnier()
+		return true
 	if _panneau == "" and _marque == 0:
 		return false
 	_aller("")
@@ -130,6 +144,8 @@ func _ecrire_a_droite() -> void:
 			_grimoire()
 		_:
 			_marque_pages()
+			if _marque == 0:
+				_droite.add_child(_carton("pigeonnier", "Le pigeonnier", _ou_sont_les_amis(), _ouvrir_le_pigeonnier))
 			var g := _deux_colonnes([["Réglages", principal.options.ouvrir.bind("image"), "reglages"], ["Mode photo", _photographier, "photo"],
 				["Flâner…", _aller.bind("flaner"), "fleche"], ["Grimoire…", _aller.bind("grimoire"), "grimoire"],
 				["Écran-titre", principal.vers_l_accueil, "chateau"], ["Pour de bon ?" if _sortir else "Quitter", _quitter, "croix"]])
@@ -183,6 +199,7 @@ func _marquer(m: int) -> void:
 		return
 	histoire.sauvegarder()
 	Parties.marquer(Parties.place, m)
+	Colombier.archives_changees()
 	_marque = 0
 	Sons.jouer("papier", -3.0, 1.2)
 	menu.dire("Page marquée. On pourra dire que cela ne s'est jamais produit.")
@@ -191,6 +208,7 @@ func _marquer(m: int) -> void:
 
 func _revenir(m: int) -> void:
 	if Parties.revenir(Parties.place, m):
+		Colombier.archives_changees()
 		principal.reprendre(Parties.place)
 
 
@@ -207,6 +225,44 @@ func _quitter() -> void:
 		return
 	histoire.sauvegarder()
 	get_tree().quit()
+
+
+# --- Sur un autre appareil ------------------------------------------------------------------------------------------
+
+func _ou_sont_les_amis() -> String:
+	var c: Node = Colombier.instance
+	if c == null or c.carnet.amis.is_empty():
+		return "Continuer sur un autre appareil"
+	var la: Array = c.presents().map(func(l: RefCounted) -> String: return "Le %s est là" % c.nom(l.qui))
+	return ". ".join(la) if not la.is_empty() else "Personne de réveillé, à part vous"
+
+
+func _ouvrir_le_pigeonnier() -> void:
+	_colonnes.visible = false
+	_pigeonnier = PagePigeonnier.new()
+	_pigeonnier.menu = menu
+	_pigeonnier.principal = principal
+	_pigeonnier.histoire = histoire
+	Papeterie.remplir(self, _pigeonnier)
+	_pigeonnier.batir()
+	_pigeonnier.pied(_fermer_le_pigeonnier)
+	_pigeonnier.prendre.connect(principal.prendre_la_suite)
+	_pigeonnier.bavarder.connect(func(qui: String, texte: String) -> void:
+		if texte != "":
+			Sons.dire(qui, texte)
+		menu.dire(texte))
+	_pigeonnier.entrer()
+	Sons.jouer("papier", -4.0)
+
+
+func _fermer_le_pigeonnier() -> void:
+	if _pigeonnier:
+		_pigeonnier.quitter()
+		remove_child(_pigeonnier)
+		_pigeonnier.queue_free()
+		_pigeonnier = null
+		_colonnes.visible = true
+		_ecrire_a_droite()
 
 
 ## De quoi visiter sans jouer.

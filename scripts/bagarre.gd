@@ -10,6 +10,7 @@ extends CanvasLayer
 const Combattant := preload("res://scripts/combattant.gd")
 const Plan := preload("res://scripts/plan.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Repliques := preload("res://scripts/repliques.gd")
@@ -81,7 +82,7 @@ func preparer(p_survie: CanvasLayer, p_histoire: Node3D, p_joueur: CharacterBody
 	_jauge = survie.ajouter_jauge("couronne", Color("c3a0f0"))
 	_jauge.get_parent().visible = false
 	_touches = Label.new()
-	_touches.text = "R : garde   Clic gauche : frapper   Clic droit : parer"
+	_touches.text = Casque.dire("R : garde   Clic gauche : frapper   Clic droit : parer")
 	_touches.anchor_left = 0.5
 	_touches.anchor_right = 0.5
 	_touches.offset_left = -400
@@ -235,10 +236,12 @@ func toucher(force: float, portee: float, mot: String, fort := true) -> int:
 			# Paré : la riposte ne tarde pas.
 			survie.equipement.exclamer(c, "TOC", 2.15, 0.5)
 			Sons.jouer("coup_mousse", -8.0, 1.25)
+			Casque.vibrer(1, 0.35)
 			c.prochaine_attaque = minf(c.prochaine_attaque, _temps + 0.35)
 		else:
 			survie.equipement.exclamer(c, "K.-O. !" if effet == Combattant.Effet.ASSOMME else mot, 2.15, 0.5)
 			Sons.jouer("coup_poing" if poings else "coup_lame", -3.0, alea.randf_range(0.92, 1.08))
+			Casque.vibrer(1, 0.8, 0.12)
 		_touche(c, effet == Combattant.Effet.ASSOMME)
 	return devant.size()
 
@@ -368,11 +371,14 @@ func _coup_adverse(c: Node3D) -> void:
 		(c as Combattant).etourdir(1.8)
 		survie.equipement.exclamer(joueur, "TING !", 2.2, 0.5)
 		Sons.jouer("parade", -1.0)
+		Casque.vibrer(0, 0.7, 0.10)
 		return
 	var degats: float = (c as Combattant).force * (0.5 if survie.tranquille else 1.0) * (PART_PAREE if pare_bien else 1.0) * float(survie.effet_habits("dignite"))
 	dignite = maxf(dignite - degats, 0.0)
 	_dernier_recu = _temps
 	joueur.call("pousser", d.normalized() * (1.5 if pare_bien else 4.0))
+	for main in 2:
+		Casque.vibrer(main, 0.3 if pare_bien else 0.9, 0.10 if pare_bien else 0.22)
 	if pare_bien:
 		Sons.jouer("coup_mousse", -8.0, 1.2)
 		survie.equipement.exclamer(joueur, "TOC", 2.1, 0.5)

@@ -16,6 +16,7 @@ signal termine
 
 const Sons := preload("res://scripts/sons.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Portrait := preload("res://scripts/portrait.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Perso := preload("res://scripts/personnage.gd")
@@ -134,7 +135,7 @@ func _placer() -> void:
 		var tete := _parleur.global_position + Vector3(0, float(_parleur.get_meta("bulle", 1.3)), 0)
 		vu = not camera.is_position_behind(tete)
 		if vu:
-			var x := camera.unproject_position(tete).x
+			var x := Casque.point(camera, tete).x
 			var a_droite := x > coin.x + _cadre.size.x * 0.5
 			x = clampf(x, gauche + _plaque.size.x + 40.0, coin.x + _cadre.size.x - 60.0)
 			_pointe.flip_h = a_droite

@@ -8,6 +8,7 @@ const Objets := preload("res://scripts/objets_dessous.gd")
 const Garde := preload("res://scripts/garde_robe.gd")
 const Morceaux := preload("res://scripts/morceaux.gd")
 const Qualite := preload("res://scripts/qualite.gd")
+const Casque := preload("res://scripts/casque.gd")
 const P := "mixamorig_"
 ## Le creux de la main, dans le repère du corps : x à sa droite, y en haut, il regarde vers -z.
 const PRISE := {"Left": {"ou": Vector3(-0.36, 1.30, -0.40), "doigts": Vector3(-0.15, 0.10, -1.0), "paume": Vector3(1.0, -0.15, -0.1), "coude": Vector3(-0.6, -0.8, 0.1)}}
@@ -129,7 +130,7 @@ func _process(delta: float) -> void:
 	if _mains:
 		_mains.prise = smoothstep(0.0, 1.0, levee)
 		_poing.prise = 1.0
-		ou = _pendu.global_position + Vector3(0, FLAMME, 0)
+		ou = (Casque.porte.paume(0) if Casque.en_ville() else _pendu.global_position) + Vector3(0, FLAMME, 0)
 	else:
 		ou = dessous.joueur.global_position + Vector3(0, 1.2, 0)
 	if not is_finite(ou.x) or ou.distance_squared_to(dessous.joueur.global_position) > 9.0:
@@ -138,6 +139,6 @@ func _process(delta: float) -> void:
 	var vie := 1.0 + 0.035 * sin(_temps * 7.3) + 0.025 * sin(_temps * 12.1 + 1.0)
 	RenderingServer.global_shader_parameter_set("torche", Vector4(ou.x, ou.y, ou.z, force * vie))
 	# Un peu devant lui et au-dessus : le visage du roi n'est pas éclairé d'en dessous comme dans un film d'horreur.
-	var devant := -(dessous.joueur.get("corps_visuel") as Node3D).global_basis.z
+	var devant := -(dessous.joueur.get("corps_visuel") as Node3D).global_basis.z if not Casque.en_ville() else Basis(Vector3.UP, float(dessous.joueur.get("lacet"))) * Vector3.FORWARD
 	_lampe.global_position = ou + Vector3(0, 0.45, 0) + devant * 0.35
 	_lampe.light_energy = 0.85 * force * vie

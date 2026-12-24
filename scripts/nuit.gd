@@ -3,6 +3,7 @@ extends CanvasLayer
 ## s'écrit dans le noir, d'une main penchée. Puis il fait jour.
 
 const Sons := preload("res://scripts/sons.gd")
+const Casque := preload("res://scripts/casque.gd")
 const MAIN := preload("res://polices/main.ttf")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 ## De la tête aux pieds, et du dos au milieu du corps.
@@ -30,7 +31,7 @@ func _ready() -> void:
 	_reve.offset_left = 220.0
 	_reve.offset_right = -220.0
 	_suite = _ligne(20)
-	_suite.text = "Toucher l'écran pour se réveiller" if Tactile.actif() else "E : se réveiller"
+	_suite.text = "Toucher l'écran pour se réveiller" if Tactile.actif() else Casque.dire("E : se réveiller")
 	_suite.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_suite.offset_bottom = -46.0
 

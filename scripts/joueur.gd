@@ -22,6 +22,7 @@ const Chronique := preload("res://scripts/chronique.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Escalade := preload("res://scripts/escalade.gd")
 const Qualite := preload("res://scripts/qualite.gd")
+const Casque := preload("res://scripts/casque.gd")
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
@@ -390,7 +391,25 @@ func _entree() -> Vector2:
 	return v
 
 
+## Dans le casque, sa caméra est la tête du joueur, et il regarde où elle regarde (monture.gd).
+func porter_le_casque(yeux: Transform3D, cap: float) -> void:
+	lacet = cap
+	tangage = clampf(asin(clampf(-yeux.basis.z.y, -1.0, 1.0)), -1.35, 1.2)
+	pivot.rotation = Vector3(maxf(tangage, _plongee()), lacet, 0)
+	camera.global_transform = yeux
+	camera.h_offset = 0.0
+
+
+## Le casque lui rend sa caméra : elle reprend sa place au bout du bras.
+func rendre_la_camera() -> void:
+	_recul = minf(bras.spring_length, bras.get_hit_length())
+	pivot.rotation = Vector3(maxf(tangage, _plongee()), lacet, 0)
+	camera.transform = Transform3D(Basis(), Vector3(0.0, 0.0, _recul))
+
+
 func _process(delta: float) -> void:
+	if Casque.en_ville():
+		return             # c'est la tête du joueur qui regarde
 	var regard := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
 	if regard.length() > 0.1:
 		tourner(regard * delta * 2.6)
@@ -458,7 +477,9 @@ func _place_sur_le_cote(sens: float, voulu: float) -> float:
 
 
 func _physics_process(delta: float) -> void:
-	_degager_vue(delta)
+	var casque := Casque.en_ville()
+	if not casque:
+		_degager_vue(delta)
 	if passager:
 		return
 	if assis:
@@ -481,7 +502,7 @@ func _physics_process(delta: float) -> void:
 	_fige = maxf(_fige - delta, 0.0)
 	var e := Vector2.ZERO if bloque or ancre or _fige > 0.0 else _entree()
 	var courir: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
-	var vitesse := (VITESSE_COURSE if courir and not essouffle else VITESSE_MARCHE) * fardeau
+	var vitesse := (VITESSE_COURSE if courir and not essouffle else VITESSE_MARCHE) * fardeau * (Casque.ALLURE if casque else 1.0)
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
 	if dir.length() > 1.0:
 		dir = dir.normalized()
@@ -504,6 +525,8 @@ func _physics_process(delta: float) -> void:
 	var vers := dir
 	if dir.length() <= 0.05 and regarde != Vector3.INF:
 		vers = regarde - global_position
+	elif dir.length() <= 0.05 and casque and _geste <= 0.0:
+		vers = Basis(Vector3.UP, lacet) * Vector3.FORWARD
 	if Vector2(vers.x, vers.z).length() > 0.05:
 		corps_visuel.rotation.y = lerp_angle(corps_visuel.rotation.y, atan2(-vers.x, -vers.z), minf(12.0 * delta, 1.0))
 	# Un geste (boire, regarder autour de soi) se joue jusqu'au bout, sauf si l'on repart.

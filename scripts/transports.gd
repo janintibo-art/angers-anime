@@ -1086,6 +1086,7 @@ func _interface() -> void:
 	_voile.color = Color(0.03, 0.02, 0.06)
 	_voile.modulate.a = 0.0
 	_voile.visible = false
+	_voile.add_to_group("rideaux")
 	_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_voile)

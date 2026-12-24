@@ -3,6 +3,7 @@ extends "res://scripts/page.gd"
 ## efface un, on fait entrer celui d'un autre téléphone. L'écran-titre les ouvre ; parties.gd les range.
 
 const Parties := preload("res://scripts/parties.gd")
+const Colombier := preload("res://scripts/colombier.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 
 signal choisi(place: int)
@@ -27,6 +28,14 @@ func batir() -> void:
 	var g := Papeterie.bouton("Coller un grimoire", _coller, "grimoire", "Reponse")
 	bas.add_child(g)
 	bas.add_child(Papeterie.large(Papeterie.texte("Un règne copié depuis un autre appareil revient ici.", 17, Papeterie.SEPIA)))
+	if Colombier.instance:
+		Colombier.instance.arrivee.connect(_un_regne_arrive)
+
+
+## Pixel vient d'en déposer un : la liste le montre, sauf si l'on est en train de confirmer quelque chose.
+func _un_regne_arrive(_quoi: Dictionary) -> void:
+	if _a_confirmer == "":
+		rafraichir()
 
 
 func rafraichir() -> void:
@@ -50,6 +59,8 @@ static func titre_de(f: Dictionary) -> String:
 
 static func resume_de(f: Dictionary) -> String:
 	var m := PackedStringArray()
+	if int(f.get("autre_suite", 0)) != 0:
+		m.append("autre suite du règne %s" % Parties.ROMAINS[int(f["autre_suite"])] if int(f["autre_suite"]) > 0 else "autre suite d'un règne parti")
 	if String(f["lieu"]) != "":
 		m.append(String(f["lieu"]))
 	m.append(Parties.quand(float(f["date"])))
@@ -126,8 +137,9 @@ func _effacer(n: int) -> void:
 	Parties.effacer(n)
 	_a_confirmer = ""
 	ouverte = 0
-	dire("Le règne %s n'a jamais existé. Les historiens vont adorer." % Parties.ROMAINS[n])
+	dire("Le règne %s n'a jamais existé. Les historiens vont adorer.%s" % [Parties.ROMAINS[n], " Vos autres appareils, eux, s'en souviennent." if Colombier.instance else ""])
 	Sons.jouer("dechirer", -6.0)
+	Colombier.archives_changees()
 	rafraichir()
 	change.emit()
 
@@ -141,6 +153,7 @@ func _revenir(n: int, m: int) -> void:
 		return
 	_a_confirmer = ""
 	if Parties.revenir(n, m):
+		Colombier.archives_changees()
 		choisi.emit(n)
 
 
@@ -155,6 +168,7 @@ func _coller() -> void:
 		ouverte = n
 		dire("Un règne est arrivé par la poste. Il occupe la place %s." % Parties.ROMAINS[n])
 		Sons.jouer("jingle_objet", -8.0)
+		Colombier.archives_changees()
 		rafraichir()
 		change.emit()
 	elif Parties.libre() == 0:

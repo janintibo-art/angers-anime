@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 """Rassemble les textes du dessous dans donnees/dessous.json : python3 outils/dessous/textes.py .
 
-textes_gens.py : les scènes et les conversations. textes_lieux.py : les lieux, les choses, le journal. On vérifie en passant
+textes_gens.py : les scènes et les conversations. textes_lieux.py : les lieux, les choses, le journal. textes_fonds.py : tout
+ce qui se passe au fond des ardoisières. On vérifie en passant
 que rien n'est écrit deux fois, que chaque réponse mène quelque part et que la typographie est celle du jeu."""
 import json
 import os
 import re
 import sys
 
+import textes_fonds as F
 import textes_gens as G
 import textes_lieux as L
 
@@ -67,7 +69,17 @@ def liste(l, ou):
     return [relire(t, ou) for t in l]
 
 
+def reunir():
+    """Les Fonds rejoignent le reste : mêmes tiroirs, et aucun nom ne sert deux fois."""
+    for nom, tiroir, ajout in (("scène", G.SCENES, F.SCENES), ("conversation", G.CAUSERIES, F.CAUSERIES), ("silence", G.SILENCES, F.SILENCES), ("lieu", L.LIEUX, F.LIEUX), ("indice", L.INDICES, F.INDICES),
+                               ("effet", L.EFFETS, F.EFFETS)):
+        double = set(tiroir) & set(ajout)
+        assert not double, "%s en double : %s" % (nom, ", ".join(double))
+        tiroir.update(ajout)
+
+
 def main():
+    reunir()
     d = {"_": "Fabriqué par outils/dessous/textes.py : ne pas modifier à la main."}
     d["scenes"] = {n: noeuds(n, s) for n, s in G.SCENES.items()}
     d["causeries"] = {q: [noeuds("%s %d" % (q, k), s) for k, s in enumerate(l)] for q, l in G.CAUSERIES.items()}
@@ -87,6 +99,8 @@ def main():
     d["communs"] = {k: liste(l, k) for k, l in L.COMMUNS.items()}
     d["nacelle"] = {k: liste(l, "nacelle, " + k) for k, l in L.NACELLE.items()}
     d["etapes"] = {k: {"histoire": h, "objectif": o} for k, (h, o) in L.ETAPES.items()}
+    d["fonds"] = {"etapes": {k: {"histoire": relire(h, "fonds, " + k), "objectif": relire(o, "fonds, " + k) if o else ""} for k, (h, o) in F.ETAPES.items()},
+                  "lexique": [[mot, relire(sens, "lexique")] for mot, sens in F.LEXIQUE], "verite": relire(F.VERITE, "vérité")}
     plan = json.load(open(os.path.join(ICI, "donnees/dessous_plan.json"), encoding="utf-8"))
     for nom in list(plan["regards"]) + list(plan["salles"]):
         assert nom in d["lieux"], "lieu sans nom : " + nom

@@ -42,13 +42,16 @@ static func _de_vingt(t: Tas, centre: Vector3, rayon: float, couleur: Color, tou
 static func ecriteau(piece: Node3D, texte: String, ou: Vector3, angle: float, taille := 30, couleur := Color(0.16, 0.12, 0.20), bord := 0) -> Label3D:
 	var l := Label3D.new()
 	l.text = texte
-	l.font_size = taille
-	l.outline_size = bord
+	# Les petits caractères se lisent de près : on les dessine en grand, puis on les réduit.
+	var fois := maxi(1, ceili(48.0 / taille))
+	l.font_size = taille * fois
+	l.outline_size = bord * fois
 	l.outline_modulate = Color(1, 1, 1)
-	l.pixel_size = 0.004
+	l.pixel_size = 0.004 / fois
 	l.modulate = couleur
 	l.position = ou
 	l.rotation.y = angle
+	l.double_sided = false                       # la caméra passe parfois derrière : à l'envers, il n'y a rien à lire
 	l.add_to_group("ecriteaux")
 	piece.add_child(l)
 	return l

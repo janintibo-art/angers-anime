@@ -345,7 +345,7 @@ def _vers_dehors(l, centre, sens=1.0):
 
 # --- La cour de Grignote Ier ----------------------------------------------------------------------------------------------------------
 
-PELAGES = [(0x8A7C8C, 0xD8CCD0), (0x9A7458, 0xE8D2B4), (0x6E6A7E, 0xC8C4D0), (0xB49A7A, 0xF0E2C8), (0x5C4E58, 0xB8A8AC), (0xA88C74, 0xF0DEC8)]
+PELAGES = [(0x8A7C8C, 0xD8CCD0), (0x9A7458, 0xE8D2B4), (0x6E6A7E, 0xC8C4D0), (0xB49A7A, 0xF0E2C8), (0x5C4E58, 0xB8A8AC), (0xA88C74, 0xF0DEC8), (0xC07A4E, 0xF6E2C6)]
 
 
 def _oreilles(s, poil, x=0.040, y=0.052, z=-0.020, r=0.040, dedans=0xE8A8A4):
@@ -438,6 +438,25 @@ def rat_corps(k):
             _jupe(s, [(0.084, 0.062), (0.084, 0.100), (0.070, 0.155), (0.050, 0.208)], 0xF4F0E6, 0, 0.0, 24, [0x2E4A7A, 0xF4F0E6] * 4)
             s.tour((0, 0.206, 0.0), [(0.050, 0.0), (0.054, 0.012), (0.040, 0.024)], 0xD8443A, 16)
             plume(s, [(-0.020, 0), (0.020, 0), (0.0, -0.036)], (0, 0.212, 0.056), (1, 0, 0), (0, 0.95, 0.3), 0.005, 0xD8443A)
+        elif k == 7:                            # Bielle : une salopette, une clé dans la poche, une écharpe de pilote
+            _jupe(s, [(0.084, 0.040), (0.088, 0.085), (0.074, 0.150)], 0x3E6AA0, 0, 0.0, 24)
+            _jupe(s, [(0.0755, 0.146), (0.0745, 0.156)], 0x274A78, 0, 0.0, 24)
+            for m in (-1, 1):                   # les bretelles, et leurs boutons
+                s.tube([(m * 0.030, 0.146, 0.070), (m * 0.034, 0.185, 0.052), (m * 0.034, 0.214, 0.014), (m * 0.028, 0.190, -0.050), (m * 0.016, 0.148, -0.070)], 0.0052, 0x274A78, 5, bouts=False)
+                s.boule((m * 0.030, 0.150, 0.0745), (0.0065, 0.0065, 0.003), OR_VIF, 7, 4)
+            s.boite((0, 0.108, 0.0850), (0.050, 0.034, 0.004), 0x5E8CC4, biseau=0.0, base=rot((1, 0, 0), -0.10))
+            s.tube([(0.010, 0.106, 0.0890), (0.014, 0.142, 0.0850)], 0.0036, 0xC8CED8, 5, METAL)
+            s.tour((0.0145, 0.1475, 0.0845), [(0.0045, -0.003), (0.0085, -0.003), (0.0085, 0.003), (0.0045, 0.003)], 0xC8CED8, 9, METAL, base=rot((1, 0, 0), math.pi / 2))
+            s.tour((0, 0.204, 0.0), [(0.046, 0.0), (0.054, 0.010), (0.050, 0.022), (0.040, 0.026)], 0xD23A34, 18)
+            for bout, (dx, dy) in enumerate(((-0.020, 0.020), (0.022, 0.0))):      # l'écharpe reste dans le vent, même à l'arrêt
+                long = 0.23 - 0.05 * bout
+
+                def pan(a, b, dx=dx, dy=dy, long=long):
+                    z = -0.044 - long * b
+                    return np.array([dx * (1 + 1.3 * b) + (a - 0.5) * (0.034 + 0.012 * b), 0.216 + dy + 0.050 * b + 0.018 * math.sin(b * 7.5 + dx * 90), z])
+                for e in (1, -1):
+                    s.nappe(lambda a, b, e=e, pan=pan: pan(a, b) + [0, 0.0014 * e, 0], 3, 12, lambda a, b: 0xF6F0E0 if 0.80 < b < 0.90 else (0xD23A34 if b < 0.97 else 0xA82A2A), carte=False, envers=e < 0)
+                    s.lots[-1]["n"], s.lots[-1]["t"] = _vers_dehors(s.lots[-1], (0, 0.24 - 0.10 * e, -0.15))
         else:                                   # le bourgeois : une écharpe de supporter
             for j in range(12):
                 a0, a1 = math.tau * j / 12, math.tau * (j + 1) / 12
@@ -476,6 +495,17 @@ def rat_tete(k):
                 s.poly([(-0.078, 0.0), (-0.048, 0.034), (0.048, 0.034), (0.078, 0.0)], (0, 0.076, -0.008 + m * 0.0285), (m, 0, 0), (0, 0.93, -m * 0.36), 0xD8D0BE, UNI, carte=False)
             for m in (-1, 1):
                 s.poly([(0, 0), (0.0285, 0), (0, 0.034), (-0.0285, 0)], (m * 0.078, 0.076, -0.008), (0, 0, -m), (-m * 0.6, 0.8, 0), 0xE4DCCA, UNI, carte=False)
+        elif k == 7:                            # un casque de cuir taillé dans un gant, et des lunettes en culs de bouteille
+            s.boule((0, 0.052, -0.012), (0.0585, 0.0435, 0.0545), 0x7A4A2E, 16, 9)
+            s.tube([(0, 0.0965 - 0.0016 * abs(j) ** 1.5, -0.012 + 0.0125 * j) for j in range(-3, 4)], 0.0026, 0x5A3420, 4)
+            for m in (-1, 1):                   # les pattes, qui n'attachent rien
+                s.poly([(-0.013, 0.0), (0.013, 0.0), (0.008, -0.036), (-0.005, -0.040)], (m * 0.0575, 0.040, -0.002), (0, 0, m), (m * 0.10, 1, 0), 0x7A4A2E, carte=False)
+                s.poly([(-0.013, 0.0), (0.013, 0.0), (0.005, -0.040), (-0.008, -0.036)], (m * 0.0595, 0.040, -0.002), (0, 0, -m), (m * 0.10, 1, 0), 0x8A5A38, carte=False)
+                b = rot((0, 1, 0), m * 0.34) @ rot((1, 0, 0), math.pi / 2 - 0.62)
+                s.tour((m * 0.0205, 0.0830, 0.0330), [(0.0185, 0.0), (0.0195, 0.006), (0.0165, 0.012)], 0xC89A4A, 16, METAL, base=b)
+                s.tour((m * 0.0205, 0.0830, 0.0330), [(0.0165, 0.0085), (0.0, 0.0115)], 0x8AD0C8, 14, METAL, base=b)
+                s.boule(np.array([m * 0.0205, 0.0830, 0.0330]) + b @ np.array([-0.005, 0.0115, -0.004]), (0.0045, 0.0015, 0.003), 0xF4FFFB, 6, 4, base=b)
+            s.tube([(0.056 * math.sin(a), 0.074 - 0.006 * math.cos(a), -0.012 + 0.052 * math.cos(a)) for a in np.linspace(0.62, math.tau - 0.62, 19)], 0.0046, 0x3A2A24, 5, bouts=False)
         else:                                   # une capsule de limonade
             n = 21
             s.nappe(lambda a, b: np.array([(0.040 - 0.010 * b + 0.0020 * (1 - b) * math.cos(a * math.tau * n)) * math.sin(a * math.tau), 0.080 + 0.022 * b, (0.040 - 0.010 * b + 0.0020 * (1 - b) * math.cos(a * math.tau * n)) * math.cos(a * math.tau) - 0.008]), n * 2, 3, 0xD8443A, carte=False)
@@ -490,7 +520,7 @@ def rat_bras(m, k):
     poil = PELAGES[k - 1][0]
 
     def f(s):
-        manche = {1: poil, 2: 0x4E7AB8, 3: 0x2E2438, 4: 0xF4F0E6, 5: poil, 6: 0x2E4A7A}[k]
+        manche = {1: poil, 2: 0x4E7AB8, 3: 0x2E2438, 4: 0xF4F0E6, 5: poil, 6: 0x2E4A7A, 7: 0xF6EEDC}[k]
         loft(s, [(0, 0.008, 0), (0, -0.004, 0.004), (m * 0.012, -0.040, 0.020), (m * 0.006, -0.070, 0.052), (m * 0.004, -0.074, 0.066)], [0.0, 0.017, 0.0145, 0.011, 0.0], [0.0, 0.017, 0.0145, 0.011, 0.0], manche, 9, 10)
         s.boule((m * 0.004, -0.074, 0.072), (0.0125, 0.0105, 0.0135), ROSE, 8, 5)
         for j in (-1, 0, 1):
@@ -1033,7 +1063,7 @@ OBJETS = {
     "gras": gras, "gras_dort": gras_dort, "gras_eveil": gras_eveil, "silure": silure, "ablette": ablette, "traite": traite,
     "boule": boule, "maitre": maitre, "train_fantome": train_fantome, "voiture_fantome": voiture_fantome, "chapeau_fantome": chapeau_fantome,
 }
-for _k in range(1, 7):
+for _k in range(1, 8):
     OBJETS["rat_corps_%d" % _k] = rat_corps(_k)
     OBJETS["rat_tete_%d" % _k] = rat_tete(_k)
     OBJETS["rat_bras_g_%d" % _k] = rat_bras(1, _k)
@@ -1084,6 +1114,8 @@ def exporter(nom, dossier):
 
 
 if __name__ == "__main__":
+    from objets_fonds import OBJETS_DES_FONDS  # noqa: E402  (il se sert de ce fichier-ci)
+    OBJETS.update(OBJETS_DES_FONDS)
     os.makedirs(sys.argv[1], exist_ok=True)
     for nom_ in sys.argv[2:] or OBJETS:
         exporter(nom_, sys.argv[1])

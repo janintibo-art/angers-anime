@@ -10,6 +10,7 @@ const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Casque := preload("res://scripts/casque.gd")
 const MAIN := preload("res://polices/main.ttf")
 const CRAYON := Color("4a4258")
 const ROUGE := Color("c8303a")
@@ -97,7 +98,7 @@ func _ligne(taille: int, haut: float, bas: float) -> Label:
 
 ## `clavier` et `doigt` : la même chose, dite à l'un et à l'autre.
 func consigne(clavier: String, doigt: String) -> void:
-	_consigne.text = doigt if Tactile.actif() else clavier
+	_consigne.text = doigt if Tactile.actif() else Casque.dire(clavier)
 
 
 ## Une réplique pendant le jeu : la voix, et les mots en bas de l'image.
@@ -111,6 +112,24 @@ func dire(r: Dictionary) -> void:
 	Sons.dire(nom, r["t"], false, r["q"])
 	for m in Perso.parleurs(nom):
 		Perso.emotion(m, String(r.get("h", "gaie")), 3.0)
+
+
+## Une phrase criée en route : « Nom : « … » », ou le narrateur.
+func _crier(phrase: String) -> void:
+	if phrase == "":
+		return
+	_mots.text = phrase
+	var police := _mots.get_theme_font("font")
+	var taille := _mots.get_theme_font_size("font_size")
+	var lignes := phrase.split("\n")
+	var large := 0.0
+	for l in lignes:
+		large = maxf(large, police.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x)
+	_voile.size = Vector2(large + 150.0, 62.0 + 30.0 * (lignes.size() - 1))
+	_voile.position = (_mots.size - _voile.size) * 0.5
+	_voile.show()
+	_reste = 1.8 + phrase.length() / 18.0
+	Sons.dire_annonce(phrase)
 
 
 func _process(delta: float) -> void:

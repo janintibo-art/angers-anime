@@ -31,6 +31,7 @@ SORTES = {
     "technique": (1.60, 2.45, 2.85, 0.0, 0.0),         # du béton, des tuyaux, des néons
     "romaine": (1.35, 1.55, 2.85, 0.0, 0.0),           # briques et petits moellons
     "tunnel": (2.35, 1.90, 4.60, 0.0, 0.0),            # le Petit Anjou
+    "mine": (1.70, 1.80, 3.10, 0.0, 0.0),              # les ardoisières : l'ardoise à vif, des cadres de pin, une voie étroite
 }
 
 # Les nœuds : x, z, y du sol, rayon du regard (0 : c'est une salle, dont les portes sont dans PORTES).
@@ -68,6 +69,11 @@ SALLES = {
     "mithra": ((-333.0, 512.0, 15.6), (-0.80, 0.60), {"a": ((0.0, 0.0, 0.0), (-1.0, 0.0), "romaine")}),
     "tunnel": ((4.0, 636.0, 17.4), (1.0, -0.153), {"a": ((0.0, 0.0, 0.0), (-1.0, 0.0), "romaine")}),
     "necropole": ((-54.0, 600.0, 17.0), (0.80, 0.60), {"a": ((0.0, 0.0, 0.0), (-1.0, 0.0), "romaine"), "b": ((15.0, 0.0, 0.0), (1.0, 0.0), "romaine")}),
+    # Les Fonds : à six kilomètres de là, au pied des puits de l'Hermitage. La draisine fait la route (outils/blender/ardoisieres.py).
+    "halte": ((-158.0, 131.0, 14.9), (-0.06, -1.0), {"a": ((0.0, 0.0, 0.0), (-1.0, 0.0), "mine")}),
+    "recette": ((5556.0, 2722.0, -54.4), (-0.90, -0.43), {"a": ((0.0, 0.0, 0.0), (-1.0, 0.0), "mine")}),
+    "chambre": ((5612.0, 2748.0, -58.0), (0.94, 0.34), {"a": ((0.0, 0.0, 0.0), (-1.0, 0.0), "mine"), "b": ((66.0, -4.0, -41.2), (1.0, 0.0), "mine")}),
+    "asaphe": ((5700.0, 2783.0, -99.6), (0.62, 0.78), {"a": ((0.0, 0.0, 0.0), (-1.0, 0.0), "mine")}),
 }
 
 # Les galeries : d'où, vers où, sorte, points de passage (x, z), ou les rues à suivre ; le nom qui se lit sur la plaque.
@@ -99,6 +105,9 @@ ARETES = [
     ("g_terrasse", "marceau", "gare", "collecteur", [(-226, 482), (-156, 506), (-138, 556), (-112, 574)], "Rue Sarret-Terrasse"),
     ("g_quais", "gare", "necropole.a", "romaine", [], "Sous la gare"),
     ("g_petit_anjou", "necropole.b", "tunnel.a", "romaine", [(-22, 624)], "Le Petit Anjou"),
+    ("g_halte", "roi", "halte.a", "mine", [], "Ligne du Fond"),
+    ("g_fond", "recette.a", "chambre.a", "mine", [(5574, 2737), (5594, 2737)], "Sous l'Hermitage"),
+    ("g_vieux", "chambre.b", "asaphe.a", "mine", [], "Sous le vieux fond"),
 ]
 
 

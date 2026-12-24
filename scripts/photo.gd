@@ -8,6 +8,7 @@ extends CanvasLayer
 
 const Apparence := preload("res://scripts/apparence.gd")
 const Qualite := preload("res://scripts/qualite.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Relief := preload("res://scripts/relief.gd")
@@ -151,11 +152,13 @@ func _reglage(rangee: Control, cle: String, nom: String, large: float, haut: flo
 # --- Entrer, sortir --------------------------------------------------------------------------------
 
 func entrer() -> void:
-	if actif or principal.en_vr or principal.occupe():
+	if actif or principal.occupe():
 		return
 	_avant = get_viewport().get_camera_3d()
 	if _avant == null:
 		return
+	if Casque.en_ville():
+		principal.get_node("Joueur").rendre_la_camera()      # derrière le roi, pas dans son oeil
 	actif = true
 	visible = true
 	_barre.visible = true
@@ -185,7 +188,8 @@ func entrer() -> void:
 		roi.process_mode = Node.PROCESS_MODE_ALWAYS     # le monde se fige, mais lui prend la pose
 	get_tree().paused = true
 	_ecrire()
-	_dire("Un doigt : regarder.  Deux doigts : se déplacer, les écarter pour avancer." if Tactile.actif() else "Glisser : regarder.  ZQSD, Espace, C : se déplacer.  Molette : focale.  Entrée : la photo.  Échap : sortir.", 7.0)
+	_dire("Un doigt : regarder.  Deux doigts : se déplacer, les écarter pour avancer." if Tactile.actif() else "Stick droit : regarder.  Stick gauche : se déplacer.  A : monter.  X : la photo.  B : sortir." if Casque.actif() \
+		else "Glisser : regarder.  ZQSD, Espace, C : se déplacer.  Molette : focale.  Entrée : la photo.  Échap : sortir.", 7.0)
 
 
 func quitter() -> void:
@@ -294,7 +298,7 @@ func _montrer_le_roi() -> void:
 
 func _cacher_la_barre() -> void:
 	_barre.visible = false
-	_dire("Toucher l'écran pour retrouver le menu." if Tactile.actif() else "Entrée : la photo.  Clic : retrouver le menu.", 1.6)
+	_dire("Toucher l'écran pour retrouver le menu." if Tactile.actif() else "X : la photo.  Gâchette sur l'image : retrouver le menu." if Casque.actif() else "Entrée : la photo.  Clic : retrouver le menu.", 1.6)
 
 
 func _dire(phrase: String, duree: float) -> void:
@@ -396,7 +400,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		match event.button_index:
 			JOY_BUTTON_X:
 				prendre()
-			JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_Y:
+			JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START, JOY_BUTTON_Y:
 				quitter()
 			JOY_BUTTON_DPAD_LEFT, JOY_BUTTON_DPAD_RIGHT:
 				_changer("pose", 1 if event.button_index == JOY_BUTTON_DPAD_RIGHT else -1)

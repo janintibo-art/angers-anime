@@ -40,6 +40,28 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
   du livre que si on le demande.
 - Des bêtes peintes se promènent sur le bord du livre, comme dans les vieux manuscrits (`scripts/drolerie.gd`).
 
+## Le même règne sur le PC, dans le casque et sur le téléphone
+
+Pixel porte les parties d'un appareil à l'autre, par le Wi-Fi de la maison. Pas de compte, pas de serveur : rien ne sort
+sur internet.
+
+- Une seule fois : ouvrir le « Pigeonnier » sur les deux appareils (écran-titre, ou page « Règne » du livre). Trois dessins
+  s'affichent ; s'ils sont pareils des deux côtés, on dit oui des deux côtés. Un appareil réinstallé refait connaissance.
+- Ensuite, plus rien à faire. Dès que les deux jeux sont ouverts, les règnes se recopient avec leurs images et leurs
+  marque-pages. Une partie en cours part toutes les quinze secondes, et une dernière fois quand le jeu se ferme.
+- Un règne ne se joue que d'un côté à la fois : l'ouvrir ici l'endort là-bas (`scripts/veille.gd`), à la même place et avec
+  la même bourse. Un téléphone qui ressort de la poche se met à la page tout seul.
+- Joué des deux côtés sans se voir ? Les deux suites restent, la seconde dans une place à part. Une suite où l'on n'a fait
+  que marcher s'oublie sans bruit. Effacer un règne ici ne l'efface pas là-bas.
+- Comment ça marche : `scripts/colombier.gd` cherche, appelle et compare ; `lien.gd` tend le fil et vérifie qui parle ;
+  `cachet.gd` chiffre chaque lettre ; `coffre.gd` emballe et range ; `suites.gd` dit quelle copie est la plus avancée ;
+  `carnet.gd` retient les amis. Les ports sont 49000, 49100 et 49200 (UDP et TCP). Hors des réseaux où un ami a déjà été vu,
+  le jeu n'appelle personne.
+- Si rien ne vient : Windows demande parfois une autorisation (réseaux privés, « Autoriser l'accès »), et un Wi-Fi
+  « invité » empêche les appareils de se parler. Le « Carnet de vol » de la page dit ce que Pixel a vu.
+- Dans le casque : le PC et le PCVR partagent les mêmes règnes, sans rien faire. Le Quest fait connaissance au pigeonnier,
+  comme un téléphone.
+
 ## Les gens, et ce dont ils se souviennent
 
 Cinquante-trois habitants ont un nom, un caractère, des goûts, des amis et une mémoire. Tout se passe dans le jeu, sans
@@ -83,6 +105,9 @@ connexion et sans service extérieur.
 - Une histoire : Grignote Ier, roi des rats, sa cour, trois vannes à ouvrir, une descente en baignoire (`scripts/royaume.gd`,
   `scripts/nacelle.gd`). À côté : les sept jetons de Mithra, la boule de fort, un périscope, un silure, un train.
 - La carte du livre a un second étage, et la pelote de fil d'or passe d'un étage à l'autre (`scripts/sentiers.gd`).
+- Six kilomètres à l'est, au bout d'une draisine que l'on pompe à deux : les Fonds, une ardoisière à la taille des vraies
+  (`scripts/fonds.gd`). Le roi y doit une facture de 1455, et la rembourse en corvées : fendre l'ardoise, porter la soupe sur
+  un fil, faire rire un écho en grève. Après quoi il fait jour au fond (`scripts/finale.gd`).
 - Le mode d'emploi est dans `outils/dessous/LISEZ_MOI.txt`. Les vrais souterrains, eux, ne se visitent pas.
 
 ## Le style anime
@@ -158,7 +183,22 @@ René grimpe presque partout : murets, voitures, abribus, arbres, lampadaires, s
 murailles et falaises. Devant un mur, Espace (« Grimper » sur le téléphone) ; ensuite avancer monte, reculer
 descend, les côtés contournent, Espace (« Lâcher ») saute du mur. L'anneau à côté de lui montre son souffle :
 quand il est vide, il tombe. Une chute de plus de cinq mètres coûte de l'énergie. Dix sommets, du socle de sa
-statue aux flèches de la cathédrale, donnent chacun un peu plus de souffle. Pas d'escalade en VR.
+statue aux flèches de la cathédrale, donnent chacun un peu plus de souffle.
+
+## Dans le casque (Quest 3 et PCVR)
+
+Tout le jeu s'y joue : l'histoire, le livre, les boutiques, les bagarres, l'escalade, les squats et le dessous de la ville.
+
+- En ville, on est le roi : ses yeux, ses mains, sa lame, sa lanterne. Ce qui s'écrit (paroles, jauges, livre) se tient sur une
+  vitre qui suit doucement le regard, et l'on pointe du doigt ce qu'on veut choisir.
+- L'écran-titre, les scènes filmées, les voyages et les petits jeux se regardent au Petit Théâtre du Roi, assis devant une
+  grande toile : l'image y bouge, pas le fauteuil. Pixel occupe le premier rang.
+- Contre le mal de mer : on tourne par crans, des œillères se resserrent quand on marche, et l'on cligne des yeux à chaque
+  changement de place. Tout se règle dans « Réglages », « Casque », avec la hauteur du roi et les coups donnés du bras.
+- Un pas dans la pièce est un pas dans la rue. Contre un mur, c'est la rue qui recule : la tête ne passe pas au travers.
+- Enlever le casque ou ouvrir son menu arrête le jeu et enregistre le règne.
+- Comment ça marche : le jeu entier tourne derrière un écran que porte `scripts/monture.gd` ; c'est la caméra du jeu qui
+  décide si l'on est en ville ou au spectacle. `tests/faux_casque.gd` remplace le casque pour les essais.
 
 ## Les commandes
 
@@ -195,9 +235,11 @@ la carte, les quêtes, et le règne (marque-pages, réglages, photo, « Flâner�
 toucher l'écran fait avancer. Le bouton Retour du téléphone referme ce qui est ouvert, et deux
 Retours de suite quittent le jeu.
 
-VR (Quest 3 et PCVR) : stick gauche avancer (clic du stick = courir),
-stick droit tourner par crans de 30°, B ou Y = lieu suivant.
-Si on marche physiquement dans un mur, le monde est repoussé : la tête ne passe pas.
+Casque : stick gauche marcher (enfoncé : courir), stick droit tourner (enfoncé : se recentrer), A sauter, grimper, valider,
+B retour ou lâcher prise, X parler ou prendre, Y le livre du roi, bouton Menu le règne. Gâchette droite : ce que propose la rue,
+ou frapper poings levés ; gâchette gauche : parer. Poignée droite : se mettre en garde ; poignée gauche : acheter, mendier,
+fermer les yeux dans le tram. Devant un écran, la main pointe, la gâchette clique, le stick droit fait défiler et les poignées
+tournent les pages. On se bat aussi pour de vrai : un grand geste du bras frappe, les deux mains devant le visage parent.
 
 ## Les 4 versions
 
@@ -217,8 +259,10 @@ dans l'onglet Releases du dépôt, version « derniere-version ».
 
 Chaque APK est signé avec une clé neuve, créée pendant l'export et jamais publiée :
 avant d'installer une nouvelle version, il faut désinstaller l'ancienne, ce qui efface les
-règnes. Pour en garder un : Menu, « Grimoire… », copier le texte, l'envoyer quelque part,
-puis le recoller dans les archives de l'écran-titre. Aucune clé ne doit être ajoutée à ce
+règnes. S'ils sont aussi sur le PC, ils reviennent en refaisant connaissance au pigeonnier.
+Sinon, pour en garder un : Menu, « Grimoire… », copier le texte, l'envoyer quelque part,
+puis le recoller dans les archives de l'écran-titre. L'APK Android demande l'accès au réseau
+pour le seul pigeonnier : il ne parle qu'aux appareils de la maison. Aucune clé ne doit être ajoutée à ce
 dépôt, qui est public. Le numéro de version est dans `project.godot` (`config/version`).
 On le lit en bas de l'écran-titre et du menu du règne.
 
@@ -256,7 +300,7 @@ Entre les deux, `outils/ign/` remet les bâtiments, les arbres et les jardins au
 project.godot          réglages (Forward+ sur PC, Compatibility sur Android et Quest, Jolt, OpenXR)
 export_presets.cfg     les 4 préréglages d'export
 scenes/principal.tscn  scène de départ
-scripts/principal.gd   ciel, soleil, choix VR ou écran, commandes
+scripts/principal.gd   ciel, soleil, choix casque ou écran, commandes
 scripts/constructeur_ville.gd  fabrique la ville et ses collisions
 scripts/relief.gd      la hauteur du sol partout, le terrain solide et l'horizon (donnees/relief.bin)
 scripts/secteurs.gd    les quartiers du sud, bâtis autour du roi (donnees/sud.bin)
@@ -266,6 +310,8 @@ scripts/vie.gd         tram, voitures, passants, pigeons
 scripts/qualite.gd     les 4 niveaux de qualité, les options une à une, le confort
 scripts/accueil.gd     l'écran-titre ; scripts/logo.gd : le titre qui déraille ; scripts/chargement.gd : l'attente
 scripts/parties.gd     les six règnes, leurs marque-pages, le grimoire ; scripts/archives.gd : où on les choisit
+scripts/colombier.gd   la même partie sur plusieurs appareils : lien.gd, cachet.gd (parler) ; coffre.gd, suites.gd, carnet.gd (ranger)
+scripts/page_pigeonnier.gd  la page où l'on fait connaissance ; veille.gd : le règne est parti ailleurs ; textes dans donnees/colombier.json
 scripts/menu_roi.gd    le livre du roi ; page_sac.gd, page_carte.gd, page_quetes.gd, page_gens.gd, page_regne.gd : ses pages
 scripts/toile.gd       les portraits et leurs fils, dans la page des gens ; scripts/medaillons.gd : les portraits
 scripts/carte.gd       la carte en relief ; scripts/carte_noms.gd : les noms et les repères écrits dessus
@@ -301,6 +347,8 @@ scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ;
 scripts/trouvailles.gd les objets laissés dans les rues ; scripts/portage.gd : le roi qui les porte ; textes dans donnees/squats.json
 scripts/dessous.gd     le dessous de la ville ; tampons.gd : les plaques ; morceaux.gd : galeries et salles autour du roi
 scripts/royaume.gd     l'histoire d'en dessous ; cour.gd : ses habitants ; nacelle.gd : la baignoire ; textes dans donnees/dessous.json
+scripts/fonds.gd       les ardoisières : l'histoire ; mineurs.gd : les gens ; draisine.gd, bassicot.gd, barque.gd : s'y déplacer
+scripts/jeu_ardoise.gd fendre ; jeu_fil.gd : la soupe sur le fil ; finale.gd : l'éponge et le soleil ; lac.gd : l'eau
 scripts/sentiers.gd    les trajets sous terre ; periscope.gd, silure.gd, train_fantome.gd, jeu_boule.gd : ce qu'on y trouve
 scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
@@ -308,7 +356,9 @@ scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis
 scripts/pluie.gd       la pluie ; scripts/parapluie.gd : ceux des passants ; scripts/tram_z.gd : le tram fantôme
 scripts/plan.gd        chemins de la police au centre (donnees/plan_pietons.json)
 scripts/sons.gd        musique, bruitages et voix
-scripts/joueur_vr.gd   joueur VR (Quest 3, PCVR)
+scripts/casque.gd      le casque vu du reste du jeu ; scripts/monture.gd : ce qui le porte (scenes/casque.tscn), les yeux et les mains
+scripts/ecran_flottant.gd  la vitre et la toile où s'affiche le jeu ; scripts/boutons_casque.gd : les deux manettes ; gantelet.gd : les mains
+scripts/petite_salle.gd    le Petit Théâtre du Roi ; scripts/joueur_vr.gd ne sert plus et peut être supprimé
 scripts/commandes_tactiles.gd  joystick et boutons du téléphone
 scripts/monuments.gd   cathédrale, théâtre, château, Maison d'Adam ; scripts/devantures.gd : les portes où l'on entre
 scripts/vitrines.gd    les devantures des boutiques, une par vrai commerce (planches textures/enseignes.png, etalages.png)
@@ -337,8 +387,10 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
-                       règnes et pelote (--menus-seuls), habitants et mémoire (--gens-seuls), soirées (--logis-seuls),
-                       squats (--squats-seuls), dessous (--dessous-seul) ; outils/exporter.sh les lance sur GitHub avant l'export
+                       règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), soirées (--logis-seuls),
+                       squats (--squats-seuls), dessous (--dessous-seul), ardoisières (--fonds-seuls), casque (--casque-seul ;
+                       --casque ajouté à un autre essai le joue dans un faux casque) ; outils/exporter.sh
+                       les lance sur GitHub avant l'export
 ```
 
 Données © contributeurs OpenStreetMap, licence ODbL. Bâtiments, arbres, champs et relief : IGN (BD TOPO, LiDAR HD, BD ORTHO,

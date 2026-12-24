@@ -13,7 +13,7 @@ from corps import ACCENT, UNI, X, Y, Z, Anneau, foncer
 
 MAIN_G, MAIN_D = "avant_bras_G", "avant_bras_D"
 ## Ce qui se tient à la main droite, à la main gauche : elle se referme dessus.
-TENUS_D = ("canne_peche", "parapluie_tenu", "megaphone", "cle", "enfumoir", "manette", "canne", "bouteille")
+TENUS_D = ("canne_peche", "perche_du_fil", "parapluie_tenu", "megaphone", "cle", "enfumoir", "manette", "canne", "bouteille")
 TENUS_G = ("seau", "valise", "panier", "carnet", "planchette", "boule_cristal")
 
 
@@ -272,6 +272,28 @@ def attirail(m, p, devant, bandouliere, cercle):
         for s in (1, -1):
             m.boule((-0.236 + s * 0.046, 0.058, 0.688), (0.022, 0.038, 0.020), c, MAIN_D, 10, 7)
             m.boule((-0.236 + s * 0.026, 0.080, 0.722), (0.009, 0.009, 0.008), 0xE45B5B if s > 0 else 0x4FA9D8, MAIN_D, 7, 5)
+    if p.get("craie"):
+        # Une craie longue comme la main, plantée dans le chignon.
+        m.tube((-0.105, -0.150, 1.705), (0.120, -0.175, 1.790), 0.0125, 0.0125, p["craie"], "tete", 9)
+    if p.get("manchettes"):
+        # Des manchettes de lustrine, de celles qui ne craignent plus rien.
+        for sx, avant in ((1, MAIN_G), (-1, MAIN_D)):
+            q0, q1 = Vector((sx * 0.235, 0, 1.03)), Vector((sx * 0.245, 0.02, 0.80))
+            m.volume([Anneau(q0.lerp(q1, t), r, r, avant, ax=X, ay=Y) for t, r in ((0.30, 0.040), (0.33, 0.050), (0.62, 0.049), (0.90, 0.047), (0.93, 0.038))], p["manchettes"], UNI, 14, (True, True))
+    if p.get("chiffons"):
+        # Les fendeurs s'emmaillotaient les jambes de vieux chiffons : l'ardoise coupe.
+        for sx, cote in ((1, "G"), (-1, "D")):
+            q0, q1 = Vector((sx * 0.09, 0, 0.47)), Vector((sx * 0.09, 0, 0.08))
+            for k in range(6):
+                t = 0.20 + 0.115 * k
+                m.volume([Anneau(q0.lerp(q1, t + d), r - 0.0045 * k, r - 0.0045 * k, "tibia_" + cote, ax=Vector((1, 0, 0.10 if k % 2 else -0.10)), ay=Y) for d, r in ((0.0, 0.070), (0.012, 0.086), (0.095, 0.087), (0.112, 0.072))],
+                         p["chiffons"][k % len(p["chiffons"])], UNI, 14, (True, True))
+    if p.get("perche_du_fil"):
+        # La perche du fil, debout à côté d'elle, plus haute que tout le monde.
+        bas_, haut_ = Vector((-0.250, 0.075, 0.020)), Vector((-0.215, 0.010, 2.340))
+        for k in range(12):
+            m.tube(bas_.lerp(haut_, k / 12.0), bas_.lerp(haut_, (k + 1) / 12.0), 0.0125, 0.0125, p["perche_du_fil"] if k % 2 else 0xD8432E, MAIN_D, 8)
+        m.boule(haut_, (0.024, 0.024, 0.024), 0xE8C860, MAIN_D, 9, 6)
     if p.get("canne"):
         c = p["canne"]
         m.tube((-0.236, 0.060, 0.030), (-0.236, 0.036, 0.740), 0.011, 0.012, c, MAIN_D, 8)

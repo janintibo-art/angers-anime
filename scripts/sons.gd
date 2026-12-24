@@ -44,6 +44,15 @@ const CHEZ_LE_ROI := "squat_"
 const SOUS_LA_VILLE := "dessous"
 ## L'air des galeries passe une fois (80 s), puis laisse la place aux gouttes, et revient : on ne se promène pas dans un disque rayé.
 const AIR_DES_GALERIES := Vector3(5.0, 85.0, 150.0)
+## Au bout de la ligne, on n'entend que les gouttes ; la musique ne commence qu'en entrant dans la grande chambre, elle passe une
+## fois, et elle attend ce temps-là avant de revenir.
+const LA_MINE := ["chambre", "recette", "asaphe", "g_fond", "g_vieux"]
+const SILENCE_DES_FONDS := 210.0
+## Ce qu'on entend revenir des murs : [la sorte de son, sa force, la taille de la salle, le retard en millisecondes].
+const RESONANCES := {
+	"galerie": [["Bruits", 0.24, 0.74, 30.0], ["Voix", 0.09, 0.55, 30.0]],
+	"chambre": [["Bruits", 0.36, 0.97, 170.0], ["Voix", 0.17, 0.95, 210.0]],
+}
 
 ## Les squats où il y a du parquet.
 const PLANCHERS := ["squat_montee", "squat_doutre", "squat_marceau", "squat_quai"]
@@ -79,6 +88,8 @@ var _bandes := {}                                          # habitant -> sa band
 var _disque := ""                                           # celui que le roi a choisi chez Barnabé
 var _sans_musique := false
 var _sous_terre := 0.0                                      # depuis combien de temps on est dessous
+var _air_des_fonds := INF                                   # et depuis combien de temps la grande chambre a commencé son air
+var _voute := ""                                            # ce qui résonne autour du roi
 var _tablee: Array = []                                     # les convives d'une soirée : leurs bandes restent chargées
 var _jusqu_a := 0.0                                        # où s'arrête, sur la bande, la réplique en cours
 var _replique := RegEx.create_from_string("^([^«»:]+) : « (.+) »")   # la même que dans fabriquer_voix.py
@@ -150,9 +161,9 @@ static func regler_les_volumes() -> void:
 			AudioServer.set_bus_volume_db(i, BUS[nom] + linear_to_db(maxf(force * force, 0.001)))
 
 
-## L'écho des galeries, sur les bruits et un peu sur les voix ; il ne sert que sous la ville.
+## L'écho du dessous, sur les bruits et un peu sur les voix ; il ne sert que sous la ville.
 func _batir_l_echo() -> void:
-	for e in [["Bruits", 0.24, 0.74], ["Voix", 0.09, 0.55]]:
+	for e: Array in RESONANCES["galerie"]:
 		var bus := AudioServer.get_bus_index(e[0])
 		for k in AudioServer.get_bus_effect_count(bus):
 			if AudioServer.get_bus_effect(bus, k) is AudioEffectReverb:
@@ -161,23 +172,26 @@ func _batir_l_echo() -> void:
 		if bus < 0:
 			continue
 		var r := AudioEffectReverb.new()
-		r.wet = e[1]
-		r.room_size = e[2]
 		r.dry = 1.0
 		r.damping = 0.55
-		r.predelay_msec = 30.0
 		r.predelay_feedback = 0.2
 		r.hipass = 0.10
 		AudioServer.add_bus_effect(bus, r)
-	_resonner(false)
+	_resonner("")
 
 
-func _resonner(oui: bool) -> void:
-	for nom in ["Bruits", "Voix"]:
-		var bus := AudioServer.get_bus_index(nom)
+## `voute` : ce que le roi a au-dessus de la tête, dans RESONANCES ; rien à l'air libre.
+func _resonner(voute: String) -> void:
+	_voute = voute
+	for e: Array in RESONANCES["galerie" if voute == "" else voute]:
+		var bus := AudioServer.get_bus_index(e[0])
 		for k in AudioServer.get_bus_effect_count(bus):
-			if AudioServer.get_bus_effect(bus, k) is AudioEffectReverb:
-				AudioServer.set_bus_effect_enabled(bus, k, oui)
+			var r := AudioServer.get_bus_effect(bus, k) as AudioEffectReverb
+			if r:
+				r.wet = e[1]
+				r.room_size = e[2]
+				r.predelay_msec = e[3]
+				AudioServer.set_bus_effect_enabled(bus, k, voute != "")
 
 
 ## Le roulement du tram suit chaque rame ; les fontaines clapotent là où la carte en place.
@@ -387,6 +401,14 @@ static func reste_a_dire() -> float:
 	return maxf(fin - instance._voix.get_playback_position(), 0.0)
 
 
+## Où en est ce morceau, en secondes, si c'est bien lui que l'on entend ; sinon, moins que rien. La draisine bat la mesure avec.
+static func position_de(morceau: String) -> float:
+	if instance == null or instance._piste != morceau:
+		return -1.0
+	var m: AudioStreamPlayer = instance._musiques[instance._musique_active]
+	return maxf(m.get_playback_position() + AudioServer.get_time_since_last_mix() - AudioServer.get_output_latency(), 0.0) if m.playing else -1.0
+
+
 ## La musique de fond s'efface : quelqu'un joue pour de vrai (jeu_rythme.gd).
 static func se_taire_en_musique(oui: bool) -> void:
 	if instance:
@@ -525,14 +547,29 @@ func _piste_voulue() -> String:
 ## La baignoire a son galop, le caveau l'air du château ; à la cour, l'orchestre des rats joue pour de vrai. Le reste du temps,
 ## une promenade sur la pointe des pieds, puis plus rien que l'eau.
 func _air_du_dessous(dessous: Node3D) -> String:
+	var lieu := String(dessous.place.get("nom", ""))
 	if dessous.royaume.nacelle != null:
 		return "musique_descente"
-	if dessous.place.get("nom", "") == "caveau":
+	if dessous.fonds.petit_jeu != null and dessous.fonds.petit_jeu.air != "?":
+		var air: String = dessous.fonds.petit_jeu.air
+		if air != _piste:
+			_air_des_fonds = 0.0
+		return air
+	if lieu in LA_MINE:
+		return _air_de_la_mine(lieu, "musique_fonds_jour" if dessous.fonds.etape == "fini" else "musique_fonds")
+	if lieu == "caveau":
 		return "musique_cinematique"
-	if dessous.royaume.cour.on_joue(joueur.global_position) or dessous.place.get("nom", "") in ["mithra", "necropole"]:
+	if dessous.royaume.cour.on_joue(joueur.global_position) or lieu in ["mithra", "necropole"]:
 		return ""
 	var ou := fmod(_sous_terre, AIR_DES_GALERIES.z)
 	return "musique_dessous" if ou > AIR_DES_GALERIES.x and ou < AIR_DES_GALERIES.y else ""
+
+
+func _air_de_la_mine(lieu: String, air: String) -> String:
+	var duree := _son(air, true).get_length()
+	if lieu == "chambre" and _air_des_fonds > duree + SILENCE_DES_FONDS:
+		_air_des_fonds = 0.0
+	return air if _air_des_fonds < duree else ""
 
 
 func _fondre(delta: float) -> void:
@@ -552,7 +589,7 @@ func _fondre(delta: float) -> void:
 		_musiques[i].volume_db = move_toward(_musiques[i].volume_db, cible, delta * 25.0)
 		if i != _musique_active and _musiques[i].volume_db <= -59.0:
 			_musiques[i].stop()
-	var amb := "ambiance_ville" if _dedans == "" else ("ambiance_dessous" if _dedans == SOUS_LA_VILLE else "ambiance_salle")
+	var amb := "ambiance_ville" if _dedans == "" else ("ambiance_salle" if _dedans != SOUS_LA_VILLE else ("ambiance_fonds" if _voute == "chambre" else "ambiance_dessous"))
 	if amb != _ambiance_nom:
 		_ambiance_nom = amb
 		_ambiance.stream = _son(amb, true)
@@ -577,11 +614,16 @@ func _process(delta: float) -> void:
 	if dedans != _dedans:
 		if dedans != SOUS_LA_VILLE and _dedans != SOUS_LA_VILLE:       # sous la ville, on passe par une plaque : elle a son bruit
 			_jouer("porte", -2.0, 1.0)
-		_resonner(dedans == SOUS_LA_VILLE)
 		_sous_terre = 0.0
 		_dedans = dedans
 	_sous_terre += delta
+	_air_des_fonds += delta
 	var histoire := principal.get_node_or_null("Histoire")
+	var voute := ""
+	if _dedans == SOUS_LA_VILLE:
+		voute = "chambre" if histoire and histoire.dessous.place.get("nom", "") == "chambre" else "galerie"
+	if voute != _voute:
+		_resonner(voute)
 	_parole = histoire != null and histoire.get("dialogue") != null and bool(histoire.get("dialogue").get("ouvert"))
 	_fondre(delta)
 	if _jusqu_a > 0.0 and (not _voix.playing or _voix.get_playback_position() >= _jusqu_a):

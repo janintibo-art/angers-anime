@@ -105,7 +105,8 @@ def arc(demi, h1, h2, nb=12):
 
 def balayer(at, lig, t0, t1, profil, coul, style, v0=0.0, lisse=True, pas=None, bosses=None, dur=False, carte=True, envers=False, uv=None, sens=1.0):
     """Fait courir `profil` [(z, y), …] entre t0 et t1. Le profil tourne autour de l'axe dans le sens : mur de gauche en
-    montant, voûte, mur de droite en descendant ; il regarde alors vers l'intérieur. `bosses` : (force, taille) du bruit."""
+    montant, voûte, mur de droite en descendant ; il regarde alors vers l'intérieur. `bosses` : (force, taille) du bruit.
+    Une ligne qui a une `boucle` finit comme elle a commencé : ses bouts se posent l'un derrière l'autre sans que rien ne bâille."""
     prof = np.asarray(profil, float)
     if not lisse and len(prof) > 2:
         v = v0
@@ -135,7 +136,14 @@ def balayer(at, lig, t0, t1, profil, coul, style, v0=0.0, lisse=True, pas=None, 
     n = r * dans[None, :, :1] + haut * dans[None, :, 1:]
     if bosses:
         force, taille = bosses
-        b = 0.62 * bruit3(p / taille) + 0.38 * bruit3(p / (taille * 0.37) + 17.0)
+        relief = lambda q: 0.62 * bruit3(q / taille) + 0.38 * bruit3(q / (taille * 0.37) + 17.0)
+        boucle = getattr(lig, "boucle", None)
+        q = p if boucle is None else p - boucle
+        b = relief(q)
+        if boucle is not None:
+            u = np.clip((t - lig.long) / 6.0 + 1.0, 0.0, 1.0)
+            u = u * u * (3.0 - 2.0 * u)
+            b = b * (1.0 - u) + relief(q - d * lig.long) * u
         p = p + n * (b * force)[..., None]
         dt, ds = np.gradient(p, axis=0), np.gradient(p, axis=1)
         m = _unit(np.cross(dt, ds))
@@ -1082,6 +1090,7 @@ def troncons(lig):
 def unites():
     """Tout ce qu'il faut cuire : {nom : (sorte, …)}."""
     import souterrains  # noqa: F401  (ses décors s'ajoutent aux regards)
+    import ardoisieres  # noqa: F401  (et la mine, aux galeries et aux salles)
     charger_lignes()
     res = {}
     for nom, lig in LIGNES.items():
@@ -1091,6 +1100,7 @@ def unites():
         res["r_" + nom] = ("regard", nom)
     for nom in reseau.SALLES:
         res["s_" + nom] = ("salle", nom)
+    res["t_ligne"] = ("tuile", "ligne")
     return res
 
 
@@ -1102,6 +1112,7 @@ def poser_regard(at, nom):
 
 def poser_salle(at, nom):
     import souterrains
+    import ardoisieres  # noqa: F401
     (x, z, y), axe, _ = reseau.SALLES[nom]
     d = np.array(axe) / np.hypot(*axe)
     with at.ici((x, y, z), base=np.stack([[d[0], 0, d[1]], [0, 1, 0], [-d[1], 0, d[0]]], 1)):
@@ -1123,7 +1134,11 @@ def bouts_voisins(at, nom, sauf=()):
 def monter(at, u):
     """Bâtit un morceau et ses voisins ; l'origine du morceau devient le zéro de son maillage."""
     sorte, nom = u[0], u[1]
-    if sorte == "galerie":
+    if sorte == "tuile":                                    # hors du réseau : le décor de la draisine
+        import ardoisieres
+        o = np.zeros(3)
+        ardoisieres.tuile(at)
+    elif sorte == "galerie":
         lig = LIGNES[nom]
         t0, t1 = u[2], u[3]
         o = lig.ou((t0 + t1) / 2)[0]
@@ -1147,6 +1162,9 @@ def monter(at, u):
         at.fantome = True
         bouts_voisins(at, nom)
     at.fantome = False
+    if sorte == "salle":
+        axe = np.array(reseau.SALLES[nom][1]) / np.hypot(*reseau.SALLES[nom][1])
+        at.fiche["axe"] = [round(float(k), 5) for k in axe]
     at.fiche["origine"] = [round(float(k), 4) for k in o]
     at.fiche["sorte"] = sorte
     at.fiche["nom"] = nom

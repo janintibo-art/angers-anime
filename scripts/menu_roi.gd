@@ -13,6 +13,7 @@ const Drolerie := preload("res://scripts/drolerie.gd")
 const Page := preload("res://scripts/page.gd")
 const Parties := preload("res://scripts/parties.gd")
 const Qualite := preload("res://scripts/qualite.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Sons := preload("res://scripts/sons.gd")
 const PAGES := {
 	"sac": {"nom": "Sac", "dessin": "besace", "teinte": Color("8a4a2a"), "script": "res://scripts/page_sac.gd"},
@@ -163,9 +164,12 @@ func ouvrir(ou := "") -> void:
 
 ## L'image du jeu, sans jauges ni boutons : elle reste derrière le livre, et devient celle du règne.
 func _figer() -> void:
+	Casque.poser(true)
 	await RenderingServer.frame_post_draw
 	await RenderingServer.frame_post_draw
 	var im := get_viewport().get_texture().get_image()
+	Casque.poser(false)
+	_fond.visible = not Casque.en_ville()        # le livre flotte dans la rue : pas besoin d'en montrer l'image
 	if im == null or im.is_empty():
 		return
 	Parties.ranger_image(Parties.recadrer(im), Parties.place)
@@ -183,7 +187,7 @@ func fermer() -> void:
 		_pages[page].quitter()
 	for cle in _pages:
 		_pages[cle].ranger()
-	get_viewport().disable_3d = false
+	get_viewport().disable_3d = Casque.en_ville()
 	get_tree().paused = false
 	for n in _caches:
 		if is_instance_valid(n):
@@ -243,6 +247,8 @@ var _ou_etait := Vector2.INF      # le dernier bouton choisi aux flèches ou à 
 
 
 func _input(e: InputEvent) -> void:
+	if e.is_pressed():
+		Parties.geste = true          # ici plutôt que dans l'histoire, qui dort pendant qu'on lit
 	if e is InputEventJoypadButton or (e is InputEventJoypadMotion and absf(e.axis_value) > 0.5):
 		_manette = true
 	elif e is InputEventMouse or e is InputEventScreenTouch:

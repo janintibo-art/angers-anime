@@ -42,6 +42,27 @@ PASSAGES = {
     "hublot": [(0.0, 0.0), (11.0, 0.0)],
     "thermes": [(0.0, 0.0), (1.7, 0.7), (3.0, 1.1), (8.4, 1.2), (11.0, 1.4)],
     "necropole": [(0.0, 0.0), (6.0, 0.10), (7.5, 0.28), (9.0, 0.10), (15.0, 0.0)],
+    "halte": [(0.0, 0.0), (2.4, -0.4), (4.2, -0.7), (7.6, -0.7), (10.4, -1.5)],
+    "recette": [(13.4, -1.5), (10.4, -1.2), (7.6, -0.7), (4.2, -0.7), (2.4, -0.4), (0.0, 0.0)],
+}
+
+# La grande chambre n'est pas un couloir : on y va d'un endroit à l'autre par une toile de points (x vers le fond, la hauteur,
+# z à droite) et de liens. « portes » : le point où débouche chaque galerie. Par l'escalier, la barque et le fil, tout se tient.
+TOILE = {
+    "points": {
+        "haut": (0.0, 0.0, 0.0), "coeur": (4.0, 0.0, -1.2), "comptes": (4.9, 0.0, -7.9), "treuil": (8.4, 0.0, -2.0), "avant_fil": (12.3, 0.0, -1.7), "fil": (13.0, 0.0, -3.9),
+        "chemin": (11.4, 0.0, -16.0), "coude": (14.2, 0.0, -17.6), "tunnel": (21.8, 0.0, -17.55), "virage": (27.4, 0.0, -17.0), "chaire": (33.0, 0.0, -15.15),
+        "claies": (5.6, 0.0, 4.4), "billot": (6.5, 0.0, 9.3), "voie": (10.8, 0.0, 4.4), "potence": (13.2, 0.0, 6.7), "bassicot": (13.9, 0.0, 8.4), "large": (10.7, 0.0, 10.4), "marches": (12.4, 0.0, 16.3),
+        "v0": (15.4, 0.0, 16.3), "v1": (31.8, -10.25, 16.3), "p1": (32.6, -10.25, 15.25), "v1b": (31.8, -10.25, 14.2), "v2": (15.4, -20.5, 14.2), "p2": (14.6, -20.5, 15.25), "v2b": (15.4, -20.5, 16.3),
+        "v3": (31.8, -30.75, 16.3), "p3": (32.6, -30.75, 15.25), "v3b": (31.8, -30.75, 14.2), "v4": (15.4, -41.0, 14.2), "v5": (14.5, -41.2, 14.1),
+        "pied": (14.8, -41.2, 11.6), "quai": (16.2, -41.2, 7.6), "barque": (17.9, -41.2, 2.0),
+        "en_face": (60.7, -41.2, 2.0), "arche": (63.4, -41.2, -2.4), "bas": (66.0, -41.2, -4.0),
+        "pilier": (45.95, 0.0, -2.95), "cabane": (46.14, 0.0, -1.66),
+    },
+    "liens": ["haut coeur", "coeur comptes", "coeur treuil", "treuil avant_fil", "avant_fil fil", "comptes chemin", "chemin coude", "coude tunnel", "tunnel virage", "virage chaire", "coeur claies", "claies billot",
+              "claies voie", "avant_fil voie", "voie potence", "potence bassicot", "voie large", "billot large", "large marches", "marches v0", "v0 v1", "v1 p1", "p1 v1b", "v1b v2", "v2 p2", "p2 v2b", "v2b v3", "v3 p3", "p3 v3b", "v3b v4",
+              "v4 v5", "v5 pied", "pied quai", "quai barque", "barque en_face", "en_face arche", "arche bas", "fil pilier", "pilier cabane"],
+    "portes": {"g_fond": "haut", "g_vieux": "bas"},
 }
 
 
@@ -122,6 +143,9 @@ def main():
             salles[n]["passage"], salles[n]["vers_la_vanne"] = monde(descente), monde(vanne)
         elif n in PASSAGES:
             salles[n]["passage"] = monde([(u, 0.0, w) for u, w in PASSAGES[n]])
+        elif n == "chambre":
+            noms = list(TOILE["points"])
+            salles[n]["toile"] = {"points": monde(TOILE["points"].values()), "liens": [[noms.index(k) for k in l.split()] for l in TOILE["liens"]], "portes": {g: noms.index(k) for g, k in TOILE["portes"].items()}}
     res = {"_": "Fabriqué par outils/dessous/plan.py. Les hauteurs sont au-dessus de la Maine.", "galeries": galeries, "regards": regards, "salles": salles}
     ou = os.path.join(reseau.DONNEES, "dessous_plan.json")
     json.dump(res, open(ou, "w"), ensure_ascii=False, separators=(",", ":"))

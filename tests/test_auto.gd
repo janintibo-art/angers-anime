@@ -12,6 +12,11 @@ var echecs := 0
 
 
 func _ready() -> void:
+	# Ces deux essais vident les archives : chez quelqu'un qui joue, ils ne commencent pas.
+	if (OS.get_cmdline_user_args().has("--menus-seuls") or OS.get_cmdline_user_args().has("--pigeons-seuls")) and not Parties.lister().is_empty():
+		print("Des règnes sont rangés dans %s, et cet essai les effacerait : donnez-lui un dossier vide (XDG_DATA_HOME)." % ProjectSettings.globalize_path(Parties.DOSSIER))
+		get_tree().quit(2)
+		return
 	var Interieurs := load("res://scripts/interieurs.gd")
 	Interieurs.desactive = true
 	load("res://scripts/cinematique.gd").desactive = true
@@ -23,7 +28,8 @@ func _ready() -> void:
 			or OS.get_cmdline_user_args().has("--escalade-seule") or OS.get_cmdline_user_args().has("--image-seule")
 			or OS.get_cmdline_user_args().has("--menus-seuls") or OS.get_cmdline_user_args().has("--gens-seuls")
 			or OS.get_cmdline_user_args().has("--logis-seuls") or OS.get_cmdline_user_args().has("--squats-seuls")
-			or OS.get_cmdline_user_args().has("--dessous-seul"))
+			or OS.get_cmdline_user_args().has("--dessous-seul") or OS.get_cmdline_user_args().has("--fonds-seuls")
+			or OS.get_cmdline_user_args().has("--pigeons-seuls") or OS.get_cmdline_user_args().has("--casque-seul"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
 	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
@@ -34,8 +40,19 @@ func _ready() -> void:
 		Input.emulate_touch_from_mouse = true
 	Histoire.fichier = "user://sauvegarde_test.json"
 	effacer_la_partie()
-	principal = load("res://scenes/principal.tscn").instantiate()
-	add_child(principal)
+	# Chaque essai a ses portes de pigeonnier : quatre tournent ensemble, et le jeu est peut-être ouvert à côté.
+	var porte := 10000 + OS.get_process_id() % 7000 * 3
+	load("res://scripts/colombier.gd").ports = [porte, porte + 1, porte + 2]
+	if OS.get_cmdline_user_args().has("--casque-seul") or OS.get_cmdline_user_args().has("--casque"):
+		# Le jeu se joue derrière l'écran du casque : c'est la monture qui le lance. Avec --casque, n'importe quel autre essai
+		# se joue dedans.
+		load("res://tests/faux_casque.gd").mettre()
+		var monture: Node3D = load("res://scenes/casque.tscn").instantiate()
+		add_child(monture)
+		principal = monture.principal
+	else:
+		principal = load("res://scenes/principal.tscn").instantiate()
+		add_child(principal)
 	await get_tree().process_frame
 	await get_tree().physics_frame
 	joueur = principal.get_node("Joueur")
@@ -105,6 +122,24 @@ func _ready() -> void:
 		return
 	if args.has("--dessous-seul"):
 		await load("res://tests/test_dessous.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--fonds-seuls"):
+		await load("res://tests/test_fonds.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--pigeons-seuls"):
+		await load("res://tests/test_pigeons.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--casque-seul"):
+		await load("res://tests/test_casque.gd").new().lancer(self, await _attendre_histoire())
 		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)

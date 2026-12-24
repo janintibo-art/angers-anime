@@ -5,6 +5,7 @@ extends CanvasLayer
 ## endroit. F1 ouvre la page des touches.
 
 const Qualite := preload("res://scripts/qualite.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Papeterie := preload("res://scripts/papeterie.gd")
@@ -13,6 +14,13 @@ const PAGES := {"image": "Image", "ville": "Ville", "son": "Son", "confort": "Co
 const CONTENU := {"image": ["finesse", "lissage", "ombres", "lumiere", "traits"], "ville": ["facades", "vue", "foule", "verdure", "eau"]}
 const SONS := {"Musique": "Musique", "Bruits": "Bruits de la ville", "Voix": "Voix"}
 const EPAULES := {-1: "Gauche", 0: "Au milieu", 1: "Droite"}
+## Dans le casque, sa page remplace celle de la caméra : option de Qualite.casque -> [nom, valeurs].
+const CASQUE := {"tourner": ["Tourner au stick droit", ["Par crans de 30°", "Par crans de 45°", "En douceur"]], "oeilleres": ["Œillères en marchant", ["Aucune", "Légères", "Serrées"]],
+	"hauteur": ["Ma hauteur", ["Celle du roi", "La mienne"]], "gestes": ["Se battre avec les bras", ["Non", "Oui"]]}
+const MAINS := [[["Stick gauche"], "marcher ; enfoncé une fois, courir"], [["Stick droit"], "tourner, ou faire défiler une page ; enfoncé, se recentrer"], [["A"], "sauter, grimper, valider"], [["B"], "retour, descendre, lâcher prise"],
+	[["X"], "parler, examiner, monter à bord"], [["Y"], "le livre du roi"], [["Bouton Menu"], "le règne : sauvegardes, réglages, quitter"], [["Gâchette droite"], "agir ; poings levés, frapper ; sur l'écran, cliquer"],
+	[["Gâchette gauche"], "parer ; sur l'écran, cliquer"], [["Poignée droite"], "se mettre en garde, ou dégainer"], [["Poignée gauche"], "acheter, tendre la main, lever l'impôt"], [["Les deux poignées"], "les pages du livre"],
+	[["Le bras"], "un grand geste frappe ; les deux mains devant le visage, on pare"]]
 ## Ce que fait chaque touche. Un nombre est une touche du clavier d'après sa place : la lettre affichée est celle du
 ## clavier branché (Z Q S D ou W A S D).
 const CLAVIER := [[[KEY_W, KEY_A, KEY_S, KEY_D], "marcher"], [["Souris"], "regarder"], [["Maj"], "courir"], [["Espace"], "sauter, ou grimper devant un mur"],
@@ -76,7 +84,7 @@ func preparer(p_principal: Node3D) -> void:
 	_onglets.add_theme_constant_override("separation", 8)
 	colonne.add_child(_onglets)
 	for cle in PAGES:
-		var b := _bouton(PAGES[cle], montrer.bind(cle), haut)
+		var b := _bouton({"camera": "Casque", "touches": "Boutons"}.get(cle, PAGES[cle]) if Casque.actif() else PAGES[cle], montrer.bind(cle), haut)
 		b.set_meta("page", cle)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_onglets.add_child(b)
@@ -138,7 +146,8 @@ func ouvrir(ou := "") -> void:
 	montrer(ou if ou != "" else page)
 
 
-func fermer() -> void:
+## `rebatir` : appliquer tout de suite ce qui demande de reconstruire la ville. Sinon, ce sera pour la prochaine fois.
+func fermer(rebatir := true) -> void:
 	if not ouvert:
 		return
 	ouvert = false
@@ -148,7 +157,7 @@ func fermer() -> void:
 	get_tree().paused = _arrete
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = _souris
-	if not _a_rebatir.is_empty():
+	if rebatir and not _a_rebatir.is_empty():
 		principal.recharger()
 
 
@@ -176,14 +185,20 @@ func montrer(p: String) -> void:
 		"son":
 			for cle in SONS:
 				_ligne(SONS[cle], "%d sur 10" % int(Qualite.sons[cle]) if int(Qualite.sons[cle]) > 0 else "Muet", func(s: int) -> void: _regler_un_son(cle, s))
-			_texte("F4 coupe ou remet tout le son." if not Tactile.actif() else "Tout à zéro, le jeu se suit quand même : chaque parole est écrite.")
+			_texte("F4 coupe ou remet tout le son." if not Tactile.actif() and not Casque.actif() else "Tout à zéro, le jeu se suit quand même : chaque parole est écrite.")
 		"confort":
 			for cle in Qualite.CONFORT:
-				_ligne(Qualite.CONFORT[cle]["nom"], "Oui" if Qualite.option(cle) else "Non", func(_s: int) -> void:
+				_ligne(Qualite.CONFORT[cle]["nom"], "Oui" if Qualite.choisie(cle) else "Non", func(_s: int) -> void:
 					Qualite.basculer(cle)
 					principal.confort_change(cle)
 					montrer("confort"))
 			_texte("Sans les vertiges, les éclats et les secousses, l'image ne se tord plus et rien ne clignote : les scènes se suivent en fondu, et tout ce qu'il faut savoir reste écrit.")
+			if Casque.actif():
+				_texte("Dans le casque, ils ne se voient que sur la toile du petit théâtre, jamais par les yeux du roi.")
+		"camera" when Casque.actif():
+			for cle in CASQUE:
+				_ligne(CASQUE[cle][0], CASQUE[cle][1][int(Qualite.casque[cle])], func(s: int) -> void: _regler_le_casque(cle, s))
+			_texte("La tête tourne, l'image ne bouge pas toute seule : c'est ce qui évite le mal de mer. Si la rue vous barbouille encore, serrez les œillères. Le stick droit enfoncé remet le roi à votre hauteur et l'écran devant vous.")
 		"camera":
 			_ligne("Distance de la caméra", ("%.1f m" % float(Qualite.camera["distance"])).replace(".", ","), func(s: int) -> void:
 				_camera("distance", clampf(float(Qualite.camera["distance"]) + 0.5 * s, 2.5, 5.5)))
@@ -219,7 +234,7 @@ func _regler_un_son(cle: String, s: int) -> void:
 func _touches() -> void:
 	if principal.histoire:
 		principal.histoire.touches_vues()
-	var parties := {"": DOIGTS} if Tactile.actif() else {"": CLAVIER, "À la manette": MANETTE}
+	var parties := {"": DOIGTS} if Tactile.actif() else {"": MAINS} if Casque.actif() else {"": CLAVIER, "À la manette": MANETTE}
 	for titre in parties:
 		if titre != "":
 			var l := Label.new()
@@ -227,7 +242,7 @@ func _touches() -> void:
 			Apparence.en_titre(l, 26)
 			_liste.add_child(l)
 		var grille := GridContainer.new()
-		grille.columns = 1 if Tactile.actif() else 2
+		grille.columns = 1 if Tactile.actif() or Casque.actif() else 2
 		grille.add_theme_constant_override("h_separation", 28)
 		grille.add_theme_constant_override("v_separation", 5)
 		_liste.add_child(grille)
@@ -236,14 +251,17 @@ func _touches() -> void:
 			h.add_theme_constant_override("separation", 6)
 			h.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			for nom in t[0]:
-				h.add_child(Apparence.touche(nom if nom is String else OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(nom)), 20))
+				var touche := Apparence.touche(nom if nom is String else OS.get_keycode_string(DisplayServer.keyboard_get_label_from_physical(nom)), 20)
+				if Casque.actif():
+					touche.text = nom           # c'est déjà un bouton du casque : son B n'est pas la touche B
+				h.add_child(touche)
 			var quoi := Label.new()
 			quoi.theme_type_variation = "Encre"
 			quoi.text = t[1]
 			quoi.add_theme_font_size_override("font_size", 20)
 			h.add_child(quoi)
 			grille.add_child(h)
-	if not Tactile.actif():
+	if not Tactile.actif() and not Casque.actif():
 		var lieux := PackedStringArray()
 		for i in mini(principal.ville.get_meta("reperes", []).size(), 9):
 			lieux.append("%d %s" % [i + 1, principal.ville.get_meta("reperes")[i][0]])
@@ -312,6 +330,15 @@ func _changer_niveau(s: int) -> void:
 	_a_rebatir.clear()
 	if Qualite.actuel() != _niveau_avant:
 		_a_rebatir["niveau"] = _niveau_avant
+	montrer(page)
+
+
+func _regler_le_casque(cle: String, s: int) -> void:
+	var rang := clampi(int(Qualite.casque[cle]) + s, 0, (CASQUE[cle][1] as Array).size() - 1)
+	Qualite.casque[cle] = rang == 1 if Qualite.casque[cle] is bool else rang
+	Qualite.enregistrer()
+	if cle == "hauteur":
+		Casque.porte.recentrer()
 	montrer(page)
 
 

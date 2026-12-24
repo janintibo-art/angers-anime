@@ -12,6 +12,7 @@ const DESSINS := {"Q01": "chateau", "Q02": "carte_identite", "Q03": "micro", "Q0
 const RECUEILS := {
 	"sceaux": ["Les sceaux du retour", "sceau_identite", "Gagné"],
 	"dessous": ["Le dessous", "plaque", "Trouvé"],
+	"fonds": ["L'ardoise du roi", "ardoise", "Rendu"],
 	"squats": ["Les maisons du roi", "squat", "Ouverte"],
 	"domaine": ["Le tour du domaine", "chateau", "Déjà vu"],
 	"sommets": ["Les toits du royaume", "sommet", "Déjà gravi"],
@@ -118,6 +119,7 @@ func _compte(cle: String) -> Array:
 	match cle:
 		"sceaux": return [histoire.sceaux().size(), histoire.donnees["sceaux"].size()]
 		"dessous": return [Album.LIEUX.filter(func(l: String) -> bool: return histoire.dessous.vus.has(l)).size(), Album.LIEUX.size()]
+		"fonds": return [histoire.dessous.fonds.rang(), histoire.dessous.fonds.ETAPES.size() - 1]
 		"squats": return [histoire.squats.ouvertes().size(), histoire.squats.maisons.size()]
 		"domaine": return [histoire.domaine.combien(), histoire.domaine.lieux.size()]
 		"sommets": return [histoire.sommets.combien(), histoire.sommets.liste().size()]
@@ -137,7 +139,10 @@ func _recueil(cle: String) -> Button:
 	var b := Apparence.barre(Vector2(84, 14), Color("86c98a") if n[0] == n[1] else Color("f0b35c"))
 	b.value = 100.0 * n[0] / maxi(n[1], 1)
 	c.add_child(b)
-	return _carte(cle, RECUEILS[cle][1], RECUEILS[cle][0], "Complet !" if n[0] == n[1] else ("À commencer" if n[0] == 0 else "Encore %d" % (n[1] - n[0])), c)
+	var detail := "Complet !" if n[0] == n[1] else ("À commencer" if n[0] == 0 else "Encore %d" % (n[1] - n[0]))
+	if cle == "fonds" and n[0] > 0:
+		detail = "Effacée !" if n[0] == n[1] else "Une dette de 1455, plus les intérêts"
+	return _carte(cle, RECUEILS[cle][1], RECUEILS[cle][0], detail, c)
 
 
 func _griotte_connue() -> bool:
@@ -152,12 +157,12 @@ func _ecrire_la_fiche() -> void:
 	if (histoire.donnees["quetes"] as Dictionary).has(choisi):
 		_ecrire_un_chapitre(dedans)
 	else:
-		_titrer(RECUEILS[choisi][1], RECUEILS[choisi][0], "%d sur %d" % _compte(choisi) if choisi != "affaires" else "On n'en parle pas trop fort")
+		_titrer(RECUEILS[choisi][1], RECUEILS[choisi][0], {"affaires": "On n'en parle pas trop fort", "fonds": "Au bout de la Ligne du Fond"}.get(choisi, "%d sur %d" % _compte(choisi)))
 		_fiche.add_child(Papeterie.defile(dedans))
 		call("_ecrire_" + choisi, dedans)
 		_pixel(choisi)
-		if choisi == "dessous":
-			_aller_dessous()
+		if choisi in ["dessous", "fonds"]:
+			_aller_dessous(histoire.dessous.fonds if choisi == "fonds" else histoire.dessous.royaume)
 
 
 func _titrer(dessin: String, nom: String, dessous: String) -> void:
@@ -397,6 +402,63 @@ func _ecrire_dessous(dedans: VBoxContainer) -> void:
 		dedans.add_child(_ligne_d_objet("cible", "Boule de fort : %s." % ("tout contre le maître" if r.adresse == 0 else "à %d cm du maître, au mieux" % r.adresse)))
 
 
+## L'ardoise du roi : où en est la dette, les corvées, les sept chats, ce qu'il a fait de mieux, et les mots du métier.
+func _ecrire_fonds(dedans: VBoxContainer) -> void:
+	var f: Node3D = histoire.dessous.fonds
+	var textes: Dictionary = histoire.dessous.textes()
+	var mots: Dictionary = textes["fonds"]
+	var recit := PackedStringArray()
+	for k in f.rang() + 1:
+		recit.append(String(mots["etapes"][f.ETAPES[k]]["histoire"]))
+	dedans.add_child(Papeterie.texte(" ".join(recit), 20))
+	if f.objectif() != "":
+		dedans.add_child(_etape("lys", f.objectif(), Apparence.BORDEAUX, 21))
+	if f.etape == "fini" and not f.faits.has("titre"):
+		dedans.add_child(_etape("lys", "Honorine a retrouvé une ligne. Une toute petite.", Apparence.BORDEAUX, 21))
+	if f.etape == "corvees":
+		for c: String in f.CORVEES:
+			var faite: bool = f.faits.has("corvee/" + c)
+			dedans.add_child(_etape("coche" if faite else "lys", {"fendre": "Un bloc à fendre, au moins en quatre.", "soupe": "La soupe d'Edmond, à porter sur le fil.", "echo": "L'Écho, à ramener à la raison."}[c], Papeterie.SEPIA if faite else Apparence.ENCRE, 19))
+	if f.rang() >= f.rang_de("corvees") or not f.chats.is_empty():
+		_chats(dedans, f, textes["effets"])
+	if f.records["fendre"] > 0:
+		dedans.add_child(_ligne_d_objet("ardoise", "Meilleur bloc : %d ardoises. En tout, %d de rendues, sur quatre milliards." % [f.records["fendre"], f.ardoises]))
+	if f.records["soupe"] > 0:
+		dedans.add_child(_ligne_d_objet("soupe", "Soupe arrivée à bon port : %d %%, au mieux." % f.records["soupe"]))
+	if f.ploufs > 0:
+		dedans.add_child(_ligne_d_objet("plouf", "Plongeon%s dans le lac : %d. Le roi maintient que c'était voulu." % ["s" if f.ploufs > 1 else "", f.ploufs]))
+	if f.faits.has("titre"):
+		dedans.add_child(_ligne_d_objet("semelles", "Semelles de corde aux pieds : il grimpe un quart plus vite."))
+	if f.ligne_connue():
+		dedans.add_child(Papeterie.titre("Les mots d'en bas", 22))
+		for m: Array in mots["lexique"]:
+			dedans.add_child(Papeterie.texte("%s : %s." % [Papeterie.phrase(m[0]), m[1]], 18, Papeterie.SEPIA))
+		dedans.add_child(Papeterie.texte(mots["verite"], 18))
+
+
+## Les sept chats d'ardoise ; celui qu'on n'a pas trouvé n'est qu'une ombre.
+func _chats(dedans: VBoxContainer, f: Node3D, phrases: Dictionary) -> void:
+	dedans.add_child(Papeterie.titre("Les chats d'ardoise : %d sur %d" % [f.chats.size(), f.Mineurs.CHATS.size()], 22))
+	var h := HFlowContainer.new()
+	h.add_theme_constant_override("h_separation", 4)
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dedans.add_child(h)
+	for k: int in f.Mineurs.CHATS:
+		var vu: bool = f.chats.has(k)
+		var c := Papeterie.colonne(0)
+		c.custom_minimum_size.x = 80
+		var im := Papeterie.image(Apparence.objet("chat_ardoise"), 60)
+		im.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		if not vu:
+			im.modulate = Color(0.10, 0.08, 0.16, 0.22)
+		c.add_child(im)
+		# Son nom est le premier mot de la phrase qui le présente.
+		var l := Papeterie.texte(String(phrases["chat_%d" % k][0]).get_slice(".", 0) if vu else "?", 15, Apparence.ENCRE if vu else Papeterie.SEPIA)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		c.add_child(l)
+		h.add_child(c)
+
+
 func _photo(lieu: String, vu: bool, fiche: Dictionary) -> Control:
 	var b := Papeterie.large(Papeterie.carton()) as Button
 	b.custom_minimum_size = Vector2(0, 172)
@@ -457,8 +519,8 @@ func _ligne_d_objet(dessin: String, texte: String) -> Control:
 	return h
 
 
-func _aller_dessous() -> void:
-	var but: Dictionary = histoire.dessous.royaume.but()
+func _aller_dessous(recit: Node3D) -> void:
+	var but: Dictionary = recit.but()
 	var h := Papeterie.rangee(10)
 	h.alignment = BoxContainer.ALIGNMENT_END
 	_fiche.add_child(h)

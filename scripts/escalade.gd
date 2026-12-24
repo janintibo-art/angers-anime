@@ -12,6 +12,7 @@ extends Node
 ## on y laisse un peu d'énergie, et de dignité.
 
 const Relief := preload("res://scripts/relief.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
 
@@ -43,6 +44,8 @@ var etat := RIEN
 var souffle := 100.0
 ## Le plein de souffle : il augmente avec les sommets gravis (scripts/sommets.gd).
 var capacite := 100.0
+## Avec les semelles de corde des ardoisières, il monte un quart plus vite, sans se fatiguer davantage (scripts/fonds.gd).
+var adresse := 1.0
 ## Ce que ferait « Sauter » maintenant : « grimper », « lâcher », ou rien.
 var propose := ""
 ## La plus haute altitude depuis que les pieds ont quitté le sol.
@@ -411,7 +414,7 @@ func _sur_le_mur(delta: float) -> void:
 	var avant := joueur.global_position
 	var droite := Vector3.UP.cross(_n).normalized()
 	var haut := (Vector3.UP - _n * _n.y).normalized()
-	var voulu := (haut * -e.y * MONTE + droite * e.x * COTE) * vite
+	var voulu := (haut * -e.y * MONTE + droite * e.x * COTE) * vite * adresse
 	var choc := joueur.move_and_collide(voulu * delta) if e != Vector2.ZERO else null
 	if choc:
 		var m := choc.get_normal()
@@ -448,7 +451,7 @@ func _sur_le_mur(delta: float) -> void:
 	else:
 		Perso.tenir(joueur.corps_visuel, "grimper", 0.15)
 		if anim:
-			anim.speed_scale = (1.0 if -e.y >= -absf(e.x) else -1.0) * maxf(e.length(), 0.5) * vite * MONTE / 0.86
+			anim.speed_scale = (1.0 if -e.y >= -absf(e.x) else -1.0) * maxf(e.length(), 0.5) * vite * adresse * MONTE / 0.86
 			var phase := fmod(anim.current_animation_position / maxf(anim.current_animation_length, 0.01) * 2.0, 1.0)
 			if anim.current_animation == "grimper" and phase < _phase_main:
 				Sons.jouer("prise", -13.0, randf_range(0.88, 1.12))
@@ -569,7 +572,8 @@ func _tourner_le_corps(delta: float, au_mur: bool) -> void:
 	corps.position = corps.position.lerp(-Vector3(_n.x, 0, _n.z).normalized() * 0.07 if au_mur else Vector3.ZERO, k)
 	if _cadrer > 0.0:
 		_cadrer -= delta
-		joueur.lacet = lerp_angle(joueur.lacet, cap, 1.0 - exp(-6.0 * delta))
+		if not Casque.en_ville():     # la tête du joueur, elle, est déjà tournée où il veut
+			joueur.lacet = lerp_angle(joueur.lacet, cap, 1.0 - exp(-6.0 * delta))
 
 
 # --- Au sol et en l'air --------------------------------------------------------------------------
@@ -649,7 +653,10 @@ func _nommer(delta: float) -> void:
 			joueur.tactile.nommer_saut(propose)
 	_affiche = move_toward(_affiche, 1.0 if etat != RIEN and _ensuite == MUR or etat == MUR or souffle < capacite - 1.0 else 0.0, delta * 3.0)
 	_anneau.visible = _affiche > 0.01 and not joueur.passager and joueur.corps_visuel.visible
-	if _anneau.visible:
+	if _anneau.visible and Casque.en_ville():
+		_anneau.position = Vector2(640.0, 588.0)
+		_anneau.queue_redraw()
+	elif _anneau.visible:
 		var camera := joueur.get_viewport().get_camera_3d()
 		var ou := joueur.global_position + Vector3(0, 1.5, 0)
 		if camera == null or camera.is_position_behind(ou):

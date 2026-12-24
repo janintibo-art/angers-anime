@@ -5,7 +5,7 @@ extends Node3D
 const Objets := preload("res://scripts/objets_dessous.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
-## Le modèle 0 est Sa Majesté. Où s'attachent la tête, l'épaule droite et la queue, et la taille de celle-ci.
+## Le modèle 0 est Sa Majesté, le 7 Bielle, le contrepoids de la draisine. Où s'attachent la tête, l'épaule droite et la queue, et la taille de celle-ci.
 const COURTISAN := {"tete": Vector3(0, 0.228, 0), "epaule": Vector3(0.045, 0.19, 0), "queue": Vector3(0, 0.04, -0.06), "long": 1.0, "haut": 0.36}
 const MAJESTE := {"tete": Vector3(0, 0.445, 0), "epaule": Vector3(-0.115, 0.35, 0.02), "queue": Vector3(0.1, 0.03, -0.15), "long": 3.0, "haut": 0.78}
 ## Jusqu'où tourne un cou de rat.

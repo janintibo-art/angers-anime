@@ -92,7 +92,7 @@ func _presser(dans: Node, mots: String) -> void:
 		await _images(3)
 
 
-func _lu(page: Control) -> String:
+func _lu(page: Node) -> String:
 	var l := PackedStringArray()
 	for c in page.find_children("*", "Label", true, false) + page.find_children("*", "Button", true, false):
 		if c.is_visible_in_tree() and c.text != "":
@@ -463,6 +463,9 @@ func _regnes() -> void:
 	t._verifier(texte.begins_with(Parties.EN_TETE) and texte.length() < 20000, "le grimoire fait %d signes" % texte.length())
 	var n := Parties.rapatrier("  " + texte.insert(200, "\n") + "\n")
 	t._verifier(n == 3 and int(Parties.lire(Parties.fichier(3))["survie"]["argent"]) == 1111, "le grimoire collé donne la place %d" % n)
+	for rubrique in Parties.lire(Parties.fichier(1)):
+		t._verifier(Parties.lire(Parties.fichier(3)).has(rubrique), "le grimoire perd « %s » en route" % rubrique)
+	t._verifier(Parties.nom_secret(3) != "" and Parties.nom_secret(3) != Parties.nom_secret(1), "deux règnes portent le même nom secret")
 	for faux in ["", "bonjour", Parties.EN_TETE, Parties.EN_TETE + "AAAA", texte.substr(0, texte.length() / 2), texte.replace("RENE1", "RENE9")]:
 		t._verifier(Parties.rapatrier(faux) == 0, "un faux grimoire est accepté : « %s »" % faux.left(30))
 	for k in 3:

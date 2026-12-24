@@ -27,7 +27,7 @@ func batir() -> void:
 
 
 func commencer() -> void:
-	_piste.invite = "Touchez pour lancer" if Tactile.actif() else "E : lancer"
+	_piste.invite = "Touchez pour lancer" if Tactile.actif() else Casque.dire("E : lancer")
 	_piste.scale = Vector2.ONE * 0.6
 	_piste.modulate.a = 0.0
 	var tw := create_tween().set_parallel().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)

@@ -13,6 +13,7 @@ const CREME := Color("fdf6e3")
 const VERT := Color("3f6b3a")
 const TITRE := preload("res://interface/Almendra-Bold.ttf")
 const CADRE := preload("res://scripts/cadre_peint.gd")
+const Casque := preload("res://scripts/casque.gd")
 const ICONES := preload("res://interface/icones.png")
 ## L'ordre des dessins dans interface/icones.png (cinq par rangée).
 const RANGS := ["lys", "pain", "energie", "bourse", "sac", "journal", "reglages", "photo", "oeil", "epee", "parler", "main", "fleche",
@@ -135,10 +136,10 @@ static func vignette_objet(nom: String, cote: float) -> TextureRect:
 	return t
 
 
-## Une touche de clavier dessinée, avec sa lettre ou son nom.
+## Une touche de clavier dessinée, avec sa lettre ou son nom ; dans le casque, le bouton qui la remplace.
 static func touche(nom: String, taille: int) -> Label:
 	var l := Label.new()
-	l.text = nom
+	l.text = Casque.dire(nom)
 	l.custom_minimum_size = Vector2(taille * 1.7, taille * 1.7)
 	l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

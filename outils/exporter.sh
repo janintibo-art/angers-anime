@@ -43,7 +43,7 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées, squats, dessous =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées, squats, dessous, ardoisières, casque =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
 # raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
 ESSAIS=(
@@ -62,6 +62,7 @@ ESSAIS=(
   "image --image-seule --qualite=moyenne"
   "livre --menus-seuls --parties=pages,manette,habits,carte,regnes,quetes,mots --qualite=basse"
   "pelote --menus-seuls --parties=fil,trajets --qualite=basse"
+  "pigeonnier --pigeons-seuls --qualite=basse"
   "gens --gens-seuls --qualite=moyenne"
   "soirees_0 --logis-seuls --parties=soirees --maisons=raymonde,hector,dede --qualite=moyenne"
   "soirees_1 --logis-seuls --parties=soirees --maisons=lucien,violette,achille --qualite=moyenne"
@@ -79,6 +80,12 @@ ESSAIS=(
   "passages_2 --dessous-seul --parties=passages --galeries=2/3 --qualite=moyenne"
   "dessous --dessous-seul --parties=salles,fil --qualite=moyenne"
   "royaume --dessous-seul --parties=histoire --qualite=moyenne"
+  "fonds --fonds-seuls --parties=lieux,chats,machines,passages --qualite=moyenne"
+  "fonds_pelote --fonds-seuls --parties=fil,plouf,livre --qualite=moyenne"
+  "fonds_histoire --fonds-seuls --parties=trajet,corvees --qualite=moyenne"
+  "fonds_lac --fonds-seuls --parties=lac --qualite=moyenne"
+  "casque_0 --casque-seul --parties=mots,pas,paroles,livre,gestes --qualite=moyenne"
+  "casque_1 --casque-seul --parties=etal,portes,voyage,dessous,rebatir --qualite=moyenne"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {

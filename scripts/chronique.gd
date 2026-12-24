@@ -3,7 +3,8 @@ extends RefCounted
 ## Elle voyage dans la sauvegarde (rubrique « chronique »). Le menu du roi et l'écran-titre la lisent.
 
 ## Ce qui vaut un surnom : [acte, à partir de combien, le surnom, ce qu'en dit le chroniqueur].
-## C'est l'acte le plus largement dépassé qui l'emporte : le surnom suit donc la manière de jouer.
+## C'est l'acte le plus largement dépassé qui l'emporte : le surnom suit donc la manière de jouer. Un exploit qui ne se fait
+## qu'une fois compte double ou triple : son seuil est plus petit que un.
 const SURNOMS := [
 	["malaises", 1, "l'Affamé", "tombé dans les pommes, faute d'en avoir mangé"],
 	["arrestations", 1, "l'Embastillé", "a visité le poste du Guet par la porte de derrière"],
@@ -24,6 +25,10 @@ const SURNOMS := [
 	["curiosites", 16, "le Curieux", "met le nez partout, y compris dans les fleurs"],
 	["domaine", 5, "le Propriétaire", "vérifie qu'on n'a rien déplacé depuis 1480"],
 	["sceaux", 3, "le Chancelier", "tamponne plus vite que Madame Tampon"],
+	["descentes", 8, "le Souterrain", "connaît la ville par en dessous, et la salue de là"],
+	["traites", 0.5, "l'Allié des Rats", "a signé la paix avec un roi de douze centimètres"],
+	["ploufs", 3, "le Plongeur", "vérifie la profondeur du lac, souvent, et tout habillé"],
+	["dettes", 0.34, "le Quitte", "a effacé cinq siècles d'ardoise, à l'éponge"],
 	["riche", 1, "le Riche", "a retrouvé le chemin du trésor"],
 	["fauche", 1, "sans Terre", "et sans monnaie"],
 ]
@@ -78,6 +83,10 @@ static func pages(etat: Dictionary) -> Array:
 		ville.append(["guet", "Délits signalés", str(n.call("delits")), "« un vieux droit coutumier »"])
 	if tout.has("ardoise"):
 		ville.append(["bourse", "Ardoises en ville", String(tout["ardoise"]), "il préfère dire « mécénat »"])
+	if n.call("descentes") > 0:
+		ville.append(["plaque", "Descentes sous la ville", str(n.call("descentes")), "par la plaque, et par curiosité"])
+	if n.call("ploufs") > 0:
+		ville.append(["plouf", "Plongeons au fond d'une mine", str(n.call("ploufs")), "quarante-deux mètres, sans maillot"])
 	return ville + [
 		["couronne", "Durée du règne", duree(float(tout.get("duree", 0.0))), "sieste de cinq siècles non comprise"],
 		["fleche", "Chemin parcouru", distance(float(tout.get("metres", 0.0))), "en souliers pointus"],

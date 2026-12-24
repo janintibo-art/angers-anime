@@ -19,6 +19,7 @@ signal menu_demande(page: String)
 signal marges_changees(gauche: float, droite: float)
 
 const Apparence := preload("res://scripts/apparence.gd")
+const Casque := preload("res://scripts/casque.gd")
 const RAYON := 110.0
 const COTE_BARRE := 80.0
 ## Un saut demandé en l'air ne part pas à l'atterrissage : au-delà de ce délai (ms), il est oublié.
@@ -50,9 +51,9 @@ var _propose := ""
 var _prochaine_mesure := 0
 
 
-## Vrai s'il faut montrer les commandes au doigt.
+## Vrai s'il faut montrer les commandes au doigt. Un casque est un téléphone sans écran : on n'y touche rien.
 static func actif() -> bool:
-	return force or OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()
+	return force or (not Casque.actif() and (OS.has_feature("mobile") or DisplayServer.is_touchscreen_available()))
 
 
 func _ready() -> void:
@@ -319,7 +320,7 @@ static func cadre() -> Vector4:
 
 ## Largeur à laisser libre à gauche et à droite (trou de la caméra), dans les mesures du jeu.
 static func marges() -> Vector2:
-	if not OS.has_feature("mobile"):
+	if not OS.has_feature("mobile") or Casque.actif():
 		return Vector2.ZERO
 	var ecran := Vector2(DisplayServer.screen_get_size())
 	var sur := Rect2(DisplayServer.get_display_safe_area())

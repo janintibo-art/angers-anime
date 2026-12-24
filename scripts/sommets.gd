@@ -6,6 +6,7 @@ extends Node
 ## sommet atteint est un fait de l'histoire (« sommets.La gare Saint-Laud ») : il se sauvegarde avec elle.
 
 const Sons := preload("res://scripts/sons.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Escalade := preload("res://scripts/escalade.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
@@ -168,4 +169,4 @@ func _sur_une_colonne() -> bool:
 
 ## La même aide, dite avec les mots du téléphone ou ceux du clavier.
 func _aide(sorte: String) -> String:
-	return String(mots.get(sorte + ("_doigt" if Tactile.actif() else "_clavier"), ""))
+	return Casque.dire(String(mots.get(sorte + ("_doigt" if Tactile.actif() else "_clavier"), "")))

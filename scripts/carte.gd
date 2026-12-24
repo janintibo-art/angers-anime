@@ -236,10 +236,12 @@ func placer_le_roi(p: Vector3, lacet: float) -> void:
 	_pion.position.y = haut(Vector2(p.x, p.z))
 
 
-## Descend sous la ville, ou en remonte : `galeries` et `salles` sont des lignes et des contours, en mètres.
-func descendre(oui: bool, galeries := [], salles := []) -> void:
+## Descend sous la ville, ou en remonte : `galeries` et `salles` sont des lignes et des contours, `ligne` une voie en pointillés,
+## en mètres.
+func descendre(oui: bool, galeries := [], salles := [], ligne := PackedVector3Array()) -> void:
 	noms.galeries = galeries if oui else []
 	noms.salles = salles if oui else []
+	noms.ligne = ligne if oui else PackedVector3Array()
 	var tw := create_tween()
 	tw.tween_method(_assombrir, nuit, 1.0 if oui else 0.0, 0.35 if souple else 0.01)
 

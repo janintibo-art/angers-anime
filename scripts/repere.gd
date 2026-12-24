@@ -4,6 +4,7 @@ extends Control
 ## au-dessus de la personne ou de la chose, et l'invite « E : … » prend le relais.
 
 const Apparence := preload("res://scripts/apparence.gd")
+const Casque := preload("res://scripts/casque.gd")
 const RAYON := 21.0
 ## En dessous, la distance ne sert plus à rien.
 const PRES := 14.0
@@ -23,7 +24,7 @@ func _init() -> void:
 
 ## Place le repère d'un point du monde. `marges` : à gauche, en haut, à droite, en bas.
 func viser(camera: Camera3D, p: Vector3, distance: float, ecran: Vector2, marges: Vector4) -> void:
-	var pos := camera.unproject_position(p)
+	var pos := Casque.point(camera, p)
 	var derriere := camera.is_position_behind(p)
 	var milieu := ecran * 0.5
 	if derriere:

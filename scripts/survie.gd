@@ -11,6 +11,7 @@ extends CanvasLayer
 
 const DONNEES := "res://donnees/survie.json"
 const Sons := preload("res://scripts/sons.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Equipement := preload("res://scripts/equipement.gd")
 const Larcin := preload("res://scripts/larcin.gd")
 const Guet := preload("res://scripts/guet.gd")
@@ -253,7 +254,7 @@ func prix_achat(id: String) -> int:
 
 ## Première partie avec la survie : le roi découvre sa bourse.
 func bienvenue() -> String:
-	return String((donnees.get("alertes", {}) as Dictionary).get("bienvenue", "")) + ("" if _tactile() else "   (I : le sac, M : la carte)")
+	return String((donnees.get("alertes", {}) as Dictionary).get("bienvenue", "")) + ("" if _tactile() else "   (%s)" % Casque.dire("I : le sac, M : la carte"))
 
 
 # --- Actions ----------------------------------------------------------------------
@@ -820,7 +821,7 @@ func porter(id: String) -> void:
 	if id == "":
 		dire("L'arme est rangée dans le sac.")
 	else:
-		dire("À la ceinture : %s.%s" % [String(article(id)["nom"]), "" if _tactile() else "  R : dégainer.  Clic gauche : frapper."])
+		dire("À la ceinture : %s.%s" % [String(article(id)["nom"]), "" if _tactile() else Casque.dire("  R : dégainer.  Clic gauche : frapper.")])
 	histoire.call("_rafraichir")
 	rafraichir()
 
@@ -878,6 +879,10 @@ func changer_mode() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if ouvert and event is InputEventJoypadButton and event.pressed and event.button_index == JOY_BUTTON_B:
+		fermer()
+		get_viewport().set_input_as_handled()
+		return
 	if histoire == null or not histoire.get("pret") or not (event is InputEventKey) or not event.pressed or event.echo:
 		return
 	var touche: int = event.physical_keycode
@@ -918,6 +923,7 @@ func _interface() -> void:
 	var tactile := _tactile()
 	_voile = ColorRect.new()
 	_voile.color = Color(0.03, 0.02, 0.06, 0.0)
+	_voile.add_to_group("rideaux")
 	_voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_voile)

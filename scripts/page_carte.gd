@@ -10,7 +10,9 @@ const Chronique := preload("res://scripts/chronique.gd")
 const Medaillons := preload("res://scripts/medaillons.gd")
 const Album := preload("res://scripts/album.gd")
 const Dessous := preload("res://scripts/dessous.gd")
+const Fonds := preload("res://scripts/fonds.gd")
 const Repliques := preload("res://scripts/repliques.gd")
+const Clavier := preload("res://scripts/clavier_casque.gd")
 ## Ce qu'on peut montrer sur la carte : le nom, le dessin.
 const FILTRES := {"marchands": ["Marchands", "ecu"], "visites": ["À visiter", "chateau"], "domaine": ["Le domaine", "banniere"], "sommets": ["Les toits", "sommet"],
 	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"], "gens": ["Les gens", "gens"], "dessous": ["Le dessous", "plaque"]}
@@ -71,7 +73,7 @@ func batir() -> void:
 
 func entrer() -> void:
 	carte.deplier()
-	var ou := _guide.depart()
+	var ou := Fonds.sur_la_carte(_guide.depart())
 	carte.placer_le_roi(ou, float(joueur().get("lacet")))
 	filtres["dessous"] = histoire.dessous.dedans()        # sous la ville, c'est le plan du dessous qu'on veut voir
 	_descendre()
@@ -107,17 +109,30 @@ func _descendre() -> void:
 		for n: String in Dessous.plan()["salles"]:
 			if d.vus.has(n):
 				var c := PackedVector2Array()
+				var bord: Vector3 = Fonds.RECOLLE if n in Fonds.AU_BOUT else Vector3.ZERO
 				for q: Array in Dessous.plan()["salles"][n]["contour"]:
-					c.append(Vector2(q[0], q[1]))
+					c.append(Vector2(q[0] + bord.x, q[1] + bord.z))
 				salles.append(c)
-	carte.descendre(filtres["dessous"], galeries, salles)
+	carte.descendre(filtres["dessous"], galeries, salles, _ligne_du_fond() if filtres["dessous"] and d.fonds.ligne_connue() else PackedVector3Array())
+
+
+## Six kilomètres sous les champs : personne n'en a gardé le tracé, le livre se contente d'une courbe.
+static func _ligne_du_fond() -> PackedVector3Array:
+	var t := PackedVector3Array()
+	var de: Vector3 = Fonds.Mineurs.repere("s_halte", "draisine").origin
+	var a := Fonds.sur_la_carte(Fonds.Mineurs.repere("s_recette", "draisine").origin)
+	var cote := (a - de).cross(Vector3.UP).normalized() * de.distance_to(a)
+	for k in 61:
+		var u := k / 60.0
+		t.append(de.lerp(a, u) + cote * (0.07 * sin(PI * u) + 0.018 * sin(TAU * 1.5 * u) * sin(PI * u)))
+	return t
 
 
 static func _troncon(galerie: String, de: float, a: float) -> PackedVector3Array:
 	var t := PackedVector3Array()
 	var n := maxi(ceili((a - de) / 3.0), 1)
 	for k in n + 1:
-		t.append(Dessous.au_long(galerie, lerpf(de, a, float(k) / n))[0])
+		t.append(Fonds.sur_la_carte(Dessous.au_long(galerie, lerpf(de, a, float(k) / n))[0]))
 	return t
 
 
@@ -146,7 +161,7 @@ func _aller(vers: Callable) -> void:
 
 
 func _aller_au_roi() -> void:
-	var ou := _guide.depart()
+	var ou := Fonds.sur_la_carte(_guide.depart())
 	carte.viser(Vector2(ou.x, ou.z), 700.0)
 
 
@@ -276,11 +291,14 @@ func _dessous() -> Array[Dictionary]:
 	if r.etape == "vannes":
 		for v: String in r.VANNES:
 			if not r.vannes.has(v):
-				l.append(_repere_du_but(v, "Une vanne à ouvrir", "vanne"))
+				l.append(_repere_du_but(v, "Une vanne à ouvrir", "vanne", r))
 	else:
 		var but: Dictionary = r.but()
 		if not but.is_empty() and but["lieu"] != "":
-			l.append(_repere_du_but(but["lieu"], but["nom"], "rat"))
+			l.append(_repere_du_but(but["lieu"], but["nom"], "rat", r))
+	var suite: Dictionary = d.fonds.but()
+	if not suite.is_empty() and not l.any(func(q: Dictionary) -> bool: return q["lieu"] == suite["lieu"]):
+		l.append(_repere_du_but(suite["lieu"], "L'ardoise du roi", "ardoise", d.fonds))
 	for n: String in d.vus.keys() + d.ouvertes.keys().filter(func(k: String) -> bool: return not d.vus.has(k)):
 		if not l.any(func(q: Dictionary) -> bool: return q["lieu"] == n):
 			l.append(_repere_du_dessous(n))
@@ -296,19 +314,20 @@ func _repere_du_dessous(n: String) -> Dictionary:
 		"teinte": Color.WHITE if ouvert else Color(0.62, 0.62, 0.70, 0.85)}
 
 
-func _repere_du_but(n: String, nom: String, dessin: String) -> Dictionary:
+## `recit` : l'histoire qui l'y attend (royaume.gd, fonds.gd).
+func _repere_du_but(n: String, nom: String, dessin: String, recit: Node3D) -> Dictionary:
 	var r := _repere_du_dessous(n)
 	r["nom"] = nom
 	r["texture"] = Apparence.objet(dessin)
 	r["cote"] = 54.0
 	r["toujours"] = true
 	r["teinte"] = Color.WHITE
-	r["but"] = true
+	r["but"] = recit
 	return r
 
 
 static func _milieu(salle: String) -> Vector3:
-	var s := Vector3.ZERO
+	var s: Vector3 = Fonds.RECOLLE if salle in Fonds.AU_BOUT else Vector3.ZERO
 	var c: Array = Dessous.plan()["salles"][salle]["contour"]
 	for q: Array in c:
 		s += Vector3(q[0], 0, q[1]) / c.size()
@@ -388,6 +407,8 @@ func _tracer() -> void:
 		if _moyen > 0 and _moyen < _moyens.size():
 			vers = _moyens[_moyen]["ou"]
 		t = _guide.tout_le_chemin(vers, String(_choisi.get("lieu", "")))
+	if histoire.dessous.fonds.ligne_connue():
+		t = PackedVector3Array(Array(t).map(Fonds.sur_la_carte))
 	carte.noms.chemin = t
 	carte.noms.queue_redraw()
 
@@ -565,7 +586,10 @@ func _dessin(r: Dictionary) -> String:
 		"gens": return "gens"
 		"ami": return "maison_amie" if histoire.logis.faites.has(r["maison"]) else "invitation"
 		"squat": return "squat"
-		"dessous": return "vanne" if r.has("but") and histoire.dessous.royaume.etape == "vannes" else ("rat" if r.has("but") or not Dessous.plan()["regards"].has(r["lieu"]) else "plaque")
+		"dessous":
+			if r.get("but") == histoire.dessous.fonds or r["lieu"] in Fonds.LIEUX:
+				return "ardoise" if r.has("but") else "draisine"
+			return "vanne" if r.has("but") and histoire.dessous.royaume.etape == "vannes" else ("rat" if r.has("but") or not Dessous.plan()["regards"].has(r["lieu"]) else "plaque")
 		_: return String(r["sorte"]) if r["sorte"] in ["sommet", "tram", "bus", "taxi", "boutique"] else "inconnu"
 
 
@@ -590,7 +614,8 @@ func _sorte(r: Dictionary) -> String:
 
 func _profondeur(n: String) -> String:
 	var f: Dictionary = Dessous.plan()["regards"].get(n, Dessous.plan()["salles"].get(n, {}))
-	return "À %d mètres sous le pavé" % maxi(roundi(Relief.hauteur(f["x"], f["z"]) - float(f["y"])), 2)
+	var pave: float = Fonds.PAVE if n in Fonds.AU_BOUT else Relief.hauteur(f["x"], f["z"])
+	return "À %d mètres sous le pavé" % maxi(roundi(pave - float(f["y"])), 2)
 
 
 func _details(r: Dictionary) -> PackedStringArray:
@@ -599,6 +624,10 @@ func _details(r: Dictionary) -> PackedStringArray:
 		"dessous":
 			if r.has("but"):
 				l.append(String(Dessous.textes()["lieux"][r["lieu"]]["nom"]) + ".")
+			if r.get("but") == histoire.dessous.fonds:
+				l.append(histoire.dessous.fonds.objectif())
+			if r["lieu"] in Fonds.AU_BOUT:
+				l.append("La feuille s'arrêtait avant : ce bout-là est recollé. En vrai, il est près de trois kilomètres plus loin.")
 			if Dessous.plan()["regards"].has(r["lieu"]):
 				l.append("La plaque s'ouvre d'en haut comme d'en bas." if histoire.dessous.ouvertes.has(r["lieu"]) else "La plaque est coincée : on la pousse d'en dessous, une fois, et elle s'ouvre.")
 		"quete":
@@ -642,6 +671,8 @@ func _ligne_de_trajet(t: Dictionary, i: int) -> Button:
 	elif t["moyen"] == "dessous" and t["par"] != "":
 		var n := String(Dessous.plan()["regards"][t["par"]]["nom"])
 		detail += ", par " + ("le " if n.begins_with("Regard") else "") + n[0].to_lower() + n.substr(1)
+	if t.get("draisine", false):
+		detail += ", avec la draisine"
 	return _ligne(Apparence.objet(m[0]), nom, detail, func() -> void:
 		_moyen = i
 		_fiche()
@@ -669,7 +700,8 @@ func _guider() -> void:
 		but = histoire.squats.but(r["maison"])
 		but["nom"] = r["nom"]
 	elif r["sorte"] == "dessous":
-		but = histoire.dessous.royaume.but() if r.has("but") and histoire.dessous.royaume.etape != "vannes" else {"cle": "sous", "lieu": r["lieu"], "nom": r["nom"], "ou": r["place"], "icone": "fleche", "porte": false}
+		var recit: Node3D = r.get("but")
+		but = recit.but() if recit and recit.etape != "vannes" else {"cle": "sous", "lieu": r["lieu"], "nom": r["nom"], "ou": r["place"], "icone": "fleche", "porte": false}
 	_guide.suivre(but, _moyens[_moyen] if _moyen < _moyens.size() else {})
 	menu.fermer()
 
@@ -694,6 +726,7 @@ func _recherche() -> void:
 		_resultats(dedans, t))
 	_resultats(dedans, _cherche)
 	_pied_retour()
+	Clavier.poser(champ, carte.get_parent())
 	if not Tactile.actif():
 		champ.grab_focus.call_deferred()
 

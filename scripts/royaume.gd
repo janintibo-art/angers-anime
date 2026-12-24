@@ -1,4 +1,4 @@
-extends Node3D
+extends "res://scripts/recit.gd"
 ## Le royaume d'en dessous : qui dessine des couronnes sur les plaques d'égout, ce que veut Grignote Ier, roi des rats, comment on
 ## tire une chasse royale, et ce que cachent les lieux. Les étapes : on rencontre Régine, on descend, on est reçu à la cour, on
 ## ouvre trois vannes, on prend la baignoire, on signe un traité. À côté : les sept jetons de Taurin, la Confrérie, la tombe.
@@ -6,7 +6,6 @@ extends Node3D
 ## Les textes viennent tous de donnees/dessous.json (outils/dessous/) ; les gens se tiennent où cour.gd les met.
 
 const Cour := preload("res://scripts/cour.gd")
-const Cadreur := preload("res://scripts/cadreur.gd")
 const Nacelle := preload("res://scripts/nacelle.gd")
 const Boule := preload("res://scripts/jeu_boule.gd")
 const Periscope := preload("res://scripts/periscope.gd")
@@ -14,13 +13,6 @@ const Train := preload("res://scripts/train_fantome.gd")
 const Silure := preload("res://scripts/silure.gd")
 const Rongeurs := preload("res://scripts/rongeurs.gd")
 const Sentiers := preload("res://scripts/sentiers.gd")
-const Morceaux := preload("res://scripts/morceaux.gd")
-const Objets := preload("res://scripts/objets_dessous.gd")
-const Repliques := preload("res://scripts/repliques.gd")
-const Qualite := preload("res://scripts/qualite.gd")
-const Sons := preload("res://scripts/sons.gd")
-const Perso := preload("res://scripts/personnage.gd")
-const Chronique := preload("res://scripts/chronique.gd")
 
 const ETAPES := ["inconnu", "descente", "vannes", "baignoire", "traite", "fini"]
 ## Où sont les trois vannes : lieu → son morceau.
@@ -38,46 +30,23 @@ const SIEGES := ["banc", "banquette", "table"]
 ## De quoi s'asseoir, et ce qui se dit une fois assis.
 const ASSIS := {"tunnel": "attente"}
 
-var dessous: Node3D
-var histoire: Node3D
-var joueur: CharacterBody3D
-var cour: Cour
 var rongeurs: Rongeurs
 var silure: Silure
 var nacelle: Nacelle
 
-## Sauvegardé.
-var etape := "inconnu":
-	set(v):
-		etape = v
-		Sentiers.bouchee = le_gras_est_la()
+## Sauvegardé, avec l'étape et les faits.
 var vannes := {}               # lieu -> vrai
 var jetons := {}               # numéro -> « trouve » ou « rendu »
-var faits := {}                # scènes jouées, conversations servies, titres reçus
 var tours := 0
 var record := 0
 var adresse := -1              # la meilleure boule de fort, en centimètres du maître
 
-var _scene := ""               # avec qui il parle
-var _plan_large := false
-var _affaire := false
-var _parole := false           # une affaire est en cours, mais le narrateur a la parole
-var _suites: Array[Callable] = []   # ce qui arrivera une fois la conversation finie
-var _vus := {}                 # ceux à qui il a déjà parlé pendant cette visite
-var _oeil: Camera3D
-var _cote := 1.0
 var _poste: AudioStreamPlayer3D
 var _attend := 0.0
 
 
 func preparer(p_dessous: Node3D) -> void:
-	dessous = p_dessous
-	histoire = dessous.histoire
-	joueur = dessous.joueur
-	cour = Cour.new()
-	cour.name = "Cour"
-	add_child(cour)
-	cour.preparer(dessous, self)
+	super(p_dessous)
 	rongeurs = Rongeurs.new()
 	rongeurs.name = "Rongeurs"
 	add_child(rongeurs)
@@ -86,13 +55,22 @@ func preparer(p_dessous: Node3D) -> void:
 	silure.name = "Silure"
 	add_child(silure)
 	silure.preparer(dessous)
-	_oeil = Camera3D.new()
-	_oeil.name = "OeilDuDessous"
-	_oeil.near = 0.06
-	_oeil.far = 90.0
-	add_child(_oeil)
-	histoire.dialogue.replique.connect(_filmer)
-	histoire.dialogue.termine.connect(_fin_de_scene)
+
+
+func _troupe() -> Troupe:
+	return Cour.new()
+
+
+func rang_de(e: String) -> int:
+	return ETAPES.find(e)
+
+
+func mots_des_etapes() -> Dictionary:
+	return dessous.textes()["etapes"]
+
+
+func _etape_changee() -> void:
+	Sentiers.bouchee = le_gras_est_la()
 
 
 func etat() -> Dictionary:
@@ -110,33 +88,16 @@ func charger(e: Dictionary) -> void:
 	jetons = {}
 	for k in e.get("jetons", {}):
 		jetons[int(k)] = String(e["jetons"][k])
-	faits = {}
-	for k in e.get("faits", {}):
-		faits[k] = int(e["faits"][k])
+	_relire_les_faits(e)
 	tours = int(e.get("tours", 0))
 	record = int(e.get("record", 0))
 	adresse = int(e.get("adresse", -1))
 	dessous.lanterne.force = LUMIERE if faits.has("lumiere") else 1.0
-	cour.vider()
-	_vus.clear()
-
-
-func rang() -> int:
-	return ETAPES.find(etape)
 
 
 ## Tant qu'une chasse royale ne l'a pas décollé, le Gras bouche la rue Baudrière.
 func le_gras_est_la() -> bool:
 	return rang() < ETAPES.find("traite")
-
-
-## Il a la parole, il tourne une vanne, il descend un fleuve : rien d'autre ne répond.
-func occupe() -> bool:
-	return _affaire or _scene != ""
-
-
-func raconte() -> bool:
-	return _affaire and _parole
 
 
 # --- À chaque instant ---------------------------------------------------------------------------------------------------------------
@@ -145,7 +106,8 @@ func _process(delta: float) -> void:
 	if histoire == null or not histoire.pret:
 		return
 	if dessous.dedans():
-		rongeurs.suivre(delta, occupe())
+		if dessous.recit() == self:
+			rongeurs.suivre(delta, occupe())
 	elif not dessous.interieurs.occupe:
 		# En ville, il n'y a que Régine et son parasol.
 		_attend -= delta
@@ -170,14 +132,6 @@ func regarder(place: Dictionary) -> void:
 		"traite":
 			if place["nom"] == "port" and _pres_de("regine", 3.6):
 				_signer()
-
-
-func _pres_de(id: String, portee: float) -> bool:
-	if not cour.gens.has(id):
-		return false
-	var p: Vector3 = (cour.gens[id]["noeud"] as Node3D).global_position
-	var ici := joueur.global_position
-	return Vector2(p.x - ici.x, p.z - ici.z).length() < portee
 
 
 ## Où l'histoire attend le roi, pour le fil d'or (guide.gd) : {cle, nom, ou, icone, porte, lieu, place}. Rien quand elle est
@@ -208,12 +162,6 @@ func but() -> Dictionary:
 	return b
 
 
-## La première fois qu'il met les pieds quelque part.
-func decouvrir(place: Dictionary) -> void:
-	var phrase := String(dessous.textes()["lieux"].get(place["nom"], {}).get("arrivee", ""))
-	_annoncer(phrase)
-
-
 func changer_de_lieu(place: Dictionary) -> void:
 	silure.montrer(place["nom"] == "hublot")
 
@@ -226,30 +174,8 @@ func partir() -> void:
 	_eteindre_le_poste()
 
 
-## Quelqu'un disparaît derrière lui : la prochaine fois sera une autre visite.
-func adieu(id: String) -> void:
-	_vus.erase(id)
-
-
-func _annoncer(phrase: String, en_plus := 0.0) -> void:
-	if phrase != "":
-		histoire.annoncer(phrase, 2.8 + phrase.length() / 21.0 + en_plus)
-
-
-func _effets(cle: String) -> Array:
-	return dessous.textes()["effets"][cle]
-
-
-func _mettre_le_roi(ou: Vector3, vers: Vector3) -> void:
-	joueur.velocity = Vector3.ZERO
-	joueur.global_position = Vector3(ou.x, maxf(ou.y, joueur.global_position.y - 0.3) if absf(ou.y - joueur.global_position.y) < 0.4 else ou.y, ou.z)
-	(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-vers.x, -vers.z)
-	joueur.set("lacet", atan2(-vers.x, -vers.z))
-
-
 # --- Se parler ---------------------------------------------------------------------------------------------------------------------------
 
-## La scène que cette étape lui réserve, si elle n'a pas été jouée.
 func _scene_due(id: String) -> String:
 	var l := []
 	match id:
@@ -279,22 +205,14 @@ func _a_rendre() -> Array:
 	return l
 
 
-## Quelqu'un a-t-il encore quelque chose à lui dire ? Une scène, une conversation par visite, un silence, puis plus rien.
 func a_dire(id: String) -> bool:
 	if cour.au_port:
 		return false                      # on fête le traité, on ne parle plus affaires
 	if dessous.textes()["courtisans"].has(id):
 		return not (id == "rat_9" and etape == "traite") and not Repliques.epuisee("dessous/" + id, dessous.textes()["courtisans"][id]["mots"])
-	if _scene_due(id) != "" or (id == "taurin" and not _a_rendre().is_empty()):
-		return true
-	if not dessous.textes()["causeries"].has(id):
-		return false
-	if not _vus.has(id) and int(faits.get("causerie/" + id, 0)) < (dessous.textes()["causeries"][id] as Array).size():
-		return true
-	return not _vus.has(id + "/silence") and not Repliques.epuisee("dessous/silence/" + id, dessous.textes()["silences"][id])
+	return (id == "taurin" and not _a_rendre().is_empty()) or super(id)
 
 
-## La touche E devant quelqu'un.
 func parler(id: String) -> bool:
 	if not cour.gens.has(id):
 		return false
@@ -307,73 +225,17 @@ func parler(id: String) -> bool:
 	if id == "taurin" and faits.has("scene/taurin_rencontre") and not _a_rendre().is_empty():
 		_rendre_les_jetons()
 		return true
-	var due := _scene_due(id)
-	if due == "traite":
+	if _scene_due(id) == "traite":
 		_signer()
 		return true
-	if due != "":
-		_jouer(id, due)
-		return true
-	var n := int(faits.get("causerie/" + id, 0))
-	var causeries: Array = dessous.textes()["causeries"].get(id, [])
-	if not _vus.has(id) and n < causeries.size():
-		faits["causerie/" + id] = n + 1
-		_ouvrir(id, (causeries[n] as Dictionary).duplicate(true))
-		return true
-	_vus[id + "/silence"] = true
-	_tourner_le_roi((qui["noeud"] as Node3D).global_position)
-	_annoncer(Repliques.tirer("dessous/silence/" + id, dessous.textes()["silences"].get(id, []), true))
-	return true
+	return super(id)
 
 
-func _jouer(id: String, nom: String) -> void:
-	faits["scene/" + nom] = 1
-	_ouvrir(id, (dessous.textes()["scenes"][nom] as Dictionary).duplicate(true))
+## Sa Majesté, elle, ne bouge pas de son trône.
+func _se_tourne(id: String) -> bool:
+	return id != "grignote"
 
 
-func _ouvrir(id: String, contenu: Dictionary) -> void:
-	_vus[id] = true
-	_scene = id
-	var g: Dictionary = cour.gens[id]
-	# Il se tourne vers le roi ; Sa Majesté, elle, ne bouge pas de son trône.
-	var n: Node3D = g["noeud"]
-	if id != "grignote":
-		var d := joueur.global_position - n.global_position
-		if Vector2(d.x, d.z).length() > 0.2:
-			create_tween().tween_property(n, "global_rotation:y", n.global_rotation.y + angle_difference(n.global_rotation.y, atan2(d.x, d.z)), 0.25)
-	histoire._ouvrir(n, g["haut"], contenu)
-
-
-## Plusieurs scènes à la suite, comme si c'en était une.
-static func enchainer(scenes: Array) -> Dictionary:
-	var noeuds := {}
-	for k in scenes.size():
-		var s: Dictionary = scenes[k]
-		for cle: String in s["noeuds"]:
-			var n: Dictionary = (s["noeuds"][cle] as Dictionary).duplicate(true)
-			if n.has("suite"):
-				n["suite"] = "%d.%s" % [k, n["suite"]]
-			elif not n.has("choix") and k + 1 < scenes.size():
-				n["suite"] = "%d.%s" % [k + 1, scenes[k + 1]["debut"]]
-			for c: Dictionary in n.get("choix", []):
-				c["vers"] = "%d.%s" % [k, c["vers"]]
-			noeuds["%d.%s" % [k, cle]] = n
-	return {"debut": "0." + String(scenes[0]["debut"]), "noeuds": noeuds}
-
-
-## Il dit adieu, on lui rend la main ; puis ce que la conversation a mis en route.
-func _fin_de_scene() -> void:
-	if _scene == "":
-		return
-	_scene = ""
-	var l := _suites
-	_suites = []
-	for c in l:
-		c.call()
-	histoire.sauvegarder()
-
-
-## Ce qu'une réplique déclenche (« royaume:… » dans les effets, voir histoire.gd).
 func effet(nom: String) -> void:
 	match nom:
 		"descente", "vannes":
@@ -396,18 +258,7 @@ func effet(nom: String) -> void:
 			histoire.objets["tastevin"] = true
 			Sons.jouer("jingle_objet", -3.0)
 		_:
-			faits[nom] = 1
-
-
-## Un cran de plus dans l'histoire, et ce qu'il reste à faire.
-func passer_a(suivante: String) -> void:
-	if ETAPES.find(suivante) <= rang():
-		return
-	etape = suivante
-	_vus.clear()
-	Sons.jouer("jingle_quete", -4.0)
-	_annoncer(String(dessous.textes()["etapes"][etape]["objectif"]), 1.5)
-	histoire.sauvegarder()
+			super(nom)
 
 
 ## Trois verres, et la pièce respire un peu : l'image se resserre et se relâche, sans jamais pencher.
@@ -421,46 +272,6 @@ func _tituber() -> void:
 		tw.tween_property(c, "fov", champ + 3.5 / (k + 1), 0.55).set_trans(Tween.TRANS_SINE)
 		tw.tween_property(c, "fov", champ - 2.0 / (k + 1), 0.55).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(c, "fov", champ, 0.4)
-
-
-# --- La caméra des conversations ----------------------------------------------------------------------------------------------------------------
-
-## Un rat de trente centimètres se filme au ras du sol ; et quand le roi lui répond, on le voit d'en bas, comme lui.
-func _filmer(qui: String, _noeud: Dictionary) -> void:
-	if _scene == "" or joueur.get("camera_libre") or histoire.camera_dialogue == null:
-		return
-	var c: Camera3D = histoire.camera_dialogue
-	c.near = 0.05
-	var g: Dictionary = cour.gens.get(_scene, {})
-	var genes := [[dessous.lanterne.ou - Vector3(0, 0.12, 0), dessous.lanterne.ou + Vector3(0, 0.26, 0), 0.24]] if dessous.dedans() else []
-	if qui == "René" or qui == "" or g.is_empty():
-		var corps := joueur.get("corps_visuel") as Node3D
-		var tete := joueur.global_position + Vector3(0, 1.62, 0)
-		if not g.is_empty() and g["rat"]:
-			var haut: float = (g["noeud"] as Node3D).global_position.y + float(g["haut"]) - tete.y
-			Cadreur.filmer(c, tete - Vector3(0, 0.12, 0), -corps.global_basis.z, 1.55, clampf(haut + 0.12, -1.25, -0.2), 50.0, -1.0, genes)
-		else:
-			Cadreur.filmer(c, tete, -corps.global_basis.z, 1.55, 0.02, 40.0, -1.0, genes)
-		return
-	for id: String in cour.gens:
-		var p: Dictionary = cour.gens[id]
-		if p["nom"] != qui:
-			continue
-		var n: Node3D = p["noeud"]
-		var visage := n.global_position + Vector3(0, float(p["haut"]), 0)
-		var vers := joueur.global_position - n.global_position
-		_cote = -_cote
-		genes.append([joueur.global_position, joueur.global_position + Vector3(0, 1.75, 0), 0.30])
-		for autre: String in cour.gens:
-			if autre != id:
-				var pied: Vector3 = (cour.gens[autre]["noeud"] as Node3D).global_position
-				genes.append([pied, pied + Vector3(0, float(cour.gens[autre]["haut"]) + 0.1, 0), 0.14 if cour.gens[autre]["rat"] else 0.26])
-		if p["rat"]:
-			var grand := id == "grignote"
-			Cadreur.filmer(c, visage, vers, 1.45 if grand else 0.92, 0.10 if grand else 0.07, 44.0, _cote, genes)
-		else:
-			Cadreur.filmer(c, visage, vers, 1.55, 0.04, 40.0, _cote, genes)
-		return
 
 
 # --- Ce qu'il a sous la main -------------------------------------------------------------------------------------------------------------------------
@@ -477,10 +288,13 @@ func proche(ici: Vector3) -> Array:
 	return []
 
 
-## À combien de mètres est ce que `proche` a trouvé.
-func loin_de(quoi: Array, ici: Vector3) -> float:
-	var n: Node3D = cour.gens[quoi[1]]["noeud"] if quoi[0] == "gens" else cour.choses["jeton_%d" % quoi[1] if quoi[0] == "jeton" else "gras"]
-	return Vector2(n.global_position.x - ici.x, n.global_position.z - ici.z).length()
+func _noeud_de(quoi: Array) -> Node3D:
+	match String(quoi[0]):
+		"jeton":
+			return cour.choses["jeton_%d" % quoi[1]]
+		"gras":
+			return cour.choses["gras"]
+	return super(quoi)
 
 
 func verbe_de(quoi: Array) -> String:
@@ -494,15 +308,6 @@ func verbe_de(quoi: Array) -> String:
 		"gras":
 			return "toucher le Gras"
 	return ""
-
-
-## « à Régine », mais « au pilote ».
-static func _a_qui(nom: String) -> String:
-	if nom.begins_with("Le "):
-		return "au " + nom.substr(3)
-	if nom.begins_with("Garde") or nom.begins_with("Bourgeois"):
-		return "au " + nom[0].to_lower() + nom.substr(1)
-	return "à " + nom.replace("Dame ", "dame ")
 
 
 func aborder(quoi: Array) -> bool:
@@ -531,10 +336,6 @@ func permis(lieu: String, point: String) -> bool:
 	return point in TOUJOURS or _reste(lieu, point)
 
 
-func _reste(lieu: String, point: String) -> bool:
-	return not Repliques.epuisee("dessous/%s/%s" % [lieu, point], dessous.textes()["lieux"][lieu]["points"][point]["mots"])
-
-
 func verbe(_lieu: String, point: String, fiche: Dictionary) -> String:
 	if point == "tsf" and _poste:
 		return "éteindre le poste"
@@ -544,7 +345,7 @@ func verbe(_lieu: String, point: String, fiche: Dictionary) -> String:
 func examiner(lieu: String, point: String, ou: Vector3, angle: float) -> bool:
 	var vers := Vector3(sin(angle), 0, cos(angle))
 	if point in SIEGES:
-		return _s_asseoir(lieu, ou, vers)
+		return _s_asseoir(ou, vers, ASSIS.get(lieu, "banc"))
 	(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-vers.x, -vers.z)
 	match point:
 		"vanne":
@@ -578,39 +379,6 @@ func examiner(lieu: String, point: String, ou: Vector3, angle: float) -> bool:
 		_:
 			_dire_du_lieu(lieu, point)
 	return true
-
-
-func _dire_du_lieu(lieu: String, point: String) -> void:
-	joueur.call("geste", "fouiller", 0.8)
-	_annoncer(Repliques.tirer("dessous/%s/%s" % [lieu, point], dessous.textes()["lieux"][lieu]["points"][point]["mots"], true))
-
-
-## Une scène où il n'y a que lui : devant sa tombe, devant une page blanche.
-func _recit(nom: String) -> void:
-	faits["scene/" + nom] = 1
-	_scene = "René"
-	histoire._ouvrir(joueur, 1.6, (dessous.textes()["scenes"][nom] as Dictionary).duplicate(true))
-
-
-func _tourner_le_roi(vers: Vector3) -> void:
-	var d := vers - joueur.global_position
-	if Vector2(d.x, d.z).length() > 0.2:
-		(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-d.x, -d.z)
-
-
-## Le siège est devant lui : on cherche à quelle hauteur.
-func _s_asseoir(lieu: String, ou: Vector3, vers: Vector3) -> bool:
-	var espace := get_world_3d().direct_space_state
-	for k in 9:
-		var p := ou + vers * (0.40 + 0.07 * k)
-		var t := espace.intersect_ray(PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.0, 0), p, 1))
-		if t.is_empty() or t["position"].y - ou.y < 0.28 or t["position"].y - ou.y > 0.66:
-			continue
-		joueur.call("asseoir", t["position"] + vers * 0.16, atan2(vers.x, vers.z), ou)
-		var cle: String = ASSIS.get(lieu, "banc")
-		_annoncer(Repliques.tirer("dessous/" + cle, _effets(cle), true))
-		return true
-	return false
 
 
 # --- Les jetons, la Confrérie --------------------------------------------------------------------------------------------------------------------------
@@ -679,13 +447,6 @@ func _tourner_la_vanne(lieu: String, ou: Vector3, vers: Vector3) -> void:
 	if vannes.size() == VANNES.size():
 		await get_tree().create_timer(1.2).timeout
 		passer_a("baignoire")
-
-
-func _rendre_la_main() -> void:
-	histoire.rendre_la_main()
-	_affaire = false
-	_parole = false
-	histoire.sauvegarder()
 
 
 func _toucher_le_gras() -> void:

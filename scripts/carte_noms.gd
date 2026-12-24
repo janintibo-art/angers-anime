@@ -28,6 +28,7 @@ var choisi := {}
 ## Le dessous, quand la carte y descend : des lignes (les galeries connues) et des contours (les salles vues), en mètres.
 var galeries := []
 var salles := []
+var ligne := PackedVector3Array()   # une voie ferrée, en pointillés
 ## Un chemin à suivre, en mètres : le fil d'or.
 var chemin := PackedVector3Array()
 
@@ -252,6 +253,7 @@ func sous_le_doigt(p: Vector2) -> Dictionary:
 
 ## Les galeries à leur vraie largeur dès qu'on est assez près ; de plus loin, un trait qui se voit encore.
 func _tracer_le_dessous(e: float) -> void:
+	_tracer_la_ligne(e)
 	if galeries.is_empty() and salles.is_empty():
 		return
 	var large := maxf(5.5 * e, 3.4 * carte.pixels_par_metre())
@@ -281,6 +283,27 @@ func _tracer_le_dessous(e: float) -> void:
 				draw_polyline(pts + PackedVector2Array([pts[0], pts[1]]), passe[1], float(passe[0]) * 2.0, true)
 			else:
 				draw_colored_polygon(pts, Color("efd5a2"))
+
+
+## Une traverse tous les vingt points d'écran, comme sur les vieux plans : on ne sait plus bien où passe la voie.
+func _tracer_la_ligne(e: float) -> void:
+	var reste := 0.0
+	for k in range(1, ligne.size()):
+		var a := _a(ligne[k - 1].x, ligne[k - 1].z)
+		var b := _a(ligne[k].x, ligne[k].z)
+		var long := a.distance_to(b)
+		if long > 0.01 and (_dedans(a, 200.0) or _dedans(b, 200.0) or long > 200.0):
+			var v := (b - a) / long
+			var s := reste
+			while s < long:
+				var p := a + v * s
+				if _dedans(p):
+					draw_line(p, p + v * 11.0 * e, Color("0a0f18"), 7.0 * e, true)
+					draw_line(p + v * 1.4 * e, p + v * 9.6 * e, Color("d9b679"), 3.6 * e, true)
+				s += 20.0 * e
+			reste = s - long
+		else:
+			reste = 0.0
 
 
 # --- Le fil d'or ---------------------------------------------------------------------------------------------

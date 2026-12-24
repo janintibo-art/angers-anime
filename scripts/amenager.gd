@@ -13,6 +13,7 @@ const Chambre := preload("res://scripts/chambre.gd")
 const Papeterie := preload("res://scripts/papeterie.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Repliques := preload("res://scripts/repliques.gd")
 const Sons := preload("res://scripts/sons.gd")
 const PLONGEE := deg_to_rad(62.0)
@@ -636,7 +637,7 @@ func _interface() -> void:
 	droite.offset_top = 14.0
 	droite.offset_bottom = -BARRE - 12.0
 	_tout.add_child(droite)
-	var clavier := not Tactile.actif()
+	var clavier := not Tactile.actif() and not Casque.actif()
 	droite.add_child(_bouton("Terminer" + ("  (G)" if clavier else ""), fermer))
 	var vide := Control.new()
 	vide.size_flags_vertical = Control.SIZE_EXPAND_FILL

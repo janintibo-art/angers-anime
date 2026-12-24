@@ -2,7 +2,7 @@
 
 Existe-t-il un plan des souterrains d'Angers ? Un plan complet, non. Des morceaux, oui, et ils sont publics : des fouilles,
 des inventaires du patrimoine, un vieux plan des égouts, des relevés de tunnels et de mines. Le jeu part de là, et invente
-les couloirs qui les relient.
+les couloirs qui les relient. Les ardoisières de l'est ont leur propre rubrique, à la fin.
 
 Le réseau d'égouts d'aujourd'hui n'est pas publié en détail, et c'est normal. Les égouts du jeu suivent les vraies rues, mais
 aucun tracé, aucune profondeur et aucune plaque ne sont ceux de la vraie ville. On ne descend pas dans un vrai souterrain :
@@ -59,8 +59,34 @@ on y trouve de l'eau, du gaz et pas de roi.
 Aucune image et aucun texte de ces sources ne sont repris : seulement des faits, des mesures et des dates. Les rues viennent
 d'OpenStreetMap, le relief et les hauteurs de l'IGN, comme le reste de la ville.
 
-## Pas encore fait : les ardoisières
+## Les ardoisières (v45)
 
-À l'est, les anciennes mines d'ardoise ont leurs vrais plans dans un rapport public du BRGM (RP-61102-FR), et les zones
-concernées dans RP-72620-FR. Le site qui les distribue, infoterre.brgm.fr, est fermé depuis octobre 2026 ; un nouveau est
-annoncé pour la fin de l'année. L'emplacement des puits, lui, est déjà ouvert : https://www.georisques.gouv.fr (cavités).
+À l'est de la ville, vers Trélazé et Saint-Barthélemy-d'Anjou, on a creusé l'ardoise pendant six siècles. Les vrais plans
+existent : ils sont dans un rapport public du BRGM (RP-61102-FR), et les zones concernées dans un autre (RP-72620-FR).
+**Personne ne les a lus pour ce jeu** : le site qui les distribue, infoterre.brgm.fr, est fermé depuis octobre 2026, et un
+nouveau est annoncé pour la fin de l'année. La forme de la grande chambre est donc inventée. Sa taille, elle, est juste.
+
+| Dans le jeu | Ce qui est vrai | Ce qui est inventé | Sources |
+|---|---|---|---|
+| La grande chambre : 80 m de long, 40 de large, 100 de haut | les chambres vont jusqu'à 80 m sur 40, et 200 m de haut (73 en moyenne) ; on en compte des centaines, et 174 puits | celle-ci, son lac, son puits de jour, sa voix | 14 |
+| Sa place, sous l'Hermitage | les puits de l'Hermitage y sont, relevés un par un ; un chevalement de 1922 y est encore debout | la recette et les galeries qui y mènent | 15, 16 |
+| Le lac | les vieux fonds à ciel ouvert se sont remplis d'eau dans les années 1960 | celui d'en dessous | 16 |
+| Les gradins | on descendait par marches droites, seule façon de faire jusqu'en 1840 ; sous une voûte, cela devient la règle au milieu du XIXe siècle | leur dessin | 17 |
+| La galerie de la draisine | des galeries de mine de 3 m sur 4 au plus | la ligne de six kilomètres, ses gares, Bielle | 14 |
+| La foncée, le bassicot, le reparton, le fendis, le tue-vent, les chats | les mots du métier ; un « chat » est une ardoise trop dure pour se fendre | les sept chats de Blondine | 18 |
+| La facture de 1455 | la première carrière connue de Trélazé ouvre en 1406, une autre en 1457, et cette ardoise couvrait les maisons des rois et des seigneurs | la facture, son montant et ses intérêts | 16, 17 |
+| Mémé Asaphe | une famille de trilobites, les asaphidés, qui vivait il y a plus de 440 millions d'années | son tricot, sa mémoire, son caractère | 19 |
+| Honorine, Séraphin, Blondine, Edmond, l'Écho | plus de 3 000 ouvriers au XIXe siècle, au fond et au jour ; la dernière ardoisière a fermé en 2014 | eux tous | 16, 17 |
+
+Ces trous-là sont fermés, et dangereux. On les regarde d'en haut, au parc des Ardoisières.
+
+14. « Plans de prévention des risques, Angers », présentation du BRGM à la préfecture de Maine-et-Loire, 22 mars 2023 :
+    https://www.maine-et-loire.gouv.fr/contenu/telechargement/14825/100324/file/2023-03-22_presentation_angers_pprn_pprm_brgm.pdf
+15. Cavités souterraines, Géorisques, communes 49007, 49353, 49267, 49246 et 49015 : https://www.georisques.gouv.fr
+16. « Parc des Ardoisières », dossier de presse, Angers Loire Métropole, 5 mai 2011 :
+    https://presse.angers.fr/private/uploads/piecesjointes/2011-05-05-dp-parc-des-ardoisieres.pdf
+17. « Le schiste ardoisier », inventaire du patrimoine des Pays de la Loire :
+    https://gertrude.paysdelaloire.fr/dossier/pdf/7176e6f9-51f2-4ca1-b3a7-2ba48ac9ba9e/le-schiste-ardoisier.pdf
+18. « Ardoise », Encyclopédie de Diderot et d'Alembert, 1751 :
+    https://fr.wikisource.org/wiki/L%E2%80%99Encyclop%C3%A9die/1re_%C3%A9dition/ARDOISE
+19. Les schistes d'Angers et leurs fossiles : https://www.wikiwand.com/en/articles/Schistes_d'Angers

@@ -17,6 +17,9 @@
 #define RIVIERE 42
 #define ETOILES 43
 #define MOSAIQUE 44
+#define ARDOISE 45
+#define SOL_ARDOISE 46
+#define FENDUE 47
 
 global uniform vec4 torche;          // où elle est (x, y, z), et sa force ; 0 : éteinte
 global uniform vec4 penombre;        // la couleur du fond des galeries, et à quelle vitesse on s'y perd
@@ -237,6 +240,77 @@ vec3 mosaique(vec3 c, vec2 p, vec2 w) {
 	return mix(c, vec3(0.50, 0.46, 0.42), j * 0.5);
 }
 
+// Une rangée de lames debout, serrées comme les feuillets d'un livre : leur teinte, l'arête claire d'un côté, l'ombre de l'autre.
+vec3 lames_d_ardoise(vec3 c, vec2 p, float large, float haute, vec2 w, float force) {
+	// Penchées, et jamais deux de la même largeur : sinon, ce sont des planches.
+	float x = (p.x + p.y * 0.105) / large;
+	x += 1.25 * bruit2(vec2(x * 0.62 + 4.0, 0.21 * p.y / haute));
+	float col = floor(x);
+	float f = fract(x);
+	float y = p.y / (haute * (0.55 + 0.9 * h1(col * 1.7))) + 9.0 * h1(col * 5.3) + (f - 0.5) * (h1(col * 9.1) - 0.5) * 0.9 * large;
+	float id = h2(vec2(col, floor(y)));
+	float wx = w.x / large;
+	c *= 1.0 + force * (id - 0.5);
+	c *= 1.0 + force * 0.9 * (1.0 - smoothstep(0.0, 0.07 + wx, f)) - force * 1.1 * smoothstep(0.93 - wx, 1.0, f);
+	c *= 1.0 - force * 1.2 * trait(y, 0.018 / haute, w.y / haute);
+	return c;
+}
+
+// L'ardoise à vif, dans la mine. Le fil de la pierre est debout : des lames, des feuillets, et leur grain. Çà et là les
+// cannelures des fleurets, un fil de calcite, un peu de rouille. `brille` : là où l'eau ruisselle.
+vec3 ardoise(vec3 c, vec2 p, vec2 w, float pres, out float brille) {
+	float tache = bruit2(vec2(p.x * 0.35, p.y * 0.10));
+	c *= 0.86 + 0.26 * tache;
+	c = lames_d_ardoise(c, p, 1.35, 6.2, w, 0.15);
+	c = lames_d_ardoise(c, p + 17.0, 0.31, 1.6, w, 0.15 * (1.0 - smoothstep(0.03, 0.12, w.x)));
+	// De longues traînées d'eau, plus sombres et plus bleues, de la voûte jusqu'au lac.
+	float coulee = smoothstep(0.50, 0.78, bruit2(vec2(p.x * 0.42 + 3.0, p.y * 0.022)));
+	c = mix(c, c * vec3(0.62, 0.74, 0.86), coulee * (0.55 + 0.45 * bruit2(vec2(p.x * 3.3, p.y * 0.15))));
+	c *= 1.0 + 0.16 * (bruit2(vec2(p.x * 26.0, p.y * 0.8)) - 0.5) * pres;
+	// Une cannelure de fleuret, tous les soixante centimètres, là où l'on a foré.
+	float col = p.x / 0.62;
+	float id = floor(col);
+	float la = step(0.74, h1(id * 7.1)) * smoothstep(0.46, 0.50, bruit2(vec2(id * 3.7, p.y * 0.21)));
+	float g = (fract(col) - 0.5) * 0.62 / 0.026;
+	c *= 1.0 + smoothstep(1.0, 0.8, abs(g)) * la * pres * (0.30 * g - 0.14);
+	// La calcite : quelques fils blancs, de biais, cassés net.
+	vec2 q = vec2(p.x + p.y * 0.42, p.y - p.x * 0.30) / vec2(5.3, 2.1);
+	float v = abs(fract(q.y + 0.08 * bruit2(vec2(p.x * 0.9, p.y * 0.4))) - 0.5) * 2.1;
+	float veine = (1.0 - smoothstep(0.004, 0.012 + 0.6 * max(w.x, w.y), v)) * step(0.88, h2(floor(q) + 3.0)) * (1.0 - smoothstep(0.02, 0.07, max(w.x, w.y)));
+	c = mix(c, vec3(0.80, 0.86, 0.95), veine * 0.50);
+	float pleure = smoothstep(0.80, 0.90, bruit2(vec2(p.x * 0.8, p.y * 0.04 + 3.0))) * (0.4 + 0.6 * bruit2(vec2(p.x * 7.0, p.y * 0.3)));
+	c = mix(c, c * vec3(1.30, 0.90, 0.62), pleure * 0.55);
+	brille = 0.35 + 1.1 * smoothstep(0.52, 0.80, bruit2(vec2(p.x * 0.9 + 40.0, p.y * 0.07)));
+	return c * (1.0 - 0.18 * smoothstep(0.7, 1.3, brille));
+}
+
+// Le même rocher, vu de dessus : des dalles éclatées, la poussière bleue dans les fentes.
+vec3 sol_ardoise(vec3 c, vec2 p, float pres) {
+	vec2 q = vec2(p.x + 0.25 * p.y, p.y) * vec2(3.9, 2.4);
+	float pre = 9.0;
+	float deux = 9.0;
+	vec2 id = vec2(0.0);
+	for (int i = -1; i <= 1; i++) {
+		for (int k = -1; k <= 1; k++) {
+			vec2 g = floor(q) + vec2(float(i), float(k));
+			vec2 e = q - g - vec2(h2(g), h2(g + 31.0));
+			float d = abs(e.x) + 0.8 * abs(e.y);
+			if (d < pre) {
+				deux = pre;
+				pre = d;
+				id = g;
+			} else {
+				deux = min(deux, d);
+			}
+		}
+	}
+	float a = h2(id + 5.0);
+	c *= 0.86 + 0.20 * a + 0.22 * (bruit2(p * 0.4) - 0.5);
+	c *= 1.0 - 0.17 * (1.0 - smoothstep(0.02, 0.12, deux - pre)) * pres;
+	c *= 1.0 + 0.12 * (bruit2(p * vec2(9.0, 3.0) + a * 20.0) - 0.5) * pres;
+	return c;
+}
+
 vec3 peindre_dessous(vec3 c, int s, vec2 p, vec3 n, inout float seul, inout float mouille) {
 	vec2 w = max(vec2(length(vec2(dFdx(p.x), dFdy(p.x))), length(vec2(dFdx(p.y), dFdy(p.y)))), vec2(0.0005));
 	float pres = finesse * (1.0 - smoothstep(0.02, 0.08, max(w.x, w.y)));
@@ -275,6 +349,14 @@ vec3 peindre_dessous(vec3 c, int s, vec2 p, vec3 n, inout float seul, inout floa
 	} else if (s == MOSAIQUE) {
 		c = mosaique(c, p, w);
 		mouille = 0.7;
+	} else if (s == ARDOISE) {
+		c = ardoise(c, p, w, pres, mouille);
+	} else if (s == SOL_ARDOISE) {
+		c = sol_ardoise(c, p, pres);
+		mouille = 0.6;
+	} else if (s == FENDUE) {
+		c *= 0.93 + 0.14 * bruit2(p * vec2(3.0, 17.0));
+		mouille = 0.5;
 	} else if (s == LUEUR) {
 		seul = 0.62;
 	} else if (s == ROUILLE) {

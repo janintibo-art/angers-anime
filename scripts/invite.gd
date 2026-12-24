@@ -2,6 +2,7 @@ extends PanelContainer
 ## Ce qu'on peut faire ici : la touche dessinée, et l'action en toutes lettres, sur un voile discret.
 
 const Apparence := preload("res://scripts/apparence.gd")
+const Casque := preload("res://scripts/casque.gd")
 
 var _touche: Label
 var _action: Label
@@ -31,5 +32,5 @@ func dire(phrase: String) -> void:
 	if not visible:
 		return
 	var m := phrase.split(" : ", true, 1)
-	_touche.text = m[0]
+	_touche.text = Casque.dire(m[0])
 	_action.text = m[1][0].to_upper() + m[1].substr(1)

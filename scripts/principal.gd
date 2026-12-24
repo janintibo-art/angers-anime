@@ -1,12 +1,11 @@
 extends Node3D
-## Scène principale : ciel, soleil, ville d'Angers et joueur.
-## La version VR (étiquette d'export « vr ») démarre OpenXR,
-## les autres versions utilisent le personnage de test.
+## Scène principale : ciel, soleil, ville d'Angers et joueur. La version VR (étiquette d'export « vr ») la fait tourner telle quelle
+## derrière l'écran du casque (casque.gd, monture.gd).
 
 const DONNEES := "res://donnees/angers_centre.json"
 const Constructeur := preload("res://scripts/constructeur_ville.gd")
 const Joueur := preload("res://scripts/joueur.gd")
-const JoueurVR := preload("res://scripts/joueur_vr.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Secteurs := preload("res://scripts/secteurs.gd")
@@ -29,6 +28,9 @@ const Photo := preload("res://scripts/photo.gd")
 const MenuRoi := preload("res://scripts/menu_roi.gd")
 const Parties := preload("res://scripts/parties.gd")
 const Accueil := preload("res://scripts/accueil.gd")
+const Colombier := preload("res://scripts/colombier.gd")
+const PagePigeonnier := preload("res://scripts/page_pigeonnier.gd")
+const Veille := preload("res://scripts/veille.gd")
 const Chargement := preload("res://scripts/chargement.gd")
 ## Façade du Grand Théâtre côté place du Ralliement (relevée sur le contour OpenStreetMap du bâtiment).
 const PORTE_THEATRE := {"id": "theatre", "nom": "Grand Théâtre", "x": 287.0, "z": -54.1, "nx": 0.68, "nz": -0.74}
@@ -91,6 +93,8 @@ var photo: Photo
 var menu: MenuRoi               # le livre : sac, carte, quêtes, règne
 var accueil: Accueil            # l'écran-titre, le temps de choisir un règne
 var _dernier_retour := -100000
+var _reveil := -100000               # quand Android nous a rendu l'écran
+var _retard_dit := ""                # le règne dont Pixel a déjà dit qu'il continue ailleurs
 var tactile: CanvasLayer
 var statues: Array = []
 var voitures_garees: Array = []
@@ -110,16 +114,20 @@ var _ecran: Chargement           # l'écran de chargement ; rien dans les essais
 
 
 func _ready() -> void:
+	if Casque.enfiler(self):
+		return                           # la monture relance le jeu derrière son écran
 	get_tree().quit_on_go_back = false   # voir _retour
 	_commandes()
-	en_vr = _demarrer_vr()
-	if get_tree().current_scene == self and not en_vr:
+	en_vr = Casque.actif()
+	if _en_vrai():
 		_ecran = Chargement.new()
 		add_child(_ecran)
+		Parties.preparer()
+		brancher(Colombier.eveiller(get_tree()))      # pendant que la ville se bâtit, Pixel cherche déjà les amis
 	await _souffler(0.0)
 	reglages = Qualite.reglages()
 	if en_vr:
-		reglages["distance_horizon"] = minf(reglages["distance_horizon"], JoueurVR.LOIN - 100.0)
+		reglages["distance_horizon"] = minf(reglages["distance_horizon"], Casque.LOIN - 100.0)
 	print("Qualité : %s (rendu %s)" % [Qualite.NOMS[Qualite.actuel()], RenderingServer.get_current_rendering_method()])
 	_environnement()
 	var debut := Time.get_ticks_msec()
@@ -225,27 +233,25 @@ func _ready() -> void:
 	add_child(sons)
 	sons.preparer(self, get_node("Joueur"))
 	sons.process_mode = Node.PROCESS_MODE_ALWAYS   # la musique continue pendant les réglages et les photos
-	if not en_vr:
-		# Avant l'histoire : ainsi, un étal ou une épreuve voient Échap les premiers et se referment, sans ouvrir ces menus.
-		options = Options.new()
-		options.name = "Options"
-		add_child(options)
-		options.preparer(self)
-		photo = Photo.new()
-		photo.name = "Photo"
-		add_child(photo)
-		photo.preparer(self)
-		menu = MenuRoi.new()
-		menu.name = "MenuDuRoi"
-		add_child(menu)
-		menu.preparer(self)
-		if tactile:
-			tactile.menu_demande.connect(menu.ouvrir)
+	# Avant l'histoire : ainsi, un étal ou une épreuve voient Échap les premiers et se referment, sans ouvrir ces menus.
+	options = Options.new()
+	options.name = "Options"
+	add_child(options)
+	options.preparer(self)
+	photo = Photo.new()
+	photo.name = "Photo"
+	add_child(photo)
+	photo.preparer(self)
+	menu = MenuRoi.new()
+	menu.name = "MenuDuRoi"
+	add_child(menu)
+	menu.preparer(self)
+	if tactile:
+		tactile.menu_demande.connect(menu.ouvrir)
 	await _souffler(1.0)
-	# L'histoire (quêtes, dialogues) et sa cinématique d'ouverture. Pas encore en VR :
-	# les dialogues s'affichent sur l'écran, que le casque ne montre pas.
-	if en_vr or Histoire.desactive:
-		if not en_vr and Cinematique.voulue():
+	# L'histoire (quêtes, dialogues) et sa cinématique d'ouverture.
+	if Histoire.desactive:
+		if Cinematique.voulue():
 			_cinematique(interieurs)
 		# Pas de roi à loger, mais les maisons condamnées sont là quand même.
 		var squats := Squats.new()
@@ -269,9 +275,19 @@ func _souffler(part: float) -> void:
 		await _ecran.avancer(part)
 
 
+## Vrai quand on joue pour de bon ; faux dans les essais, qui bâtissent la ville eux-mêmes.
+func _en_vrai() -> bool:
+	return Casque.porte.en_vrai() if Casque.actif() else get_tree().current_scene == self
+
+
+## Vrai quand un règne est ouvert et que le roi peut marcher : ni chargement, ni écran-titre, ni veille.
+func en_partie() -> bool:
+	return accueil == null and not has_node("Veille") and (histoire.pret if histoire else Histoire.desactive and has_node("Squats"))
+
+
 func _accueil_voulu() -> bool:
 	var ordres := OS.get_cmdline_user_args()
-	return get_tree().current_scene == self and not _reprise and not ordres.has("--sans-accueil") and not ordres.has("--sans-intro") and not ordres.has("--nouvelle-partie")
+	return _en_vrai() and not _reprise and not ordres.has("--sans-accueil") and not ordres.has("--sans-intro") and not ordres.has("--nouvelle-partie")
 
 
 ## Sans écran-titre : le règne le plus récent, ou un nouveau. Les essais ont leur propre fichier.
@@ -300,6 +316,9 @@ func regner() -> void:
 	histoire.name = "Histoire"
 	add_child(histoire)
 	histoire.preparer(self, get_node("Joueur"), interieurs)
+	Colombier.on_joue(Parties.place)
+	if Colombier.instance:
+		_regarder_les_amis()
 
 
 func _cinematique(interieurs: Node3D) -> void:
@@ -317,6 +336,9 @@ func _notification(quoi: int) -> void:
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_WM_CLOSE_REQUEST:
 			if histoire:
 				histoire.sauvegarder()   # Android peut fermer le jeu sans prévenir davantage
+			Colombier.s_absenter()
+		NOTIFICATION_APPLICATION_RESUMED:
+			_reveil = Time.get_ticks_msec()
 		NOTIFICATION_APPLICATION_FOCUS_OUT:
 			if tactile:
 				tactile.relacher()
@@ -325,6 +347,9 @@ func _notification(quoi: int) -> void:
 ## Le bouton Retour d'Android passe la cinématique ou referme ce qui est ouvert ; sinon, il faut
 ## deux appuis pour quitter (Godot quittait au premier, en pleine partie).
 func _retour() -> void:
+	if has_node("Veille"):
+		get_node("Veille").reculer()
+		return
 	if photo and photo.actif:
 		photo.quitter()
 		return
@@ -404,12 +429,87 @@ func vers_l_accueil() -> void:
 func _deposer() -> void:
 	if histoire:
 		histoire.pret = false
+	Colombier.on_joue(0)
+
+
+# --- Sur un autre appareil (colombier.gd) ---------------------------------------------------------------
+
+func brancher(colombier: Node) -> void:
+	if colombier and not colombier.main_demandee.is_connected(_s_endormir):
+		colombier.main_demandee.connect(_s_endormir)
+		colombier.change.connect(_regarder_les_amis)
+		if histoire and histoire.pret:
+			Colombier.on_joue(Parties.place)          # il s'éveille en pleine partie, par le livre
+
+
+## Le règne ouvert ici a-t-il continué ailleurs ? C'est le téléphone qui ressort de la poche après une soirée sur le PC. Si
+## personne n'y a encore touché, le jeu se met à la page tout seul ; sinon Pixel le dit, une fois, et le joueur choisit.
+func _regarder_les_amis() -> void:
+	if histoire == null or not histoire.pret or has_node("Veille") or has_node("Cinematique"):
+		return
+	var id: String = Colombier.instance.coffre.en_jeu
+	for fil in Colombier.instance.presents():
+		if id == "" or not Colombier.instance.en_retard(fil, id):
+			continue
+		if Colombier.instance.sans_perte(fil, id) and (not histoire.a_joue() or Time.get_ticks_msec() - _reveil < 8000):
+			histoire.pret = false          # rien à enregistrer : la page de l'ami contient tout
+			if fil.joue == id:
+				_s_endormir(fil, id)
+			else:
+				prendre_la_suite(id)
+		elif _retard_dit != id:
+			_retard_dit = id
+			var mot := PagePigeonnier.phrase("retard")
+			histoire.annoncer("%s : « %s »" % mot, 8.0, [mot])
+		return
+
+
+## Un ami a mené ce règne plus loin : on prend sa suite, et la ville se rebâtit là où il en est.
+func prendre_la_suite(id: String) -> void:
+	sauver()
+	_deposer()
+	var rideau := CanvasLayer.new()
+	rideau.layer = 60
+	add_child(rideau)
+	var nuit := ColorRect.new()
+	nuit.color = Color("1d1830")
+	nuit.add_to_group("rideaux")
+	nuit.set_anchors_preset(Control.PRESET_FULL_RECT)
+	rideau.add_child(nuit)
+	PagePigeonnier.patienter(nuit)
+	await Colombier.instance.prendre_la_main(id)
+	var place: int = Colombier.instance.coffre.place_de(id)
+	if place > 0:
+		reprendre(place)
+	else:
+		vers_l_accueil()
+
+
+## Un ami ouvre chez lui le règne qui se joue ici : on l'enregistre, le colombier l'envoie, et l'on s'endort.
+func _s_endormir(fil: RefCounted, _id: String) -> void:
+	if histoire == null or has_node("Veille") or has_node("Cinematique"):
+		return
+	if photo.actif:
+		photo.quitter()
+	if options.ouvert:
+		options.fermer(false)
+	if menu.ouvert:
+		menu.fermer()
+	sauver()
+	_deposer()
+	var v := Veille.new()
+	v.name = "Veille"
+	add_child(v)
+	v.preparer(self, fil.qui)
 
 
 func _rebatir() -> void:
-	get_viewport().disable_3d = false
 	get_tree().paused = false
-	get_tree().reload_current_scene()
+	if Casque.actif():
+		Casque.porte.rebatir()
+	else:
+		get_viewport().disable_3d = false
+		get_tree().reload_current_scene()
 
 
 ## Un choix de confort vient de changer (scripts/options.gd).
@@ -576,7 +676,7 @@ func _halos(lampadaires: Array, nom := "Centre") -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2 and not en_vr:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F2:
 		Qualite.changer()
 		recharger()
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_F3:
@@ -632,20 +732,6 @@ func _commandes() -> void:
 			InputMap.action_add_event(action, b)
 
 
-func _demarrer_vr() -> bool:
-	print("Version VR : %s, OpenXR dans les réglages : %s" % [OS.has_feature("vr"), ProjectSettings.get_setting("xr/openxr/enabled")])
-	# Version VR exportée, ou lancement de test avec « --xr-mode on -- --vr ».
-	if not OS.has_feature("vr") and not OS.get_cmdline_user_args().has("--vr"):
-		return false
-	var xr := XRServer.find_interface("OpenXR")
-	if xr and xr.is_initialized():
-		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-		get_viewport().use_xr = true
-		return true
-	push_warning("OpenXR indisponible : démarrage en mode écran.")
-	return false
-
-
 var _monde: WorldEnvironment
 var _flou: CameraAttributesPractical
 
@@ -664,7 +750,8 @@ func _environnement() -> void:
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 	env.fog_enabled = true
 	env.fog_sky_affect = 0.0
-	env.adjustment_enabled = true
+	# Dans un casque sans ordinateur, chaque passe de plus sur l'image coûte trop cher.
+	env.adjustment_enabled = forward_plus or not en_vr
 	# Sur PC, couleurs plus franches : sans cela l'image Forward+ paraît délavée au soleil.
 	env.adjustment_saturation = 1.3 if forward_plus else 1.12
 	env.adjustment_contrast = 1.1 if forward_plus else 1.04
@@ -698,13 +785,12 @@ func _environnement() -> void:
 func regler_image() -> void:
 	reglages.merge(Qualite.a_chaud(), true)
 	var rendu := RenderingServer.get_current_rendering_method()
-	var vue := get_viewport()
-	vue.msaa_3d = reglages["msaa"]
-	# Anticrénelage de l'image (SMAA) en plus du MSAA : il lisse aussi les détails dessinés par
-	# le shader (joints, cadres de fenêtres, contours), que le MSAA ne touche pas.
-	vue.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if reglages["smaa"] and rendu != "gl_compatibility" else Viewport.SCREEN_SPACE_AA_DISABLED
-	if not en_vr:   # dans un casque, la finesse se règle avant de démarrer
-		vue.scaling_3d_scale = reglages["echelle"]
+	for vue in Casque.vues(self):
+		vue.msaa_3d = reglages["msaa"]
+		# Anticrénelage de l'image (SMAA) en plus du MSAA : il lisse aussi les détails dessinés par
+		# le shader (joints, cadres de fenêtres, contours), que le MSAA ne touche pas.
+		vue.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if reglages["smaa"] and rendu != "gl_compatibility" else Viewport.SCREEN_SPACE_AA_DISABLED
+	get_viewport().scaling_3d_scale = reglages["echelle"]      # pas les yeux du casque : leur finesse se règle avant de démarrer
 	soleil.shadow_enabled = reglages["ombres"]
 	RenderingServer.directional_shadow_atlas_set_size(int(reglages["taille_ombres"]), true)
 	var portee: float = reglages["portee_ombres"]
@@ -720,13 +806,14 @@ func regler_image() -> void:
 	else:
 		soleil.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
 	var pc := rendu == "forward_plus"
-	env.glow_enabled = reglages["lueur"]
+	var luxe := pc and not en_vr         # deux yeux, quatre-vingts fois par seconde : pas de brume épaisse ni de flou
+	env.glow_enabled = reglages["lueur"] and (pc or not en_vr)
 	env.ssao_enabled = pc and reglages["ssao"]
-	env.ssil_enabled = pc and reglages["ssil"]
-	_monde.camera_attributes = _flou if pc and reglages["flou_lointain"] else null
+	env.ssil_enabled = luxe and reglages["ssil"]
+	_monde.camera_attributes = _flou if luxe and reglages["flou_lointain"] else null
 	var interieurs := get_node_or_null("Interieurs")
-	if interieurs == null or not interieurs.brume_volume(pc and reglages["brume_volumetrique"]):
-		env.volumetric_fog_enabled = pc and reglages["brume_volumetrique"]
+	if interieurs == null or not interieurs.brume_volume(luxe and reglages["brume_volumetrique"]):
+		env.volumetric_fog_enabled = luxe and reglages["brume_volumetrique"]
 	RenderingServer.global_shader_parameter_set("trait", reglages["trait"])
 
 
@@ -738,17 +825,13 @@ static func _ombres_du_projet() -> int:
 func _placer_joueur() -> void:
 	var depart: Array = ville.get_meta("depart", [0, 0])
 	var reperes: Array = ville.get_meta("reperes", [])
-	var j: CharacterBody3D
-	if en_vr:
-		j = JoueurVR.new()
-	else:
-		j = Joueur.new()
+	var j := Joueur.new()
 	j.name = "Joueur"
 	j.reperes = reperes
 	j.batir = _batir_un_lieu
 	add_child(j)
 	j.global_position = Relief.au_sol(Vector3(depart[0], 0.0, depart[1]), 0.1)
-	if not en_vr and Tactile.actif():
+	if Tactile.actif():
 		var t := Tactile.new()
 		add_child(t)
 		tactile = t

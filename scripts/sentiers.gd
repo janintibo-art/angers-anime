@@ -7,7 +7,7 @@ const Morceaux := preload("res://scripts/morceaux.gd")
 const PAS := 1.4
 ## De combien le fil s'écarte du milieu : là où l'eau coule, il prend la banquette ; ailleurs, il longe le mur. Sous une
 ## voûte basse, l'oeil est derrière le roi : un fil au milieu ne se verrait pas.
-const ECART := {"collecteur": 1.12, "mousse": 1.05, "cuvelage": 0.85, "ovoide": 0.6, "tuffeau": 0.62, "schiste": 0.68, "vigneron": 0.75, "technique": 0.85, "romaine": 0.64}
+const ECART := {"collecteur": 1.12, "mousse": 1.05, "cuvelage": 0.85, "ovoide": 0.6, "tuffeau": 0.62, "schiste": 0.68, "vigneron": 0.75, "technique": 0.85, "romaine": 0.64, "mine": 0.8}
 ## Ce que coûte une échelle, en mètres de marche.
 const ECHELLE := 12.0
 
@@ -36,14 +36,22 @@ static func _voisins(lieu: String) -> Array:
 ## La moitié de ce qu'on marche dans une salle qui a deux portes.
 static func _traversee(lieu: String) -> float:
 	var l := 0.0
-	var p := _passage(lieu)
+	var p := PackedVector3Array(_passage(lieu).map(_monde))
+	var portes: Array = _toile(lieu).get("portes", {}).values()
+	if portes.size() == 2:
+		_tranche(p, lieu, portes[0], portes[1])
 	for k in range(1, p.size()):
-		l += _monde(p[k - 1]).distance_to(_monde(p[k]))
+		l += p[k - 1].distance_to(p[k])
 	return l * 0.5
 
 
 static func _passage(lieu: String) -> Array:
 	return (Dessous.plan()["salles"].get(lieu, {}) as Dictionary).get("passage", [])
+
+
+## La grande chambre n'est pas un couloir : {"points", "liens", "portes"} (outils/dessous/plan.py). Vide pour toutes les autres.
+static func _toile(lieu: String) -> Dictionary:
+	return (Dessous.plan()["salles"].get(lieu, {}) as Dictionary).get("toile", {})
 
 
 static func _monde(p: Array) -> Vector3:
@@ -138,7 +146,7 @@ static func _fil(lieu: String) -> PackedVector3Array:
 		var e: Array = Morceaux.fiches()["r_" + lieu]["echelle"]
 		t.append(Vector3(r["x"], float(r["y"]) + Dessous.ALTITUDE, r["z"]) - Vector3(e[0], 0, e[2]).normalized() * 0.5)
 	else:
-		for p: Array in _passage(lieu) + Dessous.plan()["salles"][lieu].get("vers_la_vanne", []):
+		for p: Array in _passage(lieu) + Dessous.plan()["salles"][lieu].get("vers_la_vanne", []) + _toile(lieu).get("points", []):
 			t.append(_monde(p))
 		if t.is_empty():
 			var s: Dictionary = Dessous.plan()["salles"][lieu]
@@ -151,6 +159,8 @@ static func _fil(lieu: String) -> PackedVector3Array:
 
 ## Par quel bout de ce fil on entre en venant de cette galerie.
 static func _porte(lieu: String, galerie: String) -> int:
+	if not _toile(lieu).is_empty():
+		return int(_toile(lieu)["portes"][galerie])
 	return maxi(_passage(lieu).size() - 1, 0) if Dessous.plan()["galeries"][galerie]["de"] == lieu and Dessous.plan()["salles"].has(lieu) else 0
 
 
@@ -162,9 +172,37 @@ static func _proche(t: PackedVector3Array, p: Vector3) -> int:
 	return mieux
 
 
-static func _tranche(dans: PackedVector3Array, t: PackedVector3Array, de: int, a: int) -> void:
-	for k in absi(a - de) + 1:
-		dans.append(t[de + k * signi(a - de)])
+## Ajoute à ce chemin ce qui va d'un point à un autre du fil d'un lieu : la suite des points, ou le plus court dans sa toile.
+static func _tranche(dans: PackedVector3Array, lieu: String, de: int, a: int) -> void:
+	var t := _fil(lieu)
+	if _toile(lieu).is_empty():
+		for k in absi(a - de) + 1:
+			dans.append(t[de + k * signi(a - de)])
+		return
+	# On part de l'arrivée : chaque point sait alors vers lequel aller.
+	var loin := {a: 0.0}
+	var vers := {}
+	var faits := {}
+	while not faits.has(de):
+		var n := -1
+		for k: int in loin:
+			if not faits.has(k) and (n < 0 or loin[k] < loin[n]):
+				n = k
+		if n < 0:
+			return
+		faits[n] = true
+		for l: Array in _toile(lieu)["liens"]:
+			if int(l[0]) != n and int(l[1]) != n:
+				continue
+			var autre := int(l[0]) + int(l[1]) - n
+			var m: float = loin[n] + t[n].distance_to(t[autre])
+			if m < loin.get(autre, INF):
+				loin[autre] = m
+				vers[autre] = n
+	while de != a:
+		dans.append(t[de])
+		de = vers[de]
+	dans.append(t[a])
 
 
 ## Les derniers pas, tout droit, sauf si l'échelle est en travers.
@@ -210,14 +248,13 @@ static func trouver(de: Vector3, lieu: String, place := Vector3.INF) -> PackedVe
 	var fil := _fil(lieu)
 	if par.is_empty():
 		if place != Vector3.INF:
-			if _passage(lieu).size() > 0:
-				_tranche(t, fil, _proche(fil, de), _proche(fil, place))
+			if not _passage(lieu).is_empty() or not _toile(lieu).is_empty():
+				_tranche(t, lieu, _proche(fil, de), _proche(fil, place))
 			_finir(t, lieu, place)
 		return t
 	# De là où il est jusqu'à la première porte.
 	if ici.get("sorte", "galerie") != "galerie":
-		var f := _fil(ici["nom"])
-		_tranche(t, f, _proche(f, de), _porte(ici["nom"], par[0][0]))
+		_tranche(t, ici["nom"], _proche(_fil(ici["nom"]), de), _porte(ici["nom"], par[0][0]))
 	var cote := 1.0
 	for i in par.size():
 		var g: String = par[i][0]
@@ -230,16 +267,15 @@ static func trouver(de: Vector3, lieu: String, place := Vector3.INF) -> PackedVe
 				cote = -1.0                 # il marche de ce côté-là : le fil prend l'autre
 		_longer(t, g, s, sens, cote)
 		if i + 1 < par.size():
-			var f := _fil(par[i][2])
-			_tranche(t, f, _porte(par[i][2], g), _porte(par[i][2], par[i + 1][0]))
+			_tranche(t, par[i][2], _porte(par[i][2], g), _porte(par[i][2], par[i + 1][0]))
 	# Et de la dernière porte à la place, ou à trois pas dans la salle.
 	var porte := _porte(lieu, par[-1][0])
 	var fin := _proche(fil, place) if place != Vector3.INF else porte
-	if place == Vector3.INF:
+	if place == Vector3.INF and _toile(lieu).is_empty():
 		var sens := -1 if porte > 0 else 1
 		while fin + sens >= 0 and fin + sens < fil.size() and fil[porte].distance_to(fil[fin]) < 2.4:
 			fin += sens
-	_tranche(t, fil, porte, fin)
+	_tranche(t, lieu, porte, fin)
 	if place != Vector3.INF:
 		_finir(t, lieu, place)
 	return t

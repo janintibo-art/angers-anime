@@ -1441,6 +1441,215 @@ def vanne(p):
         p.forme(f"M{x} {y - 20} C{x + 8} {y - 6} {x + 14} {y + 2} {x + 14} {y + 10} C{x + 14} {y + 28} {x - 14} {y + 28} {x - 14} {y + 10} C{x - 14} {y + 2} {x - 8} {y - 6} {x} {y - 20} Z", BLEU, 0.9)
 
 
+# --- Les ardoisières (scripts/fonds.gd) -----------------------------------------------------------------------------
+
+ARDOISE, ARDOISE_CLAIRE, CRAIE, CORDE = 0x46536A, 0x7C8CA6, 0xF2F0E6, 0xD9B679
+
+
+@dessin
+def semelles(p):
+    """Des semelles de corde, tressées en riant. Elles sont un peu de travers."""
+    for x, y, a, ruban in ((86, 132, -13, BORDEAUX), (174, 128, 9, AZUR)):
+        tourne(p, a, x, y)
+        p.forme(f"M{x} {y - 104} C{x + 40} {y - 104} {x + 46} {y - 52} {x + 38} {y - 6} C{x + 32} {y + 26} {x + 42} {y + 92} {x + 4} {y + 102} C{x - 36} {y + 104} {x - 36} {y + 44} {x - 34} {y + 4} C{x - 46} {y - 44} {x - 42} {y - 104} {x} {y - 104} Z", CORDE, 1.2, ombre=0.12)
+        for r in (0.76, 0.52, 0.28):
+            p.encre(f"M{x} {y - 104 * r - 4} C{x + 42 * r} {y - 104 * r} {x + 46 * r} {y - 40 * r} {x + 36 * r} {y} C{x + 32 * r} {y + 30 * r} {x + 40 * r} {y + 92 * r} {x + 2} {y + 100 * r} C{x - 36 * r} {y + 102 * r} {x - 36 * r} {y + 40 * r} {x - 34 * r} {y} C{x - 44 * r} {y - 40 * r} {x - 40 * r} {y - 104 * r} {x} {y - 104 * r - 4} Z", 0.6, c=BRUN)
+        for k in range(-7, 8):
+            p.encre(f"M{x - 37 + abs(k)} {y + 13 * k + 4} L{x - 28 + abs(k)} {y + 13 * k - 5} M{x + 37 - abs(k)} {y + 13 * k + 4} L{x + 28 - abs(k)} {y + 13 * k - 5}", 0.55, c=BRUN)
+        p.encre(f"M{x - 40} {y - 40} C{x - 14} {y - 66} {x + 16} {y - 58} {x + 40} {y - 24} M{x + 40} {y - 52} C{x + 12} {y - 58} {x - 14} {y - 46} {x - 38} {y - 12}", 3.6, c=ruban)
+        p.encre(f"M{x - 40} {y - 40} C{x - 14} {y - 66} {x + 16} {y - 58} {x + 40} {y - 24} M{x + 40} {y - 52} C{x + 12} {y - 58} {x - 14} {y - 46} {x - 38} {y - 12}", 0.5)
+        p.c.restore()
+
+
+@dessin
+def ardoise(p):
+    """L'ardoise du roi : cinq siècles de bâtons, par paquets de cinq."""
+    p.forme("M40 34 L214 26 L226 214 L130 234 L30 220 Z", ARDOISE, 1.4, ombre=0.10)
+    p.lavis("M44 40 L120 36 L86 226 L36 216 Z", ARDOISE_CLAIRE, 60)
+    p.encre("M214 26 L222 34 L234 210 L226 214 M30 220 L36 228 L132 242 L234 210", 0.8)
+    p.encre("M98 78 L92 48 L112 64 L128 40 L144 63 L164 46 L158 78 Z", 1.6, c=CRAIE)
+    for y, n in ((110, 3), (152, 3), (194, 2)):
+        for g in range(n):
+            x = 58 + 56 * g
+            for k in range(4):
+                p.encre(f"M{x + 9 * k} {y - 14 + k % 2} L{x + 9 * k - 2} {y + 14 - k % 3}", 1.5, c=CRAIE)
+            p.encre(f"M{x - 8} {y + 10} L{x + 36} {y - 11}", 1.5, c=CRAIE)
+    p.encre("M176 186 L176 206 M186 185 L185 205", 1.5, c=CRAIE)
+
+
+@dessin
+def chat_ardoise(p):
+    """Un chat, au sens des fendeurs : une ardoise trop dure. Et au sens des chats aussi."""
+    p.forme("M66 226 L58 150 L70 122 L62 66 L92 92 L122 90 L148 60 L146 118 L160 146 L190 168 L196 224 Z", ARDOISE, 1.4, ombre=0.10)
+    p.forme("M190 222 L214 188 L204 148 L220 132 L238 186 L216 228 Z", ARDOISE, 1.2, ombre=0.14)
+    p.lavis("M70 124 L64 72 L90 96 L100 96 L82 160 L78 220 L68 222 L62 152 Z", ARDOISE_CLAIRE, 110)
+    for d in ("M96 158 L110 176", "M124 168 L112 192", "M150 176 L138 206", "M92 196 L104 214", "M168 190 L158 214"):
+        p.encre(d, 0.9, c=ARDOISE_CLAIRE)
+    for x in (88, 122):
+        p.forme(cercle(x, 118, 11, 13), 0xF0C95A, 0.8)
+        p.encre(f"M{x} 109 L{x} 127", 1.6)
+    p.encre("M100 134 L110 134 L105 141 Z M105 141 C102 150 92 150 88 144 M105 141 C108 150 118 150 122 144", 1.0, c=CRAIE)
+    p.encre("M74 134 L44 128 M74 141 L46 146 M136 134 L168 126 M136 141 L168 142", 0.8, c=CRAIE)
+
+
+@dessin
+def draisine(p):
+    """La Ligne du Fond : quatre roues, un balancier, et deux volontés contraires."""
+    p.encre("M10 220 L246 220", 2.6, c=ACIER)
+    p.encre("M10 226 L246 226", 0.8)
+    for x in range(22, 240, 38):
+        p.forme(f"M{x} 228 L{x + 22} 228 L{x + 20} 240 L{x + 2} 240 Z", BRUN, 0.7, ombre=0.1)
+    for x in (76, 180):
+        p.forme(cercle(x, 192, 28), 0x6C7380, 1.3, ombre=0.14)
+        p.forme(cercle(x, 192, 9), OR, 0.9)
+        for k in range(3):
+            a = k * math.pi / 3 + 0.3
+            p.encre(f"M{x - 24 * math.cos(a):.1f} {192 - 24 * math.sin(a):.1f} L{x + 24 * math.cos(a):.1f} {192 + 24 * math.sin(a):.1f}", 0.9)
+    p.forme("M26 150 L230 150 L230 172 L26 172 Z", 0xA9713C, 1.2, ombre=0.12)
+    p.encre("M84 152 L84 170 M142 152 L142 170 M196 152 L196 170", 0.6)
+    p.forme("M112 150 L124 88 L136 88 L148 150 Z", 0x8A5A26, 1.1, ombre=0.14)
+    p.encre("M34 58 L222 106", 4.4, c=ROUGE)
+    p.encre("M34 58 L222 106", 0.6)
+    p.encre("M30 42 L26 78 M226 92 L220 126", 3.6, c=OCRE)
+    p.forme(cercle(129, 82, 11), OR, 1.0)
+    p.encre("M16 34 C8 42 6 54 10 64 M240 128 C250 120 252 108 248 98", 0.9)
+
+
+@dessin
+def soupe(p):
+    """La marmite de Blondine : un poireau tient tout seul dedans."""
+    vapeur(p, 104, 74, 2, 34)
+    p.forme("M150 104 C154 70 160 40 172 16 L186 20 C180 48 176 76 176 104 Z", 0xE9F0D2, 1.0, ombre=0.08)
+    p.forme("M160 52 C150 34 140 26 126 24 C138 14 158 18 168 32 C172 16 188 6 206 8 C194 18 188 30 184 50 Z", VERT, 1.0, ombre=0.14)
+    p.forme("M40 112 C34 176 58 226 128 226 C198 226 222 176 216 112 Z", 0x4A4E5C, 1.4, ombre=0.14)
+    p.forme(cercle(128, 112, 90, 20), 0x6C7280, 1.2)
+    p.forme(cercle(128, 113, 76, 13), 0xD8A24A, 0.8)
+    p.lavis(cercle(100, 112, 14, 4), 0xF0D08A, 220)
+    p.point(76, 114, 4, VERT)
+    p.point(140, 118, 4, 0xE07A2C)
+    p.encre("M40 128 C14 124 14 158 46 154 M216 128 C242 124 242 158 210 154", 3.0, c=0x4A4E5C)
+    p.encre("M40 128 C14 124 14 158 46 154 M216 128 C242 124 242 158 210 154", 0.6)
+    p.lavis("M58 138 C56 166 66 190 82 204 C70 196 50 176 50 140 Z", BLANC, 90)
+    p.encre("M80 226 L74 242 M176 226 L182 242", 2.2)
+
+
+@dessin
+def plouf(p):
+    """Quarante-deux mètres plus bas : deux poulaines, et des ronds dans l'eau."""
+    p.forme(cercle(128, 192, 112, 38), 0x5E86AE, 1.2, ombre=0.06)
+    p.encre(cercle(128, 192, 86, 27), 0.9, c=0xCFE6F2)
+    p.forme("M84 194 C70 164 50 150 36 116 C62 124 74 138 86 154 C82 122 88 96 82 70 C102 96 106 124 110 150 C116 134 122 128 128 126 C134 128 140 134 146 150 C150 122 156 98 178 74 C170 98 172 124 168 154 C180 138 196 126 220 120 C204 150 186 166 172 194 C160 210 96 210 84 194 Z", BLEU, 1.1, ombre=0.05)
+    for x, s in ((108, -1), (148, 1)):
+        p.forme(f"M{x - 12} 178 L{x - 10} 96 L{x + 10} 96 L{x + 12} 178 Z", 0xF3E3BC if s < 0 else ROUGE, 1.0, ombre=0.12)
+        p.forme(f"M{x - 11 * s} 102 L{x + 12 * s} 102 C{x + 16 * s} 82 {x + 36 * s} 78 {x + 46 * s} 54 C{x + 42 * s} 48 {x + 26 * s} 60 {x + 4 * s} 64 C{x - 14 * s} 68 {x - 14 * s} 88 {x - 11 * s} 102 Z", BRUN, 1.0, ombre=0.14)
+    for x, y, r in ((40, 84, 7), (214, 88, 8), (62, 46, 5), (196, 42, 6), (128, 70, 5)):
+        p.forme(cercle(x, y, r * 0.8, r), BLEU, 0.8)
+
+
+# --- Le pigeonnier (v46) -----------------------------------------------------------------------------------------
+
+def _petite_couronne(p, x, y, e, c=OR):
+    """Une couronne haute de quarante fois `e`, centrée."""
+    p.c.save()
+    p.c.translate(x, y)
+    p.c.scale(e, e)
+    p.forme("M-30 18 L-36 -16 L-15 2 L0 -22 L15 2 L36 -16 L30 18 Z", c, 1.0)
+    p.c.restore()
+
+
+@dessin
+def pigeonnier(p):
+    """Une tour ronde, son chapeau d'ardoise, et quelqu'un sur le pas de sa porte."""
+    p.forme("M60 232 L68 118 L188 118 L196 232 Z", 0xF0E2C4, 1.1, ombre=0.10)
+    for y, d in ((146, 0), (172, 8), (200, 0)):
+        for x in range(78, 184, 30):
+            p.encre(f"M{x + d} {y} L{x + d + 14} {y}", 0.5, a=150)
+    p.forme("M44 124 C80 108 112 62 128 22 C144 62 176 108 212 124 C160 136 96 136 44 124 Z", 0x54637E, 1.1, ombre=0.12)
+    p.encre("M80 112 C98 92 112 72 120 54 M176 112 C160 92 146 72 137 56 M128 126 L128 62", 0.6, a=150)
+    p.forme(cercle(128, 20, 6), OR, 0.8)
+    for x, y in ((94, 150), (128, 150), (162, 150), (94, 188), (162, 188)):
+        p.forme(f"M{x - 10} {y + 12} L{x - 10} {y} C{x - 10} {y - 14} {x + 10} {y - 14} {x + 10} {y} L{x + 10} {y + 12} Z", 0x4A3B3A, 0.8)
+        p.encre(f"M{x - 14} {y + 13} L{x + 14} {y + 13}", 1.5, c=BRUN)
+    p.forme("M112 232 L112 196 C112 176 144 176 144 196 L144 232 Z", BORDEAUX, 0.9, ombre=0.12)
+    p.point(137, 210, 3, OR)
+    # Le locataire du deuxième.
+    p.forme("M152 158 C150 144 158 134 168 136 C178 138 180 150 176 160 Z", 0xA7B0C0, 0.8, ombre=0.14)
+    p.forme("M178 142 L190 146 L178 150 Z", 0xE0A85A, 0.6)
+    p.point(171, 143, 2.6)
+
+
+@dessin
+def voyageur(p):
+    """Pixel en plein vol, le règne sous le bras."""
+    p.forme("M74 140 C40 146 22 160 10 178 C40 184 66 178 92 160 Z", 0x7D8698, 1.0, ombre=0.1)
+    p.forme("M112 104 C96 64 66 34 28 20 C30 62 48 104 92 132 Z", 0x8791A6, 1.1, ombre=0.10)
+    p.encre("M36 34 C56 56 72 80 88 106 M50 30 C70 50 86 74 100 100", 0.6)
+    p.forme("M70 144 C84 110 128 88 168 96 C190 102 196 124 184 144 C164 172 104 176 70 144 Z", 0xA7B0C0, 1.1, ombre=0.10)
+    p.forme("M120 116 C126 72 156 34 200 18 C206 62 188 104 156 134 Z", 0x9AA5B8, 1.1, ombre=0.10)
+    p.encre("M192 32 C174 54 158 82 148 112 M178 34 C162 54 146 80 138 108", 0.6)
+    p.forme("M166 98 C178 116 200 118 210 108 C206 92 190 84 176 86 Z", 0x5E9A82, 0.8)
+    p.forme(cercle(200, 88, 25, 24), 0xA7B0C0, 1.0, ombre=0.12)
+    p.forme("M222 84 L246 92 L222 100 Z", 0xE0A85A, 0.9)
+    p.forme(cercle(209, 82, 10), 0xFFF6DC, 0.9)
+    p.forme(cercle(188, 82, 10), 0xFFF6DC, 0.9)
+    p.point(212, 83, 3.6)
+    p.point(191, 83, 3.6)
+    p.encre("M104 158 L112 190 M150 156 L144 190", 1.1, c=0xC96A4A)
+    # La lettre, et son cachet de cire.
+    p.forme("M78 184 L180 184 L180 238 L78 238 Z", 0xF7E9C8, 1.1, ombre=0.08)
+    p.encre("M78 184 L129 216 L180 184", 1.0)
+    p.forme(cercle(129, 214, 13), BORDEAUX, 0.8)
+    p.lys(129, 214, 16, OR, 0)
+    for y, a in ((112, 46), (132, 28), (204, 58)):
+        p.encre(f"M{a - 20} {y} L{a} {y}", 0.7, a=150)
+
+
+@dessin
+def appareil_pc(p):
+    p.forme("M108 180 L148 180 L154 206 L102 206 Z", 0x4A4E5C, 1.0)
+    p.forme("M78 204 L178 204 C186 204 186 216 178 216 L78 216 C70 216 70 204 78 204 Z", 0x5B6070, 1.0)
+    p.forme("M18 44 C18 36 24 30 32 30 L224 30 C232 30 238 36 238 44 L238 172 C238 180 232 186 224 186 L32 186 C24 186 18 180 18 172 Z", 0x3C4457, 1.2, ombre=0.05)
+    p.forme("M30 42 L226 42 L226 172 L30 172 Z", 0x8FC1E8, 0.8)
+    p.lavis("M30 132 C70 112 96 128 128 120 C164 112 190 128 226 116 L226 172 L30 172 Z", 0x9DBB6B)
+    p.lavis("M30 150 C80 140 120 160 226 142 L226 172 L30 172 Z", 0x7FA356)
+    p.forme("M62 134 L62 88 L70 88 L70 96 L78 96 L78 88 L86 88 L86 96 L94 96 L94 88 L102 88 L102 134 Z", 0xCFC2B4, 0.7, ombre=0.14)
+    _petite_couronne(p, 160, 88, 1.25)
+    p.lavis("M36 48 L96 48 L60 100 L36 100 Z", BLANC, 46)
+    p.forme("M40 226 L216 226 L228 246 L28 246 Z", 0xD9D3C6, 0.9)
+    p.encre("M52 233 L204 233 M46 239 L210 239", 0.5, pointille=[6, 5])
+
+
+@dessin
+def appareil_telephone(p):
+    tourne(p, 9)
+    p.forme("M70 30 C70 18 78 12 90 12 L166 12 C178 12 186 18 186 30 L186 226 C186 238 178 244 166 244 L90 244 C78 244 70 238 70 226 Z", 0x3C4457, 1.2, ombre=0.06)
+    p.forme("M79 32 L177 32 L177 222 L79 222 Z", 0x8FC1E8, 0.8)
+    p.lavis("M79 158 C104 146 140 166 177 150 L177 222 L79 222 Z", 0x9DBB6B)
+    p.lavis("M79 184 C110 174 150 194 177 180 L177 222 L79 222 Z", 0x7FA356)
+    _petite_couronne(p, 128, 100, 0.98)
+    p.forme(cercle(100, 196, 13), CREME, 0.7)
+    p.forme(cercle(156, 196, 13), ROUGE, 0.7)
+    p.lavis("M84 36 L126 36 L88 110 L84 110 Z", BLANC, 60)
+    p.point(128, 22, 3.4, 0x8A93A8)
+    p.encre("M112 233 L144 233", 1.0, c=0x8A93A8)
+    p.c.restore()
+
+
+@dessin
+def appareil_casque(p):
+    """Le casque de réalité virtuelle : on y voit très bien, sauf où l'on marche."""
+    p.encre("M40 120 C30 40 226 40 216 120", 5.2)
+    p.encre("M40 120 C30 40 226 40 216 120", 3.4, c=0x6C7280)
+    p.encre("M128 62 L128 92", 4.4)
+    p.encre("M128 62 L128 92", 2.7, c=0x6C7280)
+    p.forme("M30 116 C30 98 44 90 62 90 L194 90 C212 90 226 98 226 116 L226 168 C226 194 206 204 184 204 L160 204 C146 204 142 184 128 184 C114 184 110 204 96 204 L72 204 C50 204 30 194 30 168 Z", 0xF2EEE6, 1.3, ombre=0.10)
+    p.forme("M46 120 C46 110 54 106 66 106 L190 106 C202 106 210 110 210 120 L210 148 C210 158 202 164 190 164 L66 164 C54 164 46 158 46 148 Z", 0x3C4457, 0.9)
+    p.lavis("M54 116 C60 110 84 110 104 111 C82 122 66 138 56 156 C50 148 48 126 54 116 Z", 0x8FC1E8, 130)
+    _petite_couronne(p, 128, 134, 0.92)
+    p.point(66, 184, 5, 0x6C7280)
+    p.point(190, 184, 5, 0x6C7280)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

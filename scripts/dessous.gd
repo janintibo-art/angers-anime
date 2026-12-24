@@ -1,14 +1,17 @@
 extends Node3D
 ## Le dessous d'Angers : trois kilomètres de galeries sous les vraies rues, quatorze regards pour y descendre et en remonter,
-## treize lieux qu'on ne voit pas d'en haut. Le roi soulève une plaque marquée d'une couronne à la craie, prend sa lanterne,
-## et marche d'un seul tenant du château à la gare, ou jusqu'à la Doutre en passant sous la Maine.
+## dix-sept lieux qu'on ne voit pas d'en haut. Le roi soulève une plaque marquée d'une couronne à la craie, prend sa lanterne,
+## et marche d'un seul tenant du château à la gare, ou jusqu'à la Doutre en passant sous la Maine. Une draisine mène plus loin,
+## au fond des ardoisières.
 ##
 ## Ici : les plaques dans la ville, descendre, remonter, savoir où l'on est et de quoi l'on peut se servir. Les murs :
-## morceaux.gd. La lanterne : lanterne.gd. Les gens, les rats et leur histoire : royaume.gd. Les textes : outils/dessous/.
+## morceaux.gd. La lanterne : lanterne.gd. Les gens et ce qui leur arrive : royaume.gd et fonds.gd. Les textes : outils/dessous/.
 
 const Morceaux := preload("res://scripts/morceaux.gd")
 const Lanterne := preload("res://scripts/lanterne.gd")
 const Royaume := preload("res://scripts/royaume.gd")
+const Fonds := preload("res://scripts/fonds.gd")
+const Recit := preload("res://scripts/recit.gd")
 const Tampons := preload("res://scripts/tampons.gd")
 const Repliques := preload("res://scripts/repliques.gd")
 const Relief := preload("res://scripts/relief.gd")
@@ -32,11 +35,17 @@ const SOUS_LE_NEZ := 0.7
 const TRANCHE := 8.0
 ## La demi-largeur de la rigole, là où il y en a une (outils/dessous/reseau.py, SORTES).
 const RIGOLES := {"collecteur": 0.52, "mousse": 0.45}
-## La pénombre : sa couleur, et à quelle vitesse on s'y perd.
+## La pénombre : sa couleur, et à quelle vitesse on s'y perd ; dans la grande chambre, on doit voir le fond.
 const PENOMBRE := Vector4(0.05, 0.10, 0.13, 0.022)
+const AU_LARGE := {"chambre": 0.006, "g_fond": 0.013, "g_vieux": 0.013}
+## Au bout de combien de secondes de chute on le rattrape : du haut de la corniche au lac, il en faut trois.
+const RATTRAPE := 2.6
+const RATTRAPE_AU_LARGE := 4.8
 ## Ce que l'air renvoie de lumière sur un visage, loin de toute lampe.
 const FOND := Color(0.62, 0.70, 0.82)
 const FORCE_DU_FOND := 0.30
+## Ce qui s'y ajoute sur les gens de la grande chambre, une fois la voûte ouverte et en plein midi.
+const AU_SOLEIL := 0.34
 
 static var _plan := {}
 static var _textes := {}
@@ -49,6 +58,7 @@ var interieurs: Node3D
 var morceaux: Morceaux
 var lanterne: Lanterne
 var royaume: Royaume
+var fonds: Fonds
 var tampons: Tampons
 ## Sauvegardé. Les plaques qui s'ouvrent aussi d'en haut ; les tranches de galerie où l'on est passé ; les lieux vus ; ce
 ## qu'on a déjà fait, et combien de fois.
@@ -64,6 +74,7 @@ var _affaire := false
 var _sur := Vector3.ZERO      # le dernier endroit où il avait les pieds sur le sol
 var _tombe := 0.0
 var _fond_avant := 0
+var _brume := PENOMBRE.w
 
 
 static func plan() -> Dictionary:
@@ -157,7 +168,10 @@ static func situer(ou: Vector3) -> Dictionary:
 		for q: Array in plan()["salles"][n]["contour"]:
 			contour.append(Vector2(q[0], q[1]))
 		if Geometry2D.is_point_in_polygon(Vector2(ou.x, ou.z), contour):
-			return {"sorte": "salle", "nom": n, "s": 0.0}
+			# Les parois de la grande chambre penchent : au ras de l'eau, une galerie commence déjà dessous.
+			var sous := galerie_proche(ou, 2.6) if plan()["salles"][n].has("toile") else [""]
+			if sous[0] == "" or sous[2] < 1.0 or sous[2] > longueur(sous[0]) - 1.0:
+				return {"sorte": "salle", "nom": n, "s": 0.0}
 	var g := galerie_proche(ou)
 	return {} if g[0] == "" else {"sorte": "galerie", "nom": g[0], "s": g[2]}
 
@@ -185,6 +199,16 @@ func preparer(p_histoire: Node3D) -> void:
 	royaume.name = "Royaume"
 	add_child(royaume)
 	royaume.preparer(self)
+	fonds = Fonds.new()
+	fonds.name = "Fonds"
+	add_child(fonds)
+	fonds.preparer(self)
+	fonds.charger({})
+
+
+## L'histoire à qui appartient l'endroit où il se trouve.
+func recit() -> Recit:
+	return fonds if dedans() and String(place.get("nom", "")) in Fonds.LIEUX else royaume
 
 
 func etat() -> Dictionary:
@@ -192,7 +216,7 @@ func etat() -> Dictionary:
 	var l := ouvertes.duplicate()
 	if dedans():
 		l[regard_proche(joueur.global_position)] = true
-	return {"ouvertes": l.keys(), "chemins": chemins, "vus": vus.keys(), "notes": notes, "royaume": royaume.etat()}
+	return {"ouvertes": l.keys(), "chemins": chemins, "vus": vus.keys(), "notes": notes, "royaume": royaume.etat(), "fonds": fonds.etat()}
 
 
 func charger(e: Dictionary) -> void:
@@ -211,6 +235,7 @@ func charger(e: Dictionary) -> void:
 	for cle in e.get("notes", {}):
 		notes[cle] = int(e["notes"][cle])
 	royaume.charger(e.get("royaume", {}))
+	fonds.charger(e.get("fonds", {}))
 	tampons.montrer()
 
 
@@ -220,12 +245,17 @@ func dedans() -> bool:
 
 ## Une scène, une descente en baignoire, un passage par l'échelle : rien d'autre ne répond.
 func occupe() -> bool:
-	return _affaire or royaume.occupe()
+	return _affaire or royaume.occupe() or fonds.occupe()
+
+
+## Le roi n'est plus à lui : le fil d'or se range (guide.gd).
+func pris() -> bool:
+	return _affaire or royaume.pris() or fonds.pris()
 
 
 ## L'écran est pris, mais le narrateur a la parole.
 func raconte() -> bool:
-	return royaume.raconte()
+	return royaume.raconte() or fonds.raconte()
 
 
 # --- Descendre, remonter -----------------------------------------------------------------------------------------------------
@@ -342,6 +372,7 @@ func remonter_direct(id: String) -> void:
 	ouvertes[id] = true
 	lanterne.ranger()
 	royaume.partir()
+	fonds.partir()
 	morceaux.vider()
 	morceaux.visible = false
 	interieurs.pieces.erase(ID)
@@ -371,6 +402,8 @@ func sortir_direct() -> void:
 
 
 func regard_proche(ou: Vector3) -> String:
+	if Fonds.au_loin(ou):
+		return PREMIERE                   # au bout de la ligne, le seul chemin du jour, c'est la draisine
 	var mieux := ""
 	var d := INF
 	for n: String in plan()["regards"]:
@@ -387,8 +420,10 @@ func eclairer() -> void:
 	var env: Environment = principal.env
 	env.ambient_light_color = FOND
 	env.ambient_light_energy = FORCE_DU_FOND
-	RenderingServer.global_shader_parameter_set("penombre", PENOMBRE)
-	morceaux.regler_le_jour(interieurs.JOUR[clampi(int(principal.ambiance), 0, 2)] * (interieurs.PLUVIEUX if bool(principal.pluie) else Vector3.ONE))
+	RenderingServer.global_shader_parameter_set("penombre", Vector4(PENOMBRE.x, PENOMBRE.y, PENOMBRE.z, _brume))
+	if fonds.grand_jour:
+		RenderingServer.global_shader_parameter_set("nuit", 0.0)
+	morceaux.regler_le_jour(Vector3.ONE if fonds.grand_jour else interieurs.JOUR[clampi(int(principal.ambiance), 0, 2)] * (interieurs.PLUVIEUX if bool(principal.pluie) else Vector3.ONE))
 
 
 # --- À chaque instant -------------------------------------------------------------------------------------------------------------
@@ -401,6 +436,12 @@ func _process(delta: float) -> void:
 		return
 	var ici := joueur.global_position
 	morceaux.suivre(ici, PRES, LOIN)
+	var brume: float = AU_LARGE.get(place.get("nom", ""), PENOMBRE.w)
+	if _brume != brume:
+		_brume = move_toward(_brume, brume, delta * 0.012)
+		RenderingServer.global_shader_parameter_set("penombre", Vector4(PENOMBRE.x, PENOMBRE.y, PENOMBRE.z, _brume))
+	var clair := FORCE_DU_FOND + (AU_SOLEIL * fonds.soleil() if place.get("nom", "") == "chambre" else 0.0)
+	principal.env.ambient_light_energy = move_toward(principal.env.ambient_light_energy, clair, delta * 0.25)
 	_dans -= delta
 	if _dans > 0.0:
 		return
@@ -408,11 +449,11 @@ func _process(delta: float) -> void:
 	_situer()
 	morceaux.eclairer(ici)
 	_quoi = _sous_la_main(ici) if not occupe() and not joueur.get("assis") else []
-	royaume.regarder(place)
+	recit().regarder(place)
 
 
 func _physics_process(delta: float) -> void:
-	if not dedans() or royaume.occupe() or joueur.get("assis"):
+	if not dedans() or occupe() or joueur.get("assis"):
 		return
 	# Un filet : il ne tombe pas sous la ville. S'il chute trop longtemps, il se retrouve là où il avait pied.
 	if joueur.is_on_floor():
@@ -421,7 +462,7 @@ func _physics_process(delta: float) -> void:
 			_sur = joueur.global_position
 	else:
 		_tombe += delta
-		if _tombe > 2.6:
+		if _tombe > (RATTRAPE_AU_LARGE if place.get("nom", "") == "chambre" else RATTRAPE):
 			_tombe = 0.0
 			joueur.velocity = Vector3.ZERO
 			joueur.global_position = _sur + Vector3(0, 0.1, 0)
@@ -432,6 +473,7 @@ func _situer() -> void:
 	if p.is_empty():
 		return
 	var avant := place
+	var ancien := recit()
 	place = p
 	# Dans une galerie basse, la caméra reste sous la voûte ; dans une salle ou un regard, elle prend de la hauteur.
 	joueur.set("a_l_etroit", p["sorte"] == "galerie")
@@ -445,11 +487,13 @@ func _situer() -> void:
 			chemins[p["nom"]] = fait
 	elif not vus.has(p["nom"]) and not occupe():
 		vus[p["nom"]] = true
-		royaume.decouvrir(p)
+		recit().decouvrir(p)
 	if avant.get("nom", "") != p["nom"]:
 		if p["sorte"] != "galerie":
 			_entrevoir(p["nom"])
-		royaume.changer_de_lieu(p)
+		if recit() != ancien:
+			ancien.partir()
+		recit().changer_de_lieu(p)
 
 
 ## D'un regard ou d'une salle, on voit le début de chaque galerie qui en part.
@@ -481,13 +525,13 @@ func nom_du_lieu() -> String:
 		"regard": return String(plan()["regards"][place["nom"]]["nom"])
 		"salle": return String(textes()["lieux"][place["nom"]]["nom"])
 	var rue := String(plan()["galeries"][place["nom"]]["rue"])
-	return rue if rue.begins_with("Sous ") else "Dessous, " + rue
+	return rue if rue.begins_with("Sous ") or rue.begins_with("Ligne ") else "Dessous, " + rue
 
 
 # --- Ce qu'il a sous la main --------------------------------------------------------------------------------------------------------
 
 func _sous_la_main(ici: Vector3) -> Array:
-	var quelquun := royaume.proche(ici)
+	var quelquun: Array = recit().proche(ici)
 	if place.is_empty() or place["sorte"] == "galerie":
 		return quelquun
 	var nom := ("r_" if place["sorte"] == "regard" else "s_") + String(place["nom"])
@@ -503,7 +547,7 @@ func _sous_la_main(ici: Vector3) -> Array:
 	var points: Dictionary = Morceaux.fiches()[nom].get("points", {})
 	var ecrits: Dictionary = textes()["lieux"].get(place["nom"], {}).get("points", {})
 	for cle: String in points:
-		if not ecrits.has(cle) or not royaume.permis(place["nom"], cle):
+		if not ecrits.has(cle) or not recit().permis(place["nom"], cle):
 			continue
 		var p: Array = points[cle]
 		var q := o + Vector3(p[0], p[1], p[2])
@@ -511,7 +555,7 @@ func _sous_la_main(ici: Vector3) -> Array:
 		if e < minf(d, float(ecrits[cle].get("portee", PORTEE))):
 			d = e
 			mieux = ["point", cle, q, float(p[3])]
-	if quelquun.is_empty() or (not mieux.is_empty() and d < SOUS_LE_NEZ and d < royaume.loin_de(quelquun, ici) - 0.3):
+	if quelquun.is_empty() or (not mieux.is_empty() and d < SOUS_LE_NEZ and d < recit().loin_de(quelquun, ici) - 0.3):
 		return mieux
 	return quelquun
 
@@ -524,8 +568,8 @@ func action() -> String:
 		"echelle":
 			return "remonter" if ouvertes.has(_quoi[1]) else "pousser la plaque"
 		"point":
-			return royaume.verbe(place["nom"], _quoi[1], textes()["lieux"][place["nom"]]["points"][_quoi[1]])
-	return royaume.verbe_de(_quoi)
+			return recit().verbe(place["nom"], _quoi[1], textes()["lieux"][place["nom"]]["points"][_quoi[1]])
+	return recit().verbe_de(_quoi)
 
 
 func servir() -> bool:
@@ -536,8 +580,8 @@ func servir() -> bool:
 			_passer(_quoi[1], false)
 			return true
 		"point":
-			return royaume.examiner(place["nom"], _quoi[1], _quoi[2], _quoi[3])
-	return royaume.aborder(_quoi)
+			return recit().examiner(place["nom"], _quoi[1], _quoi[2], _quoi[3])
+	return recit().aborder(_quoi)
 
 
 ## La plaque à portée, en ville : [où, regard], ou rien.

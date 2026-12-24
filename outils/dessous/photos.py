@@ -13,9 +13,9 @@ code = open(PROJET + "/scripts/album.gd", encoding="utf-8").read()
 LIEUX = re.findall(r'"(\w+)"', code.split("const LIEUX := [")[1].split("]")[0])
 L, H, R, N = 320, 200, 128, 5
 # Où regarder dans chaque photo pour en faire un rond : le milieu et la largeur, en parts de l'image.
-ROND = {}
+ROND = {"chambre": (0.74, 0.42, 0.75), "halte": (0.62, 0.52, 0.72), "recette": (0.34, 0.50, 0.72)}
 # Les lieux trop sombres pour une petite image : de combien on les éclaire.
-CLAIR = {"necropole": 1.75, "cairn": 1.25, "casemate": 1.12, "puits": 1.1}
+CLAIR = {"necropole": 1.75, "cairn": 1.25, "casemate": 1.12, "puits": 1.1, "chambre": 1.6, "recette": 1.15, "halte": 1.1}
 
 
 def rogner(im, l, h, cx=0.5, cy=0.5, part=1.0):

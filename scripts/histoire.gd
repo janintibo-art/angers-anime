@@ -29,7 +29,9 @@ const Effets := preload("res://scripts/effets.gd")
 const Fils := preload("res://scripts/fils.gd")
 const DecorsQuetes := preload("res://scripts/decors_quetes.gd")
 const Qualite := preload("res://scripts/qualite.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Parties := preload("res://scripts/parties.gd")
+const Colombier := preload("res://scripts/colombier.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Chemin := preload("res://scripts/chemin.gd")
 const Guide := preload("res://scripts/guide.gd")
@@ -129,6 +131,8 @@ var _piece_vue := ""
 var _agite := false        # poursuite ou combat : le rappel des touches laisse la place
 var _temps := 0.0
 var _derniere_sauvegarde := 0.0
+var _ou_sauve := Vector3.ZERO      # où se tenait le roi à la dernière page, et ce qu'elle disait
+var _fond := ""
 
 var couche: CanvasLayer
 var panneau_objectif: RichTextLabel
@@ -284,6 +288,9 @@ func _demarrer() -> void:
 	if not drapeaux.has("bourse_vue"):
 		drapeaux["bourse_vue"] = true
 		annoncer(survie.bienvenue(), 7.0)
+	Parties.geste = false
+	_ou_sauve = joueur.global_position
+	_fond = Parties.fond(_etat())
 	sauvegarder()
 
 
@@ -829,10 +836,21 @@ func _poser_pnj(id: String, fiche: Dictionary, parent: Node3D, place: Vector3) -
 
 
 ## Caméra de dialogue : par-dessus l'épaule du roi, le personnage dans la moitié haute de
-## l'image, au-dessus de la boîte de texte. Le roi se tourne vers celui qui lui parle.
+## l'image, au-dessus de la boîte de texte. Le roi se tourne vers celui qui lui parle. Dans le casque, pas de caméra : le joueur
+## est le roi, et c'est lui qu'on tourne.
 func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 	if joueur.get("camera_libre"):
 		return
+	if Casque.en_ville():
+		_tourner_vers(joueur.get("corps_visuel"), n.global_position)
+		Casque.porte.faire_face(n.global_position + Vector3(0, hauteur_tete, 0))
+		return
+	if camera_dialogue == null:
+		camera_dialogue = Camera3D.new()
+		camera_dialogue.near = 0.1
+		camera_dialogue.far = 2500.0
+		camera_dialogue.fov = 52.0
+		add_child(camera_dialogue)
 	var ici := joueur.global_position
 	var dir := n.global_position - ici
 	dir.y = 0
@@ -840,12 +858,6 @@ func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 		return
 	dir = dir.normalized()
 	(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-dir.x, -dir.z)
-	if camera_dialogue == null:
-		camera_dialogue = Camera3D.new()
-		camera_dialogue.near = 0.1
-		camera_dialogue.far = 2500.0
-		camera_dialogue.fov = 52.0
-		add_child(camera_dialogue)
 	var cote := dir.cross(Vector3.UP)
 	var tete := n.global_position + Vector3(0, hauteur_tete, 0)
 	# On essaie l'épaule droite puis la gauche, et on se rapproche si un mur gêne.
@@ -979,6 +991,8 @@ func _effet(e: String) -> void:
 			survie.effet(e)
 		"royaume":
 			dessous.royaume.effet(morceaux[1])
+		"fonds":
+			dessous.fonds.effet(morceaux[1])
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
 				_epreuve_voulue = morceaux[1]
@@ -1909,7 +1923,7 @@ func _rafraichir() -> void:
 		lignes.append(ligne)
 	# Les touches sont sur une feuille à part (F1). On le rappelle tant qu'elle n'a pas été ouverte.
 	if not _agite and not Tactile.actif() and not drapeaux.has("aide_vue"):
-		lignes.append("[color=#c8c2d8]F1 : les touches[/color]")
+		lignes.append("[color=#c8c2d8]%s[/color]" % Casque.dire("F1 : les touches"))
 	panneau_objectif.text = ""
 	if titre != "" or not lignes.is_empty():
 		panneau_objectif.text = "[right]%s %s\n%s[/right]" % [Apparence.dessin("lys", 26), _en_titre(titre, 25, Apparence.OR_CLAIR), "\n".join(lignes)]
@@ -2015,14 +2029,30 @@ func fiche() -> Dictionary:
 		"sceaux": sceaux().size(), "tranquille": survie.tranquille, "version": str(ProjectSettings.get_setting("application/config/version", ""))}
 
 
+## Le joueur a-t-il fait quelque chose ici depuis la dernière page ? Trois pas, un achat, une conversation ; ouvrir un menu
+## n'est rien, et un jeu oublié sur une table non plus : il ferait une autre suite de celle qu'on joue ailleurs.
+func a_joue(etat := {}) -> bool:
+	return Parties.geste and (joueur.global_position.distance_to(_ou_sauve) > 2.0 or Parties.fond(etat if not etat.is_empty() else _etat()) != _fond)
+
+
+func _etat() -> Dictionary:
+	return {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "repliques": Repliques.etat(), "entendus": entendus}
+
+
 func sauvegarder() -> void:
 	if not pret or fichier == "":
 		return
 	_derniere_sauvegarde = _temps
-	var etat := {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
-		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "repliques": Repliques.etat(), "entendus": entendus}
-	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	var ancien := _lire_sauvegarde()
+	var etat := _etat()
+	var joue := a_joue(etat) or not ancien.has("pigeon")
+	etat["pigeon"] = Parties.suite(ancien, joue)
+	if joue:
+		Parties.geste = false
+		_ou_sauve = joueur.global_position
+		_fond = Parties.fond(etat)
+	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
 	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):
 		var p := joueur.global_position
 		etat["position"] = [snappedf(p.x, 0.01), snappedf(p.y + 0.1, 0.01), snappedf(p.z, 0.01)]
@@ -2034,4 +2064,5 @@ func sauvegarder() -> void:
 	elif ancien.has("position"):
 		etat["position"] = ancien["position"]
 		etat["lacet"] = ancien.get("lacet", 0.0)
-	Parties.ecrire(fichier, etat)
+	if Parties.ecrire(fichier, etat) and fichier == Parties.fichier(Parties.place):
+		Colombier.page_ecrite(Parties.place, etat)

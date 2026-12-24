@@ -276,20 +276,8 @@ func joueur() -> CharacterBody3D:
 	return logis.joueur
 
 
-## Une phrase criée en route : « Nom : « … » », ou le narrateur.
 func dire(r: Dictionary) -> void:
 	_crier(Repliques.tirer("nacelle/" + String(r["l"]), dessous.textes()["nacelle"][r["l"]]))
-
-
-func _crier(phrase: String) -> void:
-	if phrase == "":
-		return
-	_mots.text = phrase
-	_voile.size = Vector2(_mots.get_theme_font("font").get_string_size(phrase, HORIZONTAL_ALIGNMENT_LEFT, -1, _mots.get_theme_font_size("font_size")).x + 150.0, 62.0)
-	_voile.position = (_mots.size - _voile.size) * 0.5
-	_voile.show()
-	_reste = 1.8 + phrase.length() / 18.0
-	Sons.dire_annonce(phrase)
 
 
 func _une_fois(cle: String) -> void:

@@ -9,8 +9,11 @@ extends RefCounted
 
 enum { BASSE, MOYENNE, HAUTE, ULTRA }
 
+const Casque := preload("res://scripts/casque.gd")
 const NOMS := ["Basse", "Moyenne", "Haute", "Ultra"]
 const FICHIER := "user://qualite.cfg"
+## Le même ordinateur joue sur son écran et dans un casque : chacun garde ses réglages.
+const FICHIER_DU_CASQUE := "user://qualite_casque.cfg"
 
 ## « auto » : le rang choisi par chaque niveau. « chaud » : s'applique tout de suite ; sinon, la ville se rebâtit.
 ## « effets » : ce que chaque rang met dans reglages().
@@ -68,6 +71,9 @@ static var niveau := -1
 static var choix := {}           # option -> rang choisi à la main
 static var confort := {}         # confort -> vrai ou faux
 static var camera := {"distance": 4.5, "epaule": 0}
+## Dans le casque. « tourner » : par crans de 30 ou 45 degrés, ou en douceur ; « oeilleres » : aucune, légères, serrées, pendant qu'on
+## avance ; « hauteur » : celle des yeux du roi, ou la sienne ; « gestes » : on se bat aussi avec les bras.
+static var casque := {"tourner": 0, "oeilleres": 1, "hauteur": 0, "gestes": true}
 ## La force de chaque sorte de son, de 0 à 10 (sons.gd).
 static var sons := {"Musique": 10, "Bruits": 10, "Voix": 10}
 static var _lu := false
@@ -102,7 +108,7 @@ static func _lire() -> void:
 			elif CONFORT.has(m[0]):
 				confort[m[0]] = m[1] != "0"
 	var cfg := ConfigFile.new()
-	if cfg.load(FICHIER) != OK:
+	if cfg.load(_fichier()) != OK:
 		return
 	# Ce que dit la ligne de commande passe avant. Les options choisies à la main vont avec le niveau où on les a choisies.
 	var note := clampi(int(cfg.get_value("graphisme", "niveau", niveau)), BASSE, ULTRA)
@@ -116,6 +122,10 @@ static func _lire() -> void:
 			confort[cle] = bool(cfg.get_value("confort", cle))
 	camera["distance"] = clampf(float(cfg.get_value("camera", "distance", 4.5)), 2.5, 5.5)
 	camera["epaule"] = clampi(int(cfg.get_value("camera", "epaule", 0)), -1, 1)
+	casque["tourner"] = clampi(int(cfg.get_value("casque", "tourner", 0)), 0, 2)
+	casque["oeilleres"] = clampi(int(cfg.get_value("casque", "oeilleres", 1)), 0, 2)
+	casque["hauteur"] = clampi(int(cfg.get_value("casque", "hauteur", 0)), 0, 1)
+	casque["gestes"] = bool(cfg.get_value("casque", "gestes", true))
 	for cle in sons:
 		sons[cle] = clampi(int(cfg.get_value("sons", cle, 10)), 0, 10)
 
@@ -129,9 +139,15 @@ static func enregistrer() -> void:
 		cfg.set_value("confort", cle, confort[cle])
 	for cle in camera:
 		cfg.set_value("camera", cle, camera[cle])
+	for cle in casque:
+		cfg.set_value("casque", cle, casque[cle])
 	for cle in sons:
 		cfg.set_value("sons", cle, sons[cle])
-	cfg.save(FICHIER)
+	cfg.save(_fichier())
+
+
+static func _fichier() -> String:
+	return FICHIER_DU_CASQUE if Casque.voulu() else FICHIER
 
 
 static func changer() -> void:
@@ -164,16 +180,19 @@ static func choisir(cle: String, r: int) -> void:
 	enregistrer()
 
 
-## Un choix de confort. En VR, les effets qui font bouger l'image sont coupés d'office.
+## Un choix de confort. Dans le casque, les effets qui font bouger l'image ne se voient jamais par les yeux du roi.
 static func option(cle: String) -> bool:
+	return choisie(cle) and not (cle == "effets" and Casque.en_ville())
+
+
+## Ce choix, tel que le joueur l'a fait dans les réglages. Dans le casque, ces effets-là sont coupés tant qu'il ne les demande pas.
+static func choisie(cle: String) -> bool:
 	_lire()
-	if cle == "effets" and not confort.has(cle) and OS.has_feature("vr"):
-		return false
-	return bool(confort.get(cle, CONFORT[cle]["defaut"]))
+	return bool(confort.get(cle, CONFORT[cle]["defaut"] and not (cle == "effets" and Casque.actif())))
 
 
 static func basculer(cle: String) -> void:
-	regler_confort(cle, not option(cle))
+	regler_confort(cle, not choisie(cle))
 
 
 static func regler_confort(cle: String, oui: bool) -> void:

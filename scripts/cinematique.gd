@@ -13,6 +13,7 @@ extends Node3D
 ## quitte (pour les vérifications).
 
 const Sons := preload("res://scripts/sons.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Relief := preload("res://scripts/relief.gd")
@@ -108,7 +109,7 @@ func _ecran() -> void:
 	sous_titre.anchor_right = 1.0
 	couche.add_child(sous_titre)
 	var passer := _texte(20 if Tactile.actif() else 15)
-	passer.text = "Toucher l'écran pour passer" if Tactile.actif() else "Entrée : passer"
+	passer.text = "Toucher l'écran pour passer" if Tactile.actif() else Casque.dire("Entrée : passer")
 	passer.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	passer.anchor_right = 1.0
 	passer.anchor_bottom = 0.1
@@ -117,6 +118,7 @@ func _ecran() -> void:
 	couche.add_child(passer)
 	rideau = ColorRect.new()
 	rideau.color = Color(0.03, 0.02, 0.05, 1.0)
+	rideau.add_to_group("rideaux")
 	rideau.set_anchors_preset(Control.PRESET_FULL_RECT)
 	rideau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche.add_child(rideau)

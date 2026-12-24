@@ -61,6 +61,7 @@ func _creer_voile() -> void:
 	add_child(couche)
 	voile = ColorRect.new()
 	voile.color = Color(0.05, 0.04, 0.09, 0.0)
+	voile.add_to_group("rideaux")
 	voile.set_anchors_preset(Control.PRESET_FULL_RECT)
 	voile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	couche.add_child(voile)

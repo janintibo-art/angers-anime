@@ -1,5 +1,5 @@
-Le dessous d'Angers (v44)
-=========================
+Le dessous d'Angers (v44, et les ardoisières en v45)
+====================================================
 
 Sous la ville, trois kilomètres de galeries relient quatorze plaques d'égout et treize lieux. On descend par la plaque du
 Roi-René, près de la statue ; les autres s'ouvrent d'en dessous, puis servent de raccourcis. Un royaume de rats y tient
@@ -21,10 +21,27 @@ Qui fait quoi
   scripts/sentiers.gd       aller d'un point à un autre sous terre, pour la pelote et la carte ; album.gd : les photos des lieux
   tests/test_dessous.gd     les essais : --dessous-seul --parties=marche,passages,salles,fil,histoire --galeries=0/3
 
+Les ardoisières (v45)
+---------------------
+La Ligne du Fond part juste sous la plaque du Roi-René : la halte, puis, six kilomètres à l'est, la recette, la grande chambre et
+le vieux fond. Mêmes morceaux, même lumière et même sauvegarde que le reste ; l'histoire est à part.
+  scripts/fonds.gd          l'histoire (« L'ardoise du roi »), ce qu'on trouve et ce qu'on dit là-bas, les sept chats, l'album
+  scripts/mineurs.gd        qui se tient où, la draisine, la barque et le bassicot ; troupe.gd : ce que les deux cours partagent
+  scripts/draisine.gd       le trajet ; bassicot.gd, barque.gd : descendre, traverser ; lac.gd : l'eau
+  scripts/jeu_ardoise.gd    fendre ; jeu_fil.gd : porter la soupe sur le fil ; jeu_des_fonds.gd : la base de tous ces petits jeux
+  scripts/visage_echo.gd    le visage dans la paroi ; asaphe.gd : la trilobite ; compte.gd : l'ardoise d'Honorine
+  scripts/finale.gd         le bouchon qui tombe, le soleil qui descend ; prises.gd : les deux mains du roi
+  scripts/recit.gd          aborder, parler, regarder : ce que les deux histoires du dessous ont en commun
+  tests/test_fonds.gd       les essais : --fonds-seuls --parties=lieux,chats,machines,passages,fil,trajet,corvees,lac,plouf,livre
+Les textes sont dans textes_fonds.py, les murs dans outils/blender/ardoisieres.py, les objets dans objets_fonds.py, les bruits
+dans outils/sons/sons_des_fonds.py. Tout s'y change comme ci-dessous.
+Une marche de plus de dix centimètres arrête le roi : ardoisieres.py pose par-dessus une pente que l'on ne voit pas (rampe).
+
 Changer un texte
 ----------------
   textes_gens.py    les scènes et les conversations
   textes_lieux.py   les lieux, les choses que l'on regarde, les jetons, le journal, le narrateur
+  textes_fonds.py   les ardoisières
 puis, depuis le dossier du projet :  python3 outils/dessous/textes.py .        (écrit donnees/dessous.json)
 Une phrase de personnage a besoin de sa voix :  python3 outils/voix/fabriquer_voix.py <voix> .
 Le narrateur et le Gras n'ont pas de voix. Aucune phrase ne sert deux fois ; quand tout est dit, la chose se tait.
@@ -33,8 +50,9 @@ Changer le réseau
 -----------------
   1. reseau.py : les regards, les salles, les galeries et les rues qu'elles suivent
      python3 outils/dessous/reseau.py plan.png        vérifie que rien ne se croise, et dessine le plan
-  2. outils/blender/galeries.py (galeries et regards) et souterrains.py (les salles), puis la cuisson, morceau par morceau :
-     python3 outils/blender/dessous.py <brut> g_<nom>_0 r_<nom> s_<nom> --ech=192        (sans nom : les 87, plusieurs heures)
+  2. outils/blender/galeries.py (galeries et regards), souterrains.py (les salles) et ardoisieres.py (les ardoisières), puis la
+     cuisson, morceau par morceau :
+     python3 outils/blender/dessous.py <brut> g_<nom>_0 r_<nom> s_<nom> --ech=192        (sans nom : les 95, plusieurs heures)
      godot --headless --path . -s outils/dessous/ranger_dessous.gd -- <brut> [noms…]
   3. python3 outils/dessous/plan.py <brut>        écrit donnees/dessous_plan.json : la carte, la pelote et la place du roi
   4. les essais : marche et passages au moins
@@ -47,7 +65,7 @@ Ajouter un objet
 
 Refaire une photo du journal
 ----------------------------
-  La prendre dans le jeu (mode photo), la nommer <lieu>.jpg dans un dossier avec les quatorze autres, puis :
+  La prendre dans le jeu (mode photo), la nommer <lieu>.jpg dans un dossier avec les autres, puis :
      python3 outils/dessous/photos.py <dossier> .
 
 À savoir

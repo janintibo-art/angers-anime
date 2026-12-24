@@ -2,13 +2,14 @@ extends RefCounted
 ## Tests du dessous d'Angers (v44) : marcher dans chaque galerie, passer d'une porte à l'autre de chaque lieu, voir chaque
 ## chose, suivre le fil d'or, et vivre toute l'histoire. Appelé par test_auto.gd avec --dessous-seul ; à lancer avec
 ## « --headless --fixed-fps 60 ». --parties=marche,passages,salles,fil,histoire --galeries=0/3 : la première part sur trois
-## des galeries, ou des lieux pour « passages ».
+## des galeries, ou des lieux pour « passages ». Les ardoisières ont leurs propres tests (test_fonds.gd).
 
 const Dessous := preload("res://scripts/dessous.gd")
 const Morceaux := preload("res://scripts/morceaux.gd")
 const Interieurs := preload("res://scripts/interieurs.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Sentiers := preload("res://scripts/sentiers.gd")
+const Fonds := preload("res://scripts/fonds.gd")
 
 var t: Node             # test_auto.gd
 var h: Node3D           # l'histoire
@@ -19,6 +20,14 @@ var part := [0, 1]      # la part des lieux : laquelle, sur combien
 
 
 func lancer(p_test: Node, p_histoire: Node) -> void:
+	_preparer(p_test, p_histoire)
+	# Au bout de la ligne, rien ne l'arrête en chemin : tout y est fini.
+	d.fonds.etape = "fini"
+	d.fonds.faits.merge({"vue": 1, "soleil": 1})
+	await _jouer({"marche": _marche, "passages": _passages, "salles": _salles, "fil": _fil, "histoire": _histoire}, "dessous")
+
+
+func _preparer(p_test: Node, p_histoire: Node) -> void:
 	t = p_test
 	h = p_histoire
 	d = h.dessous
@@ -27,7 +36,10 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	Interieurs.desactive = false
 	h.survie.tranquille = true
 	galeries = Dessous.plan()["galeries"].keys()
-	var parties := {"marche": _marche, "passages": _passages, "salles": _salles, "fil": _fil, "histoire": _histoire}
+
+
+## Celles qu'on a demandées avec --parties=, ou toutes.
+func _jouer(parties: Dictionary, titre: String) -> void:
 	var voulues := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--parties="):
@@ -42,7 +54,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	for nom in parties:
 		if voulues.is_empty() or nom in voulues:
 			await (parties[nom] as Callable).call()
-			print("dessous : %s teste" % nom)
+			print("%s : %s teste" % [titre, nom])
 
 
 func _verifier(vrai: bool, mot: String) -> void:
@@ -143,33 +155,45 @@ func _marche() -> void:
 func _passages() -> void:
 	var lieux: Array = (Dessous.plan()["regards"].keys() + Dessous.plan()["salles"].keys())
 	for i in range(part[0], lieux.size(), part[1]):
-		var n: String = lieux[i]
-		var portes := []
-		for g: String in Dessous.plan()["galeries"]:
-			var f: Dictionary = Dessous.plan()["galeries"][g]
-			for bout in [[f["de"], 0.0, 1.0], [f["vers"], Dessous.longueur(g), -1.0]]:
-				if bout[0] == n:
-					portes.append([g, bout[1], bout[2]])
-		var fil := Sentiers._fil(n)
-		var dehors := 5.5 if Dessous.plan()["regards"].has(n) else 2.0
-		for a in portes:
-			for b in portes:
-				if a == b and portes.size() > 1:
-					continue
-				var points: Array = [Dessous.au_long(a[0], a[1] + a[2] * dehors)[0]]
-				var t := PackedVector3Array()
-				Sentiers._tranche(t, fil, Sentiers._porte(n, a[0]), Sentiers._porte(n, b[0]) if a != b else fil.size() - 1)
-				points += Array(t)
-				if a != b:
-					points.append(Dessous.au_long(b[0], b[1] + b[2] * dehors)[0])
-				if points.size() < 2:
-					continue
-				d.arriver_a(points[0], points[1] - points[0])
-				await _images(8)
-				var ou := await _suivre(points.slice(1), 40.0)
-				_verifier(ou == Vector3.INF, "%s, de %s a %s : coince en %s" % [n, a[0], b[0], str((joueur.global_position - Vector3(0, 700, 0)).snappedf(0.01))])
-				_verifier(absf(joueur.global_position.y - points[-1].y) < 0.6 and joueur.is_on_floor(), "%s, de %s a %s : fini a %.1f m du sol prevu" % [n, a[0], b[0], joueur.global_position.y - points[-1].y])
-		print("  %s : %d portes" % [n, portes.size()])
+		if not lieux[i] in Fonds.LIEUX:
+			await _passer_par(lieux[i])
+
+
+func _passer_par(n: String) -> void:
+	var portes := []
+	for g: String in Dessous.plan()["galeries"]:
+		var f: Dictionary = Dessous.plan()["galeries"][g]
+		for bout in [[f["de"], 0.0, 1.0], [f["vers"], Dessous.longueur(g), -1.0]]:
+			if bout[0] == n:
+				portes.append([g, bout[1], bout[2]])
+	var bout := Sentiers._fil(n).size() - 1
+	var dehors := 5.5 if Dessous.plan()["regards"].has(n) else 2.0
+	for a in portes:
+		for b in portes:
+			if a == b and portes.size() > 1:
+				continue
+			var points := PackedVector3Array([Dessous.au_long(a[0], a[1] + a[2] * dehors)[0]])
+			var de := Sentiers._porte(n, a[0])
+			Sentiers._tranche(points, n, de, Sentiers._porte(n, b[0]) if a != b else (0 if de == bout else bout))
+			if a != b:
+				points.append(Dessous.au_long(b[0], b[1] + b[2] * dehors)[0])
+			if points.size() > 1:
+				await _aller_de(points, "%s, de %s a %s" % [n, a[0], b[0]])
+	print("  %s : %d portes" % [n, portes.size()])
+
+
+## Il part du premier point et passe par tous les autres, sans se coincer ni changer d'étage.
+func _aller_de(p: PackedVector3Array, titre: String, secondes := 40.0) -> void:
+	var points := PackedVector3Array([p[0]])
+	for k in range(1, p.size()):
+		var n := maxi(ceili(p[k - 1].distance_to(p[k]) / 2.0), 1)
+		for i in n:
+			points.append(p[k - 1].lerp(p[k], (i + 1.0) / n))
+	d.arriver_a(points[0], points[1] - points[0])
+	await _images(8)
+	var ou := await _suivre(Array(points.slice(1)), secondes)
+	_verifier(ou == Vector3.INF, "%s : coince en %s" % [titre, str((joueur.global_position - Vector3(0, 700, 0)).snappedf(0.01))])
+	_verifier(absf(joueur.global_position.y - points[-1].y) < 0.6 and joueur.is_on_floor(), "%s : fini a %.1f m du sol prevu" % [titre, joueur.global_position.y - points[-1].y])
 
 
 ## Le fil d'or : il se pose sur le sol, mène aux bons endroits, et change d'étage.
@@ -232,24 +256,20 @@ func _fil() -> void:
 
 func _salles() -> void:
 	for nom: String in Dessous.plan()["salles"]:
+		if nom in Fonds.LIEUX:
+			continue
 		var points: Dictionary = Morceaux.fiches()["s_" + nom].get("points", {})
 		for cle: String in points:
-			if cle in ["axe", "taurin", "gontran"]:
-				continue                    # l'axe d'une vanne, et la place de deux habitants
-			var p: Array = points[cle]
-			var ou := Morceaux.origine("s_" + nom) + Vector3(p[0], p[1], p[2])
-			d.arriver_a(ou, Vector3(sin(p[3]), 0, cos(p[3])))
-			await _images(24)
-			var ici := joueur.global_position
-			_verifier(joueur.is_on_floor() and absf(ici.y - ou.y) < 0.45, "%s, %s : le roi est a %.2f m du point" % [nom, cle, ici.y - ou.y])
-			_verifier(Vector2(ici.x - ou.x, ici.z - ou.z).length() < 0.6, "%s, %s : repousse de %.2f m" % [nom, cle, Vector2(ici.x - ou.x, ici.z - ou.z).length()])
-			_verifier(d.place.get("nom", "") == nom, "%s, %s : se croit dans %s" % [nom, cle, d.place])
+			if not cle in ["axe", "taurin", "gontran"]:        # l'axe d'une vanne, et la place de deux habitants
+				await _se_tenir(nom, cle)
 	# Devant une chose, c'est elle qui répond ; au pied d'une échelle, c'est l'échelle, même quand quelqu'un veut parler.
 	var avant: String = d.royaume.etape
 	for etape in ["descente", "baignoire", "fini"]:
 		d.royaume.etape = etape
 		for morceau: String in Morceaux.fiches():
 			var nom := morceau.substr(2)
+			if nom in Fonds.LIEUX:
+				continue
 			var ecrits: Dictionary = Dessous.textes()["lieux"].get(nom, {}).get("points", {})
 			var points: Dictionary = {} if morceau.begins_with("g_") else Morceaux.fiches()[morceau].get("points", {})
 			for cle: String in ecrits.keys().filter(func(c: String) -> bool: return points.has(c)):
@@ -275,6 +295,18 @@ func _salles() -> void:
 		var plaque := d.regard_proche(joueur.global_position)
 		_verifier(Relief.dehors(ou) and absf(ou.y - Relief.hauteur(ou.x, ou.z)) < 0.6 and ou.distance_to(d.tampons.ou(plaque)) < 1.8, "quitte dans %s : il reprendrait en %s" % [nom, ou])
 		_verifier(plaque in d.etat()["ouvertes"], "quitte dans %s : la plaque %s resterait fermee" % [nom, plaque])
+
+
+## À ce point de cette salle, le roi a les pieds sur le sol, et rien ne le repousse.
+func _se_tenir(nom: String, cle: String) -> void:
+	var p: Array = Morceaux.fiches()["s_" + nom]["points"][cle]
+	var ou := Morceaux.origine("s_" + nom) + Vector3(p[0], p[1], p[2])
+	d.arriver_a(ou, Vector3(sin(p[3]), 0, cos(p[3])))
+	await _images(24)
+	var ici := joueur.global_position
+	_verifier(joueur.is_on_floor() and absf(ici.y - ou.y) < 0.45, "%s, %s : le roi est a %.2f m du point" % [nom, cle, ici.y - ou.y])
+	_verifier(Vector2(ici.x - ou.x, ici.z - ou.z).length() < 0.6, "%s, %s : repousse de %.2f m" % [nom, cle, Vector2(ici.x - ou.x, ici.z - ou.z).length()])
+	_verifier(d.place.get("nom", "") == nom, "%s, %s : se croit dans %s" % [nom, cle, d.place])
 
 
 # --- L'histoire, du parasol au traité --------------------------------------------------------------------------------------------

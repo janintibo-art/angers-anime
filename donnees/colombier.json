@@ -1,0 +1,174 @@
+{
+  "page": [
+    [
+      "René",
+      "Un pigeonnier ! Enfin un réseau qui fait du bruit quand il marche."
+    ],
+    [
+      "René",
+      "J'avais cent messagers. Il m'en reste un, et il picore."
+    ],
+    [
+      "Pixel",
+      "Entre, c'est petit, mais on s'habitue à l'odeur."
+    ],
+    [
+      "René",
+      "Mon royaume tient donc dans une patte de pigeon."
+    ],
+    [
+      "Pixel",
+      "T'inquiète, j'ai le sens de l'orientation. Une fois sur deux."
+    ],
+    [
+      "René",
+      "Naples, Aix, et maintenant le téléphone. J'ai toujours aimé les résidences secondaires."
+    ]
+  ],
+  "ami": [
+    [
+      "Pixel",
+      "Adresse notée. Enfin, retenue. Enfin, on verra."
+    ],
+    [
+      "René",
+      "Me voilà dans deux boîtes à la fois. Naples n'a jamais su faire cela."
+    ],
+    [
+      "Pixel",
+      "Trois dessins pareils, donc on est de la famille. C'est la loi des pigeons."
+    ],
+    [
+      "René",
+      "Enchanté, machine. Vous permettez que je règne chez vous ?"
+    ]
+  ],
+  "arrivee": [
+    [
+      "Pixel",
+      "Courrier ! Un règne, à peine froissé."
+    ],
+    [
+      "Pixel",
+      "J'ai ton règne. J'ai aussi mangé le timbre."
+    ],
+    [
+      "Pixel",
+      "Deux étages, trois portes, un chat. De rien."
+    ],
+    [
+      "Pixel",
+      "Voilà la suite. J'ai pas lu. Enfin, pas la fin."
+    ],
+    [
+      "Pixel",
+      "La partie est arrivée avant toi. Comme d'habitude."
+    ],
+    [
+      "Pixel",
+      "Ton règne pèse une miette et demie. Vexant, hein ?"
+    ],
+    [
+      "Pixel",
+      "J'suis passé par le Wi-Fi. Ça chatouille sous les ailes."
+    ],
+    [
+      "Pixel",
+      "Rien de perdu en route. À part ma dignité."
+    ],
+    [
+      "Pixel",
+      "T'avais laissé ça dans l'autre machine. T'es pas soigneux."
+    ],
+    [
+      "Pixel",
+      "Même roi, autre boîte. Il a pas grandi pendant le trajet."
+    ],
+    [
+      "Pixel",
+      "Livré. Signe là. Avec le bec, si t'en as un."
+    ],
+    [
+      "Pixel",
+      "J'ai doublé le facteur. Il était garé, mais quand même."
+    ],
+    [
+      "Pixel",
+      "Tiens, ton règne. Il s'est plaint tout le long."
+    ],
+    [
+      "Pixel",
+      "Pose tes miettes ici, reprends ton trône là. Chacun son métier."
+    ]
+  ],
+  "part": [
+    [
+      "Pixel",
+      "Euh. Y a deux suites du même règne. J'ai gardé les deux, vous réglerez ça entre vous."
+    ],
+    [
+      "René",
+      "Deux suites à mon règne ? Mes héritiers n'en ont pas trouvé une."
+    ],
+    [
+      "Pixel",
+      "Deux fois le même roi, pas la même histoire. J'ai rangé l'autre à côté."
+    ]
+  ],
+  "version": [
+    [
+      "Pixel",
+      "L'autre appareil parle une langue plus récente. Mets ce jeu-ci à jour, et je repasse."
+    ],
+    [
+      "Pixel",
+      "J'ai la partie, mais écrite dans un jeu plus neuf que toi. Fais ta mise à jour, papi."
+    ]
+  ],
+  "seul": [
+    [
+      "Pixel",
+      "J'ai crié par la fenêtre. Personne. Il est allumé, l'autre appareil ?"
+    ],
+    [
+      "Pixel",
+      "J'ai fait tout le quartier. Même le grille-pain m'a snobé."
+    ],
+    [
+      "Pixel",
+      "Toujours personne. C'est pas le même Wi-Fi, je parie."
+    ]
+  ],
+  "veille": [
+    [
+      "René",
+      "Je sors par le petit écran. Qu'on ne touche pas à mon trône."
+    ],
+    [
+      "René",
+      "Je m'absente. Si Naples appelle, je n'y suis pas."
+    ],
+    [
+      "René",
+      "On me demande ailleurs. C'est nouveau, et c'est agréable."
+    ],
+    [
+      "René",
+      "Je vous laisse la ville. Ne la salissez pas, je reviens."
+    ]
+  ],
+  "retard": [
+    [
+      "Pixel",
+      "Psst. L'autre appareil est allé plus loin que toi. J'ai la suite au pigeonnier, page Règne du livre."
+    ],
+    [
+      "Pixel",
+      "Ce règne a continué sans toi, sur l'autre appareil. Ouvre ton livre, page Règne : tout est au pigeonnier."
+    ],
+    [
+      "Pixel",
+      "Dis, t'as déjà joué la suite ailleurs. Je te l'ai mise au pigeonnier, dans le livre, page Règne."
+    ]
+  ]
+}

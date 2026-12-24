@@ -69,6 +69,14 @@ DISTRIBUTION = {
     "Le batteur": (SUPERTONIC, "M1+M4", 0.90, 1.34),
     "Le percussionniste": (SUPERTONIC, "M1+M3", 0.92, 1.28),
     "Le puits": ("upmc-medium", 1, 1.12, 0.94),
+    # Au fond des ardoisières (v45). Edmond parle du fond de sa cabane ; l'Écho, de partout à la fois.
+    "Honorine Créance": (SUPERTONIC, "F3", 1.03, 0.89),
+    "Séraphin Fendard": (SUPERTONIC, "M3+M5", 1.14, 0.84),
+    "Blondine Filin": (SUPERTONIC, "F1+F2", 0.90, 1.08),
+    "Edmond": (SUPERTONIC, "M4", 1.02, 0.90),
+    "L'Écho": (SUPERTONIC, "F4", 1.06, 0.97),
+    "Mémé Asaphe": (SUPERTONIC, "F5", 1.16, 0.83),
+    "Bielle": (SUPERTONIC, "F2+F4", 0.88, 1.33),
     "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
     "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
 }
@@ -78,7 +86,10 @@ EFFETS = {"L'imprimante": "robot", "Firmin, le souffleur": "chuchote"}
 # Filtres de ffmpeg : la gare parle dans ses haut-parleurs, et le quai lui répond ; la cave de Raymonde est sous le plancher.
 FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|170:0.22|0.12,",
            "Une voix, dans la cave": "lowpass=f=1500,aecho=0.8:0.7:55|120:0.35|0.2,",
-           "Le puits": "lowpass=f=1900,aecho=0.8:0.85:230|460|720:0.5|0.34|0.2,"}
+           "Le puits": "lowpass=f=1900,aecho=0.8:0.85:230|460|720:0.5|0.34|0.2,",
+           "Edmond": "lowpass=f=3000,aecho=0.8:0.55:18|37:0.30|0.18,",
+           "L'Écho": "aecho=0.85:0.85:210|450|760:0.42|0.26|0.15,",
+           "Mémé Asaphe": "vibrato=f=5.4:d=0.16,"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
 TAUX = 22050
@@ -165,6 +176,9 @@ def repliques(projet):
     vues += [("Pixel", t) for t in list(guide["conseils"].values()) + list(guide["recueils"].values())]
     vues += [(qui, texte) for scene in accueil["saynetes"] for qui, texte, *_ in scene]
     vues += [("René", t) for t in accueil["boutons"].values()]
+    # Le pigeonnier (scripts/page_pigeonnier.gd).
+    colombier = json.load(open(os.path.join(projet, "donnees/colombier.json"), encoding="utf-8"))
+    vues += [(qui, t) for phrases in colombier.values() for qui, t in phrases]
     # Les phrases écrites dans le code même : Sons.dire("Nom", "réplique").
     for chemin in sorted(glob.glob(os.path.join(projet, "scripts/*.gd"))):
         vues += re.findall(r'Sons\.dire\("([^"]+)", "([^"]+)"', open(chemin, encoding="utf-8").read())

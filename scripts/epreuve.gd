@@ -11,6 +11,7 @@ extends CanvasLayer
 signal finie(nom: String, reussie: bool)
 
 const Sons := preload("res://scripts/sons.gd")
+const Casque := preload("res://scripts/casque.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 
@@ -167,7 +168,7 @@ func _construire_boutons() -> void:
 	q.pressed.connect(fermer.bind(false))
 	_a_la_main(q)
 	bas.add_child(q)
-	_pied.text = "" if Tactile.actif() else ("1, 2, 3 : répondre   R : réécouter   Échap : plus tard" if sequence else "1 à 4 : choisir le dossier   Échap : plus tard")
+	_pied.text = "" if Tactile.actif() else Casque.dire("1, 2, 3 : répondre   R : réécouter   Échap : plus tard" if sequence else "1 à 4 : choisir le dossier   Échap : plus tard")
 
 
 func _a_la_main(b: Button) -> void:
@@ -276,6 +277,14 @@ func _input(event: InputEvent) -> void:
 			demontrer()
 		elif k == KEY_ESCAPE:
 			fermer(false)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventJoypadButton and event.pressed and Casque.actif():
+		# On y répond en pointant ; B dit « plus tard », comme partout.
+		match event.button_index:
+			JOY_BUTTON_RIGHT_SHOULDER:
+				demontrer()
+			JOY_BUTTON_B, JOY_BUTTON_BACK, JOY_BUTTON_START:
+				fermer(false)
 		get_viewport().set_input_as_handled()
 	elif event is InputEventJoypadButton and event.pressed:
 		match event.button_index:

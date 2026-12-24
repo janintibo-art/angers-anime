@@ -15,6 +15,8 @@ const Logo := preload("res://scripts/logo.gd")
 const Parties := preload("res://scripts/parties.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 const Archives := preload("res://scripts/archives.gd")
+const Colombier := preload("res://scripts/colombier.gd")
+const PagePigeonnier := preload("res://scripts/page_pigeonnier.gd")
 
 const TEXTES := "res://donnees/accueil.json"
 const VUES := "user://accueil.cfg"
@@ -41,6 +43,8 @@ var _bulle: PanelContainer
 var _mots: Label
 var _queue: Control
 var _rideau: ColorRect
+var _presence: HBoxContainer      # en haut à droite : les appareils amis qui sont là
+var _livraison := -100.0          # la dernière fois que Pixel a annoncé un règne
 var _qui_parle := ""
 var _saynete := []
 var _attente := 2.6
@@ -72,6 +76,7 @@ func preparer(p_principal: Node3D) -> void:
 	_scene()
 	_ecran()
 	_rafraichir()
+	_ecouter_pixel()
 	if not OS.has_feature("mobile"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	create_tween().tween_property(_rideau, "color:a", 0.0, 0.9)
@@ -181,6 +186,12 @@ func _ecran() -> void:
 	version.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	version.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_tout.add_child(version)
+	_presence = Papeterie.rangee(7)
+	_presence.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_presence.offset_right = -m.y - 16.0
+	_presence.offset_top = 12.0
+	_presence.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_tout.add_child(_presence)
 	_panneau = PanelContainer.new()
 	_panneau.add_theme_stylebox_override("panel", Apparence.parchemin(Vector2(30, 24)))
 	_panneau.anchor_bottom = 1.0
@@ -206,6 +217,7 @@ func _ecran() -> void:
 	_queue.visible = false
 	_rideau = ColorRect.new()
 	_rideau.color = Color("1d1830")
+	_rideau.add_to_group("rideaux")
 	_rideau.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_rideau.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_couche_plein().add_child(_rideau)
@@ -241,7 +253,8 @@ func _rafraichir() -> void:
 	_boutons.add_child(h)
 	if not l.is_empty():
 		h.add_child(Papeterie.large(_bouton("nouveau", "Nouveau règne", _choisir_l_allure, "couronne")))
-	h.add_child(Papeterie.large(_bouton("archives", "Archives royales", _ouvrir_les_archives, "sablier")))
+	h.add_child(Papeterie.large(_bouton("archives", "Archives", _ouvrir_les_archives, "sablier")))
+	h.add_child(Papeterie.large(_bouton("pigeonnier", "Pigeonnier", _ouvrir_le_pigeonnier, "pigeonnier")))
 	h = Papeterie.rangee(10)
 	_boutons.add_child(h)
 	for b in [["reglages", "Réglages", _regler.bind("")], ["credits", "Crédits", _regler.bind("credits")], ["abdiquer", "Abdiquer", _abdiquer]]:
@@ -329,6 +342,67 @@ func _ouvrir_les_archives() -> void:
 	a.choisi.connect(_partir)
 
 
+# --- Le pigeonnier : les autres appareils ----------------------------------------------------------------
+
+func _ouvrir_le_pigeonnier() -> void:
+	var c := Papeterie.colonne(8)
+	var p := PagePigeonnier.new()
+	p.principal = principal
+	Papeterie.plein(p)
+	c.add_child(p)
+	_ouvrir(c)
+	p.batir()
+	p.pied(_refermer)
+	p.bavarder.connect(_repondre_a_pixel)
+	p.entrer()
+	_ecouter_pixel()
+	var mot := PagePigeonnier.phrase("page")
+	_repondre_a_pixel(mot[0], mot[1])
+
+
+func _repondre_a_pixel(qui: String, texte: String) -> void:
+	if _parti:
+		return
+	_saynete.clear()
+	if texte == "":
+		_se_taire()
+	else:
+		_dire(qui, texte, "")
+
+
+func _ecouter_pixel() -> void:
+	var c: Node = Colombier.instance
+	if c and not c.arrivee.is_connected(_courrier):
+		c.arrivee.connect(_courrier)
+		c.change.connect(_ecrire_les_presents)
+	_ecrire_les_presents()
+
+
+## Un règne vient d'entrer aux archives : « Reprendre » le montre, et Pixel réclame sa miette. Une fois par livraison.
+## Une page ouverte se débrouille seule.
+func _courrier(quoi: Dictionary) -> void:
+	if _parti or _page:
+		return
+	_rafraichir()
+	if _t - _livraison > 25.0 or quoi["avis"] == "part":
+		_livraison = _t
+		var mot := PagePigeonnier.phrase({"part": "part", "version": "version"}.get(quoi["avis"], "arrivee"))
+		_repondre_a_pixel(mot[0], mot[1])
+
+
+func _ecrire_les_presents() -> void:
+	Papeterie.vider(_presence)
+	var c: Node = Colombier.instance
+	if c == null:
+		return
+	for l in c.presents():
+		var mot := Label.new()
+		Apparence.sur_l_image(mot, 19)
+		mot.text = "Le %s est là" % c.nom(l.qui)
+		_presence.add_child(mot)
+		_presence.add_child(Apparence.vignette_objet(PagePigeonnier.MACHINES.get(l.sorte, "inconnu"), 40))
+
+
 ## Un nouveau règne : à la dure, ou en pantoufles.
 func _choisir_l_allure() -> void:
 	if Parties.libre() == 0:
@@ -365,6 +439,7 @@ func _commencer(tranquille: bool) -> void:
 	var n := Parties.libre()
 	if n > 0:
 		Parties.nouveau(n, tranquille)
+		Colombier.archives_changees()
 		_partir(n)
 
 
@@ -407,6 +482,7 @@ func _partir(place: int) -> void:
 	var tw := create_tween()
 	tw.tween_property(_rideau, "color:a", 1.0, 0.45)
 	await tw.finished
+	await _attendre_pixel(place)
 	_couche.move_child(_couche_plein(), 0)
 	for n in [_tout, _panneau]:
 		(n as Control).visible = false
@@ -433,6 +509,15 @@ func _partir(place: int) -> void:
 	tw = create_tween()
 	tw.tween_property(_rideau, "color:a", 0.0, 0.6)
 	tw.tween_callback(queue_free)
+
+
+## Un appareil ami joue peut-être ce règne, ou l'a mené plus loin : on lui prend la main avant d'ouvrir. Sans ami, rien.
+func _attendre_pixel(place: int) -> void:
+	if Colombier.instance == null:
+		return
+	var mot := PagePigeonnier.patienter(_rideau)
+	await Colombier.instance.prendre_la_main(Parties.nom_secret(place))
+	mot.queue_free()
 
 
 # --- Le roi s'occupe ---------------------------------------------------------------------------------

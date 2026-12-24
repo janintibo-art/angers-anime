@@ -4,7 +4,11 @@ extends RefCounted
 ## texte à copier (le « grimoire ») et y revenir : chaque nouvel APK installé par-dessus l'ancien vide les archives.
 ##
 ## Rien ici ne connaît l'histoire : histoire.gd dit ce qu'il faut garder, l'écran-titre et le menu du roi choisissent.
+## La rubrique « pigeon » dit d'où vient cette copie (suites.gd) : c'est par elle que le pigeonnier (colombier.gd) sait
+## laquelle de deux copies est la plus avancée.
 
+const Suites := preload("res://scripts/suites.gd")
+const Carnet := preload("res://scripts/carnet.gd")
 const DOSSIER := "user://parties"
 const ANCIENNE := "user://sauvegarde.json"
 const SCHEMA := 1
@@ -13,16 +17,19 @@ const MARQUES := 3
 const IMAGE := Vector2i(480, 270)
 const ROMAINS := ["", "I", "II", "III", "IV", "V", "VI"]
 const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
-## Ce qu'une partie venue d'un grimoire a le droit de contenir.
+## Ce qu'une partie venue d'ailleurs a le droit de contenir : tout ce qu'histoire.gd enregistre, et rien d'autre.
 const RUBRIQUES := {"quetes": TYPE_DICTIONARY, "faits": TYPE_DICTIONARY, "drapeaux": TYPE_DICTIONARY, "objets": TYPE_DICTIONARY, "curiosites": TYPE_DICTIONARY,
-	"survie": TYPE_DICTIONARY, "chronique": TYPE_DICTIONARY, "guide": TYPE_DICTIONARY, "fiche": TYPE_DICTIONARY, "position": TYPE_ARRAY, "lacet": TYPE_FLOAT, "reputation": TYPE_FLOAT}
+	"survie": TYPE_DICTIONARY, "chronique": TYPE_DICTIONARY, "guide": TYPE_DICTIONARY, "gens": TYPE_DICTIONARY, "logis": TYPE_DICTIONARY, "squats": TYPE_DICTIONARY,
+	"dessous": TYPE_DICTIONARY, "repliques": TYPE_DICTIONARY, "entendus": TYPE_DICTIONARY, "pigeon": TYPE_DICTIONARY, "fiche": TYPE_DICTIONARY,
+	"position": TYPE_ARRAY, "lacet": TYPE_FLOAT, "reputation": TYPE_FLOAT}
 const EN_TETE := "RENE1:"
 
 static var place := 0          # le règne en cours, de 1 à 6 ; 0 tant qu'aucun n'est choisi
+static var geste := false      # le joueur a-t-il touché à quelque chose depuis la dernière page ? (menu_roi.gd)
 
 
-static func fichier(n: int, marque := 0) -> String:
-	return "%s/regne_%d%s.json" % [DOSSIER, n, "" if marque == 0 else "_m%d" % marque]
+static func fichier(n: int, marque := 0, ou := DOSSIER) -> String:
+	return "%s/regne_%d%s.json" % [ou, n, "" if marque == 0 else "_m%d" % marque]
 
 
 static func image(n: int, marque := 0) -> String:
@@ -80,16 +87,22 @@ static func fiche(n: int, marque := 0) -> Dictionary:
 		"argent": int((e.get("survie", {}) as Dictionary).get("argent", 0)), "tranquille": bool((e.get("survie", {}) as Dictionary).get("tranquille", false))})
 	f["place"] = n
 	f["marque"] = marque
+	f["pigeon"] = Suites.propre(e.get("pigeon"))
 	return f
 
 
-## Les règnes entamés, du plus récent au plus ancien.
+## Les règnes entamés, du plus récent au plus ancien. « autre_suite » : la place du règne dont celui-ci est une autre suite
+## (il s'est joué sur deux appareils à la fois), ou -1 si ce règne-là n'est plus ici.
 static func lister() -> Array:
 	var l := []
+	var places := {}
 	for n in range(1, PLACES + 1):
 		var f := fiche(n)
 		if not f.is_empty():
 			l.append(f)
+			places[f["pigeon"].get("id", "")] = n
+	for f in l:
+		f["autre_suite"] = int(places.get(f["pigeon"]["de"], -1)) if f["pigeon"].has("de") else 0
 	l.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return float(a["date"]) > float(b["date"]))
 	return l
 
@@ -104,19 +117,28 @@ static func libre() -> int:
 ## Ouvre un règne à cette place ; `tranquille` : sans faim ni fatigue. Ce qui s'y trouvait est effacé.
 static func nouveau(n: int, tranquille: bool) -> void:
 	effacer(n)
-	ecrire(fichier(n), {"schema": SCHEMA, "survie": {"tranquille": tranquille},
+	ecrire(fichier(n), {"schema": SCHEMA, "survie": {"tranquille": tranquille}, "pigeon": Suites.neuve(Carnet.du_jeu().moi),
 		"fiche": {"date": int(Time.get_unix_time_from_system()), "surnom": "le Fraîchement Réveillé", "lieu": "Au pied de sa statue", "tranquille": tranquille}})
 
 
 static func effacer(n: int, marque := -1) -> void:
+	if marque < 0:
+		var p := Suites.propre(lire(fichier(n)).get("pigeon"))
+		if not p.is_empty():
+			Carnet.du_jeu().effacer(p["id"])      # un ami qui l'a encore ne le ramènera pas tout seul
 	for m in range(0, MARQUES + 1):
 		if marque < 0 or m == marque:
 			effacer_fichier(fichier(n, m))
 
 
-static func _copier(de: String, vers: String) -> bool:
+## `apres` : la partie dont cette copie prend la suite.
+static func _copier(de: String, vers: String, apres := {}) -> bool:
 	var e := lire(de)
-	if e.is_empty() or not ecrire(vers, e):
+	if e.is_empty():
+		return false
+	if not apres.is_empty():
+		e["pigeon"] = suite(apres, true)
+	if not ecrire(vers, e):
 		return false
 	var im := de.get_basename() + ".jpg"
 	if FileAccess.file_exists(im):
@@ -126,12 +148,56 @@ static func _copier(de: String, vers: String) -> bool:
 
 ## Pose un marque-page à l'endroit où en est ce règne.
 static func marquer(n: int, marque: int) -> bool:
-	return _copier(fichier(n), fichier(n, marque))
+	if not _copier(fichier(n), fichier(n, marque)):
+		return false
+	var e := lire(fichier(n))
+	e["pigeon"] = suite(e, true)
+	return ecrire(fichier(n), e)
 
 
-## Le règne reprend à ce marque-page. La partie quittée reste dans la copie de secours.
+## Le règne reprend à ce marque-page. La partie quittée reste dans la copie de secours. Revenir en arrière est aussi une
+## façon d'avancer : pour les autres appareils, c'est la page d'après.
 static func revenir(n: int, marque: int) -> bool:
-	return _copier(fichier(n, marque), fichier(n))
+	return _copier(fichier(n, marque), fichier(n), lire(fichier(n)))
+
+
+## Ce qu'il faut écrire dans la rubrique « pigeon » : la même suite, avec une page de plus si l'on y a joué.
+static func suite(avant: Dictionary, joue: bool) -> Dictionary:
+	var moi: String = Carnet.du_jeu().moi
+	var p := Suites.propre(avant.get("pigeon"))
+	if p.is_empty():
+		return Suites.neuve(moi)
+	return Suites.avancer(p, moi) if joue else p
+
+
+## Ce que contient une partie, en seize lettres, sans le temps qui passe : ni les pas, ni la faim, ni les conseils déjà lus.
+## Deux pages de même fond se valent ; si un appareil n'a fait que flâner, sa suite ne vaut pas d'être mise à part.
+const POIDS := ["quetes", "faits", "objets", "curiosites", "reputation", "survie", "chronique", "logis", "squats", "dessous"]
+const PLUMES := {"survie": ["faim", "energie"], "chronique": ["duree", "metres", "assis", "chutes"], "logis": ["repas"]}
+
+
+static func fond(e: Dictionary) -> String:
+	var f := {}
+	for r in POIDS:
+		f[r] = e.get(r)
+	f = JSON.parse_string(JSON.stringify(f))      # une copie, avec les nombres qu'aurait une partie relue
+	for r in PLUMES:
+		if f[r] is Dictionary:
+			for q in PLUMES[r]:
+				(f[r] as Dictionary).erase(q)
+	var maisons: Variant = (f["squats"] as Dictionary).get("maisons") if f["squats"] is Dictionary else null
+	if maisons is Dictionary:
+		for id in (maisons as Dictionary).keys():             # passer devant une maison ne compte pas
+			if maisons[id] is Dictionary:
+				(maisons[id] as Dictionary).erase("vu")
+				if (maisons[id] as Dictionary).values().all(func(v: Variant) -> bool: return not v):
+					maisons.erase(id)
+	return JSON.stringify(f, "", true).sha256_text().left(16)
+
+
+## Le nom secret du règne rangé à cette place.
+static func nom_secret(n: int) -> String:
+	return String(Suites.propre(lire(fichier(n)).get("pigeon")).get("id", "")) if n > 0 else ""
 
 
 # --- Les images -----------------------------------------------------------------------------------
@@ -168,7 +234,7 @@ static func en_texte(n: int) -> String:
 	return EN_TETE + Marshalls.raw_to_base64(JSON.stringify(e).to_utf8_buffer().compress(FileAccess.COMPRESSION_DEFLATE))
 
 
-## Ce que contient un grimoire ; rien si ce n'en est pas un. Seules les rubriques connues passent.
+## Ce que contient un grimoire ; rien si ce n'en est pas un.
 static func dechiffrer(texte: String) -> Dictionary:
 	var t := texte.strip_edges().replace("\n", "").replace("\r", "").replace(" ", "")
 	if not t.begins_with(EN_TETE) or t.length() > 200000:
@@ -177,8 +243,12 @@ static func dechiffrer(texte: String) -> Dictionary:
 	if octets.is_empty():
 		return {}
 	var brut := octets.decompress_dynamic(1 << 20, FileAccess.COMPRESSION_DEFLATE)
-	var lu: Variant = JSON.parse_string(brut.get_string_from_utf8()) if not brut.is_empty() else null
-	if not (lu is Dictionary) or int(lu.get("schema", 0)) != SCHEMA:
+	return filtrer(JSON.parse_string(brut.get_string_from_utf8()) if not brut.is_empty() else null)
+
+
+## Une partie venue d'ailleurs : seules les rubriques connues passent. Vide si ce n'est pas une partie.
+static func filtrer(lu: Variant) -> Dictionary:
+	if not (lu is Dictionary) or not (lu.get("schema") is float) or int(lu["schema"]) != SCHEMA:
 		return {}
 	var e := {"schema": SCHEMA}
 	for r in RUBRIQUES:
@@ -196,6 +266,12 @@ static func rapatrier(texte: String) -> int:
 	if e.is_empty() or n == 0:
 		return 0
 	effacer(n)
+	# Le même règne est déjà ici ? Alors c'en est une copie, qui vivra sa propre vie.
+	var p := Suites.propre(e.get("pigeon"))
+	if p.is_empty() or range(1, PLACES + 1).any(func(k: int) -> bool: return nom_secret(k) == p["id"]):
+		p = Suites.neuve(Carnet.du_jeu().moi)
+	e["pigeon"] = p
+	Carnet.du_jeu().rappeler(p["id"])
 	return n if ecrire(fichier(n), e) else 0
 
 

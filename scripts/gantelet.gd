@@ -9,11 +9,13 @@ const DOIGTS := ["Index", "Middle", "Ring", "Pinky"]
 const PENCHE := 0.45
 ## La manche est coupée avant le coude, qui se verrait en baissant les yeux.
 const MANCHE := 0.74
+const DOUBLURE := Color("6e2433")
 ## De combien se plie chaque phalange, doigt ouvert puis fermé (radians).
 const PLIS := [[0.16, 1.15], [0.20, 1.45], [0.12, 1.00]]
 
 var cote := "Right"
 var _sk: Skeleton3D
+var _paume: BoneAttachment3D
 var _doigts := {}          # nom du doigt -> [[os, repos, axe] × 3]
 var _ferme := {"Index": -1.0, "Middle": -1.0, "Ring": -1.0, "Pinky": -1.0, "Thumb": -1.0}
 
@@ -127,7 +129,7 @@ func _decouper(mi: MeshInstance3D) -> void:
 	var m := ArrayMesh.new()
 	var huit := Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS if par == 8 else 0
 	m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, _garder(tout, liste, faces), [], {}, huit)
-	# Un fond sombre ferme la manche : chaque bord libre rejoint le milieu de la coupe.
+	# Une doublure ferme la manche : chaque bord libre rejoint le milieu de la coupe, plus sombre, comme s'il était loin.
 	if not coupe.is_empty():
 		var tour := PackedInt32Array()
 		var milieu := Vector3.ZERO
@@ -139,6 +141,11 @@ func _decouper(mi: MeshInstance3D) -> void:
 		tour.append(tour[0])
 		var fond := _garder(tout, tour, eventail)
 		fond[Mesh.ARRAY_VERTEX][tour.size() - 1] = milieu
+		var ombre := PackedColorArray()
+		ombre.resize(tour.size())
+		ombre.fill(DOUBLURE.srgb_to_linear())
+		ombre[tour.size() - 1] = Color(0.012, 0.004, 0.006)
+		fond[Mesh.ARRAY_COLOR] = ombre
 		m.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, fond, [], {}, huit)
 	var matiere := mi.get_surface_override_material(0)
 	mi.mesh = m
@@ -146,7 +153,7 @@ func _decouper(mi: MeshInstance3D) -> void:
 	if m.get_surface_count() > 1:
 		var sombre := StandardMaterial3D.new()
 		sombre.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		sombre.albedo_color = Color(0.13, 0.04, 0.05)
+		sombre.vertex_color_use_as_albedo = true
 		mi.set_surface_override_material(1, sombre)
 
 
@@ -168,6 +175,15 @@ static func _garder(tout: Array, liste: PackedInt32Array, faces: PackedInt32Arra
 				pris[i * n + k] = source[liste[i] * n + k]
 		res[genre] = pris
 	return res
+
+
+## Là où s'accroche ce qu'elle tient, dans le repère de l'os de la main du roi : les places de son modèle valent ici aussi.
+func dans_la_paume() -> Node3D:
+	if _paume == null:
+		_paume = BoneAttachment3D.new()
+		_paume.bone_name = NOM_OS % [cote, "Hand"]
+		_sk.add_child(_paume)
+	return _paume
 
 
 ## `gachette` et `poignee`, de 0 (main ouverte) à 1 (poing fermé).

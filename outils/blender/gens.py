@@ -95,6 +95,13 @@ GENS = {
                    semelle=0x1E1A22, buste=0.8, ventre=0.5, carrure=0.8, jambes_larges=0.4, iris=0x3A7A5A, oeil=[0.27, 0.24, 0.02, 0.42], teint=[0.7, 0.3, 0.8, 0], cils=0.7, levres=0xB8483A, humeur="gaie"),
     "taurin": dict(peau=0xE8B890, haut=0xEFE6D2, bas=0xE6DABF, cheveux=0xF2F0EC, sourcils=0xD8D4CC, coupe="chauve", chapeau="phrygien", accent=0xC0342C, accent2=0xE8B84A, sorte_col="sans", jupe=True, ourlet=0.34, plis=12, evase=0.5, echarpe=0xA83A2E,
                    collants=0xE8B890, chaussure=0x8A5A32, semelle=0x5A3A22, barbe=0.26, moustache=True, canne=0x8A5A32, ample=0.8, carrure=0.3, iris=0x5A7A9A, oeil=[0.25, 0.23, -0.06, 0.42], teint=[0.4, 1.0, 0, 0]),
+    # Au fond des ardoisières : celle qui compte, celui qui fend, celle qui marche sur le vide.
+    "honorine": dict(peau=0xF5D2B4, haut=0x3C4668, bas=0x3C4668, cheveux=0x8C8794, coupe="chignon", frange="raie", craie=0xF6F2E4, montures=0xC8302E, sorte_col="chemise", col=0xF6F1E4, manteau=0x3C4668, manteau_bas=0.50, jupe=True, ourlet=0.30, plis=10, evase=0.55,
+                     livres=[0x7A2A34], manchettes=0x1E1A22, collants=0x4A4454, chaussure=0x2A2430, buste=0.4, carrure=0.1, ventre=0.2, iris=0x5A6E94, oeil=[0.24, 0.19, 0.08, 0.41], teint=[0.1, 0.9, 0, 0], levres=0xA83A44, cils=0.5, humeur="severe", taille=0.96),
+    "seraphin": dict(peau=0xE8B890, haut=0xF0EADA, bas=0x5A5F6E, cheveux=0xB8B2A8, sourcils=0x8A8278, coupe="court", chapeau="casquette", accent=0x4A5672, accent2=0x33405E, tablier=0x6B4A32, sorte_col="chemise", col=0xE6DCC6, bacchantes=True, chiffons=[0xB8433A, 0xE8D9B8, 0x4E6A9A, 0x9A7A4A],
+                   chaussure=0xA8743E, semelle=0x7A5230, ventre=0.4, carrure=1.0, iris=0x5A6A7A, oeil=[0.23, 0.17, -0.07, 0.41], teint=[0.3, 1.0, 0, 0.4], humeur="las", taille=1.03),
+    "blondine": dict(peau=0xF2C4A4, haut=0xF6F1E4, bas=0x3E6A94, cheveux=0xF0CC6A, coupe="queue", frange="meches", chapeau="casque_lampe", accent=0xE8663C, accent2=0xF6F4EE, motif=[1, 1.3, 0, 1], motif_a=0x3E6A94, manches_courtes=True, corde=0xD2B27C, perche_du_fil=0xF6EFDC, short=True, hauteur_chaussette=0.14, chaussette=0xF6F1E4,
+                     chaussure=0xD2B27C, semelle=0xB08E5A, buste=0.6, carrure=0.2, iris=0x3A8AAA, oeil=[0.29, 0.31, 0.07, 0.43], teint=[0.5, 0, 0.9, 0.2], cils=0.8, humeur="gaie", taille=0.98),
     "celestin": dict(peau=0xF2C4A4, haut=0xF4F1E8, bas=0x4A3A44, cheveux=0x9A8A84, coupe="court", chapeau="beret", accent=0x26324E, tablier=0x7A4A2E, sorte_col="chemise", col=0xF4F1E8, bacchantes=True, bouteille=0x2E5A3A, tastevin=0xD8DEE8, ventre=1.2, carrure=0.9,
                      chaussure=0x3A2A22, semelle=0x1E1A22, iris=0x6A4A2A, oeil=[0.24, 0.20, -0.03, 0.42], teint=[1.0, 0.5, 0.4, 0.3], humeur="gaie"),
 }
