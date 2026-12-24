@@ -110,8 +110,8 @@ var _vitesse_y := 0.0
 var _dedans := ""
 var _parole := false
 var _a_dire := []                                          # répliques d'une annonce, à dire à la suite
-var _index := {}                                           # habitant -> { marque : [début, durée] }, en centièmes de seconde
-var _bandes := {}                                          # habitant -> sa bande, la dernière servie à la fin
+var _index := {}                                           # habitant -> { marque : [début, durée(, bande)] }, en centièmes de seconde
+var _bandes := {}                                          # habitant (ou habitant_2…) -> sa bande, la dernière servie à la fin
 var _disque := ""                                           # celui que le roi a choisi chez Barnabé
 var _sans_musique := false
 var _sous_terre := 0.0                                      # depuis combien de temps on est dessous
@@ -461,14 +461,16 @@ func _dire_sur_bande(qui: String, texte: String) -> bool:
 	var ou: Variant = (_index.get(qui, {}) as Dictionary).get(Repliques.marque(texte))
 	if ou == null:
 		return false
-	var bande: AudioStream = _bandes.get(qui)
-	_bandes.erase(qui)
+	# Ce qu'un habitant a appris à dire depuis sa première bande est sur une bande de plus : <habitant>_2.ogg, puis _3…
+	var nom := qui if (ou as Array).size() < 3 else "%s_%d" % [qui, int(ou[2])]
+	var bande: AudioStream = _bandes.get(nom)
+	_bandes.erase(nom)
 	if bande == null:
-		bande = load("res://sons/gens/%s.ogg" % qui) as AudioStream
+		bande = load("res://sons/gens/%s.ogg" % nom) as AudioStream
 		if bande == null:
 			return false
 		_oublier_une_bande()
-	_bandes[qui] = bande
+	_bandes[nom] = bande
 	_voix.stream = bande
 	_voix.pitch_scale = 1.0
 	_voix.volume_db = 0.0

@@ -117,9 +117,10 @@ def une_bande(travail):
     if _modele is None:
         from faster_whisper import WhisperModel
         _modele = WhisperModel(dossier, device="cpu", compute_type="int8", cpu_threads=1)
-    piste = lire(os.path.join(projet, "sons/gens", qui + ".ogg"))
+    # Un rang finit par le numéro de sa bande quand ce n'est pas la première (fabriquer_gens.py --ajouter).
+    pistes = {k: lire(os.path.join(projet, "sons/gens", qui + ("_%d" % k if k > 1 else "") + ".ogg")) for k in {(e + [1])[2] for e in rangs}}
     blanc = np.zeros(int(0.7 * TAUX), np.float32)
-    sons = [piste[d * TAUX // 100:(d + n) * TAUX // 100] for d, n in rangs]
+    sons = [pistes[(e + [1])[2]][e[0] * TAUX // 100:(e[0] + e[1]) * TAUX // 100] for e in rangs]
     r, k = [], 0
     while k < len(textes):
         n, duree = k, 0.0

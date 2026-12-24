@@ -1,0 +1,191 @@
+{
+ "_": "La pêche à la ligne (scripts/peche.gd). « prises » : ce qui mord au bord de l'eau, avec sa chance, sa vigueur (0 une chose, 1 un monstre) et son modèle (outils/blender/coins.py). « quete » : ce que le roi sort du Louet pour Pierre, dans l'ordre. « carnet » : la fiche « Le carnet de pêche » du livre du roi (scripts/page_quetes.gd) : une étape par état de la quête, un indice par prise jamais vue.",
+ "quete": [
+  "botte",
+  "chaise",
+  "silure"
+ ],
+ "prises": {
+  "ablette": {
+   "chance": 30,
+   "vigueur": 0.22,
+   "modele": "poisson",
+   "taille": 0.65,
+   "une": true
+  },
+  "gardon": {
+   "chance": 26,
+   "vigueur": 0.38,
+   "modele": "poisson",
+   "taille": 0.95
+  },
+  "perche": {
+   "chance": 16,
+   "vigueur": 0.52,
+   "modele": "poisson",
+   "taille": 1.2,
+   "une": true
+  },
+  "sandre": {
+   "chance": 8,
+   "vigueur": 0.68,
+   "modele": "brochet",
+   "taille": 0.85,
+   "large": 1.0
+  },
+  "brochet": {
+   "chance": 4,
+   "vigueur": 0.88,
+   "modele": "brochet",
+   "taille": 1.25,
+   "large": 1.6
+  },
+  "botte": {
+   "chance": 8,
+   "vigueur": 0.0,
+   "modele": "botte",
+   "taille": 1.0,
+   "une": true
+  },
+  "chaise": {
+   "chance": 0,
+   "vigueur": 0.0,
+   "modele": "chaise",
+   "taille": 1.0,
+   "nom": "chaise de jardin",
+   "une": true
+  },
+  "silure": {
+   "chance": 0,
+   "vigueur": 0.9,
+   "modele": "silure",
+   "taille": 1.0,
+   "nom": "silure"
+  }
+ },
+ "consignes": {
+  "lancer": [
+   "E : lancer    Échap : ranger la canne",
+   "Touchez l'écran pour lancer"
+  ],
+  "attente": [
+   "Attendez la touche…    Échap : ranger la canne",
+   "Attendez la touche…"
+  ],
+  "touche": [
+   "E : ferrer !",
+   "Touchez pour ferrer !"
+  ],
+  "souffle": [
+   "Il souffle : gardez E enfoncé pour mouliner",
+   "Il souffle : gardez le doigt posé pour mouliner"
+  ],
+  "tire": [
+   "Il tire : lâchez E, rendez du fil !",
+   "Il tire : levez le doigt, rendez du fil !"
+  ],
+  "lourd": [
+   "C'est lourd : moulinez (E), soufflez, moulinez",
+   "C'est lourd : moulinez, soufflez, moulinez"
+  ],
+  "montre": [
+   "E : continuer",
+   "Touchez pour continuer"
+  ]
+ },
+ "titres": {
+  "lancer": "Lancez !",
+  "attente": "Patience…",
+  "touche": "ÇA MORD !",
+  "casse": "Cassé !",
+  "echappe": "Décroché !",
+  "ranger": "Ranger la canne",
+  "tire": "IL TIRE !"
+ },
+ "dits": {
+  "debut_quete": [
+   "Franky vous prête Bernadette. Le pliant libre vous attend, au bord de l'eau."
+  ],
+  "trop_tot": [
+   "Vous relevez la ligne trop tôt. Le bouchon vous regarde, déçu.",
+   "Patience. Même un roi attend son tour.",
+   "Rien au bout. Le poisson n'était pas encore au courant.",
+   "Trop tôt : là-dessous, on n'avait pas fini de délibérer."
+  ],
+  "trop_tard": [
+   "Trop tard. Il a goûté, il a jugé, il est reparti.",
+   "Le poisson a eu le temps de finir son repas, et de dire merci.",
+   "Raté. Là-dessous, quelqu'un rit.",
+   "Il a mordu, attendu, puis perdu patience. Un comble."
+  ],
+  "casse": [
+   "Le fil a cassé. Quand il tire, il faut lui rendre du fil.",
+   "Clac. Bernadette n'y est pour rien : elle vous avait prévenu.",
+   "Cassé. Tirer moins fort, régner plus doux.",
+   "Le fil lâche. Le poisson emporte l'hameçon, et une anecdote."
+  ],
+  "echappe": [
+   "Décroché. Il fallait mouliner pendant qu'il soufflait.",
+   "Il s'est décroché. Il racontera cela à ses enfants.",
+   "Parti. Vous lui avez laissé trop de fil, et trop d'espoir.",
+   "Plus rien au bout. Il a rendu l'hameçon, c'est déjà poli."
+  ],
+  "plein": [
+   "Votre sac est trop lourd : la prise retourne à l'eau, soulagée.",
+   "Plus de place dans le sac. Vous relâchez la prise, avec les honneurs."
+  ],
+  "pas_d_eau": [
+   "Il faut de l'eau. Même Bernadette en convient.",
+   "Pêcher ici ? Le trottoir ne mord pas.",
+   "Pas d'eau, pas de poisson. C'est une vieille loi, et elle tient.",
+   "Bernadette pointe vers la rivière. Elle a raison."
+  ],
+  "pas_la_canne": [
+   "Franky a repris Bernadette, le temps que Pierre retrouve son slip. Rendez-le-lui d'abord."
+  ],
+  "coin_vide": [
+   "Le coin se vide : les poissons se sont passé le mot. Changez de rive.",
+   "Ici, on vous connaît, maintenant. Allez pêcher plus loin."
+  ],
+  "chaise": [
+   "La chaise de jardin sèche déjà sur la berge, à côté du mât. Le Louet n'a pas fini de vider ses poches."
+  ],
+  "silure": [
+   "Le silure repart, plus léger. Le slip de Pierre est dans votre sac : rendez-le-lui, il est assis à trois pas."
+  ],
+  "cadeau": [
+   "Le slip monte au mât : le port de la Fontenelle a son drapeau. Et Bernadette est à vous : au bord de l'eau, où que ce soit, vous pouvez pêcher."
+  ],
+  "ranger": [
+   "Vous rangez Bernadette."
+  ]
+ },
+ "carnet": {
+  "intro": "Tout ce qui mord au bord de l'eau, et ce qui ne mord pas mais vient quand même. Un seul bouton : lancer, attendre la touche, ferrer, mouliner quand la prise souffle, rendre du fil quand elle tire.",
+  "etapes": [
+   "On raconte qu'au port de la Fontenelle, à Mûrs-Érigné, un pêcheur a perdu quelque chose de très personnel. Il s'appelle Pierre.",
+   "Franky vous a prêté Bernadette, sa canne. Asseyez-vous sur le pliant libre, entre Pierre et lui, et pêchez : le slip est quelque part au fond.",
+   "Le slip de Pierre est dans votre sac. Rendez-le-lui : il est toujours assis au port, et il a froid.",
+   "Le slip de Pierre flotte au mât du port, et Bernadette est à vous. Pêchez où vous voulez : il suffit que l'eau soit à portée de lancer."
+  ],
+  "inconnue": "Jamais vu",
+  "fois": [
+   "Pris une fois",
+   "Pris {n} fois"
+  ],
+  "pris": {
+   "chaise": "Elle sèche sur la berge du port",
+   "silure": "Relâché, plus léger d'un slip"
+  },
+  "indices": {
+   "ablette": "Minuscule. Mord à tout.",
+   "gardon": "Argenté, l'œil rouge.",
+   "perche": "Rayée, avec des piquants.",
+   "sandre": "Long, l'œil qui brille.",
+   "brochet": "Toutes ses dents. Tire fort.",
+   "botte": "Ne nage pas. Se porte au pied.",
+   "chaise": "Quatre pieds, aucune nageoire.",
+   "silure": "Le gros dont le port parle bas."
+  }
+ }
+}

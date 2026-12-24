@@ -5,7 +5,12 @@ Des milliers de petits fichiers pèseraient trop lourd : chaque habitant a toute
 bande, séparées par un court silence, et sons/gens/index.json dit où commence et combien dure chacune (en centièmes de
 seconde, rangées par empreinte de la phrase, comme dans outils/gens/compiler.py).
 
-    python3 outils/voix/fabriquer_gens.py <dossier des modèles> <cache> [--sans-bande] [id…]
+    python3 outils/voix/fabriquer_gens.py <dossier des modèles> <cache> [--sans-bande] [--ajouter] [id…]
+
+Avec --ajouter, les bandes déjà faites ne bougent pas (elles pèsent lourd, et le dépôt les a déjà) : ce qu'un habitant dit
+de nouveau va dans une bande de plus, sons/gens/<id>_2.ogg, puis _3… et son index porte alors le numéro de la bande en
+troisième place. Quelqu'un qui n'a pas encore de bande en reçoit une entière. Pour refaire quelqu'un d'un seul tenant,
+effacer ses bandes avant, ou lancer sans --ajouter (tout le monde est alors refait, et les bandes en plus sont à effacer).
 
 Le cache garde chaque réplique déjà faite : on n'attend que pour les phrases nouvelles ou changées. essais_gens.json
 note les phrases qu'il a fallu tirer autrement (reconnaissance vocale : outils/voix/ecouter_voix.py --gens).
@@ -94,8 +99,10 @@ def toutes(gens):
     return dits
 
 
-def bande(cache, qui, textes, essais):
-    """Colle les répliques d'une personne ; rend son index {empreinte: [début, durée]} en centièmes de seconde."""
+def bande(cache, qui, textes, essais, numero=1):
+    """Colle les répliques d'une personne ; rend son index {empreinte: [début, durée]} en centièmes de seconde.
+
+    Une bande de plus (numero > 1) s'appelle <id>_<numero>.ogg, et ses entrées finissent par ce numéro."""
     vide = np.zeros(int(SILENCE * TAUX), np.int16)
     morceaux, index, n = [vide[:int(0.1 * TAUX)]], {}, int(0.1 * TAUX)
     for t in textes:
@@ -103,10 +110,10 @@ def bande(cache, qui, textes, essais):
         f = min(len(x), int(0.012 * TAUX))
         x[:f] = x[:f] * np.linspace(0, 1, f)
         x[-f:] = x[-f:] * np.linspace(1, 0, f)
-        index[compiler.empreinte(t)] = [round(n / TAUX * 100), round(len(x) / TAUX * 100)]
+        index[compiler.empreinte(t)] = [round(n / TAUX * 100), round(len(x) / TAUX * 100)] + ([numero] if numero > 1 else [])
         morceaux += [x, vide]
         n += len(x) + len(vide)
-    sortie = os.path.join(PROJET, "sons", "gens", qui + ".ogg")
+    sortie = os.path.join(PROJET, "sons", "gens", qui + ("_%d" % numero if numero > 1 else "") + ".ogg")
     os.makedirs(os.path.dirname(sortie), exist_ok=True)
     subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-f", "s16le", "-ar", str(TAUX), "-ac", "1", "-i", "-", "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact"]
                    + FINESSE + [sortie], input=np.concatenate(morceaux).tobytes(), check=True)
@@ -142,17 +149,27 @@ def main():
         return
     chemin = os.path.join(PROJET, "sons", "gens", "index.json")
     index = json.load(open(chemin, encoding="utf-8")) if os.path.exists(chemin) else {}
+    ajouter = "--ajouter" in sys.argv
     with ProcessPoolExecutor(4) as equipe:
-        faits = {q: equipe.submit(bande, cache, q, v, essais) for q, v in dits.items()}
-        for q, f in faits.items():
-            index[q] = f.result()
+        faits = {}
+        for q, v in dits.items():
+            deja = index.get(q, {}) if ajouter and os.path.exists(os.path.join(PROJET, "sons", "gens", q + ".ogg")) else {}
+            if deja:
+                # Ses bandes restent telles quelles : seul ce qu'il n'a encore jamais dit en reçoit une nouvelle.
+                v = [t for t in v if compiler.empreinte(t) not in deja]
+                if not v:
+                    continue
+            faits[q] = (deja, equipe.submit(bande, cache, q, v, essais, 1 + max([1] + [e[2] for e in deja.values() if len(e) > 2]) if deja else 1))
+        for q, (deja, f) in faits.items():
+            index[q] = {**deja, **f.result()}
     index = {q: index[q] for q in sorted(index) if q in gens}
     with open(chemin, "w", encoding="utf-8") as f:
         json.dump(index, f, separators=(",", ":"))
         f.write("\n")
-    poids = sum(os.path.getsize(os.path.join(PROJET, "sons", "gens", q + ".ogg")) for q in index)
-    duree = sum(d for v in index.values() for _, d in v.values()) / 100
-    print("%d bandes, %d répliques, %d min de voix, %.1f Mo" % (len(index), sum(len(v) for v in index.values()), duree // 60, poids / 1e6))
+    noms = {q + ("_%d" % e[2] if len(e) > 2 else "") for q, v in index.items() for e in v.values()}
+    poids = sum(os.path.getsize(os.path.join(PROJET, "sons", "gens", n + ".ogg")) for n in noms)
+    duree = sum(e[1] for v in index.values() for e in v.values()) / 100
+    print("%d bandes, %d répliques, %d min de voix, %.1f Mo" % (len(noms), sum(len(v) for v in index.values()), duree // 60, poids / 1e6))
 
 
 if __name__ == "__main__":

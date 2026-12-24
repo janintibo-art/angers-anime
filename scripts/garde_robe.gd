@@ -52,8 +52,9 @@ static func habiller(modele: Node3D, articles: Array) -> void:
 
 
 static func place_de(id: String) -> String:
-	return {"casquette": "tete", "couronne_galette": "tete", "couronne_fleurs": "tete", "casquette_second": "tete", "lunettes": "yeux", "moustache": "visage",
-		"nez_rouge": "visage", "echarpe": "cou", "pancarte": "cou", "manteau_paix": "cou", "bouee": "taille", "cabas": "bras"}.get(id, "")
+	return {"casquette": "tete", "couronne_galette": "tete", "couronne_fleurs": "tete", "casquette_second": "tete", "bob": "tete", "lunettes": "yeux",
+		"moustache": "visage", "nez_rouge": "visage", "barbe": "visage", "echarpe": "cou", "pancarte": "cou", "manteau_paix": "cou", "bouee": "taille",
+		"cabas": "bras"}.get(id, "")
 
 
 static func _piece(id: String) -> MeshInstance3D:
@@ -62,6 +63,8 @@ static func _piece(id: String) -> MeshInstance3D:
 		match id:
 			"casquette": _casquette(t)
 			"casquette_second": _casquette_second(t)
+			"bob": _bob(t)
+			"barbe": _barbe(t)
 			"manteau_paix": _manteau(t)
 			"couronne_galette": _galette(t)
 			"couronne_fleurs": _fleurs(t)
@@ -237,6 +240,41 @@ static func _casquette_second(t: Tas) -> void:
 		var a := lerpf(PI * 1.08, PI * 1.92, k / 8.0)
 		pattes.append(ancre + Vector3(cos(a) * 0.017, -0.003 + sin(a) * 0.017, 0.001))
 	_boudin(t, pattes, func(i: int) -> float: return 0.0024 if i in range(1, 8) else 0.0012, _uni(0xE3B23C), 6)
+
+
+## Le bob de pêcheur de Nadège, enfoncé sur la couronne : le bord tombe tout autour, trois leurres sont piqués au ruban.
+static func _bob(t: Tas) -> void:
+	var c := COURONNE + Vector3(0.0, 0.050, 0.0)
+	var toile := Tas.couleur(0xC9B77E)
+	var ombre := Tas.couleur(0xA9965F)
+	var raies := func(k: int, _j: int) -> Color: return toile if k % 6 else ombre
+	_tour(t, c, [[0.0, 0.140], [0.030, 0.139]], _uni(0x6E7F4A), 24, 1.06)
+	_tour(t, c, [[0.030, 0.139], [0.070, 0.130], [0.096, 0.108], [0.110, 0.066], [0.114, 0.0]], raies, 24, 1.06)
+	# Le bord : le dessus, et le dessous plus sombre.
+	var bord := [[-0.052, 0.232], [-0.026, 0.196], [-0.004, 0.160], [0.004, 0.140]]
+	_tour(t, c, bord, raies, 24, 1.06)
+	_tour(t, c + Vector3(0, -0.004, 0), bord, _uni(0xA9965F), 24, 1.06, true)
+	# Les leurres, sur le devant : une cuiller rouge, une mouche jaune, un poisson nageur bleu.
+	var teintes := [0xD8342A, 0xF0C445, 0x3F7FBF]
+	for k in 3:
+		var a := 1.05 + 0.42 * k
+		t.boule(c + Vector3(cos(a) * 0.143, 0.016, sin(a) * 0.143 * 1.06), Vector3(0.008, 0.013, 0.008), Tas.couleur(teintes[k]), 8, 6)
+
+
+## La barbe postiche de Sacha : blanche, en pointe, tenue par deux élastiques qui passent derrière les oreilles.
+static func _barbe(t: Tas) -> void:
+	var blanc := Tas.couleur(0xECE8DC)
+	var gris := Tas.couleur(0xCFCABB)
+	# La moustache du dessus, les joues, le menton, puis la pointe.
+	t.boule(Vector3(0, 1.686, 0.104), Vector3(0.048, 0.011, 0.014), blanc, 12, 6)
+	for s in [-1.0, 1.0]:
+		t.boule(Vector3(s * 0.050, 1.655, 0.068), Vector3(0.034, 0.045, 0.034), gris, 12, 8)
+	t.boule(Vector3(0, 1.628, 0.080), Vector3(0.056, 0.048, 0.036), blanc, 14, 10)
+	t.boule(Vector3(0, 1.574, 0.084), Vector3(0.038, 0.050, 0.028), blanc, 12, 8)
+	t.boule(Vector3(0, 1.526, 0.084), Vector3(0.019, 0.032, 0.017), gris, 10, 6)
+	for s in [-1.0, 1.0]:
+		_boudin(t, [Vector3(s * 0.076, 1.668, 0.054), Vector3(s * 0.098, 1.700, 0.022), Vector3(s * 0.104, 1.735, -0.020), Vector3(s * 0.098, 1.745, -0.060)],
+			func(_i: int) -> float: return 0.0022, _uni(0x3A3A3A), 6)
 
 
 static func _anneau(centre: Vector3, r: float, n: int) -> Array:

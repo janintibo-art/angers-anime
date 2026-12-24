@@ -3,10 +3,11 @@ extends RefCounted
 ## aux coordonnées des boutons. Jusqu'à la v31, les dialogues n'écoutaient que la souris et le
 ## clavier : sur un téléphone, on restait bloqué à la première réplique.
 ## Appelé par test_auto.gd avec --tactile-seul (à lancer avec « --headless --fixed-fps 60 »).
-## --parties=boutons,marcher,grimper,parler,panneaux,combat,menu,epreuve,bus,controle,taxi,retour : seulement celles-là.
+## --parties=boutons,marcher,grimper,parler,panneaux,combat,menu,epreuve,bus,controle,taxi,peche,retour : seulement celles-là.
 
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Peche := preload("res://scripts/peche.gd")
 
 var t: Node             # test_auto.gd
 var h: Node             # l'histoire
@@ -27,7 +28,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	h.drapeaux["guet_explique"] = true
 	t.get_window().size = Vector2i(1560, 720)      # un téléphone, couché
 	var parties := {"boutons": _place_des_boutons, "marcher": _marcher, "grimper": _grimper, "parler": _parler, "panneaux": _panneaux, "combat": _combat,
-		"menu": _menu, "epreuve": _epreuve, "bus": _bus, "controle": _controle, "taxi": _taxi, "retour": _retour}
+		"menu": _menu, "epreuve": _epreuve, "bus": _bus, "controle": _controle, "taxi": _taxi, "peche": _peche, "retour": _retour}
 	var voulues := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--parties="):
@@ -574,6 +575,84 @@ func _taxi() -> void:
 
 
 ## Le bouton Retour d'Android referme d'abord ce qui est ouvert, et prévient avant de quitter.
+## La pêche au doigt (v50) : le bouton rond lance la partie, puis tout l'écran sert de bouton ; « Ranger la canne » range.
+func _peche() -> void:
+	var pe: Peche = h.peche
+	var sac: Dictionary = s.sac.duplicate()
+	var avant: Dictionary = pe.etat().duplicate(true)
+	pe.charger({"quete": 3})
+	s.sac = {"canne": 1}
+	# Au bord de la Maine, face à l'eau.
+	var berge := Vector3(-322.8, 0, -114.7)
+	if joueur.batir.is_valid():
+		joueur.batir.call(berge)
+	await _attendre(0.1)
+	joueur.global_position = Relief.au_sol(berge, 0.1)
+	joueur.velocity = Vector3.ZERO
+	t.principal.arriver()
+	await _attendre(0.7)
+	pe.call("_voir_la_rive")
+	var eau: Vector3 = pe.get("_bord_cap")
+	t._verifier(eau.length() > 0.9, "téléphone : pas d'eau au bord de la Maine")
+	(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-eau.x, -eau.z)
+	await _attendre(0.5)
+	t._verifier(_bouton("Pêcher") != null, "téléphone : face à l'eau, rien ne propose de pêcher (« %s »)" % h.get("_action"))
+	await _toucher_bouton("Pêcher")
+	await _attendre(0.2)
+	t._verifier(pe.occupe(), "téléphone : le bouton « Pêcher » ne lance rien")
+	t._verifier(_bouton("Sauter") == null and _bouton("Ranger") != null, "téléphone : la pêche n'a pas ses boutons à elle")
+	t._verifier(String(pe.get("_consigne").text).begins_with("Touchez"), "téléphone : la consigne parle de touches : « %s »" % pe.get("_consigne").text)
+	var milieu := t.get_viewport().get_visible_rect().size * Vector2(0.5, 0.55)
+	# Un doigt pour lancer.
+	t._verifier(await _phase_de_peche(pe, Peche.LANCER, 4.0), "téléphone : la canne n'est pas prête à lancer")
+	await _attendre(0.5)
+	await _appuyer(milieu)
+	pe.set("_prise", "gardon")
+	t._verifier(await _phase_de_peche(pe, Peche.ATTENTE, 4.0), "téléphone : toucher l'écran ne lance pas la ligne")
+	pe.set("_attente", minf(float(pe.get("_attente")), 1.2))
+	# Un doigt pour ferrer, qui reste posé pour mouliner, et se lève quand le poisson tire.
+	t._verifier(await _phase_de_peche(pe, Peche.TOUCHE, 6.0), "téléphone : rien ne mord")
+	await _attendre(0.2)
+	_poser(0, milieu)
+	var pose := true
+	t._verifier(await _phase_de_peche(pe, Peche.COMBAT, 1.0), "téléphone : toucher l'écran ne ferre pas")
+	var vu: Array[bool] = []
+	for k in 70 * 60:
+		if int(pe.get("_phase")) != Peche.COMBAT:
+			break
+		vu.append(bool(pe.get("_tire")))
+		var veut: bool = not vu[maxi(vu.size() - 16, 0)] and float(pe.get("_tension")) < 0.78
+		if veut != pose:
+			pose = veut
+			_toucher(0, milieu, pose)
+			await t.get_tree().process_frame
+			t._verifier(bool(pe.get("_appui")) == pose, "téléphone : le doigt %s, et le moulinet ne suit pas" % ("se pose" if pose else "se lève"))
+		await t.get_tree().process_frame
+	if pose:
+		_lever(0, milieu)
+	t._verifier(await _phase_de_peche(pe, Peche.MONTRE, 4.0) and int(s.sac.get("gardon", 0)) == 1, "téléphone : le gardon ne vient pas (phase %d)" % int(pe.get("_phase")))
+	# Un doigt pour continuer, puis le bouton pour ranger.
+	await _attendre(1.4)
+	await _appuyer(milieu)
+	t._verifier(await _phase_de_peche(pe, Peche.LANCER, 3.0), "téléphone : toucher l'écran ne relance pas")
+	await _toucher_bouton("Ranger")
+	await _attendre(0.4)
+	t._verifier(not pe.occupe() and not h.occupe(), "téléphone : « Ranger la canne » ne range rien")
+	await _attendre(0.3)
+	t._verifier(_bouton("Sauter") != null, "téléphone : les boutons du jeu ne reviennent pas après la pêche")
+	pe.charger(avant)
+	s.sac = sac
+
+
+## Attend que la pêche en soit là.
+func _phase_de_peche(pe: Peche, phase: int, secondes: float) -> bool:
+	for k in int(secondes * 60.0):
+		if int(pe.get("_phase")) == phase:
+			return true
+		await t.get_tree().process_frame
+	return int(pe.get("_phase")) == phase
+
+
 func _retour() -> void:
 	var livre: CanvasLayer = h.principal.menu
 	livre.ouvrir("sac")

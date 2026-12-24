@@ -176,6 +176,21 @@
    "Parlons de mon casier.",
    "Je viens solder mes comptes.",
    "On m'a dit que vous me cherchiez."
+  ],
+  "slip_aide": [
+   "Ce slip, je vais le repêcher.",
+   "Et si je lançais une ligne pour ce slip ?",
+   "Un roi doit secourir les slips en détresse. J'y vais."
+  ],
+  "slip_lecon": [
+   "Comment pêche-t-on, déjà ?",
+   "La manœuvre, une dernière fois ?",
+   "Je lance, j'attends, et ensuite ?"
+  ],
+  "slip_rendu": [
+   "Je crois que ceci est à Pierre.",
+   "Le Louet m'a rendu quelque chose.",
+   "J'ai là un slip à pois qui cherche son maître."
   ]
  },
  "souvenir": [
@@ -554,6 +569,18 @@
    "tous": 2,
    "amis": 3,
    "gene": false
+  },
+  "slip": {
+   "dit": "Le roi a repêché le slip de Pierre, au port de la Fontenelle. À la ligne, et en armure.",
+   "tous": 3,
+   "amis": 4,
+   "gene": false
+  },
+  "peche": {
+   "dit": "Le roi pêche à la ligne, au bord de l'eau. Il parle aux poissons, et il attend la réponse.",
+   "tous": 1,
+   "amis": 1,
+   "gene": false
   }
  },
  "gouts": {
@@ -633,7 +660,8 @@
    "voiture": -5,
    "impot": -6,
    "coup": -6,
-   "prison": 2
+   "prison": 2,
+   "peche": -1
   },
   "edith": {
    "evasion": -5,
@@ -726,6 +754,31 @@
   },
   "boulangere": {
    "squat": 5
+  },
+  "franky": {
+   "slip": 6,
+   "peche": 5
+  },
+  "pierre": {
+   "slip": 9,
+   "peche": 4
+  },
+  "gwenn": {
+   "slip": 3,
+   "peche": 5
+  },
+  "poissonniere": {
+   "peche": 4
+  },
+  "emile": {
+   "peche": 5
+  },
+  "leandre": {
+   "peche": 3
+  },
+  "friturier": {
+   "peche": 2,
+   "slip": 3
   }
  },
  "ravis_d_etre_trahis": [
@@ -734,14 +787,16 @@
  "mineurs": [
   "kevin",
   "yuki",
-  "ado"
+  "ado",
+  "enzo"
  ],
  "tutoyes": [
   "kevin",
   "yuki",
   "pixel",
   "clovis",
-  "ado"
+  "ado",
+  "enzo"
  ],
  "roi_tu": {
   "conge": [
@@ -899,6 +954,21 @@
    "Rien ne presse. Causons.",
    "Parlons un peu, moteur coupé.",
    "Dis-moi plutôt ce qui se raconte."
+  ],
+  "slip_aide": [
+   "Ce slip, je vais le repêcher.",
+   "Et si je lançais une ligne pour ce slip ?",
+   "Un roi doit secourir les slips en détresse. J'y vais."
+  ],
+  "slip_lecon": [
+   "Comment pêche-t-on, déjà ?",
+   "La manœuvre, une dernière fois ?",
+   "Je lance, j'attends, et ensuite ?"
+  ],
+  "slip_rendu": [
+   "Je crois que ceci est à Pierre.",
+   "Le Louet m'a rendu quelque chose.",
+   "J'ai là un slip à pois qui cherche son maître."
   ]
  }
 }

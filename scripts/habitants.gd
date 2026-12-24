@@ -3,6 +3,8 @@ extends Node
 ## chacun prend alors la place d'un passant, hors de sa vue, et la rend quand le roi s'éloigne. Il n'y a donc jamais plus
 ## de monde qu'avant, et jamais deux fois la même personne.
 ## Certains ne marchent pas comme tout le monde : la statue vivante ne bouge pas, le voyageur reste sur son banc.
+## D'autres ont leur place à eux (« poste » dans leur fiche) : le commerçant devant sa boutique, les deux pêcheurs du port.
+## Ceux-là ne prennent la place de personne : ils y sont à leur heure, dès que le roi est dans le quartier.
 
 const Rumeur := preload("res://scripts/rumeur.gd")
 const Cerveau := preload("res://scripts/cerveau.gd")
@@ -48,12 +50,72 @@ const ALLURES := {
 	"domitille": [0.95, Vector2(8.0, 20.0), ["regarder_autour", "servir"]],
 	"lucien": [0.85, Vector2(12.0, 40.0), ["regarder_autour", "servir", "bras_croises"]],
 	"cornelius": [1.15, Vector2(4.0, 10.0), ["col", "regarder_autour"]],
+	# Ceux de la v50. Qui a sa place n'en bouge pas : seuls comptent ses gestes.
+	"franky": [0.0, Vector2.ZERO, ["expliquer", "pointer", "content", "regarder_autour"]],
+	"pierre": [0.0, Vector2.ZERO, ["regarder_autour", "hausser", "col"]],
+	"fromagere": [0.0, Vector2.ZERO, ["servir", "mains_hanches", "saluer"]],
+	"boucher": [0.0, Vector2.ZERO, ["bras_croises", "servir", "mains_hanches"]],
+	"poissonniere": [0.0, Vector2.ZERO, ["servir", "saluer", "mains_hanches", "pointer"]],
+	"barbier": [0.0, Vector2.ZERO, ["col", "bras_croises", "saluer"]],
+	"opticienne": [0.0, Vector2.ZERO, ["regarder_autour", "pointer", "bras_croises"]],
+	"cordonnier": [0.0, Vector2.ZERO, ["mains_hanches", "regarder_autour", "servir"]],
+	"fripiere": [0.0, Vector2.ZERO, ["expliquer", "saluer", "content"]],
+	"reparateur": [0.0, Vector2.ZERO, ["telephone", "bras_croises", "hausser"]],
+	"friturier": [0.0, Vector2.ZERO, ["servir", "saluer", "mains_hanches"]],
+	"caviste": [0.0, Vector2.ZERO, ["servir", "expliquer", "bras_croises"]],
+	"glacier": [0.0, Vector2.ZERO, ["servir", "saluer", "content"]],
+	"kiosquiere": [0.0, Vector2.ZERO, ["expliquer", "pointer", "regarder_autour"]],
+	"leandre": [0.0, Vector2.ZERO, ["regarder_autour", "expliquer", "col"]],
+	"bruno": [0.0, Vector2.ZERO, ["hausser", "regarder_autour", "telephone"]],
+	"ziggy": [1.0, Vector2(8.0, 22.0), ["mains_hanches", "regarder_autour", "content"]],
+	"zoran": [0.8, Vector2(14.0, 40.0), ["regarder_autour", "saluer"]],
+	"lila": [1.45, Vector2(4.0, 10.0), ["regarder_autour", "telephone"]],
+	"auguste": [0.8, Vector2(8.0, 20.0), ["regarder_autour", "col"]],
+	"maite": [1.55, Vector2(3.0, 8.0), ["regarder_autour", "pointer", "mains_hanches"]],
+	"flambard": [1.1, Vector2(10.0, 26.0), ["applaudir", "saluer", "content"]],
+	"fernand": [0.9, Vector2(6.0, 16.0), ["bras_croises", "regarder_autour"]],
+	"hortense": [0.75, Vector2(10.0, 26.0), ["regarder_autour", "servir"]],
+	"louise": [0.7, Vector2(8.0, 20.0), ["pointer", "bras_croises", "expliquer"]],
+	"gwenn": [1.15, Vector2(6.0, 16.0), ["mains_hanches", "regarder_autour"]],
+	"rachid": [0.95, Vector2(8.0, 20.0), ["regarder_autour", "content", "pointer"]],
+	"sandrine": [2.5, Vector2(2.0, 5.0), ["telephone", "regarder_autour"]],
+	"margaux": [1.3, Vector2(4.0, 12.0), ["telephone", "regarder_autour", "col"]],
+	"nadine": [1.0, Vector2(8.0, 22.0), ["regarder_autour", "bras_croises", "telephone"]],
+	"enzo": [1.5, Vector2(4.0, 10.0), ["telephone", "content", "regarder_autour"]],
+	"yvette": [0.85, Vector2(6.0, 16.0), ["content", "regarder_autour", "hausser"]],
+	"prisca": [1.4, Vector2(4.0, 10.0), ["telephone", "pointer", "saluer"]],
+	"jeanmi": [1.2, Vector2(4.0, 10.0), ["regarder_autour", "col", "pointer"]],
+	"agnes": [1.15, Vector2(5.0, 14.0), ["pointer", "bras_croises", "expliquer"]],
+	"roger": [0.75, Vector2(10.0, 30.0), ["bras_croises"]],
+	"tonio": [0.95, Vector2(8.0, 20.0), ["regarder_autour", "mains_hanches", "pointer"]],
+	"solene": [1.3, Vector2(4.0, 10.0), ["saluer", "regarder_autour"]],
+	"georgette": [0.7, Vector2(6.0, 16.0), ["regarder_autour", "content"]],
+	"jeanrene": [0.9, Vector2(6.0, 16.0), ["saluer", "reverence", "expliquer", "pointer"]],
+	"bertille": [0.8, Vector2(8.0, 20.0), ["regarder_autour", "content", "expliquer"]],
+	"honore": [0.9, Vector2(8.0, 20.0), ["reverence", "servir", "col"]],
+	"silvere": [0.9, Vector2(6.0, 16.0), ["expliquer", "surpris", "hausser", "pointer"]],
+	"octave": [0.9, Vector2(6.0, 16.0), ["regarder_autour", "col"]],
+	"philomene": [0.75, Vector2(10.0, 26.0), ["regarder_autour", "content"]],
+	"felix": [0.9, Vector2(8.0, 22.0), ["applaudir", "saluer", "content"]],
+	"ulysse": [1.1, Vector2(5.0, 14.0), ["regarder_autour", "surpris", "pointer"]],
+	"eusebe": [0.8, Vector2(8.0, 22.0), ["regarder_autour", "col"]],
+	"zephirine": [0.9, Vector2(8.0, 22.0), ["servir", "saluer", "expliquer"]],
+	"patricia": [0.7, Vector2(14.0, 40.0), ["regarder_autour", "content", "bras_croises"]],
+	"civisme": [1.25, Vector2(5.0, 12.0), ["pointer", "mains_hanches", "siffler"]],
+	"berengere": [0.85, Vector2(6.0, 16.0), ["regarder_autour", "col", "hausser"]],
 }
 ## Combien de temps on marche, en moyenne, avant de s'arrêter un peu (secondes).
 const PROMENADE := 22.0
 ## Un seul instant d'un geste, tenu sans bouger : [geste, seconde].
 const STATUES := {"placide": ["reverence", 0.62]}
 const SUR_UN_BANC := ["norbert"]
+## Ceux qui ont leur place : jusqu'où on les fait venir, et ceux qui y sont assis (coins.gd pose le pliant ou le cageot).
+const PORTEE_POSTE := 170.0
+const ASSIS := ["franky", "pierre", "bruno"]
+## Octave marche à reculons. Il dit que c'est le monde qui s'éloigne.
+const A_RECULONS := ["octave"]
+## Combien de temps celui qui reste à sa place attend, en moyenne, entre deux gestes (secondes).
+const ATTENTE := 14.0
 ## Un ami salue le roi quand il le voit passer, mais pas à chaque pas.
 const PORTEE_SALUT := 9.0
 const DELAI_SALUT := 240.0
@@ -70,6 +132,7 @@ var joueur: CharacterBody3D
 var rumeur: Rumeur
 var vie: Vie
 var en_ville := {}           # habitant -> Mobile (vie.gd)
+var postes: Array = []       # ceux qui ont une place à eux
 var _modeles := {}           # habitant -> son modèle, demandé ou chargé
 var _dans := 0.5
 var _saluts := {}
@@ -85,6 +148,7 @@ func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D, p_rumeur: Rumeur) -
 	rumeur = p_rumeur
 	vie = histoire.principal.get_node_or_null("Vie")
 	rumeur.rencontre.connect(func(c: Cerveau) -> void: _etiqueter(c.id))
+	postes = rumeur.cerveaux.keys().filter(func(id: String) -> bool: return (rumeur.cerveaux[id] as Cerveau).fiche.has("poste"))
 
 
 ## Celui que le roi cherche : la pelote mène à lui, et la Rumeur fait en sorte qu'il soit dans son quartier.
@@ -97,7 +161,10 @@ func voulu() -> String:
 func ou_est(id: String) -> Dictionary:
 	if en_ville.has(id):
 		return {"ou": (en_ville[id] as Vie.Mobile).noeud.global_position, "porte": false, "la": true}
-	var lieux: Array = (rumeur.cerveaux[id] as Cerveau).fiche["lieux"]
+	var fiche: Dictionary = (rumeur.cerveaux[id] as Cerveau).fiche
+	if fiche.has("poste"):
+		return {"ou": _place(id), "porte": false, "la": true}
+	var lieux: Array = fiche["lieux"]
 	if lieux.is_empty():
 		var porte := "porte_" + String(((histoire.donnees["pnj"] as Dictionary)[id] as Dictionary).get("piece", ""))
 		if histoire.lieux.has(porte):
@@ -137,7 +204,7 @@ func pres(rayon: float) -> Array:
 ## À quelle hauteur sont ses yeux, pour le cadre de la conversation.
 func yeux(m: Object) -> float:
 	var haut := minf(Effets.hauteur(m.modele) * m.modele.scale.y, 1.75)
-	return haut - (0.55 if m.habitant in SUR_UN_BANC else 0.12)
+	return haut - (0.55 if m.habitant in SUR_UN_BANC or m.habitant in ASSIS else 0.12)
 
 
 ## « à Ginette », « au joueur de tuba ».
@@ -150,6 +217,11 @@ func a_qui(id: String) -> String:
 func _process(delta: float) -> void:
 	if vie == null or not histoire.pret:
 		return
+	for id in A_RECULONS:
+		if en_ville.has(id):
+			# Il marche le dos devant, et se retourne pour parler : il est poli.
+			var m: Vie.Mobile = en_ville[id]
+			m.modele.rotation.y = lerp_angle(m.modele.rotation.y, 0.0 if m.pause > 0.0 or m.parle_au_roi else PI, 1.0 - exp(-delta * 6.0))
 	_dans -= delta
 	if _dans > 0.0:
 		return
@@ -169,13 +241,14 @@ func _relever() -> void:
 	var portee: float = vie.call("_portee")
 	for id in en_ville.keys():
 		var m: Vie.Mobile = en_ville[id]
-		if not m.parle_au_roi and m.noeud.global_position.distance_to(joueur.global_position) > portee * 1.15 + 25.0:
+		if not id in postes and not m.parle_au_roi and m.noeud.global_position.distance_to(joueur.global_position) > portee * 1.15 + 25.0:
 			_partir(id)
 	var nuit: bool = int(histoire.principal.ambiance) == 2
+	_tenir_les_postes(nuit)
 	var liste := rumeur.qui_croiser(joueur.global_position, nuit, portee * 0.9, combien(), en_ville.keys(), [voulu()] + _attendus.slice(0, 2))
 	for id in en_ville.keys():
 		var m: Vie.Mobile = en_ville[id]
-		if not id in liste and not m.parle_au_roi and not _en_duo(id) and m.noeud.global_position.distance_to(joueur.global_position) > 45.0 and not vie.call("_visible", m.noeud.global_position):
+		if not id in postes and not id in liste and not m.parle_au_roi and not _en_duo(id) and m.noeud.global_position.distance_to(joueur.global_position) > 45.0 and not vie.call("_visible", m.noeud.global_position):
 			_partir(id)
 	for id in liste:
 		if en_ville.has(id) or not _modele_pret(id):
@@ -228,7 +301,77 @@ func _partir(id: String) -> void:
 	_modeles.erase(id)
 	if _en_duo(id):
 		_separer()
-	vie.redevenir_passant(m)
+	if m.ordinaire.is_empty():
+		vie.retirer(m)           # il avait sa place à lui : il n'était le passant de personne
+	else:
+		vie.redevenir_passant(m)
+
+
+# --- Ceux qui ont leur place ------------------------------------------------------------------------------
+
+## La place de celui qui en a une (pour la carte du roi).
+func place_de(id: String) -> Vector3:
+	return _place(id)
+
+
+func _place(id: String) -> Vector3:
+	var p: Dictionary = (rumeur.cerveaux[id] as Cerveau).fiche["poste"]
+	return Relief.au_sol(Vector3(float(p["x"]), 0, float(p["z"])))
+
+
+## Chacun est à sa place quand le roi est dans le quartier, à son heure ; celui qu'il cherche l'y attend à toute heure.
+func _tenir_les_postes(nuit: bool) -> void:
+	var cherche := voulu()
+	for id in postes:
+		var c: Cerveau = rumeur.cerveaux[id]
+		var p: Dictionary = c.fiche["poste"]
+		var loin := Vector2(float(p["x"]) - joueur.global_position.x, float(p["z"]) - joueur.global_position.z).length()
+		var son_heure: bool = id == cherche or c.fiche["heures"] != ("jour" if nuit else "nuit")
+		if en_ville.has(id):
+			var m: Vie.Mobile = en_ville[id]
+			# L'heure passée, il attend que le roi ait le dos tourné pour plier boutique.
+			if not m.parle_au_roi and (loin > PORTEE_POSTE + 40.0 or (not son_heure and loin > 45.0 and not vie.call("_visible", m.noeud.global_position))):
+				_partir(id)
+		elif son_heure and loin < PORTEE_POSTE and _modele_pret(id):
+			_prendre_sa_place(id)
+			return           # un seul à la fois, comme pour les autres
+
+
+func _prendre_sa_place(id: String) -> void:
+	var c: Cerveau = rumeur.cerveaux[id]
+	var m := vie.poster(id, _place(id), float(c.fiche["poste"]["angle"]))
+	if m == null:
+		return
+	m.enfant = id in rumeur.textes["mineurs"]
+	en_ville[id] = m
+	Perso.nommer(m.modele, c.nom(), true)
+	var gestes: Array = (ALLURES.get(id, [0.0, Vector2.ZERO, []]) as Array)[2]
+	if id in ASSIS:
+		m.modele.set_meta("repos", "assis")
+		Perso.tenir(m.modele, "assis", 0.0)
+		gestes = gestes.map(func(g: String) -> String: return Perso.geste_assis(m.modele, g)).filter(func(g: String) -> bool: return g != "")
+	m.tics = PackedStringArray(gestes)
+	_etiqueter(id)
+
+
+## Debout à sa place, on se tourne vers qui vous parle ; assis, on reste comme on est.
+func se_tourne(m: Object) -> bool:
+	return m.habitant in postes and not m.habitant in ASSIS
+
+
+## Qui reste à sa place n'est pas de bois : un geste de temps en temps, puis il reprend sa pose et regarde de nouveau la rue.
+func _s_occuper(id: String, m: Vie.Mobile) -> void:
+	if se_tourne(m):
+		var angle := float((rumeur.cerveaux[id] as Cerveau).fiche["poste"]["angle"])
+		m.vers = m.noeud.position + Vector3(-sin(angle), 0, -cos(angle)) * 3.0
+	if m.pause > 0.0:
+		return
+	if m.geste != "":
+		m.geste = ""
+		Perso.animer(m.modele, 0.0)
+	elif not m.tics.is_empty() and randf() < 0.5 / ATTENTE:
+		m.pause = randf_range(3.0, 6.0)
+		m.geste = m.tics[randi() % m.tics.size()]
 
 
 ## Un passant sans histoire, loin des yeux du roi.
@@ -344,7 +487,9 @@ func _flaner() -> void:
 			m.pause = maxf(m.pause, 2.0)
 			m.vers = joueur.global_position
 			continue
-		if m.immobile:
+		if id in postes:
+			_s_occuper(id, m)
+		elif m.immobile:
 			if STATUES.has(id) and Perso.lecteur(m.modele).is_playing():
 				_figer(m, id)
 		elif m.pause <= 0.0 and not m.tics.is_empty() and randf() < 0.5 / PROMENADE:
@@ -361,7 +506,10 @@ func _saluer() -> void:
 			continue
 		if c.degre() >= Cerveau.COPAIN:
 			_saluts[id] = Cerveau.heure()
-			if not m.immobile:
+			if id in postes:
+				m.pause = 2.4
+				m.geste = Perso.geste_assis(m.modele, "saluer") if id in ASSIS else "saluer"
+			elif not m.immobile:
 				m.pause = 2.4
 				m.geste = "saluer"
 				m.vers = joueur.global_position
@@ -400,8 +548,8 @@ func _ecouter() -> void:
 		ca.retenir(x["soi"])
 		cb.retenir(x["autre"])
 		histoire.annoncer("%s : « %s »\n%s : « %s »" % [_nom(ca), x["soi"], _nom(cb), x["autre"]], 8.0, [[ca.nom(), x["soi"], ca.id], [cb.nom(), x["autre"], cb.id]])
-		a.geste = "parler"
-		b.geste = "expliquer"
+		a.geste = _son_geste(a, "parler")
+		b.geste = _son_geste(b, "expliquer")
 		_separer(9.0)
 
 
@@ -419,6 +567,16 @@ func _reunir() -> void:
 		return
 	var a: Vie.Mobile = en_ville.get(_attendus[0])
 	var b: Vie.Mobile = en_ville.get(_attendus[1])
+	if a != null and b != null and _attendus[0] in postes:
+		# Deux voisins : ils se parlent d'où ils sont.
+		for m: Vie.Mobile in [a, b]:
+			m.pause = 100000.0
+		a.geste = _son_geste(a, "parler")
+		b.geste = _son_geste(b, "regarder_autour")
+		_duo = _attendus
+		_attendus = []
+		_patience = Cerveau.heure() + 90.0
+		return
 	if a == null or b == null or not _loin_des_yeux(a) or not _loin_des_yeux(b):
 		return
 	var s := _sur_son_chemin()
@@ -450,13 +608,25 @@ func _une_paire() -> Array:
 		for x in (rumeur.cerveaux[id] as Cerveau).dit["apartes"]:
 			if id in JUMELLES and x["avec"] in JUMELLES and rumeur.nouvelles.has("jumelles"):
 				continue         # le roi les a réconciliées
-			if x["avec"] in ici and (rumeur.cerveaux[id] as Cerveau).inedit([x["soi"]]):
+			if x["avec"] in ici and _peuvent_se_parler(id, x["avec"]) and (rumeur.cerveaux[id] as Cerveau).inedit([x["soi"]]):
 				# De préférence des gens déjà dans la rue.
 				var note := randf() + (0.6 if en_ville.has(id) else 0.0) + (0.6 if en_ville.has(x["avec"]) else 0.0)
 				if note > mieux:
 					mieux = note
 					choix = [id, x["avec"], x]
 	return choix
+
+
+## Deux passants se rejoignent où l'on veut ; qui a sa place ne parle qu'à son voisin, et sans en bouger.
+func _peuvent_se_parler(a: String, b: String) -> bool:
+	if not a in postes and not b in postes:
+		return true
+	return a in postes and b in postes and _place(a).distance_to(_place(b)) < 5.0
+
+
+## Le geste de quelqu'un d'assis se fait assis.
+func _son_geste(m: Vie.Mobile, geste: String) -> String:
+	return Perso.geste_assis(m.modele, geste) if m.habitant in ASSIS else geste
 
 
 func _loin_des_yeux(m: Vie.Mobile) -> bool:

@@ -19,6 +19,7 @@ from mathutils import Matrix, Quaternion, Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import attirail  # noqa: E402
+import foule  # noqa: E402
 from coiffures import chapeau, cheveux  # noqa: E402
 from corps import ACCENT, CHEVEUX, MANCHES, PEAU, UNI, X, Y, Z, Anneau, Corps, Modele, entre, foncer, lin, lisse  # noqa: E402, F401
 from gens import GENS  # noqa: E402
@@ -524,10 +525,13 @@ def pose(nom, phi):
         r["bras_" + nom_c] = [(X, ampl * balance - (0.10 if course else 0.0)), (Y, sg * (0.10 if course else 0.05))]
         r["avant_bras_" + nom_c] = [(X, (1.45 if course else 0.26) + (0.30 if course else 0.20) * max(0.0, balance)), (Z, sg * (0.35 if course else 0.05))]
     pose.trop = max(pose.trop, max(ecarts))
+    # Ce qui trotte à côté se dandine d'une patte sur l'autre ; ce qui roule tremble à peine.
+    r["compagnon"] = [(Y, pose.dandine * math.sin(phi)), (X, 0.4 * pose.dandine * math.cos(2 * phi))]
     return r, (cote, haut)
 
 
 pose.trop = 0.0
+pose.dandine = 0.0
 
 
 def vitesse(nom):
@@ -582,6 +586,12 @@ def exporter(chemin, couleurs=True):
 
 def fabriquer(nom_fichier, p, dossier):
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    # Celui que suit une bête, un chou ou une poussette a un os de plus, planté au sol à côté de lui (foule.py).
+    ou = foule.ou_compagnon(p)
+    SQUELETTE.pop("compagnon", None)
+    if ou:
+        SQUELETTE["compagnon"] = ((ou[0], ou[1], 0.0), (ou[0], ou[1], 0.12), None)
+    pose.dandine = 0.0 if not ou else (0.075 if p.get("chien") or p.get("cochon") else 0.014)
     scene = bpy.context.scene
     scene.render.fps = 24
     m = construire_maillage(p)

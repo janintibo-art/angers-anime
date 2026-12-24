@@ -1,0 +1,398 @@
+# Suite des commerçants. La baraque à frites et le kiosque à journaux sont posés par le jeu (scripts/coins.gd) :
+# leur place est écrite ici (« poste ici x z angle »).
+
+@fripiere | Nadège Chiffon | Nadège | la fripière aux mille foulards | F
+voix F2+F5 0.96 0.98
+poste metier friperie beaurepaire
+heures jour
+traits bavard 7 rancune 2 coeur 8 mefiance 3 humour 8
+aime bouquet livre couronne_fleurs glace
+deteste canette pancarte chips
+bio Fripière. Chaque habit a déjà vécu. Elle connaît sa vie, et la raconte avant de vendre.
+lien leontine 3 la brocanteuse, elles se disputent les mêmes greniers
+lien lila 6 une graffeuse, elle l'habille en couleurs qui ne se voient pas la nuit
+1 Oh. Oh ! Ne bougez pas. Quinzième siècle, un seul propriétaire, jamais retouchée. Elle est à vendre, cette armure ?
+? Avant de vous habiller, il faut que je sache qui je déshabille. Vous êtes un roi, un rôle, ou un égaré ?
+- roi +2 « Un roi. L'armure est d'origine. » > D'origine ! Avec le roi dedans ! Je n'ai jamais eu une pièce aussi complète. Tournez. Oui. On garde tout.
+- acteur +1 « Un rôle. Le costume est loué. » > Loué ? À qui ? Dites-leur que la doublure pleure, à gauche. Je vous arrange ça pour rien.
+- perdu +2 « Un égaré. Je n'ai que ce que je porte. » > Alors vous êtes mon client rêvé. Celui qui n'a rien a tout à essayer. Venez, on commence par un chapeau.
+n Nadège Chiffon. Je vends des habits qui ont eu une première vie. Je leur en trouve une seconde. Parfois une troisième, s'ils sont sages.
+r roi Sire ! J'ai parlé de votre armure à mes gilets. Ils se tiennent plus droits, depuis. C'est l'effet d'un grand nom.
+r acteur Alors, ce costume loué ? Rendez-le, un jour. Je vous en trouve un à vous. Un homme doit posséder au moins ses manches.
+r perdu Vous n'avez toujours que ça sur le dos ? J'ai mis un bob de côté. Il vous attend. Il ne dira rien à personne.
+b Bonjour, bonjour ! Touchez, tout est doux, tout a déjà pleuré. / Ah, ma plus belle pièce qui passe ! Entrez, enfin, approchez, mon portant est jaloux. / Tiens, vous ! J'ai rentré du velours ce matin. Il a de la conversation.
+a Mon roi ! J'ai une cape qui a dû vous appartenir. Ou à un chanteur. Venez voir, on tranchera. / Sire ! Vous tombez bien, j'ai un manteau timide. Il lui faut un homme qui en impose.
+x Je n'ai rien à votre taille. Ni à votre conduite.
+e Vous connaissez vraiment la vie de chaque habit ? > Regardez ce gilet. Usé au coude gauche, pas au droit. Un homme qui écoutait, le menton dans la main. / Et là, une tache d'encre au cœur. Il a écrit une lettre, penché. Il ne l'a pas envoyée. Ça se sent au tombé. # Lit la vie des gens dans les coudes usés et les taches d'encre.
+e Quelle est la plus belle chose que vous ayez vendue ? > Une robe de bal, à une dame de quatre-vingts ans. Elle a dit : « C'est pour danser dans ma cuisine. » / Je la lui ai laissée pour un sourire. Elle m'en a rendu deux. Je suis mauvaise en affaires. # A vendu une robe de bal à une vieille dame qui danse dans sa cuisine.
+e Et moi, vous me verriez en quoi ? > En lin. Large. Avec des sandales. Vous avez porté du fer pendant cinq siècles, vous avez droit à un été. / Je vous vois sur une chaise longue, sire. Avec un chapeau de paille. Je vous vois très bien. # Rêve d'habiller le roi en lin, avec des sandales et un chapeau de paille.
+e! Tout ce que vous portez, cela vient d'ici ? > … Non. Rien. Tout est neuf. Je l'achète dans un centre commercial, à Beaucouzé, le lundi. Avec les étiquettes. / Je ne supporte pas les habits des autres sur moi. Je sens leur vie. C'est mon métier, pas mon dimanche. # Ne porte que du neuf, acheté en cachette dans un centre commercial. ~ ne porte que du neuf, acheté en cachette.
+?2 Une question que je pose aux belles pièces. Si votre armure pouvait parler, elle dirait quoi de vous ?
+- bien +1 « Du bien. Nous avons gagné ensemble. » > Elle est fidèle, alors. Le fer, ça ne trahit pas. Ce n'est pas comme le satin.
+- mal +2 « Des horreurs. Elle m'a vu de trop près. » > Ha ! Toutes mes robes de chambre disent la même chose. Venez, on va rire d'elles avant qu'elles parlent.
+- grince +1 « Rien. Elle grince, c'est sa façon. » > Elle grince… C'est qu'elle a du chagrin. Ou de la rouille. Souvent, c'est pareil.
+r bien Vous et votre armure qui dit du bien. Je cherche encore un manteau qui parle de moi comme ça.
+r mal J'ai repensé à votre armure qui en sait trop. J'ai regardé ma vieille écharpe. Elle n'a rien dit. Elle n'en pense pas moins.
+r grince Depuis notre causette, quand un cintre grince, je lui demande ce qui ne va pas. Les clientes me regardent. Tant pis.
+v leontine Madame Grenier vide les greniers avant moi. Elle prend les meubles, elle me laisse les malles. Dans les malles, il y a les gens.
+v lila Lila s'habille chez moi. Tout en noir, pour la nuit. Je lui couds une doublure orange. Personne ne la voit. Elle, elle sait.
+s leontine C'est Madame Grenier. Elle l'avait sur une étiquette, à la place du prix.
+s lila Lila me l'a dit en essayant un blouson. Elle parle peu. Quand elle parle, c'est écrit en gros.
+f deguisement Vous vous déguisez par-dessus l'armure ? Sans moi ? Sire, c'est comme chanter sans piano. Venez, on va faire ça bien.
+f aumone On vous a vu tendre la main. Avec cette allure ! Je vous prête un manteau troué. Aux coudes. Ça rapporte le double.
+f cadeau Vous offrez des cadeaux à tout le monde, à ce qu'on raconte. Emballez-les dans un foulard. Je vous en donne. Le papier, c'est triste.
+f poubelle Il paraît que vous fouillez les poubelles. On y trouve des merveilles ! Mon plus beau châle vient de là. Ne le répétez pas à ma clientèle.
+f soiree Vous êtes invité à dîner, et vous y allez en armure ? Passez d'abord par ici. Un foulard, au moins. On ne dîne pas en conserve.
+f squat Vous avez rouvert une maison fermée ? Il vous faut des rideaux. Tout de suite. Une maison sans rideaux, c'est un homme sans paupières.
+g+ Oh ! C'est pour moi ? Personne ne m'offre jamais rien de neuf… ni de vieux. Je le mets tout de suite. Enfin, près de moi.
+g= C'est gentil. Je lui trouverai une seconde vie. C'est mon talent.
+g- Ça, mon grand, même en friperie, ça ne part pas.
+gm Votre cadeau est sur le mannequin du fond. Il le porte très bien. Les gens veulent l'acheter, je dis non.
+t Ce que vous avez fait, ça m'a fait un accroc. Là. On ne le voit pas, mais moi, je sais où il est.
+p Allez. Un point de reprise, et on ne voit plus rien. J'ai recousu pire.
+h bob Mon bob ! Sur un casque ! C'est un mariage que personne n'avait osé. Vous lancez une mode, sire.
+h echarpe Cette écharpe, sur du fer… Elle doit avoir froid. Serrez-la un peu. Voilà. Elle vous remercie.
+m pluie La pluie fait rentrer le monde chez moi. Ils disent qu'ils regardent. Ils ressortent avec un imperméable. C'est mon amie.
+z habit:echarpe Prenez cette écharpe. Elle a appartenu à un marin. Ou à sa mère. Elle tient chaud dans les deux cas.
+z2 Vous avez l'air d'avoir froid sous tout ce fer. Venez là, que je vous frotte les épaules. Voilà. C'est compris dans l'amitié.
+c lila Si vous croisez Lila, dites-lui que j'ai reçu des gants. Noirs dehors, jaunes dedans. Elle comprendra. = « Elle a des gants pour toi. Noirs dehors, jaunes dedans. » > Jaunes dedans. Sérieux ? / Dis-lui que je passe ce soir. Et que le mur derrière chez elle est toujours gris. Ça ne va pas durer. < Elle a dit ça, pour mon mur ? Oh. J'espère qu'elle mettra du orange. Ne dites rien au syndic.
+w Vous m'avez raconté une histoire, et son envers à quelqu'un d'autre. J'ai l'habitude des doublures, sire. Je regarde toujours dedans.
+tr Mes clientes savent, pour le neuf. L'une m'a demandé où j'achetais mon chemisier. Devant tout le monde. J'ai dit « dans une malle ». Elle a vu l'étiquette.
+cf Personne ne m'a parlé de centre commercial. Vous êtes cousu serré, vous. C'est du travail soigné. Merci.
+sr Oh ! Attendez. Je me mets derrière le portant. On entend mieux, entre les manteaux.
+ni Ce n'était pas vous ? Je vous crois. Vous n'avez pas la manche qui tremble.
+av Voilà. Vous l'avez dit. C'est comme enlever un col trop serré, non ?
+fl « Vous avez l'œil pour ce qui est beau. » > Et pour ce qui l'a été. C'est plus rare, et ça coûte moins cher.
+tq « Ce foulard, il a servi à moucher qui ? » > Un ministre. Un jour de défaite. Je vous le fais au prix fort.
+d Au revoir ! Et ne froissez rien en partant. Vous, surtout. / Revenez ! J'aurai rentré des chapeaux. Un chapeau, ça change un homme. Même en fer. / Filez, mon roi. Et tenez-vous droit, vous êtes ma meilleure réclame.
+o leontine Vous avez fait le grenier de la rue Bressigny ? / Avant vous. Il reste une malle. Elle pleure.
+
+@reparateur | Samir Pixelmort | Samir | le réparateur aux petits tournevis | H
+voix M2+M3 0.90 1.08
+poste metier telephonie gare
+heures jour
+traits bavard 6 rancune 2 coeur 7 mefiance 4 humour 8
+aime gps autoradio cafe onigiri
+deteste gazette conserve_air bouquet
+bio Répare les téléphones, les tablettes, et les couples qui se disputent le chargeur.
+lien clovis 3 un influenceur, un écran cassé par semaine, payé en « visibilité »
+lien ulysse 2 un monsieur du futur, il lui apporte une calculette à réparer
+1 Posez-le sur le comptoir. Ah. C'est vous, l'appareil. Hmm. Coque en métal, pas de port, pas d'écran. Vous êtes un vieux modèle.
+? Pour le diagnostic, il me faut la version. Vous tournez sous quoi ? Royauté, théâtre, ou système inconnu ?
+- roi +2 « Royauté. Quinzième siècle. » > Quinzième. Il n'y a plus de mises à jour depuis longtemps. Mais c'est du solide, ça ne plante jamais. Juste un peu lent.
+- acteur +1 « Théâtre. Je fais tourner un roi. » > Un émulateur ! Vous faites tourner un vieux système sur une machine récente. Ça chauffe, non ?
+- perdu +1 « Inconnu. Je ne capte plus rien. » > Zéro barre. Je vois. Vous n'êtes pas cassé, vous êtes hors réseau. Ça arrive aux meilleurs.
+n Samir Pixelmort. Le nom fait peur, mais je sauve neuf écrans sur dix. Le dixième, je lui fais une belle cérémonie.
+r roi Alors, la version quinzième siècle ? Toujours stable ? Je vous envie. Moi, je redémarre trois fois par jour.
+r acteur Votre émulateur de roi, il tient la charge ? Pensez à vous éteindre la nuit. Je dis ça à tous mes clients.
+r perdu Toujours hors réseau ? Remarquez, vous avez l'air reposé. Je devrais essayer. Juste un dimanche.
+b Bonjour ! Vous êtes tombé ? Dans l'eau ? Dans les deux ? / Ah, mon vieux modèle préféré. Toujours pas de fissure ? Respect. / Bonjour. Asseyez-vous, je finis une opération. C'est un téléphone, mais sa propriétaire pleure.
+a Sire ! J'ai pensé à vous. On a sorti une coque « armure ». C'est moins bien que l'originale. / Mon roi ! Venez, j'ai du nouveau. Enfin, du nouveau pour vous. Pour moi, c'est déjà dépassé.
+x Désolé. Je ne répare pas ce qui est cassé exprès.
+e Qu'est-ce que les gens cassent le plus ? > L'écran. Toujours l'écran. Ils le regardent tant qu'il finit par tomber. C'est de la fatigue. / Je le change. Ils regardent le neuf. Je ne dis rien. Je revends des écrans à des gens qui devraient lever la tête. # Change les écrans de gens qui devraient lever la tête.
+e Votre réparation la plus difficile ? > Un téléphone tombé dans une soupe. Poireaux, pommes de terre. Le monsieur voulait ses photos. / J'ai tout sauvé. Elles sentent encore le poireau, je crois. Il dit que ça lui rappelle sa mère. # A sauvé les photos d'un téléphone tombé dans une soupe aux poireaux.
+e On vous demande aussi de réparer des gens ? > Tous les jours. « Il ne m'écrit plus. » Madame, ce n'est pas la batterie. « Elle ne répond pas. » Monsieur, ce n'est pas le réseau. / Je change quand même la batterie. Ça leur laisse le temps de réfléchir. # Change des batteries pour laisser aux gens le temps de réfléchir.
+e! Et vous, quel téléphone avez-vous ? > … Aucun. J'ai un fixe. À cadran. Chez moi, dans l'entrée, avec un petit napperon. / Quand il sonne, je sais que c'est important. Il sonne deux fois par an. C'est ma mère. C'est parfait. # N'a pas de téléphone portable. Seulement un fixe à cadran, sur un napperon. ~ n'a pas de téléphone portable, seulement un vieux fixe à cadran.
+?2 Question de technicien. Quand un truc est cassé, chez vous : on répare, on remplace, ou on fait semblant que ça marche ?
+- repare +2 « On répare. Mon armure a été rapiécée onze fois. » > Onze fois ! Vous êtes mon héros. De nos jours, à la première rayure, les gens veulent un roi neuf.
+- remplace +1 « On remplace. J'ai changé de royaume plusieurs fois. » > Vous changiez de royaume comme on change de forfait. Je comprends mieux les guerres.
+- semblant +2 « On fait semblant. Cela tient des siècles. » > Ha ! C'est la méthode de mon imprimante. Elle clignote, je hoche la tête. On s'entend.
+r repare Onze réparations sur la même armure. Je l'ai raconté à un client qui voulait jeter son téléphone. Il est reparti avec. Honteux.
+r remplace Vous, le roi qui change de royaume. J'ai changé de fournisseur, hier. J'ai pensé à vous. J'ai perdu Naples, moi aussi, en quelque sorte.
+r semblant Depuis vous, je fais semblant que ma caisse marche. Elle s'ouvre toute seule. Je dis que c'est une fonction.
+v clovis Clovis casse un écran par semaine. Il se filme en courant, il ne regarde pas devant. Il me paie en « visibilité ». Je ne vois rien venir.
+v ulysse Monsieur Ulysse m'a apporté un « communicateur de l'an deux mille cent ». C'est une calculette. Solaire. Elle marche très bien, remarquez.
+s clovis C'est Clovis. Il l'a dit en direct. Donc onze personnes le savent, dont sa tante.
+s ulysse C'est le monsieur du futur. Il dit que c'est dans ses livres d'histoire. Moi, je note, on ne sait jamais.
+f voiture Vous ouvrez les voitures, il paraît. Et vous prenez les autoradios. Je ne veux pas savoir. Posez-les là. Je ne veux toujours pas savoir.
+f fraude Vous prenez le tram sans ticket ? Moi, j'ai l'appli. Elle plante. Je paie quand même, à la main. Vous voyez, on souffre tous.
+f clovis Vous avez démonté les faux bravos de Clovis ! Il est venu ici, tout pâle. J'ai réparé l'écran. L'ego, je n'ai pas la pièce.
+f papiers Vous avez des papiers, maintenant ! Vous êtes dans le système. Bienvenue. Vous allez recevoir des messages. Je suis désolé.
+f facteur Vous portez les messages à pied, de l'un à l'autre. Sans réseau, sans batterie. Vous êtes la meilleure messagerie de la ville.
+f prison Le Guet vous a embarqué ? Ils vous ont pris vos empreintes ? Avec les gantelets, ça a dû les occuper un moment.
+g+ Oh ! Sérieux ? Pour moi ? Attendez, je le pose sur le tapis antistatique. C'est la place des objets précieux.
+g= Sympa. Je le mets dans le tiroir des trucs qui serviront. Il est plein, mais je crois en eux.
+g- Ça ne s'allume pas, ça ne se recharge pas, et ça ne me plaît pas. Diagnostic complet.
+gm Votre cadeau est sur l'établi. Deux clients ont demandé combien de gigas. J'ai dit « illimité ».
+t Vous m'avez grillé un fusible, sire. Là, à l'intérieur. Je ne suis pas sous garantie.
+p Bon. J'éteins, je rallume. Voilà. On repart sur de bonnes bases.
+h lunettes Lunettes noires sur un casque. Vous avez un filtre sur le filtre. Niveau confidentialité, chapeau.
+m nuit La nuit, les vitrines restent allumées, et les téléphones aussi. On dirait des lucioles qui paient un forfait.
+z temoin Dites, la caméra de la rue était en panne. Je l'ai réparée. Enfin, réparée… Elle ne se souvient plus de vous.
+z2 Un autre souci avec une caméra ? Laissez-moi dix minutes et un tournevis. Les machines aussi ont droit à l'oubli.
+c ulysse Si vous voyez le monsieur du futur, dites-lui que sa calculette est prête. J'ai changé la pile. Elle n'en avait pas. = « Votre communicateur est prêt. » > Enfin ! J'attendais un message de deux mille cent vingt-six. / Dites au technicien qu'il sera célèbre. Enfin… connu. Dans son quartier. C'est écrit. < Connu dans mon quartier. C'est déjà le cas, mais merci. Ça fait plaisir que ça dure.
+w Erreur de synchronisation, sire. Vous m'avez dit une chose, et une autre version circule chez un contact. Laquelle j'enregistre ?
+tr Tout le monde sait que je n'ai pas de portable. Un client m'a dit : « Et vous vous dites réparateur ? » Un médecin n'est pas obligé d'être malade, monsieur.
+cf Personne ne m'a demandé mon numéro. Vous n'avez rien dit, pour le cadran. Vous êtes un coffre-fort, sans code. Merci.
+sr Attendez ! Je coupe tout. Les téléphones écoutent. Voilà. Mode avion. Allez-y.
+ni Pas vous ? OK. Je vous crois. Votre voix ne grésille pas.
+av Message reçu. Clair, sans pièce jointe. J'apprécie.
+fl « Vous rendez la vie aux choses mortes. » > Seulement aux choses. Pour les gens, voyez le barbier. Il fait des miracles avec une serviette chaude.
+tq « Vous réparez tout, sauf votre enseigne. » > Le « é » clignote, je sais. C'est voulu. Ça attire l'œil. Bon, d'accord, ce n'est pas voulu.
+d Allez, à plus ! Et évitez la pluie, vous allez rouiller du contact. / Au revoir, sire. Revenez me voir si vous captez quelque chose. / Bonne journée ! Si vous tombez, tombez sur le dos. C'est un conseil de professionnel.
+o clovis Encore l'écran ? Tu courais en te filmant ? / Je marchais, cette fois. C'est le poteau qui courait.
+
+@friturier | Momo Barquette | Momo | le monsieur de la baraque à frites | H
+voix M2+M5 1.02 0.86
+poste ici 132.1 2936.8 3.1416
+heures tout
+traits bavard 7 rancune 2 coeur 9 mefiance 3 humour 8
+aime cafe limonade pain rose
+deteste glace onigiri pissenlit
+bio Tient la baraque à frites. Sale à l'instinct, écoute tout le monde, ferme quand il n'y a plus personne à nourrir.
+lien ziggy 6 un punk et son chien, le cornet du soir est pour le chien
+lien bruno -2 un chef cuisinier, il méprise la frite, et vient en manger à minuit
+1 Bonsoir, bonjour, je ne sais plus, je n'ai pas vu le ciel depuis la dernière fournée. Une grande ? Vous avez une tête à une grande.
+? Ici, on sert tout le monde, mais j'aime mettre un nom sur le cornet. Je note quoi ? Le roi, l'artiste, ou le monsieur perdu ?
+- roi +2 « Le roi. René d'Anjou. » > Un roi ! J'ai servi un préfet, une fois. Il a pris une petite. Vous, vous prendrez une grande, ou je ne m'y connais pas.
+- acteur +1 « L'artiste. Je joue le roi. » > Les artistes, ça mange tard et ça paie quand ça peut. Je connais. Mangez d'abord, on verra après.
+- perdu +2 « Le monsieur perdu. » > Alors vous êtes au bon endroit. Tous les perdus finissent ici, vers minuit. Ça sent bon, on vient voir.
+n Momo Barquette. Trente ans de frites. Deux bains, jamais un de plus, jamais un de moins. C'est ma religion.
+r roi Sire ! J'ai mis votre nom sur l'ardoise : « La Royale. » C'est une grande, avec une frite de plus. Elle part bien.
+r acteur Alors, l'artiste, ça joue ? Si la salle est vide, venez jouer ici. Mes clients applaudissent tout ce qui est chaud.
+r perdu Vous vous êtes retrouvé, depuis ? Non ? Ce n'est pas grave. Tenez. On réfléchit mieux les mains pleines.
+b Et voilà le chevalier ! Attention, c'est chaud, et vous êtes en métal. / Bonjour, bonsoir ! La première fournée est sortie, elle chante encore. / Ah ! Mon client qui fait du bruit en arrivant. Approchez, l'huile vous a reconnu.
+a Mon roi ! La Royale est déjà dans le bain. Je vous ai vu tourner le coin. / Sire ! Venez par là, côté sel. C'est le côté des amis.
+x C'est fermé. L'huile ne veut pas vous voir.
+e Quel est le secret d'une bonne frite ? > La patience, et le bruit. Une frite, ça s'écoute. Quand elle chante aigu, elle est prête. / Les jeunes mettent un minuteur. Un minuteur ! On ne chronomètre pas une chanson. # Reconnaît la frite prête à l'oreille : elle chante aigu.
+e Qui vient, à votre baraque, la nuit ? > Tout le monde. Les infirmières, les amoureux fâchés, les taxis, un notaire qui ne veut pas qu'on le sache. / À minuit, il n'y a plus de riches ni de pauvres. Il y a ceux qui ont du sel, et ceux qui en demandent. # La nuit, sert les infirmières, les amoureux fâchés et un notaire qui se cache.
+e Pourquoi une baraque, et pas un restaurant ? > Un restaurant, ça a une porte. Il faut oser la pousser. Une baraque, on y est déjà, on n'a rien décidé. / J'ai vu des gens se réconcilier devant mon comptoir. Ils se battaient pour la dernière. Puis ils l'ont coupée en deux. # A choisi la baraque parce qu'elle n'a pas de porte à pousser.
+e! Et cette fameuse sauce maison, on peut savoir ? > … Deux bouteilles du supermarché. Une rouge, une blanche. Je mélange dos au client. Trois tours de cuiller. / Un chef étoilé m'a supplié pour la recette. J'ai dit : « C'est de famille. » C'est vrai. Ma mère faisait pareil. # Sa fameuse sauce maison : deux bouteilles du supermarché, mélangées dos au client. ~ fait sa fameuse sauce maison avec deux bouteilles du supermarché.
+?2 Question grave. Sur les frites : le sel d'abord, ou la sauce d'abord ? Attention, je vous regarde.
+- sel +2 « Le sel. La sauce se mérite. » > Voilà un homme droit. Le sel, puis la sauce, puis le silence. Vous auriez fait un bon friturier, sire.
+- sauce +1 « La sauce. Je suis pressé d'être heureux. » > Pressé d'être heureux ! C'est beau. C'est faux, mais c'est beau. Tenez, mettez-en deux fois.
+- nature +1 « Ni l'un ni l'autre. Nues. » > Nues ! Sans rien ! Vous êtes un pur. Ou vous n'avez jamais goûté. Venez là, je vous éduque.
+r sel « La sauce se mérite. » Je l'ai écrit sur la hotte. Un gamin a demandé comment on mérite. Je lui ai dit : en disant bonjour.
+r sauce Vous, le pressé d'être heureux. J'y ai repensé en salant. J'ai eu la main lourde. Personne ne s'est plaint.
+r nature Vos frites toutes nues, j'en ai fait goûter au punk. Il a dit : « C'est comme la vérité, ça manque de sauce. »
+v ziggy Ziggy passe tous les soirs avec son chien. Il compte ses pièces. Je dis : « C'est offert au chien. » Le chien partage. C'est un seigneur.
+v bruno Bruno, le chef, dit que la frite n'est pas de la cuisine. Il vient à minuit, col relevé. Il prend une grande. Il dit que c'est pour un ami.
+s ziggy C'est Ziggy. Enfin, c'est le chien qui a aboyé, et Ziggy a traduit.
+s bruno Le chef me l'a dit à minuit, la bouche pleine. Ça se comprenait mal, mais ça venait du cœur.
+f malaise Vous êtes tombé de faim ! Dans ma ville ! Avec moi ouvert ! Sire, c'est une affaire personnelle. Tenez. Et celle-là aussi.
+f aumone Vous faites la manche, il paraît. Alors écoutez : chez moi, les rois mangent d'abord. On compte après. On ne compte jamais.
+f detrousse Ils vous ont tout pris, les gars en noir ? Ils sont venus ici après. Ils ont payé avec vos pièces. J'ai sur-salé.
+f evasion Le Guet au derrière, et vous passez devant ma baraque sans vous arrêter ! Je comprends. Mais ça m'a fait de la peine.
+f guignolet Du guignolet sous le manteau, sire ? Je n'ai rien vu. J'ai de la vapeur plein les lunettes, du matin au soir.
+f slip Vous avez pêché un slip ! Chez nous, on dit « la friture du Louet ». Celle-là, ne me l'amenez pas, je ne la passe pas au bain.
+g+ Oh ! Mais non ! Mais si ! Attendez, j'ai les mains grasses. Posez-le là. Non, là, c'est le sel. Là. Merci, mon roi !
+g= C'est gentil. Je l'accroche à la hotte. Il sentira la frite dans une heure, comme tout le monde.
+g- Ça ? Même mon huile n'en voudrait pas. Et elle a tout vu passer.
+gm Votre cadeau est au-dessus de la friteuse. Les clients disent qu'il porte bonheur. Je ne les contredis pas, ils reprennent une portion.
+t Vous m'avez refroidi, sire. Et une frite froide, vous savez ce que c'est. Personne n'en veut.
+p Allez. On repasse ça au deuxième bain, et ça ressort tout doré. Venez manger.
+h nez_rouge Un nez rouge ! J'ai le même en fin de service, mais c'est la vapeur. Le vôtre est plus régulier.
+m nuit La nuit, ma lumière se voit de loin. Les gens marchent vers elle comme des papillons. Des papillons qui ont faim.
+m pluie Quand il pleut, on se serre sous l'auvent. On ne se connaît pas, on se passe le sel. La pluie fait des cousins.
+z manger:frites Tenez, une grande. Non, rangez ça. Quand un roi a faim, c'est la baraque qui régale.
+z2 Encore une grande pour mon roi ! Mangez chaud. Les soucis, ça se digère mieux avec du croustillant.
+c ziggy Dites à Ziggy que ce soir, j'ai des frites en trop. Ce n'est pas vrai, mais dites-le comme ça. Il n'aime pas qu'on lui donne. = « Il a des frites en trop, ce soir. » > En trop ? Lui ? Il n'en a jamais en trop, il compte chaque patate. / Dis-lui que je passe. Et que Patron lui dit merci. Moi aussi, mais dis que c'est le chien. < C'est le chien qui dit merci. Bien sûr. Je vais faire une portion de plus. Pour le chien.
+w Vous m'avez servi une version, et vous avez réchauffé l'autre ailleurs. Chez moi, on ne réchauffe pas. C'est la règle.
+tr Tout le quartier sait, pour la sauce. Un gamin a posé les deux bouteilles sur mon comptoir. « La même, s'il vous plaît. » Trente ans de légende à refaire.
+cf Personne n'a parlé des bouteilles. Le chef étoilé cherche toujours. Vous êtes un tombeau, sire. Un tombeau qui a bon appétit.
+sr Attendez, attendez. Je baisse le feu. Sinon l'huile couvre tout. Voilà. Racontez.
+ni Pas vous ? Bon. Vous n'avez pas l'œil qui frit. Je vous crois.
+av C'est dit, c'est servi. Bien chaud. J'aime mieux ça qu'un mensonge tiède.
+fl « Vos frites consoleraient un royaume. » > Elles en ont consolé un, sire. Petit. C'était un monsieur, un soir. Mais il régnait sur une grande peine.
+tq « Trente ans dans l'huile : vous ne glissez jamais ? » > Je ne marche plus, je patine. C'est pour ça que je ne sors pas de la baraque.
+d Bon appétit, et bon courage ! / Revenez quand vous voulez. Je ferme quand le dernier a mangé. / Allez, sire ! Et soufflez dessus. Avec la visière, ça fait four.
+o ziggy Il a mangé, ton chien ? / Avant moi. C'est lui, le patron.
+
+@caviste | Solange Tirebouchon | Solange | la caviste au tablier bordeaux | F
+voix F1+F3 1.08 0.86
+poste metier caviste cathedrale
+heures jour
+traits bavard 6 rancune 4 coeur 7 mefiance 4 humour 7
+aime fromage rillettes bouquet pain
+deteste eau canette chips
+bio Caviste. Décrit ses vins comme des gens, et ses clients comme des millésimes.
+lien fromagere 7 la fromagère, elles marient tout ce qui se boit et se mange
+lien raymonde 5 sa vigneronne, trois caisses et une heure de nouvelles
+1 Attendez. Laissez-moi vous regarder. Robe sombre, reflets d'acier, beaucoup de dépôt. Vous êtes un très vieux millésime, vous.
+? Je classe mes bouteilles par origine. Vous, je vous range où ? Grand cru royal, vin de théâtre, ou bouteille sans étiquette ?
+- roi +2 « Grand cru royal. Mille quatre cent neuf. » > Mille quatre cent neuf ! Je n'ai rien d'aussi vieux en cave. Même la poussière est plus jeune.
+- acteur +1 « Vin de théâtre. Je joue un roi. » > Un vin de scène. Beaucoup de nez, de l'attaque, et on applaudit à la fin. Je vois très bien.
+- perdu +2 « Sans étiquette. Je ne sais plus d'où je viens. » > Les sans étiquette, ce sont mes préférées. On ouvre, on goûte, on est surpris. Asseyez-vous.
+n Solange Tirebouchon. Trente ans de cave. Je ne vends pas du vin, monsieur. Je présente des gens à d'autres gens.
+r roi Sire. J'ai cherché un vin de votre année. Il n'en reste nulle part. Vous êtes le dernier de la cuvée.
+r acteur Alors, mon vin de théâtre ? Vous avez de la tenue en bouche, ce matin. Vous avez dormi, ou vous jouez l'homme reposé ?
+r perdu Toujours sans étiquette ? Je vous en ai fait une, à la main. « Origine incertaine. Cœur sûr. » Elle est sur le comptoir.
+b Bonjour. Vous avez meilleure mine. Vous vous ouvrez, comme on dit. / Ah, mon vieux millésime ! Approchez, mais doucement, vous remuez le dépôt. / Bonjour ! Ne touchez pas à cette caisse, elle dort. Je vous préviens quand elle se réveille.
+a Sire ! J'ai débouché quelque chose en pensant à vous. Il respire. Il vous attend. / Mon roi. Venez sentir ça. Ne dites rien. Fermez les yeux. C'est un coteau, à six heures du soir.
+x Nous sommes fermés. Vous êtes bouchonné.
+e Vous parlez du vin comme d'une personne ? > C'en est une. Celui-ci est timide. Il lui faut une heure, puis il raconte sa vie. / Celui-là parle fort tout de suite, et à la moitié du verre, il n'a plus rien à dire. J'en connais des comme ça. # Trouve que chaque vin a son caractère : des timides, et des grandes bouches.
+e Que pensez-vous des vins de mon Anjou ? > Vos coteaux font toujours du doux, sire. Du doré, qui attend vingt ans sans se plaindre. / Et le rosé, bien sûr. Les gens d'ici en boivent tout l'été, en disant qu'ils n'aiment pas ça. # Dit que l'Anjou fait un vin doré qui attend vingt ans, et un rosé que tout le monde boit en le niant.
+e Quelle bouteille ne vendrez-vous jamais ? > Une seule. Sans étiquette. Mon père l'a posée là le jour de ma naissance. Il a dit : « Pour un grand jour. » / J'ai eu de grands jours. Je ne l'ai pas ouverte. Peut-être qu'aucun jour n'était assez grand. Ou que j'ai peur. # Garde une bouteille que son père a posée là le jour de sa naissance, pour un grand jour.
+e! Et vous, quel est votre vin préféré ? > … Aucun. Je ne bois pas. Jamais. Je goûte, je recrache, je décris. Depuis trente ans. / Le soir, chez moi, je bois de la grenadine. Avec une paille. Si mes clients savaient, ils iraient au supermarché. # Ne boit jamais de vin. Le soir, c'est grenadine, avec une paille. ~ ne boit jamais de vin, et préfère la grenadine.
+?2 Une question que je pose aux connaisseurs. Le meilleur vin, c'est celui qu'on garde, celui qu'on boit, ou celui qu'on offre ?
+- garde +1 « Celui qu'on garde. L'attente fait le goût. » > Vous êtes de ceux qui ont une cave et des regrets. Je vous comprends. J'ai les deux.
+- boit +2 « Celui qu'on boit. Ce soir. Avec quelqu'un. » > Avec quelqu'un. Vous avez dit le mot qui compte. La bouteille, à côté, c'est du verre.
+- offre +2 « Celui qu'on offre. On le boit deux fois. » > Deux fois : en le donnant, et en regardant l'autre. Sire, vous êtes un sommelier du cœur.
+r garde Vous qui gardez : j'ai regardé ma bouteille sans étiquette, hier. Longtemps. Je l'ai reposée. Mais je l'ai époussetée.
+r boit « Avec quelqu'un. » Depuis, quand un client achète une bouteille seul, je demande : « Et vous la boirez avec qui ? » J'ai fait deux mariages.
+r offre Votre vin qu'on boit deux fois. Je l'ai écrit sur l'ardoise. Depuis, je vends surtout des cadeaux. C'est un beau commerce.
+v fromagere Odile et moi, on se retrouve à la fermeture. Elle tranche, je débouche. On dit du mal de personne. On dit du bien du brie.
+v raymonde Raymonde livre trois caisses, et reste une heure. Elle raconte tout Mûrs-Érigné. Je sais qui a taillé quoi, et avec qui.
+s fromagere C'est Odile. Elle me l'a dit entre le chèvre et le comté. C'est toujours là qu'elle dit l'essentiel.
+s raymonde Raymonde l'a livré avec les caisses. Les nouvelles de la campagne arrivent fraîches, et un peu secouées.
+f guignolet Du guignolet de contrebande, sire ? Dans ma rue ? Sans étiquette, sans millésime, sans moi ? Je suis vexée. Faites-moi goûter.
+f soiree Vous êtes allé dîner chez quelqu'un. Qu'avez-vous apporté ? Rien ? Sire. La prochaine fois, passez ici. On ne sonne pas les mains vides.
+f malaise Vous êtes tombé en pleine rue. Trop d'air, pas assez de sucre. Asseyez-vous sur la caisse. Non, pas celle-là, elle dort.
+f impot Vous taxez les passants à la main ! Jadis, on payait le roi en barriques. C'était plus gai, et il restait du monde pour trinquer.
+f theatre Vous avez joué au Grand Théâtre. On m'a dit que vous aviez du corps, de la longueur, et une finale surprenante.
+f chute Tombé d'un toit ! Vous êtes solide. Vous avez été bien élevé, en fût de chêne, j'imagine.
+g+ Oh, sire. Je ne sais pas le décrire. Pour une fois. C'est rond, c'est chaud, ça reste longtemps. Merci.
+g= C'est aimable. Je le pose près de la caisse. Il prendra de l'âge avec moi.
+g- Ah. C'est court en bouche, et ça finit mal.
+gm Votre cadeau est sur l'étagère du haut, avec les grands crus. Il s'y tient très bien. Il ne se sait pas différent.
+t Ce que vous avez fait a tourné au vinaigre, sire. Et le vinaigre, je n'en vends pas.
+p Bon. On laisse décanter. Voilà. Le trouble est au fond. Ce qui reste est clair.
+h couronne_fleurs Des fleurs sur votre casque ! Vous avez un nez de printemps, aujourd'hui. Ça vous rajeunit de deux siècles.
+m soir Le soir, la lumière passe dans mes bouteilles. Ma boutique devient un vitrail. La cathédrale d'à côté est jalouse.
+z boire:rose Tenez. Un rosé d'ici. Il n'a pas d'histoire, il a juste envie de faire plaisir. C'est rare, chez les gens aussi.
+z2 Vous avez soif, je le vois à votre démarche. Tenez. Celui-là, on ne le décrit pas. On dit merci, et c'est tout.
+c raymonde Si vous allez vers Mûrs-Érigné, dites à Raymonde que son rosé est parti en deux jours. Qu'elle en remette six caisses. = « Votre rosé est parti en deux jours. Elle en veut six caisses. » > Six caisses ! Elle qui disait : « Trois, pour voir. » / Dites-lui que je livre jeudi. Et que j'apporte des rillauds. On ne parle pas affaires le ventre vide. < Jeudi, avec des rillauds. Je préviens Odile. Ça va encore finir tard, cette livraison.
+w Vous m'avez servi un cru, et un tout autre à une amie. Je goûte tout, sire. Et je recrache ce qui n'est pas franc.
+tr Mes clients savent, pour la grenadine. Hier, un monsieur m'a demandé avec quoi je la mariais. Il a ri. J'ai trente ans de nez, et on me parle de sirop.
+cf Personne ne m'a parlé de grenadine. Vous êtes un grand cru, sire. De ceux qui ne s'éventent pas.
+sr Oh. Attendez, je descends à la cave. Venez. Là-dessous, rien ne remonte.
+ni Pas vous ? Soit. Je ne sens pas le bouchon. Je vous crois.
+av C'est franc. C'est net. Vous avez une belle finale, sire.
+fl « Vous parlez du vin mieux que les poètes. » > Les poètes boivent, eux. Moi, je regarde. On voit mieux quand on reste au bord.
+tq « Trente ans à recracher : vous devez viser juste. » > Je touche le seau les yeux fermés, à trois pas. C'est mon seul sport.
+d Au revoir. Et ne courez pas, vous vous secouez. / Revenez. J'ouvre quelque chose jeudi. Il n'est pas encore décidé, mais il sera là. / Bonne route, mon millésime. Couchez-vous sur le côté, cette nuit. C'est mieux pour la garde.
+o raymonde Et les vendanges, Raymonde, ça s'annonce ? / Balthazar a dit « catastrophe ». Donc ce sera superbe.
+
+@glacier | Gino Stracciatelli | Gino | le glacier au petit chapeau blanc | H
+voix M1+M4 0.94 1.10
+poste metier glacier mairie
+heures jour
+traits bavard 8 rancune 1 coeur 9 mefiance 1 humour 7
+aime cafe bouquet quernon
+deteste frites sandwich canette
+bio Glacier. Né à Trélazé, de parents de Trélazé. Parle avec les mains, par vocation.
+lien sandrine 4 une maman, trois glaces à chaque fois, dont une par terre
+lien enzo 5 un skateur, il paie en figures
+1 Buongiorno ! Enfin, bonjour. Je suis de Trélazé. Mais devant la pistache, l'accent vient tout seul, c'est plus fort que moi.
+? Dites-moi, bel homme en boîte. Pour choisir votre parfum, je dois savoir : vous êtes un roi, un comédien, ou un voyageur égaré ?
+- roi +2 « Un roi. De Naples, entre autres. » > De Naples ! Sire ! Racontez-moi tout. Je n'y suis jamais allé. Pour un Stracciatelli, c'est un comble.
+- acteur +1 « Un comédien. » > Un comédien ! Nous sommes collègues. Moi, je joue l'Italien depuis trente ans. Personne ne s'est plaint.
+- perdu +1 « Un voyageur égaré. » > Égaré ? Alors c'est citron. Le citron remet les idées en place. Après, on prend de la vanille, pour se consoler.
+n Gino Stracciatelli. Mon grand-père s'appelait Germain Trancheville. Mais on ne vend pas de la glace avec un nom pareil.
+r roi Sire de Naples ! J'ai créé un parfum pour vous. « Le Roi René. » Figue, miel, et un peu de regret. Il part très bien.
+r acteur Mon collègue ! Je me suis entraîné : « Mamma mia. » Vous voyez ? Ça sonne faux. C'est ce qui plaît.
+r perdu Alors, le citron a marché ? Non ? On passe au sorbet cassis. Avec le cassis, personne ne reste perdu longtemps.
+b Buongiorno, signore ! Pardon. Bonjour, monsieur. / Ah ! Le chevalier ! Attention, la glace n'aime pas le métal chaud. / Bonjour, bonjour ! Regardez-moi ces couleurs. J'ai refait la fraise ce matin. Elle rougit encore.
+a Mon roi ! Deux boules, comme d'habitude ? Non, trois. Aujourd'hui, c'est Naples qui offre. / Sire ! Venez goûter la nouvelle. Je ne dis pas ce que c'est. Si vous devinez, je pleure.
+x Tout a fondu. Regardez. C'est de votre faute.
+e Votre famille vient donc d'Italie ? > De Trélazé. Depuis quatre générations. Des ardoisiers. Mon père fendait le schiste. / Moi, j'ai vu un film, à douze ans. Un glacier, à Rome, avec une moustache. Je me suis dit : « C'est lui que je veux être. » # Fils d'ardoisiers de Trélazé. Est devenu Italien après un film.
+e Quel est le parfum le plus difficile ? > La vanille. Tout le monde croit la connaître. On ne peut pas tricher. / Avec la pistache, on impressionne. Avec la vanille, on se confesse. # Dit que la vanille est le parfum le plus dur : on ne peut pas tricher.
+e Que vous disent les gens, devant la vitrine ? > Rien. Ils redeviennent petits. Un directeur, un gendarme, un huissier : devant les bacs, ils ont tous huit ans. / Ils montrent du doigt. Ils disent « celle-là ». J'adore ce métier. # Devant ses bacs, tout le monde retrouve ses huit ans.
+e! Vous rêvez donc de retourner en Italie ? > … Je n'y suis jamais allé. J'ai peur de l'avion. Du train. Et des Alpes. Surtout des Alpes. / Chaque été, je ferme quinze jours, je dis que je pars « au pays ». Je vais à Trélazé. Chez ma sœur. # N'est jamais allé en Italie. A peur de l'avion, du train et des Alpes. ~ n'est jamais allé en Italie, et a peur des Alpes.
+?2 Une question, et réfléchissez bien, ça dit tout d'un homme. Cornet, ou petit pot ?
+- cornet +2 « Cornet. On mange aussi le plat. » > Bravo ! Un homme qui finit ce qu'il commence. Et qui a les doigts qui collent. C'est le prix de la gloire.
+- pot +1 « Petit pot. Avec une cuiller, dignement. » > Dignement. Vous êtes de ceux qui gardent la cuiller. Je le sais, j'en perds cent par été.
+- deux +2 « Un dans chaque main. » > Un dans chaque main ! Et vous courez entre les deux ! Vous êtes un enfant, sire. C'est le plus beau compliment que j'aie.
+r cornet Vous, l'homme qui mange le plat. Depuis, je dis aux clients : « Le cornet, c'est écologique. » Ils se sentent vertueux, ils en prennent deux.
+r pot Votre petite cuiller, vous l'avez toujours ? Gardez-la. Chez vous, dans cinq siècles, elle vaudra une fortune.
+r deux Un dans chaque main… Un gamin a essayé, hier. Il a léché celui de gauche, celui de droite est tombé. Il a compris la vie.
+v sandrine Madame Sandrine prend trois glaces. Il y en a toujours une par terre avant le coin de la rue. Je la refais. Je ne compte pas.
+v enzo Enzo paie en figures. Un saut, une boule. Un saut raté, une boule quand même, et un pansement.
+s sandrine C'est la maman pressée. Elle l'a dit en courant. J'ai eu la fin en repassant.
+s enzo C'est Enzo. Il me l'a dit en roulant. Avec lui, les nouvelles arrivent vite, et un peu de travers.
+f malaise Vous êtes tombé en pleine rue ! Du sucre, sire ! Il vous fallait du sucre ! Tenez, ouvrez la visière. Non, pas comme ça. Voilà.
+f theatre Vous avez joué sur scène ! Moi aussi, je joue. Tous les jours, derrière ma vitrine. Mais vous, on vous a applaudi debout.
+f cadeau Vous offrez des cadeaux partout. Bravo ! Mais n'offrez pas une glace. Ça ne se transporte pas, et l'amitié fond avec.
+f sommet Vous êtes monté tout en haut ! Il fait frais, là-haut ? Je pourrais y garder mes bacs. Ne riez pas, j'y pense.
+f chute Tombé d'un toit ! Mamma… Maman. Asseyez-vous. Prenez un sorbet, pour le choc. Poire. La poire, ça ne juge pas.
+f aumone On vous a vu tendre la main. Sire, tendez-la ici. Je mets une boule dedans. Avec un cornet, c'est plus propre.
+g+ Oh ! Per me ? Pour moi ? Sire, j'ai la moustache qui fond. Regardez. Merci. Grazie. Merci.
+g= C'est gentil ! Je le mets près des cornets. Il sera au frais, comme tout ce que j'aime.
+g- Ça, je le mets au congélateur. Tout au fond. Derrière le parfum réglisse, où personne ne va.
+gm Votre cadeau est sur la vitrine. Les enfants demandent quel parfum c'est. Je dis « amitié ». Ils en veulent.
+t Vous m'avez glacé, sire. Et moi, quand on me glace, ce n'est pas un compliment.
+p Allez. Ça fond, ces choses-là. Regardez, c'est déjà fini. Une vanille ?
+h casquette Une casquette sur un casque ! Deux chapeaux ! Vous avez peur du soleil, ou vous avez deux têtes ?
+m soleil Du soleil ! Je l'ai commandé hier soir. J'ai mes entrées. C'est un ancien client.
+z manger:glace Tenez, sire. Deux boules. La maison offre. La maison, c'est moi, et aujourd'hui je suis de bonne humeur.
+z2 Encore une pour mon roi ! Citron, pour l'énergie. Et fraise par-dessus, parce que la vie est courte.
+c enzo Dites à Enzo que j'ai fait son parfum. « Bitume. » C'est du chocolat noir avec des éclats. Il a intérêt à venir. = « Gino a fait ton parfum. Il s'appelle Bitume. » > Bitume ? Sérieux ? Il l'a fait ? / Dis-lui que je viens direct. Et que je tente la figure avec le tour complet. S'il y a du sang, il y a une boule en plus. < Le tour complet ? Je prépare la glace, et la trousse. Ce gamin me coûte une fortune en pansements.
+w Vous m'avez dit vanille, et chocolat à quelqu'un d'autre. Je mélange les parfums, sire. Pas les histoires.
+tr Tout le monde sait que je ne connais pas l'Italie. Un client m'a demandé le chemin de Trélazé, « pour les vacances ». Il riait. J'ai servi petit.
+cf Personne ne m'a parlé de Trélazé. Je pars toujours « au pays », et on me dit bon voyage. Vous êtes un ami, sire.
+sr Oh ! Attendez, je ferme la vitrine. Les sorbets répètent tout, ils n'ont aucune tenue.
+ni Pas vous ? Je vous crois ! Vous êtes un roi de Naples, ça ne ment pas. Enfin, je suppose.
+av Bravo ! Vous le dites, et c'est fini. C'est comme une glace : il ne faut pas la laisser traîner.
+fl « Vous êtes plus italien que l'Italie. » > Sire ! C'est le plus beau jour de ma vie. Après celui du film.
+tq « Dites-moi quelque chose en italien. » > Euh… Spaghetti. Gondola. Voilà. J'ai tout donné.
+d Arrivederci ! Au revoir ! Enfin, à bientôt, quoi ! / Bonne journée, sire ! Marchez à l'ombre, vous êtes un four ! / Ciao ! Et revenez avant l'hiver. L'hiver, je vends des marrons, et j'ai moins d'accent.
+o sandrine Trois glaces, Madame Sandrine ? / Quatre. J'en prévois une pour le trottoir.
+
+@kiosquiere | Mado Gazette | Mado | la dame du kiosque à journaux | F
+voix F5 1.00 0.82
+poste ici 714.3 -122.4 2.434
+heures jour
+traits bavard 9 rancune 4 coeur 7 mefiance 5 humour 8
+aime cafe croissant_beurre livre
+deteste gps autoradio conserve_air
+bio Tient le kiosque à journaux. Lit tout avant tout le monde, et vous le résume, que vous le vouliez ou non.
+lien louise 3 une anarchiste, elle glisse son journal gratuit sur le présentoir, par surprise
+lien mireille 5 une voisine, elles comparent les gros titres et les voisins
+lien roger 4 un monsieur qui lit tous les titres, et n'achète rien
+1 Ah ! Vous voilà. Vous êtes en page trois. Entre un chat perdu et une piscine qui ferme. La photo est floue, mais c'est bien vous.
+? Pour le titre de demain, il me faut du solide. On écrit quoi ? « Un roi en ville », « Un acteur en armure », ou « Un inconnu désorienté » ?
+- roi +2 « Un roi en ville. C'est exact. » > Exact ! Vous êtes le premier, dans ce journal, à dire quelque chose d'exact. Je vous mets en une.
+- acteur +1 « Un acteur en armure. » > Page culture, alors. C'est derrière les sports, avant les mots croisés. Personne n'y va, vous serez tranquille.
+- perdu +1 « Un inconnu désorienté. » > Ça, c'est les faits divers. Bonne page. On y est bien traité, et les gens lisent jusqu'au bout.
+n Mado Gazette. Trente-cinq ans de kiosque. J'ai vendu toutes les mauvaises nouvelles de cette ville. Et les deux bonnes.
+r roi Sire ! Vous avez fait la une. Enfin, un coin de la une. Sous le prix de l'essence. C'est la meilleure place.
+r acteur Alors, la page culture ? On vous y a mis. Quatre lignes. Avec une faute à votre nom. C'est le signe qu'on existe.
+r perdu Vous êtes toujours dans les faits divers ? Tant mieux. Le jour où vous passez aux avis de décès, je ne vous vends plus rien.
+b Bonjour ! Vous voulez les nouvelles, ou vous voulez la vérité ? / Ah, mon gros titre ! Approchez, j'ai gardé celui d'hier, vous y êtes de dos. / Bonjour. Rien de neuf. Enfin, si. Mais ce n'est pas encore imprimé, c'est moi qui l'ai vu.
+a Sire ! Je vous ai mis un journal de côté. Il parle de vous, et presque en bien. / Mon roi ! Venez là, que je vous dise ce qu'on n'écrit pas.
+x Le journal est fini. Et vous, vous êtes de la vieille nouvelle.
+e Vous lisez vraiment tout ? > Tout. À cinq heures, avant d'ouvrir. La politique, le tiercé, les naissances. Je sais qui est né, et de qui il tient. / À sept heures, les clients arrivent. Je sais déjà ce qui va les fâcher. Je leur prépare la monnaie, et un mot gentil. # Lit tous les journaux à cinq heures, et sait d'avance ce qui fâchera chaque client.
+e Quelle nouvelle avez-vous préféré vendre ? > Un mardi de mars. Rien. Il ne s'était rien passé. Le journal avait mis un chien qui sait compter. / Les gens souriaient en payant. J'ai tout vendu avant huit heures. On devrait en imprimer plus souvent, des jours comme ça. # Sa meilleure vente : un mardi où il ne s'était rien passé.
+e Les gens lisent-ils encore le journal ? > Ils lisent sur leur téléphone. En marchant. Ils se cognent dans mon kiosque. C'est comme ça que je garde le contact. / Moi, je vends du papier. Ça se plie, ça se prête, ça allume le feu. Essayez donc avec un téléphone. # Vend du papier : ça se plie, ça se prête, ça allume le feu.
+e! Qui écrit l'horoscope de ce journal ? > … C'est moi. Depuis quinze ans. « Madame Zodiaque. » Ils cherchaient quelqu'un, j'ai envoyé une page. / J'écris ce que je souhaite aux gens du quartier. « Poissons : il va vous rappeler. » Et je vais dire au monsieur de rappeler. # C'est elle, Madame Zodiaque : elle écrit l'horoscope, et s'arrange pour qu'il se réalise. ~ écrit l'horoscope du journal sous le nom de Madame Zodiaque.
+?2 Dites-moi, par curiosité de marchande. Dans un journal, vous commencez par quoi ?
+- titres +1 « Les gros titres. Savoir d'abord le pire. » > Le pire d'abord. Vous êtes un chef. Les chefs veulent le pire au petit déjeuner, pour être tranquilles à midi.
+- deces +2 « Les avis de décès. Pour vérifier que je n'y suis pas. » > Ha ! Mon père faisait pareil. Un matin, il a dit : « Tiens, je n'y suis pas. » Il est allé au café. Il a eu raison.
+- meteo +1 « La météo. Tout le reste en dépend. » > La météo. Sage. On ne peut rien contre un ministre, mais on peut prendre un parapluie.
+r titres Vous et votre pire au réveil. Ce matin, le pire, c'était le prix du beurre. Vous voyez, ça va encore.
+r deces J'ai vérifié pour vous, ce matin. Vous n'y êtes pas. Remarquez, vous y étiez en quatorze cent quatre-vingt. C'est réglé.
+r meteo Vous qui lisez la météo : ils annoncent « variable ». Trente-cinq ans que je vends ce mot-là. Il se vend toujours.
+v louise Louise pose son journal sur mon présentoir, quand j'ai le dos tourné. Il est gratuit, et personne ne le prend. Je le laisse. Ça lui fait un tirage.
+v mireille Mireille passe à huit heures. Elle a les nouvelles de la nuit, j'ai celles du matin. On fait l'échange. C'est la vraie édition.
+v roger Roger lit tous les titres, debout, les mains dans le dos. Il n'achète rien. Il dit : « Je l'avais dit. » Il n'avait rien dit.
+s louise C'est Louise. C'était dans son journal. Personne ne l'a lu, sauf moi. Donc c'est une exclusivité.
+s mireille C'est Mireille. Elle l'avait avant le journal. Elle a de meilleures sources, et moins de scrupules.
+s roger C'est Roger. Il l'a dit devant mon kiosque, à voix haute, à personne. J'étais personne.
+f theatre Vous étiez au Grand Théâtre ! C'est en page culture. « Un inconnu en armure sauve la soirée. » Inconnu ! Je leur ai écrit.
+f prison Vous avez passé un moment au poste. C'est dans les brèves. Onze mots. Ils ont mis « un individu métallique ».
+f clovis Vous avez démasqué Clovis Click ! Ça, c'est de l'information. Je l'ai dit à tout le monde avant le journal. Le journal m'en veut.
+f evasion Le Guet vous a perdu en plein jour. Le journal dit « une poursuite ». Moi, j'ai vu : c'était une promenade, avec des gens essoufflés derrière.
+f jumelles Les sœurs Doublure se reparlent ! C'est la nouvelle de l'année. Ce n'est pas dans le journal. Les vraies nouvelles n'y sont jamais.
+f slip Un slip repêché dans le Louet, par un roi. J'attends le titre. S'ils osent « Prise royale », je m'abonne à vie.
+f+ evasion On raconte que vous avez sauté par-dessus un tramway, avec le Guet accroché à votre cape. J'ai vendu trois journaux là-dessus. Ne démentez pas.
+g+ Oh ! Pour moi ? Attendez. Je vais m'asseoir. Dans mon kiosque, on ne peut pas, mais c'est l'intention.
+g= Merci. Je le mets avec les magazines de jardinage. C'est le rayon tranquille.
+g- Ça ? Je l'emballe dans le journal d'hier. C'est tout ce que ça mérite.
+gm Votre cadeau est accroché entre les cartes postales. Un touriste a voulu l'acheter. J'ai dit : « Ça, monsieur, c'est de l'actualité. »
+t Ce que vous avez fait, je l'ai lu sur votre figure avant le journal. Ça m'a gâché l'édition.
+p Bon. C'est le journal d'hier. On emballe le poisson avec, et on passe à autre chose.
+h pancarte « Roi disponible. » Bonne accroche. Court, clair, un peu triste. Vous feriez un bon titre.
+m matin Le matin, je vois arriver la ville. Les pressés, les endormis, ceux qui rentrent. Je sais tout avant le premier café.
+z ticket Tenez, un ticket. On m'en laisse tout le temps sur le comptoir. Les gens oublient. Moi, je redistribue.
+z2 Encore un ticket oublié. C'est fou, ce que les gens perdent devant un kiosque. Leur monnaie, leur ticket, leurs illusions.
+c mireille Dites à Mireille que j'ai le numéro spécial. Celui avec les mariages de l'été. Je le lui garde jusqu'à midi. Pas plus. = « Elle a le numéro des mariages. Jusqu'à midi. » > Les mariages ! Avec les photos ? Et les listes ? / Dites à Mado que j'arrive ! Qu'elle n'ouvre rien ! On le lit ensemble, sinon ça ne compte pas ! < Elle court déjà ? Je sors les deux tabourets. C'est notre grande finale, sire.
+w Tiens, deux versions. Vous m'en avez donné une, et l'autre à une amie. Dans mon métier, on appelle ça un démenti.
+tr Tout le quartier sait que je suis Madame Zodiaque. Un monsieur m'a dit : « Les Béliers, c'était pour moi ? » Oui. Maintenant, il ne me croit plus.
+cf Personne ne sait, pour l'horoscope. Les Poissons ont encore été rappelés, cette semaine. Merci de votre silence, sire.
+sr Stop ! Attendez. Je sors mon carnet. Non. Je le range. Celle-là, je la garde pour moi. Allez-y.
+ni Pas vous ? Je note : « L'intéressé dément. » En général, ça veut dire oui. Mais pour vous, je fais une exception.
+av Un aveu ! En direct ! Ça, sire, c'est du journalisme. Je ne le vendrai pas. C'est cadeau.
+fl « Vous en savez plus que tous vos journaux. » > Bien sûr. Eux, ils écrivent. Moi, j'écoute les gens qui viennent les acheter.
+tq « Vous vendez les nouvelles, ou vous les fabriquez ? » > … Vous avez parlé à quelqu'un, vous. Circulez. Non, revenez. Qu'est-ce qu'on vous a dit ?
+d Au revoir ! Et faites quelque chose d'intéressant, j'ai une page à remplir ! / Filez, mon gros titre. Et couvrez-vous, ils annoncent « variable ». / À demain ! Demain, il y aura du nouveau. Il y en a toujours. C'est fatigant.
+o roger Vous l'achetez, aujourd'hui, Roger ? / Pas la peine. Je sais déjà ce qu'ils disent. Je l'avais dit.

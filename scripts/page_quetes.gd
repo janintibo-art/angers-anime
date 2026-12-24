@@ -15,6 +15,7 @@ const RECUEILS := {
 	"fonds": ["L'ardoise du roi", "ardoise", "Rendu"],
 	"squats": ["Les maisons du roi", "squat", "Ouverte"],
 	"tresors": ["Les chasses au trésor", "tresor", "Déterré"],
+	"peche": ["Le carnet de pêche", "canne", "Pris"],
 	"domaine": ["Le tour du domaine", "chateau", "Déjà vu"],
 	"sommets": ["Les toits du royaume", "sommet", "Déjà gravi"],
 	"curiosites": ["Le bonjour aux choses", "curiosite", "Salué"],
@@ -123,6 +124,7 @@ func _compte(cle: String) -> Array:
 		"fonds": return [histoire.dessous.fonds.rang(), histoire.dessous.fonds.ETAPES.size() - 1]
 		"squats": return [histoire.squats.ouvertes().size(), histoire.squats.maisons.size()]
 		"tresors": return [histoire.tresors.coffres(), histoire.tresors.chasses.size()]
+		"peche": return [histoire.peche.especes(), (histoire.peche.textes["prises"] as Dictionary).size()]
 		"domaine": return [histoire.domaine.combien(), histoire.domaine.lieux.size()]
 		"sommets": return [histoire.sommets.combien(), histoire.sommets.liste().size()]
 		"curiosites": return [_guide.donnees["devinettes"].keys().filter(func(k: String) -> bool: return histoire.vus.has(k)).size(), _guide.donnees["devinettes"].size()]
@@ -169,6 +171,14 @@ func _ecrire_la_fiche() -> void:
 			_fiche.add_child(Papeterie.bouton("Marcher en vrai", func() -> void:
 				menu.montrer("regne")
 				menu._pages["regne"].marcher(), "fleche"))
+		elif choisi == "peche" and histoire.peche.quete < 3:
+			# Tant que le slip n'est pas au mât, tout se passe au port : la pelote y mène, et Pierre y attend.
+			var h := Papeterie.rangee(10)
+			h.alignment = BoxContainer.ALIGNMENT_END
+			_fiche.add_child(h)
+			h.add_child(Papeterie.bouton("Me guider", func() -> void:
+				_guide.suivre(histoire.habitants.but("pierre"))
+				menu.fermer(), "pelote"))
 
 
 func _titrer(dessin: String, nom: String, dessous: String) -> void:
@@ -405,6 +415,32 @@ func _ecrire_tresors(dedans: VBoxContainer) -> void:
 		g.add_child(h)
 	if t.metres >= 100.0:
 		dedans.add_child(_ligne_d_objet("marche", "Marchés pour de vrai : %s." % Chronique.distance(t.metres)))
+
+
+## Le carnet de pêche : où en est le slip de Pierre, puis ce que le roi a sorti de l'eau. Une prise jamais vue n'a qu'un
+## indice, sans nom ni dessin.
+func _ecrire_peche(dedans: VBoxContainer) -> void:
+	var p: Node3D = histoire.peche
+	var carnet: Dictionary = p.textes["carnet"]
+	dedans.add_child(Papeterie.texte(String(carnet["intro"]), 20))
+	dedans.add_child(_etape("lys", String(carnet["etapes"][p.quete]), Apparence.BORDEAUX, 21))
+	var g := _grille()
+	dedans.add_child(g)
+	for id: String in p.textes["prises"]:
+		var n := int(p.prises.get(id, 0))
+		var h := Papeterie.large(Papeterie.rangee(9)) as HBoxContainer
+		h.custom_minimum_size.y = 62
+		h.add_child(Papeterie.image(Apparence.objet(id if n > 0 else "inconnu"), 52))
+		var l := Papeterie.large(Papeterie.colonne(-2)) as VBoxContainer
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		var nom: String = p.nom_de(id)
+		l.add_child(Papeterie.court(Papeterie.texte(nom.left(1).to_upper() + nom.substr(1) if n > 0 else String(carnet["inconnue"]), 19, Apparence.ENCRE if n > 0 else Papeterie.SEPIA, false)))
+		var dessous := String(carnet["indices"][id])
+		if n > 0:
+			dessous = String((carnet["pris"] as Dictionary).get(id, String(carnet["fois"][mini(n, 2) - 1]).format({"n": n})))
+		l.add_child(Papeterie.court(Papeterie.texte(dessous, 16, Papeterie.SEPIA, false)))
+		h.add_child(l)
+		g.add_child(h)
 
 
 ## Le royaume des rats : où l'on en est, puis l'album des lieux ; un lieu pas encore trouvé n'a qu'un indice.

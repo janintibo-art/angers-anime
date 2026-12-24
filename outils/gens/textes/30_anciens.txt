@@ -1,0 +1,241 @@
+# Ce que les habitants d'avant la v50 disent des nouveaux venus : la suite de leurs fiches.
+# Une ligne « +id » rouvre la fiche de quelqu'un qui existe déjà ; on n'y met que des liens, des avis, des sources et des faits.
+
++jeanloup
+lien franky 3 un pêcheur du port, sa carte de pêche est en règle, hélas
+v franky Franky, au port. Je contrôle sa carte de pêche chaque jeudi. En règle. Toujours en règle. C'est désespérant. Mais il sort bien, sur la photo.
+s franky C'est Franky. Il me l'a déclaré pendant le contrôle. J'ai pris sa déposition. Il a signé d'une main, il tenait sa canne de l'autre.
+f slip Un slip repêché au port ! Rouge, à pois ! Sire, c'est un objet trouvé. Sur ma commune. Mon premier procès-verbal en dix-sept ans. Je l'ai écrit trois fois.
+
++raymonde
+lien pierre 5 un pêcheur du port, elle lui remplit sa glacière, il lui rend les bocaux lavés
+lien caviste 5 la caviste, sa meilleure cliente et sa meilleure oreille
+v pierre Pierre, au port ? Un grand gentil. Je lui remplis la glacière, il me rend les bocaux lavés. Lavés ! Un homme qui lave les bocaux, ça se garde.
+v caviste Solange me prend trois caisses. Je reste une heure, je lui raconte le pays. Elle dit que mon vin a du corps. Mes nouvelles aussi, je crois.
+s pierre C'est Pierre qui me l'a dit, en rapportant les bocaux. Il avait de l'eau jusqu'aux cuisses, mais il l'a dit.
+s caviste C'est Solange, la caviste. Elle me l'a glissé entre deux caisses. Elle débouche bien, et elle écoute encore mieux.
+f slip Vous avez repêché le slip de Pierre ! Tout le pays en parle. Je lui en ai tricoté un de rechange. En laine. Il dit que ça gratte. Il le met quand même.
+
++emile
+lien pierre 3 un confrère du Louet, une carte postale par an
+lien poissonniere 5 son ancienne femme, il lui achète un poisson le samedi, les bottes cirées
+v pierre Pierre, du Louet. Un confrère. Il m'envoie une carte par an. Toujours la même : « Rien pris. » Je réponds : « Moi non plus. » On se comprend.
+v poissonniere Marinette vend du poisson. Moi, j'en cherche. On s'est manqués de peu. J'y passe le samedi. Je regarde mes bottes. Elles sont cirées.
+s pierre C'est Pierre, du Louet. Sur sa carte de cette année. Il écrit petit, mais il écrit vrai.
+s poissonniere C'est Marinette. Elle me l'a dit samedi, en emballant. Je n'ai pas levé les yeux, mais j'ai bien entendu.
+f slip Vous avez sorti un slip du Louet. À la ligne. Sire. Vingt-deux ans que je pêche. Je n'ai jamais rien sorti d'aussi gros. Racontez-moi la touche.
+f peche Vous pêchez, vous aussi ? Asseyez-vous. Ne dites rien. Voilà. C'est ça, la pêche. Le poisson, c'est un détail. Enfin, on me l'a dit.
+h bob Un bob ! Comme le mien ! Sire, on dirait deux pêcheurs. Il ne nous manque que le poisson. À tous les deux.
+
++epicier
+lien fromagere -2 la fromagère d'à côté, elle prie pour son gruyère râpé
+lien berengere -3 une dame à cochon, elle a donné son nom à la bête
+v fromagere Madame Présure trouve mon fromage trop carré. Il rentre dans le pain, madame. C'est étudié. Elle a un regard qui ferait tourner le lait.
+v berengere Cette dame a appelé son cochon comme moi. Elle crie « Rillaud, au pied ! » devant ma boutique. Je me retourne. Chaque fois. C'est nerveux.
+s fromagere C'est la fromagère. À travers le mur. Elle parle à ses fromages, et les fromages répètent.
+s berengere C'est la dame au cochon. Elle le disait à… à l'autre Rillaud. J'ai cru que c'était pour moi.
+
++cornelius
+lien opticienne 4 l'opticienne, elle resserre son monocle une fois par mois
+lien margaux 5 sa stagiaire, elle surligne en trois couleurs, il en est ému
+v opticienne Mademoiselle Dioptrie resserre mon monocle. Alinéa premier : il tombe. Alinéa deux : elle le revisse. Elle ne facture jamais l'alinéa deux.
+v margaux Mademoiselle Codicille est ma stagiaire. Elle surligne en trois couleurs. Trois ! J'ai failli lui léguer l'étude. J'ai rédigé l'acte. Je l'ai rangé.
+s opticienne Je le tiens de l'opticienne. Elle me l'a dit en revissant. J'avais le monocle ôté, mais l'oreille en place.
+s margaux Ma stagiaire me l'a rapporté. Par écrit, en trois exemplaires. Je n'en demandais que deux. Elle ira loin.
+
++leontine
+lien fripiere 3 la fripière, elle lui laisse les malles et garde les armoires
+v fripiere Nadège prend les malles, je prends les armoires. Elle dit qu'il y a les gens, dans les malles. Dans les armoires, il y a la marge.
+s fripiere C'est Nadège, la fripière. Elle l'a trouvé dans une poche. Les gens laissent tout dans leurs poches.
+
++clovis
+lien reparateur 3 son réparateur, il le paie en visibilité
+v reparateur Samir répare mon écran chaque semaine. Je le paie en visibilité. Il a gagné trois abonnés. Dont sa mère, et moi. Je suis un bon client.
+s reparateur C'est Samir. Il l'a vu sur mon écran, pendant qu'il le recollait. Enfin, sur un morceau de l'écran.
+
++mireille
+lien kiosquiere 5 la dame du kiosque, elles s'échangent les nouvelles à huit heures
+lien solene 6 la factrice, elle ne dit rien, mais elle tient les enveloppes d'une certaine façon
+v kiosquiere Mado a les journaux. Moi, j'ai ce qu'il n'y a pas dedans. On échange à huit heures. Elle me doit encore un divorce et deux déménagements.
+v solene La petite factrice ne dit rien. Jamais. Mais elle tient les factures à bout de bras, et les lettres d'amour contre elle. Je sais lire, moi.
+s kiosquiere C'est Mado, au kiosque. Ce n'était pas dans le journal. C'était dans sa façon de le plier.
+s solene C'est la factrice. Elle n'a rien dit, notez. Elle a juste soupiré devant la boîte du troisième. Ça me suffit.
+f slip Le slip du port ! Rouge, à pois blancs ! Je le savais avant le poisson. On me dit qu'il flotte au mât, à présent. Je n'ai rien dit. J'ai tout dit.
+
++violette
+lien leandre 5 un philosophe sous une toile bleue, il lui demande la suite de ses poèmes
+v leandre Léandre vit sous une toile bleue. Je lui lis mes vers. Il demande : « Et ensuite ? » Personne ne m'avait jamais demandé la suite. Je n'en ai pas.
+s leandre C'est Léandre qui me l'a soufflé. Sous forme de question. Il ne dit rien autrement.
+
++aminata
+lien leandre 4 un monsieur sous une tente, elle écoute sa toux après sa garde
+lien fernand 6 un ancien boxeur, elle l'a recousu cent fois, il porte ses sacs
+v leandre Monsieur Léandre tousse depuis l'automne. Je passe après ma garde. Il me demande comment je vais, moi. Personne ne demande ça à l'infirmière.
+v fernand Fernand ? Je l'ai tant recousu que je connais son arcade par cœur. Il porte mes courses. Avec deux doigts. Les œufs arrivent entiers.
+s leandre C'est Monsieur Léandre. Il me l'a dit pendant que j'écoutais ses bronches. Il parle mieux quand il respire fort.
+s fernand C'est Fernand. Il me l'a dit tout doucement, en portant mes sacs. Il parle comme il marche : sans rien casser.
+
++barnabe
+lien zoran 5 un accordéoniste, ils jouent deux mesures en se croisant
+lien felix 6 l'homme-orchestre, ils jouent ensemble le dimanche, chacun son air
+v zoran Zoran, l'accordéoniste ! On se croise, deux mesures, et hop. Il m'a dit que je jouais comme sa grand-mère. Elle devait être très bonne.
+v felix Félix ! Un orchestre entier sur un seul homme ! On joue ensemble, le dimanche. Lui son air, moi le mien. Les gens partent en courant. De joie.
+s zoran C'est Zoran qui me l'a dit ! Ou chanté. Avec l'accordéon, je ne sais jamais s'il parle.
+s felix C'est Félix ! Il me l'a dit entre la grosse caisse et les cymbales. J'ai eu le milieu de la phrase.
+
++ado
+lien lila 5 une fille à capuche, elle photographie ses murs sans dire qu'elle sait
+v lila Les pochoirs sur les murs ? Je les prends en photo avant qu'on efface. Je sais pas qui c'est. Elle a de la peinture plein les doigts, mais je sais pas.
+s lila C'est Lila. Elle l'a dit sans baisser sa capuche. Je crois qu'elle l'a aussi écrit sur un mur, quelque part.
+
++boulangere
+lien auguste 4 un monsieur au cageot, sur le trottoir d'en face, il compte ses baguettes
+v auguste Le monsieur au cageot ? Il me regarde ouvrir, d'en face. Il compte mes baguettes, je crois. Il ne traverse jamais. Je lui dis bonjour avec la pelle.
+s auguste C'est le monsieur d'en face. Il l'a dit de son trottoir. J'ai entendu, la porte était ouverte pour la fournée.
+
++chef_gare
+lien maite 3 une marcheuse au grand sac, il lui annonce des trains qu'elle ne prend pas
+lien ulysse 4 un voyageur en combinaison argentée, il veut un billet pour hier
+v maite Madame Bivouac ne monte dans aucun train. Je les lui annonce quand même. Par correction. Elle dit : « Je ne pars pas. » Je m'excuse aussi pour ça.
+v ulysse Ce monsieur demande un billet pour hier. Je cherche. On ne sait jamais, avec nos retards. Le train d'hier n'est peut-être pas encore passé.
+s maite C'est la dame au sac à dos. Elle me l'a dit sur le quai. Je me suis excusé, je ne sais plus de quoi.
+s ulysse C'est le monsieur en argent. Il me l'a dit hier. Ou demain. Avec lui, je m'excuse pour les deux.
+
++directeur
+lien flambard 2 un jongleur de feu, il l'auditionne de loin, avec un extincteur
+v flambard Flambard a du génie. Et des torches. Mon théâtre est en bois, en velours et en dorures. Je l'auditionne du balcon. J'en pleure. De peur, surtout.
+s flambard C'est le jongleur. Il me l'a crié d'en bas. J'étais au balcon. Avec l'extincteur.
+
++lucien
+lien hortense -2 la dame aux quarante chats, ses bêtes regardent ses pigeons
+v hortense Madame Gouttière a quarante chats. Ils regardent mes pigeons depuis le mur. Maurice dit que c'est une armée. Il a demandé des renforts.
+s hortense C'est la dame aux chats. Elle l'a dit à l'un d'eux. Maurice a tout entendu. Il fait du renseignement.
+
++edith
+lien louise 4 une vieille dame à journal rouge, contre aussi, mais sans statuts
+v louise Louise Brûlot est contre. Très bien. Mais sans bureau, sans trésorière, sans procès-verbal ! Être contre sans statuts, c'est du bricolage.
+s louise C'est Louise. C'était dans son journal. En rouge. Sans procès-verbal, mais je la crois.
+
++gontran
+lien louise 2 une dame qui lui a lancé un chou, il l'a pris pour un soutien
+lien roger 3 un électeur fidèle, qui vote pour lui afin de se plaindre
+v louise Madame Brûlot m'a lancé un chou, jadis. Je l'ai pris pour un don. Un électeur qui vous nourrit, c'est un soutien. J'ai remercié dans le journal.
+v roger Monsieur Certain vote pour moi, et se plaint de moi. L'électeur idéal. Il avait tout prévu, dit-il. Même mes promesses. Moi, je ne les avais pas prévues.
+s louise C'est Madame Brûlot. Elle me l'a crié. J'ai applaudi. Il faut toujours applaudir ce qu'on vous crie.
+s roger C'est Monsieur Certain. Il dit qu'il l'avait dit. Je suis d'accord avec lui. Je suis toujours d'accord.
+
++hector
+lien gwenn 6 la batelière, elle lui raconte le fleuve qu'il ne remonte pas
+v gwenn La petite Radeau passe me dire l'eau. « Ça tire à gauche sous le pont, capitaine. » Je le note au livre de bord. Il est plein de ses voyages à elle.
+s gwenn C'est Gwenn, la batelière. Elle l'a rapporté de l'amont. Moi, l'amont, je le connais par elle.
+f peche Vous pêchez, matelot ? Du bord ? C'est bien. Moi, je pêcherais du large. Si j'y étais. La ligne est prête depuis trente ans.
+
++griotte
+lien rachid 3 un ferrailleur, ils commercent sans se poser de questions
+v rachid Rachid achète tout ce qui pèse. Je vends tout ce qui tombe. On ne se pose pas de questions. Entre gens discrets, une question, c'est du bruit.
+s rachid C'est Rachid. Il me l'a dit en pesant. Il ne ment jamais sur le poids, alors le reste, je le crois.
+
++jeanne
+lien rachid 5 le ferrailleur, elle lui garde les pots d'échappement
+v rachid Rachid prend mes pots d'échappement. Tous. Il les regarde comme des fleurs. Je sais pas ce qu'il en fait. Mais il les porte comme on porte un gosse.
+s rachid C'est Rachid. Il l'a dit en chargeant sa remorque. Elle grince, mais lui, il sonne juste.
+
++rosalie
+lien nadine 5 une conductrice de tram, elle la photographie avec sa rame
+v nadine Nadine conduit ma rame préférée ! Elle ne savait même pas qu'on l'avait repeinte. Je lui ai tout raconté. Elle m'a laissée toucher la sonnette.
+s nadine C'est Nadine, la conductrice. Elle me l'a dit à sa pause. Entre deux rames. J'ai noté l'heure.
+
++kevin
+lien enzo 5 un pote à skate, il lui compte ses vies
+v enzo Enzo, il tombe, il se relève, il retombe. Trois cents vies au moins. Normalement, t'en as trois. Soit c'est un bug, soit c'est lui, le héros.
+s enzo C'est Enzo qui me l'a dit. Entre deux chutes. Il sauvegarde jamais, ce mec.
+
++ursule
+lien yvette 4 une joueuse de loto, elle lui lit les numéros de la semaine passée
+v yvette Yvette veut les numéros. Je lui donne ceux de mardi dernier. Ils sont exacts. Dans sa main, je vois un grand jour, déjà passé. Elle referme la main.
+s yvette C'est Yvette. Elle me l'a dit en grattant. Elle a perdu, et elle a souri. Cette femme m'intrigue.
+
++theodule
+lien yvette -1 une dame qui gratte des tickets, un impôt sur l'espoir
+v yvette La dame aux tickets. Elle gratte. Elle perd. Elle sourit. Un impôt sur l'espoir, ai-je dit. Elle a ri. Sans frais. Je n'ai pas compris.
+s yvette La dame aux tickets. Elle l'a dit. Gratuitement. Je me méfie.
+
++cafetier
+lien bruno 5 un cuisinier en pause, il lui garde un tabouret et ne pose pas de question
+v bruno Bruno sort de ses cuisines à trois heures, il s'assoit, il se tait. Je pose un café. Un cuisinier qui se tait, il a fait deux cents couverts. Ou zéro.
+s bruno C'est Bruno. Il l'a lâché au bout du comptoir, entre deux gorgées. Il parle peu, alors je retiens.
+f peche Vous pêchez, sire ? Montrez. Ah oui. Quand même. Ne passez pas devant Émile avec ça, il a le cœur fragile. Je vous l'accroche au mur, si vous voulez.
+
++agent
+lien prisca -2 une dame en tailleur rose, elle veut faire visiter le château sans justificatif
+lien tonio 4 un maçon, il le laisse toucher la muraille dix minutes, sans burin
+v prisca Cette dame veut faire visiter le château. À des acheteurs. J'ai demandé le titre de propriété. Elle a montré une clé. Ce n'est pas la bonne. J'ai vérifié.
+v tonio Le maçon descend au fossé. Dix minutes, pas de burin. Il pose la main sur le mur. Il ne dit rien. J'ai écrit « entretien » dans le registre.
+s prisca C'est la dame au tailleur rose. Elle l'a dit en agitant ses clés. Je n'ai pas de formulaire pour les clés.
+s tonio C'est le maçon. Il me l'a dit en bas, la main sur la pierre. Il n'avait pas de justificatif. Je l'ai cru quand même.
+
++josiane
+lien jeanmi 4 son ancien moniteur d'auto-école, il change de trottoir quand elle passe
+v jeanmi Jean-Mi m'a appris à conduire. Il freinait de son côté, il criait « le clignotant ! ». Je le mets, le clignotant. Après. Pour dire merci.
+s jeanmi C'est Jean-Mi, le moniteur. Il me l'a dit par la vitre. J'étais en double file, alors il a fait court.
+
++achille
+lien agnes 3 une professeure d'histoire, elle a un doute, il a neuf cents pages
+v agnes Madame Frise enseigne l'histoire. Elle me demande : « Et si c'était lui ? » J'ai neuf cents pages contre. Elle a un doute. C'est lourd, un doute.
+s agnes C'est Madame Frise. Elle me l'a dit devant ses élèves. Ils ont pris des notes. Moi aussi.
+
++karim
+lien solene -1 la factrice, il la double dans la côte, elle ne fait pas la course
+v solene La factrice ? Je la double dans la côte, tous les jours. Elle accélère même pas. Elle dit : « Moi, on m'attend. » … J'y pense, des fois.
+s solene C'est la factrice. Elle me l'a dit quand je l'ai doublée. J'ai eu que la fin, j'allais vite.
+
++perrine
+lien jeanrene 5 un monsieur à couronne en carton, elle le présente aux touristes
+v jeanrene Jean-René ? Mon meilleur monument. Il salue, il ne ferme jamais, il n'a pas d'échafaudage. Je dis qu'il a régné sur la Sicile. Il ne dément pas.
+s jeanrene C'est Jean-René qui me l'a dit. Il a dit « nous ». Je ne sais pas combien ils étaient.
+
++fleuriste
+lien bertille 4 une dame qui promène un chou, elle l'arrose au brumisateur
+v bertille Bertille promène un chou. Je l'arrose, quand il fait chaud. Il a un très beau vert. Très jeune. Plus jeune qu'au printemps, même. Je ne demande rien.
+s bertille C'est Bertille. Elle le disait à son chou. Je n'écoutais pas. J'arrosais à côté.
+
++snob
+lien honore 5 un majordome sans maître, le dernier qui sache saluer
+v honore Honoré salue à quinze degrés. Pas quatorze. Pas seize. Le dernier homme de cette ville qui sache s'incliner. J'en ai eu la gorge serrée.
+s honore Je le tiens d'Honoré. Il l'a annoncé, comme on annonce un invité. Avec la petite pause.
+
++placide
+lien silvere -3 un mime qui chuchote, il le traite de statue ratée
+v silvere Le mime ? Il chuchote. Un mime ! Et il dit que je bavarde. Je bavarde, mais sans bouger. C'est un métier. Lui, il bouge et il parle. C'est un passant.
+s silvere C'est le mime. Il me l'a chuchoté. J'ai dû tendre l'oreille. Sans bouger. Vous imaginez l'effort.
+
++ginette
+lien philomene 4 une dame qui tricote les poteaux, elle lui trie ses fins de pelotes
+v philomene Philomène habille les poteaux. Des écharpes à des lampadaires ! Je lui garde mes fins de pelotes. Triées. On ne donne pas en vrac, même à un réverbère.
+s philomene C'est Philomène. Elle l'a dit sans lever les yeux de ses aiguilles. Une maille à l'endroit, un mot à l'envers.
+
++clotilde
+lien eusebe 5 un monsieur qui met le silence en bocaux, il vient en chercher chez elle
+v eusebe Monsieur Bocal vient recueillir du silence, le mardi. Il ouvre son bocal entre deux rayons. Je retiens mon souffle. Pour ne pas le gâcher.
+s eusebe C'est Monsieur Bocal. Il l'a dit très bas. Presque aussi bas que moi. J'ai dû me pencher.
+
++felicie
+lien zephirine 4 la dame aux conserves d'air, elle lui rapporte une boîte du sommet
+v zephirine Zéphirine vend de l'air en boîte, au pied de la Roche. Je lui en descends une du sommet, des fois. Ses yeux brillent. Elle regarde jamais en haut.
+s zephirine C'est Zéphirine. Elle me l'a dit d'en bas. Moi, j'étais à mi-paroi. Elle a crié, ça porte bien.
+
++balthazar
+lien zephirine 3 la dame aux conserves d'air, elle étiquette d'après ses prévisions
+v zephirine Madame Bonair met mon temps en conserve ! « Air de grand soleil », d'après mon bulletin. Il a plu. Elle a barré. Mais elle m'avait cru. C'est rare.
+s zephirine C'est Madame Bonair. C'était sur une étiquette. Barrée, mais lisible.
+
++tampon
+lien patricia 5 la dame au pliant, première dans sa file chaque matin, jamais au guichet
+v patricia La dame au pliant. Première dans ma file, chaque matin. Elle n'arrive jamais au guichet. Je garde un tampon pour elle. Le beau. Il sèche.
+s patricia C'est la dame au pliant. C'est remonté le long de la file jusqu'à mon guichet. Onze bouches. Je n'ai tamponné que la dernière.
+
++sifflet
+lien civisme 1 un justicier en cape fluo, exercice illégal du sifflet
+v civisme Le Capitaine Civisme. Cape fluo, masque de plongée. Il fait traverser des gens qui ne voulaient pas. J'ai confisqué trois sifflets. Il en a onze. Je sais.
+s civisme C'est le Capitaine. Dans son rapport. Quarante pages. L'information est à la page trente-huit.
+f slip Un slip rouge à pois, hissé au mât du port. J'ai cherché l'article qui l'interdit. Il n'y en a pas. J'ai classé. Mais j'ai gardé la photo.

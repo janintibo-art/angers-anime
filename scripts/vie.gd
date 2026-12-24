@@ -1118,6 +1118,39 @@ func incarner(m: Mobile, habitant: String) -> bool:
 	return true
 
 
+## Quelqu'un qui a sa place à lui (un commerçant devant sa boutique, un pêcheur au port) : il ne prend celle d'aucun passant,
+## ne marche pas, et s'en va comme il est venu. `angle` : vers où il regarde.
+func poster(habitant: String, ou: Vector3, angle: float) -> Mobile:
+	var modele := Perso.creer("gens_" + habitant, bool(reglages.get("contours_passants", true)))
+	if modele == null:
+		return null
+	var m := Mobile.new()
+	m.sorte = "passant"
+	m.habitant = habitant
+	m.fiche = "gens_" + habitant
+	m.immobile = true
+	m.chemin = Chemin.new([ou.x, ou.z, ou.x - sin(angle), ou.z - cos(angle)], ou.y)
+	m.noeud = Node3D.new()
+	add_child(m.noeud)
+	m.modele = modele
+	m.noeud.add_child(modele)
+	var forme := CapsuleShape3D.new()
+	forme.radius = 0.28
+	forme.height = 1.7
+	m.corps = _corps(forme, 0.85)
+	m.noeud.position = ou + Vector3(0, PIED, 0)
+	m.noeud.rotation.y = angle
+	m.corps.global_position = m.noeud.position
+	mobiles.append(m)
+	return m
+
+
+func retirer(m: Mobile) -> void:
+	mobiles.erase(m)
+	m.noeud.queue_free()
+	m.corps.queue_free()
+
+
 func redevenir_passant(m: Mobile) -> void:
 	var habitant := m.modele
 	m.habitant = ""

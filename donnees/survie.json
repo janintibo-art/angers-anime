@@ -512,6 +512,188 @@
         ]
       ],
       "ami": "dede"
+    },
+    "canne": {
+      "nom": "canne Bernadette",
+      "categorie": "trouvaille",
+      "poids": 0.6,
+      "usage": "Pêcher",
+      "note": "Au bord de l'eau, elle sort du poisson, des bottes et des surprises.",
+      "texte": "René : « Un sceptre très long, avec un fil. On règne sur ce qui veut bien mordre. »",
+      "ami": "franky"
+    },
+    "bob": {
+      "nom": "bob de pêcheur",
+      "categorie": "habit",
+      "poids": 0.05,
+      "prix": 890,
+      "place": "tete",
+      "effets": {
+        "peche": 0.7
+      },
+      "note": "Au bord de l'eau, les touches viennent plus vite. Le poisson respecte le bob.",
+      "texte": "René : « Une couronne molle. On peut s'asseoir dessus : enfin un progrès. »"
+    },
+    "ablette": {
+      "nom": "ablette",
+      "categorie": "trouvaille",
+      "poids": 0.05,
+      "valeur": 60,
+      "texte": "René : « Un poisson de la taille d'une virgule. Je le garde pour la ponctuation. »"
+    },
+    "gardon": {
+      "nom": "gardon",
+      "categorie": "trouvaille",
+      "poids": 0.2,
+      "valeur": 140,
+      "texte": "René : « Frais comme un gardon, dit-on. Celui-ci a surtout l'air vexé. »"
+    },
+    "perche": {
+      "nom": "perche rayée",
+      "categorie": "trouvaille",
+      "poids": 0.3,
+      "valeur": 300,
+      "texte": "René : « Elle porte des rayures, comme un bagnard. Je ne juge pas : j'ai connu la prison. »"
+    },
+    "sandre": {
+      "nom": "sandre",
+      "categorie": "trouvaille",
+      "poids": 0.9,
+      "valeur": 700,
+      "texte": "René : « Un seigneur de la Loire. Nous nous sommes salués, puis je l'ai mis dans le sac. »"
+    },
+    "brochet": {
+      "nom": "brochet",
+      "categorie": "trouvaille",
+      "poids": 1.6,
+      "valeur": 1400,
+      "texte": "René : « Toutes ces dents, et pas un mot. J'ai eu des ministres ainsi. »"
+    },
+    "botte": {
+      "nom": "botte dépareillée",
+      "categorie": "trouvaille",
+      "poids": 0.5,
+      "valeur": 40,
+      "texte": "René : « Une botte. Gauche. Quelque part, un homme marche en rond. »"
+    },
+    "friture": {
+      "nom": "friture du Louet",
+      "categorie": "manger",
+      "poids": 0.3,
+      "prix": 520,
+      "faim": 42,
+      "energie": 8,
+      "texte": "René : « Des poissons si petits qu'on les mange par poignées. C'est un massacre, et c'est exquis. »"
+    },
+    "frites": {
+      "nom": "cornet de frites",
+      "categorie": "manger",
+      "poids": 0.25,
+      "prix": 350,
+      "faim": 34,
+      "energie": 6,
+      "texte": "René : « Des bâtons d'or, brûlants, dans un cornet. Mon alchimiste n'a jamais fait mieux. »"
+    },
+    "fromage": {
+      "nom": "crottin de caractère",
+      "categorie": "manger",
+      "poids": 0.15,
+      "prix": 420,
+      "faim": 24,
+      "energie": 5,
+      "texte": "René : « Il sent comme mes écuries, et il coûte davantage. C'est donc de l'art. »"
+    },
+    "rillettes": {
+      "nom": "pot de rillettes",
+      "categorie": "manger",
+      "poids": 0.3,
+      "prix": 390,
+      "faim": 36,
+      "energie": 6,
+      "texte": "René : « Du cochon qu'on a fait taire à la cuiller. Je m'incline. »"
+    },
+    "glace": {
+      "nom": "glace deux boules",
+      "categorie": "manger",
+      "poids": 0.15,
+      "prix": 300,
+      "faim": 9,
+      "energie": 16,
+      "texte": "René : « De la neige sucrée, en plein été, sur un cône. Qu'on me rende mes cuisiniers : je veux les gronder. »"
+    },
+    "rose": {
+      "nom": "rosé d'Anjou",
+      "categorie": "manger",
+      "poids": 0.9,
+      "prix": 780,
+      "faim": 1,
+      "energie": 12,
+      "alcool": true,
+      "texte": "René : « Le vin de mes coteaux, en plus pâle. Il a moins vieilli que moi. »"
+    },
+    "gazette": {
+      "nom": "journal « Le Tuffeau Déchaîné »",
+      "categorie": "papier",
+      "poids": 0.1,
+      "prix": 140,
+      "usage": "Lire",
+      "texte": "René : « Les nouvelles du jour, pliées en quatre. Demain, on y emballera le poisson. »",
+      "pages": [
+        "René : « En première page : un roi aperçu en ville. La photographie est floue. Me voilà monstre de lac. »",
+        "René : « La météo annonce des éclaircies, et elle signe de son nom. Quel courage. »",
+        "René : « Les mots croisés demandent un roi d'Anjou en quatre lettres. Je l'ai. J'ai mis du temps, par modestie. »",
+        "René : « Page des sports : des hommes courent après un ballon, et on les paie. J'aurais dû garder le mien. »",
+        "René : « L'horoscope me promet une rencontre. Il ne dit pas de quel siècle. »",
+        "René : « Les petites annonces vendent un château. Ce n'est pas le mien. J'ai vérifié deux fois. »",
+        "René : « On y écrit que tout augmente. Sauf moi, qui date. »",
+        "René : « Un éditorial très en colère. Contre quoi, je l'ignore, mais il a raison de ne pas se laisser faire. »"
+      ]
+    },
+    "barbe": {
+      "nom": "barbe postiche",
+      "categorie": "habit",
+      "poids": 0.03,
+      "prix": 690,
+      "place": "visage",
+      "effets": {
+        "guet": 0.55
+      },
+      "note": "Le guet ne reconnaît plus qu'un vieux sage.",
+      "texte": "René : « J'en portais une vraie, jadis. Celle-ci gratte moins et ment mieux. »"
+    },
+    "semelles": {
+      "nom": "semelles de sept lieues",
+      "categorie": "trouvaille",
+      "poids": 0.1,
+      "prix": 990,
+      "poche": {
+        "fatigue": 0.85
+      },
+      "note": "Glissées dans les solerets : on se fatigue moins vite, tant qu'on les garde sur soi.",
+      "texte": "René : « Sept lieues, dit le marchand. J'en ai fait deux. Mais sans une ampoule. »"
+    },
+    "conserve_air": {
+      "nom": "air frais en conserve",
+      "categorie": "trouvaille",
+      "poids": 0.2,
+      "prix": 200,
+      "usage": "Respirer",
+      "texte": "René : « Une boîte pleine de rien, avec une étiquette. Je suis jaloux : je n'y avais pas pensé pour l'impôt. »",
+      "pages": [
+        "René : « J'ai ouvert, j'ai respiré. Cela sentait la boîte. La boîte sentait la colline. »",
+        "René : « De l'air de la Roche de Mûrs, mis en conserve. Mes sujets payaient l'impôt, les vôtres paient le vent. »",
+        "René : « Une bouffée. Me voilà plus haut de trois coudées. Puis le couvercle retombe. »",
+        "René : « Il reste de l'air au fond. On ne le voit pas : c'est donc qu'il est de qualité. »",
+        "René : « J'ai refermé vite. Il ne faudrait pas qu'il s'évente. »"
+      ]
+    },
+    "slip": {
+      "nom": "slip de rechange de Pierre",
+      "categorie": "trouvaille",
+      "poids": 0.05,
+      "garde": true,
+      "note": "Rouge à pois blancs. À rendre à Pierre, au port de la Fontenelle.",
+      "texte": "René : « Rouge, à pois blancs, brodé d'un petit poisson. On m'a confié des reliques moins dignes. »"
     }
   },
   "boutiques": {
@@ -614,6 +796,134 @@
       ],
       "achete": [],
       "lieu": "fleuriste"
+    },
+    "fromagere": {
+      "titre": "Fromagerie",
+      "vend": [
+        "fromage"
+      ],
+      "achete": [],
+      "lieu": "fromagerie"
+    },
+    "boucher": {
+      "titre": "Boucherie-charcuterie",
+      "vend": [
+        "rillettes",
+        "sandwich"
+      ],
+      "achete": [],
+      "lieu": "boucherie"
+    },
+    "poissonniere": {
+      "titre": "Poissonnerie",
+      "vend": [
+        "friture"
+      ],
+      "achete": [
+        "ablette",
+        "gardon",
+        "perche",
+        "sandre",
+        "brochet"
+      ],
+      "lieu": "poissonnerie",
+      "mot": "Marinette pèse tout deux fois, et sourit à la seconde."
+    },
+    "barbier": {
+      "titre": "Barbier",
+      "vend": [
+        "barbe",
+        "moustache"
+      ],
+      "achete": [],
+      "lieu": "barbier"
+    },
+    "opticienne": {
+      "titre": "Opticienne",
+      "vend": [
+        "lunettes"
+      ],
+      "achete": [],
+      "lieu": "opticien"
+    },
+    "cordonnier": {
+      "titre": "Cordonnerie",
+      "vend": [
+        "semelles"
+      ],
+      "achete": [
+        "botte"
+      ],
+      "lieu": "cordonnerie",
+      "mot": "Anatole ne désespère pas de retrouver la droite."
+    },
+    "fripiere": {
+      "titre": "Friperie",
+      "vend": [
+        "bob",
+        "echarpe",
+        "casquette",
+        "cabas"
+      ],
+      "achete": [
+        "parapluie"
+      ],
+      "lieu": "friperie",
+      "mot": "Nadège reprend ce qui a déjà vécu. Elle dit que ça se voit, et que c'est mieux."
+    },
+    "caviste": {
+      "titre": "Cave",
+      "vend": [
+        "rose"
+      ],
+      "achete": [],
+      "lieu": "cave"
+    },
+    "glacier": {
+      "titre": "Glacier",
+      "vend": [
+        "glace",
+        "limonade"
+      ],
+      "achete": [],
+      "lieu": "glacier"
+    },
+    "friturier": {
+      "titre": "Baraque à frites « Chez Momo »",
+      "vend": [
+        "frites",
+        "limonade",
+        "eau"
+      ],
+      "achete": [],
+      "lieu": "baraque à frites"
+    },
+    "kiosquiere": {
+      "titre": "Kiosque à journaux",
+      "vend": [
+        "gazette",
+        "ticket"
+      ],
+      "achete": [],
+      "lieu": "kiosque"
+    },
+    "zephirine": {
+      "titre": "Conserves d'air, maison Bonair",
+      "vend": [
+        "conserve_air"
+      ],
+      "achete": [],
+      "lieu": "conserves d'air"
+    },
+    "rachid": {
+      "titre": "Ferraille au poids",
+      "vend": [],
+      "achete": [
+        "canette",
+        "botte"
+      ],
+      "lieu": "ferraille",
+      "mot": "Rachid pèse à la main. Il ne se trompe jamais de plus d'un boulon."
     }
   },
   "poubelle": {

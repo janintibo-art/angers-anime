@@ -305,7 +305,8 @@ func _effets(a: Dictionary) -> Array:
 	if a.has("note"):
 		l.append(["coche", String(a["note"])])
 	if a.has("ami"):
-		l.append(["coeur", "Un présent reçu %s." % histoire.logis.textes()[a["ami"]]["chez"]])
+		var chez: Dictionary = histoire.logis.textes()
+		l.append(["coeur", "Un présent reçu %s." % chez[a["ami"]]["chez"] if chez.has(a["ami"]) else "Un présent de %s." % survie.marchand(a["ami"])])
 	if survie.prix_revente(choisi) > 0:
 		l.append(["bourse", "Se revend %s" % survie.euros(survie.prix_revente(choisi))])
 	return l
@@ -330,7 +331,7 @@ func _gestes(a: Dictionary) -> Array:
 		l.append([String(a["usage"]), survie.utiliser.bind(id), ""])
 	if not survie.acheteurs(id).is_empty():
 		l.append(["Où le vendre ?", _ou_le_vendre.bind(id), "Reponse"])
-	if not a.is_empty() and String(a["categorie"]) != "contrebande" and not a.has("ami"):       # on ne jette pas le présent d'un ami
+	if not a.is_empty() and String(a["categorie"]) != "contrebande" and not a.has("ami") and not a.has("garde"):       # on ne jette pas le présent d'un ami
 		l.append(["Jeter", _jeter.bind(id), "Reponse"])
 	return l
 

@@ -5,11 +5,13 @@ textes/*.txt       une cinquantaine de lignes par habitant
 compiler.py        en fait donnees/gens.json, et refuse une phrase écrite deux fois
 soirees/*.txt      les invitations chez les amis du roi (voir plus bas), et soirees.py qui les compile
 tisser_toile.py    place les portraits de la page « Gens » (interface/visages.json, rubrique « places »)
+poser_postes.py    donne une place à ceux qui en ont une (« poste », plus bas) : écrit postes.json, que compiler.py lit
 
 Après un changement de texte :
     python3 outils/gens/compiler.py
-    python3 outils/voix/fabriquer_gens.py <dossier des modèles> <cache>      les voix des phrases nouvelles, puis les bandes
+    python3 outils/voix/fabriquer_gens.py <dossier des modèles> <cache> --ajouter      les voix des phrases nouvelles, dans une bande de plus
     python3 outils/voix/ecouter_voix.py <modèle d'écoute> . --gens --noms "ginette"      les comprend-on ?
+Un nouvel habitant veut aussi un corps (outils/blender/gens.py), un portrait (interface/visages.webp) et sa place sur la toile.
 
 UNE PERSONNE
 ------------
@@ -21,6 +23,17 @@ traits bavard 6 rancune 7 coeur 6 mefiance 5 humour 6      de 0 à 10
 aime pain bouquet           les articles de donnees/survie.json qui lui font plaisir, ou horreur (deteste)
 bio …                       ce qu'on lit sur sa fiche
 lien paulette -3 sa sœur    de -9 (ennemis) à 9 ; un lien suffit pour les deux
+poste metier fromager lices     une place à soi, à la place de « lieux » : devant une vraie devanture de ce métier, près de ce quartier
+poste ici 132.1 2936.8 3.14     ou bien à cet endroit précis (x, z, et le tour sur soi quand on regarde la rue)
+
+Qui a un poste y est à ses heures, dès que le roi est dans le quartier, et ne prend la place d'aucun passant. Son décor
+(pliant, baraque, kiosque, tente) est posé par scripts/coins.gd, à partir de la même place. Après un changement de poste :
+    python3 outils/gens/poser_postes.py --voir      les cinq devantures les plus proches, pour choisir
+    python3 outils/gens/poser_postes.py             puis compiler
+S'il vend quelque chose, sa boutique est dans donnees/survie.json, rubrique « boutiques », sous son id.
+
++id                         rouvre la fiche de quelqu'un qui existe déjà, dans un autre fichier (textes/30_anciens.txt) : on n'y
+                            met que des liens, des avis (v), des sources (s) et des faits (f)
 
 CE QU'ELLE DIT (« / » sépare deux bulles qui se suivent, « > » une réponse)
 --------------------------------------------------------------------------
@@ -40,6 +53,7 @@ c id message = « ce que répète le roi » > réaction de l'autre < réponse ra
 o id Ce qu'elle dit. / Ce que l'autre répond.          un échange surpris dans la rue
 cf un ami lui a dit du bien du roi       sr / tr  un secret bien gardé, ou trahi
 fl « Un compliment du roi. » > sa réponse        tq « Une taquinerie. » > sa réponse
+q clé …   une réplique de quête, dite quand le jeu la demande (la pêche au slip : scripts/peche.gd)
 
 LES SOIRÉES (soirees/*.txt)
 ---------------------------

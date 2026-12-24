@@ -205,6 +205,8 @@ func _marchands(seulement := []) -> Array[Dictionary]:
 		var b: Dictionary = histoire.survie.donnees["boutiques"][id]
 		var piece := String(((histoire.donnees["pnj"] as Dictionary).get(id, {}) as Dictionary).get("piece", ""))
 		var ou: Variant = histoire.lieux.get("porte_" + piece if piece != "" else id)
+		if ou == null and id in histoire.habitants.postes:
+			ou = histoire.habitants.place_de(id)       # un habitant devant sa boutique, dans sa baraque, dans son kiosque
 		if ou != null:
 			l.append({"sorte": "marchand", "place": ou, "nom": String(b.get("titre", "")), "texture": Apparence.objet(ENSEIGNES.get(id, "boutique")), "cote": 44.0, "ecrit": true, "ecrit_sous": 700.0,
 				"jusque": 5200.0 if seulement.is_empty() else 1.0e9, "id": id, "porte": piece != ""})
@@ -809,7 +811,7 @@ func _lister_les_marchands(qui: Array, titre: String) -> void:
 	_vues = _marchands(qui)
 	var l := []
 	for r in _vues:
-		l.append([r["nom"], String(histoire.donnees["pnj"][r["id"]]["nom"]).get_slice(",", 0), r["place"].x, r["place"].z, r])
+		l.append([r["nom"], histoire.survie.marchand(r["id"]).get_slice(",", 0), r["place"].x, r["place"].z, r])
 	_liste(titre, "Tonton Griotte n'est pas sur la carte. C'est voulu." if l.is_empty() else "Les plus proches d'abord", "ecu", l)
 
 

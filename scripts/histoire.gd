@@ -47,6 +47,8 @@ const Squats := preload("res://scripts/squats.gd")
 const Dessous := preload("res://scripts/dessous.gd")
 const Promenade := preload("res://scripts/promenade.gd")
 const Tresors := preload("res://scripts/tresors.gd")
+const Coins := preload("res://scripts/coins.gd")
+const Peche := preload("res://scripts/peche.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -91,6 +93,8 @@ var squats: Squats
 var dessous: Dessous
 var promenade: Promenade
 var tresors: Tresors
+var coins: Coins
+var peche: Peche
 var pret := false
 
 # État sauvegardé.
@@ -238,6 +242,14 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	tresors.name = "Tresors"
 	add_child(tresors)
 	tresors.preparer(self)
+	coins = Coins.new()
+	coins.name = "Coins"
+	add_child(coins)
+	coins.preparer(self)
+	peche = Peche.new()
+	peche.name = "Peche"
+	add_child(peche)
+	peche.preparer(self)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -268,6 +280,7 @@ func _demarrer() -> void:
 	dessous.charger(s.get("dessous", {}))
 	guide.charger(s.get("guide", {}))
 	tresors.charger(s.get("tresors", {}))
+	peche.charger(s.get("peche", {}) if s.get("peche") is Dictionary else {})
 	survie.transports.installer()
 	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
@@ -1008,6 +1021,8 @@ func _effet(e: String) -> void:
 			dessous.fonds.effet(morceaux[1])
 		"tresor":
 			tresors.effet(morceaux[1])
+		"peche":
+			peche.effet(morceaux[1])
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
 				_epreuve_voulue = morceaux[1]
@@ -1042,6 +1057,7 @@ func _fin_dialogue() -> void:
 	_en_attente.clear()
 	survie.apres_dialogue()
 	tresors.apres_dialogue()
+	peche.apres_dialogue()
 	sauvegarder()
 	if _epreuve_voulue != "":
 		var nom := _epreuve_voulue
@@ -1072,7 +1088,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or principal.ecran_pris()
 
 
 ## L'heure ou le temps ont changé : ce qui attend sur les trottoirs et ce que porte le roi changent de lumière.
@@ -1127,7 +1143,7 @@ func _condition(si: Variant) -> bool:
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide). Une scène écrite se joue une fois ; la
 ## fois d'après, la personne puise dans sa mémoire (causerie.gd), et le roi peut encore demander où en est sa quête.
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe():
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe():
 		return false
 	if id == "":
 		id = proche
@@ -1199,10 +1215,10 @@ func _de_quoi_revenir(id: String, contenu: Dictionary, regle: String) -> Diction
 
 ## Une conversation avec quelqu'un qui a de la mémoire. `m` : le passant, s'il est dans la rue. `ecrits`, `debut` : la
 ## scène à laquelle le roi peut revenir.
-func _causer(c: Cerveau, n: Node3D, hauteur: float, m: Object = null, ecrits := {}, debut := "") -> bool:
+func _causer(c: Cerveau, n: Node3D, hauteur: float, m: Object = null, ecrits := {}, debut := "", sujet := "") -> bool:
 	var causerie := Causerie.new(c, rumeur, self)
 	if debut != "":
-		causerie.extras = [{"sujet": AFFAIRES.get(c.id, "quete"), "vers": debut}]
+		causerie.extras = [{"sujet": sujet if sujet != "" else AFFAIRES.get(c.id, "quete"), "vers": debut}]
 	var modele: Node3D = m.modele if m else n.get_meta("modele")
 	Perso.nommer(modele, c.nom())
 	if not causerie.commencer():
@@ -1214,7 +1230,7 @@ func _causer(c: Cerveau, n: Node3D, hauteur: float, m: Object = null, ecrits := 
 	if m:
 		m.parle_au_roi = true
 		m.geste = ""
-		m.vers = Vector3.INF if m.immobile else joueur.global_position
+		m.vers = Vector3.INF if m.immobile and not habitants.se_tourne(m) else joueur.global_position
 		habitants.montrer_le_nom(m, false)
 	_ouvrir(n, hauteur, {"debut": "causerie", "noeuds": ecrits.duplicate(), "source": causerie.noeud})
 	return true
@@ -1461,6 +1477,8 @@ func agir() -> bool:
 	if tresors.action() != "":
 		tresors.creuser()
 		return true
+	if peche.au_port():
+		return peche.commencer()
 	if survie.larcin.en_cours():
 		survie.larcin.arreter()
 		return true
@@ -1475,6 +1493,8 @@ func agir() -> bool:
 		return squats.servir()
 	if dessous.dedans():
 		return dessous.servir()
+	if curiosite.is_empty() and peche.au_bord() and not portage.porte() and not promenade.prive():
+		return peche.commencer()
 	if curiosite.is_empty():
 		return portage.porte() and String(interieurs.get("dedans")) == "" and not promenade.prive() and portage.poser_dehors()
 	var sorte := String(curiosite[0])
@@ -1494,7 +1514,8 @@ func agir() -> bool:
 		return survie.trafic.livrer(curiosite[2])
 	if sorte == "habitant":
 		var h: Object = curiosite[2]
-		return _causer(rumeur.cerveaux[h.habitant], h.noeud, habitants.yeux(h), h)
+		var affaire: Dictionary = peche.affaire(h.habitant)
+		return _causer(rumeur.cerveaux[h.habitant], h.noeud, habitants.yeux(h), h, affaire.get("noeuds", {}), affaire.get("debut", ""), affaire.get("sujet", ""))
 	if String(fiche.get("action", "")) == "asseoir":
 		return _s_asseoir(fiche)
 	if String(fiche.get("action", "")) == "fouiller":
@@ -1673,9 +1694,9 @@ func _process(delta: float) -> void:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
-	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and not tresors.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and not tresors.occupe() and not peche.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
-	bandeau.visible = not occupe() or squats.raconte() or dessous.raconte() or tresors.occupe()
+	bandeau.visible = not occupe() or squats.raconte() or dessous.raconte() or tresors.occupe() or peche.occupe()
 	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
 	if agite != _agite:
 		_agite = agite
@@ -1709,6 +1730,8 @@ func _process(delta: float) -> void:
 		action = survie.transports.verbe()
 	elif tresors.action() != "":
 		action = tresors.action()
+	elif peche.au_port():
+		action = "pêcher"
 	elif survie.larcin.en_cours():
 		action = survie.larcin.verbe_arret()
 	elif proche != "":
@@ -1737,6 +1760,8 @@ func _process(delta: float) -> void:
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
 		if curiosite[0] == "habitant":
 			action = "parler " + habitants.a_qui(curiosite[2].habitant)
+	elif peche.au_bord() and a_pied and not portage.porte() and not promenade.prive():
+		action = "pêcher"
 	elif portage.porte() and a_pied and not promenade.prive():
 		action = "poser " + portage.le()
 	if occupe():
@@ -2065,7 +2090,7 @@ func a_joue(etat := {}) -> bool:
 
 func _etat() -> Dictionary:
 	return {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
-		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "tresors": tresors.etat(), "repliques": Repliques.etat(), "entendus": entendus}
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "tresors": tresors.etat(), "peche": peche.etat(), "repliques": Repliques.etat(), "entendus": entendus}
 
 
 func sauvegarder() -> void:

@@ -84,6 +84,7 @@ def main():
     noms = list(gens)
     liens = sorted({tuple(sorted((noms.index(a), noms.index(b)))) for a in gens for b in gens[a]["liens"]})
     d = distances(len(noms), liens)
+    serre = (53.0 / max(len(noms), 53)) ** 0.5        # la page a été réglée pour 53 portraits : à plus, on se serre
     hasard = np.random.default_rng(49000)
     essais = []
     for _ in range(ESSAIS):
@@ -93,9 +94,9 @@ def main():
     mieux = None
     for _, _, p in essais[:14]:
         for miroir in (1, -1):
-            q = etaler(p * [miroir, 1], 0.158, liens)
+            q = etaler(p * [miroir, 1], 0.158 * serre, liens)
             e = np.sqrt(((q[:, None] - q[None]) ** 2).sum(-1)) + np.eye(len(q)) * 9
-            note = croisements(q, liens) + 400 * max(0.125 - e.min(), 0)
+            note = croisements(q, liens) + 400 * max(0.125 * serre - e.min(), 0)
             if mieux is None or note < mieux[0]:
                 mieux = (note, q, croisements(q, liens), e.min())
     p = mieux[1]

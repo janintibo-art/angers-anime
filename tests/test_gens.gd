@@ -220,7 +220,7 @@ func _phrases() -> void:
 
 func _textes() -> void:
 	var fiches := Cerveau.fiches()
-	t._verifier(fiches.size() == 53, "%d habitants" % fiches.size())
+	t._verifier(fiches.size() == 105, "%d habitants" % fiches.size())
 	for id in fiches:
 		var f: Dictionary = fiches[id]
 		t._verifier((f["lieux"] as Array).is_empty() == h.donnees["pnj"].has(id), "%s : dans la rue ou dans l'histoire ?" % id)
@@ -237,6 +237,13 @@ func _textes() -> void:
 		t._verifier(fiches.values().any(func(f: Dictionary) -> bool: return f["dit"]["faits"].has(n)), "personne ne parle de « %s »" % n)
 	for id in bandes:
 		t._verifier(ResourceLoader.exists("res://sons/gens/%s.ogg" % id), "la bande de %s manque" % id)
+		# Ce qu'un ancien a appris à dire depuis est sur une bande de plus, dont l'index porte le numéro.
+		var en_plus := {}
+		for e in (bandes[id] as Dictionary).values():
+			if (e as Array).size() > 2:
+				en_plus[int(e[2])] = true
+		for k in en_plus:
+			t._verifier(ResourceLoader.exists("res://sons/gens/%s_%d.ogg" % [id, k]), "la bande %d de %s manque" % [k, id])
 
 
 # --- Des conversations par centaines ------------------------------------------------------------
@@ -454,7 +461,9 @@ func _rue() -> void:
 	var attendus: int = h.habitants.combien()
 	print("gens : dans la rue, %s (au plus %d)" % [", ".join(PackedStringArray(qui.keys())), attendus])
 	t._verifier(qui.size() >= mini(attendus, 6), "il n'y a que %d habitants dans la rue" % qui.size())
-	t._verifier(h.habitants.en_ville.size() <= attendus, "trop d'habitants dans la rue")
+	# Ceux qui ont leur place à eux (le commerçant devant sa boutique) ne prennent celle d'aucun passant : ils viennent en plus.
+	var sans_poste: int = h.habitants.en_ville.keys().filter(func(id: String) -> bool: return not id in h.habitants.postes).size()
+	t._verifier(sans_poste <= attendus and h.habitants.en_ville.size() <= attendus + 6, "trop d'habitants dans la rue : %d, dont %d sans place à eux" % [h.habitants.en_ville.size(), sans_poste])
 	for id in h.habitants.en_ville:
 		var m: Object = h.habitants.en_ville[id]
 		t._verifier(m.habitant == id and m.modele.get_parent() == m.noeud, "%s est mal habillé" % id)
@@ -488,8 +497,13 @@ func _rue() -> void:
 		await _images(12)
 	t._verifier(not h.habitants.en_ville.has(id_m) or h.habitants.en_ville[id_m].noeud.global_position.distance_to(joueur.global_position) < 330.0, "%s est resté à l'autre bout de la ville" % id_m)
 	for x in vie.mobiles:
-		if x.sorte == "passant":
+		if x.sorte == "passant" and not x.habitant in h.habitants.postes:
 			t._verifier((x.habitant == "") == x.ordinaire.is_empty(), "un passant a perdu son visage")
+	# Et ceux qui tenaient leur place là-bas l'ont quittée : il n'en reste que près d'ici.
+	for id: String in h.habitants.postes:
+		if h.habitants.en_ville.has(id):
+			var loin: float = h.habitants.place_de(id).distance_to(joueur.global_position)
+			t._verifier(loin < h.habitants.PORTEE_POSTE + 60.0, "%s tient sa place à %d m du roi" % [id, int(loin)])
 
 
 ## « Me guider » vers quelqu'un : la pelote le suit, il attend le roi, et le fil s'arrête à ses pieds.

@@ -454,7 +454,19 @@ func _depenser(delta: float) -> void:
 
 func _commercant() -> String:
 	var id := String(histoire.get("proche"))
+	var chose: Array = histoire.get("curiosite")
+	if id == "" and not chose.is_empty() and String(chose[0]) == "habitant" and not (histoire.donnees["pnj"] as Dictionary).has(chose[2].habitant):
+		id = String(chose[2].habitant)        # ceux des rues tiennent boutique aussi : la fromagère, Momo, Mado
 	return id if (donnees.get("boutiques", {}) as Dictionary).has(id) else ""
+
+
+## Le nom de celui qui tient cette boutique : un personnage de l'histoire, ou un habitant.
+func marchand(id: String) -> String:
+	var pnj: Dictionary = histoire.donnees["pnj"]
+	if pnj.has(id):
+		return String(pnj[id]["nom"])
+	var c: Object = histoire.rumeur.cerveaux.get(id)
+	return String(c.nom()) if c else id
 
 
 ## Cherche le passant le plus proche, même si un banc ou une terrasse est plus près que lui. On ne tend pas la main à
@@ -596,23 +608,37 @@ func ouvrir_panneau(remplir: Callable, chez := "") -> bool:
 ## Le commerçant de face, à gauche de l'écran. La caméra se place devant son comptoir,
 ## où que soit le roi (il disparaît le temps de l'achat pour ne pas boucher la vue).
 func _cadrer_marchand(id: String) -> void:
-	var n := histoire.pnj[id] as Node3D
-	var fiche: Dictionary = histoire.donnees["pnj"][id]
-	var haut := float(fiche.get("hauteur", 1.6))
+	var n: Node3D
+	var haut := 1.6
+	var angle := 0.0
+	# Un habitant qui tient boutique reste comme il est, face à la rue ; un personnage de l'histoire se tourne vers nous.
+	var habitant: Object = null if (histoire.pnj as Dictionary).has(id) else histoire.habitants.en_ville.get(id)
+	if habitant:
+		n = habitant.noeud
+		haut = float(histoire.habitants.yeux(habitant)) + 0.12
+		angle = n.rotation.y
+	elif (histoire.pnj as Dictionary).has(id):
+		n = histoire.pnj[id] as Node3D
+		var fiche: Dictionary = histoire.donnees["pnj"][id]
+		haut = float(fiche.get("hauteur", 1.6))
+		angle = float(fiche.get("angle", 0.0))
+	else:
+		return
 	histoire.call("_cadrer", n, haut)
 	var cam := histoire.get("camera_dialogue") as Camera3D
 	if cam == null or not cam.current:
 		return
-	var angle := float(fiche.get("angle", 0.0))
 	var devant := Vector3(-sin(angle), 0.0, -cos(angle))
 	cam.global_position = n.global_position + devant * 2.3 + Vector3(0, haut * 1.12, 0)
-	histoire.call("_tourner_vers", n, cam.global_position)
+	if habitant == null:
+		histoire.call("_tourner_vers", n, cam.global_position)
 	cam.look_at(n.global_position + Vector3(0, haut * 0.88, 0))
 	cam.global_rotate(Vector3.UP, -deg_to_rad(23.0))
 	(joueur.get("corps_visuel") as Node3D).visible = false
 	# Son nom est déjà en tête de l'étal ; au-dessus de lui, le panneau le couperait en deux.
-	_etiquette = n.get_meta("etiquette") as Label3D
-	_etiquette.visible = false
+	_etiquette = (habitant.modele.get_node_or_null("Nom") if habitant else n.get_meta("etiquette")) as Label3D
+	if _etiquette:
+		_etiquette.visible = false
 
 
 func fermer() -> void:
@@ -672,7 +698,7 @@ func titrer(texte: String, dessin := "sac") -> void:
 ## L'étal d'un commerçant.
 func _remplir() -> void:
 	var b: Dictionary = (donnees.get("boutiques", {}) as Dictionary).get(boutique, {})
-	var qui := String(histoire.donnees["pnj"][boutique]["nom"])
+	var qui := marchand(boutique)
 	titrer("%s\n%s" % [String(b.get("titre", "")), qui], "bourse")
 	if larcin.dettes.has(boutique):
 		ligne("%s ne vous sert plus : l'arme n'a pas été payée." % qui, "", Callable())
@@ -831,6 +857,9 @@ func porter(id: String) -> void:
 ## Les objets qui ne servent à rien, sauf à faire parler le roi : lire un manga, lancer un dé.
 func utiliser(id: String) -> void:
 	var a := article(id)
+	if id == "canne":
+		histoire.peche.depuis_le_sac()
+		return
 	if a.has("gorgee"):
 		# La marchandise de Griotte : goûtée, elle n'est plus à vendre.
 		if retirer(id):

@@ -1,0 +1,401 @@
+# Suite des gens de tous les jours : l'auto-école, le lycée, le kiosque, le chantier, la tournée, le marché.
+
+@jeanmi | Jean-Michel Créneau | Jean-Mi | le moniteur d'auto-école au pied nerveux | H
+voix M1+M2+M5 0.92 1.04
+lieux lafayette:150 gare:150 strasbourg:160
+heures jour
+traits bavard 7 rancune 3 coeur 6 mefiance 6 humour 6
+aime cafe eau triangle gps
+deteste guignolet rose katana
+bio Moniteur d'auto-école depuis vingt-six ans. Freine du pied droit même à pied, même assis, même en dormant.
+lien josiane 4 la chauffeuse de taxi, sa meilleure élève, garée en double file
+lien nadine -1 une conductrice de tram, onze ans de leçons, et toujours pas le créneau
+1 Attention ! Priorité à droite ! Pardon. Réflexe. Vous arriviez par la droite. Remarquez, avec cette masse, vous êtes prioritaire partout.
+? Avant de démarrer, les vérifications. Vous êtes quoi ? Un roi, un comédien, ou un piéton égaré ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi. Donc vous n'avez jamais conduit. On vous a toujours conduit. Vous êtes un passager de naissance. Ça se soigne. Vingt heures, au moins.
+- acteur +1 « Un comédien. » > Comédien. Alors vous savez faire semblant de regarder dans le rétroviseur. La moitié de mes élèves ont le permis grâce à ça.
+- perdu +2 « Un piéton égaré. » > Égaré. À pied. Sans panneau. Mon pauvre. Suivez les flèches blanches, au sol. Elles vont toutes quelque part. Pas forcément où vous voulez.
+n Jean-Michel Créneau. On dit Jean-Mi. Moniteur. Vingt-six ans de métier, quatre embrayages par an, et un pied droit qui ne se repose jamais.
+r roi Sire. J'ai réfléchi. Un cheval, ça n'a pas de point mort. Ni de clignotant. Vous avez roulé toute votre vie sans clignotant. Je n'en dors plus.
+r acteur Le comédien ! Votre coup du rétroviseur. Je l'ai montré à une élève. Elle a tourné la tête si fort qu'elle a changé de file.
+r perdu Mon piéton. Vous avez suivi les flèches ? Vous êtes arrivé où ? Au parking ? C'est normal. Elles y vont toutes.
+b Bonjour. Ceinture ! Pardon. Vous êtes à pied. / Ah, sire. Regardez à gauche. À droite. Encore à gauche. Voilà. Bonjour. / Bonjour. Vous marchez trop près du bord. Je dis ça, mon pied a freiné tout seul.
+a Sire ! Mon seul élève qui ne cale jamais. Vous n'avez pas de moteur, d'accord. Mais ça compte. / Mon roi. Marchez devant. Je vous suis. Je me sens toujours mieux quand c'est un autre qui mène.
+x Leçon annulée. Descendez de mon trottoir.
+e Qu'apprend-on, en vingt-six ans de leçons ? > Que les gens conduisent comme ils vivent. Le timide ne double jamais. Le pressé colle. Le gentil laisse passer tout le monde, et n'arrive pas. / Moi, je freine. Je freine pour tout le monde. C'est mon caractère, et c'est mon métier. J'ai eu de la chance. # Pense que les gens conduisent comme ils vivent. Lui, il freine pour tout le monde.
+e Quel fut votre pire élève ? > Un monsieur très poli. Il s'arrêtait aux feux verts. « Par précaution. » Il disait que le vert, on ne sait jamais combien de temps ça dure. / Il a eu son permis. À la neuvième fois. L'inspecteur a signé pour ne plus le revoir. Il n'a jamais sorti sa voiture. Par précaution. # Son pire élève s'arrêtait aux feux verts, « par précaution ».
+e Que pensez-vous des chevaux ? > Un cheval. Pas de frein à main. Pas de ceinture. Un moteur qui a des opinions. Et le plein, c'est du foin. / Vous montiez là-dessus, au galop, en armure, sans casque aux normes. Sire, je vous aurais recalé à vie. # Trouve qu'un cheval est « un moteur qui a des opinions ».
+e! Et vous, vous roulez dans quoi, le dimanche ? > … Dans rien. Je n'ai jamais conduit seul. Jamais. À gauche, sans mes pédales à moi, je panique. Je ne connais que le côté droit. / Vingt-six ans à dire aux autres « n'ayez pas peur ». Je viens au travail en bus. Je m'assois derrière le chauffeur. Je freine avec lui. # N'a jamais conduit seul : il ne sait rouler qu'à la place du moniteur. Vient travailler en bus. ~ n'a jamais conduit seul de sa vie, et vient travailler en bus.
+?2 Question du code. Un carrefour, pas de panneau, quatre voitures arrivent en même temps. Qui passe ?
+- droite +1 « Celui de droite. Vous l'avez dit vous-même. » > Bien écouté. Mais ils ont tous quelqu'un à droite. Personne ne passe. Ils y sont encore, je crois. C'est au bout de la rue Bressigny.
+- roi +0 « Le roi. Toujours. » > Voilà. C'est ce que pensent tous les conducteurs. Chacun est le roi. C'est pour ça qu'il y a de la tôle froissée.
+- salut +2 « Celui qui fait signe à l'autre de passer. » > C'est la bonne réponse. Elle n'est pas dans le code. C'est celle de ma grand-mère. Elle n'avait pas le permis, et elle avait raison sur tout.
+r droite Votre priorité à droite. J'y suis repassé, au carrefour. Ils ont fini par bouger. Un livreur à vélo est passé au milieu, ça a débloqué tout le monde.
+r roi « Le roi passe toujours. » Je l'ai dit à un élève, pour rire. Il l'a répété à l'inspecteur. Il repasse en juin.
+r salut Votre petit signe de la main. Je l'apprends à mes élèves, maintenant. Avant le démarrage en côte. C'est plus important.
+v josiane Josiane a eu son permis du premier coup. Ma fierté. Depuis, elle se gare en double file, elle klaxonne, elle double à droite. Je change de trottoir.
+v nadine Nadine. Onze ans. Elle conduit un tramway comme une reine, et dans ma voiture, elle cherche les rails. Elle dit que le volant est « de trop ».
+s josiane C'est Josiane. Elle me l'a crié par la vitre, à un feu. Elle n'était pas arrêtée. Le feu, si.
+s nadine C'est Nadine. Elle me l'a dit pendant un créneau. Ça a duré vingt minutes, elle a eu le temps de tout raconter.
+f voiture Vous ouvrez les voitures des autres ? Sans vérifier les rétroviseurs ? Sans régler le siège ? Sire. Il y a un ordre. Même pour ça.
+f fraude Vous prenez le tram sans payer. Moi, je prends le bus. Je paie. Je m'assois derrière le chauffeur. Je… peu importe. Payez.
+f chute Vous êtes tombé d'un toit. Distance de sécurité, sire ! Entre vous et le bord. Deux secondes. Ça vaut pour tout.
+f evasion Le Guet vous a poursuivi. À pied. En ville. Vous avez mis votre clignotant, avant de tourner ? Non. Voilà. C'est comme ça qu'on se fait repérer.
+f malaise Un malaise ? En pleine rue ? Il fallait vous ranger sur le côté. Feux de détresse, triangle à trente mètres. Vous avez un triangle ? Je vous en donnerai un.
+f coup Vous avez frappé quelqu'un ? C'est un refus de priorité, ça. Aggravé. On perd tous ses points d'un coup. Les vôtres et ceux de l'autre.
+g+ Pour moi ? Un cadeau ? Attendez, je me gare. Voilà. Merci. Je suis ému. J'ai mis le frein à main, mais je suis ému.
+g= Merci. Je le mets dans la boîte à gants. Avec le gilet et le constat. C'est l'endroit sûr.
+g- Non. Ça, c'est un objet non arrimé. En cas de choc, ça devient un projectile. Reprenez-le.
+gm Votre cadeau est sur le tableau de bord de l'école. Les élèves le regardent au lieu de la route. Je vais devoir le mettre à l'arrière.
+t Vous m'avez fait une queue de poisson, sire. Je l'ai vue venir. J'ai freiné. Mais je l'ai eue quand même.
+p Bon. On remet le contact. Première. Doucement. Voilà. On repart.
+h lunettes Des lunettes noires ? Pour conduire, il faut voir. Pour marcher aussi. Enlevez-moi ça dans les tunnels.
+m pluie Chaussée glissante. On double les distances. Vous aussi, à pied. Surtout vous. Vous avez vu vos semelles ?
+m nuit La nuit, on allume ses feux. Vous n'avez pas de feux. Vous êtes un obstacle non signalé, sire. Mettez au moins un gilet.
+z ticket Tenez. Un ticket de bus. J'en ai un carnet. C'est… c'est pour les élèves. Quand ils ratent. Prenez.
+z2 Encore un ticket ? J'en ai toujours. C'est pour les élèves, je vous dis. J'en achète beaucoup. Ils ratent beaucoup.
+c nadine Si vous voyez Nadine, dites-lui : jeudi, dix heures, on refait le créneau. Avec des plots plus écartés. Beaucoup plus. = « Jeudi, dix heures, le créneau. Avec des plots plus écartés. » > Plus écartés ? De combien ? La dernière fois, il y avait la place pour un autobus. / Dites à Jean-Mi que je viendrai. Et que ce n'est pas la peine de mettre son casque. Je l'ai vu, la dernière fois. Sous sa casquette. < Elle a vu le casque. Bon. Je le mettrai quand même. C'est un casque léger. Pour le vélo. Je n'ai pas de vélo. Ne lui dites pas.
+w Vous m'avez indiqué une direction, et une autre à quelqu'un d'ici. On ne met pas le clignotant à gauche pour tourner à droite, sire.
+tr Toute l'auto-école sait que je ne conduis pas. Un élève m'a proposé de me ramener. « Montez, monsieur, n'ayez pas peur. » Avec ma voix. Il m'imite très bien.
+cf Personne ne sait, à l'auto-école. Hier, un élève m'a demandé ma voiture préférée. J'ai dit : « Celle des autres. » Ils ont ri. Merci, sire.
+sr Un secret ? Attendez. Je regarde à gauche. À droite. Dans l'angle mort. Personne. Allez-y.
+ni Ce n'était pas vous. Bon. Je vous laisse le bénéfice du doute. C'est comme un feu orange : on passe, mais on n'est pas fier.
+av Vous reconnaissez votre faute. C'est rare. Sur les constats, les gens cochent toujours la case de l'autre.
+fl « Vous avez appris à rouler à toute la ville. » > À rouler, oui. À se garer, non. Personne ne sait. C'est un don, on l'a ou pas.
+tq « Votre pied droit, il freine aussi en dormant ? » > Ma femme dit que oui. Elle a des bleus au mollet. On a mis un coussin.
+d Allez. Rétroviseur, clignotant, et on s'insère. Au revoir. / Au revoir, sire. Restez sur le trottoir. C'est une voie réservée, profitez-en. / Je vous laisse, j'ai une leçon. Priez pour mon embrayage.
+o josiane Josiane ! Tu es en double file ! / Je suis en service, Jean-Mi ! La double file, c'est pour le style !
+
+@agnes | Agnès Frise | Agnès | la professeure au cartable de cuir | F
+voix F1+F2+F5 1.02 0.96
+lieux statue:150 chateau:160 cathedrale:150
+heures jour
+traits bavard 6 rancune 3 coeur 7 mefiance 6 humour 6
+aime livre cafe poeme diplome
+deteste couronne_galette figurine manga
+bio Professeure d'histoire. Corrige les copies, les panneaux, les guides, et parfois les statues.
+lien achille 3 le vieil historien, il a neuf cents pages et une certitude, elle a un doute
+lien sandrine 3 une mère pressée, elles se croisent chaque matin à la même seconde
+1 Tiens. Une armure de joute, milieu du quinzième. Les épaulières sont justes. Les solerets aussi. C'est trop bien fait pour un déguisement. Bonjour, monsieur.
+? Je pose la question comme à mes élèves, sans piège. Qui êtes-vous ? Un roi, un comédien, ou quelqu'un de perdu ?
+- roi +2 « Un roi. René d'Anjou. » > Vous l'avez dit sans hésiter. Mes élèves hésitent toujours, quand ils inventent. Asseyez-vous. J'ai quarante questions. Non. Une seule, pour commencer.
+- acteur +0 « Un comédien. » > Un comédien. Avec des solerets articulés, faits à la main. Bien sûr. Je ne vous crois pas, monsieur, mais je note votre réponse.
+- perdu +1 « Quelqu'un de perdu. » > Perdu. Dans l'espace, ou dans le temps ? Ne répondez pas. Ce sont les deux seules façons, et la seconde n'est pas au programme.
+n Agnès Frise. J'enseigne l'histoire. Trente élèves, quatre heures par semaine, et tout le Moyen Âge à faire tenir avant les vacances de février.
+r roi Sire. Je vous appelle « sire » par hypothèse de travail. Elle tient toujours. Plus je vous écoute, plus elle tient. C'est très contrariant.
+r acteur Le « comédien ». J'ai cherché votre troupe. Elle n'existe pas. Votre armurier non plus. Vous êtes le comédien le moins documenté de France.
+r perdu Perdu dans le temps, donc. J'y ai repensé. Je n'ai pas dormi. J'ai relu ma thèse. Elle ne prévoit pas votre cas.
+b Bonjour, monsieur. Une question, une seule. Non. Demain. / Ah, vous. J'ai vérifié ce que vous m'avez dit. C'était juste. Encore. / Bonjour. Mes élèves vous ont vu. Ils disent que vous êtes « un bon cosplay ». J'ai dû chercher le mot.
+a Sire. Venez. Je vous lis une copie. « Le roi René était gentil et il aimait les fleurs. » J'ai mis douze. Vous auriez mis combien ? / Mon roi. J'ai une question pour vous, aujourd'hui. Une vraie. Personne ne connaît la réponse. Sauf vous, peut-être.
+x Je ne note pas votre conduite. Elle est hors barème.
+e Qu'enseignez-vous, sur le roi René ? > Une heure. Une seule. « Le bon roi René, mécène, poète, mort en quatorze cent quatre-vingt. » Les élèves notent « bon ». Ils soulignent « bon ». / Je n'ai pas le temps de dire le reste. Les guerres perdues, Naples, les dettes. Une vie, dans le programme, ça tient en un adjectif. # N'a qu'une heure pour le roi René : les élèves retiennent « bon », et le soulignent.
+e Que retiennent vos élèves ? > Les dates, jamais. Les anecdotes, toujours. Qu'un roi se croyait en verre. Qu'un autre est mort d'une porte trop basse. / Alors j'enseigne par anecdotes. Je glisse les dates dedans, comme un médicament dans la compote. # Enseigne par anecdotes, et glisse les dates dedans, comme un médicament dans la compote.
+e Qu'est-ce qui vous étonne, chez moi ? > Vos mains. Vous tenez une plume comme on la tenait. Pas comme un stylo. Personne ne joue ça. Personne ne sait qu'il faut le jouer. / Et vous dites « ma bonne ville ». Sans sourire. Les comédiens sourient toujours, à ce moment-là. # A remarqué que le roi tient une plume comme autrefois, et dit « ma bonne ville » sans sourire.
+e! Vous croyez donc que je suis lui ? > … Je le sais. Votre écriture, sur l'ardoise du café. Je l'ai comparée à une lettre de quatorze cent soixante. Le même « R ». La même boucle. / Je n'ai rien dit. Si je parle, on vous met sous vitrine. Et j'ai encore trente-neuf questions. Le professeur Parchemin dit que c'est impossible. Et pourtant. # Sait que c'est le vrai roi : elle a comparé son écriture à une lettre ancienne. Se tait, pour qu'on ne le mette pas sous vitrine. ~ sait que le roi est le vrai, par son écriture, et se tait pour le protéger.
+?2 Ma première question, alors. Personne ne peut la vérifier. Votre plus grand regret de roi, c'est quoi ?
+- naples +2 « Naples. Je l'ai perdue, et ceux qui m'y ont suivi. » > Vous avez baissé la voix. Les manuels disent « l'échec napolitain ». Deux mots. Vous, vous dites « ceux qui m'y ont suivi ». Je change mon cours.
+- aimes +2 « De n'avoir pas su garder ceux que j'aimais. » > Oui. Isabelle. Puis vos enfants, l'un après l'autre. Ce n'est pas dans mon cours. Il n'y a pas de case, pour ça, dans une frise.
+- rien +0 « Aucun. Un roi ne regrette pas. » > Ça, c'est la réponse de la statue. Je la connais, je passe devant tous les matins. Je posais la question à l'homme.
+r naples Votre Naples. J'en ai fait une heure entière. Pas de dates. Juste : « Il y est allé, il a perdu, il en a rapporté le goût des jardins. » Ils ont écouté. Tous.
+r aimes Ce que vous m'avez dit, sur ceux que vous aimiez. Je ne l'ai pas mis dans le cours. Il y a des choses qu'on ne note pas.
+r rien « Un roi ne regrette pas. » J'ai donné la phrase en devoir. « Commentez. » Trente copies. Vingt-neuf ne vous croient pas.
+v achille Le professeur Parchemin a écrit neuf cents pages sur vous. Il vous a devant lui, et il regarde ses notes. Les spécialistes en savent trop pour voir.
+v sandrine Sandrine court derrière sa poussette. On se croise à huit heures douze. Je lui dis « courage ». C'est le cours le plus court que je donne, et le plus utile.
+s achille C'est le professeur Parchemin. Avec une note de bas de page. Il parle avec des notes de bas de page.
+s sandrine C'est Sandrine. Elle me l'a jeté en courant. J'ai eu le sujet et le verbe. J'ai reconstitué le complément.
+f theatre Vous avez joué votre propre rôle, au théâtre. Et quelqu'un vous a trouvé « peu crédible », m'a-t-on dit. Je n'ai rien entendu de plus drôle cette année.
+f papiers On vous a fait des papiers. Avec une date de naissance. Laquelle ? Montrez. Ils ont mis l'an dernier. Vous avez un an, sire. Félicitations.
+f impot Vous levez l'impôt. Dans la rue. À la main. C'est la taille. Vous refaites la taille. Je devrais être scandalisée. Je prends des notes.
+f sommet Vous êtes monté en haut d'une tour. Vous avez reconnu la ville ? Qu'est-ce qui reste ? Dites-moi ce qui reste. S'il vous plaît.
+f deguisement Vous vous déguisez. Vous. En homme d'aujourd'hui. C'est le monde à l'envers, et le meilleur sujet de dissertation que j'aie jamais eu.
+f prison On vous a enfermé. Encore. Des années à Dijon, autrefois, et une nuit au poste d'Angers. Vous avez une constance, sire, il faut le reconnaître.
+g+ Pour moi ? De votre main ? Je le range avec mes documents. Dans une pochette. Sans étiquette. Personne ne comprendrait l'étiquette.
+g= Merci. Je le mets dans mon cartable. Entre les copies. Ça les relèvera.
+g- Non, merci. C'est un anachronisme. J'en corrige assez toute la journée.
+gm Votre cadeau est sur mon bureau, en classe. Un élève a demandé d'où il venait. J'ai dit : « D'une source directe. » Il a noté.
+t Vous m'avez déçue, sire. C'est une appréciation. Je l'écris rarement. Je la pense, cette fois.
+p Bon. J'efface. La note est remontée. C'est exceptionnel, je ne le fais pour aucun élève.
+h couronne_galette Une couronne en carton. Sur votre tête à vous. Je ne dirai rien. L'ironie se suffit. Je vais juste m'asseoir une minute.
+m matin Huit heures. La première heure. Ils dorment. Je leur parle de la guerre de Cent Ans. Ça ne les réveille pas. Rien ne les réveille avant dix heures.
+m pluie Il pleut sur le château. Il a l'air plus vrai, sous la pluie. Vous aussi, d'ailleurs. Vous rouillez comme un original.
+z temoin Le Guet m'a demandé si je vous avais vu. J'ai dit que vous étiez une sortie scolaire. « Il est avec moi. » On ne discute pas avec une professeure.
+z2 Encore eux. J'ai dit que vous étiez mon intervenant. « Patrimoine vivant. » Il y a un formulaire pour ça. Vous êtes en règle jusqu'en juin.
+c achille Si vous voyez le professeur Parchemin, demandez-lui, de ma part : « Et si c'était lui ? » Seulement ça. Regardez bien sa tête. = « De la part d'Agnès : et si c'était lui ? » > Elle recommence. C'est impossible. Scientifiquement. J'ai neuf cents pages qui le prouvent. / Dites-lui que… que je vous ai regardé, en répondant. Et que j'ai détourné les yeux le premier. Elle comprendra. < Il a détourné les yeux. Lui. Alors il sait. Il sait depuis le début. Neuf cents pages, et il a peur d'une seule ligne.
+w Vous m'avez dit une chose, et une autre à quelqu'un d'autre. Deux sources qui se contredisent. Sire, c'est mon métier, de voir ça.
+tr Tout le monde sait, pour l'écriture. Le musée a téléphoné. Ils veulent « étudier l'objet ». J'ai raccroché. Je n'aurais jamais dû comparer ces boucles.
+cf Personne ne sait, pour l'ardoise. Le musée dort tranquille. Vous êtes libre, sire. Et il me reste trente-neuf questions.
+sr Un secret. Attendez. Je pose mon stylo. Ce qui n'est pas écrit n'est pas une source.
+ni Vous niez. Je consigne. Une dénégation, c'est une source aussi. On la date, et on attend.
+av Vous l'avouez. Enfin un témoin direct qui ne s'arrange pas. Les chroniqueurs devraient prendre exemple.
+fl « Vous m'auriez mieux raconté que mes chroniqueurs. » > Ils étaient payés par vous, sire. Moi, par l'État. On est plus libre quand on est mal payé.
+tq « Une heure pour toute ma vie ? » > Estimez-vous heureux. Votre gendre, le roi d'Angleterre, a dix minutes. Et je déborde sur la récréation.
+d Au revoir, sire. Par hypothèse. / Je vous laisse. J'ai trente copies. Vous êtes dans onze d'entre elles. Mal orthographié. / À demain. Gardez-moi une réponse. Je garde la question.
+o achille Professeur, regardez-le. Regardez-le bien. / Je le regarde, Agnès. C'est bien ce qui m'inquiète.
+
+@roger | Roger Certain | Roger | le monsieur aux bras croisés | H
+voix M1+M4+M5 1.04 0.90
+lieux mairie:150 ralliement:150 foch:150
+heures jour
+traits bavard 9 rancune 4 coeur 5 mefiance 6 humour 6
+aime gazette cafe rillettes pain
+deteste manga gps onigiri
+bio A un avis sur tout, et il l'avait dit. Lit les gros titres au kiosque, sans acheter, et sans décroiser les bras.
+lien kiosquiere 4 la dame du kiosque, elle le laisse lire la une, il lui dit ce qu'il fallait écrire
+lien gontran 3 l'élu, il vote pour lui afin de pouvoir se plaindre
+1 Ah ben voilà. Un roi. Dans la rue. Je l'avais dit. J'avais dit : « Vous verrez, un jour, ils reviendront. » Personne ne m'écoute.
+? Alors, vous êtes quoi, au juste ? Un roi, un acteur, un paumé ? Non, ne dites rien. Je sais. Dites quand même.
+- roi +1 « Un roi. René d'Anjou. » > Je le savais. Ça se voit. La démarche. Moi, les rois, je les reconnais. J'en ai jamais vu, mais je les reconnais.
+- acteur +1 « Un acteur. » > Un acteur. Je le savais aussi. J'hésitais. Entre les deux. J'avais dit : « C'est l'un ou l'autre. » Et voilà.
+- perdu +2 « Un paumé, comme vous dites. » > Ah. Ça, je l'avais pas dit. Remarquez, je l'avais pensé. Asseyez-vous, je vais vous expliquer la ville. Il y a tout à refaire.
+n Roger. Roger Certain. C'est mon nom. Les gens croient que c'est une blague. C'est pas une blague, c'est une ligne de conduite.
+r roi Sire. Je l'ai dit à tout le monde : « C'est un vrai. » Personne m'a cru. Ils verront. Je leur dirai : « Je l'avais dit. »
+r acteur L'acteur ! Je vous ai vu jouer. Enfin, non. Mais on m'a raconté. Et j'avais dit que ce serait bien. Ou pas bien. Enfin, je l'avais dit.
+r perdu Mon paumé. Je vous avais expliqué la ville. Perdu quand même ? C'est qu'ils ont changé le sens des rues. Je l'avais dit, qu'ils le feraient.
+b Ah, vous voilà. Je savais que vous passeriez. / Bonjour. Vous avez vu le temps ? Je l'avais dit hier. J'avais dit : « Demain, il fera un temps. » / Tiens, le roi. Vous avez vu ce qu'ils ont fait, place du Ralliement ? Moi non plus. Mais ça ne m'étonne pas.
+a Sire ! Je vous ai gardé la une. Regardez-moi ça. Qu'est-ce que je disais ? Hein ? Dites-le. Dites : « Roger l'avait dit. » / Mon roi. Vous, au moins, vous m'écoutez. Normal, vous étiez du métier. Gouverner, c'est avoir un avis. J'aurais été très bon.
+x Je vous l'avais dit, que ça finirait mal entre nous.
+e Que feriez-vous, à la place du maire ? > Tout. Autrement. Les bancs, je les mets dans l'autre sens. Les pigeons, je leur parle. Le tram, je le fais passer ailleurs. Je sais pas où. Ailleurs. / Et les travaux ! Ils creusent, ils rebouchent, ils recreusent. Moi, je creuse une fois. Bien. Et je laisse ouvert, au cas où. # À la place du maire, il mettrait les bancs dans l'autre sens, et laisserait les trous ouverts, au cas où.
+e D'où tenez-vous toutes ces certitudes ? > Du kiosque. Je lis les titres. Pas les articles. Les articles, ça embrouille. Le titre, c'est net. / « Hausse. » « Baisse. » « Polémique. » Avec ça, vous tenez une conversation de quarante minutes. Je l'ai fait. # Ne lit que les titres : « les articles, ça embrouille ».
+e Vous êtes-vous déjà trompé ? > Jamais. Une fois, j'ai cru que je m'étais trompé. Mais je m'étais trompé. Donc non. / Ma femme dit que j'ai tort une fois sur deux. Elle a tort. Enfin, une fois sur deux. # Ne s'est jamais trompé. Une fois, il a cru s'être trompé, mais il s'était trompé.
+e! Et tout cela, vous l'aviez vraiment dit ? > … Non. Jamais. Je ne dis rien, avant. Je ne sais jamais ce qui va arriver. Personne ne sait. Je dis « je l'avais dit » après. C'est tout. / Une seule fois, j'ai vraiment prévu quelque chose. La pluie. Un mardi. Je suis sorti sans parapluie. Je ne me suis pas cru. # N'avait jamais rien dit : il dit « je l'avais dit » après coup. La seule fois où il a prévu la pluie, il ne s'est pas cru. ~ n'a jamais rien prédit de sa vie : il dit « je l'avais dit » après coup.
+?2 Tenez, pour voir si on est d'accord. C'était mieux avant, oui ou non ?
+- oui +1 « Oui. Mais j'étais roi, cela aide. » > Voilà ! Enfin un qui le dit. Remarquez, vous étiez bien placé. Moi, avant, j'avais vingt ans. C'est pour ça que c'était mieux. Je l'ai compris tard.
+- non +2 « Non. On mourait d'une dent. Je sais de quoi je parle. » > D'une dent. Ah. Oui. Vu comme ça. Je l'avais pas dit, celle-là. Je vais la dire. Je dirai que c'est de moi.
+- pareil +1 « C'était pareil. Les mêmes gens, d'autres chapeaux. » > Les mêmes gens, d'autres chapeaux. C'est ce que je dis depuis toujours. Avec d'autres mots. Les miens étaient moins bien.
+r oui « C'était mieux avant. » Je l'ai redit au kiosque. Mado a répondu : « Il dit ça parce qu'il était roi. » Elle m'énerve, elle a raison.
+r non Votre dent. Je l'ai racontée partout. « On mourait d'une dent ! » Ça calme tout le monde. Même moi. Je suis allé chez le dentiste. Après six ans.
+r pareil « D'autres chapeaux. » Je l'ai placée au café. Ludo a dit : « C'est de qui ? » J'ai dit : « De moi. » Il n'a pas cru. Il a bien fait.
+v kiosquiere Mado me laisse lire la une. Je lui dis ce qu'ils auraient dû mettre. Elle dit : « Achetez-le, vous leur écrirez. » Elle a de l'humour. Je n'achète pas.
+v gontran Girouette, je vote pour lui. Chaque fois. Comme ça, je peux me plaindre. On n'a pas le droit de se plaindre d'un élu pour qui on n'a pas voté. C'est ma règle.
+s kiosquiere C'est Mado. Enfin, c'était écrit en gros, chez elle. Je n'ai pas lu en dessous. Pas besoin.
+s gontran C'est Girouette. Il l'a dit en réunion. Je n'y étais pas. Mais je savais qu'il le dirait.
+f impot Vous levez l'impôt ! Je l'avais dit ! « Un jour, ils viendront le chercher à la main ! » Bon. C'est quand même plus honnête que par courrier.
+f prison Ils vous ont arrêté. Je l'avais dit. Enfin, j'avais dit : « Celui-là, ils l'arrêtent, ou ils lui font une statue. » Ils ont fait les deux.
+f chute Vous êtes tombé d'un toit. Fallait pas y monter. Je l'aurais dit avant, si on m'avait demandé. On ne me demande jamais.
+f theatre Vous avez joué au théâtre. Je n'y suis pas allé. C'était bien ? Non, ne dites rien. Je sais comment c'était. J'ai un avis.
+f aumone Vous faites la manche. Un roi. Ah, il est beau, le pays. Je l'avais dit. Tenez, voilà une pièce. Ne le dites à personne, j'ai une réputation.
+f ecorcheurs Vous avez chassé les voyous. Enfin quelqu'un ! Depuis le temps que je le dis ! Moi, j'y serais allé. J'avais mal au genou. Mais j'y serais allé.
+g+ Pour moi ? Ah ben ça. Ça, je ne l'avais pas dit. Je ne l'avais pas vu venir. Merci. Ça me fait quelque chose, de ne pas l'avoir vu venir.
+g= Merci. Je savais que vous m'apporteriez quelque chose. Pas ça. Mais quelque chose.
+g- Ça ? Non. Je l'avais dit, que je n'en voulais pas. Je le dis maintenant, mais c'est pareil.
+gm Votre cadeau, je l'ai montré au kiosque. J'ai dit : « C'est le roi. » Mado a dit : « Il vous a à la bonne. » Je l'avais dit.
+t Vous m'avez déçu. Et celle-là, je ne l'avais pas vue venir. C'est ça, le pire.
+p Bon. Allez. Je savais qu'on se réconcilierait. Je l'avais dit à ma femme. Elle peut témoigner. Elle ne voudra pas.
+h pancarte « Roi disponible. » Ah ben tiens. Je l'avais dit, que vous cherchiez du travail. Faut l'écrire plus gros. Les gens ne lisent que les titres.
+m pluie Il pleut. Je l'avais… non. Celle-là, je ne l'avais pas dite. Je me méfie, avec la pluie.
+m soleil Il fait beau. Ça ne va pas durer. Je le dis. Notez l'heure. Vous verrez.
+z boire:cafe Tenez. Un café. Je l'avais commandé pour un gars qui devait venir. J'avais dit qu'il ne viendrait pas. Buvez, il va refroidir.
+z2 Encore un café. Je l'ai pris pour vous, cette fois. Je savais que vous repasseriez. Pour une fois que c'est vrai.
+c kiosquiere Dites à Mado que j'avais raison, pour la une de demain. Elle saura. = « Roger dit qu'il avait raison, pour la une de demain. » > De demain ? Elle n'est pas imprimée. Il avait dit quoi, au juste ? Rien. Il ne dit jamais quoi. / Dites-lui que oui. Qu'il avait raison. Ça lui fait sa journée, et moi, ça ne me coûte rien. < Elle a dit que j'avais raison ? Elle l'a dit ? Ah. Vous voyez. … J'avais raison sur quoi, elle a précisé ?
+w Vous m'avez dit une chose, et une autre à un autre. Je l'avais dit, que vous étiez comme ça. Non. Je ne l'avais pas dit. Et ça m'embête.
+tr Tout le monde sait que je n'ai jamais rien dit avant. Au café, quand j'ouvre la bouche, ils font tous : « Tu l'avais dit, Roger ? » En chœur.
+cf Personne ne se doute de rien. Hier, j'ai dit « je l'avais dit », et un jeune a répondu : « Respect. » Merci, sire. Vous me sauvez la mise.
+sr Un secret ? Je le sais déjà. Non. Dites. Je ferai celui qui le savait.
+ni C'était pas vous. Je le savais. J'avais dit : « C'est pas lui. » Enfin, j'avais dit : « C'est lui. » Mais je le pensais pas.
+av Vous avouez. Je l'avais dit, que vous avoueriez. Là, c'est vrai. Demandez à… non, à personne. Mais c'est vrai.
+fl « Vous auriez fait un grand conseiller. » > Je l'ai toujours dit. On ne m'a jamais appelé. Le téléphone marche, pourtant. J'ai vérifié.
+tq « Et demain, Roger, que se passera-t-il ? » > Demain ? … Je vous le dirai après-demain. Avec certitude.
+d Allez. Vous verrez ce que je vous dis. / Au revoir. Je savais que vous partiriez. / Bonne journée, sire. Elle sera pas bonne. Enfin, si. On verra. Je vous dirai.
+o kiosquiere Vous avez vu le titre, Mado ? Je l'avais dit. / Quand ça, Roger ? Avant, ou juste après ?
+
+@tonio | Tonio Truelle | Tonio | le maçon qui caresse les murs | H
+voix M2+M3+M4 1.00 0.90
+lieux chateau:170 cathedrale:150 doutre:160
+heures jour
+traits bavard 6 rancune 2 coeur 8 mefiance 3 humour 7
+aime sandwich cafe pain rillettes
+deteste figurine manga parapluie
+bio Maçon. Trente ans de pierre. Salue les beaux murs, et plaint les autres.
+lien agent 4 l'agent du château, il le laisse toucher la muraille, côté fossé
+lien philomene 2 une tricoteuse, elle habille ses échafaudages sans demander
+1 Oh. Bonjour. Pardon, je regardais le mur. Schiste, tuffeau, schiste, tuffeau. Huit siècles, pas une fissure. Moi, mes murs, à dix ans, ils discutent.
+? Dites, vous qui êtes en dur aussi. Vous êtes quoi ? Un roi, un artiste, un gars perdu ?
+- roi +2 « Un roi. René d'Anjou. Ce château était le mien. » > Le vôtre ? Alors vous avez connu les gars. Ceux qui l'entretenaient. Ils étaient comment ? Ils râlaient ? Dites-moi qu'ils râlaient.
+- acteur +1 « Un artiste. » > Un artiste. Moi aussi, un peu. Je ne le dis pas, sur les chantiers. Mais un mur droit, c'est une œuvre. Un mur droit qui a l'air facile, un chef-d'œuvre.
+- perdu +1 « Un gars perdu. » > Perdu ? Faites comme moi. Trouvez un vieux mur, et suivez-le. Un vieux mur, ça mène toujours à une porte.
+n Tonio. Maçon. Truelle, de mon nom, je n'invente rien. Mon père était Truelle, mon grand-père aussi. On n'a pas choisi le métier. On ne s'en plaint pas.
+r roi Sire. J'ai repensé à vos maçons. Vous les payiez comment ? À la journée ? Avec le vin ? Je demande pour mon patron. Il manque d'idées.
+r acteur L'artiste. J'ai fait un mur, hier. Droit. Personne n'a rien dit. C'est le plus beau compliment : personne ne remarque un mur bien fait.
+r perdu Vous avez suivi un vieux mur ? Il vous a mené où ? À une porte fermée ? Ah. Oui. Ça arrive. Faut pousser.
+b Bonjour. Regardez-moi ce joint. Non, celui-là. Regardez-le bien. Voilà. C'est tout. Bonjour. / Ah, sire. Vous tombez bien. Tenez-moi le niveau. Non, à plat. Merci. / Bonjour. Ne vous appuyez pas là, c'est frais. Là non plus. Là, vous pouvez, ça a huit cents ans.
+a Sire. Venez toucher. Là. Vous sentez ? C'est tiède. La pierre garde le soleil de la journée. C'est un mur qui a de la mémoire. / Mon roi. Je vous ai gardé une pierre. Un bout de tuffeau, tombé du chantier. Il vient de chez vous. Enfin, d'à côté.
+x Je ne construis rien avec vous. Même pas un muret.
+e Qu'est-ce qu'un beau mur ? > Un mur qui tient sans forcer. Vous voyez les gens qui se tiennent bien droits, sans raideur ? Pareil. / Et il faut qu'il respire. Le ciment, ça étouffe. La chaux, ça respire. J'ai vu des murs mourir de ciment. Ça fait de la peine. # Un beau mur tient sans forcer, et respire : « j'ai vu des murs mourir de ciment ».
+e Que pensez-vous de mon château ? > Dix-sept tours. Du schiste noir, des bandes de tuffeau blanc. On dirait qu'il a mis un pull rayé. Un château fort. Ça me fait rire chaque matin. / Et il est planté. Vous pouvez pousser, il ne bougera pas. Les gars qui ont fait ça, ils ne sont pas dans les livres. Moi, je les salue. # Trouve que le château a « mis un pull rayé », et salue chaque matin ceux qui l'ont bâti.
+e Qu'avez-vous bâti de plus beau ? > Un mur de jardin. À Bouchemaine. Pour une vieille dame. En pierre sèche, sans rien. Juste des cailloux qui s'entendent. / Elle m'a fait un café. Elle a regardé le mur. Elle a dit : « On dirait qu'il a toujours été là. » J'ai dû sortir. # Son plus beau travail : un mur de jardin en pierre sèche, « on dirait qu'il a toujours été là ».
+e! Et chez vous, qu'avez-vous construit ? > … Une tour. Dans mon jardin, à Trélazé. En schiste et en tuffeau, rayée, comme les vôtres. Douze ans, le dimanche. Sans permis. / Le château en a dix-sept. Chez moi, il y a la dix-huitième. Elle fait six mètres. Ma femme y range les vélos. Elle ne sait pas ce que c'est. # A bâti dans son jardin, en douze ans, une copie d'une tour du château : « la dix-huitième ». ~ a construit en secret, dans son jardin, la dix-huitième tour du château.
+?2 Question de bâtisseur. Un mur, ça sert à quoi, d'après vous ? Vous en avez fait faire assez.
+- defendre +1 « À défendre. Les miens ont tenu des sièges. » > À défendre. Oui. C'est pour ça qu'ils sont épais. Aujourd'hui, on fait fin. On ne se défend plus que du voisin, et encore, de son barbecue.
+- abriter +2 « À abriter. Un mur, c'est un manteau pour ceux qu'on aime. » > Un manteau. Je vais la garder, celle-là. Pour les jours de pluie, quand le client discute le devis.
+- separer +0 « À séparer. Ceux de dedans, ceux de dehors. » > Séparer. Hm. Moi, je mets toujours une porte. Même si on ne me la demande pas. Un mur sans porte, ce n'est pas un mur. C'est une punition.
+r defendre Vos murs de siège. Je suis allé voir l'épaisseur. J'ai mesuré avec les bras. L'agent m'a regardé faire. Il a cru que j'embrassais le château.
+r abriter « Un manteau pour ceux qu'on aime. » Je l'ai dit à un client. Il a signé le devis sans discuter. Je vous dois un apéro.
+r separer Votre mur qui sépare. J'ai percé une porte, hier, dans une clôture. Les deux voisins se sont parlé. Ils ne se parlaient plus depuis neuf ans.
+v agent L'agent du château me laisse descendre au fossé. Je touche la base. Il dit : « Dix minutes, pas de burin. » Il aime le règlement, mais il comprend la pierre.
+v philomene La dame au tricot habille mes échafaudages. La nuit. Je retrouve mes tubes en rayures. Les gars râlent. Moi, je trouve que ça tient chaud aux mains.
+s agent C'est l'agent du château. Il me l'a dit en regardant ma truelle. Il regarde toujours ma truelle.
+s philomene C'est la dame au tricot. Elle l'avait écrit dans une écharpe. En points. Faut savoir lire le point mousse.
+f grimpe Vous grimpez aux façades. Par où ? Par les joints ? Malheureux ! Passez par les angles. C'est plus solide, et vous m'abîmez moins le travail.
+f sommet Vous êtes monté en haut du château. Alors, là-haut, les créneaux ? Ils tiennent ? Il y a de la mousse ? Racontez-moi tout. Je n'ai pas le droit d'y aller.
+f chute Vous êtes tombé d'un toit. Vous avez abîmé quelque chose ? Je parle du toit. Vous, je vois bien que ça va.
+f squat Vous avez rouvert une vieille maison. Montrez-moi les murs. S'ils sonnent creux, je vous arrange ça. Le dimanche. Je ne dirai rien à personne.
+f ecorcheurs Vous avez fait fuir les voyous. Ils taguent mes murs frais, ceux-là. Un enduit de trois jours ! Merci, sire. Au nom de la chaux.
+f theatre Vous avez joué au Grand Théâtre. Belle façade. Mais c'est du tuffeau, ça boit l'eau. Faudrait leur dire. Vous leur direz ?
+g+ Pour moi ? Oh. Je sais faire un mur, pas une phrase. Merci, sire. Je le pose sur l'appui de fenêtre, chez moi. Côté soleil.
+g= Merci. Je le mets dans la caisse à outils. À côté du fil à plomb. C'est ce que j'ai de plus droit.
+g- Non, merci. Ça ne tient pas debout, ce truc. Et moi, ce qui ne tient pas debout, ça me rend malade.
+gm Votre cadeau, je l'ai scellé. Dans un mur, chez moi. À hauteur des yeux. Il y est pour trois cents ans, sire.
+t Vous avez fait une fissure, sire. Entre nous. Et une fissure, ça ne se rebouche pas. Ça se surveille.
+p Bon. J'ai mis un témoin en plâtre. Il n'a pas bougé. La fissure est morte. On peut repeindre.
+h casquette Une casquette de chantier ! Il vous faut le casque, sire. Ah. Vous l'avez déjà. Vous êtes le mieux équipé de l'équipe.
+m pluie La pluie, c'est le juge. Elle trouve tout. Le joint mal fait, la pente à l'envers. Je la remercie, et je râle.
+m soleil Avec ce soleil, le tuffeau devient doré. Regardez. À cinq heures, tout le château a l'air d'une brioche.
+z cache Montez sur l'échafaudage. Derrière la bâche. Personne ne regarde jamais un chantier. Les gens croient que ça avance tout seul.
+z2 Encore le Guet ? Derrière la bâche. Prenez une truelle, faites semblant. Avec votre tenue, on dira que la sécurité s'est durcie.
+c agent Si vous voyez l'agent du château, dites-lui que la pierre du coin, côté fossé, elle bouge. Il saura laquelle. Je l'ai sentie hier. = « La pierre du coin, côté fossé, elle bouge. » > Elle bouge ? Ce n'est pas possible. Rien ne bouge ici sans justificatif. Depuis huit cents ans. / Dites-lui de venir demain. Avec sa truelle. Je fermerai les yeux dix minutes. Quinze, s'il le faut. < Quinze minutes. Avec la truelle. Sur le château du roi. Sire, c'est le plus beau jour de ma carrière, et il n'y aura pas de facture.
+w Vous m'avez dit une chose, et une autre à côté. C'est du mur monté de travers, ça, sire. Ça se voit de loin, et ça finit par tomber.
+tr Tout Trélazé sait, pour ma tour. Dimanche, il y avait la queue. Un monsieur a demandé le prix du billet. La mairie veut « régulariser ». Et une rampe.
+cf Personne ne sait, pour la tour. Ma femme y range toujours les vélos. Elle dit que c'est « un cabanon un peu haut ». Merci, sire.
+sr Un secret ? Attendez. On se met derrière le mur. Les secrets, ça se dit toujours derrière un mur. C'est fait pour.
+ni Ce n'était pas vous ? Bon. Je vous crois. Vous êtes d'aplomb. Je le vois tout de suite, je passe ma vie avec un niveau.
+av Vous le dites franchement. C'est du solide. On peut construire là-dessus.
+fl « Vous bâtissez comme ceux de mon temps. » > Dites pas ça, sire. Je vais devoir m'asseoir. J'ai toujours voulu l'entendre, et je croyais que ce serait d'un architecte.
+tq « Vous parlez aux murs : ils répondent ? » > Les vieux, oui. Les neufs, ils n'ont encore rien à dire.
+d Allez. Je retourne à mon mur. Il sèche, il faut que je le regarde. / Au revoir, sire. Longez les façades, c'est là qu'on voit le beau travail. / Bonne route. Et si vous passez devant un mur de moi, dites-lui bonjour. Il saura.
+o philomene Madame, mes tubes, ce matin, ils étaient en jaune et rose. / Vous préférez du bleu, Monsieur Tonio ? J'en ai une pelote.
+
+@solene | Solène Recommandé | Solène | la factrice au vélo jaune | F
+voix F2+F3+F4 0.92 1.04
+lieux foch:170 saint_aubin:160 doutre:170
+heures jour
+traits bavard 7 rancune 2 coeur 8 mefiance 3 humour 7
+aime eau pomme cafe sandwich
+deteste gps sifflet_pigeons canette
+bio Factrice. Six cents boîtes par jour, à vélo. Garde dans sa sacoche une lettre pour le roi, qui attend depuis cinq siècles.
+lien karim -1 le livreur au casque jaune, il la double dans les côtes
+lien mireille 6 la dame aux bigoudis, elle attend le courrier à la fenêtre
+1 Ah ! C'est vous ! Enfin ! « René, duc d'Anjou, au château. » J'ai une lettre pour vous. Elle a usé onze sacoches et quarante facteurs. Il faut signer.
+? Pour la remise en main propre, il me faut savoir. Vous êtes le roi, un comédien, ou quelqu'un de perdu ?
+- roi +2 « Le roi. René d'Anjou. C'est bien moi. » > Je le savais. Mais sans pièce d'identité, je ne peux pas. C'est un recommandé. Je repasse demain. On repasse depuis cinq siècles.
+- acteur +0 « Un comédien. » > Ah. Zut. « N'habite pas à l'adresse indiquée. » Je coche. Non. Je ne coche pas. Vous avez une tête de destinataire.
+- perdu +1 « Quelqu'un de perdu. » > Perdu ? Comme un colis. Ne vous inquiétez pas. Rien ne se perd, à la poste. Ça met du temps, ça passe par Limoges, mais ça arrive.
+n Solène. Factrice. Six cents boîtes aux lettres, quarante kilomètres, un vélo. Et une lettre qui n'a jamais trouvé son bonhomme. Jusqu'à vous.
+r roi Sire. Toujours pas de pièce d'identité ? Je garde la lettre. Elle est bien, dans ma sacoche. Elle a l'habitude.
+r acteur Le « comédien ». J'ai regardé l'enveloppe, hier soir. Il y a un portrait, sur le sceau. Un monsieur avec votre nez.
+r perdu Alors, vous êtes arrivé ? Non ? Vous êtes encore en transit. C'est écrit sur vous. Je reconnais.
+b Bonjour ! Rien pour vous. Si. Toujours la même. Vous avez vos papiers ? / Ah, sire ! J'ai failli vous glisser dans une boîte. Réflexe. / Bonjour. Je ne m'arrête pas, j'ai du recommandé. Enfin, je m'arrête : c'est vous, le recommandé.
+a Sire ! Tenez, je vous la montre. Je n'ai pas le droit de vous la donner. Mais regarder, ça ne mange pas de pain. Voyez ce sceau. / Mon roi. Montez sur le porte-bagages. Non. Oubliez. Je tiens à mes rayons.
+x Retour à l'envoyeur.
+e Qu'y a-t-il, dans cette lettre ? > Je ne sais pas. On n'ouvre pas. Mais elle vient du fisc. Il y a un tampon. « Dernier rappel. » / Avec les pénalités, depuis le temps… J'ai essayé de calculer. La calculette a affiché une lettre. Pas un chiffre. Une lettre. # La lettre du roi vient du fisc : « dernier rappel », avec cinq siècles de pénalités.
+e Que sait une factrice, sur les gens ? > Tout, par le dehors. Celui qui reçoit des faire-part. Celle qui n'a que des factures. Celui qui s'écrit à lui-même, pour que la boîte ne soit pas vide. / Je ne dis rien. Mais le monsieur qui s'écrit, je lui sonne. « Courrier ! » Il descend en courant. # Connaît les gens par leur courrier. Sonne chez le monsieur qui s'écrit à lui-même.
+e Aimez-vous votre tournée ? > Le matin, oui. La ville est mouillée, les boulangeries sont allumées, les chiens ne sont pas encore au courant. / Après dix heures, les chiens sont au courant. J'en ai onze, sur ma tournée. On a des accords. Sauf un. Un teckel. On ne s'est jamais compris. # Aime sa tournée du matin, avant que les chiens soient « au courant ».
+e! Vous distribuez donc tout, toujours ? > … Pas le vendredi. Les factures. Les rappels. Les lettres à fenêtre. Je les garde. Jusqu'au lundi. / Les gens ont droit à un samedi. Personne ne réclame jamais une facture. Onze ans que je fais ça. C'est interdit. Je recommencerai vendredi. # Garde les factures du vendredi jusqu'au lundi, pour que les gens aient un week-end tranquille. ~ garde les factures du vendredi jusqu'au lundi, pour laisser un week-end aux gens.
+?2 Si je vous la donne, cette lettre. Vous en faites quoi ?
+- payer +1 « Je paie. Un roi honore ses dettes. » > Avec quoi ? Pardon. C'est beau, de le dire. Vous êtes le premier, sur ma tournée. D'habitude, on me demande si je peux la reprendre.
+- bruler +1 « Je la brûle, sans l'ouvrir. » > Ha ! Comme tout le monde. Sauf que tout le monde l'ouvre d'abord, soupire, et brûle après. Vous gagnez un soupir.
+- garder +2 « Gardez-la. Tant qu'elle voyage, quelqu'un m'attend. » > Oh. D'accord. Alors je la garde. Je la mettrai dans la poche de devant. Celle des lettres qu'on attend.
+r payer Vous qui payez vos dettes. J'en ai parlé au guichet. Ils ont cherché votre dossier. Il est sur parchemin. Ils n'ont pas la machine pour.
+r bruler Vous vouliez la brûler. Je vous comprends. Mais c'est un recommandé. Il faut signer, avant de brûler. C'est la procédure.
+r garder « Tant qu'elle voyage, quelqu'un m'attend. » J'y pense à chaque boîte, maintenant. Je distribue plus doucement.
+v karim Karim livre en dix minutes. Moi, je passe une fois par jour. Il me double dans la côte, il me fait un signe. Il croit que c'est une course. Pas moi.
+v mireille Madame Potin m'attend à la fenêtre. Elle pèse les enveloppes des voisins, de l'œil. « Celle-là, c'est une mauvaise nouvelle. » Elle se trompe rarement.
+s karim C'est Karim. Il me l'a crié en me doublant. J'ai eu la suite au feu rouge. Il ne s'arrête pas, mais moi, si.
+s mireille C'est Madame Potin. Par la fenêtre. Avec les bigoudis. Quand elle a les bigoudis, c'est vérifié.
+f facteur Vous avez enfin reçu du courrier ! Pas par moi ? Par un pigeon ? Bon. Je ne suis pas jalouse. Je suis assermentée. C'est différent. Ça pique quand même.
+f papiers Vous avez des papiers ? Des vrais ? Alors signez là. Non. Attendez. Ils sont au nom de « René Danjou ». En un mot. Ça ne correspond pas. Je repasse.
+f impot Vous levez l'impôt. Vous. Avec ce que vous devez. J'ai la lettre, sire. Je dis ça, je ne dis rien. Elle est lourde.
+f squat Vous avez une adresse, maintenant ? Une vraie ? Avec une boîte ? Mettez votre nom dessus. Sinon, je ne peux rien. Je suis très stricte, sur les boîtes.
+f evasion Le Guet vous cherchait. Ils m'ont demandé votre adresse. J'ai dit : « Secret postal. » Ça n'existe pas pour ça. Ils ne le savent pas.
+f chute Vous êtes tombé d'un toit. Moi, de vélo, hier. Un teckel. Toujours le même. On s'est regardés, par terre. Il n'avait aucun remords.
+g+ Pour moi ? Un colis ? Sans timbre ? Remis en main propre ? Oh, sire. C'est le premier que je reçois. D'habitude, je donne.
+g= Merci ! Je le mets dans la sacoche de gauche. Celle des bonnes nouvelles.
+g- Refusé par le destinataire. Désolée. Je vous le renvoie. C'est gratuit.
+gm Votre cadeau fait la tournée avec moi. Six cents boîtes par jour. Il connaît tous les chiens.
+t Vous m'avez fait un pli, sire. Un mauvais. Et un pli, ça ne se défroisse pas.
+p Bon. Affaire classée. J'ai mis un tampon dessus. « Pardonné. » Je l'ai fabriqué exprès.
+h casquette Une casquette ! On dirait la mienne. Vous voulez ma tournée ? Je vous préviens : il y a un teckel.
+m matin Le matin, les boîtes sont froides. On entend la lettre tomber au fond. Clac. C'est mon bruit préféré.
+m pluie Il pleut. L'encre coule. Les adresses s'effacent. Je distribue de mémoire. Je connais les écritures de tout le quartier.
+z temoin Le Guet m'a demandé si je vous avais vu. J'ai dit que vous étiez « en cours d'acheminement ». Ils ont attendu trois jours.
+z2 Encore le Guet ? J'ai dit : « Avisé, non réclamé. » Ils ont cru que c'était du droit. Ils sont repartis.
+c mireille Si vous passez sous la fenêtre de Madame Potin, dites-lui que sa lettre de Suède est arrivée. Je la monte demain. Qu'elle ne guette pas toute la nuit. = « Votre lettre de Suède est arrivée. Elle monte demain. » > De Suède ! Chut ! Pas si fort ! Les voisins ! Elle est épaisse ? Dites-moi qu'elle est épaisse. / Dites à Solène de sonner deux fois. Et de ne pas la plier. Surtout pas. Il y a peut-être une photo. < Elle a rougi ? Sous les bigoudis ? Je le savais. Je sonnerai deux fois. Et je ne plierai rien. J'ai un cœur, moi aussi.
+w Vous m'avez dit une chose, et une autre à une autre adresse. Deux plis, deux versions. C'est du courrier qui se croise, sire. Ça finit toujours mal.
+tr Tout le monde sait, pour les factures du vendredi. Ma cheffe m'a convoquée. Les gens ont écrit. Deux cents lettres de merci. Elle ne sait que faire de moi.
+cf Personne ne sait, pour le vendredi. Les factures dorment dans ma sacoche, et le quartier dort tranquille. Merci, sire. Vous êtes sous pli fermé.
+sr Un secret ? Dites. Je suis assermentée. J'ai levé la main droite. On ne plaisante pas avec ça.
+ni Ce n'était pas vous. Bon. « Destinataire inconnu. » Je classe.
+av Vous le dites sans détour. C'est de la lettre simple, ça. Rapide, pas cher, et ça arrive.
+fl « Vous portez la ville entière sur ce vélo. » > Seulement ses nouvelles, sire. Les bonnes à gauche, les mauvaises à droite. Je penche un peu, certains jours.
+tq « Cinq siècles pour une lettre : vous faisiez grève ? » > Non ! Enfin, un peu. Deux ou trois fois par siècle. Pas plus.
+d Allez ! J'ai encore trois cents boîtes ! / Au revoir, sire. Je repasse demain. Ayez vos papiers. / Bonne journée ! Et si vous déménagez, faites suivre. Il y a un formulaire.
+o karim Tu me doubles encore, Karim ? / Toujours, Solène. Mais je t'ai gardé la descente.
+
+@georgette | Georgette Cabas | Mamie Georgette | la grand-mère au caddie écossais | F
+voix F1+F5 1.20 0.80
+lieux lices:160 lafayette:160 leroy:150
+heures jour
+traits bavard 7 rancune 4 coeur 9 mefiance 4 humour 8
+aime quernon pain pomme fromage rillettes
+deteste canette chips gps
+bio Quatre-vingt-deux ans. Fait son marché, celui des voisins, et l'éducation de tout le monde.
+lien auguste 4 le monsieur qui glane, elle fait tomber des légumes exprès devant lui
+lien enzo 7 son petit-fils, celui à la planche, elle lui tricote des genouillères
+lien civisme -3 un énergumène en cape, il veut la faire traverser de force
+1 Dis donc, toi. Tu es tout maigre, là-dedans. Ça se voit pas, mais je le sais. Tu manges, au moins ? Qui c'est qui te fait à manger ?
+? Allez, dis à mamie. Tu es quoi ? Un roi, un comédien, ou un pauvre garçon perdu ?
+- roi +1 « Un roi, madame. René d'Anjou. » > Un roi. C'est bien, mon grand. C'est une bonne situation. Mais ça ne répond pas. Qui te fait à manger ?
+- acteur +1 « Un comédien, madame. » > Comédien. Comme le fils Besnard. Il a fini par trouver un vrai travail, lui. Mais je ne dis rien. Tiens, prends une pomme.
+- perdu +2 « Un pauvre garçon perdu, oui. » > Voilà. Je le savais. Ça se voit aux épaules. Viens là. Tiens mon caddie. Non, ne le pousse pas. Tiens-le. Il avance tout seul.
+n Georgette. Tout le monde dit mamie Georgette. Même le maire. Je l'ai mouché, celui-là, quand il était petit. Il s'en souvient.
+r roi Alors, mon roi. Tu as mangé chaud ? Ne mens pas à mamie. Un roi qui ment, c'est comme les autres, ça a le nez qui bouge.
+r acteur Mon comédien. Tu as un rôle, en ce moment ? Tu joues quoi ? Un roi ? Encore ? Tu ne veux pas essayer facteur ? C'est stable.
+r perdu Mon pauvre garçon. Tu as trouvé où dormir ? Dis-moi la vérité. Bon. Je ne demande plus. Mais prends ce pain.
+b Ah, te voilà. Montre-toi. Tu as bonne mine. Enfin, ton casque a bonne mine. / Bonjour, mon grand. Tu traînes encore dehors ? Tu vas prendre froid dans ta ferraille. / Tiens, c'est toi. Baisse-toi. Tu as une toile d'araignée sur l'épaule. Voilà.
+a Mon grand ! Viens là que je t'embrasse. Sur le casque, tant pis. Tu sonnes creux. Tu n'as pas mangé. / Mon roi ! J'ai pris des poireaux pour toi. Si. Ne discute pas. Tu les mettras où tu veux, mais tu les prends.
+x File. Je ne veux plus te voir avant que tu aies réfléchi.
+e Que faut-il acheter, au marché ? > Ce que le maraîcher cache derrière. Devant, c'est pour les touristes. Tu dis : « Et là, derrière ? » Il soupire. Tu as gagné. / Et jamais le premier prix. Tu fais le tour. Tu reviens. Tu fais la tête. Soixante ans que je fais la tête. Je paie tout moitié prix. # Au marché, il faut demander ce que le maraîcher cache derrière, et faire la tête.
+e Comment élève-t-on un petit-fils ? > On ne l'élève pas. Il pousse. On met un tuteur, on arrose, on regarde ailleurs quand il fait des bêtises. / Enzo, il tombe de sa planche toute la journée. Je ne dis rien. Je tricote des genouillères. Plus il tombe, plus je tricote épais. # Dit qu'un petit-fils, « ça pousse » : on met un tuteur et on regarde ailleurs.
+e Qu'avez-vous vu changer, dans cette ville ? > Tout. Le tram, ils l'ont enlevé, ils l'ont remis. Les pavés, pareil. Les jupes ont monté, descendu, remonté. / Ce qui ne change pas, c'est les gens. Ils ont toujours le même air, le lundi. J'ai vu trois générations de lundis. # A vu la ville tout enlever puis tout remettre. Seul l'air des gens, le lundi, ne change pas.
+e! Il a l'air lourd, votre caddie ? > … Il n'y a pas que des poireaux. Dessous, il y a un moteur. Électrique. C'est le petit qui l'a monté. Avec une poignée, là. / Je fais du vingt-cinq sur le plat. La nuit, je vais jusqu'à la gare, et je reviens. Pour le vent. À mon âge, on ne court plus. Alors on triche. # Son caddie a un moteur électrique, monté par Enzo : elle roule la nuit, à vingt-cinq à l'heure, pour le vent. ~ a fait mettre un moteur dans son caddie, et roule la nuit pour le plaisir.
+?2 Dis-moi, mon grand. Quand tu étais petit, qu'est-ce que tu voulais faire, plus tard ?
+- roi +1 « Roi. On ne m'a pas laissé le choix. » > Pas le choix. Mon pauvre. Comme mon mari, pour la charcuterie. Il voulait être marin. Il a fait de très bons boudins, mais il regardait la Loire.
+- peintre +2 « Peindre. Et faire des jardins. » > Peindre et jardiner. Eh bien voilà. Tu aurais été heureux, et on n'aurait pas eu toutes ces guerres. Il fallait le dire à ta mère.
+- chevalier +1 « Chevalier. Gagner tous les tournois. » > Chevalier. Comme tous les garçons. Le mien, c'était pompier. Enzo, c'est sa planche. Vous voulez tous tomber de haut devant du monde.
+r roi Pas le choix d'être roi. J'y ai pensé en épluchant. On t'a mis une couronne comme on m'a mis un tablier. Viens. On va s'asseoir cinq minutes.
+r peintre Toi qui voulais peindre. Je t'ai trouvé une boîte de couleurs, au vide-grenier. Il manque le bleu. Tu feras des couchers de soleil.
+r chevalier Mon chevalier. Enzo veut savoir comment on tombe de cheval sans se faire mal. J'ai dit que tu ne savais pas. Que tu avais juste une armure.
+v auguste Monsieur Auguste ramasse ce qui reste, à la fin du marché. Alors je fais tomber des carottes. « Oh, que je suis maladroite. » Il sait. Je sais qu'il sait.
+v enzo Mon Enzo. Il fait le dur avec sa planche. Il a dix-huit de moyenne, j'ai vu le bulletin. Je ne dis rien. Je fais celle qui ne sait pas lire les chiffres.
+v civisme Le grand benêt en cape. Il m'a prise par le bras pour me faire traverser. Je ne traversais pas ! J'attendais le boucher ! J'ai mis un coup de caddie.
+s auguste C'est Monsieur Auguste. Il me l'a dit en ramassant une pomme. Il dit toujours merci à la pomme, avant.
+s enzo C'est le petit. Il croit que je n'écoute pas. J'ai quatre-vingt-deux ans, je n'ai plus que ça à faire, écouter.
+s civisme C'est le benêt en cape. Il le hurlait au carrefour. Avec un sifflet. On aurait dit une bouilloire.
+f malaise Tu es tombé dans la rue. De faim. Qu'est-ce que je disais ? Qu'est-ce que je dis depuis le début ? Ouvre ça. Mange. Je regarde.
+f aumone Tu fais la manche. Mon pauvre grand. Tiens. Non, pas de pièce. Un pot-au-feu. Dans une boîte. Tu me rendras la boîte.
+f poubelle On me dit que tu manges dans les poubelles. À moi. Tu veux me faire mourir ? Dimanche, midi, chez moi. Ce n'est pas une invitation, c'est un ordre.
+f coup Tu t'es battu. Montre tes mains. Hm. La prochaine fois, tu viens me voir avant. Je t'aurais dit non, et tu aurais gagné du temps.
+f chute Tu es tombé d'un toit. Comme le petit de sa planche. Vous êtes tous les mêmes. Il te faudrait des genouillères. Je prends tes mesures.
+f cadeau Il paraît que tu fais des cadeaux à tout le monde. C'est bien. Mais garde-toi quelque chose. Les gentils finissent toujours avec le trognon.
+f vol Tu as pris quelque chose dans un magasin. Sans payer. Regarde-moi. Non, regarde-moi. Voilà. Tu sais ce qu'il te reste à faire.
+g+ Pour moi ? Oh, mon grand. Il ne fallait pas. Si, il fallait. Ça fait plaisir. Viens là. Baisse-toi. Voilà. Un bisou sur la ferraille.
+g= Merci, mon grand. Je le mets dans le caddie. Dessus. Pas dessous. Dessous, c'est… c'est les poireaux.
+g- Qu'est-ce que tu veux que je fasse de ça, à mon âge ? Reprends-le. Donne-le à quelqu'un qui a encore toutes ses dents.
+gm Ton cadeau est sur la télé. À côté de la photo d'Enzo petit. Tu es de la famille, maintenant. Il y a des devoirs, avec ça.
+t Tu m'as fait de la peine. Je ne crie pas. Je ne crie jamais. Mais j'ai de la peine, et c'est pire.
+p Allez. Viens là. C'est fini. On n'en parle plus. Tu reprendras bien un peu de gratin.
+h echarpe Une écharpe ! Enfin un qui m'écoute. Remonte-la. Plus haut. Sur la grille, là. Voilà.
+m pluie Il pleut, et tu es dehors. Tu vas rouiller. C'est pas une façon de parler. Viens sous mon parapluie. Baisse-toi.
+m soir Le soir, je rentre mes poireaux. Après, je ressors un peu. Pour prendre l'air. Avec le caddie. Ne pose pas de questions.
+z manger:pomme Tiens. Une pomme. Du marché. Pas de celles de devant. Mange. La peau aussi, c'est là qu'il y a les vitamines.
+z2 Encore une pomme. Et ne me dis pas que tu n'as pas faim. Je connais ce silence. C'est celui d'Enzo quand il a fini le gâteau.
+c enzo Si tu vois le petit, dis-lui que mamie sait, pour jeudi. Il comprendra. Et qu'il mette son bonnet. = « Mamie sait, pour jeudi. Et mets ton bonnet. » > Elle sait pour jeudi ? Mais comment ? J'ai rien dit à personne ! C'est un contrôle de maths, j'ai eu vingt… Enfin, euh. Un truc. / Dis-lui que j'ai mon bonnet. Et qu'elle arrête de regarder dans mon sac. Non. Dis pas ça. Dis juste : le bonnet. < Il a son bonnet. Bon. Et il a eu vingt. Je le sais, sa prof est la fille de ma voisine. Je ferai une tarte. Je dirai que c'est pour rien.
+w Tu m'as dit une chose, et une autre à quelqu'un d'autre. J'ai élevé quatre enfants et un mari. On ne me la fait pas, mon grand.
+tr Tout le monde sait, pour le moteur. Le benêt en cape veut me mettre une plaque. Une plaque ! Sur un caddie ! Et les gamins font la queue pour un tour.
+cf Personne ne sait, pour le caddie. Hier, j'ai doublé un vélo. Il a cru à un courant d'air. Tu es un bon petit, mon grand.
+sr Un secret ? Viens plus près. Parle dans la bonne oreille. La gauche. La droite, elle ne garde rien.
+ni Ce n'était pas toi ? Regarde-moi. … Bon. Tu n'as pas le nez qui bouge. Je te crois.
+av Tu le dis tout seul. C'est bien. Tu vois, ce n'était pas si dur. Tu auras du dessert.
+fl « Vous êtes la vraie reine de ce marché. » > Reine, non. Une reine, ça ne fait rien de ses mains. Moi, je suis la patronne. Demande au maraîcher.
+tq « Ce caddie, il ne vous fatigue pas ? » > Lui ? Non. Lui, il… non. Il est très léger. Ne le touche pas. Laisse.
+d Allez, file. Et mange ! / Au revoir, mon grand. Couvre-toi. Enfin, tu es couvert. Couvre-toi mieux. / À dimanche. Midi. Je ne le répète pas.
+o enzo Tu as mis tes genouillères ? / Oui, mamie. Parle moins fort, y a mes potes.

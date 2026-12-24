@@ -300,6 +300,8 @@ func loin_de(c: Cerveau, ou: Vector3, nuit: bool) -> float:
 func qui_croiser(ou: Vector3, nuit: bool, portee: float, combien: int, deja: Array, voulus := []) -> Array:
 	var notes := []
 	for c: Cerveau in cerveaux.values():
+		if c.fiche.has("poste"):
+			continue             # celui-là a sa place : on sait où le trouver (habitants.gd)
 		var voulu: bool = c.id in voulus
 		var loin := loin_de(c, ou, c.fiche["heures"] == "nuit" if voulu else nuit)
 		if loin > portee:

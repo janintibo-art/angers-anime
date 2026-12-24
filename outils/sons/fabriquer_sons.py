@@ -1447,6 +1447,8 @@ def main():
     a_faire += sons_du_dessous.liste()
     import sons_des_fonds         # la draisine, le lac, l'ardoise (v45)
     a_faire += sons_des_fonds.liste()
+    import sons_de_la_peche       # la canne, le moulinet, le frein (v50)
+    a_faire += sons_de_la_peche.liste()
     for nom, fabrique, stereo, filtres in a_faire:
         if voulus and nom not in voulus:
             continue

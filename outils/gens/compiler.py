@@ -27,18 +27,20 @@ LIEUX = {
     "beaurepaire": (-225, -354), "doutre": (-408, -500), "quai": (-760, -215), "moliere": (27, -397), "mairie": (712, -130), "mendes": (780, -290),
     "leroy": (529, 646), "lafayette": (99, 1067), "strasbourg": (153, 1485), "jean_vilar": (-473, 2834), "roseraie": (130, 2940), "madeleine": (1486, 1225),
     "justices": (2237, 1910), "athletis": (2076, 3224), "ponts_de_ce": (2270, 4980), "loire": (2451, 5800), "louet": (2419, 6455), "erigne": (1950, 7690),
-    "murs": (1440, 7618), "roche": (955, 7765),
+    "murs": (1440, 7618), "roche": (955, 7765), "fontenelle": (2033, 7257),
 }
 
 FAITS = ("vol voiture impot coup ecorcheurs detrousse prison evasion guignolet aumone poubelle malaise chute grimpe sommet papiers clovis theatre "
-         "cadeau facteur fraude deguisement jumelles bavard soiree squat").split()
+         "cadeau facteur fraude deguisement jumelles bavard soiree squat slip peche").split()
 CIELS = ("pluie nuit soir soleil matin").split()
 TRAITS = ("bavard rancune coeur mefiance humour").split()
 SERVICES = ("manger boire argent soin ticket cache temoin habit").split()
 # Un nom de code par sorte de ligne ; ceux de VARIANTES se lisent « une variante / une autre ».
 UNIQUES = {"1": "premiere", "n": "presente", "t": "tort", "p": "pardon", "w": "contradiction", "tr": "trahi", "cf": "confiance", "sr": "secret_recu", "ni": "nie", "av": "avoue"}
 VARIANTES = {"b": "bonjour", "a": "ami", "x": "froid", "d": "adieu"}
-PAR_CLE = {"v": "avis", "s": "source", "f": "faits", "f+": "exagere", "h": "habit", "m": "ciel"}
+PAR_CLE = {"v": "avis", "s": "source", "f": "faits", "f+": "exagere", "h": "habit", "m": "ciel", "q": "quete"}
+
+POSTES = os.path.join(ICI, "postes.json")      # où se tient chacun de ceux qui ont une place à eux (poser_postes.py)
 
 erreurs, avis_ = [], []
 
@@ -76,6 +78,12 @@ def lire(chemin, gens):
                 erreurs.append(ou + " : %s existe déjà" % c[0])
             gens[c[0]] = qui
             continue
+        if ligne.startswith("+"):
+            # La suite de quelqu'un qui existe déjà : ce qu'un ancien dit des nouveaux venus.
+            qui = gens.get(ligne[1:].strip())
+            if qui is None:
+                erreurs.append(ou + " : suite de %s, qui n'existe pas encore" % ligne[1:].strip())
+            continue
         if qui is None:
             erreurs.append(ou + " : ligne avant tout en-tête"); continue
         code, _, reste = ligne.strip().partition(" ")
@@ -90,6 +98,12 @@ def lire(chemin, gens):
                 if nom not in LIEUX:
                     erreurs.append(ou + " : lieu inconnu " + nom); continue
                 qui["lieux"].append([LIEUX[nom][0], LIEUX[nom][1], int(r or 180)])
+        elif code == "poste":
+            # « poste ici x z angle » : une place fixe ; « poste metier fromager lices » : devant une vraie devanture de ce métier.
+            c = reste.split()
+            qui["poste"] = {"x": float(c[1]), "z": float(c[2]), "angle": float(c[3])} if c[0] == "ici" else {"metier": c[1], "pres": c[2]}
+            if c[0] != "ici" and c[2] not in LIEUX:
+                erreurs.append(ou + " : lieu inconnu " + c[2])
         elif code == "heures":
             qui["heures"] = reste
             if reste not in ("tout", "jour", "nuit"):
@@ -156,7 +170,7 @@ def lire(chemin, gens):
             d["apartes"].append({"avec": m[1], "soi": propre(m[2]), "autre": propre(m[3])})
         elif code in PAR_CLE:
             cle, _, t = reste.partition(" ")
-            if cle in d[PAR_CLE[code]]:
+            if cle in d.setdefault(PAR_CLE[code], {}):
                 erreurs.append(ou + " : %s %s en double" % (code, cle))
             d[PAR_CLE[code]][cle] = bulles(t)
         elif code in VARIANTES:
@@ -183,8 +197,8 @@ def phrases(g):
             met(d[cle]["q"], cle)
             for r in d[cle]["r"]:
                 met(r["dit"], cle)
-    for cle in ("rappel", "avis", "source", "faits", "exagere", "habit", "ciel", "cadeau"):
-        for k, v in d[cle].items():
+    for cle in ("rappel", "avis", "source", "faits", "exagere", "habit", "ciel", "cadeau", "quete"):
+        for k, v in d.get(cle, {}).items():
             met(v, cle + " " + k)
     for ep in d["episodes"] + ([d["secret"]] if "secret" in d else []):
         met(ep["dit"], "épisode")
@@ -307,10 +321,28 @@ def verifier(gens, articles):
     return toutes
 
 
+def poser(gens):
+    """Ceux qui ont une place à eux : devant leur boutique (postes.json, écrit par poser_postes.py), ou là où le texte le dit."""
+    places = json.load(open(POSTES, encoding="utf-8")) if os.path.exists(POSTES) else None
+    for g in gens.values():
+        p = g.get("poste")
+        if p is None:
+            continue
+        if "metier" in p:
+            if places is None or g["id"] not in places:
+                (avis_ if places is None else erreurs).append("%s : pas encore de place devant une devanture (poser_postes.py)" % g["id"])
+                del g["poste"]
+                continue
+            p = g["poste"] = places[g["id"]]
+        if not g["lieux"]:
+            g["lieux"] = [[round(p["x"]), round(p["z"]), 60]]
+
+
 def main():
     gens = {}
     for chemin in sorted(glob.glob(os.path.join(ICI, "textes", "*.txt"))):
         lire(chemin, gens)
+    poser(gens)
     articles = json.load(open(os.path.join(PROJET, "donnees", "survie.json"), encoding="utf-8"))["articles"]
     toutes = verifier(gens, articles)
     if "--voir" in sys.argv:

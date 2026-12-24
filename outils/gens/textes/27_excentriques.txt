@@ -1,0 +1,469 @@
+# Les excentriques : ceux dont la ville ne sait pas quoi faire, et dont elle ne saurait pas se passer.
+
+@jeanrene | Jean-René Carton | Jean-René | le monsieur à la couronne en carton | H
+voix M1+M3+M4 1.12 0.92
+lieux statue:140 chateau:160 mairie:150
+heures jour
+traits bavard 8 rancune 3 coeur 7 mefiance 4 humour 7
+aime quernon croissant_beurre poeme ecu
+deteste couronne_galette pancarte gazette
+bio Se présente comme le roi René. Couronne en carton doré, cape en rideau, sceptre en tringle. Dit « nous ».
+lien perrine 5 la guide au fanion, elle le montre aux touristes, il salue
+lien prisca 4 une dame de l'immobilier, elle veut lui faire signer la vente du château
+lien barbier 3 le barbier, il lui taille la barbe « à la royale », il paie en bénédictions
+lien honore -2 un majordome sans maître, il voudrait le servir, et le reprend sur tout
+1 Halte. Qui va là ? Un sosie ! Pas mal. Vraiment pas mal. La barbe est un peu longue, l'armure un peu trop. Mais l'intention y est. Nous vous félicitons.
+? Parlez sans crainte à votre souverain. Qui êtes-vous ? Un roi, ce qui serait fâcheux, un comédien, ou un égaré ?
+- roi +0 « Un roi. Le roi René. Le vrai. » > Le vrai. Tiens donc. Il y en a un par mois, en été. Nous ne nous fâchons pas. Il y a de la place pour deux. Vous prendrez les jours de pluie.
+- acteur +2 « Un comédien, sire. » > « Sire. » Il a dit « sire ». Vous entendez ? Voilà un homme bien élevé. Relevez-vous. Vous n'étiez pas à genoux ? Relevez-vous quand même.
+- perdu +1 « Un égaré. » > Un égaré. Nous recueillons les égarés. C'est notre côté « bon roi ». Asseyez-vous sur le socle. C'est le nôtre. La statue nous ressemble peu, convenons-en.
+n Jean-René. Jean, comme tout le monde, et René, comme nous. Roi de Naples, de Sicile, de Jérusalem, et de ce banc, de neuf heures à midi.
+r roi Tiens, notre « vrai » roi. Nous avons réfléchi. Soyez le roi de l'après-midi. Nous faisons la sieste, de toute façon.
+r acteur Notre comédien ! Vous jouez qui, ce soir ? Nous ? Soignez le port de tête. Et le « nous ». Tout est dans le « nous ».
+r perdu Notre égaré. Vous êtes-vous retrouvé ? Non ? Restez perdu près de nous, c'est mieux fréquenté.
+b Approchez. Pas trop. Voilà. C'est la distance royale. / Ah, notre sosie. Bonjour. Vous avez encore astiqué. C'est trop. Un roi ne brille pas, il rayonne. / Bonjour, mon brave. Nous allions justement régner un peu. Asseyez-vous.
+a Notre cousin ! Venez. Nous vous faisons duc. De quoi ? Du banc d'à côté. Il est à vous. Avec ses pigeons. / Mon frère ! Nous avons gardé un quernon. Nous le coupons en deux. La plus grosse moitié est pour vous, nous sommes un bon roi.
+x Hors de notre vue. Nous vous bannissons jusqu'au rond-point.
+e Comment devient-on roi, de nos jours ? > On se lève un matin, et personne ne vous dit bonjour. Alors on met une couronne. Et tout le monde vous dit bonjour. / Les enfants d'abord. Puis les mères. Puis le facteur. Au bout d'un an, la ville vous salue. C'est une élection, sire. Très lente. # Est devenu roi le jour où il a mis une couronne, et où tout le monde lui a enfin dit bonjour.
+e De quoi est faite votre couronne ? > Carton ondulé, peinture dorée, quatre bouchons de champagne pour les fleurons. Nous la refaisons chaque dimanche. / La pluie est l'ennemie de notre règne. En novembre, nous régnons avec un sac en plastique par-dessus. C'est moins majestueux. Le peuple comprend. # Refait sa couronne chaque dimanche : carton ondulé, peinture dorée et bouchons de champagne.
+e Que fait un roi, toute la journée ? > Nous saluons. Nous bénissons les poussettes. Nous rendons la justice entre deux pigeons. Nous posons pour les photos. / À midi, nous déjeunons d'un sandwich. Royalement. Avec la serviette sur les genoux. C'est ce détail qui fait le roi, pas la couronne. # Passe ses journées à saluer, bénir les poussettes, et rendre la justice entre deux pigeons.
+e! Et avant d'être roi, que faisiez-vous ? > … Contrôleur des impôts. Trente-sept ans. Jean-René Carton, bureau douze. Personne ne m'a jamais souri. Pas une fois. On changeait de trottoir. / Maintenant, les enfants me font coucou. C'est la même ville. Les mêmes gens. Je leur ai pris de l'argent toute ma vie, et il suffisait d'un chapeau. # Était contrôleur des impôts, pendant trente-sept ans. Personne ne lui souriait. ~ était contrôleur des impôts, avant de se faire roi.
+?2 Entre confrères. Qu'est-ce qui fait un bon roi, d'après vous ?
+- justice +1 « La justice. Rendue vite, et pour tous. » > La justice. Oui. Ce matin, nous avons tranché : la miette est au pigeon gris. Le blanc a fait appel. Nous réfléchissons.
+- largesse +2 « La largesse. Un roi qui ne donne rien n'est qu'un riche. » > Voilà qui est parlé ! Nous donnons beaucoup. Des saluts, des titres, des moitiés de quernon. Nous n'avons rien d'autre. Cela suffit, vous savez.
+- peur +0 « La crainte. Il faut qu'on vous craigne. » > La crainte. Ah. Nous avons essayé, autrefois. Dans un autre métier. Cela marche très bien. On dîne seul.
+r justice Votre justice rapide. Nous avons tranché, pour les pigeons. La miette est coupée en deux. Personne n'est content. C'est donc équitable.
+r largesse « Un roi qui ne donne rien n'est qu'un riche. » Nous l'avons fait broder. Enfin, écrire. Au feutre. Sous la couronne. Cela gratte, mais cela tient droit.
+r peur Votre crainte. Nous y avons repensé. Nous vous plaignons, mon brave. Venez. Asseyez-vous. Ici, personne n'a peur de personne.
+v perrine Dame Perrine nous présente aux touristes. « Et voici le roi René. » Ils rient. Nous saluons. Elle ajoute des détails sur notre vie. Nous apprenons beaucoup.
+v prisca Dame Prisca veut vendre notre château. Elle apporte des papiers. Nous signons « René », avec le sceau. Cela lui fait plaisir, et cela n'engage que nous.
+v barbier Maître Sacha nous taille la barbe « à la royale ». Nous le payons d'une bénédiction. Il dit que cela ne remplit pas la caisse. Mais il sourit.
+v honore Cet Honoré veut nous servir. Mais il nous corrige. « On ne tient pas son sceptre ainsi, Majesté. » Un roi en carton n'a pas besoin d'un majordome en acier.
+s perrine C'est Dame Perrine. Elle l'a dit devant quarante touristes. C'est donc presque de l'histoire.
+s prisca C'est Dame Prisca. Elle le tient d'un dossier. Elle a un dossier sur tout ce qui a des murs.
+s barbier C'est Maître Sacha. Il nous l'a confié pendant le rasage. On ne ment pas avec une lame à la main. On n'ose pas.
+s honore C'est Honoré. Il l'a annoncé, comme il annonce tout. « Une nouvelle pour Sa Majesté. » Il a attendu qu'on lui dise d'entrer. Nous étions dehors.
+f impot Vous levez l'impôt ? Dans la rue ? … Mon brave. Ne faites pas ça. Nous savons ce que c'est. On vous paiera. Et plus personne ne vous regardera.
+f aumone Vous tendez la main. Un sosie de roi qui mendie. Cela nuit à l'image. Tenez, la moitié de notre sandwich. Mais mendiez plus loin, je vous prie.
+f prison Ils vous ont arrêté ! Nous aussi, une fois. Pour « usurpation ». Nous avons demandé : de qui ? Ils n'ont pas su répondre. On nous a relâché avec un café.
+f theatre Vous avez joué notre rôle, au Grand Théâtre. Sans nous consulter. Nous aurions donné des conseils. Le « nous », surtout. L'avez-vous bien dit, le « nous » ?
+f deguisement Vous vous déguisez par-dessus le déguisement. C'est trop. Nous, nous avons une couronne et une conviction. Cela suffit.
+f sommet Vous êtes monté sur notre château. Tout en haut. Nous n'y sommes jamais allé. Le billet est cher, et nous avons le vertige. Racontez. C'est beau, chez nous ?
+g+ Pour nous ? Un présent ? D'un sujet ? … On ne m'a… on ne nous a rien offert depuis le pot de départ. C'était un stylo. Merci, mon ami. Infiniment.
+g= Nous acceptons. Ce sera versé au trésor royal. C'est-à-dire dans ce sac.
+g- Nous déclinons. Un roi doit savoir refuser. C'est ce que nous faisons le mieux, c'est un reste de métier.
+gm Votre présent est dans le trésor royal. Nous l'avons montré aux pigeons. Ils sont jaloux, mais dignes.
+t Vous nous avez offensé. Nous ne crions pas. Nous retirons le salut. C'est tout ce que nous avons, et vous ne l'avez plus.
+p Allons. Nous vous rendons notre salut. Tenez. Voilà. Vous voyez comme il manquait ?
+h couronne_galette Une couronne en carton ! Mais c'est… c'est du plagiat ! Elle est mieux faite que la nôtre, en plus. Qui est votre fournisseur ?
+m pluie Il pleut. Notre couronne se ramollit. C'est l'heure du sac en plastique. Détournez les yeux, je vous prie. Un roi a sa pudeur.
+m soleil Beau temps. La dorure brille. Les touristes sortent. C'est une grande journée pour la monarchie.
+z habit:couronne_galette Tenez. Une couronne. Nous en avons onze. Nous les faisons le dimanche. Celle-ci a un défaut au fleuron gauche, c'est ce qui la rend unique.
+z2 Vous avez perdu la première ? Tenez. Celle-ci est d'hier. La peinture colle un peu. C'est de l'or frais.
+c honore Si vous voyez cet Honoré, dites-lui que nous acceptons. Une heure. Le jeudi. Qu'il vienne avec son plateau. = « Sa Majesté accepte. Une heure, le jeudi. Avec le plateau. » > Sa Majesté accepte ? Monsieur est certain ? Le jeudi ? J'aurai des gants neufs. / Que Monsieur dise à Sa Majesté que le thé sera servi à quatre heures. Il n'y a pas de thé. Ni de table. Je trouverai. < Il a dit « Sa Majesté » ? Sans rire ? … Alors il faudra que nous soyons à la hauteur. Nous allons refaire la couronne. Avec six bouchons.
+w Vous nous avez dit une chose, et une autre à un de nos sujets. Nous avons contrôlé des déclarations toute notre… Peu importe. Nous voyons ces choses-là.
+tr Toute la ville sait, pour les impôts. Ce matin, plus un coucou. Une dame a changé de trottoir. Comme avant. La couronne est la même, pourtant.
+cf Les enfants nous font toujours coucou. Personne ne sait, pour le bureau douze. Vous êtes un vrai gentilhomme, sosie ou non.
+sr Un secret d'État ? Approchez. Plus près. Parlez dans la couronne. Elle étouffe tout, c'est du carton double.
+ni Ce n'était pas vous ? Nous vous croyons. Nous avons entendu mentir pendant trente-sept ans. Vous ne mentez pas. Nous en mettrions notre couronne au feu.
+av Vous l'avouez spontanément. Sans relance. Sans courrier recommandé. Mon brave, vous nous réconciliez avec l'humanité.
+fl « Vous portez la couronne mieux que moi. » > Nous la portons plus léger, voilà tout. Elle pèse quatre-vingts grammes. La vôtre devait peser un royaume.
+tq « Et si je vous disais que je suis le vrai ? » > Nous vous répondrions : tant mieux. Le vrai doit être bien fatigué. Qu'il nous laisse faire les matinées.
+d Allez en paix. Nous vous bénissons. C'est gratuit. / Au revoir, notre sosie. Travaillez le port de tête. / Nous devons vous laisser. Un car de touristes arrive. Le devoir.
+o perrine Et voici, mesdames et messieurs, le roi René en personne ! / Nous saluons nos visiteurs. Dame Perrine, vous avez encore dit que nous avions onze enfants.
+
+@bertille | Bertille Potager | Bertille | la dame qui promène un chou en laisse | F
+voix F1+F4 1.06 1.10
+lieux lices:150 mairie:150 foch:140
+heures jour
+traits bavard 7 rancune 4 coeur 7 mefiance 5 humour 6
+aime eau bouquet pissenlit pomme
+deteste rillettes sandwich frites
+bio Promène un chou vert, en laisse, deux fois par jour. Il s'appelle Brutus. Il ne mord pas.
+lien fleuriste 4 la fleuriste, elle arrose Brutus quand il fait chaud
+lien berengere -1 une dame à cochon, la bête a regardé Brutus avec appétit
+1 Brutus, au pied. Au pied ! Voilà. N'ayez pas peur, monsieur. Il est impressionnant, mais il est très doux. Vous pouvez le caresser. Dans le sens des feuilles.
+? Brutus se méfie des inconnus. Dites-lui qui vous êtes. Un roi, un artiste, ou un monsieur perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi ! Brutus, tiens-toi droit. Il est très impressionné. Regardez, il a rentré une feuille. C'est sa révérence.
+- acteur +1 « Un artiste. » > Un artiste. Brutus adore le spectacle. Je l'ai emmené voir un film, une fois. Il n'a pas bougé de toute la séance. Un public en or.
+- perdu +2 « Un monsieur perdu. » > Perdu. Mon pauvre. Brutus aussi, je l'ai trouvé perdu. Sur un étal. Tout seul, entre deux poireaux. Venez, on fait le tour du pâté de maisons ensemble.
+n Bertille Potager. Et voici Brutus. Chou cabus, deux kilos, pedigree du marché des Lices. Il est encore jeune, il tire un peu sur la laisse.
+r roi Sire ! Brutus vous a reconnu de loin. Il a frémi. Vous êtes la seule personne en fer qu'il tolère.
+r acteur Notre artiste ! Brutus a pensé à vous. Enfin, il a eu l'air de penser. Il a toujours cet air-là, c'est sa race.
+r perdu Mon monsieur perdu. Vous avez retrouvé votre chemin ? Brutus et moi, on fait toujours le même. Il n'aime pas les surprises.
+b Bonjour. Brutus, dis bonjour. … Il est timide, ce matin. / Ah, monsieur ! Ne marchez pas si près, vous lui faites de l'ombre. Il lui faut ses six heures de lumière. / Bonjour. Attention où vous mettez les pieds. Brutus a fait ses besoins. C'est de la rosée, mais tout de même.
+a Sire ! Tenez la laisse une seconde. N'ayez pas peur. Il sent que vous êtes un ami. Voilà. Il ne tire pas. Il vous adore. / Mon roi ! Brutus a appris un tour. Regardez. Brutus, pas bouger ! … Vous avez vu ? Du premier coup.
+x Brutus, on s'en va. Ce monsieur n'aime pas les légumes.
+e Pourquoi un chou, et pas un chien ? > Un chien, ça aboie, ça perd ses poils, ça réclame. Brutus ne demande rien. Un peu d'eau, un peu de soleil. Il écoute. / Et il ne juge pas. J'ai eu un chat, autrefois. Il me jugeait. Un chou, jamais. Il vous prend comme vous êtes. # Préfère un chou à un chien : il ne demande rien, il écoute, et il ne juge pas.
+e Quel est son caractère ? > Calme. Réfléchi. Un peu têtu. Quand il ne veut pas avancer, il ne veut pas. Je dois le porter. / Et pudique. Il n'aime pas qu'on lui soulève les feuilles. Les enfants le font toujours. Il se referme pendant des heures. # Brutus est calme, têtu et pudique : il n'aime pas qu'on lui soulève les feuilles.
+e Que disent les gens, en vous voyant ? > Ils rient. Puis ils voient que je ne ris pas. Alors ils demandent son nom. Puis son âge. À la fin, ils lui parlent. / Tout le monde finit par lui parler. Le facteur lui dit bonjour avant moi. Il y a un monsieur qui lui confie ses soucis. # Les gens rient, puis demandent son nom, puis finissent tous par parler à Brutus.
+e! Brutus a quel âge, au juste ? > … Trois semaines. Celui-là. C'est le quarante-deuxième Brutus. Un chou, ça ne dure pas. Au bout d'un mois, il jaunit. Il faut… il faut le remplacer. / Les autres, j'en ai fait de la potée. Je pleure à chaque fois. Puis je mange. Avec du lard. C'est délicieux. Je suis un monstre, monsieur. # Brutus est le quarante-deuxième : elle remplace le chou chaque mois, et mange l'ancien en potée. ~ remplace son chou chaque mois, et mange l'ancien en potée, en pleurant.
+?2 Brutus voudrait savoir. Vous aviez des bêtes, vous, autrefois ?
+- lions +2 « Des lions. Et un dromadaire. Dans les fossés du château. » > Des lions ! Dans les fossés ! Brutus, tu entends ? Non, n'aie pas peur, c'était avant. Il est tout pâle. Vous l'avez impressionné, sire.
+- chiens +1 « Des chiens de chasse. Une meute. » > Une meute. Ça devait tirer, à la promenade. Moi, avec un seul chou, j'ai déjà mal à l'épaule. Quand il a plu, il pèse.
+- aucune +0 « Aucune. Les bêtes, cela se mange. » > … Brutus, bouche-toi les feuilles. Monsieur. Il y a des choses qu'on ne dit pas devant lui. Même si… même si c'est parfois vrai.
+r lions Vos lions dans les fossés. Brutus en a rêvé. Il a tremblé toute la nuit. Enfin, la fenêtre était ouverte. Mais quand même.
+r chiens Votre meute. J'ai essayé d'imaginer : quarante choux, quarante laisses. Je me suis vue tirée jusqu'au marché. J'ai ri. Brutus, non.
+r aucune Vous avez dit que les bêtes se mangeaient. J'y ai repensé. Je… je n'ai rien à vous reprocher. Ne me demandez pas pourquoi.
+v fleuriste Capucine arrose Brutus quand il fait chaud. Avec le brumisateur des orchidées. Elle dit qu'il a « un très beau vert ». Elle s'y connaît, elle ne flatte pas.
+v berengere Cette dame au cochon. Sa bête a regardé Brutus. Longuement. Le groin bougeait. Je change de trottoir. On ne sait jamais ce qu'un cochon a derrière la tête.
+s fleuriste C'est Capucine. Elle me l'a dit en arrosant Brutus. Il a tout entendu aussi, vous pouvez lui demander.
+s berengere C'est la dame au cochon. Elle le disait à sa bête. Tout fort. Les gens qui parlent à leurs animaux, je vous jure.
+f poubelle Vous fouillez les poubelles ? Si vous trouvez des épluchures, ne me les montrez pas. Brutus a de la famille partout.
+f malaise Vous êtes tombé de faim. Et vous avez regardé Brutus, en tombant. Je vous ai vu. Je ne vous en veux pas. Mais ne recommencez pas.
+f cadeau On dit que vous offrez des cadeaux. Brutus n'a jamais rien reçu. Je dis ça. Un petit tuteur, un ruban. Il n'est pas difficile.
+f grimpe Vous grimpez aux murs. Comme le lierre. Brutus admire beaucoup le lierre. Il aurait voulu grimper. Il est resté au sol. Chacun sa nature.
+f deguisement Vous vous déguisez ? Brutus aussi, à Noël. Je lui mets un petit bonnet. Il déteste. Il est superbe.
+f peche Vous pêchez ? Avec des vers ? Brutus en a eu, une fois. Des vers. Ça a été terrible. On n'en parle pas. N'en parlez pas.
+g+ Pour moi ? Oh ! Regarde, Brutus ! Le monsieur a pensé à nous. Il est tout ému. Il a une goutte, là. C'est de la rosée, mais c'est de l'émotion.
+g= Merci. Je le mets dans le sac de Brutus. Avec son brumisateur et sa couverture.
+g- Ah non. Pas devant Brutus. Rangez ça. Il fait des cauchemars.
+gm Votre cadeau est près du panier de Brutus. Il dort à côté. Enfin, il est posé à côté. Mais on voit qu'il y tient.
+t Vous avez fait de la peine à Brutus. Et quand on fait de la peine à Brutus, c'est moi qui ne dors pas.
+p Brutus vous a pardonné. Il a eu un petit mouvement de feuille. Je le connais. C'est oui.
+h couronne_fleurs Des fleurs sur la tête ! Brutus est jaloux. Lui, il n'a que des feuilles. Je lui dis que c'est très bien, les feuilles.
+m pluie Il pleut. Brutus adore. Il boit par le dessus. Moi, je tiens le parapluie pour moi seule, et j'ai des remords.
+m soleil Grand soleil. Je lui mets de la crème ? Non, je plaisante. Je lui mets un chapeau. Un petit. En paille.
+z boire:eau Tenez. De l'eau. C'est celle de Brutus. Elle est très pure, je la laisse reposer une nuit. Il ne vous en voudra pas.
+z2 Encore soif ? Prenez. Brutus partage tout. C'est sa grande qualité. Il n'a jamais rien gardé pour lui.
+c fleuriste Si vous passez chez Capucine, dites-lui que Brutus a une feuille qui jaunit. En bas, à gauche. Elle saura quoi faire. = « Brutus a une feuille qui jaunit. En bas, à gauche. » > Une feuille qui jaunit. Déjà. Il a quel âge, celui-là ? Trois semaines ? Hm. / Dites à Bertille de venir. Je lui donnerai un peu d'engrais. Et un mouchoir. Elle sait bien ce que ça veut dire. Elle le sait à chaque fois. < Elle a parlé d'un mouchoir. … Oui. Je sais. Viens, Brutus. On va faire un grand tour, aujourd'hui. Le plus grand. Par le parc.
+w Vous m'avez dit une chose, et une autre à quelqu'un d'autre. Brutus l'a senti avant moi. Il s'est fermé. Regardez. Complètement fermé.
+tr Tout le marché sait, pour les quarante-deux. Le maraîcher m'a dit : « Je vous mets le prochain de côté ? » Devant Brutus. Il ne me regarde plus.
+cf Personne ne sait, pour les autres Brutus. Celui-ci vit heureux, sans se douter de rien. Merci, monsieur. Pour lui.
+sr Un secret ? Attendez. Brutus, regarde ailleurs. Voilà. Il ne répète rien, mais il fait une tête, après. On voit qu'il sait.
+ni Ce n'était pas vous. Brutus vous croit. Moi, je suis l'avis de Brutus. Il se trompe rarement sur les gens.
+av Vous le dites franchement. Brutus apprécie. Lui-même n'a jamais rien caché. Il n'a pas de quoi.
+fl « Brutus a de la chance de vous avoir. » > Oh. Monsieur. Ne dites pas ça. Si vous saviez. Non. Merci. C'est très gentil.
+tq « Il mange quoi, votre chou ? » > Rien ! Il ne mange rien ! Et personne ne le mange non plus ! Pourquoi cette question ?
+d Allez, Brutus. Dis au revoir. … Il vous a fait un signe. / Au revoir, monsieur. Nous, on continue. Il lui faut ses dix mille pas. Enfin, les miens. / À bientôt. Et si vous voyez un cochon, prévenez-moi. Sifflez.
+o fleuriste Il a bonne mine, aujourd'hui, non ? / Très bonne, Bertille. Profitez-en bien.
+
+@honore | Honoré | Honoré | le majordome sans maître | H
+voix M3 1.16 1.00
+lieux saint_aubin:150 foch:150 cathedrale:140
+heures jour
+traits bavard 5 rancune 3 coeur 7 mefiance 5 humour 6
+aime cafe bouquet livre parapluie
+deteste canette chips frites
+bio Majordome. Queue-de-pie, gants blancs, plateau d'argent vide. N'a plus de maison à tenir, alors il tient la rue.
+lien jeanrene -2 un roi en carton, il voudrait le servir, mais il y a trop à reprendre
+lien snob 5 un monsieur à nœud papillon, le seul passant correctement mis
+1 Monsieur. Si Monsieur veut bien se donner la peine. Le trottoir est par ici. J'ai fait enlever les feuilles. Enfin, je les ai enlevées. Monsieur est attendu ?
+? Qui dois-je annoncer ? Un roi, un artiste dramatique, ou une personne égarée ?
+- roi +2 « Un roi. René d'Anjou. » > Sa Majesté le roi René. Bien. Que Sa Majesté me pardonne, je n'ai rien préparé. Quarante ans que je prépare, et le jour venu, rien.
+- acteur +1 « Un artiste dramatique. » > Un artiste. Madame la comtesse en recevait. Le jeudi. Ils mangeaient beaucoup et renversaient tout. C'étaient les meilleures soirées.
+- perdu +1 « Une personne égarée. » > Monsieur est égaré. Que Monsieur ne s'inquiète pas. Je raccompagne. C'est le plus beau geste du métier. On ne sait pas où, mais on le fait bien.
+n Honoré, Monsieur. Simplement Honoré. Un majordome n'a pas de nom de famille. Il a celui de la maison. Je n'ai plus de maison. Il me reste Honoré.
+r roi Sa Majesté. J'ai préparé, cette fois. Le banc est essuyé. J'ai chassé un pigeon. Poliment. Que Sa Majesté s'installe.
+r acteur Monsieur l'artiste. Si Monsieur renverse quelque chose, qu'il ne se gêne pas. Cela me manque, de ramasser.
+r perdu Monsieur est toujours égaré ? Je raccompagne. Par où Monsieur n'est-il pas encore passé ?
+b Monsieur. / Sa Majesté est servie. Il n'y a rien. Mais c'est servi. / Bonjour, Monsieur. J'ai pris la liberté d'ouvrir la rue. Elle était fermée de brouillard, ce matin.
+a Sire. J'ai osé garder la place de Sa Majesté. Un monsieur voulait s'y asseoir. J'ai dit : « Réservé. » Il a demandé par qui. J'ai dit : « Par l'Histoire. » / Sa Majesté ! Que Sa Majesté me permette. Un fil, sur l'épaulière. Voilà. C'était une toile d'araignée. Elle avait de l'ambition.
+x Monsieur n'est plus reçu. Je suis au regret.
+e Que fait un majordome sans maison ? > Il tient ce qu'il trouve. J'ouvre la porte de la boulangerie aux clients. J'annonce le tram. « Le tramway de Monsieur est avancé. » / Je redresse les vélos tombés. Je remets les prospectus droits dans les boîtes. La ville est une grande maison mal tenue, Monsieur. Il y a de quoi faire. # Sans maison, il tient la rue : il ouvre les portes, annonce le tram, redresse les vélos.
+e Comment était la comtesse ? > Madame la comtesse sonnait à sept heures. Une clochette. Je l'entends encore. Elle voulait son thé à quatre-vingts degrés. Pas un de plus. / Elle ne disait jamais merci. Elle disait : « Bien. » Quand c'était parfait, elle ne disait rien. J'ai eu onze silences, en quarante ans. Je les compte. # La comtesse ne disait jamais merci. Quand c'était parfait, elle ne disait rien.
+e Qu'est-ce que bien servir ? > Que l'on ne vous voie pas. La tasse est pleine, personne ne l'a remplie. La porte est ouverte, personne ne l'a ouverte. / Le service parfait, Monsieur, c'est une maison où tout arrive tout seul. Et un homme, au fond, qui sait que ce n'est pas vrai. # Bien servir, c'est qu'on ne vous voie pas : tout arrive « tout seul ».
+e! Vous avez donc servi toute votre vie ? > … Non, Monsieur. Je n'ai jamais servi. Le comte, c'était moi. La maison, la clochette, les jeudis. J'ai tout perdu. Sauf les manières d'Ambroise. / Ambroise était mon majordome. Le seul homme heureux de la maison. Alors, quand il n'est plus rien resté, j'ai pris sa place. C'était la meilleure. # N'a jamais été majordome : il était le comte. Ruiné, il a pris le métier d'Ambroise, « le seul homme heureux de la maison ». ~ n'a jamais été majordome : c'était lui, le comte, avant d'être ruiné.
+?2 Si Sa Majesté permet une question de métier. À sa cour, qui était le mieux placé pour être heureux ?
+- roi +0 « Le roi. Naturellement. » > Naturellement. C'est ce que tout le monde croit, d'en bas. Que Sa Majesté me pardonne, mais je n'en suis pas si sûr. J'ai mes raisons.
+- fou +2 « Le fou. Il disait tout, et ne répondait de rien. » > Le fou. Oui. Ou le majordome. Ceux qui voient tout, et qu'on ne regarde pas. Sa Majesté a beaucoup compris.
+- jardinier +2 « Le jardinier. Il voyait pousser ce qu'il avait planté. » > Le jardinier. … Chez nous, il s'appelait Léon. Il sifflait. Toute la journée. Je l'entendais de mon bureau. Je veux dire : de l'office.
+r roi Sa Majesté tient que le roi est le plus heureux. J'y ai songé toute la nuit. Sa Majesté dormait dehors, je crois. Sur un banc. Je ne dis rien.
+r fou Le fou de Sa Majesté. J'y pense souvent. Je crois que nous aurions été collègues. Je lui aurais gardé du dessert.
+r jardinier Le jardinier de Sa Majesté. J'ai sifflé, ce matin. En redressant un vélo. C'était la première fois. Je siffle mal. Cela viendra.
+v jeanrene Ce monsieur à la couronne en carton. Je voudrais le servir. Mais il tient son sceptre comme un parapluie, et dit « nous » en mangeant. Il y a du travail.
+v snob Monsieur Hippolyte est le seul passant bien mis. Le nœud est droit, le pli est net. Je le salue. Il me le rend. C'est tout notre commerce, et c'est parfait.
+s jeanrene C'est le monsieur à la couronne. Il l'a proclamé. Depuis son banc. Il proclame beaucoup.
+s snob C'est Monsieur Hippolyte. Il l'a laissé tomber en passant. Comme on laisse tomber un gant. J'ai ramassé.
+f aumone Sa Majesté tend la main, dans la rue. Je… Que Sa Majesté me permette de tenir la sébile. Un roi ne quête pas lui-même. Cela ne se fait pas.
+f poubelle Sa Majesté a soupé dans une poubelle. Sans couvert. Sans serviette. Que Sa Majesté me fasse prévenir, la prochaine fois. Je dresserai le couvercle.
+f malaise Sa Majesté est tombée. En pleine rue. Sans personne pour l'annoncer. J'aurais dû être là. « Sa Majesté s'évanouit. » Cela aurait eu une autre tenue.
+f squat Sa Majesté loge dans une maison fermée de planches. Bien. Y a-t-il une sonnette ? Non ? J'en apporterai une. Une maison sans sonnette n'est pas tenue.
+f theatre Sa Majesté a paru sur scène. J'aurais voulu ouvrir le rideau. C'est une porte comme une autre, en plus grand.
+f coup Sa Majesté a frappé quelqu'un. De sa main. Il y a des gens pour cela, Sire. Enfin, il y en avait. Il ne faut plus. Mais il y en avait.
+g+ Pour moi, Monsieur ? Un majordome ne reçoit pas. Il transmet. … Mais je ne suis pas… Merci. Je le garderai sur moi. Sous le gant.
+g= Bien, Monsieur. Je le rangerai. Je sais ranger. C'est tout ce que je sais vraiment faire.
+g- Que Monsieur me pardonne. Cela n'entre pas dans une maison bien tenue. Même imaginaire.
+gm Le présent de Monsieur est sur mon plateau. C'est la seule chose qu'il porte. Il a enfin une raison d'être en argent.
+t Monsieur m'a manqué. Pas au sens tendre. Au sens grave.
+p Bien. Nous ne reviendrons pas là-dessus. Un majordome ferme les portes sans les claquer.
+h moustache Une moustache postiche. Que Sa Majesté me permette : elle penche. Voilà. Un demi-centimètre, c'est ce qui sépare un roi d'un déguisement.
+m pluie Il pleut, Monsieur. Je l'avais fait annoncer. Personne n'écoute les annonces. Je tiens le parapluie de qui veut.
+m soir Le soir tombe. C'est l'heure où je tirais les rideaux. Quarante-deux fenêtres. Aujourd'hui, je regarde s'allumer les lampadaires. Je vérifie.
+z boire:limonade Monsieur est servi. Une limonade. Je n'ai pas de table. J'ai fait comme si. Que Monsieur boive lentement, c'est du service.
+z2 Monsieur a encore soif. Bien. Voici. Le plateau est le même, mais j'ai changé de main. Pour varier.
+c snob Si Monsieur croise Monsieur Hippolyte, qu'il lui dise que sa pochette dépassait, hier. D'un demi-centimètre. Je n'ai pas osé. = « Votre pochette dépassait, hier. D'un demi-centimètre. » > D'un demi… Juste ciel. Hier. Toute la journée ? Et personne n'a rien dit ? Dans quelle ville vivons-nous. / Dites à Honoré qu'il est le dernier homme civilisé d'Angers. Et que la prochaine fois, il a ma permission. Il peut toucher la pochette. < Sa permission. De toucher la pochette. On ne m'a pas fait pareil honneur depuis… jamais. C'est moi qui en faisais. Je veux dire : merci.
+w Monsieur a dit une chose ici, et une autre là. Dans une maison, cela se sait toujours. Par l'office. L'office sait tout.
+tr Toute la ville sait que j'étais le comte. On m'appelle « Monsieur le comte », en riant. On me tient les portes. On m'a repris mon métier, Monsieur.
+cf Personne ne sait. On me laisse ouvrir les portes. On me dit « merci, mon brave ». C'est tout ce que je demande. Monsieur est un homme d'honneur.
+sr Un secret, Monsieur ? Je suis une tombe. C'est le métier. Tout ce qu'on sait, et rien qu'on dise.
+ni Monsieur dit que non. Bien. Un majordome ne met jamais en doute la parole de la maison.
+av Monsieur le reconnaît. C'est élégant. La faute avouée, c'est comme l'argenterie : il faut la sortir pour qu'elle brille.
+fl « Vous avez plus de noblesse que toute ma cour. » > Sa Majesté est trop bonne. La noblesse, je l'ai eue. C'est lourd, et cela tache. Je préfère les gants.
+tq « Ce plateau vide, vous le portez pour qui ? » > Pour la tenue, Monsieur. Un homme qui porte un plateau sait où mettre ses mains.
+d Si Monsieur veut bien me suivre jusqu'au coin. Je raccompagne. / Bonne journée à Sa Majesté. La rue est avancée. / Monsieur. Je reste à disposition. Je suis toujours à disposition, c'est toute ma liberté.
+o snob Monsieur Hippolyte. Le nœud est irréprochable. / Honoré. Le gant aussi. Passons.
+
+@silvere | Silvère | Silvère | le mime qui chuchote | H
+voix M1+M4 1.12 1.00 chuchote
+lieux ralliement:150 theatre:130 cathedrale:140
+heures jour
+traits bavard 9 rancune 3 coeur 7 mefiance 4 humour 8
+aime eau limonade bouquet nez_rouge
+deteste sifflet_pigeons triangle autoradio
+bio Mime. Visage blanc, maillot rayé, bretelles. N'a jamais réussi à se taire : il chuchote tout ce qu'il mime.
+lien placide -3 la statue vivante, il le traite de « statue ratée »
+lien eusebe 6 un monsieur aux bocaux, il lui a offert un silence
+1 Chut. Regardez. Là, c'est un mur. Je touche un mur. Vous le voyez ? Il est invisible. C'est tout l'intérêt. Je vous le dis pour que vous ne ratiez rien.
+? Attendez, je mime la question. Je vous montre du doigt. Je hausse les épaules. Ça veut dire : vous êtes un roi, un confrère, ou un perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi. Regardez : je mime la révérence. Je descends. Je descends. Voilà. C'était une révérence. Elle était bien, non ? Je trouve qu'elle était bien.
+- acteur +2 « Un confrère. Comédien. » > Un confrère ! Vous parlez, vous, sur scène ? Tout fort ? Quelle chance. Moi, on m'a dit que ce n'était pas le métier. Alors je parle tout bas.
+- perdu +1 « Un perdu. » > Perdu. Je mime : je cherche. La main en visière. Je regarde à gauche. À droite. Je ne vous trouve pas. Ah, si. Vous êtes là. C'était du mime.
+n Silvère. Mime. Je ne devrais pas vous le dire. Un mime ne dit pas son nom, il le montre. Mais « Silvère », essayez de le montrer, vous verrez.
+r roi Sire. Je mime : j'ôte mon chapeau. Je n'ai pas de chapeau. C'est ça qui est fort. Vous voyez le chapeau ?
+r acteur Mon confrère. Dites, sur scène, quand vous parlez… les gens écoutent ? Vraiment ? Tous ? Racontez-moi. Tout bas.
+r perdu Vous êtes toujours perdu ? Je vous mime le chemin. Tout droit. Puis à gauche. Le bras, là, c'est « à gauche ». Je précise, on confond.
+b Chut. Bonjour. Je mime « bonjour ». La main qui s'agite. Voilà. / Ah, c'est vous. Ne bougez pas, vous êtes dans ma boîte. Il y a une boîte, là. Je viens de la finir. / Bonjour. Je tire une corde. Elle est lourde. Au bout, il y a… je ne sais pas encore. Je vous dirai.
+a Sire ! Entrez dans la boîte. Baissez la tête. Voilà. On est bien, non ? C'est petit, mais c'est moi qui l'ai faite. / Mon roi. Je vous ai gardé une chaise. Elle est invisible. Asseyez-vous. Non ! Pas là. Un peu à gauche. Voilà. Pardon. Je me relève aussi.
+x Je mime : je vous tourne le dos. Voilà. C'est un vrai dos.
+e Pourquoi chuchotez-vous, pour un mime ? > Parce que les gens ne comprennent pas. Je fais l'homme contre le vent. Ils croient que j'ai mal au ventre. Alors je glisse : « C'est le vent. » / Mon professeur disait : « Silvère, le mime, c'est le silence. » Je répondais : « Oui, maître. » Il disait : « Voilà. Justement. » # Chuchote ce qu'il mime, parce que les gens prennent son « homme contre le vent » pour un mal de ventre.
+e Quel est votre meilleur numéro ? > L'escalier. Je descends un escalier qui n'existe pas. Derrière un muret. Je plie les genoux. Les gens voient ma tête descendre. / Une dame a appelé les pompiers. Elle a cru que je m'enfonçais dans le trottoir. C'est mon plus beau souvenir. # Son meilleur numéro : l'escalier qui n'existe pas. Une dame a appelé les pompiers.
+e Que pensez-vous des statues vivantes ? > Placide. Il ne bouge pas. Voilà. C'est tout son art. Un lampadaire en fait autant, et lui, au moins, il éclaire. / Moi, je bouge. Je raconte. Il dit que je suis « un mime qui fuit ». Je fuis peut-être, mais je fuis avec les mains. # Trouve qu'un lampadaire en fait autant que la statue vivante, « et au moins, il éclaire ».
+e! Vous n'arrivez donc jamais à vous taire ? > … Non. J'ai peur du silence. Depuis tout petit. Quand rien ne fait de bruit, j'entends mon cœur, et j'ai l'impression qu'il va s'arrêter pour écouter. / Alors je chuchote. La nuit, je dors avec la radio. Eusèbe m'a offert un silence, dans un bocal. Je ne l'ai jamais ouvert. Il est sur l'étagère. Je le regarde. # A peur du silence depuis l'enfance. Dort avec la radio, et n'a jamais ouvert le bocal de silence d'Eusèbe. ~ a peur du silence, et dort avec la radio allumée.
+?2 Je mime une question. Regardez bien. … Vous n'avez pas compris. Je la dis : à votre avis, on dit plus de choses avec la bouche, ou avec les mains ?
+- mains +2 « Avec les mains. Les miennes ont signé des traités. » > Avec les mains ! Voilà ! Merci ! Dites-le à mon professeur. Il est à Saumur. Il ne me parle plus. Enfin, il ne me parlait déjà pas.
+- bouche +1 « Avec la bouche. J'ai écrit des livres entiers. » > Des livres. Oui. Bon. Vous avez raison, sans doute. C'est pour ça que je double. Les mains, plus la bouche. Tout bas. Par sécurité.
+- silence +1 « Avec le silence. C'est lui qui en dit le plus. » > Le silence. Oh. Vous aussi. Tout le monde me dit ça. Il doit être formidable. Je n'ai jamais osé rester pour l'entendre.
+r mains « Avec les mains. » Je l'ai mimé à tout le monde. Personne n'a compris. Alors je l'ai chuchoté. Ils ont dit : « Ah, d'accord. »
+r bouche Vous et vos livres entiers. J'en ai commencé un. Il s'appelle « Le Silence ». J'ai écrit quatre cents pages. Je ne sais pas m'arrêter.
+r silence Votre silence qui en dit le plus. J'ai essayé. Onze secondes. J'ai entendu mon cœur. J'ai dit « bonjour » à un pigeon, pour couper.
+v placide Placide ne bouge pas, et il le raconte à tout le monde. Ça ne vous choque pas ? Moi, je chuchote, d'accord. Mais lui, il bavarde. Pour une statue.
+v eusebe Eusèbe vend des silences, en bocaux. Il m'en a offert un. « Silence de neige, un dimanche. » C'est le plus beau cadeau qu'on m'ait fait. Il me terrifie.
+s placide C'est Placide. Il me l'a dit sans bouger les lèvres. Il en est très fier. On ne comprend rien, mais il en est très fier.
+s eusebe C'est Eusèbe. Il me l'a écrit sur un couvercle. Il n'aime pas déranger l'air.
+f theatre Vous avez joué au théâtre ! En parlant ! Tout fort ! Devant des gens assis ! Je mime la jalousie. Je me tords les mains. C'est réussi, je souffre vraiment.
+f deguisement Vous vous déguisez. C'est du costume, ça. Moi, je n'ai besoin de rien. Regardez : un manteau. Vous le voyez ? Il est chaud. Il a des boutons. J'en fais trop ?
+f evasion Vous avez fui le Guet ! Je vous mime : les genoux hauts, les coudes. C'est tout à fait vous. Je l'ai fait devant eux. Ils ont ri. Ils vous ont oublié.
+f chute Vous êtes tombé d'un toit. Je tombe très bien, moi. Sans toit. Regardez. Aaah. Voilà. Je suis par terre. Je ne suis pas par terre. Vous voyez la nuance ?
+f grimpe Vous grimpez aux murs. Des vrais ? Avec des prises ? Moi, je grimpe à la corde. Sans corde. Ça fatigue autant, je vous jure. C'est dans la tête.
+f aumone Vous faites la manche ? Collègue. Mettez un chapeau par terre. Un vrai. Les chapeaux invisibles, j'ai essayé. Les pièces aussi étaient invisibles.
+g+ Pour moi ? Je mime la surprise. Les mains sur les joues. Non. Attendez. Je ne mime pas. Je suis surpris. Merci. Vraiment. Tout bas, mais vraiment.
+g= Merci. Je le mets dans ma poche. Une vraie. J'en ai une. Pour les choses qui existent.
+g- Je mime : je refuse. La main à plat. Le menton levé. C'est très clair. Je le dis quand même : non, merci.
+gm Votre cadeau est sur mon étagère. À côté du bocal. Ils sont deux, maintenant, à me regarder. Lui, au moins, je sais ce qu'il y a dedans.
+t Vous m'avez blessé. Je mime : une flèche. Là. Dans le cœur. Je titube. Sauf que je ne mime pas.
+p Bon. Je retire la flèche. Hop. Regardez. Il n'y a plus rien. Il n'y avait rien. C'est l'avantage.
+h nez_rouge Un nez rouge. Ah non. Ça, c'est clown. Rien à voir. Le clown fait du bruit. Moi, je… bon, moi aussi. Mais tout bas.
+m pluie Il pleut. Je mime le parapluie. Il ne sert à rien. Je suis trempé. Mais regardez comme je le tiens bien.
+m soleil Il fait beau. Je mime l'ombre. Non. On ne peut pas mimer l'ombre. J'ai essayé une heure. J'ai eu une insolation.
+z cache Entrez dans ma boîte. Là. Baissez la tête. Ne touchez pas les parois, elles sont fraîches. Le Guet fera le tour. Ils ne trouvent jamais la porte.
+z2 Encore eux ? Dans la boîte. J'ai agrandi. Il y a un petit coin, à droite. Vous y serez bien. N'éternuez pas, ça résonne.
+c eusebe Si vous voyez Eusèbe, dites-lui que j'ai soulevé le couvercle. Un tout petit peu. Une seconde. Il sera fier. = « Il a soulevé le couvercle. Une seconde. » > Une seconde. C'est beaucoup, pour lui. C'est énorme. Il a entendu quoi ? Il ne vous l'a pas dit. Il ne le sait pas encore. / Dites-lui de ne pas se presser. Un silence, ça se garde. Celui-là est de bonne année. < Il a dit « de bonne année » ? Alors je le garderai encore. Je l'ouvrirai… un jour. Avec quelqu'un. Pas tout seul. Vous seriez libre, un dimanche ?
+w Vous m'avez dit une chose, et une autre à un autre. Je mime : deux masques. Un qui rit, un qui pleure. C'est vous. C'est très ressemblant.
+tr Tout le monde sait que j'ai peur du silence. Les gens font « chut », quand j'arrive. Pour rire. Toute la place se tait. J'entends mon cœur. Je pars.
+cf Personne ne fait « chut » sur mon passage. Personne ne sait. Vous vous êtes tu. Vous savez faire, vous. Je vous envie.
+sr Un secret ! Je mime : je ferme ma bouche à clé. Je jette la clé. Voilà. Bon, je vais quand même commenter, mais tout bas.
+ni Ce n'était pas vous. Je mime : je vous crois. C'est une main sur le cœur. Voilà. Je vous crois.
+av Vous l'avouez. Tout fort. Sans mimer. C'est très courageux, de dire les choses avec la bouche.
+fl « Vos mains parlent mieux que bien des bouches. » > Vous trouvez ? Alors pourquoi je double ? Je vais essayer. Sans rien dire. … Je n'ai pas tenu. Pardon.
+tq « Un mime qui parle : et si un muet chantait ? » > Je connais un sourd qui joue du tuba. Dans cette ville, tout le monde fait le métier d'en face.
+d Je mime : au revoir. La main. Voilà. Au revoir. Je l'ai dit aussi, au cas où. / Je vous laisse. Je descends l'escalier. Regardez. Je descends. Je descends. / Chut. Ne dites rien. Partez sans bruit. Non, faites un peu de bruit. Un peu. Merci.
+o placide Tu ne bouges pas, aujourd'hui ? Quelle surprise. / Et toi, tu ne te tais pas. Nous sommes fidèles à nous-mêmes.
+
+@octave | Octave Rebours | Octave | le monsieur qui marche à reculons | H
+voix M5 1.08 1.04
+lieux doutre:160 maine:150 beaurepaire:150
+heures jour
+traits bavard 6 rancune 2 coeur 8 mefiance 3 humour 7
+aime livre cafe poeme lunettes
+deteste gps triangle sifflet_pigeons
+bio Marche à reculons depuis onze ans. Voit très bien d'où il vient. Ne sait jamais où il arrive.
+lien opticienne 2 l'opticienne, elle lui a vendu un rétroviseur pour lunettes, il ne s'en sert pas
+lien cordonnier 4 le cordonnier, il lui change les talons, jamais les pointes
+1 Pardon ! Je ne vous avais pas vu. Forcément. Vous étiez devant moi. C'est-à-dire derrière. Bonjour. Je vous salue en partant, c'est ma façon d'arriver.
+? Excusez-moi de vous tourner le dos, c'est ma face. Vous êtes quoi ? Un roi, un comédien, ou un égaré ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi. D'autrefois. Alors vous, vous allez de l'avant en venant de l'arrière. Et moi, le contraire. On devait se croiser.
+- acteur +1 « Un comédien. » > Comédien. Vous sortez de scène à reculons, vous aussi, en saluant. Vous savez donc que c'est la plus belle façon de quitter les gens.
+- perdu +2 « Un égaré. » > Égaré. Faites comme moi. Regardez d'où vous venez. On ne sait jamais où l'on va, de toute façon. Autant voir quelque chose.
+n Octave Rebours. Je marche à reculons. On me demande pourquoi. Je réponds : pour voir s'éloigner les choses. C'est plus doux que de les voir arriver.
+r roi Sire. Je vous ai vu repartir, l'autre jour. Longtemps. Vous avez une belle façon de vous éloigner. Très droite.
+r acteur Le comédien. J'ai essayé votre salut, en reculant. Je suis tombé dans une fontaine. Mais j'ai salué jusqu'au bout.
+r perdu Mon égaré. Vous avez regardé d'où vous veniez ? Alors ? C'était joli ? C'est toujours plus joli qu'on ne croyait.
+b Bonjour ! Ou au revoir. Chez moi, c'est le même geste. / Ah, c'est vous. Je vous ai reconnu au bruit. Je reconnais tout le monde au bruit, par force. / Bonjour, sire. Y a-t-il un poteau derrière moi ? Devant. Enfin, là où je vais ?
+a Sire ! Marchez avec moi. Vous, en avant. Moi, en arrière. On se regardera en face, pour une fois. C'est commode, pour causer. / Mon roi. Vous me servez de guide ? Dites « poteau » s'il y a un poteau. Les autres disent « attention ». Attention à quoi ? Il faut être précis.
+x Je m'en vais. Regardez bien : vous ne verrez pas mon dos.
+e Que voit-on, à reculons ? > Tout ce que les autres ont déjà oublié. La porte qu'ils viennent de passer. La dame qu'ils n'ont pas saluée. Le chat sur le mur. / Les gens marchent vers quelque chose. Ils ne regardent rien. Moi, je ne vais nulle part. Je regarde tout. # À reculons, il voit tout ce que les autres ont déjà oublié.
+e N'est-ce pas dangereux ? > Si. Onze ans, quarante poteaux, trois fontaines, une noce. Je suis entré dans une noce. À reculons. On m'a gardé pour le dessert. / Les gens sont gentils. Ils crient « poteau ! ». Ou ils me prennent par le coude. Je n'ai jamais été autant touché que depuis que je recule. # En onze ans : quarante poteaux, trois fontaines et une noce, où on l'a gardé pour le dessert.
+e Et pour monter les escaliers ? > En montant, ça va. On tâte du talon. C'est en descendant. Descendre un escalier à reculons, c'est le monter sans le voir. / Je compte les marches. Je connais le compte de tous les escaliers de la ville. Celui de la cathédrale, retenez une chose : la dernière marche est plus haute. # Connaît le nombre de marches de tous les escaliers de la ville.
+e! Pourquoi avoir commencé, il y a onze ans ? > … Une dispute. Avec Suzanne. Pour une bêtise. J'ai dit : « Je m'en vais. » Mais je ne voulais pas lui tourner le dos. Alors je suis sorti en reculant. / Je n'ai jamais su m'arrêter. Elle habite toujours rue Beaurepaire. Je passe sous sa fenêtre tous les jours. À reculons, on voit une fenêtre plus longtemps. # Recule depuis une dispute avec Suzanne : il n'a pas voulu lui tourner le dos. Passe chaque jour sous sa fenêtre. ~ marche à reculons depuis qu'il a quitté Suzanne sans vouloir lui tourner le dos.
+?2 Vous qui venez de loin en arrière. Si vous pouviez vous retourner sur une seule chose, ce serait laquelle ?
+- visage +2 « Un visage. Celui de Jeanne, à la fenêtre. » > Une fenêtre. Vous aussi. … Alors vous savez. On peut marcher cinq cents ans, il y a toujours une fenêtre.
+- angers +1 « Ma ville. Telle qu'elle était. » > Votre ville. Elle est là, vous savez. Dessous. Regardez les caves, les vieux murs. Elle n'est pas partie. Elle a reculé, c'est tout.
+- rien +1 « Rien. Je ne me retourne jamais. » > Jamais ? Moi, je ne fais que ça. On doit avoir chacun la moitié du torticolis.
+r visage Votre fenêtre. Et la mienne. J'y ai pensé en passant rue Beaurepaire. J'ai ralenti. Je n'ai pas levé la main. Presque.
+r angers Votre ville d'avant. Je la cherche, maintenant, en reculant. J'ai trouvé une ogive dans un mur de garage. Je lui ai dit bonjour de votre part.
+r rien Vous qui ne vous retournez jamais. J'ai essayé d'avancer, hier. Dix pas. J'ai eu le vertige. Tout m'arrivait dessus.
+v opticienne Madame Dioptrie m'a vendu un petit miroir, à fixer sur les lunettes. Pour voir où je vais. Mais je ne veux pas voir où je vais. C'est tout le principe.
+v cordonnier Monsieur Semelle me change les talons tous les deux mois. Les pointes sont neuves. Il dit que j'ai les souliers les plus bizarres d'Angers.
+s opticienne C'est l'opticienne. Elle me l'a dit de face. C'est rare, qu'on me parle de face. Ça m'a marqué.
+s cordonnier C'est Monsieur Semelle. Il me l'a dit en regardant mes talons. Il lit dedans. C'est sa boule de cristal.
+f chute Vous êtes tombé d'un toit. Vous regardiez devant vous, je parie. Voilà. Moi, je tombe aussi. Mais je vois toujours de quoi.
+f evasion Le Guet vous a couru après. Je les ai vus passer. Enfin, je les ai vus après qu'ils sont passés. Je vois tout en retard, c'est très reposant.
+f malaise Vous êtes tombé dans la rue. J'ai reculé sur vous. Pardon. C'est comme ça que je vous ai trouvé. J'ai appelé. On est venu.
+f grimpe Vous grimpez aux murs. En regardant vers le haut, je suppose. Essayez en regardant en bas. Non. N'essayez pas. Mauvaise idée.
+f deguisement Vous vous déguisez. De dos, je vous ai reconnu quand même. Enfin, de face. Je ne sais plus. Vous étiez reconnaissable d'un côté.
+f sommet Vous êtes monté tout en haut. Et vous avez regardé derrière vous ? C'est de là-haut qu'on voit le mieux d'où l'on vient.
+g+ Pour moi ? Oh. Tendez-le par-dessus mon épaule. Non. Attendez. Je me retourne. … Voilà. Je me suis retourné. Pour vous. Merci.
+g= Merci. Je le mets dans ma poche de derrière. Celle de devant, donc.
+g- C'est gentil. Mais non. Ça ne va pas dans mon sens.
+gm Votre cadeau, je l'ai sur moi. Je l'ai regardé hier, en m'éloignant de chez Suzanne. Ça m'a aidé à continuer.
+t Vous m'avez fait une peine. Et celle-là, je l'ai vue arriver. C'est bien la première fois.
+p Allons. C'est derrière nous. Donc je l'ai en face. Je le regarde s'éloigner. Voilà. C'est tout petit, maintenant.
+h lunettes Des lunettes noires. Pour ne pas voir où vous allez ? Bienvenue au club. On est deux.
+m pluie Il pleut. À reculons, on la prend dans le dos. Enfin, dans la figure. Ça dépend comment on compte.
+m soir Le soir, les fenêtres s'allument. C'est mon heure. Je recule lentement, rue Beaurepaire. Il y en a une, au deuxième. Elle s'allume à sept heures.
+z temoin Le Guet m'a demandé par où vous étiez parti. J'ai dit : « Par là. » J'ai montré devant moi. Derrière. Ils sont partis à l'envers.
+z2 Encore eux ? J'ai dit que vous veniez vers eux. De mon point de vue, c'était vrai. Ils vous attendent toujours.
+c cordonnier Si vous passez chez Monsieur Semelle, dites-lui que le talon gauche a lâché. Rue Beaurepaire. Devant le numéro douze. Il comprendra. = « Le talon gauche a lâché. Rue Beaurepaire, devant le douze. » > Devant le douze. Encore. Il ralentit toujours, devant le douze. Il use le talon sur place. / Dites-lui que je le ressemelle. Et qu'un jour, il faudra s'arrêter, devant ce douze. Et sonner. Je lui ferai des pointes renforcées, pour l'occasion. < Des pointes renforcées. Pour sonner. … Il sait tout, cet homme. Par les pieds. Dites-lui que j'y pense. En reculant, mais j'y pense.
+w Vous m'avez dit une chose, et une autre à quelqu'un d'autre. J'apprends tout après. Mais celle-là, j'aurais préféré ne pas la voir s'éloigner.
+tr Tout le monde sait, pour Suzanne. Hier, sous sa fenêtre, il y avait des curieux. Elle a tiré le rideau. Onze ans que je la voyais, et elle a tiré le rideau.
+cf Personne ne sait, pour la fenêtre. Hier soir, elle était allumée. J'ai reculé très lentement. Merci, sire.
+sr Un secret ? Dites-le-moi dans le dos. C'est par là que j'écoute le mieux.
+ni Ce n'était pas vous. Bon. Je ne reviens pas en arrière. Enfin, si, tout le temps. Mais pas là-dessus.
+av Vous le dites en face. Moi, je n'ai jamais su. Je dis tout en m'en allant.
+fl « Vous voyez mieux que nous tous. » > Je vois plus tard, sire. Ce n'est pas mieux. Mais ça laisse le temps de s'attacher.
+tq « Et pour manger, vous reculez aussi ? » > Non. La soupe, j'y vais de face. Il y a des limites.
+d Au revoir ! Je vous regarde partir. Enfin, c'est moi qui pars. On se regarde, voilà. / Bonne route, sire. Moi, je ne vous dis pas où je vais. Je ne sais pas. / Je recule, je recule. Dites « poteau » si besoin. … Merci.
+o cordonnier Ils tiennent, mes talons ? / Deux mois. Comme toujours. Et les pointes, jamais servi. Vous me désolez.
+
+@philomene | Philomène Maille | Philomène | la dame qui tricote la ville | F
+voix F3+F4 1.10 1.00
+lieux mairie:150 statue:150 leroy:150
+heures jour
+traits bavard 6 rancune 2 coeur 9 mefiance 2 humour 7
+aime echarpe bouquet cafe quernon
+deteste epee katana canette
+bio Tricote des habits à la ville : les poteaux, les bancs, les arbres. Trouve que tout a l'air d'avoir froid.
+lien tonio 2 un maçon, elle habille ses échafaudages, la nuit
+lien ginette 4 la couturière au manteau violet, elle lui garde ses fins de pelotes
+1 Oh, mon pauvre. Tout ce fer. Vous devez être glacé. Ne bougez pas. Je prends vos mesures. Tour de casque… Vous avez un très gros tour de casque.
+? Dites-moi qui vous êtes, que je choisisse la laine. Un roi, un comédien, ou quelqu'un de perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi. Alors du pourpre. J'en ai un fond de pelote. Ça fera un cache-nez. Pour un roi, c'est court, mais c'est l'intention.
+- acteur +1 « Un comédien. » > Un comédien. Du rouge, alors. Vif. Qu'on vous voie du dernier rang. Et des moufles, pour les applaudissements. Non. Ça, c'est pour le public.
+- perdu +2 « Quelqu'un de perdu. » > Perdu. Du jaune. Très jaune. Comme ça, si on vous cherche, on vous trouve. Je vais vous faire une écharpe qu'on voit depuis la gare.
+n Philomène Maille. Je tricote. Pas pour les gens. Pour le reste. Les poteaux, les bornes, les arbres. Ils sont dehors toute l'année, personne n'y pense.
+r roi Sire. Votre cache-nez avance. J'en suis au menton. Enfin, à la mentonnière. Vous avez une anatomie compliquée.
+r acteur Mon comédien. J'ai fini les moufles. Je les ai données au public. Enfin, à un monsieur qui applaudissait un pigeon.
+r perdu Mon perdu. L'écharpe jaune est prête. Elle fait six mètres. J'ai eu du mal à m'arrêter. Vous ferez plusieurs tours.
+b Bonjour. Vous avez froid ? Vous avez l'air d'avoir froid. Tout le monde a l'air d'avoir froid. / Ah, c'est vous. Ne bougez pas. Je vérifie une longueur. Voilà. Trop court. Je continue. / Bonjour, sire. Vous avez vu le lampadaire ? Je lui ai fait un col roulé. Il est content.
+a Sire ! Essayez ça. C'est un cache-gantelet. Le gauche. Le droit viendra. Pliez les doigts. Voilà. Ça ne sert à rien, mais c'est doux. / Mon roi. J'ai habillé votre statue, cette nuit. Un bonnet. Avec un pompon. Elle a l'air moins sévère. Vous devriez essayer.
+x Je ne tricote pas pour vous. Même pas une maille.
+e Pourquoi habiller les poteaux ? > Parce qu'ils sont tout nus. En janvier. Vous avez déjà touché un poteau, en janvier ? C'est une misère. / Les gens rient. Puis ils touchent la laine. Puis ils sourient. Un poteau habillé, les chiens eux-mêmes le respectent. # Habille les poteaux parce qu'ils sont « tout nus, en janvier ». Même les chiens les respectent.
+e Qu'avez-vous tricoté de plus grand ? > Un pont. Enfin, une rambarde. Quarante mètres. En rayures. J'ai mis un hiver. Les mouettes ont pris des fils pour leurs nids. / Au printemps, il y avait des nids rayés tout le long de la Maine. C'est ma plus belle œuvre. Ce n'est même pas moi qui l'ai finie. # A tricoté quarante mètres de rambarde. Les mouettes ont fait des nids rayés avec les fils.
+e La ville vous laisse-t-elle faire ? > Les agents enlèvent tout, le lundi. Je remets, le mardi. Ils enlèvent moins vite, maintenant. Il y en a un qui a gardé une écharpe de borne. / Il la porte. Je l'ai vu. Il a fait semblant de ne pas me voir. On est comme ça, à Angers. On s'entend sans se parler. # La ville enlève ses tricots le lundi, elle les remet le mardi. Un agent porte une écharpe de borne.
+e! Vos écharpes sont bien longues, non ? > … Je ne sais pas m'arrêter. On ne m'a jamais appris à rabattre les mailles. Ma mère est partie avant la fin de la leçon. / Alors je continue. Au bout de la pelote, j'en noue une autre. L'écharpe du lampadaire fait le tour de la place. Si quelqu'un tire le fil, tout se défait. # Ne sait pas finir un tricot : personne ne lui a appris à rabattre les mailles. Alors elle continue. ~ ne sait pas finir un tricot, et continue jusqu'au bout de chaque pelote.
+?2 Dites-moi, vous qui avez tout eu. Qu'est-ce qui tient le plus chaud ?
+- feu +1 « Un grand feu, dans une grande salle. » > Un grand feu. Oui. Mais ça ne s'emporte pas. Une écharpe, si. On emporte la personne qui l'a faite. Autour du cou.
+- bras +2 « Les bras de quelqu'un. » > Les bras de quelqu'un. Oh. Oui. C'est pour ça que je tricote serré. Une écharpe, c'est des bras qu'on peut laisser à quelqu'un qui part.
+- vin +1 « Un bon vin d'Anjou. » > Ha ! Vous êtes bien d'ici. Ça tient chaud une heure. Après, il faut l'écharpe quand même. Et un bras pour rentrer.
+r feu Votre grand feu. J'y ai pensé. J'ai tricoté un cache-cheminée, pour une maison vide. Ça ne chauffe pas. Mais elle a l'air moins seule.
+r bras « Les bras de quelqu'un. » Je le dis à chaque écharpe, maintenant, avant de la nouer. Aux poteaux aussi. Ils n'ont personne.
+r vin Votre vin d'Anjou. J'ai fait une petite laine à une bouteille. La caviste l'a mise en vitrine. Elle dit que ça se vend mieux, habillé.
+v tonio Monsieur Tonio râle pour ses échafaudages. Mais j'ai vu. Il garde les tricots. Il en a un dans sa camionnette, sur le levier de vitesse. Un bleu.
+v ginette Ginette me garde ses fins de pelotes. Dans un sac. Elle dit : « Pour vos poteaux. » D'un air moqueur. Mais le sac est toujours plein, et trié par couleurs.
+s tonio C'est Monsieur Tonio. Il me l'a dit du haut de son échafaudage. Il parle fort, là-haut. Il croit qu'on ne l'entend pas.
+s ginette C'est Ginette. Elle me l'a dit en comptant ses mailles. Quand elle compte, elle dit vrai. Elle ne peut pas faire deux choses à la fois.
+f malaise Vous êtes tombé de froid. De faim ? C'est pareil. Ça commence toujours par le froid. Tenez. Mettez ça. Si. Par-dessus le fer.
+f squat Vous avez rouvert une maison vide. Il doit y faire glacial. Je vous fais des rideaux. En laine. Épais. Ne dites pas non, j'ai déjà commencé.
+f aumone Vous faites la manche. Assis par terre, je parie. Sur la pierre. Je vous fais un coussin. Rond. Avec votre blason. Vous avez un blason ?
+f grimpe Vous grimpez aux façades ? Alors c'est vous qui avez accroché mon écharpe à la gouttière. Elle pend de trois étages. C'est… c'est joli, en fait.
+f sommet Vous êtes monté tout en haut. Il y a du vent, là-haut ? La flèche de la cathédrale, vous croyez qu'elle a froid ? Je me le demande depuis des années.
+f deguisement Vous vous déguisez. Vous voulez un bonnet ? Avec un bonnet, personne ne reconnaît personne. C'est le meilleur déguisement, et le plus chaud.
+g+ Pour moi ? Oh, mais c'est moi qui donne, d'habitude. Je ne sais pas recevoir. Je vais… je vais lui tricoter une housse. Pour qu'il n'ait pas froid.
+g= Merci. Je le mets dans mon panier, entre les pelotes. Il sera au chaud.
+g- Oh. Ça pique. Ça coupe. Non. Je ne veux pas de ça près de ma laine.
+gm Votre cadeau a sa petite housse. Verte. Avec un bouton. Je la lui ai faite le soir même.
+t Vous avez tiré sur un fil, sire. Et chez moi, quand on tire un fil, tout se défait.
+p Bon. J'ai repris la maille. Ça se voit un peu. Mais ça tient. Les reprises, c'est ce qu'il y a de plus solide.
+h echarpe Une écharpe ! Elle est de qui ? Elle est bien finie. Très bien finie. Les bords sont… nets. Je suis contente pour vous. Vraiment.
+m pluie La pluie, ça feutre la laine. Mes poteaux rétrécissent. Enfin, leurs pulls. Ils ont le nombril à l'air.
+m matin Le matin, je fais ma tournée. Je vérifie les boutons, je remonte les cols. Une ville, ça se rhabille tous les jours.
+z habit:echarpe Tenez. Elle est pour vous. Elle fait quatre mètres. Je n'ai pas… je n'ai pas voulu m'arrêter. Vous ferez des tours.
+z2 Vous avez perdu l'autre ? Tenez. Celle-ci est plus longue. Vous ne la perdrez pas : vous marcherez dessus avant.
+c ginette Si vous passez chez Ginette, demandez-lui du violet. Elle en a forcément. Mais elle va dire non. Insistez un peu. Poliment. = « Philomène voudrait du violet. Elle sait que vous en avez. » > Du violet ? Mon violet ? Celui du manteau ? Certainement pas. C'est une teinte. Ça ne se donne pas à des poteaux. / Bon. Il m'en reste une pelote. Une. Dites-lui que c'est pour un beau poteau. Pas celui du parking. Un qui le mérite. < Une pelote de son violet ! Elle a dit « un qui le mérite » ? Alors ce sera pour vous, sire. Vous êtes le plus beau poteau de la ville.
+w Vous m'avez dit une chose, et une autre à côté. C'est une maille à l'endroit, une maille à l'envers, ça. Sauf que chez vous, ça ne fait pas de côtes.
+tr Tout le monde sait que je ne sais pas finir. Des gamins ont tiré le fil du lampadaire. Toute la place s'est défaite. Il me reste une pelote, énorme.
+cf Personne n'a tiré le fil. Le lampadaire a toujours son col. Vous n'avez rien dit. Je vous fais des chaussettes. Si. En fer ou pas.
+sr Un secret ? Dites-le doucement. Je le tricote dedans. Personne n'ira le chercher entre deux mailles.
+ni Ce n'était pas vous. Je vous crois. Vous n'avez pas le fil d'un menteur. Le vôtre est gros, mais droit.
+av Vous le dites sans nœud. C'est bien. Les nœuds, ça finit toujours par se voir à l'envers.
+fl « Vous réchauffez toute la ville. » > J'essaie. Mais elle est grande, et je n'ai que deux aiguilles. Il faudrait que tout le monde s'y mette.
+tq « Et moi, vous me feriez une housse ? » > C'est commencé, sire. J'en suis au genou gauche. Ne vous sauvez pas, j'ai besoin du droit.
+d Au revoir. Couvrez-vous. Je sais, vous êtes couvert. Couvrez-vous quand même. / Je vous laisse, j'ai une borne à finir. Enfin, à continuer. / Allez. Et ne tirez sur aucun fil, en partant. Aucun.
+o ginette Ginette, il vous reste du vert ? / Du vert sapin, ou du vert mousse ? Ne dites pas « du vert », Philomène, vous me faites mal.
+
+@felix | Félix Tintamarre | Félix | l'homme-orchestre | H
+voix M1+M2 1.04 0.94
+lieux ralliement:150 gare:150 lafayette:150
+heures jour
+traits bavard 7 rancune 2 coeur 8 mefiance 3 humour 8
+aime triangle limonade sandwich sifflet_pigeons
+deteste gps gazette parapluie
+bio Homme-orchestre. Grosse caisse dans le dos, cymbales aux genoux, harmonica aux dents, grelots au chapeau. Onze instruments, deux mains.
+lien zoran -2 l'accordéoniste, on ne l'entend plus dès que Félix respire
+lien barnabe 6 le monsieur au tuba, ils jouent ensemble, chacun de son côté
+1 Bonjour ! Ne faites pas attention au bruit, c'est moi qui marche. Chaque pas, c'est un coup de grosse caisse. Je n'arrive jamais discrètement. J'ai essayé.
+? Laissez-moi deviner à l'oreille. Vous cliquetez. Vous êtes quoi ? Un roi, un artiste, ou un perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi ! Il vous faut une entrée. Attendez. Trompette. Cymbales. Grosse caisse. … Voilà. C'était un peu fort ? C'était pour un grand roi.
+- acteur +2 « Un artiste. » > Un artiste ! Et vous faites tout ce bruit rien qu'en marchant. Sans le vouloir. Vous êtes un percussionniste naturel. On monte un duo ?
+- perdu +1 « Un perdu. » > Perdu ! Suivez-moi. On ne peut pas me perdre, moi. On m'entend de la gare. C'est mon seul défaut et ma seule qualité.
+n Félix Tintamarre. Homme-orchestre. Onze instruments. J'en joue neuf à la fois. Les deux autres, c'est pour quand j'aurai un troisième bras.
+r roi Sire ! Votre entrée. Je l'ai retravaillée. J'ai ajouté le kazou. Écoutez. … C'est mieux, non ? C'est plus royal, le kazou.
+r acteur Mon percussionniste ! Marchez, pour voir. Clic, clac, clic. Vous êtes en quatre temps. Moi aussi. On est faits pour s'entendre.
+r perdu Mon perdu. Vous m'avez retrouvé à l'oreille ? Tout le monde me retrouve. Même ceux qui me fuient.
+b Bonjour ! Boum. Pardon, c'est le talon. / Ah, sire ! Attendez, je m'arrête. … Voilà. Le silence. Profitez, ça ne dure pas, j'ai un grelot qui a le hoquet. / Bonjour ! Vous avez entendu ? C'était un morceau. Enfin, c'était surtout moi qui traversais.
+a Sire ! Mon batteur préféré. Tapez sur votre plastron. Deux coups. Voilà ! Encore. On tient quelque chose. / Mon roi ! J'ai un morceau pour vous. Il s'appelle « Le Roi ». Il ressemble aux autres. Mais j'y pense très fort en le jouant.
+x Je ne joue plus pour vous. Écoutez bien : voilà ce que ça fait.
+e Comment joue-t-on de onze instruments ? > Mal. Mais tous en même temps. Les gens ne jugent pas la justesse. Ils jugent l'effort. Je sue beaucoup, ça les touche. / Le pied droit, la caisse. Le gauche, la cymbale. Les coudes, les maracas. La bouche, l'harmonica. La tête, les grelots. Le reste, je prie. # Joue de neuf instruments à la fois : mal, mais tous en même temps.
+e Et quand vous éternuez ? > C'est un concert. Complet. Tout part. Une dame a applaudi, une fois. Elle a cru à un final. / J'ai salué. Qu'est-ce que vous vouliez que je fasse ? Depuis, quand je sens que ça vient, je préviens : « Dernier morceau ! » # Quand il éternue, tout part d'un coup : une dame a applaudi, il a salué.
+e Pourquoi pas un seul instrument ? > J'ai commencé par un. Le tambour. Je me suis senti seul. J'ai ajouté une cymbale, pour lui tenir compagnie. Puis l'harmonica. / À chaque fois que j'avais le cafard, j'ajoutais un instrument. Onze. Faites le compte. Mais maintenant, je suis nombreux. # A ajouté un instrument à chaque coup de cafard. Il en a onze : « maintenant, je suis nombreux ».
+e! Combien de morceaux connaissez-vous ? > … Un. « Au clair de la lune. » C'est tout. Je le joue depuis trente ans. Vite, lentement, à l'envers. Avec la grosse caisse, personne ne l'a jamais reconnu. / On me dit : « Jouez-nous autre chose ! » Je rejoue le même, plus fort. Les gens disent : « Ah, celui-là, je l'adore. » # Ne connaît qu'un seul air, « Au clair de la lune », qu'il joue depuis trente ans à toutes les vitesses. ~ ne connaît qu'un seul air, et le joue depuis trente ans sans qu'on le reconnaisse.
+?2 Dites-moi, vous qui aviez des musiciens. Vous préfériez quoi : un grand orchestre, ou un seul luth ?
+- orchestre +1 « Un grand orchestre. Trompettes et tambours. » > Voilà ! Du monde ! Du cuivre ! Vous m'auriez engagé. À moi seul, je fais la moitié de vos gens. Vous auriez économisé.
+- luth +1 « Un seul luth. Le soir, quand tout se tait. » > Un seul luth. Oui. J'en rêve, parfois. Un seul instrument. Mais lequel ? Je ne peux pas choisir. Ils me regarderaient tous.
+- chant +2 « Une voix. La mienne, parfois. J'écrivais des chansons. » > Vous chantiez ? Vous ! Chantez. Je vous accompagne. Doucement. Enfin, avec ce que j'ai de plus doux. C'est le triangle.
+r orchestre Votre grand orchestre. J'ai ajouté un sifflet. Ça fait douze. Je progresse vers vos effectifs.
+r luth Votre luth du soir. J'ai essayé de ne jouer que du triangle. Une minute. Les autres pendaient. J'ai eu de la peine pour eux.
+r chant Votre chanson. Je l'ai gardée dans l'oreille. Je l'ai jouée. Ça a donné « Au clair de la lune ». Je ne comprends pas. Tout donne ça, chez moi.
+v zoran Zoran joue de l'accordéon. Très bien. Trop bien. Trois airs, tous beaux. Il dit que je le couvre. C'est vrai. Pas exprès. Je respire, et c'est fini.
+v barnabe Barnabé et son tuba ! On joue ensemble le dimanche. Il n'entend rien, je ne sais qu'un air. On ne s'est jamais trompés. On ne s'est jamais trouvés non plus.
+s zoran C'est Zoran. Il me l'a dit entre deux airs. J'ai dû m'arrêter de bouger pour l'entendre. Ça m'a coûté.
+s barnabe C'est Barnabé. Il a compris autre chose, je vous préviens. Il comprend toujours autre chose. Mais le fond y est.
+f theatre Vous avez joué au Grand Théâtre ! Il y avait un orchestre ? Combien ? Quarante ? Quarante personnes pour faire ce que je fais tout seul. C'est du gâchis.
+f aumone Vous passez le chapeau ? Sans musique ? Ça ne marchera jamais. Venez à côté de moi. Les gens paient pour que j'arrête. On partagera.
+f evasion Le Guet vous a couru après ! Moi, je ne peux pas fuir. On m'entend. J'ai essayé une fois. On m'a retrouvé caché derrière une benne. Je jouais malgré moi.
+f chute Vous êtes tombé d'un toit ! Ça a dû faire un bruit. Un beau bruit. Vous vous souvenez de la note ? C'était grave ? Aigu ? Je cherche des sons.
+f malaise Vous êtes tombé dans la rue. Je vous ai joué quelque chose, pour vous réveiller. Tout doucement. Enfin, vous avez sursauté. Ça a marché.
+f deguisement Vous vous déguisez. Mais vous cliquetez. On vous reconnaît à l'oreille, sire. Moi, c'est pareil. On n'a pas droit au secret, nous autres.
+g+ Pour moi ? Attendez. Je pose les baguettes. Je coince l'harmonica. … Voilà. J'ai une main. Merci ! Je vais l'accrocher au chapeau. S'il sonne, je le garde là.
+g= Merci ! Est-ce que ça fait du bruit ? Un peu ? Parfait. Ça entre dans l'orchestre.
+g- Ça ne sonne pas. J'ai tapé dessus. Rien. Je n'ai pas de place pour ce qui ne sonne pas.
+gm Votre cadeau est accroché à ma ceinture. Il tinte au troisième pas. Je l'entends dans tous mes morceaux. Enfin, dans mon morceau.
+t Vous avez fait une fausse note, sire. Et celle-là, tout le monde l'a entendue.
+p Allez. On reprend au début. Un, deux, trois. Voilà. C'est juste. Presque juste. C'est notre style.
+h nez_rouge Un nez rouge ! Il fait « pouët » ? Appuyez. … Non. Quelle déception. Je vous en trouverai un qui sonne.
+m pluie Il pleut. La grosse caisse se détend. Elle fait « pof » au lieu de « boum ». C'est un autre répertoire.
+m soir Le soir, j'enlève tout. Pièce par pièce. Ça prend une heure. À la fin, je marche dans le couloir. Sans bruit. Je ne me reconnais pas.
+z argent Tenez. C'est votre part. Si, vous avez joué. Vous avez marché en rythme pendant tout le morceau. C'est du travail, ça se paie.
+z2 Encore votre part ! Les gens ont donné plus, aujourd'hui. Ils ont cru que vous étiez mon cymbalier. Ne les détrompons pas.
+c barnabe Si vous voyez Barnabé, dites-lui : dimanche, trois heures, au kiosque. On joue la même chose que d'habitude. = « Dimanche, trois heures, au kiosque. Comme d'habitude. » > Dimanche, trois heures. J'ai très bien entendu. Au kiosque. Oui. On joue quoi ? « Comme d'habitude » ? Je ne connais pas ce morceau. / Dites à Félix que je jouerai en si bémol. Il ne sait pas ce que c'est. Moi, si. Ça n'a jamais rien changé. < En si bémol. Très bien. Je ne sais pas ce que c'est. Je jouerai ce que je joue. Ça tombera dedans. Ça tombe toujours dedans.
+w Vous m'avez dit une chose, et une autre à quelqu'un d'autre. Deux airs à la fois. Je sais ce que ça donne, sire. Je le fais tous les jours. C'est un vacarme.
+tr Tout le monde sait que je n'ai qu'un air. Les gamins chantent derrière moi. « Au clair de la lune. » Avec les paroles. Je ne peux plus tricher.
+cf Personne n'a reconnu mon air. Hier, un monsieur m'a demandé « la même, mais en jazz ». J'ai joué la même. Il a dit : « Quel swing. » Merci, sire.
+sr Un secret ? Attendez. Je m'assois. Si je reste debout, je l'accompagne aux grelots, et tout le monde se retourne.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous avez sonné juste. J'ai l'oreille, quand même. Pas pour la musique. Pour les gens.
+av Vous le dites d'un coup. Sans roulement de tambour. C'est sobre. J'admire. Je ne sais pas faire.
+fl « Vous valez un orchestre entier. » > En volume, oui. En répertoire, on en reparlera. Mais merci. Je le prends en volume.
+tq « Et pour dormir, vous gardez les grelots ? » > Un seul. À l'orteil. Si je me lève la nuit, ma femme le sait. Elle dit que c'est rassurant.
+d Au revoir ! Je m'en vais ! Vous l'entendrez ! / Allez, sire. Marchez en mesure. Un, deux. Un, deux. Voilà. / Je vous laisse. Si vous me cherchez, tendez l'oreille. Si vous ne me cherchez pas, pareil.
+o barnabe On reprend au refrain, Barnabé ? / Au jardin ? Non, non, Félix. On reste au kiosque.

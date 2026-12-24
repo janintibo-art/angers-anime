@@ -86,8 +86,8 @@ servent toujours à tout le reste, et le joystick à faire quelques pas autour d
 
 ## Les gens, et ce dont ils se souviennent
 
-Cinquante-trois habitants ont un nom, un caractère, des goûts, des amis et une mémoire. Tout se passe dans le jeu, sans
-connexion et sans service extérieur.
+Cent cinq habitants ont un nom, un caractère, des goûts, des amis et une mémoire : des commerçants, des gens des marges,
+des gens de tous les jours, des excentriques. Tout se passe dans le jeu, sans connexion et sans service extérieur.
 
 - Une tête par personne (`scripts/cerveau.gd`) : ce qu'elle pense du roi, ce qu'elle sait de lui, ce qu'il lui a répondu,
   offert ou fait. On devient connaissance, ami, puis « frère d'armes » ; on se fâche, et l'on se fait pardonner.
@@ -98,7 +98,13 @@ connexion et sans service extérieur.
   l'habit du roi, les nouvelles et les souvenirs. Une réplique dite ne revient jamais ; quand tout est dit, il reste un geste.
 - On les croise dans la rue (`scripts/habitants.gd`), chacun dans son quartier et à ses heures. Deux qui se connaissent
   s'arrêtent parfois pour bavarder, et le roi les entend en passant.
-- Les 3 768 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
+- Certains ont leur place à eux (ligne « poste » de leur fiche) : le commerçant devant une vraie devanture de son métier,
+  Momo dans sa baraque à frites, Mado dans son kiosque, Léandre devant sa tente. Treize tiennent boutique dans la rue :
+  on achète en leur parlant, et ils sont sur la carte du livre (`scripts/coins.gd`, `donnees/survie.json`).
+- Au port de la Fontenelle, à Mûrs-Érigné, Franky et Pierre pêchent. Pierre a perdu son slip de rechange : le roi le
+  repêche, d'un seul bouton, et gagne une canne. Ensuite, on pêche partout où l'eau est à portée de lancer
+  (`scripts/peche.gd`, `donnees/peche.json`). Le livre du roi tient le carnet de pêche, page « Quêtes ».
+- Les 7 484 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
   vérifie qu'aucune n'est écrite deux fois. Le mode d'emploi est dans `outils/gens/LISEZ_MOI.txt`.
 - Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
   revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.
@@ -365,6 +371,7 @@ scripts/histoire.gd    quêtes, dialogues, touche E ; textes dans donnees/histoi
 scripts/cerveau.gd     la mémoire d'un habitant ; scripts/rumeur.gd : ce que la ville se raconte (donnees/causeries.json)
 scripts/causerie.gd    une conversation, composée au fil des réponses ; scripts/habitants.gd : qui l'on croise, et où
 scripts/repliques.gd   tirer une phrase sans jamais redire la même ; textes des habitants dans donnees/gens.json
+scripts/coins.gd       le décor de ceux qui ont leur place : port, tente, baraque à frites, kiosque ; scripts/peche.gd : la pêche à la ligne
 scripts/survie.gd      faim, énergie, bourse, sac, boutiques ; réglages dans donnees/survie.json
 scripts/larcin.gd      vols et fouille des voitures ; scripts/equipement.gd : épée et katana
 scripts/guet.gd        la police : rondes, poursuite, cachettes, arrestation
@@ -427,7 +434,8 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
-                       règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), soirées (--logis-seuls),
+                       règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), pêche et boutiques des rues
+                       (--peche-seule), soirées (--logis-seuls),
                        squats (--squats-seuls), dessous (--dessous-seul), ardoisières (--fonds-seuls), casque (--casque-seul ;
                        --casque ajouté à un autre essai le joue dans un faux casque), promenade et trésors
                        (--promenade-seule : un faux GPS et de fausses secousses), musique et bruits (--sons-seuls) ; outils/exporter.sh

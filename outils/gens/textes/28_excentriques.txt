@@ -1,0 +1,408 @@
+# Suite des excentriques : le temps, le silence, l'air, la file, la loi et le cochon.
+
+@ulysse | Ulysse Demain | Ulysse | le voyageur du temps en combinaison argentée | H
+voix M1 0.96 1.08
+lieux gare:150 strasbourg:150 lafayette:140
+heures tout
+traits bavard 8 rancune 2 coeur 6 mefiance 4 humour 7
+aime gps autoradio onigiri limonade
+deteste gazette livre poeme
+bio Dit venir de l'an deux mille cent vingt-six. Combinaison en papier d'aluminium, montre à trois aiguilles de trop. Attend la correspondance.
+lien reparateur 2 le réparateur de téléphones, il refuse de réparer sa machine à voyager
+lien chef_gare 4 le chef de gare, il lui demande chaque jour un billet pour hier
+1 Enfin ! Un collègue ! Vous avez raté votre époque, vous aussi ? Ça se voit tout de suite. La tenue. On n'est jamais habillé pour la bonne année.
+? Donnez-moi vos coordonnées temporelles. Vous êtes un roi d'époque, un figurant, ou un naufragé ?
+- roi +2 « Un roi. René d'Anjou. Quinzième siècle. » > Quinzième ! Cinq cents ans de dérive ! Collègue, vous me battez. Vous avez pris quoi ? Un vortex ? Une faille ? Une potion ? Les potions, c'est très instable.
+- acteur +0 « Un figurant. Un comédien. » > Un figurant. Ah. Vous êtes d'ici, alors. De maintenant. Pardon. J'ai cru. C'est le casque. Il fait très voyageur.
+- perdu +1 « Un naufragé. » > Naufragé ! Moi aussi. On est échoués sur la même plage. Elle s'appelle « aujourd'hui ». Ce n'est pas terrible, mais il y a des frites.
+n Ulysse Demain. Chrononaute. Parti de deux mille cent vingt-six, un mardi. Arrivé ici par erreur de correspondance. J'attends le prochain passage.
+r roi Collègue ! Votre potion. J'ai réfléchi. C'est du voyage par voie orale. Très ancien. Chez nous, on ne fait plus. Vous avez eu des vertiges ?
+r acteur Le figurant. Vous êtes sûr d'être d'ici ? Vous dites « messire » aux pigeons. Personne d'ici ne fait ça. Je vous garde à l'œil.
+r perdu Mon naufragé. Toujours sur la plage ? Moi aussi. La marée ne remonte pas. J'ai regardé les horaires.
+b Salutations. Quel jour sommes-nous ? Non, ne dites rien. Je veux garder la surprise. / Ah, collègue. Rien de neuf dans le passé ? / Bonjour. Ou bonsoir. Chez moi, on dit « bon instant ». C'est plus sûr.
+a Collègue ! J'ai du nouveau. Ma montre a bougé. La septième aiguille. Elle indique… un jeudi. C'est toujours un jeudi. / Sire ! Venez voir ma machine. C'est un caddie, avec un grille-pain. Ne riez pas. C'est le grille-pain qui est important.
+x Je vous efface de ma ligne temporelle. C'est très simple : je ne vous regarde plus.
+e Comment est-ce, en deux mille cent vingt-six ? > Pareil. Mais en plus lisse. Les trottoirs avancent tout seuls. Les gens restent dessus, immobiles. On ne sait plus marcher. / Il y a toujours le château. Les dix-sept tours. On a essayé d'en ajouter une, en verre. Elle n'a pas tenu. Le schiste a gagné. # D'après lui, dans cent ans, les trottoirs avancent tout seuls, et le château a toujours dix-sept tours.
+e Qu'est-ce qui vous étonne, ici ? > Vous payez avec du papier. Vous ouvrez les portes avec les mains. Et vous mangez des choses qui ont eu une forme. Des carottes. Avec le bout. / Et tout le monde regarde une petite vitre. Chez nous aussi. Mais on l'a dans l'œil. On ne voit pas la différence, remarquez. # S'étonne qu'on ouvre les portes avec les mains, et qu'on mange « des choses qui ont eu une forme ».
+e Comment marche votre machine ? > Un caddie. Un grille-pain. Onze piles plates. Et de l'élan. Il faut descendre la rue de la gare, très vite, en poussant. / Au moment où le pain saute, on saute aussi. J'ai sauté quarante fois. J'ai eu quarante tartines. Elle marche, mais elle n'est pas réglée. # Sa machine : un caddie, un grille-pain et de l'élan. Quarante essais, quarante tartines.
+e! Vous venez vraiment de si loin ? > … Non. Je viens de jeudi prochain. Une semaine. C'est tout ce que j'ai réussi. Et je ne peux pas rentrer : jeudi recule chaque fois que j'approche. / Il ne s'y passe rien, en plus. Il pleut un peu. J'achète du pain. J'ai dit deux mille cent vingt-six, parce que « jeudi », ça n'impressionne personne. # Ne vient pas de deux mille cent vingt-six, mais de jeudi prochain : une semaine, c'est tout ce qu'il a réussi. ~ ne vient pas du futur lointain, mais seulement de jeudi prochain.
+?2 Entre voyageurs. Si la correspondance arrivait là, tout de suite, vous repartiriez ?
+- oui +1 « Oui. On m'attend, là-bas. » > On vous attend. Vous avez de la chance. Moi, jeudi, personne. Enfin, la boulangère. Mais elle attend tout le monde.
+- non +2 « Non. J'ai des gens, ici, à présent. » > Des gens. Ici. … Oui. C'est le piège, avec le présent. On s'attache. On dit « je repars demain », et on connaît le prénom du boulanger.
+- sais +1 « Je ne sais plus. » > Vous ne savez plus. C'est le mal du voyageur, ça. Au bout d'un moment, on n'est plus de nulle part. On est d'entre deux. Asseyez-vous. On est deux.
+r oui Vous qui repartiriez. J'ai guetté la correspondance, pour vous. Voie trois. Rien. Un train pour Saumur. Un monsieur l'a regardé partir.
+r non « J'ai des gens, ici. » J'y ai pensé. J'ai compté les miens. Le réparateur. Le chef de gare. Vous. Trois. Ça commence à faire une époque.
+r sais Vous ne saviez plus. Moi non plus, depuis. Je me suis demandé si jeudi me manquait. Pas tellement. Ne le répétez pas.
+v reparateur Monsieur Samir répare tout, sauf ma machine. Il dit : « Ulysse, c'est un grille-pain. » Je sais ! C'est le principe ! Il n'écoute pas.
+v chef_gare Monsieur Retard est le seul à me prendre au sérieux. Je demande un billet pour hier. Il cherche. Vraiment. Dans le gros livre. Puis il s'excuse. Longuement.
+s reparateur C'est Monsieur Samir. Il me l'a dit en me rendant mon grille-pain. Nettoyé. Il fonctionne trop bien, maintenant. Il ne fait plus que des tartines.
+s chef_gare C'est le chef de gare. Il l'a annoncé au micro. Avec ses excuses. Je n'ai pas tout saisi, il y avait un écho d'excuses.
+f chute Vous êtes tombé d'un toit ? Chute libre ! Vous avez senti le temps ralentir ? Non ? Dommage. C'est là qu'on peut bifurquer. Il faut y penser avant.
+f malaise Vous avez eu un malaise. C'est le décalage. Cinq cents ans dans les jambes, forcément. Mangez du sucre. Et ne regardez pas les horloges.
+f evasion Le Guet vous a poursuivi ? À pied ? Dans le présent ? Pauvres gens. Vous, vous avez cinq siècles d'avance sur eux. Enfin, de retard. Ça revient au même.
+f papiers Ils vous ont fait des papiers ! Avec une date de naissance ? Laquelle ? Ils ont osé en mettre une ? Moi, j'ai mis « à venir ». Ils ont refusé le dossier.
+f theatre Vous avez joué au théâtre. Votre propre rôle. C'est un paradoxe, ça, collègue. Si vous jouez mal, vous cessez d'exister. Faites attention.
+f sommet Vous êtes monté en haut du château. On voit loin ? On voit jeudi ? Non. Pardon. Je demandais comme ça.
+g+ Pour moi ? Un objet d'époque ! Authentique ! Vous vous rendez compte de ce que ça vaudra chez moi ? Rien, d'ailleurs. Mais je le garderai. Merci, collègue.
+g= Merci. Je le mets dans la machine. À côté du grille-pain. S'il saute avec moi, tant mieux.
+g- Non. Je ne peux pas emporter ça. Ça créerait un paradoxe. Ou une odeur.
+gm Votre cadeau est dans le caddie. Il a fait quarante sauts avec moi. Il n'a pas bougé d'une seconde. Comme moi.
+t Vous avez abîmé quelque chose, collègue. Et ça, même en remontant le temps, je ne peux pas le réparer.
+p Bon. On remet les pendules à l'heure. C'est une expression de chez vous. Elle est très jolie. On efface.
+h lunettes Des lunettes teintées ! Très bien. Pour les éclairs du saut. Vous êtes mieux équipé que moi, je saute à l'œil nu.
+m nuit La nuit, je regarde les étoiles. Elles sont en retard aussi. Leur lumière a mille ans. On est entre gens décalés.
+m pluie Il pleut. Comme jeudi. Je veux dire… comme en deux mille cent vingt-six. Il y pleut beaucoup. Paraît-il.
+z ticket Tenez. Un ticket de tram. Il est valable demain. Ne me demandez pas comment je l'ai eu. Utilisez-le aujourd'hui, ça passera.
+z2 Encore un ticket. Il est de la semaine prochaine. Jeudi. J'en ai plein. De jeudi, j'ai tout ce qu'on veut.
+c chef_gare Si vous voyez le chef de gare, demandez-lui si le train pour jeudi dernier est annoncé. Il comprendra. C'est notre plaisanterie. = « Le train pour jeudi dernier est-il annoncé ? » > Jeudi dernier. Voyons. Je regarde. Pardon, c'est long. Je suis désolé. Non. Il a été supprimé. Je m'en excuse. / Dites à Monsieur Ulysse qu'il y a un train pour Saumur. Ce n'est pas jeudi, mais c'est joli. Et que je suis désolé. Pour le temps. Dans les deux sens. < Il a cherché. Il cherche toujours. Vous voyez ? C'est pour ça que je reste, au fond. À mon époque, personne ne cherchait pour moi.
+w Vous m'avez donné une version, et une autre à quelqu'un d'ici. Deux lignes temporelles. Collègue, c'est comme ça qu'on se croise soi-même. C'est très gênant.
+tr Tout le monde sait que je viens de jeudi. On me dit : « Il fait quel temps, la semaine prochaine ? » On rit. Je réponds. J'ai raison. Ça ne les calme pas.
+cf Personne ne sait, pour jeudi. On me demande toujours des nouvelles de deux mille cent vingt-six. J'invente. Merci, collègue.
+sr Un secret ? Attendez. Je regarde ma montre. … Non, ça va. On n'est pas écoutés avant mardi.
+ni Ce n'était pas vous ? Je vous crois. De toute façon, je le saurai jeudi. Enfin… je le savais.
+av Vous avouez maintenant. Tout de suite. Sans attendre que le temps s'en charge. C'est du courage. Le temps finit par tout dire, mais il traîne.
+fl « Vous êtes en avance sur nous tous. » > D'une semaine, collègue. D'une… de cent ans. Bien sûr. De cent ans.
+tq « Et les numéros du loto, vous les avez ? » > Ceux de jeudi, oui. Je ne les joue pas. Ce serait malhonnête. Et j'ai perdu le papier.
+d Bon instant, collègue. / Je vous laisse. Je vais tenter un saut. Reculez. Si le pain saute, ne le ramassez pas. / Au revoir. Ou à tout à l'heure. Ou à il y a longtemps. Je ne sais jamais.
+o chef_gare Un billet pour hier, je vous prie. / Je regarde, Monsieur Ulysse. Je suis navré d'avance.
+
+@eusebe | Eusèbe Bocal | Eusèbe | le monsieur aux bocaux de silence | H
+voix M3+M5 1.22 0.92
+lieux cathedrale:150 saint_aubin:150 mairie:140
+heures jour
+traits bavard 3 rancune 2 coeur 8 mefiance 4 humour 6
+aime livre poeme bouquet eau
+deteste sifflet_pigeons triangle autoradio
+bio Récolte des silences, en bocaux, avec étiquette et date. En vend quelques-uns. Parle peu, pour ne pas gâcher la marchandise.
+lien clotilde 7 la bibliothécaire qui parle tout bas, son meilleur gisement
+lien silvere 6 un mime bavard, il lui a offert son plus beau bocal
+1 Doucement. Vous venez de traverser un silence. Il était presque mûr. Ce n'est pas grave. Il en reviendra un, vers quatre heures.
+? Parlez bas. Qui êtes-vous ? Un roi, un comédien, ou quelqu'un de perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi. Vous avez connu les silences d'avant. Sans moteur. Sans rien. Ne me les racontez pas. Je serais trop malheureux.
+- acteur +1 « Un comédien. » > Un comédien. Vous connaissez le silence d'avant le rideau. Deux secondes. Celui-là, je n'ai jamais pu l'avoir. Il est gardé.
+- perdu +2 « Quelqu'un de perdu. » > Perdu. Alors vous connaissez le meilleur. Le silence de celui qui ne sait plus où aller. Il est très pur. Ne bougez pas. J'ouvre un bocal.
+n Eusèbe Bocal. Je récolte les silences. Celui d'une église, le mardi. Celui d'après une bêtise. Celui de la neige. Je les mets en bocaux. Je note la date.
+r roi Sire. J'ai pensé à vos silences d'avant. J'ai cherché. Il en reste un, dans une cave, sous la cité. Il a six cents ans. Je n'ai pas osé l'ouvrir.
+r acteur Le comédien. J'ai essayé, pour le rideau. On m'a sorti. J'avais un bocal. Ils ont cru à autre chose.
+r perdu Vous étiez perdu. Le bocal de ce jour-là, je l'ai gardé. Il est très beau. Je ne le vendrai pas.
+b Chut. Bonjour. / Ah, vous. Marchez sur les joints du pavé, voulez-vous ? Le fer, sur la pierre, ça me gâche la rue jusqu'au coin. / Bonjour. Attendez. … Voilà. C'en était un petit. Je l'ai eu.
+a Sire. Asseyez-vous. Ne dites rien. … Voilà. Celui-là, on l'a fait à deux. Je mets nos deux noms sur l'étiquette. / Mon ami. J'en ai un pour vous. « Silence d'un roi qui se repose. » Je l'ai pris hier, pendant que vous dormiez sur le banc. Il est magnifique.
+x Je referme. Vous n'aurez plus rien de moi. Pas même du bruit.
+e Comment récolte-t-on un silence ? > On attend. On ne le cherche pas. Si on le cherche, il s'en va. On s'assoit, bocal ouvert, sur les genoux. / Quand il vient, on le sent. Les épaules descendent. Alors on visse. Doucement. Le couvercle ne doit pas grincer. J'en ai perdu de superbes, pour un couvercle. # Récolte les silences assis, un bocal ouvert sur les genoux : « quand il vient, les épaules descendent ».
+e Quels sont les plus rares ? > Celui d'une cour d'école, en août. Celui d'un repas de famille, juste après la phrase qu'il ne fallait pas dire. / Et le plus rare : deux personnes qui se taisent ensemble, sans gêne. J'en ai trois, en vingt ans. Ils sont au fond de l'armoire. # Le silence le plus rare : deux personnes qui se taisent ensemble, sans gêne. Il en a trois.
+e Qui vous achète cela ? > Des gens fatigués. Une dame qui a quatre enfants. Un monsieur qui habite au-dessus d'un bar. Ils ouvrent le bocal, chez eux. Ils écoutent. / Ça dure une minute. Ils disent que ça marche. Je crois que c'est le geste. On ouvre un bocal, on se tait pour écouter. Le silence, c'est eux qui le font. # Ses clients ouvrent le bocal et se taisent pour écouter : « le silence, c'est eux qui le font ».
+e! Et vous, lequel est votre préféré ? > … Aucun. Je ne les entends pas. J'ai un sifflement. Dans les deux oreilles. Jour et nuit. Depuis trente ans. Une note, très haute, qui ne s'arrête jamais. / Je n'ai jamais entendu le silence. Alors je le mets en bocal, pour les autres. Ils me disent que c'est très beau. Je les crois sur parole. # N'a jamais entendu le silence : un sifflement dans les oreilles, depuis trente ans. Le récolte pour les autres. ~ n'entend pas ses propres silences, à cause d'un sifflement dans les oreilles.
+?2 Dites-moi tout bas. Le plus beau silence de votre vie, c'était lequel ?
+- bataille +1 « Après une bataille. Quand plus rien ne bouge. » > Celui-là. Oui. On m'en a parlé. Je ne le récolte pas. Il y a des silences qu'il faut laisser où ils sont.
+- jardin +2 « Dans mon jardin, à l'aube, avant les oiseaux. » > Avant les oiseaux. Il dure une minute, pas plus. C'est le meilleur de la journée. Vous étiez un connaisseur, sire.
+- jeanne +2 « Auprès de Jeanne. On ne disait rien. C'était tout. » > … C'est le plus rare. Deux personnes, sans gêne. Vous l'avez eu. Vous n'avez pas besoin de mes bocaux.
+r bataille Votre silence d'après la bataille. Je n'ai pas dormi. Je suis allé m'asseoir au bord de la Maine. J'ai laissé le bocal fermé. Par respect.
+r jardin Votre jardin, à l'aube. J'y suis allé, au jardin du Mail. Cinq heures. J'ai attendu les oiseaux. Je l'ai eu. Je crois. On m'a dit que oui.
+r jeanne Votre silence à deux. J'ai écrit une étiquette. « Le roi et Jeanne. » Le bocal est vide. C'est le seul que je garde vide exprès.
+v clotilde Mademoiselle Murmure. Sa bibliothèque est le plus beau gisement de la ville. Elle parle si bas que ses phrases, je les mettrais en bocal. Je… non. Rien.
+v silvere Silvère ne se tait jamais. Pour un mime. Je lui ai offert mon plus beau silence. Il ne l'ouvre pas. Il a peur. Je comprends. Moi aussi, à sa façon.
+s clotilde C'est Mademoiselle Murmure. Elle me l'a soufflé. J'ai dû lire sur ses lèvres. Je lis très bien sur ses lèvres.
+s silvere C'est Silvère. Il me l'a chuchoté en mimant autre chose. Il faut choisir, avec lui : regarder ou écouter.
+f theatre Vous avez joué au Grand Théâtre. Alors vous l'avez eu. Le silence d'avant le rideau. Comment est-il ? Dites-moi. Lentement.
+f coup Vous avez frappé quelqu'un. Après un coup, il y a un silence. Très court. Très mauvais. Je ne le ramasse jamais. Il tourne dans le bocal.
+f malaise Vous êtes tombé dans la rue. Les gens se sont tus, autour. Deux secondes. J'étais là. Pardon. J'ai rebouché sans rien prendre.
+f sommet Vous êtes monté tout en haut. Là-haut, il doit y en avoir de très grands. Des silences de vent. Vous m'en rapporteriez un ? J'ai un bocal à large col.
+f grimpe Vous grimpez aux murs, la nuit. Le fer contre la pierre. Tout le quartier l'entend. Vous me coûtez six bocaux par semaine, sire.
+f prison On vous a enfermé une nuit. Le silence d'une cellule, on dit qu'il est épais. Vous l'avez trouvé comment ? Non. Ne répondez pas tout de suite.
+g+ Pour moi ? … Vous voyez, là, je ne sais pas quoi dire. C'est un très bon silence. Merci. Je le mets en bocal. Celui-là, je le garde.
+g= Merci. Je le range dans l'armoire. Rayon du bas. Là où il ne fait pas de bruit.
+g- Il fait du bruit. Même posé. Je l'entends. Non, je ne l'entends pas. Mais je le sais.
+gm Votre cadeau est dans l'armoire, entre « neige, un dimanche » et « couloir d'hôpital, la nuit ». Il est bien entouré.
+t Il y a un silence entre nous, sire. Un mauvais. De ceux que je ne ramasse pas.
+p Bien. Celui-ci est meilleur. Vous sentez ? Les épaules. Voilà. On le garde.
+h nez_rouge Un nez rouge. Ça ne fait pas de bruit, au moins ? Ils en font, parfois. Un petit cri. Ne l'écrasez pas près de moi.
+m nuit La nuit, c'est la saison. Entre trois et quatre heures. La ville se retourne dans son lit. Je sors avec douze bocaux.
+m pluie La pluie couvre tout. On ne récolte rien. Mais après. Juste après. Quand la dernière goutte est tombée. Celui-là, il vaut de l'or.
+z soin Tenez. « Sieste, un jeudi d'été. » Ouvrez. Respirez. Ne dites rien. … Voilà. Vous avez repris des couleurs. Je vous l'offre.
+z2 Encore fatigué. Tenez. « Fin de repas, tout le monde a trop mangé. » Il est lourd, celui-là. Il fait dormir.
+c clotilde Si vous allez à la bibliothèque, déposez ceci sur le bureau de Mademoiselle Murmure. Un bocal. Ne dites pas de qui. Elle saura. = « On m'a chargé de déposer ce bocal. Sans dire de qui. » > Un bocal. Avec une étiquette. « Bibliothèque, mardi, onze heures. » C'est… c'est mon silence. C'est le mien. / Il me l'a rendu. Personne ne m'avait jamais rien rendu d'aussi beau. Dites-lui… Non. Ne lui dites rien. Il comprendra mieux. < Elle n'a rien dit ? Rien du tout ? … Alors c'est oui. Chez elle, rien, c'est beaucoup. Merci, sire. Je ne trouve pas mes mots. Tant mieux.
+w Vous m'avez dit une chose, et une autre à quelqu'un d'autre. Deux bruits pour un seul fait. Je n'aime pas le bruit, sire. Celui-là moins que les autres.
+tr Tout le monde sait, pour mes oreilles. Les clients rapportent les bocaux. « Vous ne savez pas ce qu'il y a dedans. » C'est vrai. Je faisais confiance.
+cf Personne ne sait, pour le sifflement. Les gens ouvrent mes bocaux et ferment les yeux. Vous vous êtes tu. C'est le plus beau, celui-là.
+sr Un secret. Dites. Puis taisons-nous dessus. Un secret, ça se conserve comme le reste : couvercle vissé, à l'abri de la lumière.
+ni Ce n'était pas vous. Bien. Je n'ajoute rien. Il y a des silences qui valent un oui.
+av Vous le dites. Puis vous vous taisez. C'est exactement ce qu'il fallait faire. Dans cet ordre.
+fl « Vous êtes l'homme le plus paisible d'Angers. » > On le dit. Si l'on savait le vacarme que c'est, là-dedans. Mais merci. C'est gentil. Chut.
+tq « Et si j'éternue dans un bocal ? » > Je le vendrai quand même. « Silence, avec roi. » Plus cher.
+d Chut. Au revoir. / Allez. Marchez sur les joints. Merci. / Je vous laisse. Il en vient un. Je le sens. Ne respirez pas trop fort en partant.
+o clotilde Mademoiselle. Je peux m'asseoir près des dictionnaires ? / Bien sûr, Monsieur Eusèbe. C'est là qu'on se tait le mieux.
+
+@zephirine | Zéphirine Bonair | Zéphirine | la dame aux conserves d'air | F
+voix F4 1.00 0.92
+lieux roche:150 murs:160 erigne:160
+heures jour
+traits bavard 8 rancune 2 coeur 6 mefiance 3 humour 8
+aime conserve_air pomme eau panier_dimanche
+deteste autoradio canette frites
+bio Vend de l'air frais en conserve, au pied de la Roche de Mûrs. Plusieurs crus. Garanti sans additif, sans arôme, et sans rien.
+lien felicie 4 la grimpeuse au casque bleu, elle lui rapporte de l'air du sommet
+lien balthazar 3 le monsieur Météo, elle met en boîte l'air qu'il annonce
+1 Approchez ! Air frais de la Roche ! Cueilli ce matin ! Vous, là-dedans, vous devez manquer d'air. Ça se voit. Vous êtes tout confiné.
+? Je conseille selon le client. Vous êtes quoi ? Un roi, un artiste, ou un monsieur perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi ! Alors il vous faut le grand cru. « Air de la Roche, côté Louet, six heures du matin. » Un air noble. Un air qui a de la tenue.
+- acteur +1 « Un artiste. » > Un artiste ! Vous, c'est le souffle. J'ai un « vent de coulisse ». Non, je plaisante. J'ai un « air d'avant l'orage ». Très dramatique.
+- perdu +2 « Un monsieur perdu. » > Perdu. Tenez. Celui-là, je vous l'offre. « Air de chez soi. » Je ne sais pas d'où il vient. Mais tout le monde le reconnaît.
+n Zéphirine Bonair. Conserverie d'air. Maison fondée par moi, un mardi. Quarante crus. Vous riez ? Tout le monde rit. Et tout le monde repart avec une boîte.
+r roi Sire ! Votre grand cru. Je vous en ai gardé une boîte. Millésime de jeudi. Il y avait une petite brume. C'est un jeudi exceptionnel.
+r acteur Mon artiste ! J'ai reçu de « l'air d'entracte ». Il sent un peu le velours. Je ne sais pas comment il est arrivé là.
+r perdu Mon monsieur perdu. Vous l'avez ouverte, la boîte ? Alors ? Ça sentait quoi ? … Vous voyez. Tout le monde dit pareil.
+b Bonjour ! Respirez. Voilà. C'est gratuit, ici. C'est en boîte que c'est payant. / Ah, sire. Vous avez l'air moins confiné. Vous avez aéré ? / Bonjour ! Nouvel arrivage. « Air de sous-bois, après la pluie. » Il part vite.
+a Sire ! Mon meilleur client. Goûtez-moi ça. Fermez les yeux. Ouvrez la boîte. … Alors ? C'est le Louet, à l'aube. Vous avez senti le héron ? / Mon roi. Je lance une cuvée spéciale. « Air du roi René. » Il me faut juste que vous respiriez à côté de la boîte.
+x La boutique est fermée. Respirez ailleurs.
+e Comment met-on de l'air en boîte ? > Vite. On se lève tôt. On tient la boîte ouverte, bras tendu. On ne respire pas, pour ne pas le salir. On referme d'un coup. / Il faut le bon geste. Si on referme trop lentement, c'est de l'air de tout à l'heure. Ça ne vaut rien. # Met l'air en boîte bras tendu, sans respirer, et referme d'un coup.
+e Quels sont vos meilleurs crus ? > « Roche de Mûrs, vent d'ouest. » « Bord du Louet, brume. » « Vigne, fin septembre. » Celui-là sent le raisin. C'est mon plus cher. / Et j'ai un « air de dimanche ». Il n'a rien de spécial. Mais on le reconnaît. Il est plus lent. # Ses meilleurs crus : « Roche de Mûrs, vent d'ouest », « vigne, fin septembre », et « air de dimanche ».
+e Qui achète une boîte vide ? > Elle n'est pas vide ! Bon. Les gens de la ville. Ceux qui ont une fenêtre sur cour. Ils l'ouvrent le soir. Ils respirent un grand coup. / Une dame m'a écrit. Elle garde la boîte fermée, sur la télé. Elle dit que ça lui suffit, de savoir qu'il y a la Roche dedans. # Une cliente garde sa boîte fermée, sur la télé : ça lui suffit, de savoir qu'il y a la Roche dedans.
+e! Vous montez là-haut tous les matins ? > … Jamais. J'ai le vertige. Sur un tabouret. La Roche, je la regarde d'en bas. Je remplis mes boîtes sur le parking. / C'est le même air ! Il descend, c'est connu. Mais j'écris « sommet » sur l'étiquette. Félicie m'en rapporte une vraie boîte, parfois. Je la garde. # N'est jamais montée sur la Roche : elle a le vertige, et remplit ses boîtes sur le parking. ~ a le vertige, et remplit ses boîtes d'air sur le parking, en bas de la Roche.
+?2 Dites-moi, pour ma cuvée royale. L'air de votre temps, il sentait quoi ?
+- fumee +1 « La fumée de bois. Partout. Toujours. » > La fumée de bois. Ça se vendrait. « Air d'autrefois, feu de cheminée. » Je vais brûler une bûche à côté des boîtes. C'est de l'artisanat.
+- jardin +2 « Les roses de mon jardin, et les œillets. » > Des roses et des œillets. Vous étiez un homme de nez, sire. Ça, je ne peux pas le mettre en boîte. Il me faudrait votre jardin.
+- crottin +1 « Le cheval. Honnêtement, le cheval. » > Ha ! Enfin un client honnête. « Air de cour de château, authentique. » Je ne suis pas sûre que ça parte. Mais j'en ferai trois boîtes, pour l'histoire.
+r fumee Votre fumée de bois. J'ai fait la cuvée. Elle sent le saucisson. Je ne sais pas pourquoi. Elle se vend très bien.
+r jardin Vos roses et vos œillets. J'ai essayé, dans un jardin de Mûrs. Une abeille est entrée dans la boîte. Je l'ai relâchée. Elle est partie fâchée.
+r crottin Votre air de cheval. Trois boîtes. Toutes vendues. À un monsieur de la ville. Il dit que ça lui rappelle sa grand-mère. Je n'ai pas posé de question.
+v felicie Félicie grimpe là-haut comme on monte un escalier. Elle me rapporte une boîte du sommet. « Tiens, du vrai. » Elle sait. Elle ne dit rien. C'est une amie.
+v balthazar Monsieur Zénith annonce le temps. Je prépare mes étiquettes d'après lui. « Air de grand soleil. » Il pleut. Je barre. J'ai beaucoup d'étiquettes barrées.
+s felicie C'est Félicie. Elle me l'a crié d'en haut. Avec l'écho. Je l'ai eu trois fois, c'est donc très sûr.
+s balthazar C'est Monsieur Zénith. Donc c'est peut-être le contraire. Mais il l'a dit avec assurance.
+f sommet Vous êtes monté tout en haut ! De la Roche ? Vous avez respiré, là-haut ? C'était comment ? Racontez. Lentement. Je prends des notes pour les étiquettes.
+f grimpe Vous grimpez. Avec tout ce fer. Sans avoir peur. Moi, je… J'admire. Voilà. J'admire, et je change de sujet.
+f chute Vous êtes tombé de haut. Vous voyez ! Vous voyez que c'est dangereux ! Je le dis toujours. Enfin, je le dirais, si on me demandait de monter.
+f malaise Vous avez eu un malaise ? C'est le manque d'air. Vous êtes en boîte, mon pauvre. Une boîte en fer, comme les miennes. Il faut vous ouvrir de temps en temps.
+f peche Vous pêchez au port ? Alors vous connaissez l'air du Louet. Le matin. Il a un petit goût de vase et de menthe. C'est mon cru numéro quatre.
+f poubelle Vous fouillez les poubelles ? Si vous trouvez des boîtes de conserve, je les prends. Propres. Je rince, je remplis, j'étiquette. Rien ne se perd.
+g+ Pour moi ? Oh ! De l'air, on ne m'en offre jamais. Ah, ce n'est pas de l'air. C'est mieux. Enfin, c'est autre chose. Merci, sire !
+g= Merci. Je le mets sur l'étal. Entre deux crus. Ça fera de l'animation.
+g- Ça sent. Je ne sais pas quoi, mais ça sent. Je ne peux pas garder ça près de mes boîtes, ça déteint.
+gm Votre cadeau est sur mon étal. Les clients demandent si c'est à vendre. Je dis non. C'est de la collection privée.
+t Vous m'avez coupé le souffle, sire. Et pas dans le bon sens.
+p Allez. On ouvre les fenêtres. Un grand courant d'air, et il n'y paraît plus.
+h bob Un bob ! Vous revenez du port. Vous sentez le Louet. Ne bougez pas. … Voilà. J'en ai pris une boîte. « Air de roi pêcheur. »
+m soleil Grand soleil. L'air est sec. Il se conserve mal, il craque dans la boîte. Je fais des demi-portions.
+m pluie Après la pluie, c'est le meilleur. L'air est lavé. Je sors toutes mes boîtes. J'en fais quarante en une heure.
+z soin Respirez ça. « Roche de Mûrs, six heures. » D'un coup. … Voilà. Vous reprenez du brillant. C'est offert par la maison.
+z2 Encore pâle ? Tenez. « Vent d'ouest. » Il décoiffe. Enfin, vous, il vous dépoussière.
+c felicie Si vous voyez Félicie, dites-lui que je n'ai plus de « sommet ». Elle comprendra. Je ne peux pas vous en dire plus. = « Zéphirine n'a plus de sommet. » > Plus de sommet. D'accord. Je lui en monte… je lui en descends une, demain matin. Une vraie. / Dites-lui aussi qu'un jour, je l'emmène. Encordée. Les yeux fermés, si elle veut. On ouvrira la boîte là-haut. < Encordée. Les yeux fermés. … Elle ferait ça ? Dites-lui que j'y pense. D'en bas. J'y pense très fort, d'en bas.
+w Vous m'avez dit une chose, et une autre plus loin. Ça fait un courant d'air, sire. Et un courant d'air, on finit toujours par s'enrhumer.
+tr Tout le monde sait, pour le parking. On a écrit sur mon étal : « Air de bitume. » Félicie a effacé. Mais les gens demandent : « Il vient d'où, celui-là ? »
+cf Personne ne sait, pour le parking. Mes étiquettes disent toujours « sommet ». Vous êtes hermétique, sire. C'est ma meilleure note.
+sr Un secret ? Dites-le dans la boîte. Je referme. Voilà. Il est au frais. Il se garde dix ans.
+ni Ce n'était pas vous ? Bon. Je vous crois. Vous n'avez pas l'air vicié.
+av Vous le dites. C'est de l'air pur, ça. Sans rien dedans. Ça fait du bien.
+fl « Vous vendez ce que la ville a de meilleur. » > Je le vends parce qu'elle l'a oublié, sire. Il est là, partout, gratuit. Personne n'y goûte. Alors je mets un couvercle.
+tq « Et si j'ouvre la boîte sous l'eau ? » > Ça fait une bulle. Une seule. Très chère.
+d Au revoir ! Et respirez ! C'est encore gratuit ! / Allez, sire. Aérez-vous. Ouvrez la visière en marchant. / Bonne route ! Si vous montez là-haut, pensez à moi. Fort. Je le sentirai peut-être descendre.
+o felicie Il est comment, là-haut, ce matin ? / Vif. Tu devrais venir voir, Zéphirine. Je te tiens.
+
+@patricia | Patricia Tourniquet | Patricia | la dame au pliant, dans la file | F
+voix F2 1.14 1.02
+lieux mairie:150 saint_aubin:150 foch:150
+heures jour
+traits bavard 6 rancune 2 coeur 8 mefiance 3 humour 7
+aime cafe livre sandwich pomme
+deteste gps de20 sifflet_pigeons
+bio Fait la queue. Pour les autres, contre une pièce, et pour elle, par plaisir. Pliant, thermos, mots croisés. N'est jamais pressée.
+lien tampon 6 la dame du guichet, elles s'estiment : l'une attend, l'autre fait attendre
+lien margaux 4 une étudiante en droit, elle lui garde sa place à la bibliothèque
+1 Bonjour. La queue, c'est derrière moi. Il n'y a personne devant ? Non. C'est moi qui la commence. Il en faut toujours un. Prenez place, je vous en prie.
+? On a le temps, dans une file. Dites-moi. Vous êtes un roi, un comédien, ou quelqu'un de perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi. Vous n'avez jamais fait la queue, alors. Jamais. Mon pauvre monsieur. Vous ne savez pas ce que vous avez manqué.
+- acteur +1 « Un comédien. » > Un comédien. Vous, on fait la queue pour vous voir. C'est une belle file, celle du théâtre. Bien habillée. Elle sent le parfum et la pluie.
+- perdu +2 « Quelqu'un de perdu. » > Perdu. Mettez-vous derrière moi. Dans une file, on n'est jamais perdu. On sait où est le devant, on sait où est le derrière. C'est déjà énorme.
+n Patricia Tourniquet. J'attends. C'est mon métier et mon repos. On me paie pour tenir une place. La mairie, la poste, le médecin. Je tiens, et je rends.
+r roi Sire. Alors, cette première queue ? Vous avez essayé ? À la boulangerie ? Onze minutes ? C'est un bon début. Vous avez regardé les nuques ?
+r acteur Le comédien. J'ai fait la queue pour votre théâtre. Quarante minutes, sous l'auvent. Je ne suis pas entrée. Mais la file était excellente.
+r perdu Vous étiez perdu. Vous avez trouvé une file ? Laquelle ? Celle du tram ? Ah, c'est une petite, mais elle est nerveuse. Elle forme le caractère.
+b Bonjour. Vous êtes après moi. / Ah, sire. Je vous ai gardé une place. Devant moi. Non, derrière. Je garde toujours derrière. / Bonjour. Asseyez-vous sur le pliant, je me lève. On alterne. C'est le secret des longues files.
+a Sire. Prenez mon thermos. Si. Dans une file, on partage. Vous me raconterez un siège. Un long. J'adore les attentes d'autrefois. / Mon roi. Venez. J'ai trouvé une file superbe. Personne ne sait pourquoi elle est là. On est déjà douze.
+x Vous m'avez doublée. Il n'y a rien de pire.
+e Qu'aimez-vous, dans une file ? > Tout. On ne doit rien à personne. On n'est pas en retard, puisqu'on attend. On regarde les nuques. On apprend beaucoup, par les nuques. / Et on avance. Un tout petit peu. Sans rien faire. C'est le seul endroit de la vie où l'on avance sans effort. # Aime les files : on y avance « sans effort », et on y apprend beaucoup par les nuques.
+e Quelle fut votre plus longue attente ? > Onze heures. Devant la préfecture. Pour un monsieur qui voulait un papier. Il pleuvait. On était deux cents. / Vers la sixième heure, on chantait. Une dame a partagé un gâteau. À la fin, on s'est échangé nos adresses. On se revoit tous les ans. Dans une file. # Sa plus longue attente : onze heures, deux cents personnes, un gâteau. Ils se revoient tous les ans.
+e Que pensez-vous de Madame Tampon ? > C'est une artiste. Elle refuse comme personne. Lentement. On la voit lever le tampon. On retient son souffle. Elle le repose. / « Il manque un justificatif. » Et toute la file fait « oh ». C'est du grand spectacle. Je reviens le lendemain, rien que pour elle. # Admire Madame Tampon : « elle refuse comme personne », et toute la file fait « oh ».
+e! Et au bout de la file, vous demandez quoi ? > … Rien. Je n'y vais jamais. Au dernier moment, je laisse ma place. « Passez, je vous en prie. » Je ne sais pas ce qu'il y a, au guichet. / Arriver, ça ne m'intéresse pas. Après, il n'y a plus rien à attendre. Quarante ans de files, et je n'ai jamais vu Madame Tampon de face. Seulement de profil. # N'est jamais arrivée au bout d'une file : au dernier moment, elle laisse toujours sa place. ~ n'est jamais allée jusqu'au guichet : elle laisse sa place au dernier moment.
+?2 Une question de patience. Vous avez attendu cinq cents ans. Le plus dur, c'était quoi ?
+- debut +1 « Le début. On croit que cela va être court. » > Le début. Oui. C'est toujours le pire. On regarde sa montre. Après une heure, on la range. Après deux, on est heureux.
+- fin +2 « La fin. Quand on voit la porte, et qu'on a peur. » > … La porte. Vous aussi. On la voit, et on se dit : et après ? Vous êtes le premier à me comprendre, sire.
+- rien +1 « Rien. Je dormais. » > Vous dormiez. Dans une file, c'est permis. Le voisin vous réveille. Vous, personne ne vous a réveillé pendant cinq siècles. Ils ont été corrects.
+r debut Votre début difficile. Je l'ai dit à un jeune qui soufflait derrière moi. « Rangez votre montre. » Il a souri vers la quarantième minute.
+r fin « On voit la porte, et on a peur. » J'y ai pensé. Hier, j'étais deuxième. Deuxième, sire. J'ai tenu une minute de plus que d'habitude.
+r rien Vous qui dormiez. J'ai essayé, sur le pliant. Je me suis réveillée quatrième. On m'avait portée. Avec le pliant. Les gens sont bien.
+v tampon Madame Tampon et moi, on ne s'est jamais parlé. Elle me voit dans la file, tous les jours. Elle sait que je n'arriverai pas. Un signe du menton. Ça suffit.
+v margaux La petite Margaux révise le droit. Je lui tiens sa place à la bibliothèque. Elle me lit ses articles. Je n'y comprends rien. C'est très reposant.
+s tampon C'est Madame Tampon. Elle l'a dit au guichet. C'est remonté jusqu'à moi, de bouche en bouche. Onze personnes. Il a pu se déformer un peu.
+s margaux C'est Margaux. Elle me l'a récité. Avec le numéro de l'article. Je ne l'ai pas retenu, mais il y en avait un.
+f papiers Vous avez eu vos papiers ! Au guichet ! Vous y êtes allé ! Vous avez vu Madame Tampon de face ? Elle est comment ? Non. Ne me dites rien.
+f fraude Vous prenez le tram sans ticket. Sire. Il y a une file, au distributeur. Elle est très bien. Sept minutes. Vous vous privez.
+f impot Vous levez l'impôt dans la rue ? Faites-leur faire la queue. Je vous assure. Les gens paient beaucoup mieux quand ils ont attendu.
+f prison Ils vous ont gardé une nuit. Il y avait de l'attente ? Un banc ? Un numéro ? Non ? C'est mal organisé. On devrait toujours avoir un numéro.
+f aumone Vous faites la manche. Vous attendez, donc. Sans bouger. Toute la journée. Sire, vous êtes des nôtres. Il vous manque juste une file derrière.
+f malaise Vous êtes tombé dans la rue. Les gens ont fait cercle. Un cercle ! Pas une file ! On ne voit rien, dans un cercle. J'ai remis de l'ordre.
+g+ Pour moi ? Je n'ai même pas attendu ! C'est la première fois qu'une chose m'arrive sans file. Je suis toute retournée. Merci, sire.
+g= Merci. Je le mets dans mon sac, avec le thermos. Il patientera avec moi.
+g- Oh. Non. Il faudrait que je le porte. Et dans une file, on a déjà les jambes qui portent.
+gm Votre cadeau est dans mon sac. Il a fait quatre-vingts files avec moi. Il ne s'est jamais plaint.
+t Vous m'avez doublée, sire. Dans le cœur. Ça ne se fait pas.
+p Bon. Reprenez votre place. Derrière moi. On n'en parle plus. Avancez d'un pas. Voilà.
+h bob Un bob ! Pour la pluie ? Très bien. Dans une file, on ne tient pas de parapluie : on éborgne le voisin. Vous avez l'esprit de file.
+m pluie Il pleut. Les files raccourcissent. Les amateurs s'en vont. Il reste les vrais. On se regarde. On se connaît.
+m matin Le matin, avant l'ouverture, c'est la plus belle heure. La file est fraîche. Personne n'a encore soupiré.
+z temoin Le Guet vous cherchait. Je leur ai dit de prendre un numéro. Ils sont derrière une dame qui a onze formulaires. Vous avez la journée.
+z2 Encore eux ? Je les ai remis en bout de file. Ils avaient quitté leur place. C'est la règle : qui part, recommence.
+c tampon Si vous allez au guichet, ne dites rien à Madame Tampon. Rien. Posez juste ceci. Un mot croisé. Fini. Elle comprendra. = « On m'a chargé de poser ceci. Un mot croisé, terminé. » > Un mot croisé. Terminé. Au stylo. C'est Patricia. Elle le fait dans la file. Onze horizontal : « attente ». Elle a souligné. / Dites-lui que le guichet ferme à cinq heures, mais que je reste jusqu'à six. Le jeudi. Si un jour elle veut arriver. < Jusqu'à six heures. Le jeudi. Pour moi. … Je ne sais pas, sire. J'ai peur de la porte. Mais c'est la première fois qu'elle m'attend, elle. Ça change tout.
+w Vous m'avez dit une chose, et une autre à quelqu'un d'autre. Vous avez fait deux files à la fois, sire. On n'arrive au bout d'aucune, comme ça.
+tr Tout le monde sait que je n'arrive jamais. Les gens me poussent. « Allez, Patricia, c'est à vous ! » Hier, j'étais devant le guichet. J'ai fermé les yeux.
+cf Personne ne sait. On me laisse céder ma place. On me dit : « Que vous êtes aimable. » Vous avez tenu votre rang, sire. Merci.
+sr Un secret ? On a le temps. Dites. Dans une file, tout ce qui se dit reste entre la nuque de devant et celle de derrière.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous n'avez pas la tête de quelqu'un qui passe devant. Enfin, le casque.
+av Vous le dites à votre tour. Sans passer devant les autres. C'est élégant.
+fl « Vous avez la patience d'une sainte. » > D'une gourmande, sire. Je n'attends pas, je savoure.
+tq « Et aux toilettes, vous cédez aussi ? » > Non. Là, j'arrive. Il y a des files qu'on ne fait pas pour le plaisir.
+d Au revoir, sire. Ne courez pas. On n'arrive jamais plus vite. / Je vous laisse, ça avance. D'un demi-pas. C'est grisant. / À demain. Même file. Je vous garde la place derrière.
+o margaux Récitez-moi un article, ma petite. Un long. / Lequel ? Celui sur les files ? Il n'existe pas, Patricia. Il faudrait l'écrire.
+
+@civisme | Capitaine Civisme | le Capitaine | le justicier à la cape fluo | H
+voix M1+M3 0.98 1.04
+lieux ralliement:160 lafayette:160 mairie:150
+heures jour
+traits bavard 9 rancune 4 coeur 6 mefiance 7 humour 4
+aime sifflet_pigeons triangle eau livre
+deteste guignolet canette katana
+bio Justicier bénévole. Cape en gilet fluo, masque de plongée, sifflet. Fait traverser les gens, qu'ils le veuillent ou non.
+lien sifflet -1 la Brigadière du Guet, elle lui reproche un « exercice illégal du sifflet »
+lien ziggy -3 un jeune à crête, son chien n'a pas de laisse réglementaire
+lien georgette -3 une grand-mère à caddie, elle roule trop vite sur le trottoir
+lien enzo -4 un garçon à planche, il refuse de rouler au pas
+1 Halte, citoyen ! Vous marchez à gauche. La gauche, c'est pour ceux qui montent. Vous descendez. … Bon. Pour cette fois. Je suis le Capitaine Civisme.
+? Déclinez votre identité, citoyen. Roi, comédien, ou personne égarée sur la voie publique ?
+- roi +2 « Roi. René d'Anjou. » > Un roi ! Une autorité ! Enfin ! Sire, cette ville a besoin d'ordre. Les gens jettent leurs papiers. Ils traversent en biais. Je suis seul. Aidez-moi.
+- acteur +0 « Comédien. » > Comédien. Avez-vous une autorisation d'occuper la voie publique ? Non ? Je ne verbalise pas. Je n'ai pas le droit. Mais je note. J'ai un carnet.
+- perdu +1 « Personne égarée. » > Égaré ! Ne bougez plus. Je vous prends en charge. C'est ma mission. Suivez ma cape. On traverse. Dans les clous. Regardez comme c'est beau, des clous.
+n Capitaine Civisme. Défenseur du passage piéton, ami de la poubelle jaune, terreur du mégot. Mon vrai nom ne vous regarde pas. C'est Jean-Claude.
+r roi Sire ! Votre Capitaine au rapport. Onze papiers ramassés. Trois personnes traversées. Une vieille dame m'a résisté. Elle a un caddie. Je crois qu'il est armé.
+r acteur Le comédien. Je vous ai à l'œil. Vous avez déclamé près d'une sortie d'école. C'était trop fort. J'ai mesuré. À l'oreille, mais j'ai mesuré.
+r perdu Mon égaré. Vous retraversez tout seul, maintenant ? Dans les clous ? Bien. Très bien. Je suis fier. Ne le dites à personne, ça me déconcentre.
+b Halte ! Ah, c'est vous. Circulez. Je veux dire : bonjour. / Citoyen. Votre lacet. Non, vous n'avez pas de lacet. Votre… éperon. Attention à votre éperon. / Bonjour, sire. Rien à signaler. Si. Tout. Mais je garde mon calme.
+a Sire ! Mon seul allié. Tenez le sifflet. Quand je dis « trois », vous sifflez. On va faire traverser tout le monde. Même ceux qui restent. / Mon roi. J'ai une idée. Vous, à ce carrefour. Moi, à l'autre. À nous deux, on tient la ville. Enfin, deux carrefours.
+x Citoyen, je vous retire mon estime. Elle était consignée, je la reprends.
+e Pourquoi cette cape ? > Parce qu'on ne respecte pas un monsieur en imperméable. J'ai essayé. « Monsieur, votre papier. » On me riait au nez. / Avec la cape, on rit aussi. Mais on ramasse. C'est tout ce que je demande. Qu'on rie, et qu'on ramasse. # Porte une cape parce qu'avec elle, « on rit aussi, mais on ramasse ».
+e Quel est votre pire ennemi ? > Le chewing-gum. Sur le pavé. Il y en a quarante mille, rien que place du Ralliement. Je les ai comptés. Un par un. Il m'a fallu un été. / Et la trottinette couchée en travers. Je les relève toutes. Elles retombent. Je crois qu'elles le font exprès. # Son pire ennemi : le chewing-gum sur le pavé. Il les a comptés, un par un, tout un été.
+e Les gens vous remercient-ils ? > Jamais. Une fois. Une petite fille. Je lui avais rendu son doudou, tombé de la poussette. Elle a dit : « Merci, monsieur le super-héros. » / Je suis rentré chez moi. Je me suis assis. Je n'ai pas enlevé la cape de la soirée. # Une petite fille lui a dit un jour : « Merci, monsieur le super-héros. » Il n'a pas enlevé sa cape de la soirée.
+e! Et vous, vous ne fautez jamais ? > … La nuit. Quand il n'y a personne. Je traverse hors des clous. En biais. Lentement. Au rouge. C'est plus fort que moi. J'ai le cœur qui bat. / Après, je me mets une amende. Je la paie. J'ai un carnet à souches. Quarante-sept amendes cette année. Je suis mon pire délinquant. # Traverse hors des clous, la nuit, quand il n'y a personne. Se met ensuite une amende, et la paie. ~ traverse au rouge, la nuit, en cachette, et se met lui-même des amendes.
+?2 Sire, une question de gouvernement. Comment fait-on respecter une règle ?
+- exemple +2 « En la respectant soi-même, le premier. » > Soi-même. Le premier. … Oui. Bien sûr. Soi-même. Toujours. Même la nuit. Excusez-moi, sire, j'ai une poussière dans le masque.
+- amende +1 « Par l'amende. Cela rentre vite. » > L'amende ! Voilà ! Je n'en ai pas le droit. J'en donne des fausses. Sur du papier rose. Les gens les encadrent. Ce n'est pas le but.
+- explique +1 « En l'expliquant. Longuement, s'il le faut. » > J'explique ! Je ne fais que ça ! Quarante minutes sur le tri du verre, hier, à un monsieur. Il a fini par trier. Je crois qu'il voulait partir.
+r exemple « Soi-même, le premier. » Je n'en ai pas dormi, sire. J'ai… j'ai fait attention, cette nuit. Je suis resté dans les clous. C'était long. C'était très long.
+r amende Vos amendes. J'en ai imprimé de nouvelles. Avec votre profil dessus. Elles ont plus d'allure. Les gens les collectionnent encore plus.
+r explique Votre explication longue. J'ai tenu une heure dix, sur le compost. La dame s'est assise. Elle a pris des notes. Ou elle faisait ses courses, je ne sais pas.
+v sifflet La Brigadière dit que je fais de « l'exercice illégal du sifflet ». Elle m'en a pris trois. J'en ai onze. Elle le sait. Au fond, elle me laisse faire.
+v ziggy Le jeune à la crête. Son chien n'a pas de laisse. Il a une ficelle. Une ficelle, citoyen ! J'ai offert une laisse. Le chien l'a mangée. Avec application.
+v georgette La dame au caddie. Elle dépasse les vélos. Sur le trottoir. J'ai voulu la contrôler. Elle a accéléré. Une grand-mère n'accélère pas, sire. C'est louche.
+v enzo Le garçon à la planche. Je lui dis : « Au pas ! » Il répond : « Ça existe pas. » Il a raison, techniquement. C'est ce qui m'empêche de dormir.
+s sifflet C'est la Brigadière. Elle l'a dit en service. C'est donc officiel. Moi, je ne suis qu'officieux. Mais je l'ai entendu.
+s ziggy C'est le jeune à la crête. Il le disait à son chien. Sans laisse. Je note les deux faits.
+s georgette C'est la dame au caddie. Elle me l'a lancé en me doublant. Je n'ai eu que la fin. Elle était déjà loin.
+s enzo C'est le garçon à la planche. Il l'a crié en tombant. Les enfants disent la vérité en tombant.
+f vol Sire. Vous auriez pris une épée. Dans un commerce. Sans payer. Dites-moi que c'est faux. Je n'ai pas le droit de vous arrêter. Mais rendez-la.
+f voiture Vous ouvrez des voitures. Pas les vôtres. Sire ! Vous étiez mon modèle ! J'avais votre statue sur mon carnet ! … Je la laisse. Mais je la barre un peu.
+f fraude Vous voyagez sans ticket. Sire. Un ticket, c'est un contrat avec la cité. Tenez. J'en ai. Je les achète pour les distribuer. Personne n'en veut.
+f coup Vous avez frappé un citoyen. Je devrais vous siffler. Je vous siffle. … Voilà. C'est fait. C'était un petit coup de sifflet, mais il est au dossier.
+f ecorcheurs Vous avez mis en fuite les voyous de la nuit ! Sire ! Sans cape ! Sans sifflet ! Apprenez-moi. Je n'ose pas y aller. J'y vais le jour, quand ils dorment.
+f impot Vous percevez l'impôt à la main ? Avez-vous un reçu ? Un carnet à souches ? Je vous prête le mien. Il faut une trace, sire. Toujours.
+f grimpe Vous escaladez les façades. Il n'y a pas de passage piéton vertical, sire. C'est un vide dans le règlement. Je vais écrire à la mairie.
+g+ Pour moi ? Un citoyen qui donne ? Sans y être obligé ? Sire. C'est… c'est pour ça que je fais ce métier. Ce n'est pas un métier. Mais c'est pour ça.
+g= Merci, citoyen. Je le consigne. Objet reçu, tel jour, telle heure. Tamponné.
+g- Je ne peux pas accepter. Cela ressemblerait à de la corruption. Je suis incorruptible. Bénévole, mais incorruptible.
+gm Votre présent est dans mon quartier général. C'est ma cuisine. Il est sur le frigo, à côté de mes sifflets.
+t Citoyen. Vous avez commis une incivilité. Contre moi. Je n'ai pas de formulaire pour ça. C'est bien le problème.
+p Bon. L'infraction est effacée. Vous repartez avec tous vos points. Ne me décevez plus, je n'ai que vous.
+h pancarte « Roi disponible. » Avez-vous une autorisation d'affichage ? Non ? … Laissez-la. C'est bien écrit. Sans faute. C'est déjà rare.
+m nuit La nuit, je patrouille. Il n'y a personne. Personne pour voir si… pour voir. Voilà. Bonne nuit, citoyen.
+m pluie Il pleut. Les gens courent, traversent n'importe où. C'est le chaos. Je siffle, on ne m'entend pas. La pluie est contre le civisme.
+z ticket Tenez. Un ticket. Un citoyen ne fraude pas. Je l'ai payé de ma poche. C'est une amende à l'envers. C'est ma préférée.
+z2 Encore un ticket. Prenez. Et compostez-le. J'aime entendre le petit bruit. C'est le bruit de la cité qui fonctionne.
+c sifflet Si vous voyez la Brigadière, remettez-lui mon rapport. Quarante pages. Les chewing-gums du Ralliement, classés par couleur. = « Le rapport du Capitaine. Quarante pages. Les chewing-gums, par couleur. » > Quarante pages. Par couleur. Il a compté les roses à part ? Bien sûr qu'il a compté les roses à part. / Dites-lui que c'est lu. Et que je lui rends un sifflet. Un seul. Le petit. Qu'il le mérite. < Elle me rend un sifflet ! Le petit ! C'est celui de mes débuts. Sire, je crois que c'est une médaille. Elle ne le dira jamais. Mais c'en est une.
+w Citoyen. Vous m'avez déclaré une chose, et une autre à un tiers. Fausse déclaration. Double. J'ai les deux dans mon carnet. Elles se regardent.
+tr Toute la ville sait que je traverse au rouge, la nuit. On me siffle. Moi. Les enfants font « halte, citoyen ! ». J'ai rangé la cape. Elle pèse trop.
+cf Personne ne sait, pour mes nuits. Je patrouille la tête haute. Enfin, le jour. Vous êtes un citoyen exemplaire, sire. Vous.
+sr Un secret ? Je suis tenu au secret. Par moi-même. C'est très strict. J'ai signé.
+ni Vous niez. Je consigne : « Le citoyen nie. » Je mets un point d'interrogation. Petit. Par loyauté.
+av Des aveux ! Spontanés ! Sire, si tout le monde faisait comme vous, je pourrais prendre des vacances. Je n'en ai jamais pris.
+fl « Cette ville ne vous mérite pas. » > Non. Enfin, si. Elle me mérite. C'est moi qui ne la… Peu importe. Merci, sire. Ça fait du bien.
+tq « Capitaine : et vos collants, ils sont réglementaires ? » > Ce sont des caleçons longs. Thermiques. Et ils ne regardent personne.
+d Circulez, citoyen. C'est un au revoir. / Bonne route, sire. Sur le trottoir de droite. Merci. / Je vous laisse. Un papier vient de tomber, là-bas. Je l'ai entendu.
+o sifflet Brigadière ! J'ai repéré un stationnement gênant ! / C'est mon véhicule, Capitaine. Rendez-moi ce sifflet.
+
+@berengere | Bérengère de la Glandée | Madame Bérengère | la dame au cochon en laisse | F
+voix F5 1.06 1.04
+lieux lices:150 ralliement:160 cathedrale:150
+heures jour
+traits bavard 6 rancune 5 coeur 7 mefiance 4 humour 6
+aime pomme pissenlit rose quignon
+deteste rillettes sandwich katana
+bio Promène en laisse un cochon rose, Rillaud, qu'elle vouvoie. Lui apprend les bonnes manières. Il en a plus qu'elle.
+lien epicier -3 l'épicier, il porte le même nom que son cochon et se retourne quand elle appelle
+lien boucher -4 le boucher, elle s'arrête exprès devant sa vitrine pour que le cochon voie
+lien bertille -1 une dame qui promène un chou, le cochon le trouve à son goût
+1 Rillaud, dites bonjour. … Il a dit bonjour. C'était le petit bruit. Bérengère de la Glandée. Et voici Rillaud. Ne le caressez pas, il choisit.
+? Rillaud veut savoir à qui il a affaire. Roi, comédien, ou monsieur perdu ?
+- roi +1 « Un roi. René d'Anjou. » > Un roi. Rillaud, tenez-vous droit. Il a du sang noble, vous savez. Son grand-père a eu un prix. À un comice. Vivant.
+- acteur +1 « Un comédien. » > Un comédien. Rillaud adore le théâtre. On nous a fait sortir, une fois. Il avait ri au mauvais moment. Il avait raison.
+- perdu +2 « Un monsieur perdu. » > Perdu. Suivez Rillaud. Il a un flair. Il retrouve tout. Surtout les truffes et les boulangeries. Mais vous finirez bien quelque part.
+n Bérengère de la Glandée. Je promène Rillaud deux fois par jour. Il est propre, poli, il sait s'asseoir. Je n'en dirais pas autant de mes neveux.
+r roi Sire. Rillaud vous a reconnu. Il a remué la queue. En tire-bouchon, mais dans votre sens. C'est un grand honneur, il ne le fait pas pour le maire.
+r acteur Le comédien. Rillaud a répété votre scène. Enfin, il a grogné au bon endroit. Il a le sens du public.
+r perdu Vous êtes moins perdu. Rillaud vous a senti arriver de loin. Il dit que vous sentez la pierre et la pluie. Chez lui, c'est gentil.
+b Bonjour. Rillaud, on ne renifle pas les éperons. / Ah, sire. Rillaud vous salue. Moi aussi, mais lui d'abord. / Bonjour. Parlez doucement, il digère. C'est son heure.
+a Sire. Tenez la laisse. Si, si. Il ne la donne à personne. Vous êtes le premier. Ne tirez pas, c'est lui qui mène. / Mon roi. Rillaud vous a gardé un gland. Il l'a porté tout le matin. Prenez-le. Ne le mangez pas devant lui, c'est tout.
+x Rillaud ne veut plus vous voir. Et je me range toujours à son avis.
+e Pourquoi un cochon ? > Parce qu'un chien obéit, sire. C'est gênant, quelqu'un qui obéit. Rillaud, lui, réfléchit. Je dis « assis ». Il pèse le pour et le contre. / Parfois il s'assoit. Parfois non. Et quand il s'assoit, c'est qu'il est d'accord. On vit entre égaux. # A choisi un cochon parce qu'un chien obéit : Rillaud, lui, « pèse le pour et le contre ».
+e Pourquoi s'appelle-t-il Rillaud ? > Il s'appelait Rillaud bien avant que je connaisse l'épicier. C'est un hasard. L'épicier ne veut pas le croire. / Quand je crie « Rillaud, au pied ! », place du Ralliement, ils se retournent tous les deux. Je ne vous dirai pas lequel arrive le premier. # Son cochon porte le nom de l'épicier, « par hasard ». Quand elle appelle, les deux se retournent.
+e Que faites-vous devant la boucherie ? > De l'éducation. Je montre la vitrine à Rillaud. Je lui dis : « Voilà ce qui arrive quand on ne s'essuie pas les pieds. » / Il s'essuie les pieds, depuis. Monsieur Lardon dit que je le nargue. Je ne nargue pas. J'instruis. # S'arrête devant la boucherie « pour instruire » Rillaud : il s'essuie les pieds, depuis.
+e! Et vous, vous ne mangez plus de porc ? > … Le soir. Rideaux tirés. Quand Rillaud dort. Une tranche. De jambon. Fine. Je la mange debout, dans le noir, vite. / Il a senti, une fois. Il a levé la tête. J'ai dit : « C'est du fromage. » Il m'a crue. Ou il a fait semblant. Il est plus élégant que moi. # Mange une tranche de jambon en cachette, le soir, quand son cochon dort. ~ mange du jambon en cachette, la nuit, pendant que son cochon dort.
+?2 Rillaud a une question. Il n'ose pas. De votre temps, les cochons, on les traitait comment ?
+- libres +2 « Ils couraient libres dans les rues. » > Libres ! Dans les rues ! Rillaud, vous entendez ? Vos ancêtres avaient la ville. Il se redresse. Regardez-le. Il a pris dix centimètres.
+- foret +1 « On les menait au bois, manger les glands. » > La glandée ! C'est mon nom, sire ! Mes aïeux menaient les cochons au bois. Voilà. On n'échappe pas à son sang.
+- table +0 « À table, madame. Rôtis. » > … Rillaud, n'écoutez pas. Mettez vos pattes sur vos oreilles. Il ne peut pas. Sire, vous auriez pu mentir. On ment, devant les enfants.
+r libres « Libres dans les rues. » Rillaud ne veut plus de laisse. Je la tiens encore, pour la forme. Il le sait. On fait semblant tous les deux.
+r foret Votre glandée. Je l'ai emmené sous un chêne, au bord de l'eau. Il a pleuré. Enfin, il a mangé pendant une heure. Chez lui, c'est pareil.
+r table Vos rôtis. Rillaud vous a pardonné. Moi, pas tout à fait. Il est meilleur que moi, je vous l'ai déjà dit.
+v epicier Monsieur Rillaud croit que je me moque. Je ne me moque pas. Mon cochon avait ce nom d'abord. Qu'il en change, lui. Il n'a qu'à s'appeler Dupont.
+v boucher Monsieur Lardon. Avec un nom pareil. Il aiguise ses couteaux quand on passe. Rillaud le regarde dans les yeux. Il n'a jamais baissé le groin.
+v bertille La dame au chou. Elle croit que Rillaud veut manger son Brutus. Il le veut. Mais il se retient. C'est ça, l'éducation.
+s epicier C'est l'épicier. Il l'a dit en se retournant. Je n'appelais pas lui, j'appelais l'autre.
+s boucher C'est le boucher. Il l'a dit en coupant. Je n'ai pas tout entendu, il coupait fort.
+s bertille C'est la dame au chou. Elle le disait à son légume. Parler à un chou, franchement. Rillaud en a rougi.
+f poubelle Vous fouillez les poubelles. Rillaud aussi. Je le lui interdis. Il me regarde, il vous regarde. Je n'ai plus d'argument, sire. Merci bien.
+f aumone Vous tendez la main dans la rue. Rillaud a voulu vous donner son gland. Je l'ai retenu. Il boude. Il a le cœur plus large que le mien.
+f coup Vous avez frappé quelqu'un. Rillaud a tout vu. Il n'a rien dit, mais il a mangé sans plaisir. Chez lui, c'est une condamnation.
+f ecorcheurs Vous avez chassé les voyous de la nuit. Rillaud en a mordu un, une fois. Au mollet. Il a recraché. Il a du goût.
+f peche Vous pêchez, à présent ? Ne montrez pas vos poissons à Rillaud. Il mange de tout. C'est son seul défaut, et c'est le mien.
+f slip On a repêché un slip au port ? Rouge, à pois ? Rillaud en a mangé un, autrefois. Sur un fil à linge. On n'a jamais su à qui.
+f squat Vous logez dans une maison aux planches. Rillaud a habité une cabane, petit. Il en parle encore. Enfin, il soupire en passant devant.
+g+ Pour Rillaud ? Pour moi ? Pour nous deux. Il a reniflé, il a approuvé. Je n'ai rien à ajouter. Merci, sire.
+g= Merci. Rillaud l'a regardé. Il n'a pas d'avis. C'est rare. Je le garde quand même.
+g- Non. Rillaud a tourné le dos. Je ne peux pas prendre ce qu'il refuse, on vit ensemble.
+gm Votre présent est sur la cheminée. Rillaud s'assoit devant, le soir. Il le surveille. Ou il attend qu'il tombe.
+t Vous avez fait de la peine à Rillaud. Il ne mange plus. Lui. Vous mesurez ?
+p Rillaud a repris du pissenlit. Il vous pardonne. Je suis donc bien obligée.
+h nez_rouge Un nez rouge. Rillaud a le même, en rose, et de naissance. Il vous trouve très bien. Vous êtes de la famille.
+m pluie Il pleut. Rillaud adore. La boue, vous comprenez. Je le laisse faire, puis je le lave. Une heure. Il chante dans la baignoire.
+m soleil Grand soleil. Je lui mets de la crème. Sur les oreilles. Les cochons roses, ça brûle. Il déteste. Il se laisse faire.
+z cache Le Guet ? Mettez-vous derrière Rillaud. Accroupi. Il va faire son numéro : il tombe sur le flanc, il couine. Personne ne regarde ailleurs.
+z2 Encore ? Rillaud, le numéro. Il soupire. Il le fait. C'est un professionnel, mais il voudra une pomme.
+c boucher Portez ceci au boucher. Un dessin. C'est Rillaud qui l'a fait, avec le groin, dans la farine. Dites que c'est un portrait de lui. = « De la part du cochon. Un portrait de vous, fait au groin. » > Un portrait. De moi. Fait par un cochon. … C'est ressemblant. La moustache y est. Comment il a fait la moustache ? / Dites à la dame que je l'accroche. Derrière la caisse. Et que jeudi, je baisse le store quand ils passent. Pour la bête. < Il baisse le store ? Pour Rillaud ? … Rillaud, vous avez entendu. On passera quand même. Mais on dira bonjour.
+w Vous m'avez dit blanc, et noir à un autre. Rillaud l'a senti avant moi. Il sent le mensonge. Ça sent le chou, paraît-il.
+tr Tout le quartier sait, pour le jambon. Le boucher m'a fait un clin d'œil. Et Rillaud… Rillaud dort dans l'entrée, maintenant. Il me tourne le dos.
+cf Personne ne sait, pour mes soirs. Rillaud dort tranquille. J'ai arrêté, vous savez. Presque. Merci de vous être tu, sire.
+sr Un secret ? Attendez. Rillaud, allez voir là-bas. Voilà. Dites. Il répète tout, avec ses yeux.
+ni Ce n'était pas vous ? Rillaud vous renifle. … Il ne dit rien. Je vous laisse le bénéfice du groin.
+av Vous l'avouez. Rillaud a hoché la tête. Il respecte ça. Moi, il m'a fallu des années pour lui avouer que je ronfle.
+fl « Vous avez un très beau cochon. » > Dites-le-lui à lui. En face. Voilà. Regardez comme il rosit. Enfin, davantage.
+tq « Il est bien dodu. Vous le gardez pour Noël ? » > Rillaud, bouchez-vous les oreilles. Sire. Pour Noël, il a un pull. Avec des rennes.
+d Au revoir, sire. Rillaud, dites au revoir. C'était le petit bruit. / On rentre, il a sa sieste. Elle est sacrée. / À bientôt. Si Rillaud tire vers vous, je suivrai.
+o bertille Rillaud, admirez moins fort. Pardon, madame, il aime les légumes. / Qu'il les aime de loin ! Brutus, derrière moi.

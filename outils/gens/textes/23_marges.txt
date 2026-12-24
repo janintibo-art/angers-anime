@@ -1,0 +1,406 @@
+# Ceux qui vivent en marge, et qui connaissent la ville mieux que personne. On rit avec eux, jamais d'eux.
+
+@ziggy | Ziggy | Ziggy | le punk à la crête rose | H
+voix M2+M3 1.00 0.92
+lieux ralliement:150 foch:150 gare:130
+heures tout
+traits bavard 6 rancune 3 coeur 9 mefiance 6 humour 8
+aime frites chips sandwich limonade
+deteste lunettes gps gazette
+bio Punk. Vit dehors avec son chien, Patron. C'est le chien qui commande, et il commande bien.
+lien friturier 6 le monsieur des frites, le cornet du soir est « pour le chien »
+lien fernand 6 l'ancien boxeur, il veille sur son coin quand il dort
+lien civisme -3 un type en cape, il veut lui faire ramasser les feuilles mortes
+1 Oh. Patron, regarde. Une boîte de conserve géante, avec un mec dedans. Non, on ne mord pas. On dit bonjour.
+? Sérieux, t'es quoi ? Un vrai roi, un mec déguisé, ou un gars qui a pris le mauvais tram, y a cinq cents ans ?
+- roi +1 « Un vrai roi. René d'Anjou. » > Un roi. Moi, je suis plutôt contre, par principe. Mais t'as pas de trône, pas de palais, et tu parles à un punk. T'es un roi qui s'améliore.
+- acteur +1 « Un homme déguisé. C'est mon métier. » > Respect. Moi aussi, la crête, c'est un costume. Dessous, j'ai une raie sur le côté. Tu le répètes, t'es mort.
+- perdu +2 « Le mauvais tram. Il y a cinq siècles. » > Le mauvais tram. Je connais. Moi, j'ai raté le mien en terminale. Bienvenue dehors, on est bien, y a de l'air.
+n Ziggy. Et lui, c'est Patron. C'est mon chien, mon réveil et mon avocat. Si tu lui plais, tu me plais.
+r roi Alors, ça règne ? Patron a fait pipi au pied de ta statue, hier. C'était pas contre toi. C'était un hommage, à sa façon.
+r acteur Ton costume tient le coup ? Le mien a besoin de laque. Ça coûte un bras. Être rebelle, c'est un budget.
+r perdu T'as retrouvé ton tram ? Non ? Laisse tomber. Ceux qui l'ont pris ont pas l'air plus heureux.
+b Salut, la conserve. Bien dormi ? Sur quel banc ? / Tiens, le roi. Patron t'a senti à deux rues. Tu sens le fer et le croissant. / Yo. Pose-toi. Le trottoir est à tout le monde, c'est le seul truc qui l'est.
+a Mon roi ! Patron remue la queue. Il la remue pour trois personnes dans cette ville, et l'une des trois, c'est moi. / Viens là, majesté. J'ai une demi-frite et un bout de mur au soleil. C'est royal.
+x Patron grogne. Il se trompe jamais sur les gens.
+e Pourquoi l'avoir appelé Patron ? > J'ai jamais voulu de patron. Puis je l'ai trouvé, tout petit, dans un carton. Il m'a regardé. J'ai compris qui décidait. / Il décide quand on se lève, où on va, et qui est sympa. Il a jamais viré personne. C'est le meilleur patron de France. # Son chien s'appelle Patron : c'est lui qui décide, et il n'a jamais viré personne.
+e Comment fait-on, pour dormir dehors ? > Règle un : jamais deux nuits au même endroit, sauf si le voisin est gentil. Règle deux : du carton dessous, pas dessus. Le froid vient du sol. / Règle trois : un chien. Ça chauffe, ça prévient, et ça te trouve beau le matin. Toi, t'as une armure. C'est l'inverse d'un chien. # Trois règles pour dormir dehors : bouger, du carton dessous, et un chien.
+e Que pensez-vous de cette ville ? > Elle est bien, la nuit. Le jour, les gens marchent vite et regardent leurs pieds. La nuit, y a ceux qui bossent, ceux qui dorment pas, et nous. / On se dit bonjour. Tous. Le boulanger de quatre heures, l'infirmière, le mec des frites. C'est ça, la vraie ville. # Préfère la ville de nuit : tous ceux qui ne dorment pas se disent bonjour.
+e! Et avant la rue, vous faisiez quoi ? > … Conservatoire. Violoncelle. Premier prix. Ouais. Ris pas. / J'en ai encore un. Il dort chez Fernand. Des fois, la nuit, je joue dans le parking du bas. Ça résonne. Patron pleure. C'est mon public. # Premier prix de violoncelle au conservatoire. Joue encore, la nuit, dans un parking, pour son chien. ~ a eu un premier prix de violoncelle, et joue la nuit dans un parking.
+?2 Question. T'as tout perdu, d'après ce que tu dis. C'est quoi, le truc que t'as gagné, depuis ?
+- liberte +1 « La liberté. Plus personne ne m'attend. » > Ouais. C'est ce qu'on dit tous, au début. Après, on se trouve un chien, pour que quelqu'un nous attende quand même.
+- gens +2 « Des gens. Je n'en voyais jamais, avant. » > Voilà. T'étais en haut, tu voyais des chapeaux. Maintenant t'es en bas, tu vois des têtes. C'est mieux, les têtes.
+- rien +1 « Rien encore. Je cherche. » > Honnête. Cherche. Mais cherche pas trop haut. Les bons trucs, ils sont à hauteur de trottoir.
+r liberte Alors, ta liberté ? Elle te tient chaud, la nuit ? Non. Je sais. Viens, on partage un carton, ça compte pas comme une chaîne.
+r gens T'avais dit « des gens ». J'ai compté les miens. Sept. Et un chien. Je suis riche, en fait. Dis-le à personne, ils vont me taxer.
+r rien T'as trouvé ? Pas encore ? Regarde par terre. Moi, j'ai trouvé Patron comme ça. Et une fois, un billet de vingt.
+v friturier Momo dit que les frites sont « pour le chien ». Tous les soirs. Patron m'en laisse la moitié. Il sait compter, ce chien.
+v fernand Fernand, tu le vois, tu changes de trottoir. Puis il te parle, et t'as envie de lui confier ton doudou. Il garde mon coin. Et mon violon… mon sac.
+v civisme Capitaine Civisme. Un mec en cape fluo. Il m'a donné un sac pour ramasser les feuilles. J'ai dit que les feuilles, elles étaient chez elles.
+s friturier C'est Momo. À sa baraque, tout se dit. C'est le seul endroit où les gens parlent en attendant.
+s fernand C'est Fernand. Et Fernand, il parle pas pour rien. Quand il dit un truc, c'est que c'est arrivé.
+s civisme C'est le mec en cape. Il le criait dans la rue, pour « informer la population ». La population, c'était moi et un pigeon.
+f aumone Tu fais la manche, il paraît. Bienvenue au club. Conseil de pro : souris pas trop. Les gens donnent à ceux qui ont l'air de pas demander.
+f poubelle Tu fais les poubelles ? Celle derrière la boulangerie, à six heures. Y a du pain d'hier, emballé. La dame le fait exprès, j'en suis sûr.
+f squat T'as ouvert une maison ! Majesté ! T'es des nôtres. Respecte la baraque, répare un truc, dis bonjour aux voisins. C'est ça, la règle.
+f evasion T'as semé les flics en armure. EN ARMURE. Patron a aboyé de joie quand je lui ai raconté. Il aime les histoires qui finissent bien.
+f prison Ils t'ont mis au poste ? Ils t'ont donné un café, au moins ? Demande toujours le café. C'est ton droit, et il est mauvais, mais il est chaud.
+f detrousse Les mecs en noir t'ont dépouillé ? Moi, ils essaient pas. J'ai rien. C'est mon système de sécurité.
+f coup T'as tapé quelqu'un ? Non, majesté. Non. Ici, on tape pas. On se pousse un peu, à la rigueur. Va voir Fernand, il t'expliquera.
+g+ Sérieux ? Pour moi ? Patron, regarde ! On nous a offert un truc ! Merci, majesté. Je le garde. Je garde rien, d'habitude.
+g= Cool. Je le mets dans le sac. Y a de la place, y a rien d'autre.
+g- Euh. Même Patron en veut pas. Et il a mangé une chaussette, une fois.
+gm Ton cadeau, je l'ai toujours. Dans la poche du haut. C'est la poche des trucs que je perds pas.
+t Ce que t'as fait, c'était nul. Patron t'a pas regardé pendant deux jours. Ça veut tout dire.
+p Bon. Patron t'a reniflé la main, ce matin. C'est lui qui pardonne, ici. Moi, je signe en bas.
+h pancarte « Roi disponible. » Ha ! Ça, c'est une pancarte. La mienne dit « Chien philosophe, maître en formation ».
+h casquette Une casquette sur le casque. T'as le style, majesté. Mauvais, mais t'en as un.
+m pluie Quand il pleut, je vais sous les arcades. Patron fait la tête. Il dit rien, mais il la fait.
+m nuit La nuit, on entend la ville respirer. Les camions, les fours, le tram qui rentre. C'est comme un gros chien qui dort.
+z cache Viens. Sous le porche, derrière les poubelles jaunes. Le Guet a jamais regardé là. Patron fait le guet. C'est son métier, c'est dans le nom.
+z2 Encore eux ? Même planque. Bouge pas, respire pas. Avec ta ferraille, essaie de pas éternuer.
+c fernand Tu peux dire à Fernand que Patron tousse ? Il saura quoi faire. Il a un truc, avec du miel. Moi, je sais pas doser. = « Le chien tousse. Il vous demande le remède au miel. » > Patron tousse ? Depuis quand ? / Dites à Ziggy que j'arrive. Avec le miel et la couverture. Et qu'il arrête de dormir près du fleuve, le petit. < « Le petit. » Il m'appelle le petit. J'ai trente-quatre ans et une crête. Bon. Merci, majesté.
+w Eh. Tu m'as dit un truc, et le contraire à un pote. Dans la rue, on a que sa parole. Fais gaffe à la tienne.
+tr Tout le monde sait, pour le violoncelle. Un type m'a lancé une pièce en disant « Jouez-nous du Bach ». J'ai une réputation, majesté. J'avais.
+cf Personne m'a parlé de conservatoire. T'es un coffre. Patron te lèche la main, regarde. C'est une médaille.
+sr Oh. Attends. Patron, bouche-toi les oreilles. Il répète tout aux autres chiens.
+ni C'est pas toi ? OK. Je te crois. Patron grogne pas. C'est mon détecteur.
+av Tu le dis cash. Respect. Y a des rois qui ont perdu la tête pour moins que ça.
+fl « Vous avez plus de noblesse que ma cour. » > Ta cour, elle avait des chiens ? Non ? Ben voilà. C'est ça qui manquait.
+tq « Cette crête, c'est pour capter quoi ? » > Les regards. Pendant qu'ils regardent la crête, ils voient pas que j'ai pas de chaussettes.
+d Salut, majesté. Dors au sec. / Allez. Si t'as faim ce soir, c'est aux frites que ça se passe. / Ciao. Patron dit au revoir. Enfin, il bâille, mais c'est pareil.
+o fernand Fernand, t'as vu mon chien ? / Il est à tes pieds, petit. Comme toujours.
+o friturier Momo, c'est combien, la petite ? / Pour toi, c'est le prix du chien. Le chien ne paie pas.
+
+@leandre | Léandre, dit le Philosophe | Léandre | le monsieur à la tente bleue | H
+voix M1+M3+M5 1.14 0.86
+poste ici -312.87 -124.55 -2.331
+heures tout
+traits bavard 7 rancune 1 coeur 8 mefiance 4 humour 7
+aime livre cafe pain pomme
+deteste gps autoradio chips
+bio Ancien professeur de philosophie. Vit sous une tente bleue, au bord de la Maine. Dit qu'il a enfin le temps de penser.
+lien violette 5 la poétesse, elle lui lit ses vers, il lui rend des questions
+lien aminata 4 l'infirmière, elle vient écouter sa toux, il écoute ses soucis
+1 Entrez. Enfin, restez dehors, il n'y a pas la place. Mais considérez-vous comme entré. C'est l'intention qui fait le salon.
+? Voilà une armure. Dedans, il y a quelqu'un. Première question, la seule qui vaille : qui croyez-vous être ?
+- roi +1 « Le roi René. Je ne le crois pas, je le suis. » > Très bien. Et l'Anjou, il est au courant ? Non, ne répondez pas. Gardez la question, elle tient chaud.
+- acteur +1 « Un comédien. Je joue ce roi. » > Vous jouez un roi. Les rois jouaient les rois, eux aussi. La différence, c'est qu'on vous a prévenu, vous.
+- perdu +2 « Je ne sais plus. Quelqu'un d'égaré. » > « Je ne sais plus. » Monsieur, vous venez de dire la phrase la plus intelligente du quartier. Asseyez-vous sur le seau.
+n Léandre. J'ai enseigné la philosophie trente ans. Maintenant, je la pratique. C'est plus humide, mais on triche moins.
+r roi Alors, sire ? Toujours roi ? Bien. Tenez bon. Moi, je suis toujours professeur, et je n'ai plus de classe non plus.
+r acteur Vous jouez encore le roi. Et quand vous rentrez le soir, qui enlève le costume ? Ah. Vous ne rentrez pas. Moi non plus.
+r perdu Vous ne savez toujours pas ? Parfait. Ne vous pressez pas. Ceux qui savent trop vite se trompent longtemps.
+b Bonjour. Le fleuve coule, je pense, tout est en ordre. / Ah, vous. Prenez le seau, retournez-le, c'est mon meilleur fauteuil. / Bonjour ! Vous arrivez pendant une idée. Attendez. Non. Elle est partie. Ce n'est pas grave, elle reviendra, elle connaît l'adresse.
+a Sire, mon ami. Je vous ai gardé une question. Elle est toute fraîche, je ne l'ai posée à personne. / Entrez dans mon domaine. Trois mètres de berge, et vue sur l'éternité. Enfin, sur le pont.
+x Je réfléchis. Vous êtes exactement ce à quoi je ne veux pas penser.
+e Comment un professeur arrive-t-il sous une tente ? > Par étapes, comme toute démonstration. Un divorce, un loyer, une fierté mal placée. / Un matin, j'ai compris que je n'avais plus rien. Le soir, j'ai compris que je n'avais plus rien à perdre. Ce n'est pas du tout la même chose. # Est arrivé sous sa tente par étapes : un divorce, un loyer, une fierté mal placée.
+e Que vous a appris le fleuve ? > Qu'il passe, et qu'il reste. J'ai lu ça dans dix livres. Il fallait le voir tous les matins pour le croire. / Les canards, eux, n'ont rien lu. Ils l'ont toujours su. C'est vexant, pour un agrégé. # Le fleuve passe, et il reste. Les canards le savaient avant lui.
+e De quoi avez-vous besoin, au juste ? > D'un café le matin, d'un livre l'après-midi, de quelqu'un à qui parler le soir. Le reste, c'est du décor. / J'ai eu le décor. Un salon, une bibliothèque, un canapé. Je ne me souviens pas d'une seule idée sur ce canapé. # Trois besoins : un café, un livre, quelqu'un à qui parler.
+e! N'avez-vous vraiment plus rien, nulle part ? > … J'ai un appartement. Rue Toussaint. Hérité de ma mère. Je n'y habite pas. / J'y loge une famille. Ils croient que le propriétaire est à l'étranger. Je passe devant, je vois la lumière. Ça me suffit. # Possède un appartement rue Toussaint, et y loge une famille sans dire que c'est lui. ~ possède un appartement, et le prête à une famille sans dire que c'est lui.
+?2 Une question pour ce soir. Si l'on vous rendait tout ce que vous avez perdu, que voudriez-vous garder d'aujourd'hui ?
+- liberte +1 « Mes journées. Personne ne me les prend plus. » > Vos journées. On vous les prenait donc. Un roi sans agenda : vous êtes plus riche que vous ne l'étiez.
+- gens +2 « Ceux que j'ai rencontrés ici. » > Vous garderiez des gens. Pas un seul château. Monsieur, vous venez de réussir l'examen. Il n'y a pas de diplôme. Il y a du café.
+- rien +1 « Rien. Je reprendrais tout, et vite. » > Honnête. Vous n'êtes pas un sage, vous êtes un homme qui a froid. C'est une position qui se défend.
+r liberte Vous et vos journées. J'ai regardé la mienne. Elle était longue, et toute à moi. J'ai failli ne rien en faire. C'était délicieux.
+r gens Vous aviez dit : « ceux que j'ai rencontrés ». Je me suis demandé si j'en étais. Ne répondez pas. Je préfère le doute, il est flatteur.
+r rien Vous vouliez tout reprendre. Je comprends. Certains soirs, moi aussi, je reprendrais bien le canapé. Sans les idées. Juste le canapé.
+v violette Violette me lit ses poèmes. Je lui demande ce qu'elle a voulu dire. Elle pleure, et elle dit : « Justement. » C'est une grande poétesse.
+v aminata Mademoiselle Sow passe après sa garde. Elle écoute ma poitrine, j'écoute sa journée. Je ne sais pas lequel soigne l'autre.
+s violette C'est Violette. Elle l'a mis dans un poème. J'ai dû enlever trois métaphores pour retrouver le fait.
+s aminata Mademoiselle Sow me l'a dit en rangeant son stéthoscope. Elle ne ment jamais. Elle n'a pas le temps.
+f aumone Vous demandez l'aumône. Savez-vous que les philosophes grecs en vivaient ? L'un d'eux demandait aux statues. Pour s'habituer aux refus.
+f poubelle On me dit que vous fouillez les poubelles. Moi, j'y ai trouvé trois Platon. Les gens jettent ce qu'ils n'ont pas lu. C'est bon signe pour les livres.
+f impot Vous levez l'impôt dans la rue ? De quel droit ? Non, sincèrement : de quel droit ? C'est une vraie question. J'ai fait un cours là-dessus.
+f squat Vous occupez une maison vide. Une maison vide, c'est une question sans personne pour y répondre. Vous êtes la réponse. Essuyez vos pieds.
+f malaise Vous êtes tombé d'épuisement. Le corps est un argument qu'on ne réfute pas. Mangez. Ensuite, nous penserons.
+f sommet Vous êtes monté au plus haut. Et alors ? D'en haut, voit-on mieux, ou voit-on seulement plus petit ?
+f cadeau Vous donnez à tout le monde. Un don qu'on raconte est-il encore un don ? Ne vous fâchez pas. C'est mon métier, de gâcher les belles choses.
+g+ Pour moi. Voyons. Un objet, donné sans raison, par un roi sans royaume. Je cherche l'erreur. Il n'y en a pas. Merci.
+g= Merci. Je le range dans la tente, côté précieux. C'est le côté gauche. Le droit prend l'eau.
+g- Hmm. Non. Même un stoïcien a ses limites.
+gm Votre cadeau est dans ma tente. Je l'ai posé sur Platon. Ils s'entendent bien.
+t Vous m'avez blessé. J'ai cherché à comprendre pourquoi, c'est mon réflexe. Je n'ai pas trouvé. C'est donc que c'était simplement mal.
+p Oublions. Non : souvenons-nous, mais sans rancune. C'est plus exact, et plus difficile.
+h couronne_galette Une couronne en papier doré, sur un casque. Monsieur, vous venez de résumer la monarchie. Ne changez rien.
+m pluie La pluie tambourine sur la toile. On pense mal, sous la pluie. On pense en rond. Mais on est très bien.
+m soir Le soir, la Maine devient un miroir. On y voit le château à l'envers. Je trouve qu'il est plus juste, comme ça.
+z manger:pomme Tenez, une pomme. Je l'ai cueillie chez quelqu'un qui en a trop. C'est de la philosophie appliquée.
+z2 Encore une pomme. L'arbre dépasse sur la rue. J'ai consulté le code civil : elle est à nous.
+c violette Si vous croisez Violette, dites-lui que j'ai trouvé une rime à « fleuve ». Elle cherche depuis l'automne. = « Léandre a trouvé une rime à fleuve. » > Une rime à fleuve ? Il n'y en a pas. J'ai tout essayé. « Neuve », c'est indigne. / Dites-lui que je viens. Tout de suite. Et que s'il se moque de moi, je pleure dans sa tente. < Elle vient ? Très bien. Je n'ai pas de rime, vous savez. J'avais seulement envie qu'elle passe.
+w Vous m'avez affirmé une chose, et le contraire à une amie. Soit vous êtes un menteur, soit vous êtes un philosophe. Je me méfie des deux.
+tr La famille de la rue Toussaint sait tout. Ils sont venus avec un gâteau. Ils veulent que je monte dîner. Vous avez tout compliqué. Le gâteau était bon.
+cf La famille ne sait rien. Hier, le petit m'a dit bonjour sans savoir. C'est tout ce que je voulais. Merci de votre silence.
+sr Ah. Un secret. Voilà une chose qui pèse plus lourd quand on la partage. Étrange, non ? Dites.
+ni Vous niez. Bien. La charge de la preuve revient à ceux qui accusent. Je vous crois, par méthode.
+av Vous avouez. Sans torture, sans avocat. Socrate aurait été content. Remarquez, ça ne lui a pas réussi.
+fl « Vous êtes l'homme le plus libre que je connaisse. » > Libre, et enrhumé. On ne vous dit jamais que les deux vont ensemble.
+tq « Trente ans de philosophie, pour finir dans une tente ? » > Diogène a fini dans une jarre. J'ai l'eau courante, à deux mètres. C'est un progrès.
+d Allez. Et pensez à quelque chose, en marchant. N'importe quoi. Ça tient compagnie. / Au revoir. Je reste ici, au cas où la vérité passerait. / Bonne route, sire. Si vous trouvez un sens, rapportez-le. On partagera.
+o aminata Et cette toux, Léandre ? / Elle va bien, merci. C'est moi qui fatigue.
+
+@zoran | Zoran Soufflet | Zoran | l'accordéoniste au gilet brodé | H
+voix M2+M3+M5 1.02 0.94
+lieux ralliement:160 gare:140 lafayette:150
+heures tout
+traits bavard 6 rancune 3 coeur 8 mefiance 4 humour 7
+aime cafe sandwich rose rillettes
+deteste autoradio gps canette
+bio Accordéoniste des rues. Joue trois airs, dont un qu'il n'a jamais fini. Sait quel air va à quelle peine.
+lien barnabe 5 un tuba, ils se croisent et s'accordent, de loin
+lien felix -2 un homme-orchestre, il joue plus fort que lui, et de partout à la fois
+1 Ne partez pas. Je vous regarde marcher depuis le coin. Vous avez un rythme. Clang, clang, soupir. C'est une valse triste.
+? Pour jouer pour quelqu'un, je dois savoir qui il est. Vous êtes un roi, un artiste comme moi, ou un homme loin de chez lui ?
+- roi +1 « Un roi. J'avais des musiciens, jadis. » > Vous aviez des musiciens. Ils jouaient quand vous vouliez. Moi, je joue quand je veux. On n'a pas la même musique, mais je vous en prête.
+- acteur +1 « Un artiste. Nous sommes confrères. » > Confrère ! Alors vous savez. Le chapeau vide, le chapeau plein, et les gens qui applaudissent sans s'arrêter de marcher.
+- perdu +2 « Un homme loin de chez lui. » > Loin de chez vous. Alors on est du même pays. Celui de ceux qui sont partis. Il est grand. On y joue de l'accordéon.
+n Zoran Soufflet. Je viens d'un pays qui a changé trois fois de nom. Moi, j'ai gardé le mien, et l'accordéon.
+r roi Vos musiciens, sire, ils vous manquent ? Je vous ai joué un air, hier, quand vous passiez. Vous n'avez pas tourné la tête. Mais vous avez ralenti.
+r acteur Alors, confrère, la recette ? Moi, onze euros et un bouton de manteau. Le bouton, je le garde. Il est joli.
+r perdu Toujours loin de chez vous. J'ai un air pour ça. Je ne le joue pas souvent, il fait pleurer les valises.
+b Bonjour. Je vous joue quelque chose ? Vous avez une tête à mi bémol. / Ah, la valse triste. Vous marchez plus gai, ce matin. Presque une polka. / Bonjour, monsieur. Ne donnez rien. Écoutez seulement. Aujourd'hui, c'est moi qui ai besoin d'un public.
+a Sire ! Mon ami. Asseyez-vous sur l'étui. Je vous joue l'air des jours où ça va. / Ah, vous voilà. J'ai trouvé quatre notes nouvelles, cette nuit. Je vous les montre. Ne les répétez pas.
+x Je ne joue pas pour vous. Mon accordéon s'est refermé tout seul.
+e Vous ne jouez que trois airs ? > Trois. Un pour les gens pressés : il dure le temps d'un feu rouge. Un pour les amoureux : il ralentit tout seul. / Et le troisième. Celui-là, je le commence. Je ne le finis pas. Les gens croient que j'ai oublié. # Joue trois airs : un pour les pressés, un pour les amoureux, et un qu'il ne finit jamais.
+e Comment savez-vous quel air jouer ? > Je regarde les épaules. Les épaules disent tout. Hautes, c'est la peur. Basses, c'est le chagrin. Une haute, une basse, c'est un sac trop lourd. / Vous, on ne voit pas vos épaules. Alors j'écoute le fer. Il grince en mineur. # Choisit son air en regardant les épaules des passants.
+e D'où vient cet accordéon ? > De mon père. Il l'a porté sur son dos, à pied, à travers deux frontières. Il n'avait pas pris de manteau. / Il disait : « Un manteau, on en trouve partout. Un accordéon, il faut l'amener. » Il avait froid, mais on dansait. # Son père a passé deux frontières à pied avec cet accordéon, et sans manteau.
+e! Ce troisième air, pourquoi ne pas le finir ? > … Ma femme le chantait. Le soir. Je l'accompagnais sans regarder. Je ne l'ai jamais écrit. / Elle est partie avant moi. Je ne me rappelle plus la fin. Je pourrais l'inventer. Je ne veux pas. Alors je m'arrête où je me souviens. # L'air qu'il ne finit pas était celui de sa femme. Il a oublié la fin, et refuse de l'inventer. ~ ne finit jamais son troisième air : c'était celui de sa femme, et il en a oublié la fin.
+?2 Dites-moi, vous qui avez eu des musiciens. La musique, ça sert à quoi ?
+- danser +1 « À danser. Le reste est du bavardage. » > À danser ! Vous, en armure ! Je voudrais voir ça. Non, vraiment. Je paierais.
+- souvenir +2 « À se souvenir, sans que cela fasse trop mal. » > Sans que ça fasse trop mal. Oui. C'est exactement ça. Vous auriez pu être accordéoniste, sire. C'est un compliment.
+- bruit +1 « À couvrir le bruit du monde. » > Couvrir le bruit. C'est ce que dit l'homme-orchestre. Mais lui, il le dit en faisant du bruit.
+r danser Vous vouliez danser. J'ai travaillé une bourrée pour vous. Lente. Avec des pauses pour les charnières.
+r souvenir « Se souvenir sans que ça fasse mal. » Je l'ai dit à une dame qui pleurait en m'écoutant. Elle a souri. Elle a mis cinq euros. C'est vous qui les avez gagnés.
+r bruit Vous et votre bruit du monde. Ce matin, un marteau-piqueur m'a accompagné toute une valse. Il était presque en rythme.
+v barnabe Barnabé joue du tuba comme on embrasse sa grand-mère. Fort, et avec tout le cœur. On se croise, on joue deux mesures, on ne se dit rien. C'est notre amitié.
+v felix Monsieur Félix a une grosse caisse dans le dos, des cymbales aux genoux, et un harmonica devant. Il ne joue pas de la musique. Il joue de tout.
+s barnabe C'est Barnabé. Il me l'a soufflé entre deux notes. Avec un tuba, même un secret fait du vent.
+s felix L'homme-orchestre me l'a dit. Il a ponctué avec la cymbale. Tout le quartier a sursauté.
+f theatre Vous avez joué au Grand Théâtre ! Moi, je joue devant. Depuis onze ans. Un jour, le directeur a ouvert la fenêtre pour mieux entendre. C'était mon Olympia.
+f aumone Vous tendez la main, sire. Moi, je tends un chapeau. C'est pareil, mais le chapeau, on peut le poser par terre et regarder ailleurs.
+f cadeau Vous faites des cadeaux aux gens. Moi, je leur donne trois minutes. C'est tout ce que j'ai, mais elles sont à eux.
+f malaise Vous êtes tombé dans la rue. Je sais. J'ai joué plus doucement, pour ne pas vous réveiller trop vite.
+f soiree Vous avez dîné chez des gens. Il y avait de la musique ? Non ? Un dîner sans musique, c'est une soupe sans sel. Invitez-moi, la prochaine fois.
+f jumelles Les deux sœurs se reparlent. Je les ai vues passer, bras dessus, bras dessous. J'ai joué l'air des amoureux. Ça marche aussi pour les sœurs.
+g+ Oh. Pour moi ? Attendez. Il faut que je joue quelque chose. C'est comme ça que je dis merci. Les mots, je les rate.
+g= Merci, monsieur. Je le mets dans l'étui, sous l'accordéon. C'est la place au chaud.
+g- Non. Ça sonne faux. Je ne sais pas comment un objet peut sonner faux, mais celui-là y arrive.
+gm Votre cadeau est dans mon étui. Quand je l'ouvre, les gens le voient avant le chapeau. Ils donnent davantage. Il porte chance.
+t Vous avez fait une fausse note, sire. Une grosse. Et celle-là, tout le monde l'a entendue.
+p Bon. Après une fausse note, on continue l'air. C'est la règle. Sinon, on ne jouerait jamais rien.
+h echarpe Une écharpe de tribune sur une armure. Vous êtes pour quelle équipe ? Aucune ? Alors vous êtes comme moi. On joue pour tout le monde.
+m pluie Sous la pluie, l'accordéon s'enrhume. Il joue du nez. Les gens trouvent ça plus triste, ils donnent plus. La pluie est mon imprésario.
+z argent Tenez, la moitié du chapeau. Aujourd'hui, les gens avaient des oreilles et des poches.
+z2 Prenez, prenez. Hier, vous avez écouté jusqu'au bout. Personne n'écoute jusqu'au bout. Ça vaut un salaire.
+c barnabe Si vous voyez le tuba, dites-lui que samedi, je joue place du Ralliement. À cinq heures. Qu'il passe « par hasard ». = « Samedi, cinq heures, au Ralliement. Passez par hasard. » > Par hasard ! J'adore passer par hasard ! Je vais répéter toute la semaine pour avoir l'air surpris. / Dites à Monsieur Zoran que j'apporte le tuba. Par hasard aussi. Il traînait dans mes bras. < Il répète pour avoir l'air surpris ? Cet homme est un trésor. Samedi, on fera semblant de se découvrir.
+w Vous m'avez joué un air, et un tout autre à un ami. Je l'entends, vous savez, quand deux mélodies ne vont pas ensemble.
+tr Les gens savent, pour le troisième air. Hier, une dame m'a proposé une fin. Elle l'a chantée. Elle était jolie. Ce n'était pas la bonne. Vous n'auriez pas dû.
+cf Personne ne m'a parlé de la fin de l'air. Je m'arrête toujours où je me souviens, et on me laisse tranquille. Merci, sire.
+sr Attendez. Je referme l'accordéon. Il soupire quand il entend des choses, et les gens se retournent.
+ni Ce n'était pas vous. Bien. Votre voix n'a pas changé de ton. Je vous crois.
+av Vous le dites. C'est juste. C'est une note franche. J'aime les notes franches.
+fl « Votre accordéon parle mieux que les orateurs. » > Il ne dit que la vérité. Il n'a que deux poumons et pas d'avocat.
+tq « Trois airs en onze ans : vous n'êtes pas pressé. » > Vous, vous avez un seul règne en cinq siècles. On ne va pas se chamailler.
+d Au revoir. Marchez en mesure. / Allez, sire. Je vous joue la sortie. Ne vous retournez pas, ça gâche l'effet. / Bonne route. Si vous entendez un accordéon ce soir, c'est moi. Ou c'est le vent, il m'imite.
+o barnabe Monsieur Barnabé ! Un petit duo ? / Avec joie ! Vous commencez, et je vous rattrape !
+
+@lila | Lila, dite Pochoir | Lila | la fille à la capuche et aux doigts de couleur | F
+voix F2+F4 0.92 1.10
+lieux gare:150 lafayette:150 strasbourg:170
+heures nuit
+traits bavard 3 rancune 4 coeur 7 mefiance 8 humour 7
+aime limonade chips manga onigiri
+deteste gazette pancarte bouquet
+bio Graffeuse. Peint la nuit ce que la ville n'ose pas dire le jour. Signe d'un petit oiseau.
+lien fripiere 6 la fripière, elle lui coud des doublures orange dans du noir
+lien ado 5 une lycéenne, elle photographie tout avant qu'on efface
+lien flambard 5 un jongleur de feu, ils travaillent aux mêmes heures
+1 Bouge pas. T'as rien vu. D'ailleurs, il n'y a rien à voir. Ce mur était déjà comme ça. Depuis trois minutes.
+? T'es qui, toi ? Un roi, un mec du théâtre, ou un type perdu ? Réponds vite, ça sèche.
+- roi +1 « Un roi. René d'Anjou. » > Un roi. Ta tête est sur les plaques de rue, alors. Moi, mon nom est sur les murs. On fait le même métier, mais toi, t'as l'autorisation.
+- acteur +1 « Un comédien. » > Un comédien. Toi, on te regarde et on applaudit. Moi, on regarde et on appelle la mairie. T'as choisi le bon côté.
+- perdu +2 « Un type perdu. Depuis longtemps. » > Perdu. Ouais. Moi, la nuit, je sais toujours où je suis. C'est le jour que je me perds.
+n Lila. Sur les murs, je signe avec un oiseau. Si tu vois un oiseau, c'est moi. Si tu vois un cœur, c'est pas moi, j'ai une réputation.
+r roi Eh, le roi. J'ai vu ta statue. Ils t'ont fait sérieux. Je t'aurais mis un sourire. Juste un petit. À la bombe.
+r acteur Alors, le comédien, on t'applaudit toujours ? Moi, hier, un mec a pris mon mur en photo. C'est ma standing ovation.
+r perdu Toujours perdu ? Suis mes oiseaux. Y en a un tous les deux cents mètres. Ils vont quelque part. Je te dis pas où.
+b Salut. Parle pas fort. Les murs dorment. / Tiens. La boîte de conserve. T'as vu personne, hein. / Salut. Tiens-moi ça. Non, pas par le bout. Voilà. T'es complice, maintenant.
+a Eh, mon roi. Viens voir. J'ai fait un truc. C'est pas fini. C'est jamais fini, mais viens. / Te voilà. J'ai pensé à toi. J'ai du gris métal en rab. C'est ta couleur.
+x Dégage. T'es dans mon cadre.
+e Pourquoi peindre la nuit ? > Le jour, les murs sont à quelqu'un. La nuit, ils sont à personne. Donc à moi. / Et puis la nuit, on voit pas les couleurs. Je peins à l'aveugle. Le matin, je découvre, comme tout le monde. # Peint la nuit, à l'aveugle, et découvre ses couleurs le matin.
+e Que disent vos dessins ? > Des trucs que les gens pensent en attendant le tram. « J'ai sommeil. » « Tu me manques. » « Qui a pris mon vélo. » / Les gens s'arrêtent. Ils disent : « C'est exactement ça. » Bah oui. C'est eux qui l'ont pensé. # Écrit sur les murs ce que les gens pensent en attendant le tram.
+e Et moi, vous me peindriez comment ? > Toi ? T'es déjà une surface. Lisse, grise, qui passe partout. T'es un mur qui marche. / Je te ferais un oiseau. Là, sur l'épaule. Personne le verrait, sauf de dos. Tu saurais même pas. Ça me plairait. # Rêve de peindre un petit oiseau sur l'épaule de l'armure.
+e! Et le jour, vous faites quoi ? > … Je bosse à la mairie. Service propreté. La brigade qui efface les graffitis. Ouais. / Le matin, j'efface. Je choisis ce qui reste. Mes collègues me trouvent lente. Je suis pas lente. Je suis commissaire d'exposition. # Travaille le jour à la brigade qui efface les graffitis, et choisit ce qui reste. ~ travaille le jour à la brigade qui efface les graffitis.
+?2 Question. T'as un mur. Un seul. Toute la ville passe devant. T'écris quoi ?
+- revenu +1 « Je suis revenu. » > « Je suis revenu. » Court. Menaçant. J'aime bien. Les gens se demanderaient qui. Ils fermeraient leurs volets.
+- pardon +2 « Pardon pour les impôts. » > Ha ! Un roi qui s'excuse sur un mur. Celui-là, je l'efface pas. Je le repasse tous les matins.
+- dessin +2 « Rien. Un dessin. Une fleur de lys qui pousse dans le béton. » > Une fleur dans le béton. T'es un sentimental, en fait. Sous la ferraille. Je le dirai à personne.
+r revenu Ton « Je suis revenu », je l'ai essayé. Petit, sous un pont. Un mec a écrit dessous : « Qui ça ? » Un autre : « Maman ? » C'est devenu une conversation.
+r pardon « Pardon pour les impôts. » J'y pense à chaque fiche de paie. T'aurais dû le faire à l'époque. En gros. Sur le château.
+r dessin Ta fleur dans le béton, je l'ai faite. Derrière la gare. Y a une vieille dame qui l'arrose. Je te jure. Avec un petit arrosoir.
+v fripiere Nadège me trouve des fringues noires. Elle met une doublure orange. Elle dit : « Pour toi, à l'intérieur. » Elle est folle. Je l'adore.
+v ado Zoé prend mes murs en photo, le matin, avant le nettoyage. Elle a un classeur. Elle sait pas que c'est moi. Enfin, elle fait comme si.
+v flambard Flambard jongle avec du feu, à minuit. Ça m'éclaire. Je lui ai peint une flamme sur son seau d'eau. Il a failli le boire.
+s fripiere C'est Nadège. Elle l'avait entendu d'un manteau. Elle dit ça. Moi, je discute pas.
+s ado C'est Zoé. Elle sait tout, elle a un casque sur les oreilles, mais y a rien dedans. Elle écoute les gens.
+s flambard C'est Flambard. Il parle en jonglant, faut attraper les mots au vol.
+f grimpe Tu grimpes aux façades ? T'atteins quoi, comme hauteur ? Non, je demande pour une amie. L'amie, c'est un pochoir.
+f evasion T'as semé le Guet. En plein jour. Avec ce bruit. Moi, j'ai jamais été prise, mais je fais pas clang quand je cours. Respect.
+f squat T'as ouvert une vieille baraque. Les murs sont comment, dedans ? Propres ? Tristes ? Appelle-moi. Je fais aussi l'intérieur.
+f sommet T'es monté tout en haut. T'as laissé un truc ? Une signature ? Rien ? T'es monté pour rien, alors. Enfin, pour la vue. C'est déjà ça.
+f vol T'as pris une arme sans payer. Moi, je vole que des murs. Et je les rends plus beaux. T'en fais quoi, toi, de ton épée ?
+f deguisement Tu te déguises par-dessus l'armure. T'es un mec qui met une couche sur une couche. T'es un mur du centre-ville, en fait.
+g+ Pour moi ? Sérieux. On m'offre jamais rien. On m'envoie des amendes. Merci. Je sais pas dire merci. Je te ferai un mur.
+g= Cool. Merci. Je le mets dans le sac, avec les bombes. Il va prendre des couleurs.
+g- Non. Ça, je le recouvre. Deux couches.
+gm Ton cadeau, je l'ai dessiné. Sur le mur de l'école. Les gamins le touchent en passant. T'es dans leur chemin, maintenant.
+t Ce que t'as fait, c'est une tache. Et celle-là, elle part pas au jet.
+p Bon. J'ai repassé une couche dessus. On voit plus rien. Enfin, moi, je sais que c'est dessous. Mais ça va.
+h lunettes Des lunettes noires la nuit. T'es pire que moi. Tu vois quoi, là-dedans ? Rien ? C'est un choix.
+m nuit La nuit, la ville est une page. Y a que moi, les chats, et le mec qui lave les rails. On se dérange pas.
+m pluie La pluie, ça fait couler. Des fois, c'est plus beau après. J'ai un oiseau qui pleure, rue Bressigny. C'est la pluie qui l'a fini.
+z cache Suis-moi. Y a un passage derrière les voies. Les caméras regardent ailleurs. Je leur ai peint un paysage.
+z2 Encore le Guet ? Viens. Même passage. Marche sur les traverses, pas sur le gravier. T'es déjà une alarme à toi tout seul.
+c flambard Tu vois Flambard ? Dis-lui que le mur du parking est libre ce soir. Il comprendra. Je peins, il éclaire. = « Le mur du parking est libre ce soir. » > Le mur du parking ! Enfin ! J'amène trois torches et le grand cerceau. / Dites à Lila que je ferai des ombres pour son dessin. Des belles. Et que cette fois, je ne brûle pas l'échelle. < Il brûle pas l'échelle. Il dit ça à chaque fois. J'en ai une en métal, maintenant. Merci, mon roi.
+w Tu m'as dit un truc, et le contraire à quelqu'un que je connais. Je repasse derrière les gens, tu sais. C'est mon boulot. Les deux.
+tr Mes collègues savent, pour la nuit. Ce matin, le chef m'a tendu le jet : « Celui-là, tu le laisses, il est bien. » J'ai un public à la mairie. L'horreur.
+cf Personne à la mairie me regarde bizarre. T'as rien dit. T'es un vrai mur, toi. C'est le plus beau truc que je puisse dire.
+sr Attends. Parle pas ici. Les murs ont des oreilles. Je le sais, c'est moi qui les ai peintes.
+ni C'est pas toi ? OK. Je te crois. T'as pas bougé. Remarque, tu bouges jamais.
+av Tu le dis direct. Sans fond, sans contour. C'est du trait franc. J'aime.
+fl « Vos murs valent mieux que mes tapisseries. » > T'as des tapisseries ? Grandes ? Montre. Non, je touche pas. Enfin, je regarde d'abord.
+tq « Vous signez d'un oiseau parce que vous filez vite ? » > Parce que je chie sur les statues. Non, je rigole. Pas la tienne. Enfin, pas encore.
+d Salut. Marche pas sur ma peinture. / Allez, file. T'as rien vu, t'as rien entendu, et t'es très beau. / Bonne nuit, le roi. Regarde les murs, demain. Y aura peut-être un truc pour toi.
+o flambard Tu m'éclaires le coin gauche ? / J'éclaire, j'éclaire. Recule ta capuche, elle est inflammable.
+
+@auguste | Auguste Glanure | Auguste | le monsieur au cageot | H
+voix M1 1.10 0.88
+lieux lafayette:160 leroy:150 lices:140
+heures tout
+traits bavard 4 rancune 1 coeur 9 mefiance 5 humour 6
+aime pain pomme livre fromage
+deteste chips canette glace
+bio Ancien comptable. Glane les fins de marché, et tient les comptes de ce que la ville jette.
+lien boulangere 6 la boulangère, il regarde ses pains de loin, et elle ne sait pas pourquoi
+lien georgette 4 une grand-mère au caddie, elle lui garde les poireaux qui ont une sale tête
+1 Attention à la tomate. Là, sous votre pied. Elle est encore bonne. Elle a une bosse, c'est tout. Les gens ne pardonnent pas les bosses.
+? Je note tout dans mon carnet. Colonne « qualité » : j'inscris quoi ? Roi, comédien, ou personne égarée ?
+- roi +1 « Roi. René d'Anjou. » > Roi. Bien. Je n'ai pas de colonne. J'en ouvre une. Vous serez la première ligne. La seule, je pense.
+- acteur +1 « Comédien. » > Comédien. Profession irrégulière, revenus variables. Je vous mets avec moi, dans les « divers ». On y est nombreux.
+- perdu +2 « Personne égarée. » > Égaré. Alors vous êtes comme mes légumes. Tombé du camion, et encore très bon. Je vous note à « récupérable ».
+n Auguste Glanure. Trente ans comptable, dans les assurances. Maintenant, je compte ce qui reste. C'est plus intéressant, et il y en a plus.
+r roi Sire. J'ai relu votre ligne. Roi, sans royaume, sans revenus. Bilan négatif. Mais l'actif moral est considérable.
+r acteur Alors, les « divers » ? J'ai fait le total, ce mois-ci. Nous sommes onze. Douze, avec le chien du punk.
+r perdu Vous êtes toujours à « récupérable » ? Tant mieux. Ce qui est récupérable est rarement perdu. C'est même à ça qu'on le reconnaît.
+b Bonjour. Le marché ferme. C'est la bonne heure, on trouve de tout, et personne ne se bouscule. / Ah, monsieur. Regardez cette salade. Un seul défaut : elle était en dessous. / Bonjour. Vous tombez bien. J'ai trop de poires. On a toujours trop de poires.
+a Sire ! Tenez-moi ce cageot. Je vous ai mis de côté une courge qui a de l'allure. / Mon ami. Venez voir mes comptes d'hier. On a sauvé quarante kilos. C'est un beau jour.
+x Je n'ai rien pour vous. Et pourtant, j'ai de tout.
+e Que comptez-vous, au juste ? > Ce qu'on jette. Hier, sur ce marché : trente kilos de pain, onze cageots de fruits, deux poulets. Entiers. / J'ai un tableau. À gauche, ce qu'on jette. À droite, ceux qui ont faim. Je suis comptable, monsieur. Ça ne tombe jamais juste. Ça me rend fou. # Tient un tableau : ce qu'on jette à gauche, ceux qui ont faim à droite. Ça ne tombe jamais juste.
+e Que faites-vous de tout ce que vous ramassez ? > Je distribue. Le punk, le philosophe, la dame aux chats, une étudiante du troisième qui dit qu'elle est « au régime ». / Elle n'est pas au régime. Je dépose un cageot devant sa porte. Je sonne, et je cours. À mon âge. # Dépose des cageots devant les portes, sonne, et court. À son âge.
+e Pourquoi avoir quitté les assurances ? > On m'a demandé de refuser un dossier. Une dame, un dégât des eaux. Tout était en règle, sauf une virgule. / J'ai accepté le dossier. On m'a remercié. Dans les deux sens du mot. Je ne regrette pas la virgule. # A perdu son emploi pour avoir accepté le dossier d'une dame, malgré une virgule.
+e! Ce pain, sur le rebord de la boulangère, la nuit ? > … C'est moi. Elle le pose le soir, je le prends à quatre heures. Je ne sais pas si c'est pour moi. Je n'ose pas demander. / Alors je laisse une fleur. Glanée, elle aussi. Une qui a une tige trop courte. C'est ma façon de signer le reçu. # C'est lui qui prend, la nuit, le pain du rebord de Madame Fouace. Il y laisse une fleur. ~ prend chaque nuit le pain du rebord de Madame Fouace, et y laisse une fleur.
+?2 Une question de comptable. Qu'est-ce qui a le plus de valeur : ce qui est rare, ce qui est utile, ou ce qui est donné ?
+- rare +1 « Ce qui est rare. J'ai payé cher pour le savoir. » > Le rare. C'est la réponse du marché. Elle est juste, dans les livres de comptes. Dans la vie, je n'ai jamais pu la faire tenir.
+- utile +1 « Ce qui est utile. Un pain vaut une couronne. » > Un pain vaut une couronne. Je le note. Je voudrais que ce soit vrai à la banque.
+- donne +2 « Ce qui est donné. Cela ne se rachète pas. » > Ce qui est donné. Oui. Ça n'entre dans aucune colonne. C'est pour ça que j'ai quitté le métier.
+r rare Vous disiez « le rare ». J'ai trouvé une truffe, hier, dans une poubelle. Une vraie. J'ai compris votre point de vue pendant une minute.
+r utile « Un pain vaut une couronne. » Je l'ai dit à la boulangère. De loin. Elle n'a pas entendu. Tant mieux, je crois.
+r donne « Ce qui est donné ne se rachète pas. » Je l'ai écrit en haut de mon carnet. À la place du mot « Total ».
+v boulangere Madame Fouace a les mains pleines de farine et le cœur qui déborde. Je la regarde ouvrir, de l'autre trottoir. Je ne traverse pas. Je compte ses baguettes.
+v georgette Madame Georgette me garde les poireaux tordus. « Ils sont moches, ils sont pour vous. » C'est sa façon d'être tendre. J'ai mis du temps à comprendre.
+s boulangere Je l'ai entendu devant la boulangerie. De l'autre trottoir. On entend tout, quand on ne traverse pas.
+s georgette C'est Madame Georgette. Elle me l'a dit en me tendant un chou. Elle ponctue avec des légumes.
+f poubelle Vous fouillez les poubelles, sire. Permettez un conseil de collègue : jamais le lundi. Et toujours le couvercle refermé. Nous avons une réputation à tenir.
+f aumone Vous demandez la pièce. Je vous comprends. Mais venez plutôt au marché, à une heure. On ne demande rien. On ramasse. C'est plus digne, et il y a des fraises.
+f malaise Vous êtes tombé de faim. Dans une ville qui jette trente kilos de pain par marché. Je l'ai noté. Colonne « scandales ». Elle est pleine.
+f cadeau Vous donnez aux gens. C'est une dépense sans contrepartie. En comptabilité, c'est une faute. C'est la seule que j'approuve.
+f squat Vous avez rouvert une maison. Une maison vide, c'est comme un fruit qu'on laisse pourrir. Vous l'avez glanée. Bravo, collègue.
+f soiree Vous avez dîné chez quelqu'un. S'il y avait des restes, pensez à moi. Non, je plaisante. Si, pensez à moi.
+g+ Pour moi ? Monsieur. Je… J'ai une colonne « reçu ». Elle est presque vide. Vous venez de doubler mon année.
+g= Merci. Je l'inscris. « Reçu d'un roi, un mardi. » C'est une belle ligne.
+g- Je vous remercie. Mais celui-là, même moi, je ne le sauve pas.
+gm Votre cadeau est noté dans mon carnet, avec la date. Je relis la ligne, les jours de pluie.
+t Ce que vous avez fait, je l'ai noté. Je ne voulais pas. La main a écrit toute seule. C'est dans la colonne « pertes ».
+p J'ai barré la ligne. Proprement, à la règle. On peut encore lire dessous, mais le total est remis à zéro.
+h cabas Un cabas à carreaux. Voilà un outil. Six kilos de capacité, je dirais. On irait loin, vous et moi, un jour de marché.
+m matin Le matin, les camions déchargent. Ce qui tombe est à celui qui se baisse. Il faut se lever tôt, et se baisser sans honte.
+m pluie La pluie abîme les cartons, mais elle lave les légumes. On perd d'un côté, on gagne de l'autre. La pluie est équilibrée.
+z manger:pain Tenez. Une baguette d'hier. Hier, elle valait un euro. Ce matin, elle ne vaut plus rien. Elle a le même goût. Expliquez-moi.
+z2 Encore une d'hier. Trempez-la dans la soupe. Une baguette rassie, c'est un pain qui a de l'expérience.
+c georgette Si vous croisez Madame Georgette, dites-lui que j'ai des coings. Elle fait de la gelée. Elle dira qu'elle n'en veut pas. Laissez-les quand même. = « Il a des coings pour vous. Pour la gelée. » > Des coings ? Je n'en veux pas. J'ai mal au poignet, je ne fais plus de gelée. / Combien ? … Dites-lui que je passe. Mais que c'est la dernière fois. Et qu'il aura un pot. Un petit. < Un petit pot. Elle m'en donne six chaque année. « Des petits. » J'ai une étagère entière de derniers pots.
+w Vous m'avez donné un chiffre, et un autre à quelqu'un que je connais. Les deux ne peuvent pas être justes. J'ai vérifié. Trois fois.
+tr Madame Fouace sait, pour le pain. Ce matin, il y en avait deux sur le rebord. Et un mot : « Pour vous, et pour la fleur. » Je n'ose plus y aller.
+cf Le pain était sur le rebord, cette nuit, comme toujours. Elle ne sait rien. Vous êtes un homme qui tient ses comptes, sire.
+sr Oh. Un secret. Je n'ai pas de colonne pour ça. Je vais le garder en dehors du carnet. Dites.
+ni Ce n'était pas vous. Je raye. Je vous crois sur parole, c'est la seule monnaie qui me reste.
+av Vous le reconnaissez. C'est une écriture nette. J'aime les comptes qui tombent juste.
+fl « Vous êtes le trésorier le plus honnête que j'aie connu. » > Vous en avez connu beaucoup, sire ? Alors c'est un compliment qui pèse. Je le note.
+tq « Vous comptez même les épluchures ? » > Surtout les épluchures. C'est dans les épluchures qu'on voit comment une ville mange.
+d Au revoir. Regardez par terre, en partant. Il y a toujours quelque chose. / Bonne journée, sire. Et ne jetez rien. Si vous hésitez, apportez-le-moi. / Allez. Je dois finir avant les balayeuses. Elles sont ponctuelles, elles.
+o georgette Vous voulez des poireaux, Monsieur Auguste ? / Seulement les laids, Madame Georgette. Comme d'habitude.
+
+@maite | Maïté Bivouac | Maïté | la marcheuse au grand sac à dos | F
+voix F1+F3+F4 0.96 1.00
+lieux gare:150 haras:150 doutre:140
+heures tout
+traits bavard 7 rancune 2 coeur 8 mefiance 3 humour 7
+aime sandwich eau pomme quernon
+deteste autoradio cabas pancarte
+bio Fait le tour de la France à pied. S'est arrêtée à Angers pour une nuit, il y a trois ans.
+lien cordonnier 5 le cordonnier, il la ressemelle pour rien, contre une histoire
+lien chef_gare 3 le chef de gare, il lui annonce des trains qu'elle ne prendra pas
+1 Bonjour ! Vous venez de loin, vous. Ça se voit à la poussière. C'est de la poussière ancienne. De la bonne.
+? Entre gens de la route, on se présente. Vous êtes quoi ? Un roi en tournée, un comédien, ou un marcheur qui a perdu son chemin ?
+- roi +1 « Un roi. Je faisais le tour de mes terres. » > Le tour de vos terres ! À cheval, je parie. Moi, c'est à pied. On voit mieux, et on ne nourrit personne.
+- acteur +1 « Un comédien. En tournée perpétuelle. » > La tournée ! Alors on est pareils. Une ville, un lit, une autre ville. Sauf que moi, je ne salue pas à la fin.
+- perdu +2 « Un marcheur perdu. J'ai dépassé mon siècle. » > Dépassé son siècle ! Ça m'est arrivé avec Limoges. J'ai marché trop vite, j'étais déjà après. Il faut ralentir, c'est tout.
+n Maïté Bivouac. Je fais le tour de la France à pied. Je suis partie de Brest. Je repars demain. Je repars toujours demain.
+r roi Alors, sire, vos terres ? Vous en avez fait le tour ? Moi, j'ai fait le tour du pâté de maisons. Trois fois. C'est un début.
+r acteur Votre tournée continue ? La mienne fait escale. Une longue escale. Les grandes tournées ont besoin de respirer.
+r perdu Vous avez ralenti, comme je disais ? Regardez-vous. Vous marchez presque au pas d'ici. Encore un effort et vous êtes angevin.
+b Bonjour ! Beau temps pour marcher. Je dis ça, je suis assise. / Ah, mon compagnon de route ! Posez le fer, cinq minutes. La route ne s'en va pas. / Bonjour ! Vous avez l'air d'avoir fait des kilomètres. Racontez. J'en manque.
+a Sire ! J'ai de la soupe en sachet et une vue sur les voies. Venez, c'est mon restaurant. / Mon ami de la route ! Asseyez-vous sur le sac. Il a porté pire. Il a porté un mouton, dans le Larzac.
+x La route est large. Prenez l'autre côté.
+e Que contient ce sac ? > Tout. Une tente, un réchaud, onze cartes, une flûte dont je ne sais pas jouer, et un caillou de chaque département. / Il pèse vingt-deux kilos. Dont quatorze de cailloux. Je sais. Ne dites rien. # Son sac pèse vingt-deux kilos, dont quatorze de cailloux : un par département.
+e Quel est le plus bel endroit que vous ayez vu ? > Un lavoir, dans la Creuse. Rien autour. De l'eau, de la mousse, un banc. J'y suis restée trois jours. / Une dame m'a apporté de la soupe. Elle n'a rien demandé. Elle a dit : « Vous avez l'air de quelqu'un qui arrive. » # Son plus bel endroit : un lavoir dans la Creuse, où elle est restée trois jours.
+e Pourquoi vous être arrêtée à Angers ? > J'avais une ampoule. Une toute petite. Le cordonnier m'a dit : « Une nuit de repos. » C'était il y a trois ans. / L'ampoule est guérie. Mais maintenant, je connais le boulanger, le chef de gare, le chien du punk. Ça retient plus qu'une ampoule. # S'est arrêtée pour une ampoule, il y a trois ans. Ce sont les gens qui la retiennent.
+e! Vous repartirez vraiment, un jour ? > … J'ai fini. Il y a trois ans. Angers, c'était la dernière étape. Le tour est bouclé. J'ai tous mes cailloux. / Mais si j'ai fini, je suis qui ? « Celle qui marche », c'est tout ce que je suis. Alors je dis demain. Tous les jours. # A fini son tour de France ici, il y a trois ans. N'ose pas le dire : « celle qui marche », c'est tout ce qu'elle est. ~ a fini son tour de France ici, il y a trois ans, et n'ose pas le dire.
+?2 Dites-moi, vous qui avez fait du chemin. Dans un voyage, qu'est-ce qui compte : le départ, la route, ou l'arrivée ?
+- depart +1 « Le départ. Il faut du courage pour fermer la porte. » > Fermer la porte. Oui. Moi, j'ai laissé la clé au voisin. Il arrose un géranium depuis six ans. Il doit me détester.
+- route +2 « La route. Le reste, ce sont des gares. » > La route. Bien sûr. C'est ce que je dis à tout le monde. Je le dis bien, non ? Avec conviction ?
+- arrivee +2 « L'arrivée. On ne marche pas pour marcher. » > … L'arrivée. Vous êtes le premier à me dire ça. Les gens disent « la route ». Ça fait plus beau. Vous, vous dites la vérité.
+r depart Vous et votre porte fermée. J'ai écrit au voisin, pour le géranium. Il a répondu : « Il a fleuri. Revenez quand vous voulez. » J'ai pleuré dans ma gamelle.
+r route « La route, le reste ce sont des gares. » Je l'ai répété au chef de gare. Il a été vexé. Il m'a offert un café quand même.
+r arrivee Vous m'avez parlé de l'arrivée. J'y pense. Arriver, ce n'est pas forcément s'arrêter de marcher. Si ? Non. Je ne sais pas. Merci quand même.
+v cordonnier Anatole me ressemelle pour une histoire. Je raconte les Cévennes, il pleure, il ajoute des clous. Je ne partirai jamais, avec des semelles pareilles.
+v chef_gare Monsieur Anselme m'annonce les trains. « Nantes, voie deux. » Je dis merci, je ne monte pas. Il dit : « Le prochain est dans une heure. » C'est un patient.
+s cordonnier C'est Anatole. Il l'a lu dans une paire de chaussures. Je ne plaisante pas.
+s chef_gare C'est Monsieur Anselme. Il l'a annoncé au micro. Par erreur. Tout le quai le sait.
+f evasion Vous avez couru devant le Guet ! En armure ! Moi, j'ai couru devant un taureau, en Camargue, avec le sac. On devrait comparer nos temps.
+f grimpe Vous grimpez aux façades ? J'ai fait le Puy de Dôme par le mauvais côté. Sans le vouloir. On a ça en commun : on ne trouve pas les escaliers.
+f sommet Vous êtes monté tout en haut. C'est beau, hein ? On se sent petit, et on se sent bien. Les deux vont ensemble, je ne sais pas pourquoi.
+f malaise Vous êtes tombé d'épuisement. Règle de marcheur : on boit avant d'avoir soif, on mange avant d'avoir faim, on s'assoit avant de tomber.
+f fraude Vous prenez le tram sans payer ! Moi, je ne prends rien. Depuis six ans. Pas un bus. J'ai des principes, et des mollets.
+f squat Vous avez trouvé un toit ! Une vraie maison ! Je suis contente pour vous. Moi, j'ai ma tente. C'est une maison qui a compris qu'on allait repartir.
+g+ Oh ! C'est pour moi ? Je vais devoir enlever un caillou pour lui faire de la place. C'est dire si ça me touche.
+g= Merci ! Ça ira dans la poche du haut. Celle des choses légères et des bonnes surprises.
+g- C'est gentil, mais non. Chaque gramme compte, et celui-là ne mérite pas le voyage.
+gm Votre cadeau est dans mon sac, contre le dos. C'est la place de ce qui ne doit pas se perdre.
+t Vous m'avez fait un croche-pied, sire. Pas avec le pied. Mais je suis tombée pareil.
+p Allez. On se relève, on s'époussette, on repart. C'est la seule chose que je sais vraiment faire.
+h casquette Une casquette ! Bonne idée. Le soleil sur du fer, vous devez cuire. J'ai connu un pèlerin qui faisait pareil avec une casserole.
+m pluie Il pleut ! J'ai une cape. Elle couvre le sac, et moi dessous. De loin, je ressemble à une colline qui se déplace.
+m matin Le matin, j'ai toujours envie de partir. C'est l'odeur. À dix heures, ça passe. Je vais dire bonjour au boulanger.
+z soin Asseyez-vous. J'ai de quoi soigner les ampoules, les entorses et le moral. Pour le moral, c'est du chocolat.
+z2 Encore mal quelque part ? Montrez. Sous l'armure, je devine. Tenez, du chocolat. Ça soigne tout ce qui ne se voit pas.
+c chef_gare Dites à Monsieur Anselme que je ne prendrai pas le train de dix-huit heures. Qu'il ne m'attende pas. Enfin… qu'il m'attende un peu. = « Elle ne prendra pas le train de dix-huit heures. » > Ah. Je le savais. Je l'avais mis en retard, au cas où elle hésiterait. / Dites-lui que le suivant est à dix-neuf heures. Et qu'il sera en retard aussi. Je m'en occupe. < Il met les trains en retard pour moi ? Tout un train ? … Dites-lui que je viendrai voir passer celui de dix-neuf heures. Du quai.
+w Tiens. Vous m'avez donné un itinéraire, et un autre à quelqu'un que je connais. L'un des deux mène au fossé.
+tr Ils savent, pour le tour fini. Le chef de gare m'a dit : « Alors vous restez. » Il souriait. Je n'ai plus d'excuse. C'est terrible. C'est peut-être bien.
+cf Personne ne me demande pourquoi je ne repars pas. Vous n'avez rien dit. Vous savez voyager avec un secret, sire. Il ne pèse rien, chez vous.
+sr Oh ! Un secret. Attendez, je pose le sac. Ça s'écoute les épaules libres.
+ni Pas vous ? D'accord. Je vous crois. Sur la route, on croit les gens, sinon on n'avance pas.
+av Vous le dites, c'est bien. C'est comme poser son sac. On se sent grandir d'un coup.
+fl « Vous avez vu plus de France que tous mes sénéchaux. » > Ils la voyaient de leur cheval. Moi, je l'ai eue sous les pieds. On ne connaît pas un pays qui ne vous a pas donné d'ampoule.
+tq « Trois ans d'escale : votre tour de France fait du surplace. » > C'est une étape de montagne. Ça grimpe à l'intérieur. Vous ne pouvez pas voir.
+d Bonne route ! C'est ce qu'on se dit, entre nous. / Allez, sire ! Un pied devant l'autre. C'est tout le secret, et ça marche même en fer. / Au revoir ! Je pars demain. Venez me dire adieu. Venez aussi après-demain.
+o cordonnier Tu pars toujours demain, Maïté ? / Toujours demain, Anatole. C'est mon jour préféré.

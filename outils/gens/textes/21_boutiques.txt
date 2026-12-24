@@ -1,0 +1,400 @@
+# Des commerçants devant leur boutique : chacun a son étal sur le trottoir, devant une vraie devanture de son métier
+# (« poste metier … » : la place est choisie par outils/gens/poser_postes.py). Ce qu'ils vendent : donnees/survie.json.
+
+@fromagere | Odile Présure | Odile | la fromagère au tablier blanc | F
+voix F2 1.04 0.90
+poste metier fromager lices
+heures jour
+traits bavard 6 rancune 4 coeur 7 mefiance 4 humour 7
+aime rose pain pomme
+deteste chips onigiri canette
+bio Fromagère. Affine ses fromages en leur parlant. Certains répondent.
+lien epicier -2 l'épicier, il vend du fromage en tranches carrées
+lien caviste 7 la caviste, elles marient tout ce qui se boit et se mange
+lien bruno 4 un cuisinier, il lui prend les fromages qui font peur
+1 Approchez, n'ayez pas peur. Ça pique un peu les yeux, au début. Après, on ne peut plus s'en passer.
+? Vous avez une tête à pâte dure, vous. Dites-moi tout : vous sortez d'où, avec cette croûte en fer ?
+- roi +2 « D'un château. J'en suis le roi. » > Un roi ! J'ai un fromage qui porte une couronne. Il fait l'important, lui aussi. Vous allez vous entendre.
+- acteur +1 « D'un théâtre. C'est un costume. » > Un costume qui s'affine depuis cinq cents ans, à vue de nez. Et du nez, j'en ai.
+- perdu +1 « D'un autre siècle. Je cherche le chemin. » > Comme mon vieux comté. Il a traversé trois hivers, il ne sait plus pourquoi. On l'aime quand même.
+n Odile Présure, fromagère. Je parle à mes fromages. Ne riez pas : les bavards font les meilleures croûtes.
+r roi Sire, votre cousin couronné, sur l'étal, a coulé cette nuit. Il a trop régné. Ça vous guette.
+r acteur Votre costume prend de la bouteille. Encore dix ans de cave, et je vous mets en vitrine.
+r perdu Vous cherchez toujours votre siècle ? Demandez au comté. Il a la mémoire longue, et il ne répète rien.
+b Bonjour ! Ne respirez pas trop fort, vous allez tout m'acheter. / Ah, vous revoilà. Le chèvre du fond a demandé de vos nouvelles. / Approchez. Aujourd'hui, tout est fait. Certains sont même refaits.
+a Mon roi ! J'ai pour vous un morceau qui ne sort jamais de la cave. Lui non plus ne voit pas grand monde. / Venez par ici, sire. Goûtez-moi ça, et dites-moi qu'on a eu raison d'inventer la vache.
+x C'est fermé. Vous ne le voyez pas, mais ça se sent.
+e Vous parlez vraiment à vos fromages ? > Tous les matins. Je leur lis les nouvelles. Les bleus adorent les mauvaises. / Le camembert ne supporte que la météo. Si on annonce de l'orage, il coule d'avance. # Lit les nouvelles à ses fromages. Les bleus préfèrent les mauvaises.
+e Lequel est le plus difficile, chez vous ? > Le Vieux Jacques. Une tomme. Trois ans de cave, et un caractère de notaire. / Personne n'ose le couper. Moi non plus. Je lui dis bonjour, et je passe. # Le Vieux Jacques, une tomme de trois ans que personne n'ose couper.
+e D'où vous vient ce métier ? > De ma tante. Elle disait : « Un fromage, c'est du lait qui a pris une décision. » / Moi, je n'arrivais à en prendre aucune. Alors je me suis entourée de gens décidés. # Sa tante disait qu'un fromage est du lait qui a pris une décision.
+e! Et cet épicier, vous le détestez vraiment ? > … Tous les jeudis, je lui dépose un crottin sur son comptoir. Sans un mot. Il croit que c'est une cliente. / Il le mange en cachette, derrière les conserves. Je le vois par la vitrine. Ça me fait ma semaine. # Dépose chaque jeudi un crottin anonyme chez l'épicier. ~ offre en secret un crottin à Monsieur Rillaud, tous les jeudis.
+?2 Une question de fond. Le fromage, pour vous, c'est avant le dessert, ou à la place ?
+- avant +1 « Avant. Chaque chose à son rang. » > Un homme d'ordre. Vous devez plier vos serviettes. Le brie vous respecte déjà.
+- place +2 « À la place. Et deux fois. » > Voilà ! Enfin quelqu'un qui parle ma langue. Je vous mets un morceau en plus. Non, celui-là, on ne le paie pas.
+- tout +2 « Du début à la fin du repas. » > Tout le repas ? Vous êtes un grand malade. Vous êtes mon client préféré.
+r avant Vous qui tenez au rang : j'ai rangé l'étal par ordre de dignité. Le roquefort m'a fait une scène.
+r place Depuis notre conversation, je dis à tout le monde : « Le dessert, c'est pour ceux qui doutent. » Ça fait vendre.
+r tout J'ai parlé de vous au Vieux Jacques. Quelqu'un qui en mange tout le repas. Il a transpiré. C'est de l'émotion.
+v epicier Monsieur Rillaud vend du fromage sous plastique. En tranches. Carrées. Je ne dis rien. Je prie pour le fromage.
+v caviste Solange et moi, on fait des mariages. Elle amène le blanc, j'amène le chèvre. On n'a jamais eu un seul divorce.
+v bruno Bruno me prend les fromages qui font peur aux autres. Il les met dans ses sauces. Il appelle ça la cuisine du courage.
+s epicier C'est Monsieur Rillaud. Je l'ai entendu à travers le mur. Il parle fort, pour un homme qui vend du gruyère râpé.
+s caviste Solange me l'a dit à la fermeture. On débouche, on tranche, et tout finit par sortir.
+s bruno Bruno me l'a raconté en choisissant son bleu. Il raconte bien. Il gesticule moins bien : j'y ai perdu un munster.
+f poubelle Vous fouillez les poubelles, il paraît ? Passez plutôt me voir le soir. Mes croûtes valent mieux que le dîner de certains.
+f malaise Tombé de faim, vous ? À cent pas d'une fromagerie ? C'est une insulte à la profession. Tenez, mangez.
+f cadeau On dit que vous offrez des choses à tout le monde. Mes fromages l'ont remarqué. Le chèvre boude un peu.
+f soiree Alors, on dîne en ville ? J'espère qu'il y avait un plateau. Sans plateau, ce n'est pas un dîner, c'est une réunion.
+f theatre Vous avez joué au Grand Théâtre ! J'y étais, tout en haut. J'avais un petit livarot dans mon sac. Toute la rangée s'en souvient.
+f impot Vous levez l'impôt à la main, dans la rue ? Le Vieux Jacques trouve ça très bien. Il a toujours été pour l'ordre.
+g+ Oh ! Pour moi ? Je vais le montrer à toute la cave. Les fromages seront jaloux, ça leur fera les pieds.
+g= C'est gentil. Je le pose près de la balance. Elle penche déjà de votre côté.
+g- Ça, chez moi ? Sire. Ici, même ce qui sent fort a de la tenue.
+gm Votre cadeau trône entre le brie et la caisse. Les clients demandent le prix. Je réponds qu'il est encore à l'affinage.
+t Ce que vous avez fait m'est resté comme un lait qui tourne. Et ça, monsieur, ça ne se rattrape pas à la cuiller.
+p Bon. On racle la croûte, et on n'en parle plus. Dessous, c'est encore bon.
+h moustache Cette moustache… Elle est en poil de quoi ? On dirait la brosse de ma cave. En plus triste.
+m soleil Avec ce soleil, mes chèvres transpirent. Mes clients aussi. Je ne sais plus qui mettre au frais.
+z manger:fromage Tenez, une fin de meule. Les fins, on ne les vend pas. On les offre aux gens qu'on a envie de revoir.
+z2 Encore une fin de meule. Elles finissent toutes chez vous. Ce doit être un signe.
+c caviste Dites à Solange que le Vieux Jacques est prêt. Elle comprendra. Qu'elle amène quelque chose de costaud. = « Le Vieux Jacques est prêt. Amenez du costaud. » > Enfin ! Trois ans que j'attends ce jour. J'ai la bouteille. Elle est plus vieille que lui. / Dites à Odile que je ferme tôt. Qu'elle prenne son grand couteau. Et son courage. < Elle vient avec la bouteille ? Alors c'est pour ce soir. Souhaitez-moi bonne chance, sire. Je vais couper le Vieux Jacques.
+w Vous m'avez servi une version, et une autre à mon amie. Chez moi, on ne met pas deux laits dans la même croûte.
+tr Monsieur Rillaud sait, pour les crottins. Il est venu, tout rouge, me tendre une boîte de sardines. On ne peut plus se détester en paix. Bravo.
+cf Monsieur Rillaud cherche toujours sa cliente mystérieuse. Il a laissé un mot : « Merci, Madame. » Vous n'avez rien dit. Merci, sire.
+sr Oh là là. Attendez, je ferme la porte de la cave. Les fromages répètent tout. Surtout les coulants.
+ni Ce n'est pas vous ? Soit. Mais vous avez l'œil qui brille comme un beurre demi-sel.
+av Vous avouez. C'est bien. Un aveu, c'est comme un fromage : plus on attend, plus ça se sent.
+fl « Votre étal sent le paradis. » > Le paradis, je ne sais pas. Mais saint Pierre s'y plairait. Son poisson est déjà chez la voisine.
+tq « Ce fromage a-t-il rendu l'âme, ou la rend-il encore ? » > Il la rend. Lentement. C'est ce qui fait le goût. Vous-même, avec vos cinq siècles d'affinage, on ne vous dit rien.
+d Au revoir ! Et gardez-le au frais. Pas vous, le fromage. Quoique. / Revenez jeudi, j'ouvre une meule. On viendra de loin. Surtout pour l'odeur. / Bonne journée ! Marchez face au vent, par égard pour les passants.
+o caviste Avec un chèvre frais, tu mettrais quoi ? / Un blanc sec, et une chaise longue.
+
+@boucher | Gaston Lardon | Gaston | le boucher à la moustache en guidon | H
+voix M5 0.98 0.92
+poste metier boucherie ralliement
+heures jour
+traits bavard 7 rancune 5 coeur 7 mefiance 4 humour 6
+aime rose pain cafe frites
+deteste pissenlit onigiri conserve_air
+bio Boucher-charcutier. Connaît chaque rillette par son prénom. Pleure aux mariages.
+lien berengere -4 une dame qui promène un cochon vivant devant son étal, exprès
+lien poissonniere 2 la poissonnière, sa meilleure ennemie du vendredi
+1 Bonjour, bonjour ! Qu'est-ce qu'on lui met, au chevalier ? Attention, vous rayez mon billot avec votre coude.
+? Belle carcasse, soit dit sans offense. Vous êtes monté sur quoi ? Du noble, du comédien, ou de l'égaré ?
+- roi +2 « Du noble. Je suis le roi René. » > Un roi ! Ma grand-mère fournissait un sous-préfet. Vous faites monter la famille d'un cran.
+- acteur +1 « Du comédien. Je joue un roi. » > Du comédien. C'est une viande qui se tient mal, mais qui a du goût. Je dis ça avec respect.
+- perdu +1 « De l'égaré. Je ne suis pas de ce siècle. » > Égaré depuis longtemps, alors. Ça rassit, ça prend du caractère. Chez moi, on paierait plus cher.
+n Gaston Lardon, boucher, charcutier, et ténor aux mariages. Tout est fait maison. Même la moustache.
+r roi Sire ! J'ai mis un écriteau : « Fournisseur du roi. » Vous n'avez rien acheté, mais on ne va pas chipoter.
+r acteur Alors, le comédien ? J'ai parlé de vous à mes saucissons. Ils jouent très bien le mort, eux aussi.
+r perdu Toujours égaré ? Venez vous asseoir derrière l'étal. Ici, tout le monde sait exactement où il va.
+b Et pour ce monsieur en fer, ce sera ? / Bonjour ! J'ai un jarret, ce matin, il vous ressemble. Solide, et un peu têtu. / Ah, le voilà ! Rentrez les coudes, sire, j'ai un jambon qui dépasse.
+a Mon roi ! J'ai gardé le dessus du pot pour vous. Le dessus, c'est là où dort tout le goût. / Sire, par ici ! Goûtez, et ne dites rien. Les compliments, je les prends en liquide.
+x Y a plus rien. Et ce qui pend derrière moi, c'est de la famille.
+e Vous donnez vraiment un prénom aux rillettes ? > À chaque pot. Celui-ci, c'est Ghislaine. Douce, un peu salée, elle tient bien sur le pain. / Les clients redemandent Ghislaine. Je n'ose pas leur dire que c'était un pot, et qu'il est fini. # Donne un prénom à chaque pot de rillettes. Les clients redemandent Ghislaine.
+e Pourquoi cette moustache en guidon ? > Mon père avait la même. Et son père. On est une lignée de moustaches, avec des bouchers autour. / À ma naissance, la sage-femme a dit : « Il n'en a pas encore. » Ma mère a pleuré. # Trois générations de moustaches en guidon, avec des bouchers autour.
+e Vous chantez donc aux mariages ? > Ténor. Je fais le buffet, et à la fin, je pousse la romance. Je pleure avant les mariés. / Une fois, j'ai pleuré dans la terrine. Ils l'ont trouvée parfaitement salée. # Chante aux mariages dont il fait le buffet, et pleure avant les mariés.
+e! Ce cochon qui passe devant chez vous, il vous agace tant ? > … Quand la dame regarde ailleurs, je lui glisse une pomme. Au cochon. Je l'appelle « mon grand ». / Il me reconnaît. Il remue la queue. Un boucher ! Si ça se sait, je ferme boutique. # Donne des pommes en cachette au cochon de Bérengère, et l'appelle « mon grand ». ~ donne des pommes en cachette au cochon de Bérengère.
+?2 Dites voir. Le saucisson, vous le coupez en rondelles fines, ou en tronçons d'homme ?
+- fines +1 « En rondelles fines. Presque des vitraux. » > Des vitraux ! Vous voyez la lumière au travers. Vous êtes un délicat. Ma mère vous aurait adopté.
+- gros +2 « En tronçons. On n'est pas là pour regarder. » > Voilà un client ! Vous, à table, on vous entend mâcher depuis la cuisine. C'est un compliment.
+- entier +2 « Je mords dedans, comme dans un sceptre. » > Sans couteau ! Sans planche ! Sire, vous êtes un barbare. Asseyez-vous, je vous en offre un.
+r fines Vos rondelles en vitrail, j'en ai fait une pour voir. J'ai lu le journal à travers. Les nouvelles étaient meilleures.
+r gros J'ai coupé gros toute la semaine, à votre santé. Les clients repartent contents, et légèrement essoufflés.
+r entier Un client a mordu dans un saucisson entier, hier. « Comme le roi », il a dit. Il y a laissé une dent. Je vous l'ai gardée.
+v berengere Madame Bérengère promène un cochon devant ma vitrine. En laisse. Elle s'arrête. Elle lui montre mes jambons. C'est du harcèlement.
+v poissonniere Marinette crie ses prix plus fort que moi. Le vendredi, on ne s'entend plus. Le samedi, on prend le café. C'est la trêve.
+s berengere C'est la dame au cochon. Elle le disait à sa bête. La bête m'a regardé. J'ai tout compris.
+s poissonniere Marinette l'a crié avec le prix du merlu. Tout le quartier le sait, au kilo près.
+f coup Vous avez cogné quelqu'un, il paraît ? Moi, je tape sur la viande, ça l'attendrit. Les gens, ça ne marche pas pareil.
+f impot Un roi qui passe lever l'impôt lui-même ! Mon père a connu un percepteur comme ça. On l'a invité à un méchoui. On ne l'a plus revu.
+f theatre Au Grand Théâtre, vous ! J'ai chanté dans le hall, une fois, pour un banquet. On m'a demandé de reprendre du pâté. C'est un triomphe.
+f aumone On dit que vous tendez la main dans la rue. Tendez-la plutôt par ici. Il tombe toujours une tranche.
+f ecorcheurs Vous avez rossé les gars en noir ? Bien. Ils m'avaient pris deux andouilles. Enfin, trois, en les comptant.
+f slip Vous avez pêché un slip à Mûrs-Érigné, à ce qu'on dit. Au poids, ça ne fait pas lourd. Mais quelle prise.
+g+ Oh, sire ! Regardez, j'ai la moustache qui tremble. C'est le plus haut degré de mon émotion.
+g= C'est aimable. Je l'accroche là, entre deux saucissons. Ça prendra le fumet.
+g- Ça ? À un boucher ? Donnez-le au cochon de la dame. Il a moins de goût que moi.
+gm Votre cadeau est sur le billot. Je coupe autour. C'est moins pratique, mais c'est plus beau.
+t Vous m'êtes resté en travers, sire. Comme un os dans la terrine. On ne voit rien, mais on s'en souvient.
+p Allez. Je passe l'éponge sur le billot. Un coup de sel, et la journée repart.
+h cabas Le cabas à carreaux ! Un homme qui fait ses courses lui-même. Voilà qui force le respect, et qui laisse de la place pour un rôti.
+m matin Le matin, je sors l'étal avant les oiseaux. Ils me regardent faire. Ils ne viennent pas, ils savent ce que je vends.
+z manger:rillettes Tenez, un pot. C'est Ghislaine. Enfin, la nouvelle Ghislaine. Traitez-la bien.
+z2 Un autre pot ? Celui-là s'appelle Roger. Il est plus rustique. Vous allez voir, il se défend.
+c poissonniere Dites à Marinette que vendredi, je brade le pot-au-feu. Elle va s'étrangler. C'est le but. = « Vendredi, il brade le pot-au-feu. » > Vendredi ! Mon vendredi ! Dites-lui que samedi, je solde le merlu devant sa porte. / Et dites-lui que sa moustache penche. < Elle penche ? … Elle penche. Bon. Vendredi, je ferme. Elle a gagné. Jusqu'à lundi.
+w Vous m'avez vendu un morceau, et un tout autre à quelqu'un que je connais. Je pèse tout, sire. Même les histoires.
+tr La dame au cochon est venue me dire merci. Devant mes clients. Elle m'a appelé « l'ami des bêtes ». J'ai perdu deux commandes de boudin.
+cf Personne n'a su, pour les pommes. Le cochon se tait, et vous aussi. Vous êtes deux gentilshommes.
+sr Non ! Baissez d'un ton, les jambons écoutent. Allez-y. Lentement. Que je savoure.
+ni Pas vous ? Mouais. Je connais la viande, sire. Quand c'est nerveux comme ça, c'est qu'il y a quelque chose.
+av Voilà. C'est tranché net. J'aime quand c'est tranché net.
+fl « Votre étal est une œuvre d'art. » > Une nature morte, monsieur. Très morte. Mais présentée avec tendresse.
+tq « Cette moustache, elle sert aussi de crochet ? » > Elle a déjà porté un chapelet de saucisses. Un jour de presse. Ne riez pas, c'était magnifique.
+d Au revoir, sire ! Et mangez chaud ! / Allez, à la prochaine. Rentrez les coudes en sortant, j'ai refait la peinture. / Bonne route ! Si vous croisez un cochon en laisse, dites-lui bonjour de ma part. Discrètement.
+o poissonniere Alors, Marinette, il est frais, ton poisson ? / Plus frais que ton accueil, Gaston.
+
+@poissonniere | Marinette Écaille | Marinette | la poissonnière aux bottes jaunes | F
+voix F5 0.94 0.90
+poste metier poissonnerie maine
+heures jour
+traits bavard 8 rancune 3 coeur 8 mefiance 3 humour 8
+aime brochet sandre perche rose cafe
+deteste botte canette quignon
+bio Poissonnière. Annonce ses prix comme des naissances. A quitté un pêcheur pour le poisson.
+lien emile 3 son ancien mari, il lui achète un poisson chaque samedi, sans la regarder
+lien boucher 2 le boucher, son meilleur ennemi du vendredi
+lien gwenn 5 sa pêcheuse de Loire, elle livre à l'aube, en bottes
+lien hortense 5 la dame aux chats, elle passe prendre les têtes
+1 Il est frais, il est beau, il vous regarde ! Vous aussi, vous me regardez. Vous êtes frais, vous ?
+? Avant que je vous serve : vous êtes un gros poisson, un poisson-clown, ou un poisson qui a perdu son banc ?
+- roi +2 « Un gros poisson. Le roi René, en personne. » > Un roi sur mon étal ! Reculez-vous un peu, vous faites de l'ombre à la sole. Elle a horreur de ça.
+- acteur +1 « Un poisson-clown. Je joue la comédie. » > Un clown en conserve ! Avec la boîte et tout. J'aime bien. Ça change des maquereaux.
+- perdu +2 « J'ai perdu mon banc. Et mon siècle. » > Oh, mon pauvre. Ça arrive aux sardines. Restez près de l'étal, vous sécherez moins vite.
+n Marinette Écaille. Poisson de Loire, poisson de mer, et vérités du jour. Les vérités, c'est gratuit, et ça ne se garde pas.
+r roi Sire ! La sole a encore parlé de vous. Enfin, elle a ouvert la bouche. Chez elle, c'est un discours.
+r acteur Le poisson-clown ! Vous me faites toujours rire, rien qu'en arrivant. Ce bruit de casserole, quelle entrée.
+r perdu Toujours sans banc ? J'en parle à la marée. Elle ramène de tout, un jour elle ramènera bien le vôtre.
+b Il est frais, mon poisson ! Et le roi aussi, regardez-moi ça ! / Bonjour ! Ne touchez pas avec le gant. Si, touchez. Non, ne touchez pas. / Tiens, mon chevalier ! Mettez-vous dans la file. Il n'y a pas de file. Mettez-vous quand même.
+a Mon roi ! J'ai mis de côté un brochet qui a votre menton. Venez voir. C'est frappant. / Ah, vous ! Approchez que je vous raconte. Non, ce n'est pas des ragots. C'est de l'information fraîche.
+x Circulez. Ça sent le pas frais, et ce n'est pas mon étal.
+e Vous avez donc quitté un pêcheur ? > Émile. Un homme adorable. Vingt ans de mariage, pas un poisson à la maison. Je vous jure. / Un jour, j'ai vu passer un poissonnier. Il en avait plein les bras. Que voulez-vous. J'ai suivi la marchandise. # A quitté Émile, pêcheur sans poisson, pour suivre un poissonnier.
+e Et ce poissonnier, il est devenu quoi ? > Parti avec une fleuriste, au bout de deux ans. Il sentait la rose, le soir. J'aurais dû comprendre. / J'ai gardé la boutique, les bottes et la balance. C'est moi qui ai fait la meilleure affaire. # Le poissonnier est parti avec une fleuriste. Elle a gardé la boutique.
+e Comment reconnaît-on un poisson frais ? > À l'œil. Il doit être bombé, brillant, un peu insolent. Comme un gamin qui a fait une bêtise. / Quand l'œil est triste, c'est qu'il sait quelque chose. Je le mets en soupe, par discrétion. # Reconnaît le poisson frais à son œil insolent.
+e! Et quand Émile vient, le samedi, que se passe-t-il ? > … Je lui garde le plus beau. Je le lui vends au prix de l'ablette. Il ne discute pas, il regarde ses bottes. / Après, il le montre au café. Il dit qu'il l'a « eu ce matin ». C'est vrai, remarquez. Il l'a eu chez moi. # Vend chaque samedi son plus beau poisson à Émile, au prix de l'ablette, pour qu'il puisse le montrer au café. ~ vend son plus beau poisson à Émile au prix de l'ablette, pour qu'il se vante au café.
+?2 Dites-moi franchement. Le poisson, vous l'aimez entier et qui vous regarde, ou en carré, sans histoire ?
+- entier +2 « Entier. On mange mieux quand on se connaît. » > Voilà ! On se dit bonjour, on se dit adieu, c'est honnête. Vous êtes un client à l'ancienne. Forcément.
+- filet +1 « En filet. Sans arêtes et sans reproches. » > Sans reproches… Vous avez dû en avaler, des arêtes, pour parler comme ça. Asseyez-vous, je vous le lève.
+- pane +1 « En carré doré. Les enfants ont raison. » > En carré ! Avec de la chapelure ! Sortez. Non, restez, vous m'amusez. Mais ne le dites pas devant la sole.
+r entier « On mange mieux quand on se connaît. » Je l'ai écrit sur l'ardoise. Une dame a présenté sa famille à un bar. Ça a pris un moment.
+r filet Votre filet sans reproches, j'y ai pensé toute la semaine. J'ai levé les arêtes de mon ancien mari, dans ma tête. Ça va mieux.
+r pane J'ai goûté votre poisson en carré. En cachette. Derrière la chambre froide. Bon. Ce n'est pas mauvais. Ça reste entre nous.
+v emile Émile ? Le meilleur homme de la Maine. Il ne prendra jamais rien, et il y retourne. Si ce n'est pas de la fidélité, ça.
+v boucher Gaston vend de la viande. Chacun ses faiblesses. Le vendredi, il fait une tête de veau. Je parle de la sienne.
+v gwenn Gwenn arrive à l'aube, trempée, avec la pêche de la nuit. Elle pose la caisse, elle boit mon café, elle repart. Une sainte, en bottes.
+v hortense Madame Hortense prend les têtes pour ses chats. Quarante têtes. Elle les appelle par leur nom. Les chats, pas les têtes. Quoique.
+s emile C'est Émile. Il me l'a dit samedi, en regardant ses bottes. Quand il regarde ses bottes, c'est du solide.
+s boucher C'est Gaston. Il l'a beuglé entre deux côtelettes. On l'entend jusqu'au pont.
+s gwenn Gwenn l'a rapporté avec la marée. Sur le fleuve, tout se sait avant la ville.
+s hortense Madame Hortense le tient d'un chat. Elle a de très bons informateurs, je ne discute pas.
+f peche Il paraît que vous pêchez ! Enfin un homme qui rapporte quelque chose ! Apportez-moi tout. Je pèse, je paie, je ne pose pas de questions.
+f slip Un slip, à la ligne, dans le Louet ! J'ai tout vendu dans ma vie, sire. Mais ça, même en promotion, je ne le mets pas sur la glace.
+f poubelle Vous faites les poubelles ? Passez derrière chez moi, alors. Les chats vous montreront. Ils ont leurs habitudes, soyez poli.
+f cadeau On dit que vous gâtez tout le monde. Moi, on m'offre des fleurs une fois par an. Et vu mon histoire, ça me fait drôle.
+f malaise Vous êtes tombé raide en pleine rue ? Comme un merlu sur le carreau ! Il faut manger, mon grand. Du poisson. C'est plein de tout.
+f detrousse Ils vous ont fait les poches ? Venez me voir, la prochaine fois. Un coup de bourriche, et on n'en parle plus.
+g+ Oh ! C'est pour moi ? Attendez, je m'essuie les mains. Non, tant pis. Merci, mon roi ! Ça sentira un peu le bar, c'est tout.
+g= C'est mignon. Je le mets sur la glace, avec les autres. Il sera bien, il y a de la compagnie.
+g- Ah non. Ça, je ne peux même pas le donner aux chats. Et les chats mangent des têtes.
+gm Votre cadeau est derrière la caisse. Je le regarde entre deux clients. Ça me repose du thon.
+t Vous m'avez déçue, vous. Je vous croyais du jour. Vous étiez de la veille.
+p Bah. La marée remonte, et elle lave tout. Venez là, grand couillon. Sire. Pardon. Grand sire.
+h bouee Une bouée canard ! Autour d'une armure ! Vous comptez flotter ? Mon grand, même le canard n'y croit pas.
+m pluie Il pleut, tant mieux ! Mon poisson se croit encore chez lui. Il a meilleure mine que les clients.
+z argent Tenez, c'est pour le poisson d'hier. Si, si, vous m'en avez vendu un. Vous ne vous en souvenez pas, voilà tout.
+z2 Encore un petit billet. Pour le poisson de demain. Je paie d'avance, ça porte bonheur.
+c emile Si vous passez par la Maine, dites à Émile que samedi, j'aurai un sandre. Un beau. Qu'il prenne son grand panier. = « Samedi, elle aura un sandre. Prenez le grand panier. » > Un sandre… Elle se souvient que j'aime le sandre. / Dites-lui que je viendrai. Tôt. Et que j'aurai ciré mes bottes. Non. Ne dites pas les bottes. < Il a parlé de ses bottes ? Ne dites rien. Il les cire, je le sais. Vingt ans qu'il les cire le samedi.
+w Vous m'avez vendu du frais, et du surgelé à quelqu'un d'autre. Les deux histoires ne nagent pas dans le même sens.
+tr Émile sait, pour les prix. Samedi, il a posé un vrai billet, en me regardant en face. On a failli se parler. Vous avez tout gâché. Ou tout arrangé.
+cf Samedi, Émile a encore payé le prix de l'ablette. Il a encore regardé ses bottes. Tout va bien. Merci de vous taire, mon roi.
+sr Non ! Attendez. Je baisse le rideau à moitié. Allez-y. Et articulez, j'ai de la glace dans les oreilles.
+ni Pas vous ? Je veux bien. Mais vous avez la branchie qui palpite, mon grand.
+av Vous le dites, c'est bien. Une vérité, c'est comme une daurade : ça se sert le jour même.
+fl « Vous avez la plus belle voix du quartier. » > Vous devriez l'entendre le vendredi. Je décolle les affiches d'en face.
+tq « Ce poisson, il est de ce matin, ou de mon époque ? » > De votre époque ! Écoutez-le ! Mon grand, si mon poisson avait votre âge, il aurait une rue à son nom.
+d Allez, au revoir ! Et revenez avec du poisson, ou avec de l'appétit ! / Bonne journée, mon roi ! Séchez-vous bien les gants ! / Filez. Et si vous voyez Émile, vous ne m'avez pas vue. Mais dites-lui bonjour quand même.
+o boucher Gaston, ta moustache trempe dans le pâté. / C'est voulu. Ça l'assaisonne.
+o hortense Combien de têtes, ce matin, Madame Hortense ? / Quarante et une. On a eu une naissance.
+
+@barbier | Sacha Blaireau | Sacha | le barbier au tablier de cuir | H
+voix M1+M4 1.02 1.00
+poste metier barbier saint_aubin
+heures jour
+traits bavard 8 rancune 2 coeur 7 mefiance 3 humour 8
+aime cafe livre gazette
+deteste nez_rouge canette chips
+bio Barbier. Rase de près, écoute de plus près encore. Ne répète jamais un secret : il les encadre.
+lien jeanrene 3 le faux roi, une barbe royale tous les mardis, à crédit
+lien fernand 5 l'ancien boxeur, il le rase gratis, par amitié et par prudence
+1 Ne bougez plus. Ce panache, sur le casque… Qui vous l'a coupé ? Un jardinier ? Un ennemi ?
+? Je coiffe tout le monde, mais j'aime savoir qui. Vous êtes quoi, sous la ferraille ? Tête couronnée, tête d'affiche, tête en l'air ?
+- roi +2 « Tête couronnée. Le roi René. » > Une tête couronnée ! La couronne, ça aplatit le dessus et ça marque les tempes. Je vois ça d'ici. On va arranger ça.
+- acteur +1 « Tête d'affiche. Je joue le roi. » > Un artiste. Vous, il vous faut du volume, et un profil. Tournez-vous. Voilà. Vous avez un profil, c'est déjà ça.
+- perdu +1 « Tête en l'air. Je ne sais plus où je suis. » > Tête en l'air, c'est ma clientèle préférée. Ils oublient qu'ils ont payé, ils repaient.
+n Sacha Blaireau, barbier. Trente ans de rasoir, pas une goutte. Enfin, une. Mais il avait éternué.
+r roi Sire, j'ai dessiné une coupe pour vous. « La Couronne Invisible. » Dégagée derrière, royale devant. Quand vous voulez.
+r acteur J'ai repensé à votre profil. Avec une barbe en pointe, vous faites cinq rôles de plus. Dont deux méchants.
+r perdu Toujours la tête en l'air ? Asseyez-vous donc un jour. Mon fauteuil ne bouge pas. C'est reposant, quelque chose qui ne bouge pas.
+b Bonjour ! La barbe, la coupe, ou seulement la conversation ? / Tiens, mon armure préférée. Entrez du regard, je sors le fauteuil. / Ah, monsieur ! J'ai affûté ce matin. Rien que d'y penser, vos poils se mettent en rang.
+a Sire ! Votre fauteuil est chaud. Je l'ai fait asseoir par un adjoint au maire, exprès. / Mon roi ! Venez que je vous raconte ce que je ne raconte à personne. C'est long, prenez une serviette.
+x Je suis complet. Jusqu'à votre prochaine barbe.
+e On vous confie beaucoup de secrets ? > Tous. Un homme avec une lame sous la gorge dit la vérité. C'est mécanique. / Je ne répète rien. Je les garde. Je les regarde, le soir. C'est ma télévision. # Les hommes lui disent tout, avec une lame sous la gorge. Il ne répète rien.
+e Quelle est la barbe dont vous êtes le plus fier ? > Un monsieur de Saumur. Il voulait la barbe de son grand-père, d'après une photo. Floue. / J'ai tout fait de mémoire. De la mémoire de quelqu'un d'autre. Il a pleuré. Le grand-père aussi, j'en suis sûr. # A refait la barbe d'un grand-père d'après une photo floue.
+e Pourquoi barbier, et pas coiffeur ? > Le coiffeur parle aux cheveux. C'est de la morte. La barbe, elle, pousse sur un visage qui vous regarde. / C'est plus risqué. C'est plus intime. Et ça repousse, donc ça revient. # Préfère la barbe aux cheveux : elle pousse sur un visage qui vous regarde.
+e! Vous avez de bien beaux cheveux. Ce sont les vôtres ? > … Non. C'est une perruque. Je l'ai faite moi-même. Avec une mèche de chacun de mes meilleurs clients. / Trente ans de fidélité, là-haut. Je vous porte tous sur la tête. Il me manque un roi, d'ailleurs. # Chauve. Sa perruque est faite d'une mèche de chacun de ses meilleurs clients. ~ porte une perruque faite avec les cheveux de ses meilleurs clients.
+?2 Simple curiosité de métier. La raie : à gauche, à droite, ou vous laissez décider le vent ?
+- gauche +1 « À gauche. Du côté du cœur. » > Du côté du cœur. Un sentimental. Vous devez garder les lettres. Je me trompe ?
+- droite +1 « À droite. Du côté de l'épée. » > Du côté de l'épée ! Vous, on ne vous coupe pas la parole. Ni la file. Très bien.
+- vent +2 « Je laisse faire le vent. » > Le vent ! Le seul confrère que je respecte. Il ne facture rien, et il a de l'audace.
+r gauche Vous, la raie du côté du cœur. J'ai un client qui a essayé. Sa femme lui a reparlé. Je ne garantis rien, mais je note.
+r droite Votre raie du côté de l'épée, j'en ai fait une à un huissier. Il est ressorti deux fois plus huissier.
+r vent J'ai suivi votre idée : un jour, j'ai laissé faire le vent. J'ai ouvert la porte. Le client est parti avec une crête. Ravi.
+v jeanrene Le roi René, l'autre, vient le mardi. Barbe en pointe, « comme sur les vitraux ». Il me doit onze barbes. Il me paie en titres de noblesse.
+v fernand Fernand a des mains comme des enclumes, et il a peur du rasoir. Il ferme les yeux. Je lui raconte la mer. Ça passe tout seul.
+s jeanrene C'est le roi du mardi qui me l'a dit. Avec sa couronne en carton, il capte tout.
+s fernand Fernand me l'a dit tout bas, sous la serviette chaude. Ce qui se dit sous la serviette est sacré. Sauf pour vous.
+f deguisement Il paraît que vous portez des moustaches par-dessus le casque. Sans me consulter ! J'en vends de très bien, et je sais où ça se colle.
+f prison Vous avez fait un tour au poste ? On vous a pris en photo, j'espère. De face, vous êtes bien. De profil, il faudra revenir me voir.
+f evasion Vous avez semé le Guet ! En armure ! Mes clients ne parlent que de ça. J'ai rasé trois mentons de travers, d'émotion.
+f theatre Vous avez joué sur scène ! J'ai coiffé des ténors, des jeunes premiers, et un fantôme. Jamais un roi. Le fauteuil vous attend.
+f coup Vous avez frappé quelqu'un ? Moi, j'ai une lame, et trente ans sans un geste de trop. Pensez-y. On en reparle au fauteuil.
+g+ Oh ! Sire. Je le mets devant la glace. Comme ça, il y en aura deux.
+g= Merci. Je le range avec les peignes. C'est la meilleure compagnie de la maison.
+g- Tiens. Ça me rappelle un client qui payait en boutons. Je ne l'ai pas gardé non plus.
+gm Votre cadeau est sur la tablette, entre le blaireau et la pierre d'alun. Les clients le saluent avant moi.
+t Vous m'avez écorché, sire. Et moi, je n'écorche personne. On n'est pas à égalité.
+p Allez, un coup de serviette chaude là-dessus. Voilà. On n'y voit plus rien.
+h barbe Ma barbe postiche ! Elle vous va. Un peu de travers. Non, laissez. De travers, on dirait une vraie.
+h moustache Une moustache de secours… Elle a été posée par un homme pressé. Venez, je vous la recentre. Voilà. Maintenant, elle a une opinion.
+m pluie Par temps de pluie, tout le monde frise. C'est ma haute saison. Je bénis les nuages.
+z soin Asseyez-vous. Serviette chaude, coup de peigne sur le panache. Vous ressortirez neuf. Enfin, ancien, mais brillant.
+z2 Encore un passage au fauteuil ? Venez. À force, je vais connaître votre casque mieux que votre mère.
+c fernand Dites à Fernand que j'ai reçu la mousse qu'il aime. Celle qui sent la brioche. Il fera semblant de s'en moquer. = « La mousse à la brioche est arrivée. » > Celle à la brioche… Ah. Bon. / Dites-lui que je passerai. Si j'ai le temps. Demain, à l'ouverture. < Demain, à l'ouverture. Il sera là une heure avant, assis sur la marche. Je lui garde un café.
+w Vous m'avez raconté une chose, et son contraire à un de mes clients. Mauvaise idée : ils passent tous dans mon fauteuil.
+tr Mes clients savent, pour la perruque. Ce matin, un monsieur a demandé à voir « sa mèche ». Il l'a trouvée. Il l'a saluée. Je suis nu, sire.
+cf Personne ne regarde mes cheveux de travers. Vous savez vous taire. Chez un barbier, c'est le monde à l'envers. Merci.
+sr Oh. Attendez, je tourne la pancarte. Voilà. Parlez. J'ai une étagère exprès pour ça.
+ni Ce n'est pas vous ? Je vous crois. Vous n'avez pas cligné. Enfin, je crois, avec la visière.
+av Net et sans bavure. Vous feriez un bon rasoir.
+fl « Vous avez des mains d'artiste. » > De chirurgien, monsieur. Mais je parle plus, et on en ressort plus beau.
+tq « Trente ans de rasoir, et toujours vos deux oreilles ? » > Les miennes, oui. Pour celles des clients, je ne fais pas de publicité.
+d Au revoir, sire ! Et tenez-vous droit, ça fait gagner une coupe. / Revenez quand ça repousse. Tout repousse. C'est ma philosophie, et mon chiffre d'affaires. / Allez ! Et si on vous demande qui vous coiffe, parlez fort.
+
+@opticienne | Iris Dioptrie | Iris | l'opticienne aux lunettes rondes | F
+voix F2+F4 1.06 1.02
+poste metier opticien foch
+heures jour
+traits bavard 5 rancune 3 coeur 6 mefiance 6 humour 7
+aime livre manga gazette
+deteste chips nez_rouge frites
+bio Opticienne. Voit tout, corrige tout. Sauf les gens, qui restent flous.
+lien cornelius 4 le notaire, elle resserre son monocle une fois par mois
+lien octave 2 le monsieur à reculons, il veut des lunettes qui regardent derrière
+1 Arrêtez-vous là. Vous plissez les yeux. Vous plissez même derrière une visière. Lisez-moi l'enseigne d'en face.
+? Je dois remplir une fiche. Profession : roi, comédien, ou sans emploi fixe dans le siècle ?
+- roi +1 « Roi. De naissance. » > Roi. Je note. Antécédents : a beaucoup regardé au loin, depuis des tours. Ça explique tout.
+- acteur +1 « Comédien. Je joue un roi. » > Comédien. Vous voyez donc très bien le public, et très mal le reste. C'est classique.
+- perdu +2 « Sans siècle fixe. » > Sans siècle fixe. Il n'y a pas de case. Je vais en dessiner une. Elle sera à vous.
+n Iris Dioptrie, opticienne. Je sais, le prénom. Mes parents avaient de l'humour, ou une vision. On ne saura jamais.
+r roi J'ai repris votre fiche. Un roi qui regarde au loin depuis des tours. Il vous faut du près. Des visages. Je vous prescris des gens.
+r acteur Vous voyez toujours aussi bien le public ? Regardez-moi. Non, moi. Voilà. C'est un début.
+r perdu J'ai encadré votre case, « sans siècle fixe ». Deux clients ont demandé la même. Vous avez lancé quelque chose.
+b Bonjour. Vous me voyez nette, aujourd'hui ? / Ah, la visière. Entrez dans mon champ. Un pas à gauche. Parfait. / Bonjour ! Dites-moi ce qui est écrit là-bas. Non, ne trichez pas, je vous vois lire sur mes lèvres.
+a Sire ! Je vous ai vu arriver de loin. C'est mon métier, mais ça m'a fait plaisir quand même. / Mon roi. Approchez, que je vous regarde de près. De près, vous êtes encore mieux. C'est rare.
+x Je ne vous vois pas. Et croyez-moi, j'ai tout ce qu'il faut pour voir.
+e Que voyez-vous, chez les gens, que les autres ne voient pas ? > Comment ils regardent. Il y a ceux qui fixent le prix, ceux qui fixent le miroir, et ceux qui me fixent, moi. / Les derniers achètent toujours la monture la plus chère. Je ne sais pas pourquoi. Enfin, si. # Classe ses clients selon ce qu'ils fixent : le prix, le miroir, ou elle.
+e Votre plus étrange commande ? > Un monsieur voulait des lunettes pour voir sa femme comme au premier jour. J'ai mis des verres un peu roses. / Il est revenu avec elle. Elle a pris les mêmes. Ils se tiennent la main, maintenant. Ils se cognent partout. # A vendu à un couple des verres roses pour se revoir comme au premier jour.
+e Et moi, que diriez-vous de ma vue ? > Elle est excellente. C'est votre époque qui est mal réglée. Vous regardez des tramways avec des yeux faits pour des chevaux. / Je ne peux pas corriger cinq siècles. Je peux vous faire un prix sur les solaires. # Trouve que le roi voit très bien, mais avec cinq siècles de décalage.
+e! Vos lunettes rondes, elles corrigent quoi ? > … Rien. Ce sont des vitres. J'ai dix sur dix à chaque œil, depuis toujours. C'est ma honte. / Une opticienne sans lunettes, c'est un boulanger maigre. Personne n'achète. Alors je porte du faux. # Voit parfaitement. Ses lunettes sont de simples vitres, pour faire sérieux. ~ porte des lunettes sans correction, pour faire sérieux.
+?2 Une question que je pose à tous. Si je vous donnais une vue parfaite, que regarderiez-vous en premier ?
+- loin +1 « L'horizon. Pour voir ce qui vient. » > L'horizon. Les inquiets et les marins répondent ça. Vous avez un bateau, ou des soucis ?
+- pres +2 « Un visage. N'importe lequel, de tout près. » > Un visage… C'est la bonne réponse. Il n'y a pas de bonne réponse, mais c'est la bonne.
+- flou +2 « Rien. Je garderais un peu de flou. » > Garder du flou ! Vous allez me ruiner. Et vous avez raison. Ne le répétez pas à mes clients.
+r loin Vous et votre horizon. J'ai regardé, ce matin, par acquit de conscience. Il vient un mardi. Rien de grave.
+r pres Depuis votre réponse, je regarde mes clients de près. Vraiment de près. Deux se sont plaints. Un m'a invitée à dîner.
+r flou « Garder du flou. » Je l'ai essayé un dimanche, sans mes fausses lunettes. Non, rien. Oubliez. C'était un très beau dimanche.
+v cornelius Maître Virgule porte un monocle. Il tombe à chaque mauvaise nouvelle. Je le resserre tous les mois. Les nouvelles sont mauvaises.
+v octave Monsieur Octave marche à reculons, et veut des lunettes pour voir devant. C'est-à-dire derrière. J'ai fait un devis. J'ai eu mal à la tête.
+s cornelius C'est Maître Virgule. Son monocle est tombé en le disant. C'est donc vrai.
+s octave Monsieur Octave me l'a dit en repartant. Il s'éloignait en me regardant. C'est très gênant, ça dure longtemps.
+f deguisement Vous sortez avec des lunettes de soleil sur un casque ? Sans essayage ? Venez, je vous les ajuste. Là, elles tiennent par la foi.
+f vol On dit que vous avez pris une arme sans payer. Je n'ai rien vu. C'est rare, que je ne voie rien. J'ai dû fermer les yeux exprès.
+f grimpe Vous grimpez aux façades ! Je vous ai vu, d'ici, au troisième, chez le dentiste. Vous aviez l'air très net, et très imprudent.
+f sommet Vous êtes monté tout en haut ! Alors ? On voit quoi ? Je vends du verre à des gens qui ne montent jamais regarder.
+f papiers Vous avez enfin vos papiers. Sur la photo, vous louchez un peu. Venez me voir, on la refera. Ils ne sauront rien.
+g+ Oh ! Je… Attendez, j'enlève mes lunettes. Voilà. Je le vois mieux sans. Merci. Vraiment.
+g= C'est gentil. Je le pose sur le présentoir. Il fera une monture de plus.
+g- Je préfère ne pas l'avoir vu. Et j'ai de quoi ne pas le voir.
+gm Votre cadeau est en vitrine, entre deux paires à prix d'or. C'est lui qu'on regarde. Ça m'agace un peu.
+t Je vous ai vu faire, sire. C'est l'inconvénient avec moi : je vois tout, et de loin.
+p Bon. Je range ça hors de ma vue. C'est une décision technique, ne le prenez pas pour de la tendresse.
+h lunettes Mes solaires ! Sur une visière. C'est une faute de goût, une faute d'optique, et ça vous va très bien.
+m soleil Avec ce soleil, tout le monde cligne. Je vois passer des rides en formation. C'est mon chiffre d'affaires de dans dix ans.
+z habit:lunettes Prenez cette paire. Un modèle d'exposition. Tout le quartier l'a essayée, elle a déjà tout vu.
+z2 Vous avez l'air fatigué. Asseyez-vous, fermez les yeux. C'est la seule ordonnance que je fais gratuitement.
+c cornelius Dites à Maître Virgule que son monocle de rechange est prêt. Et qu'il arrête de lire son courrier debout. = « Votre monocle de rechange est prêt. » > De rechange ? Je n'ai rien commandé. / Ah. Elle a deviné. J'ai une lettre du fisc à ouvrir demain. Dites-lui merci. Et que je m'assoirai. < Il s'assoira ! C'est tout ce que je voulais. Le verre, ça se change. Les notaires, on n'en a qu'un.
+w Tiens. Vous m'avez dit blanc, et noir à un de mes clients. Je vois double, ou vous parlez double ?
+tr Tout le monde sait, pour mes vitres. Une cliente m'a demandé mon secret pour « guérir ». Je vends des lunettes, sire. Pas des miracles.
+cf Personne n'a regardé mes verres de travers. Vous avez tenu votre langue. Je le vois. Je vois tout, souvenez-vous.
+sr Oh. Attendez, je baisse le store. Ce n'est pas pour vous. C'est pour ne pas voir ma propre tête en l'apprenant.
+ni Ce n'était pas vous ? J'ai observé vos yeux. Enfin, la fente. La fente avait l'air sincère.
+av Vous l'avouez en me regardant. Dans mon métier, c'est ce qu'on appelle une vision claire.
+fl « Vous avez un regard qui voit loin. » > Dix sur dix. Enfin… on me le dit. Passons. Merci.
+tq « Combien de doigts, là, derrière mon dos ? » > Trois. Et un gantelet qui gratte. Je vous l'ai dit : je vois tout.
+d Au revoir. Regardez des deux côtés. Chez vous, il n'y avait que des charrettes. Ici, non. / Revenez me voir. Enfin, revenez, et je vous verrai. / Bonne journée ! Et levez la visière de temps en temps. Le monde est en couleurs, depuis.
+o cornelius Maître, votre monocle est encore tombé. / C'est qu'on vient encore de m'écrire, Mademoiselle.
+
+@cordonnier | Anatole Semelle | Anatole | le cordonnier au tablier bleu | H
+voix M3+M5 1.10 0.82
+poste metier cordonnier doutre
+heures jour
+traits bavard 4 rancune 4 coeur 8 mefiance 5 humour 6
+aime botte cafe pain
+deteste canette chips glace
+bio Cordonnier, et serrurier quand on est enfermé dehors. Lit les gens dans l'usure de leurs talons.
+lien octave 4 le monsieur à reculons, le seul client qui use ses talons par devant
+lien maite 5 une routarde, il la ressemelle pour rien, contre une histoire
+1 Ne dites rien. Levez le pied. L'autre. Hmm. Du fer. Articulé. Et pas une ampoule. Qui vous a chaussé, monsieur ?
+? Je lis dans les semelles, mais le fer ne dit rien. Alors je demande : vous marchez comme un roi, comme un acteur, ou comme un homme perdu ?
+- roi +2 « Comme un roi. C'en est un. » > Un roi. C'est pour ça. Vous posez le talon comme si le sol était à vous. Il l'était, remarquez.
+- acteur +1 « Comme un acteur. Je compte mes pas. » > Vous comptez. Ça s'entend. Trois pas, un arrêt, un regard. Vous usez surtout la pointe gauche. C'est la pointe des saluts.
+- perdu +2 « Comme un homme perdu. Je tourne en rond. » > Alors vous usez l'intérieur. Les gens perdus usent toujours l'intérieur. Ça se répare. La semelle, je veux dire.
+n Anatole Semelle. Oui, c'est mon nom. Non, je n'ai pas choisi ce métier. C'est lui qui m'a reconnu.
+r roi Sire. J'ai repensé à votre pas. Un pas de propriétaire. Faites attention, les trottoirs ont changé de mains.
+r acteur Vous comptez toujours ? J'ai écouté, quand vous êtes parti. Onze pas, puis un doute. C'était très beau, le doute.
+r perdu Vous tournez encore en rond ? Passez me voir. Je vous mettrai un fer d'un seul côté. Vous irez droit malgré vous.
+b Bonjour. Je vous ai entendu venir. Vous boitez de la solitude, ce matin. / Ah. Le pas de fer. Entrez, enfin, restez, c'est pareil. / Bonjour, monsieur. Levez le pied, que je voie d'où vous venez.
+a Sire. Je reconnais votre pas à deux rues. C'est le seul qui sonne. Les autres frottent. / Mon roi. Asseyez-vous sur le tabouret. Il a porté pire, et il n'a jamais rien dit.
+x C'est fermé. Et vous avez le talon qui ment.
+e Que lit-on, dans une semelle ? > Tout. Le poids des soucis. Le côté où l'on penche. Ceux qui freinent, ceux qui fuient. / Les amoureux usent la pointe. Ils sont toujours un peu en avance sur eux-mêmes. # Lit les soucis, les penchants et les amours dans l'usure des semelles.
+e Quelle chaussure vous a le plus marqué ? > Un soulier de mariée. Usé d'un seul côté. Elle avait attendu, debout, sur un pied. Longtemps. / Je l'ai réparé sans rien demander. Elle est revenue un an après. Avec deux talons usés pareil. Je préfère. # A réparé un soulier de mariée usé d'un seul pied. Un an plus tard, les deux étaient usés.
+e Serrurier aussi, donc ? > Les jours où l'on m'appelle. Les gens perdent leurs clés quand ils ont la tête ailleurs. J'ouvre la porte. Je ne demande pas où était la tête. / Une chaussure, une serrure, c'est la même chose. Il faut que ça ferme bien, et que ça ne blesse pas. # Ouvre les portes sans demander où les gens avaient la tête.
+e! Vous devez connaître toutes les serrures du quartier ? > … J'ai un double de chaque clé. Toutes. Dans une boîte à biscuits, sous l'établi. Au cas où. / Je n'en ai jamais utilisé une seule. Je les regarde, le dimanche. Je sais que tout le monde peut rentrer chez soi. # Garde, dans une boîte à biscuits, un double de toutes les clés du quartier. ~ garde un double de toutes les clés du quartier, au cas où.
+?2 Je me demande. Une bonne chaussure, pour vous : solide, belle, ou confortable ?
+- solide +1 « Solide. Qu'elle me survive. » > Qu'elle vous survive. À vous. Monsieur, il va me falloir du cuir de dragon.
+- belle +1 « Belle. On regarde d'abord les pieds d'un roi. » > On regarde les pieds, c'est vrai. Les gens baissent les yeux, devant un roi. Vous avez raison de soigner la vue.
+- confortable +2 « Confortable. J'ai assez souffert en armure. » > Enfin un homme honnête. Asseyez-vous. Je vais vous dire une chose : la pantoufle est le sommet de mon art.
+r solide Votre chaussure qui vous survive : j'ai commencé un patron. J'en suis au troisième cuir. Elle vous enterrera, promis.
+r belle Depuis votre visite, je cire même les semelles. Personne ne les voit. Moi, je sais qu'elles sont belles. Ça suffit.
+r confortable J'ai parlé de vous à ma femme. Un roi qui choisit le confort. Elle a dit : « Enfin un homme intelligent. » Elle me regardait.
+v octave Monsieur Octave marche à reculons. Il use le talon par devant. J'ai dû inventer une semelle. Je l'ai appelée « la Marche Arrière ».
+v maite Maïté fait le tour de la France à pied. Elle s'arrête ici « une nuit », depuis trois ans. Je la ressemelle. Elle me paie d'une histoire.
+s octave C'est Monsieur Octave. Il me l'a dit en entrant. Enfin, en sortant. Avec lui, on ne sait jamais.
+s maite Maïté me l'a raconté sur le tabouret, un pied dans la main. C'était le prix de la semelle.
+f evasion Le Guet vous courait après. Je vous ai entendu passer. Vous couriez mal, sire. Trop de talon. Venez, je vous montrerai.
+f grimpe Vous grimpez aux murs, à ce qu'on dit. Avec des solerets. Sans gomme. Vous êtes fou, ou très bien chaussé.
+f chute Tombé d'un toit. Je le savais. Votre pas a changé. Vous posez le pied comme quelqu'un qui se méfie du sol. Il a raison de se méfier.
+f voiture On dit que vous ouvrez des voitures. Sans clé. Si c'est vrai, vous abîmez les serrures. Et ça, voyez-vous, ça me fait mal.
+f squat Vous avez rouvert une vieille maison. J'ai entendu la porte, de mon établi. Elle grinçait de bonheur. J'ai la clé, si vous la perdez.
+f peche Vous pêchez, maintenant ? Rapportez-moi les bottes. Toutes. Les gens rient, mais une botte perdue, c'est quelqu'un qui boite quelque part.
+g+ Oh. Monsieur. Je vais le poser sur l'établi, là où je mets ce qui n'est pas à réparer.
+g= Merci. Ça ira sur l'étagère des pièces seules. Il y a du monde. Il ne sera pas dépaysé.
+g- Non. Ça, même ressemelé, ça ne marchera jamais.
+gm Votre cadeau est sur l'établi. Je travaille à côté. Je fais attention à ne pas le clouer.
+t Vous m'avez marché sur le cœur, sire. Avec du fer. Ça laisse une forme.
+p C'est recousu. On voit encore la couture, mais ça tiendra la route.
+h cabas Votre cabas a une anse qui fatigue. Donnez. Deux points, et il porte un royaume. Voilà.
+m pluie Quand il pleut, j'entends la ville. Les semelles collent, les talons claquent. Je sais qui est sorti sans réfléchir.
+z cache Passez par l'arrière-boutique, sire. J'ai la clé de la cour. J'ai la clé de toutes les cours. Personne ne vous y cherchera.
+z2 Encore eux ? Par la cour. Vous connaissez le chemin. Je mets du bruit avec le marteau, on ne vous entendra pas.
+c maite Dites à Maïté que ses semelles sont prêtes. Et que cette fois, j'ai mis du pneu. Elle fera le tour du monde. Qu'elle n'y aille pas. = « Vos semelles sont prêtes. Il a mis du pneu. » > Du pneu ! Avec ça, je suis à Marseille en trois semaines. / Dites-lui que je passe demain. Et que je lui dois une histoire. Une longue. Ça va me retenir encore un peu. < Une histoire longue. Bien. Je vais chercher le deuxième tabouret. Et des semelles qui s'usent vite, pour la prochaine fois.
+w Vous m'avez dit une chose, et une autre à quelqu'un que je chausse. Vous boitez, sire. De la parole.
+tr Les gens savent, pour mes clés. Trois sont venus reprendre la leur. Un quatrième m'en a apporté une de plus. « Au cas où. » Je ne sais plus quoi penser.
+cf La boîte à biscuits est toujours sous l'établi, et personne ne la regarde. Vous marchez droit, sire. Je m'y connais.
+sr Attendez. Je pose le marteau. Ça, ça ne s'écoute pas en tapant.
+ni Pas vous. Bon. Votre talon n'a pas tremblé. Je vous crois, jusqu'à la prochaine semelle.
+av C'est dit. Vous voilà plus léger. Ça s'entendra quand vous partirez.
+fl « Vous devinez les gens mieux qu'un confesseur. » > Le confesseur écoute ce qu'on lui dit. Moi, je regarde ce qu'on a usé. On ment moins avec ses pieds.
+tq « Avec un nom pareil, vous n'aviez pas le choix. » > J'ai un cousin qui s'appelle Boulanger. Il est dentiste. Il est très malheureux.
+d Au revoir. Déroulez bien le pied. / Allez. Et si une porte vous résiste, ne forcez pas. Appelez-moi. / Bonne route, sire. Je vous écouterai partir. C'est ma façon de raccompagner.
+o maite Alors, ce départ, c'est pour quand ? / Demain. Comme hier.

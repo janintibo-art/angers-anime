@@ -496,7 +496,7 @@ func _pardonner() -> void:
 ## Ce qui, dans le sac, peut s'offrir à cette personne : d'abord ce qu'elle n'a pas encore reçu du roi.
 func _a_offrir() -> Array:
 	var l := (survie.sac as Dictionary).keys().filter(func(a: String) -> bool:
-		return int(survie.sac[a]) > 0 and not (a == "guignolet" and c.id in rumeur.textes["mineurs"]) and not survie.article(a).has("ami"))
+		return int(survie.sac[a]) > 0 and not ((a == "guignolet" or survie.article(a).has("alcool")) and c.id in rumeur.textes["mineurs"]) and not survie.article(a).has("ami") and not survie.article(a).has("garde"))
 	l.sort_custom(func(a: String, b: String) -> bool: return not c.recus.has(a) and c.recus.has(b))
 	return l
 

@@ -20,7 +20,7 @@ const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 ## Ce qu'une partie venue d'ailleurs a le droit de contenir : tout ce qu'histoire.gd enregistre, et rien d'autre.
 const RUBRIQUES := {"quetes": TYPE_DICTIONARY, "faits": TYPE_DICTIONARY, "drapeaux": TYPE_DICTIONARY, "objets": TYPE_DICTIONARY, "curiosites": TYPE_DICTIONARY,
 	"survie": TYPE_DICTIONARY, "chronique": TYPE_DICTIONARY, "guide": TYPE_DICTIONARY, "gens": TYPE_DICTIONARY, "logis": TYPE_DICTIONARY, "squats": TYPE_DICTIONARY,
-	"dessous": TYPE_DICTIONARY, "tresors": TYPE_DICTIONARY, "repliques": TYPE_DICTIONARY, "entendus": TYPE_DICTIONARY, "pigeon": TYPE_DICTIONARY,
+	"dessous": TYPE_DICTIONARY, "tresors": TYPE_DICTIONARY, "peche": TYPE_DICTIONARY, "repliques": TYPE_DICTIONARY, "entendus": TYPE_DICTIONARY, "pigeon": TYPE_DICTIONARY,
 	"fiche": TYPE_DICTIONARY, "position": TYPE_ARRAY, "lacet": TYPE_FLOAT, "reputation": TYPE_FLOAT}
 const EN_TETE := "RENE1:"
 

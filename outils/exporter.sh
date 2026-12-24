@@ -66,6 +66,8 @@ ESSAIS=(
   "pelote --menus-seuls --parties=fil,trajets --qualite=basse"
   "pigeonnier --pigeons-seuls --qualite=basse"
   "gens --gens-seuls --qualite=moyenne"
+  "peche --peche-seule --parties=donnees,quete,rates --qualite=moyenne"
+  "peche_rives --peche-seule --parties=rives,boutiques,postes --qualite=moyenne"
   "soirees_0 --logis-seuls --parties=soirees --maisons=raymonde,hector,dede --qualite=moyenne"
   "soirees_1 --logis-seuls --parties=soirees --maisons=lucien,violette,achille --qualite=moyenne"
   "soirees_2 --logis-seuls --parties=soirees --maisons=doublure,barnabe --qualite=moyenne"

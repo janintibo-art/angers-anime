@@ -18,7 +18,8 @@ TENUS_G = ("seau", "valise", "panier", "carnet", "planchette", "boule_cristal")
 
 
 def tient(p):
-    return {"D": any(p.get(c) for c in TENUS_D), "G": any(p.get(c) for c in TENUS_G)}
+    import foule
+    return {"D": any(p.get(c) for c in TENUS_D + foule.TENUS_D), "G": any(p.get(c) for c in TENUS_G + foule.TENUS_G)}
 
 
 def _boite(m, c, demi, couleur, os_, bombe=0.0, coins=7.0):
@@ -36,6 +37,8 @@ def _fil_courbe(m, points, r, couleur, os_, segs=5):
 # --- Chapeaux ----------------------------------------------------------------------
 
 def coiffe(m, p):
+    import foule
+    foule.coiffe(m, p)
     sorte = p.get("chapeau")
     accent, accent2 = p.get("accent", 0xE45B5B), p.get("accent2", 0xF2F2F2)
 
@@ -164,6 +167,9 @@ def _pigeon(m, c):
 
 def attirail(m, p, devant, bandouliere, cercle):
     """`devant`, `bandouliere` et `cercle` viennent de personnages.py, qui importe ce fichier."""
+    import foule
+    foule.attirail(m, p)
+    foule.compagnon(m, p)
     if p.get("canne_peche"):
         # La canne sur l'épaule, son moulinet, et le fil qui pend sans hameçon.
         bois = p["canne_peche"]

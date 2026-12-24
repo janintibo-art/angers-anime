@@ -55,7 +55,9 @@ func relier() -> void:
 
 
 func _placer() -> void:
-	_rayon = clampf(minf(size.x / 22.0, size.y / 16.0), 15.0, 34.0)
+	# Réglé pour cinquante-trois portraits : plus on est nombreux sur la toile, plus on se serre.
+	var serre := sqrt(maxf(float(Medaillons.places().size()), 53.0) / 53.0)
+	_rayon = clampf(minf(size.x / 22.0, size.y / 16.0), 15.0, 34.0) / serre
 	var m := Vector2(_rayon + 12.0, _rayon + 8.0)
 	var champ := size - m * 2.0 - Vector2(0, 16)
 	for id in Medaillons.places():

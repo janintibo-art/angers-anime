@@ -232,7 +232,7 @@ func _fil() -> void:
 	_verifier(await _attendre(func() -> bool: return not g.chemin.is_empty(), 6.0), "aucun fil vers la halte")
 	_verifier(g._etage == "roi" and not g.chemin.is_empty() and g.chemin[-1].distance_to(d.tampons.ou("roi")) < 3.0, "le fil ne va pas a la plaque (%s)" % g._etage)
 	d.entrer("roi")
-	for etape in [["inconnu", "", "halte/facture"], ["facture", "halte/guichet", "halte/draisine"], ["comptes", "recette/banc", "chambre/honorine"], ["traversee", "chambre/honorine", "chambre/bassicot"], ["traversee", "chambre/quai", "chambre/barque"],
+	for etape in [["inconnu", "", "halte/facture"], ["facture", "halte/guichet", "halte/draisine"], ["comptes", "recette/banc", "chambre/honorine"], ["traversee", "chambre/ardoise", "chambre/bassicot"], ["traversee", "chambre/quai", "chambre/barque"],
 		["traversee", "chambre/barque_retour", "asaphe/devant"], ["quittance", "asaphe/devant", "chambre/barque_retour"], ["quittance", "chambre/quai", "chambre/bassicot_bas"], ["quittance", "chambre/bassicot", "chambre/honorine"]]:
 		_reprendre(etape[0], ["scene/honorine_rencontre", "scene/honorine_quittance"])
 		if etape[1] != "":

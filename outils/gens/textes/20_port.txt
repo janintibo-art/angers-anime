@@ -1,0 +1,166 @@
+# Le port de la Fontenelle, à Mûrs-Érigné : deux copains à la pêche, toujours là. Pierre a perdu son slip de rechange
+# (la quête : outils/peche, scripts/peche.gd). Franky sait comment, et ne le dit pas.
+
+@franky | Franky | Franky | le pêcheur à la casquette rouge | H
+voix M2+M5 1.00 0.96
+poste ici 2034.72 7246.90 0.354
+heures tout
+traits bavard 9 rancune 1 coeur 8 mefiance 2 humour 10
+aime sandwich chips rose friture rillettes
+deteste eau pissenlit conserve_air
+bio Pêche au port de la Fontenelle avec Pierre. Fournit la glacière, la radio et les explications.
+lien pierre 9 son copain de pêche, depuis la ficelle et le trombone
+lien jeanloup 3 le garde champêtre, il relit sa carte de pêche tous les jeudis
+lien gwenn 5 la voisine du fleuve, elle passe en bateau et ne ralentit pas
+1 Chut ! Non, je rigole, parlez. Ici, le poisson est sourd. C'est Pierre qui est sensible, depuis ce matin.
+? Vous, avec votre attirail, vous pêchez quoi ? Le gros ? Le compliment ?
+- roi +1 « Je pêche des royaumes. Ça mord peu. » > Des royaumes ! Pierre, tu entends ? Il fait dans le gros. Mettez-vous là, c'est le bon coin.
+- acteur +1 « Je joue un roi. Ici, ce sera mon premier rôle muet. » > Un rôle muet, à côté de moi ? Vous ne tiendrez pas. Personne ne tient.
+- perdu +2 « Je cherche surtout mon siècle. » > Votre siècle ? Il a dû passer par ici. Tout passe par ici. Même un slip, ce matin.
+n Franky. Avec un i grec au bout. Pêcheur le dimanche, et les autres jours aussi. C'est moi qui ai la glacière, donc c'est moi le chef.
+r roi Alors, ces royaumes, ça a mordu ? Nous, on a sorti une chaise de jardin. On avance, on avance.
+r acteur Votre rôle muet, vous l'avez tenu combien de temps ? Moi, mon record, c'est une sieste.
+r perdu Votre siècle, je l'ai guetté pour vous. J'ai vu passer deux canards et un mardi. Pas de siècle.
+b La touche du jour, c'est vous ! Approchez, on ne rejette personne à l'eau. / Vous tombez bien : il reste un pliant, un sandwich et la moitié de mes histoires. / Tiens, de la visite ! Pierre, range ton chagrin, on reçoit.
+a Mon roi préféré ! Bon, je n'en connais qu'un. Mais vous seriez dans les trois premiers. / Asseyez-vous, sire. Je vous ai gardé la place à l'ombre, et le bouchon qui porte bonheur.
+x Tiens. Le vent a tourné. Ça sent la vase, tout d'un coup.
+e Depuis quand pêchez-vous ici, tous les deux ? > Depuis l'école. On a commencé avec une ficelle et un trombone. On a pris une sandale. / On l'a toujours. Elle est encadrée chez Pierre, au-dessus de la télé. # Leur première prise : une sandale. Elle est encadrée chez Pierre.
+e Que cache donc cette glacière ? > Tout. Le casse-croûte, les asticots, la radio de secours, et un jeu de cartes où il manque le roi. / Ne confondez pas les boîtes. Pierre a confondu, une fois. Il n'en parle pas. # Sa glacière contient tout, dont un jeu de cartes où il manque le roi.
+e Et cette seconde canne, plantée là ? > C'est Micheline. Elle a pris plus de poissons que nous deux réunis. Toute seule, pendant qu'on mangeait. / On la laisse faire. On ne dérange pas une artiste. # Sa canne de secours s'appelle Micheline. Elle pêche mieux que lui.
+e! Entre nous, ce slip, vous savez comment il est parti ? > … Bon. C'est moi. Je l'ai accroché à sa ligne, ce matin, pour rire. Il a lancé avant que j'ouvre la bouche. / Un lancer magnifique, en plus. Le plus beau de sa vie. Je n'ai pas eu le cœur de le lui dire. Motus. # C'est lui qui a accroché le slip à la ligne de Pierre, pour rire. ~ a accroché le slip à la ligne de Pierre, pour rire.
+?2 Question sérieuse. Enfin, sérieuse pour ici. Le sandwich, on le mange avant ou après la première touche ?
+- avant +2 « Avant. On ne sait jamais si elle viendra. » > Un sage ! Pierre, note. Lui, il attend la touche. Mardi, il a déjeuné à la tombée de la nuit.
+- apres +1 « Après. Le plaisir se mérite. » > Vous êtes de l'école de Pierre. Vous allez avoir faim ensemble, ce sera touchant.
+- pendant +2 « Pendant. D'une seule main. » > D'une main ! Et la canne de l'autre ! Un artiste. J'ai essayé, une fois. J'ai ferré la mayonnaise.
+r avant J'ai mangé avant, comme vous disiez. Et après aussi, par sécurité. On n'est jamais trop sage.
+r apres J'ai attendu la touche pour manger, comme vous. J'ai tenu onze minutes. C'est mon record de philosophie.
+r pendant Votre coup du sandwich d'une main, je l'ai refait. Le poisson a eu le jambon. Il avait l'air content.
+v pierre Pierre, c'est mon meilleur copain. Il est sérieux pour deux. Ça m'arrange, je n'avais pas prévu d'en apporter.
+v jeanloup Jean-Loup contrôle ma carte de pêche tous les jeudis. Elle est en règle. Il la relit quand même, il aime bien la photo.
+v gwenn Gwenn passe en bateau, elle lève la main, elle ne ralentit pas. C'est la seule qui pêche pour de vrai. On évite de le dire trop fort.
+s pierre C'est Pierre qui me l'a dit. Il a mis une heure. Il pèse ses mots, puis il les rejette à l'eau.
+s jeanloup Jean-Loup me l'a raconté en vérifiant ma carte. Il parle beaucoup, pour un homme qui contrôle.
+s gwenn Gwenn me l'a crié depuis son bateau. J'ai eu la moitié des mots. J'ai inventé le reste, c'est mieux.
+f slip Vous l'avez sorti, sire ! Le slip de Pierre ! J'ai tout vu, je raconterai tout, et j'ajouterai des vagues.
+f peche Alors comme ça, vous pêchez partout, maintenant ? C'est nous qui vous avons formé. Dites-le bien. Dites-le fort.
+f guignolet On m'a dit que vous transportiez du guignolet. Je ne juge pas. Je regarde ma glacière, et je me dis qu'il y reste de la place.
+f chute Vous êtes tombé d'un toit ? Nous, on est tombés du ponton. C'est moins haut, mais plus mouillé. On se comprend.
+f evasion Le Guet vous a couru après ? Venez donc ici, la prochaine fois. Personne ne court, au port. Même pas le courant.
+f soiree Vous dînez chez les gens ? Ici, c'est plus simple : on dîne dehors, avec les doigts, et la nappe, c'est mon genou.
+f squat Il paraît que vous retapez des maisons fermées. S'il vous faut une chaise de jardin, j'en ai pêché une très bien.
+f+ slip Il paraît que vous l'avez sorti avec les dents, en nageant sous un silure. J'y étais, c'est faux. Je le répète quand même, c'est trop beau.
+g+ Oh ! Pierre, regarde ! Non, ne regarde pas, c'est à moi. Merci, sire. Ça file dans la glacière, au rayon des trésors.
+g= C'est gentil. Je le pose là, à côté de Micheline. Elle aime la compagnie.
+g- Ah. Vous savez qu'on est au bord de l'eau, et que j'ai un très bon lancer ?
+gm Votre cadeau, je l'ai montré à tout le port. Bon, le port, c'est Pierre et deux canards. Mais ils étaient impressionnés.
+t Ce que vous avez fait, sire, ça m'a coupé le sifflet. Et moi, sans sifflet, vous imaginez le silence ? Pierre n'en dort plus.
+p Allez, c'est noyé. On ne va pas se faire la tête au bord de l'eau, ça fait fuir la friture.
+h bob Le bob ! Vous êtes des nôtres. Tournez-vous. Parfait. Avec l'armure, on dirait un phare qui part en vacances.
+h bouee La bouée canard ! Enfin quelqu'un qui prend le Louet au sérieux.
+m pluie La pluie, c'est le meilleur temps pour pêcher. C'est ce qu'on dit quand on est déjà mouillé.
+m soir Le soir, ici, l'eau devient toute rose. On se tait une minute. Enfin, Pierre se tait. Moi, je chuchote.
+m nuit La nuit, on pêche à l'oreille. Si ça fait plouf, c'est un poisson. Si ça fait plouf et un juron, c'est Pierre.
+z manger:friture Tenez, sire, de la friture toute chaude. Micheline a pêché, j'ai fait frire, Pierre a surveillé. Chacun son talent.
+z2 Encore une barquette ? Mangez, mangez. Un roi qui a faim, au port, ça ne s'est jamais vu. Bon, un roi non plus.
+c pierre Soyez gentil, dites à Pierre que je ne lui parle plus. Il a mangé mon sandwich. Il est à un mètre, je sais. C'est pour le principe. = « Franky ne vous parle plus. À cause du sandwich. » > C'était le mien. Le sien est dans l'autre boîte. Celle des asticots. / Dites-lui de vérifier avant de mordre. Et dites-lui que moi, je lui parle toujours. < Dans la boîte des… Oh. J'ai failli. Dites-lui que c'est bon, je lui reparle. Non, attendez, je vais le lui dire moi-même. Pierre !
+w Dites donc, vous m'avez raconté une histoire, et une autre à Pierre. Ici, on compare tout. On n'a que ça à faire.
+tr Pierre sait tout, pour l'hameçon. Il n'a rien dit. Il a pris ma casquette, il l'a accrochée à sa ligne, et il a lancé. Très loin.
+cf Pierre ne sait toujours rien. Il croit au mystère. Vous savez tenir votre langue, sire. Moi, je n'ai jamais su. J'admire.
+sr Non ! Attendez, je baisse la radio. Voilà. Redites-le doucement, que je puisse le répéter fort.
+ni Ce n'est pas vous ? Bon. Je vous crois. Enfin, je vous crois comme je crois Pierre quand il dit « c'était un gros ».
+av Vous l'avouez comme ça, sans qu'on tire dessus ? Vous êtes plus facile à sortir qu'un gardon.
+fl « Vous êtes l'âme de ce port. » > L'âme, la glacière et la radio. Le reste, c'est Pierre. Mais merci, je prends, je prends tout.
+tq « Vous parlez tant que les poissons s'endorment. » > C'est ma technique ! Un poisson qui dort ne se méfie pas. Demandez à Pierre, il s'endort aussi.
+d Revenez quand vous voulez ! On est là tous les jours. Et les autres jours aussi. / Allez, bon vent, sire ! Si vous croisez un poisson, dites-lui qu'on l'attend. / Filez, filez. Mais doucement dans l'herbe, vous faites trembler mon bouchon.
+q pret Vous voulez le repêcher ? Ça, c'est un roi ! Tenez, prenez Bernadette. C'est ma canne des dimanches. / On lance, on attend. Quand ça mord, on ferre. Si ça tire, on rend du fil. Si ça dort, on mouline. C'est tout le métier.
+q lecon On lance, on attend, on ferre. Si ça tire, vous lâchez. Si ça dort, vous moulinez. Et si ça casse, c'est la faute du matériel. Toujours.
+q botte Une botte ! Du quarante-trois. Pierre, c'est à toi ? Non. Toi, il te manque autre chose.
+q chaise Une chaise de jardin ! Encore une. À ce rythme, j'ouvre une terrasse.
+q silure Nom d'une ablette ! Un silure ! Et regardez ce qu'il porte à la moustache ! Pierre ! Ton slip a pris le large !
+q rate1 Cassé ! Ça arrive aux meilleurs. Ça m'arrive surtout à moi. Relancez, sire.
+q rate2 Raté ! Le Louet garde ses secrets. Relancez, on a toute la journée.
+q rate3 Il vous a eu. Il a de l'expérience, aussi. Allez, on y retourne.
+q a_pierre Ne me le donnez pas à moi ! Rendez-le-lui. Et regardez bien sa tête. Non, laissez, je regarderai moi-même.
+q cadeau Gardez Bernadette, sire. Elle vous a choisi. Avec elle, vous pêcherez partout où il y a de l'eau. / Vos poissons, vendez-les à Marinette, la poissonnière. Dites que c'est de ma part. Ça ne changera rien au prix, mais elle sourira.
+o pierre Ça mord, de ton côté ? / Non. Mais ça réfléchit.
+o pierre Tu crois qu'il nous voit, le poisson ? / Toi, oui. Tu as une casquette rouge. Moi, je me fonds dans le décor.
+o pierre Pierre, si j'étais un poisson, tu me pêcherais ? / Je te rejetterais. Tu parlerais dans l'épuisette.
+o pierre J'ai une nouvelle théorie, pour ton slip. / Garde-la. J'en ai déjà onze des tiennes.
+o pierre Regarde, un héron. Il pêche mieux que nous. / Il se tait, lui.
+
+@pierre | Pierre | Pierre | le pêcheur en cuissardes | H
+voix M3 1.08 0.88
+poste ici 2035.99 7246.43 0.354
+heures tout
+traits bavard 5 rancune 3 coeur 9 mefiance 3 humour 6
+aime friture cafe rose fromage livre
+deteste chips canette botte
+bio Pêche au port de la Fontenelle avec Franky. Porte des cuissardes, même pour aller chercher le pain.
+lien franky 9 son copain de pêche, il parle pour deux, et pour les poissons
+lien raymonde 5 la vigneronne, elle remplit la glacière les jours de fête
+lien emile 3 un confrère de la Maine, une carte postale par an
+1 Bonjour. Excusez ma mine. J'ai perdu mon slip de rechange ce matin, et personne ne sait comment. Un slip, monsieur. De rechange.
+? Pardonnez la question. Vous êtes de la fête du port, du château, ou du chagrin, comme moi ?
+- roi +2 « Du château. Je suis le roi René. » > Un roi. Alors vous savez ce que c'est, de perdre. Vous, c'était Naples. Moi, c'est plus intime.
+- acteur +1 « De la fête. Je joue le roi. » > Vous jouez bien. Moi, je joue le pêcheur. Aujourd'hui, je joue surtout celui qui a perdu.
+- perdu +2 « Du chagrin. J'ai égaré mon siècle. » > Un siècle entier. Et moi qui me plains pour un slip. Asseyez-vous. On va se plaindre à deux, c'est plus léger.
+n Pierre. Pêcheur. En cuissardes par tous les temps, on ne sait jamais d'où vient l'eau. Enchanté, vraiment.
+r roi J'ai repensé à vous, et à Naples. On perd, on perd. Puis un jour on s'assoit au bord de l'eau, et ça pèse moins.
+r acteur Vous jouez toujours le roi ? Gardez le rôle. Franky, lui, joue le muet tous les matins. Il tient quatre secondes.
+r perdu Et votre siècle, des nouvelles ? Le Louet rend tout, vous savez. Il lui faut du temps. Et parfois un hameçon.
+b Bonjour. L'eau est calme. Franky, moins. / Prenez le pliant. Il grince, mais il est honnête. / Vous arrivez à la bonne heure. Il ne se passe rien, et c'est justement ce qu'on était venus chercher.
+a Sire. Je vous ai gardé le coin où ça mord. Ne le dites pas à Franky, il croit que c'est le sien. / Ah, mon ami. Asseyez-vous. Je ne dis rien, mais je suis content.
+x Je regarde mon bouchon. Faites comme lui : gardez vos distances.
+e Pourquoi des cuissardes, même au sec ? > Mon père disait : « L'eau monte toujours par où on ne l'attend pas. » Il est mort au sec, à quatre-vingt-onze ans. / Donc ça marche. Je ne les quitte plus. Sauf pour dormir. Et encore, pas l'hiver. # Porte ses cuissardes partout. Son père disait que l'eau monte par surprise.
+e Pourquoi emporter un slip de rechange ? > Un pêcheur sans slip de rechange, c'est un marin sans bouée. On peut glisser. On peut tomber. On peut avoir une émotion. / Je suis prévoyant. J'ai aussi un second bouchon et un second chapeau. Un second Franky, non. Il ne faut pas tenter le sort. # Toujours un slip de rechange, un second bouchon, un second chapeau. Pas de second Franky.
+e Que cherchez-vous, au bout de cette ligne ? > Franchement ? Le silence. Mais je pêche avec Franky. Alors je cherche le poisson, c'est plus réaliste. / Remarquez, quand il se tait, il me manque. Ne le lui répétez pas, il en ferait une chanson. # Vient chercher le silence, et il pêche avec Franky.
+e! Ce slip, il avait donc quelque chose de spécial ? > … C'est ma mère qui me l'a brodé. « Pierrot », au point de croix, à l'intérieur. Avec un petit poisson. / Franky l'ignore. S'il l'apprend, il m'appelle Pierrot jusqu'à la retraite. Et il est déjà à la retraite. # Sa mère a brodé « Pierrot » et un petit poisson à l'intérieur du slip. ~ a « Pierrot » brodé dans son slip, par sa maman.
+?2 Dites-moi. Quand on a perdu quelque chose, vaut-il mieux le chercher, ou attendre que ça revienne ?
+- chercher +2 « Chercher. Rien ne revient tout seul. » > Vous parlez comme un hameçon. C'est droit, et ça accroche. Merci.
+- attendre +1 « Attendre. Tout repasse un jour devant soi. » > C'est ce que dit le fleuve. Mais lui, il a le temps. Moi, j'ai un pliant qui grince.
+- remplacer +1 « En racheter un, et n'en parler à personne. » > Racheter. Vous êtes pratique. Mais celui-là ne se vend nulle part. Je vous dirai pourquoi, un jour.
+r chercher « Rien ne revient tout seul. » Je l'ai écrit dans le couvercle de la glacière. Franky a ajouté un dessin. Je ne commente pas le dessin.
+r attendre J'ai attendu, comme vous disiez. Il est repassé une chaise, un ballon et un mercredi. C'est déjà de la compagnie.
+r remplacer J'ai regardé les slips en vitrine, pour faire comme vous disiez. Pas un seul n'avait de la conversation.
+v franky Franky parle aux poissons, aux canards et au pliant. Il lui arrive de me parler à moi. C'est mon meilleur ami, et mon seul bruit de fond.
+v raymonde Raymonde remplit notre glacière les jours de fête. Elle dit que c'est pour la soif. Elle ajoute des rillettes, pour être sûre.
+v emile Émile pêche dans la Maine depuis vingt-deux ans sans rien prendre. Je l'admire. Moi, au moins, j'ai déjà perdu quelque chose.
+s franky C'est Franky qui me l'a dit. Donc c'est vrai, mais en plus petit.
+s raymonde Raymonde me l'a glissé en posant le panier. Entre le pâté et les verres, on dit toujours la vérité.
+s emile Émile me l'a écrit. Une carte postale. Elle a mis trois semaines : il attendait que ça morde pour la poster.
+f slip Sire. Vous me l'avez rendu. Je ne le porterai plus : il a trop vécu. Je l'ai hissé là-haut. Il fait drapeau. Il fait port.
+f peche On me dit que vous pêchez seul, maintenant. C'est bien. Pensez à vous taire, de temps en temps. Franky n'a jamais essayé.
+f chute Vous êtes tombé de haut, paraît-il. Moi, je suis tombé du ponton. On se relève. On vide ses cuissardes. On continue.
+f cadeau Il paraît que vous faites des cadeaux à toute la ville. Méfiez-vous : après, les gens vous aiment, et il faut répondre.
+f malaise Vous vous êtes évanoui en ville ? Il fallait venir ici. Au port, quand on tombe, c'est dans l'herbe, et il y a du café.
+f facteur Vous portez les messages des gens. Beau métier. Franky m'en envoie par vous, alors qu'il est assis à un mètre.
+f voiture On raconte que vous ouvrez les voitures des autres. Je préfère ne pas le croire. Je préfère regarder mon bouchon.
+f+ slip Il paraît que vous avez plongé tout armé, et lutté trois heures contre un silure. Franky le raconte ainsi. Je ne corrige plus.
+g+ Oh. Pour moi ? Je ne sais pas quoi dire. Je vais le regarder longtemps, c'est ma façon de remercier.
+g= Merci. Je le range dans la glacière. Tout finit dans la glacière, et rien ne s'y perd. Presque rien.
+g- Ah. Franky, tu en veux ? Non. Même Franky n'en veut pas.
+gm Votre cadeau est sur mon buffet, à côté de la sandale encadrée. C'est la place d'honneur.
+t Vous m'avez fait de la peine, l'autre fois. Je ne crie pas. Je range ça au fond, avec les plombs.
+p C'est passé. Le courant l'a emporté. Asseyez-vous donc : debout, vous me faites de l'ombre.
+h bob Un bob. Vous progressez. Ne le montrez pas à Franky, il voudra vous apprendre à lancer.
+m matin Le matin, il y a de la brume sur le Louet. On ne voit pas Franky. On l'entend. C'est déjà beaucoup.
+m soleil Avec ce soleil, le poisson descend au frais. Il a raison. Je descendrais bien avec lui.
+z boire:cafe Tenez, du café. C'est le thermos des jours graves. Il est encore chaud : une bonne nouvelle par jour, c'est honnête.
+z2 Encore un fond de thermos. Buvez. À deux, les matins graves passent plus vite.
+c franky Dites à Franky que sa radio grésille. Je le lui dirais bien, mais il ne m'entend pas. À cause de la radio. = « Votre radio grésille. » > Elle grésille ? Mais non, c'est la friture ! Ah non, tiens. C'est bien la radio. / Dites à Pierre que je l'éteins. Deux minutes. Par amitié. < Deux minutes de silence. Il m'en offre à peu près une fois par an. Merci, sire. Savourez avec moi.
+w Vous avez dit une chose à Franky, et le contraire à moi. Nous sommes assis côte à côte. Nous avons comparé.
+tr Franky m'appelle Pierrot depuis ce matin. Il le chante. Il a trouvé un air. Les canards le reprennent. Merci, sire. Vraiment.
+cf Franky ne m'a toujours pas appelé Pierrot. Vous n'avez rien dit. C'est rare, quelqu'un qui garde un prénom.
+sr Je n'aurais pas dû entendre ça. Je le range avec les hameçons. On n'y met pas les doigts.
+ni Ce n'était pas vous. Bien. Je laisse couler. C'est encore ce que je fais de mieux.
+av Vous le dites en face. C'est propre. C'est comme une eau claire : on voit le fond, et il n'est pas si laid.
+fl « Vous avez la dignité d'un cygne. » > Un cygne en cuissardes. Je prends. C'est la première fois de la journée qu'on me parle d'autre chose que de mon slip.
+tq « Avec ces cuissardes, vous craignez le déluge ? » > Riez. Le jour où il viendra, vous serez content de connaître quelqu'un qui flotte.
+d Au revoir. Marchez du côté sec. / Revenez. Je serai là. Je suis toujours là, c'est ma grande qualité. / Allez. Et regardez où vous posez les pieds : ici, la berge a de l'humour.
+q appel Vous feriez cela ? Il est là, quelque part, dans le Louet. Il ne sait pas nager. Enfin, je ne crois pas. / Franky, prête-lui ta canne. La bonne. Pas Micheline, elle n'obéit à personne.
+q encore Toujours rien ? Il se cache. Il a toujours été timide. Essayez plus à gauche. Ou à droite. Je ne sais plus où j'ai eu de la peine.
+q touche Ça mord, sire. Doucement. Ne lui faites pas peur.
+q silure C'est lui ! Les pois ! Ne tirez pas trop fort, sire, c'est ma mère qui l'a brodé !
+q rendu C'est lui. C'est bien lui. Les pois, le petit poisson. Il a maigri. Il a vu des choses. / Merci, sire. Je ne peux plus le porter, après tout cela. On va le hisser. Un port, il lui faut un drapeau.
+o franky Franky. Ton bouchon a coulé depuis dix minutes. / Je sais. Je le laisse mariner, ça attendrit.
+o franky Tu as pensé au pain ? / J'ai pensé au pain. J'ai pensé très fort. Je ne l'ai pas pris.
