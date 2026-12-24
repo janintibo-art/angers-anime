@@ -6,6 +6,7 @@ extends Node
 const Repliques := preload("res://scripts/repliques.gd")
 const Cerveau := preload("res://scripts/cerveau.gd")
 const Sons := preload("res://scripts/sons.gd")
+const Maestro := preload("res://scripts/maestro.gd")
 const Ardoise := preload("res://scripts/ardoise.gd")
 const JeuBarre := preload("res://scripts/jeu_barre.gd")
 const JeuRythme := preload("res://scripts/jeu_rythme.gd")
@@ -29,7 +30,7 @@ const REPIT := {"raymonde": 600.0, "lucien": 240.0, "doublure": 420.0, "violette
 const CAVE := ["guignolet", "pain", "sandwich", "pain", "limonade"]
 ## Les disques de Barnabé : [ce qui est écrit sur la pochette, le morceau].
 const DISQUES := [["La Valse du palier", "musique_amis"], ["Angers, côté soleil", "musique_ville_jour"], ["Les Réverbères", "musique_ville_nuit"], ["Entrée du roi", "musique_titre"], ["Au théâtre, ce soir", "musique_theatre"],
-	["Le Guet aux trousses", "musique_poursuite"]]
+	["Le Guet aux trousses, premier pressage", "musique_poursuite"]]
 
 var logis: Node3D
 var histoire: Node3D
@@ -163,8 +164,20 @@ func _choisir_un_disque() -> void:
 	survie.section("Sur la platine")
 	for d in DISQUES:
 		survie.ligne("« %s »" % d[0], "Écouter", _mettre.bind(d[1]))
+	survie.section("Les arrivages : la ville, sans la ville autour")
+	for d in arrivages():
+		survie.ligne("« %s »" % d[0], "Écouter", _mettre.bind(d[1]))
 	survie.section("Pour de vrai")
 	survie.ligne("La Valse du palier, avec un tuba, un triangle et vous", "Jouer", _la_valse)
+
+
+## Tous les airs du maître de musique que Barnabé n'avait pas déjà.
+static func arrivages() -> Array:
+	var l := []
+	for a in Maestro.TITRES:
+		if DISQUES.all(func(d: Array) -> bool: return d[1] != Maestro.fichier(a)):
+			l.append([Maestro.TITRES[a], Maestro.fichier(a)])
+	return l
 
 
 func _mettre(morceau: String) -> void:

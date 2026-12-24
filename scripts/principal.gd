@@ -227,7 +227,7 @@ func _ready() -> void:
 	portes_interieurs.append_array(Logis.PORTES)
 	portes_interieurs.append_array(Squats.portes())
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
-	# Musique, ambiances et bruitages (fabriqués par programme, libres de droits).
+	# Musique, ambiances et bruitages (libres de droits : sons/CREDITS.txt).
 	var sons := Sons.new()
 	sons.name = "Sons"
 	add_child(sons)

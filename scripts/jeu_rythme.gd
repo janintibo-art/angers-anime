@@ -37,7 +37,7 @@ func batir() -> void:
 	_fin = float(p["mesures"]) * 3.0 * float(p["temps"]) + TENUE
 	_musique = AudioStreamPlayer.new()
 	_musique.bus = "Musique"
-	_musique.volume_db = 6.0
+	_musique.volume_db = 0.0
 	_musique.stream = load("res://sons/valse_du_palier.ogg")
 	add_child(_musique)
 	Sons.se_taire_en_musique(true)

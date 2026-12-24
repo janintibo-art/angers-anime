@@ -1,7 +1,17 @@
 Sons du jeu « René, ça déraille ! »
 
-Musique, ambiances et bruitages : fabriqués par programme (outils/sons/fabriquer_sons.py),
-sans aucun enregistrement extérieur. Libres de droits.
+Musique : écrite pour le jeu (outils/musique/airs.py). Un programme joue la partition note par note, avec de vrais instruments
+enregistrés, tous dans le domaine public (CC0) :
+- VCSL, la Versilian Community Sample Library, de Versilian Studios (https://github.com/sgossner/VCSL) ;
+- VSCO 2 Community Edition, de Versilian Studios, enregistrée par Sam Gossner et Simon Dalzell
+  (https://github.com/sgossner/VSCO-2-CE).
+Le choeur et le cistre sont calculés, ainsi que les musiques plus anciennes (théâtre, amis, dessous, radio : outils/sons/).
+
+Bruits et ambiances : de vrais enregistrements du domaine public (CC0), déposés par leurs auteurs sur freesound.org et réunis
+dans FSD50K (Eduardo Fonseca, Xavier Favory, Jordi Pons, Frederic Font et Xavier Serra, Universitat Pompeu Fabra, 2020,
+https://zenodo.org/record/4060432, compilation sous licence CC BY 4.0). Le programme outils/sons/vrais_sons.py les découpe, les
+nettoie et les mêle ; la liste de leurs auteurs est à la fin de ce fichier. Les autres bruits sont calculés (outils/sons/).
+Le brouhaha des terrasses mêle les voix de synthèse des habitants, celles dont il est question plus bas.
 
 Voix (sons/voix) : toutes sont des voix de synthèse, fabriquées par ordinateur avec
 outils/voix/fabriquer_voix.py. Aucune personne n'a prêté sa voix à un personnage.
@@ -12,3 +22,166 @@ outils/voix/fabriquer_voix.py. Aucune personne n'a prêté sa voix à un personn
 - Tous les autres personnages : Supertonic 3 (https://huggingface.co/Supertone/supertonic-3,
   Supertone Inc., code MIT, modèle sous licence OpenRAIL-M : l'éditeur ne réclame aucun droit
   sur les voix produites, à condition de dire qu'elles viennent d'une machine).
+
+Les enregistrements, un par un (numéro sur freesound.org, auteur, titre, usage dans le jeu) :
+- 3185, Pingel, « PassingMoped01 » : mobylette
+- 11592, samplecat, « spoon in cup » : terrasse
+- 11593, samplecat, « spoon on cup » : terrasse
+- 21189, uberhuberman, « Louisiana Rain 1 » : ambiance_pluie
+- 26189, Walter_Odington, « chimney wind 1 » : lit_vent
+- 48248, stomachache, « footstepswetgrass » : pas_herbe
+- 51049, RutgerMuller, « Window Sound Effects 2 » : fenetre
+- 52285, trip2000, « leaving walk » : talons
+- 54964, Northern Rebel, « rain on window » : ambiance_pluie
+- 55035, suonidigenova, « Scooter » : mobylette
+- 66763, Bidone, « Raven » : choucas, corneille
+- 67356, Bidone, « Raven 2 » : choucas, corneille
+- 69509, Zixem, « ruin wind » : lit_vent
+- 72718, nigelcoop, « Tawny Owl (echoed) » : chouette
+- 73497, nigelcoop, « Gull » : mouette
+- 75195, nigelcoop, « Seagull trill and whine » : mouette
+- 76405, dsp9000, « Old Church Bell » : bourdon
+- 86756, skyn production, « purring cat » : ronron
+- 108429, gloriaeffect, « pour into glass » : verse
+- 110010, tuberatanka, « cat meow II » : chat
+- 110011, tuberatanka, « cat meow » : chat
+- 118961, esperri, « Dog Bark 1 » : chien
+- 118962, esperri, « Dog Bark 2 » : chien
+- 118963, esperri, « Dog Bark 3 » : chien
+- 118964, esperri, « Dog Bark 4 » : chien
+- 119500, ingudios, « Gentle Rain on Concrete » : ambiance_pluie
+- 119914, ftpalad, « Footsteps on Wooden Floor » : pas_bois
+- 138111, snakebarney, « Small Crowd Applause 3 » : applaudissements
+- 138113, snakebarney, « Small Crowd Applause 1 » : applaudissements
+- 148317, timgormly, « Medium Splash 1 » : poisson
+- 156969, martats, « fountain » : fontaine
+- 159645, rightpurdy, « CHAIR,_WOODEN_SQUEAKS2 » : chaise
+- 166703, Snapper4298, « sea gulls » : mouette
+- 166717, Bradovic, « Moped driving by » : mobylette
+- 174888, toiletrolltube, « 110713_01 seagulls (8) » : mouette
+- 179858, toiletrolltube, « car horn 20.3.11 » : klaxon_loin
+- 182501, swiftoid, « Birds Chirping 03 » : mesange
+- 182503, swiftoid, « Birds Chirping 01 - Down small park lane » : moineau
+- 186746, rombart, « Splash-eau-goudron3 » : poisson
+- 186747, rombart, « Splash-eau-goudron2 » : poisson
+- 186748, rombart, « Splash-eau-goudron1 » : poisson
+- 188033, AntumDeluge, « Ticking Clock » : tic_tac
+- 188204, SpliceSound, « Wooden chair, slide scrape on wood floor » : chaise
+- 189504, music.boy, « water splash » : poisson
+- 189521, tinga, « Turdus_merula_03 » : merle
+- 189522, tinga, « Turdus_merula_02 » : merle
+- 189523, tinga, « Turdus_merula_01 » : merle
+- 189524, tinga, « Turdus_merula_00 » : merle
+- 189525, tinga, « Turdus_merula_07 » : merle
+- 189527, tinga, « Turdus_merula_05 » : merle
+- 189528, tinga, « Turdus_merula_04 » : merle
+- 195849, peridactyloptrix, « Door open and close interior x3 » : porte_boutique
+- 202231, deraj, « hammering or knocking sound » : marteau
+- 207782, Dvideoguy, « Hammering » : marteau
+- 214847, kikuchiyo, « coffeeCupAndSpoon_04 » : terrasse
+- 214848, kikuchiyo, « coffeeCupAndSpoon_03 » : terrasse
+- 214849, kikuchiyo, « coffeeCupAndSpoon_02 » : terrasse
+- 214850, kikuchiyo, « coffeeCupAndSpoon_01 » : terrasse
+- 216879, CastIronCarousel, « squeaky wooden door solid close » : porte_squat
+- 216881, CastIronCarousel, « opening squeaky wooden door » : porte_squat
+- 219045, JarredGibb, « Church Clock Strikes 11 » : cloche_village
+- 233145, JarredGibb, « Cow - Moo (distant) - 96kHz » : vache
+- 233160, JarredGibb, « Rooster - Crow 2 - 96kHz » : coq
+- 239006, squashy555, « stiring coffee » : terrasse
+- 244357, squashy555, « skylark » : alouette
+- 244976, ani_music, « Wing Flap (Flag Flapping) 4a » : banniere
+- 244977, ani_music, « Wing Flap (Flag Flapping) 3a » : banniere
+- 244978, ani_music, « Wing Flap (Flag Flapping) 2a » : banniere
+- 244979, ani_music, « Wing Flap (Flag Flapping) 1a » : banniere
+- 249930, hintringer, « running through a puddle » : pas_eau
+- 261465, kd_jack, « Wooden Door opening and closing with key » : porte_lourde
+- 263523, Alcappuccino, « Paris Pedestrians » : lit_rue
+- 263786, isteak, « Seagull single call » : mouette
+- 263865, ceich93, « cricket » : lit_nuit
+- 264993, sethlind, « Car honk » : klaxon_loin
+- 266688, EduFigg, « baby lamb calling his mother2 » : mouton
+- 266689, EduFigg, « baby lamb calling his mother  » : mouton
+- 269003, lwdickens, « water splash 2 » : poisson
+- 272015, aldenroth2, « Crumpling Paper » : papier
+- 273466, jemburyturner, « Big door creak » : porte_lourde
+- 274216, vasili081123, « Frogs Choir » : grenouille
+- 275471, adharca, « creaky wooden door » : porte_squat
+- 277058, kwahmah_02, « Single Dog Bark » : chien
+- 319184, jjjeahh, « traffic » : lit_rue
+- 319512, squashy555, « pigeon » : tourterelle
+- 320061, macdaddyno1, « Crickets on a hot summer night. » : lit_nuit
+- 321543, Alhoon, « Footsteps with Concrete and Gravel » : pas_pierre
+- 322130, vacuumfan7072, « camry horn » : klaxon_loin
+- 323553, jameswrowles, « Creak 12 » : porte_lourde
+- 324508, Adam_N, « Door open close int flat hard 2 » : porte
+- 324509, Adam_N, « Door open close int flat hard 1 » : porte, porte_boutique
+- 329324, aoristos, « funeral bell-cloche funèbre » : angelus, cloche_village, volee
+- 330395, dav0r, « Wooden Entrance Door Close Slam » : porte_lourde
+- 332063, cocoricosound, « Cock-a-doodle-doo » : coq
+- 333386, jayfrosting, « Applause 2 » : applaudissements
+- 334201, Sethroph, « Paper Crumple 1 » : papier
+- 336651, chrillz3r, « Traffic 3, bus passing » : lit_rue
+- 342542, sgrowe, « Outside Hammer » : marteau
+- 347557, Kinoton, « Rustling leaves » : lit_feuilles, rafale
+- 349275, Adam_N, « Coin on coins_03 » : pieces
+- 349276, Adam_N, « Coin on coins_02 » : pieces
+- 349277, Adam_N, « Coin on coins_01 » : pieces
+- 349278, Adam_N, « Coin on coins_08 » : pieces
+- 349279, Adam_N, « Coin on coins_07 » : pieces
+- 349280, Adam_N, « Coin on coins_06 » : pieces
+- 352439, Kinoton, « Wooden Door, Open, Soft Close, Hard Close » : porte, porte_boutique
+- 361414, toiletrolltube, « 160928_0049 wind » : lit_vent
+- 364694, alegemaate, « Water Waves » : clapot, lit_eau
+- 364702, alegemaate, « Walk Gravel » : pas_gravier
+- 366205, Holly6674, « Spoon and Cup » : terrasse
+- 367808, edsward, « River 1 » : lit_eau
+- 367812, edsward, « River 2 » : lit_eau
+- 368453, SierraHWills, « LeavesRustling » : rafale
+- 369546, cafity, « Birds chirping » : moineau
+- 370938, jmehlferber, « fire-crackling » : feu
+- 371023, theshuggie, « Squeaking Chair » : chaise
+- 371216, Mrthenoronha, « Cock a doodle doo » : coq
+- 371719, Iamgiorgio, « F8_wind leaves » : lit_feuilles, rafale
+- 372521, Glitchedtones, « Dog Shih Tzu Bark Single 04 » : chien
+- 378903, 13gkopeckak, « bike ride arrive » : velo
+- 378904, 13gkopeckak, « bike pass by » : velo
+- 378908, 13gkopeckak, « bike ride  with bell » : velo
+- 381783, ghostlung, « Cat Meow » : chat
+- 383816, deleted_user_7146007, « Old Creaky Door 2 » : porte_squat
+- 389805, krnash, « Tearing Cotton Cloth » : dechirer
+- 390287, pflanigan, « 060516 lake biwa » : clapot, lit_eau
+- 391313, cabled_mess, « Rooster Crowing_27112016 [Processed] » : coq
+- 391920, Trancox, « PasosTacones » : talons
+- 394891, Ryujin95, « hammer pounding on wood » : marteau
+- 394913, nikviolinist97, « City sound » : lit_rue
+- 395629, BeeProductive, « swifts » : martinet
+- 396490, macdaddyno1, « Frogs on a summer night 3 » : grenouille
+- 396491, macdaddyno1, « Frogs on a summer night 2 » : grenouille
+- 397621, laft2k, « Old Style Door Bell » : clochette
+- 397679, Kamix0, « Grasshoppers on meadow » : lit_champs
+- 397917, nozefian, « Close Wooden Door » : porte_lourde
+- 398415, bone666138, « Ferry Horn » : corne
+- 398897, Anthousai, « paper - crumple 02 » : papier
+- 398898, Anthousai, « paper - crumple 01 » : papier
+- 404472, Ethanred1, « walking on wet road » : pas_mouille
+- 405114, monte32, « WoodType_1_Footstep_Sneakers » : pas_bois
+- 405135, Mjeno, « Autumn forest - leaves falling close to pond III (loopable) » : lit_nuit
+- 406197, kyles, « door metal big heavy close kinda slam thud echo offmic » : porte_lourde
+- 411424, featherstar, « Cock Rooster Cockerel Scream Sound » : coq
+- 412016, skymary, « cat purring and meow » : chat
+- 412017, skymary, « cat meow short » : chat
+- 415202, Yin_Yang_Jake007, « Cloth Tearing » : dechirer
+- 416519, Zandtekenaar, « Ducks » : canard
+- 418509, DrMaysta, « single quack from a duck » : canard
+- 418853, Wizage, « clean wet gulps » : boire, glop
+- 419223, SomeoneCool14, « Crackling Fire » : feu
+- 419931, 14FPanskaSilovsky_Petr, « Walk on a gravel » : pas_gravier
+- 424600, Daniela-Santos, « High Heels » : talons
+- 424871, joanaseabra, « Sound of crickets at night » : lit_nuit
+- 429156, isbeorn, « great_tit » : mesange
+- 429175, SamuelGremaud, « BELLS » : cloche_village
+- 429192, SamuelGremaud, « BIRDS & BEES » : lit_champs
+- 429310, Tomycatts, « 23-pasos tacones » : talons
+- 429494, Cabelin_Brabo, « Colher na Xícara // Spoon hit cup (Studio) » : terrasse
+- 433578, ChrisReierson, « Nissan Altima car horn honk (raw) » : klaxon_loin
+- 433861, jodybruchon, « Bicycle - rear hub ratchet clicking » : velo

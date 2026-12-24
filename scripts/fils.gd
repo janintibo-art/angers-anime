@@ -131,6 +131,52 @@ static func cocon(sources: PackedVector3Array, pied: Vector3, haut := 1.95) -> M
 	return objet(e, 0.02)
 
 
+# --- Des fils qui retiennent quelqu'un --------------------------------------------------------------------------
+
+## Noués d'un côté à un point du décor, de l'autre à un os de celui qui s'en va : ils se tendent, puis lâchent l'un après l'autre.
+class Amarres extends Node3D:
+	var _fils: Array[Dictionary] = []
+
+	func nouer(ici: Vector3, squelette: Skeleton3D, os: String, teinte: Color) -> void:
+		var trace := PackedVector3Array()
+		for i in 9:
+			trace.append(Vector3(0, 0, -i / 8.0))
+		var e := Echeveau.new()
+		e.fil(trace, teinte, 0.032, 0.0)
+		var mi: MeshInstance3D = load("res://scripts/fils.gd").objet(e, 0.004)
+		add_child(mi)
+		var f := {"fil": mi, "ici": ici, "squelette": squelette, "os": squelette.find_bone(os), "part": 1.0}
+		_fils.append(f)
+		_tendre(f)
+
+	func _process(_delta: float) -> void:
+		for f in _fils:
+			_tendre(f)
+
+	func _tendre(f: Dictionary) -> void:
+		var squelette: Skeleton3D = f["squelette"]
+		var bout := squelette.global_transform * squelette.get_bone_global_pose(maxi(f["os"], 0)).origin
+		var d: Vector3 = (bout - f["ici"]) * float(f["part"])
+		var mi: MeshInstance3D = f["fil"]
+		mi.visible = d.length() > 0.05
+		if mi.visible:
+			mi.global_transform = Transform3D(Basis.looking_at(d) * Basis.from_scale(Vector3(1, 1, d.length())), f["ici"])
+
+	## Le plus ancien claque, et rentre d'où il vient.
+	func lacher() -> void:
+		var tenus := _fils.filter(func(f: Dictionary) -> bool: return not f.has("lache"))
+		if tenus.is_empty():
+			return
+		var f: Dictionary = tenus[0]
+		f["lache"] = true
+		Sons.jouer_ici("fil_lache", f["ici"], -3.0, 5.0)
+		var tw := create_tween()
+		tw.tween_method(func(k: float) -> void: f["part"] = k, 1.0, 0.0, 0.24).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		tw.tween_callback(func() -> void:
+			_fils.erase(f)
+			(f["fil"] as Node).queue_free())
+
+
 # --- Le portail ---------------------------------------------------------------------------------------------
 
 ## Un point de l'arc brisé, du pied (0) à la pointe (1), côté gauche ; `cote` -1 ou 1.

@@ -132,6 +132,19 @@ connexion et sans service extérieur.
   un fil, faire rire un écho en grève. Après quoi il fait jour au fond (`scripts/finale.gd`).
 - Le mode d'emploi est dans `outils/dessous/LISEZ_MOI.txt`. Les vrais souterrains, eux, ne se visitent pas.
 
+## La musique et les bruits
+
+- Vingt-cinq airs dans l'esprit de celui du prologue : même gamme, mêmes instruments de cour. Ils changent avec le lieu,
+  l'heure et le temps qu'il fait (`scripts/maestro.gd`). Chacun passe une fois, puis la ville reprend la parole ; il ne
+  revient que lorsque tous les autres ont servi. On en change dans les réglages, page « Son », et Barnabé les a en disque.
+- Entre deux airs, on entend où l'on est : merles et moineaux, terrasses, clapot de la Maine, grenouilles la nuit, choucas au
+  pied des tours, cloches des vrais clochers (`scripts/paysage.gd`, d'après une carte des bruits, `donnees/paysage.bin`). Chaque
+  bruit a plusieurs prises et vient du bon côté.
+- Les pas changent avec le sol (pierre, herbe, gravier, parquet, ardoise, flaque, eau), et chaque boutique a sa clochette.
+- Les airs sont écrits pour le jeu et joués par programme sur de vrais instruments, enregistrés note par note (VCSL et VSCO 2). Les
+  oiseaux, les cloches, les pas, les portes et l'eau sont de vrais enregistrements (FSD50K). Tout est dans le domaine public
+  (CC0), et chaque auteur est nommé dans `sons/CREDITS.txt`. Le mode d'emploi est dans `outils/musique/LISEZ_MOI.txt`.
+
 ## Le style anime
 
 - `shaders/toon.gdshaderinc` : tout le dessin de la ville, en aplats (lumière franche, ombre bleutée). Quatre petits
@@ -158,7 +171,7 @@ connexion et sans service extérieur.
 
 Le niveau n'est qu'un départ : les « Réglages » (O sur PC, Menu puis Réglages sur le téléphone, ou l'écran-titre)
 changent une à une dix options : finesse, lissage, ombres, effets de lumière, traits d'encre, façades, distance de vue,
-passants, verdure, eau. On y trouve aussi le volume de la musique, des bruits et des voix, l'heure et le temps, le
+passants, verdure, eau. On y trouve aussi le volume de la musique, des bruits et des voix, l'air du moment, l'heure et le temps, le
 confort (sans vertiges ni éclats, sans cases de manga, sans repères), la caméra et la liste des touches. Sur PC, F2 passe
 au niveau suivant (retenu pour la prochaine fois).
 Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra), et `--option=foule:0` pour une option.
@@ -374,12 +387,13 @@ scripts/royaume.gd     l'histoire d'en dessous ; cour.gd : ses habitants ; nacel
 scripts/fonds.gd       les ardoisières : l'histoire ; mineurs.gd : les gens ; draisine.gd, bassicot.gd, barque.gd : s'y déplacer
 scripts/jeu_ardoise.gd fendre ; jeu_fil.gd : la soupe sur le fil ; finale.gd : l'éponge et le soleil ; lac.gd : l'eau
 scripts/sentiers.gd    les trajets sous terre ; periscope.gd, silure.gd, train_fantome.gd, jeu_boule.gd : ce qu'on y trouve
-scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail, colonnes de repère
+scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail et ce qui y tient encore, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
 scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis
 scripts/pluie.gd       la pluie ; scripts/parapluie.gd : ceux des passants ; scripts/tram_z.gd : le tram fantôme
 scripts/plan.gd        chemins de la police au centre (donnees/plan_pietons.json)
-scripts/sons.gd        musique, bruitages et voix
+scripts/sons.gd        musique, bruitages, pas, portes et voix
+scripts/maestro.gd     le maître de musique : quel air, où, quand, et quand se taire ; scripts/paysage.gd : ce qu'on entend de la ville
 scripts/casque.gd      le casque vu du reste du jeu ; scripts/monture.gd : ce qui le porte (scenes/casque.tscn), les yeux et les mains
 scripts/ecran_flottant.gd  la vitre et la toile où s'affiche le jeu ; scripts/boutons_casque.gd : les deux manettes ; gantelet.gd : les mains
 scripts/petite_salle.gd    le Petit Théâtre du Roi ; scripts/joueur_vr.gd ne sert plus et peut être supprimé
@@ -402,6 +416,7 @@ outils/gens/           les habitants : leurs textes, leurs soirées, le compilat
 outils/squats/         les dix maisons, les quarante et un objets et les récompenses des chasses : textes, réglages, vignettes
 outils/tresors/        les énigmes, les questions et les lieux des chasses au trésor, et leurs sources
 outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
+outils/musique/        les airs : partitions, instruments, mélange ; outils/sons/ : les bruits, et la carte de ce qu'on entend
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
 outils/ign/            plan, relevé laser et photo de l'IGN : bâtiments, toits, arbres, murs et haies, champs
@@ -415,7 +430,7 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), soirées (--logis-seuls),
                        squats (--squats-seuls), dessous (--dessous-seul), ardoisières (--fonds-seuls), casque (--casque-seul ;
                        --casque ajouté à un autre essai le joue dans un faux casque), promenade et trésors
-                       (--promenade-seule : un faux GPS et de fausses secousses) ; outils/exporter.sh
+                       (--promenade-seule : un faux GPS et de fausses secousses), musique et bruits (--sons-seuls) ; outils/exporter.sh
                        les lance sur GitHub avant l'export
 ```
 

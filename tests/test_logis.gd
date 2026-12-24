@@ -175,7 +175,7 @@ func _donnees() -> void:
 				_verifier((bandes.get(e["q"], {}) as Dictionary).has(Repliques.marque(e["t"])), "%s, %s : sans voix : %s" % [maison, rubrique, e["t"]])
 		for quoi in Services.MEUBLES[maison]:
 			_verifier(pnj.has("logis_%s_%s" % [maison, quoi]), "%s : rien pour « %s »" % [maison, quoi])
-	for d in Services.DISQUES:
+	for d in Services.DISQUES + Services.arrivages():
 		_verifier(ResourceLoader.exists("res://sons/%s.ogg" % d[1]), "disque introuvable : %s" % d[1])
 	for a in Services.CAVE:
 		_verifier(not s.article(a).is_empty(), "la cave : l'article %s n'existe pas" % a)

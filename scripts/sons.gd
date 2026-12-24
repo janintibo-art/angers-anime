@@ -1,6 +1,8 @@
 extends Node
 ## Musique, ambiances, bruitages et voix.
-## Tous les sons sont fabriqués par outils/sons/fabriquer_sons.py (synthèse, donc libres de droits).
+## Les airs sont écrits pour le jeu (outils/musique) et joués sur de vrais instruments ; les bruits viennent d'enregistrements ou
+## de calculs (outils/sons). Tout est libre de droits, et chacun est cité dans sons/CREDITS.txt.
+## Le choix des airs est l'affaire du maître de musique (maestro.gd), les bruits de la ville celle du paysage (paysage.gd).
 ## Les voix enregistrées, quand elles existent, sont dans sons/voix/<empreinte>.ogg, où l'empreinte
 ## vient du nom du personnage et de sa réplique (voir empreinte()). Sinon le personnage « babille ».
 ## Les habitants, eux, ont trop à dire pour un fichier par phrase : chacun a sa bande, sons/gens/<habitant>.ogg, et
@@ -11,11 +13,15 @@ const Relief := preload("res://scripts/relief.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Repliques := preload("res://scripts/repliques.gd")
+const Maestro := preload("res://scripts/maestro.gd")
+const Paysage := preload("res://scripts/paysage.gd")
 const DOSSIER := "res://sons/"
 const INDEX_DES_BANDES := "res://sons/gens/index.json"
 ## Combien de bandes on garde en mémoire : elles pèsent un mégaoctet chacune.
 const BANDES_GARDEES := 3
-const BUS := {"Musique": -11.0, "Bruits": -5.0, "Voix": -1.0}
+const BUS := {"Musique": -5.0, "Bruits": -5.0, "Voix": -1.0}
+## Les airs qui sortent du rang : plus forts que les autres dans leur fichier, ou plus en vue.
+const FORCES := {"musique_theatre": -5.0, "musique_cinematique": -3.0, "musique_descente": -3.0, "airs/cinematique": 1.0}
 ## Voix de babil (grave, moyen, aigu, tres_aigu) et hauteur pour chaque personnage.
 const TIMBRES := {
 	"René": ["grave", 1.0], "Gaspard": ["moyen", 1.12], "Clovis Click": ["moyen", 1.18],
@@ -33,8 +39,14 @@ const TIMBRES := {
 }
 ## Bruit de roulement de chaque véhicule, et la distance où il s'entend encore bien.
 const ROULEMENTS := {"tram": ["tram_roulement", 9.0], "bus": ["moteur_bus", 7.0], "taxi": ["moteur_taxi", 5.0]}
-## Salles du château et de la cathédrale : musique ancienne.
-const SALLES_ANCIENNES := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
+## Ce qu'on joue dans chaque salle (maestro.gd) ; dans les autres boutiques, l'air du comptoir.
+const LIEUX := {"logis": "cour", "ronde": "cour", "chapelle": "chapelle", "cathedrale": "chapelle", "apocalypse": "tenture", "theatre": "theatre", "commerce_1": "cabinet", "commerce_5": "cabinet",
+	"commerce_jeux": "cabinet", "commerce_guet": "poste"}
+const AIR_DU_PROLOGUE := "airs/cinematique"
+## Ceux-là doivent partir sans attendre : on ne fait pas patienter le guet.
+const TOUJOURS_PRETS := ["airs/poursuite", "airs/rixe"]
+## Au-delà de cette hauteur, pendant ce temps-là, le roi est perché ; il ne l'est plus en repassant sous l'autre.
+const PERCHE := Vector3(9.0, 4.0, 4.0)
 ## Les maisons des amis du roi (logis.gd).
 const CHEZ_UN_AMI := "chez_"
 ## Et ses squats (squats.gd).
@@ -56,6 +68,10 @@ const RESONANCES := {
 
 ## Les squats où il y a du parquet.
 const PLANCHERS := ["squat_montee", "squat_doutre", "squat_marceau", "squat_quai"]
+## La force d'un pas, selon ce qu'il y a dessous.
+const PAS := {"pierre": 0.0, "mouille": -3.0, "herbe": -2.0, "gravier": -1.0, "ardoise": 0.0, "bois": -5.0, "eau": -1.0}
+## Les portes : [le bruit, sa force].
+const PORTES := {"commerce": ["ville/porte_boutique", 5.0], "chateau": ["ville/porte_lourde", 3.0], "squat": ["ville/porte_squat", 0.0]}
 
 static var instance: Node = null
 
@@ -63,16 +79,28 @@ var principal: Node3D
 var joueur: Node3D
 var _musiques: Array[AudioStreamPlayer] = []
 var _musique_active := 0
+var _noms: Array[String] = ["", ""]
 var _piste := ""
-var _ambiance: AudioStreamPlayer
-var _pluie: AudioStreamPlayer
-var _ambiance_nom := ""
+var maestro := Maestro.new()
+var paysage: Paysage
+var _boucle := true                 # l'air en cours tourne-t-il en rond ?
+var _fini := false                  # il est allé au bout
+var _joue := 0.0                    # depuis quand il se joue
+var _s_eteint := INF                # et au bout de combien de temps il s'éteint, s'il n'a pas de fin à lui
+var _en_route := ""                 # l'air qu'on va chercher d'avance
+var _queue_du_prologue := false     # le prologue est fini, sa musique pas encore
+var _perche := 0.0
+var _lieu_dit := ""                 # où l'on est, d'après la musique
+var _lieu_depuis := 0.0
 var _bruits: Array[AudioStreamPlayer] = []
 var _voix: AudioStreamPlayer
 var _babil_reste := 0.0
 var _babil_timbre := ""
 var _babil_hauteur := 1.0
 var _cache := {}
+var _prises := {}                   # un bruit et toutes ses prises
+var _sacs := {}                     # celles qu'on n'a pas encore entendues à ce tour
+var _entendue := {}                 # et la dernière qui est sortie du sac
 var _vehicules: Array = []         # [véhicule, son de roulement, à l'arrêt]
 var _train: AudioStreamPlayer3D    # le train de la gare, qui roule de temps en temps
 var _humeur_du_train := ""
@@ -80,7 +108,6 @@ var _pas := 0.0
 var _au_sol := true
 var _vitesse_y := 0.0
 var _dedans := ""
-var _pigeon := 12.0
 var _parole := false
 var _a_dire := []                                          # répliques d'une annonce, à dire à la suite
 var _index := {}                                           # habitant -> { marque : [début, durée] }, en centièmes de seconde
@@ -119,6 +146,11 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 			AudioServer.set_bus_name(i, nom)
 			AudioServer.set_bus_send(i, "Master")
 	regler_les_volumes()
+	if AudioServer.get_bus_effect_count(0) == 0:
+		# Quand tout sonne à la fois, on retient les pointes au lieu de les écraser.
+		var garde_fou := AudioEffectHardLimiter.new()
+		garde_fou.ceiling_db = -0.5
+		AudioServer.add_bus_effect(0, garde_fou)
 	var bus_voix := AudioServer.get_bus_index("Voix")
 	if AudioServer.get_bus_effect_count(bus_voix) == 0:
 		AudioServer.add_bus_effect(bus_voix, AudioEffectSpectrumAnalyzer.new())
@@ -128,16 +160,15 @@ func preparer(p_principal: Node3D, p_joueur: Node3D) -> void:
 		var m := AudioStreamPlayer.new()
 		m.bus = "Musique"
 		m.volume_db = -60.0
+		m.finished.connect(func() -> void: _fini = _fini or i == _musique_active)
 		add_child(m)
 		_musiques.append(m)
-	_ambiance = AudioStreamPlayer.new()
-	_ambiance.bus = "Bruits"
-	_ambiance.volume_db = -8.0
-	add_child(_ambiance)
-	_pluie = AudioStreamPlayer.new()
-	_pluie.bus = "Bruits"
-	_pluie.volume_db = -60.0
-	add_child(_pluie)
+	for air: String in TOUJOURS_PRETS:
+		_son(air, true)
+	paysage = Paysage.new()
+	paysage.name = "Paysage"
+	add_child(paysage)
+	paysage.preparer(self, principal, joueur)
 	for i in 8:
 		var b := AudioStreamPlayer.new()
 		b.bus = "Bruits"
@@ -256,29 +287,74 @@ func _suivre(m: Object) -> void:
 	_vehicules.append([m, p, m.pause > 0.0])
 
 
+## Un son, gardé en mémoire. Celui qui tourne en rond est un double : le même air peut aussi ne passer qu'une fois, ailleurs.
 func _son(nom: String, boucle := false) -> AudioStream:
-	if _cache.has(nom):
-		return _cache[nom]
+	var cle := nom + "*" if boucle else nom
+	if _cache.has(cle):
+		return _cache[cle]
 	var chemin := DOSSIER + nom + ".ogg"
 	var s: AudioStream = null
-	if ResourceLoader.exists(chemin):
+	if nom == _en_route:
+		s = ResourceLoader.load_threaded_get(chemin)
+		_en_route = ""
+	elif ResourceLoader.exists(chemin):
 		s = load(chemin)
-		if boucle and s is AudioStreamOggVorbis:
-			(s as AudioStreamOggVorbis).loop = true
-	_cache[nom] = s
+	if boucle and s is AudioStreamOggVorbis:
+		s = s.duplicate()
+		(s as AudioStreamOggVorbis).loop = true
+	_cache[cle] = s
 	return s
 
 
-## Joue un bruitage une fois (jingle_quete, porte, applaudissements…).
+## Va chercher un air pendant qu'on se tait encore : rien ne saute au moment de le jouer.
+func _aller_chercher(nom: String) -> void:
+	if nom == _en_route or _cache.has(nom) or _cache.has(nom + "*"):
+		return
+	if _en_route != "":
+		ResourceLoader.load_threaded_get(DOSSIER + _en_route + ".ogg")
+		_en_route = ""
+	if nom != "" and ResourceLoader.exists(DOSSIER + nom + ".ogg") and ResourceLoader.load_threaded_request(DOSSIER + nom + ".ogg") == OK:
+		_en_route = nom
+
+
+## Une porte ne claque jamais deux fois pareil : un bruit peut avoir plusieurs prises, porte, porte_1, porte_2, ou merle_0,
+## merle_1… On les pioche dans un sac sans les y remettre, et jamais deux fois de suite la même.
+func _prise(nom: String) -> String:
+	if not _prises.has(nom):
+		var l: Array[String] = []
+		if ResourceLoader.exists(DOSSIER + nom + ".ogg"):
+			l.append(nom)
+		var k := l.size()
+		while ResourceLoader.exists(DOSSIER + "%s_%d.ogg" % [nom, k]):
+			l.append("%s_%d" % [nom, k])
+			k += 1
+		_prises[nom] = l
+	var toutes: Array[String] = _prises[nom]
+	if toutes.size() < 2:
+		return nom if toutes.is_empty() else toutes[0]
+	var sac: Array = _sacs.get_or_add(nom, [])
+	if sac.is_empty():
+		sac.append_array(toutes)
+		sac.shuffle()
+		if sac.back() == _entendue.get(nom, ""):
+			sac.push_front(sac.pop_back())
+	_entendue[nom] = sac.pop_back()
+	return _entendue[nom]
+
+
+## Joue un bruitage une fois (jingle_quete, porte, applaudissements…). La hauteur par défaut laisse varier les bruits à plusieurs
+## prises ; en donner une l'impose.
 static func jouer(nom: String, volume := 0.0, hauteur := 1.0) -> void:
 	if instance:
 		instance._jouer(nom, volume, hauteur)
 
 
 func _jouer(nom: String, volume: float, hauteur: float) -> void:
-	var s := _son(nom)
+	var s := _son(_prise(nom))
 	if s == null:
 		return
+	if hauteur == 1.0:
+		hauteur = _hauteur(nom)
 	var libre: AudioStreamPlayer = _bruits[0]
 	for b in _bruits:
 		if not b.playing:
@@ -290,6 +366,11 @@ func _jouer(nom: String, volume: float, hauteur: float) -> void:
 	libre.play()
 
 
+## Les bruits qui ont plusieurs prises varient aussi un peu de hauteur ; les petites phrases de musique, jamais.
+func _hauteur(nom: String) -> float:
+	return 1.0 if nom.begins_with("jingle") or (_prises[nom] as Array).size() < 2 else alea.randf_range(0.97, 1.03)
+
+
 ## Bruitage placé dans l'espace (le haut-parleur du théâtre…).
 ## `portee` : distance où le bruit garde toute sa force ; un klaxon porte plus loin qu'un pas.
 static func jouer_ici(nom: String, ou: Vector3, volume := 0.0, portee := 6.0) -> void:
@@ -297,15 +378,18 @@ static func jouer_ici(nom: String, ou: Vector3, volume := 0.0, portee := 6.0) ->
 		instance._jouer_ici(nom, ou, volume, portee)
 
 
-func _jouer_ici(nom: String, ou: Vector3, volume: float, portee: float) -> void:
-	var s := _son(nom)
+## `jusqu_a` : au-delà, on n'entend plus rien ; sans lui, le bruit s'éteint tout seul avec la distance.
+func _jouer_ici(nom: String, ou: Vector3, volume: float, portee: float, jusqu_a := 0.0) -> void:
+	var s := _son(_prise(nom))
 	if s == null:
 		return
 	var p := AudioStreamPlayer3D.new()
 	p.stream = s
 	p.bus = "Bruits"
 	p.volume_db = volume
+	p.pitch_scale = _hauteur(nom)
 	p.unit_size = portee
+	p.max_distance = jusqu_a
 	add_child(p)
 	p.global_position = ou
 	p.finished.connect(p.queue_free)
@@ -415,6 +499,16 @@ static func se_taire_en_musique(oui: bool) -> void:
 		instance._sans_musique = oui
 
 
+## Le nom de l'air qui se joue, pour les réglages ; rien si ce n'est pas au maître de musique d'en choisir un.
+static func air_du_moment() -> String:
+	return instance.maestro.titre() if instance and instance.maestro.lieu != "" else ""
+
+
+static func changer_d_air(sens: int) -> void:
+	if instance:
+		instance.maestro.changer(sens)
+
+
 ## Le roi pose un disque sur la platine de Barnabé (services.gd).
 static func mettre(morceau: String) -> void:
 	if instance:
@@ -515,33 +609,79 @@ func _articuler(delta: float) -> void:
 		Perso.parler(m, _bouche.x, _bouche.y)
 
 
-# --- Choix de la musique et de l'ambiance -------------------------------------------
+# --- Choix de la musique ----------------------------------------------------------------
 
-func _piste_voulue() -> String:
+## Les airs qui ne se discutent pas : l'écran-titre, le prologue, le guet aux trousses, un disque choisi. « ? » : au maître de
+## musique de voir.
+func _piste_imposee(histoire: Node) -> String:
+	_boucle = true
 	if _sans_musique:
 		return ""
 	if principal.get("accueil") != null:
 		return "musique_titre"
 	var cine := principal.get_node_or_null("Cinematique")
 	if cine and not cine.get("fini"):
-		return "musique_cinematique"
-	if _dedans == "theatre":
-		return "musique_theatre"
-	if _dedans in SALLES_ANCIENNES:
-		return "musique_cinematique"
-	if _dedans.begins_with(CHEZ_UN_AMI):
-		return _disque if _disque != "" and _dedans == "chez_barnabe" else "musique_amis"
-	var histoire := principal.get_node_or_null("Histoire")
+		_boucle = false
+		return AIR_DU_PROLOGUE
+	if _queue_du_prologue:
+		if not _fini and _dedans == "":
+			_boucle = false
+			return AIR_DU_PROLOGUE
+		_queue_du_prologue = false
+		maestro.apres_le_prologue()
+	if _dedans == "chez_barnabe" and _disque != "":
+		return _disque
 	if _dedans.begins_with(CHEZ_LE_ROI):
 		# Le poste ou le tourne-disque, s'il y en a un qui tourne ; sinon, le silence d'une maison vide.
-		return _disque if _disque != "" else (histoire.squats.chambre.musique() if histoire else "")
+		var tourne: String = _disque if _disque != "" else (histoire.squats.chambre.musique() if histoire else "")
+		return "?" if tourne == "musique_radio" else tourne
 	if _dedans == SOUS_LA_VILLE:
 		return _air_du_dessous(histoire.dessous) if histoire else ""
-	if _dedans != "" and histoire and histoire.get("logis") and histoire.logis.soiree:
-		return "musique_amis"      # la partie du jeudi, dans la boutique de jeux
-	if histoire and _dedans == "" and histoire.get("pret") and (histoire.survie.guet.poursuite() or not histoire.survie.bagarre.adversaires.is_empty()):
-		return "musique_poursuite"
-	return "musique_ville_nuit" if int(principal.get("ambiance")) == 2 else "musique_ville_jour"
+	if histoire and _dedans == "" and histoire.get("pret"):
+		if histoire.survie.guet.poursuite():
+			return "airs/poursuite"
+		if not histoire.survie.bagarre.adversaires.is_empty():
+			return "airs/rixe"
+	return "?"
+
+
+## Où l'on est, pour le maître de musique (maestro.gd). Dehors, l'endroit et l'heure comptent ; il faut y rester un peu pour
+## que la musique s'en aperçoive.
+func _lieu(histoire: Node, delta: float) -> String:
+	if _dedans.begins_with(CHEZ_LE_ROI):
+		return "radio"
+	if _dedans.begins_with(CHEZ_UN_AMI) or (_dedans != "" and histoire and histoire.get("logis") and histoire.logis.soiree):
+		return "amis"      # la partie du jeudi, dans la boutique de jeux, en est une aussi
+	if _dedans != "":
+		return LIEUX.get(_dedans, "comptoir")
+	_perche = clampf(_perche + (delta if paysage.altitude > PERCHE.x else (-delta if paysage.altitude < PERCHE.y else 0.0)), 0.0, PERCHE.z * 1.5)
+	var heure := int(principal.get("ambiance"))
+	var ici := "jour"
+	if histoire and histoire.get("tresors") and histoire.tresors.chasse != "":
+		ici = "piste"
+	elif _perche > PERCHE.z:
+		ici = "hauteurs"
+	elif heure == 2:
+		ici = "nuit"
+	elif bool(principal.get("pluie")):
+		ici = "pluie"
+	elif paysage.ici[Paysage.EAU] > 0.5 or paysage.ici[Paysage.CHAMPS] > 0.6:
+		ici = "loire"
+	elif heure == 1:
+		ici = "doree"
+	_lieu_depuis = _lieu_depuis + delta if ici != _lieu_dit else 0.0
+	if _lieu_depuis > 3.0 or not _lieu_dit in Maestro.DEHORS:
+		_lieu_dit = ici
+	return _lieu_dit
+
+
+## Le prologue est fini. Vu jusqu'au bout, sa musique termine sa phrase pendant que le joueur fait ses premiers pas ; passé,
+## elle s'efface.
+static func apres_le_prologue(passe: bool) -> void:
+	if instance:
+		instance._queue_du_prologue = not passe
+		if passe:
+			instance.maestro.apres_le_prologue()
 
 
 ## La baignoire a son galop, le caveau l'air du château ; à la cour, l'orchestre des rats joue pour de vrai. Le reste du temps,
@@ -572,38 +712,50 @@ func _air_de_la_mine(lieu: String, air: String) -> String:
 	return air if _air_des_fonds < duree else ""
 
 
-func _fondre(delta: float) -> void:
-	var voulue := _piste_voulue()
+## Le moteur recopie tout à chaque réglage, même s'il ne change rien : on ne le dérange que pour quelque chose.
+static func doser(lecteur: AudioStreamPlayer, force: float) -> void:
+	if lecteur.volume_db != force:
+		lecteur.volume_db = force
+
+
+## Fondu enchaîné d'un air à l'autre ; la musique se fait plus discrète pendant qu'on parle.
+func _fondre(delta: float, histoire: Node) -> void:
+	_joue += delta
+	_fini = _fini or _joue > _s_eteint
+	var voulue := _piste_imposee(histoire)
+	var depart := 0.0
+	var tours := 0
+	if voulue == "?":
+		voulue = Maestro.fichier(maestro.conduire(_lieu(histoire, delta), delta, _fini, _joue))
+		depart = maestro.reprise
+		tours = Maestro.tours(maestro.air)
+		_boucle = tours > 0
+		_aller_chercher(Maestro.fichier(maestro.a_venir))
+	else:
+		maestro.conduire("", delta, _fini, _joue)
+	var fort: float = FORCES.get(voulue, 0.0) - (6.0 if _voix.playing or _babil_reste > 0.0 or _parole else 0.0)
 	if voulue != _piste:
 		_piste = voulue
+		_fini = false
 		_musique_active = 1 - _musique_active
 		var m := _musiques[_musique_active]
-		m.stream = _son(voulue, true) if voulue != "" else null
-		m.volume_db = -40.0
+		m.stream = _son(voulue, _boucle) if voulue != "" else null
+		_noms[_musique_active] = voulue
+		# Un air pris à son début a déjà son attaque ; on ne monte doucement que dans celui qu'on reprend en route.
+		m.volume_db = -40.0 if depart > 0.0 else fort
+		_joue = depart
+		_s_eteint = m.stream.get_length() * tours - 2.5 if m.stream and tours > 0 else INF
 		if m.stream:
-			m.play()
-	# Fondu enchaîné ; la musique se fait plus discrète pendant qu'on parle.
-	var parle := _voix.playing or _babil_reste > 0.0 or _parole
+			m.play(fmod(depart, m.stream.get_length()))
 	for i in 2:
-		var cible := (-6.0 if parle else 0.0) if i == _musique_active else -60.0
-		_musiques[i].volume_db = move_toward(_musiques[i].volume_db, cible, delta * 25.0)
-		if i != _musique_active and _musiques[i].volume_db <= -59.0:
+		doser(_musiques[i], move_toward(_musiques[i].volume_db, fort if i == _musique_active else -60.0, delta * 25.0))
+		if i != _musique_active and _musiques[i].volume_db <= -59.0 and _musiques[i].stream:
 			_musiques[i].stop()
-	var amb := "ambiance_ville" if _dedans == "" else ("ambiance_salle" if _dedans != SOUS_LA_VILLE else ("ambiance_fonds" if _voute == "chambre" else "ambiance_dessous"))
-	if amb != _ambiance_nom:
-		_ambiance_nom = amb
-		_ambiance.stream = _son(amb, true)
-		if _ambiance.stream:
-			_ambiance.play()
-	_ambiance.volume_db = -14.0 if _dedans == "" and int(principal.get("ambiance")) == 2 else (-3.0 if _dedans == SOUS_LA_VILLE else -8.0)
-	# L'averse, étouffée quand on l'entend du dedans.
-	var averse := -60.0 if not bool(principal.get("pluie")) or _dedans == SOUS_LA_VILLE else (-9.0 if _dedans == "" else -25.0)
-	if averse > -60.0 and not _pluie.playing:
-		_pluie.stream = _son("ambiance_pluie", true)
-		_pluie.play()
-	_pluie.volume_db = move_toward(_pluie.volume_db, averse, delta * 40.0)
-	if _pluie.playing and _pluie.volume_db <= -60.0:
-		_pluie.stop()
+			_musiques[i].stream = null
+			# Un air pèse plus d'un mégaoctet : une fois éteint, on le rend.
+			if _noms[i].begins_with(Maestro.DOSSIER) and _noms[i] != _noms[1 - i] and not _noms[i] in TOUJOURS_PRETS:
+				_cache.erase(_noms[i])
+				_cache.erase(_noms[i] + "*")
 
 
 func _process(delta: float) -> void:
@@ -612,8 +764,7 @@ func _process(delta: float) -> void:
 	var interieurs := principal.get_node_or_null("Interieurs")
 	var dedans := String(interieurs.get("dedans")) if interieurs else ""
 	if dedans != _dedans:
-		if dedans != SOUS_LA_VILLE and _dedans != SOUS_LA_VILLE:       # sous la ville, on passe par une plaque : elle a son bruit
-			_jouer("porte", -2.0, 1.0)
+		_pousser_la_porte(dedans if dedans != "" else _dedans, dedans != "")
 		_sous_terre = 0.0
 		_dedans = dedans
 	_sous_terre += delta
@@ -625,7 +776,8 @@ func _process(delta: float) -> void:
 	if voute != _voute:
 		_resonner(voute)
 	_parole = histoire != null and histoire.get("dialogue") != null and bool(histoire.get("dialogue").get("ouvert"))
-	_fondre(delta)
+	_fondre(delta, histoire)
+	paysage.ecouter(delta, _dedans, _piste != "" and not _fini, maestro.calme(), _voix.playing or _parole, _voute)
 	if _jusqu_a > 0.0 and (not _voix.playing or _voix.get_playback_position() >= _jusqu_a):
 		_jusqu_a = 0.0       # la bande continue avec une autre phrase : on coupe dans le silence entre les deux
 		_voix.stop()
@@ -655,11 +807,18 @@ func _process(delta: float) -> void:
 			c.play()
 		t[2] = arrete
 	_entendre_le_train(delta)
-	_pigeon -= delta
-	if _pigeon <= 0.0:
-		_pigeon = alea.randf_range(14.0, 30.0)
-		if _dedans == "" and int(principal.get("ambiance")) != 2 and not bool(principal.get("pluie")):
-			_jouer("pigeon_%d" % alea.randi_range(0, 2), -16.0, alea.randf_range(0.9, 1.1))
+
+
+## Chaque boutique a sa clochette, le château et la cathédrale leurs gonds, et les squats une porte qui racle. Sous la ville, on
+## passe par une plaque : elle a son bruit. Le prologue, lui, ne passe par aucune porte, sauf la sienne.
+func _pousser_la_porte(salle: String, on_entre: bool) -> void:
+	if SOUS_LA_VILLE in [salle, _dedans] or principal.get_node_or_null("Cinematique"):
+		return
+	var sorte := "commerce" if salle.begins_with("commerce") else ("squat" if salle.begins_with(CHEZ_LE_ROI) else ("chateau" if salle in Paysage.CHATEAU else ""))
+	var porte: Array = PORTES.get(sorte, ["porte", -2.0])
+	_jouer(porte[0], porte[1], 1.0)
+	if sorte == "commerce":
+		_jouer("ville/clochette_%d" % (absi(hash(salle)) % 7), -7.0 if on_entre else -10.0, 1.0)
 
 
 ## Le train de la gare : deux notes d'avertisseur quand il se décide, puis les bogies sur les joints.
@@ -683,7 +842,7 @@ func _entendre_le_train(delta: float) -> void:
 			_jouer_ici("train_depart", gare.milieu_du_train() + Vector3(0, 2.0, 0), -2.0, 16.0)
 
 
-## Pas sur la pierre dehors et dans le château, sur le bois au théâtre et dans les boutiques.
+## Le pas du roi : la pierre, l'herbe, le gravier des allées, l'ardoise d'un toit, le bois d'une boutique (paysage.gd).
 func _pas_du_roi(delta: float) -> void:
 	if not joueur is CharacterBody3D or not joueur.visible:
 		return
@@ -717,10 +876,11 @@ func _pas_du_roi(delta: float) -> void:
 
 
 func _bruit_de_pas(allure: float) -> void:
-	var sol := "bois" if _dedans == "theatre" or _dedans.begins_with("commerce") or _dedans in PLANCHERS else "pierre"
-	if _dedans == SOUS_LA_VILLE and principal.get_node("Histoire").dessous.dans_l_eau(joueur.global_position):
-		sol = "eau"
-	_jouer("pas_%s_%d" % [sol, alea.randi_range(0, 3)], -10.0 if allure < 6.0 else -7.0, alea.randf_range(0.92, 1.08))
+	var sol := paysage.sol(_dedans, PLANCHERS)
+	if _dedans == SOUS_LA_VILLE:
+		var dessous: Node3D = principal.get_node("Histoire").dessous
+		sol = "eau" if dessous.dans_l_eau(joueur.global_position) else ("ardoise" if dessous.place.get("nom", "") in LA_MINE else "pierre")
+	_jouer("pas_" + sol, PAS[sol] + (0.0 if allure < 6.0 else 3.0), alea.randf_range(0.92, 1.08))
 
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -36,7 +36,7 @@ const DOIGTS := [[["Pouce gauche"], "marcher : le joystick se pose sous le doigt
 	[["Sauter"], "sauter ; devant un mur, grimper"], [["Se battre"], "se mettre en garde : « Frapper » et « Parer » apparaissent"], [["Sac"], "manger, s'habiller, s'équiper"],
 	[["Carte"], "toute la ville, et la pelote qui guide"], [["Quêtes"], "où elles en sont, et un conseil de Pixel"], [["Menu"], "les sauvegardes, les réglages, l'appareil photo"],
 	[["Retour"], "fermer ce qui est ouvert"]]
-const CREDITS := "Une ville d'Angers dessinée, d'après des données ouvertes.\n\nRues : © contributeurs OpenStreetMap, licence ODbL.\nBâtiments, arbres et relief : IGN, Licence Ouverte. Adresses : Base Adresse Nationale, Licence Ouverte.\nPlace et métier des boutiques : Overture Maps, licence CDLA.\nVoix de synthèse : Piper et Supertonic. Musiques et bruits fabriqués pour le jeu.\nPolices : Almendra (Ana Sanfelippo) et Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica), licence SIL OFL.\nMoteur : Godot.\n\nCommerces, institutions et personnages sont inventés. Le roi René, lui, a vraiment existé : il s'excuse pour le reste."
+const CREDITS := "Une ville d'Angers dessinée, d'après des données ouvertes.\n\nRues : © contributeurs OpenStreetMap, licence ODbL.\nBâtiments, arbres et relief : IGN, Licence Ouverte. Adresses : Base Adresse Nationale, Licence Ouverte.\nPlace et métier des boutiques : Overture Maps, licence CDLA.\nVoix de synthèse : Piper et Supertonic. Musiques écrites pour le jeu.\nInstruments et bruits : VCSL, VSCO 2 et FSD50K (freesound.org), domaine public. Tous les noms sont dans sons/CREDITS.txt.\nPolices : Almendra (Ana Sanfelippo) et Alegreya Sans (Juan Pablo del Peral, Huerta Tipográfica), licence SIL OFL.\nMoteur : Godot.\n\nCommerces, institutions et personnages sont inventés. Le roi René, lui, a vraiment existé : il s'excuse pour le reste."
 
 var principal: Node3D
 var ouvert := false
@@ -185,6 +185,11 @@ func montrer(p: String) -> void:
 		"son":
 			for cle in SONS:
 				_ligne(SONS[cle], "%d sur 10" % int(Qualite.sons[cle]) if int(Qualite.sons[cle]) > 0 else "Muet", func(s: int) -> void: _regler_un_son(cle, s))
+			if Sons.air_du_moment() != "":
+				_ligne("L'air du moment", Sons.air_du_moment(), func(s: int) -> void:
+					Sons.changer_d_air(s)
+					montrer("son"))
+				_texte("Chaque air passe une fois, puis la ville reprend la parole. Il change avec le lieu, l'heure et le temps qu'il fait.")
 			_texte("F4 coupe ou remet tout le son." if not Tactile.actif() and not Casque.actif() else "Tout à zéro, le jeu se suit quand même : chaque parole est écrite.")
 		"confort":
 			for cle in Qualite.CONFORT:

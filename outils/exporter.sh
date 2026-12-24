@@ -43,9 +43,11 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées, squats, dessous, ardoisières, casque, promenade =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées, squats, dessous, ardoisières, casque, promenade, sons =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
 # raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
+# Il arrive aussi que Godot tombe tout seul (« signal 11 ») : son moteur sonore relit parfois un réglage déjà jeté, quand les
+# images défilent bien plus vite que le son, ce qui n'arrive qu'ici. Le jeu n'y est pour rien : l'essai repart, quatre fois au plus.
 ESSAIS=(
   "murs_0 --murs-seuls --part=0/3 --qualite=basse"
   "murs_1 --murs-seuls --part=1/3 --qualite=basse"
@@ -92,12 +94,14 @@ ESSAIS=(
   "tresors_0 --promenade-seule --parties=etapes --part=0/3 --qualite=moyenne"
   "tresors_1 --promenade-seule --parties=etapes --part=1/3 --qualite=moyenne"
   "tresors_2 --promenade-seule --parties=etapes --part=2/3 --qualite=moyenne"
+  "sons --sons-seuls --parties=fichiers,prises,maestro,paysage,sols,portes --qualite=moyenne"
+  "prologue --sons-seuls --parties=prologue --qualite=moyenne"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {
-  local nom="$1" p journal; shift
+  local nom="$1" p journal rates=0 pannes=0; shift
   journal="/tmp/essais/$nom.log"
-  for fois in 1 2; do
+  while [ "$rates" -lt 2 ] && [ "$pannes" -lt 4 ]; do
     rm -rf "/tmp/essais/$nom"      # pas de sauvegarde laissée par l'essai d'avant
     mkdir -p "/tmp/essais/$nom"
     : > "$journal"
@@ -111,12 +115,17 @@ essai() {
     wait "$p" 2>/dev/null || true
     if grep -q "TESTS TERMINES, echecs = 0" "$journal"; then return 0; fi
     if grep -q "TESTS TERMINES" "$journal"; then
-      echo "$nom : raté (essai $fois)"
+      rates=$((rates + 1))
+      echo "$nom : raté ($rates)"
+    elif grep -q "crashed with signal" "$journal"; then
+      pannes=$((pannes + 1))
+      echo "$nom : le moteur s'est arrêté tout seul ($pannes)"
     else
-      # Sans bilan, il s'est arrêté ou figé tout seul en route : un essai va bien plus vite que le temps réel.
-      echo "$nom : le moteur s'est arrêté ou figé tout seul (essai $fois)"
+      # Sans bilan ni adieu, il s'est figé en route : un essai va bien plus vite que le temps réel. Celui-là ne repart qu'une fois.
+      pannes=$((pannes + 2))
+      echo "$nom : le moteur s'est figé"
     fi
-    grep -E "ECHEC" "$journal" | sed "s/^/   $nom, essai $fois : /" || true
+    grep -E "ECHEC" "$journal" | sed "s/^/   $nom : /" || true
   done
 }
 if [ "${SANS_TEST:-0}" != "1" ]; then

@@ -1,0 +1,64 @@
+La musique et les bruits de la ville (v49)
+==========================================
+
+Tout part de l'air de la cinématique : un thème de ré dorien (ré mi fa sol la si do, rien que des touches blanches), une
+basse qui bourdonne, un luth. « promenade » le joue en entier, « tram » le met sur des rails. Les autres gardent sa gamme et
+ses instruments de cour : une boîte à musique la nuit, un basson au marché, l'orgue sous la voûte, des chalemies et des
+saqueboutes pour la rixe. Tout est original. Les notes sont celles de vrais instruments, enregistrées une par une et versées
+au domaine public (CC0) ; sans ces banques, les mêmes airs se jouent avec des instruments calculés.
+
+Qui fait quoi
+-------------
+  outils/musique/solfege.py    lit une partition écrite en lettres (« d'2 e4 f | b,4. a8 a2 »)
+  outils/musique/lutherie.py   les instruments, vrais ou calculés : luth, harpe, psaltérion, flûtes, vielle, orgue, tambours…
+  outils/musique/studio.py     joue, mélange, met l'écho du lieu, égalise la force, écrit le .ogg
+  outils/musique/airs.py       les vingt-cinq airs et les petites phrases (réussite, trouvaille, quête, raté)
+  outils/sons/vrais_sons.py        les vrais bruits : quel enregistrement, de quelle seconde à quelle seconde, pour quoi
+  outils/sons/sons_de_la_ville.py  les bruits calculés, quand aucun enregistrement libre ne convient
+  outils/sons/credits.py           écrit dans sons/CREDITS.txt les auteurs des vrais bruits
+  outils/sons/autres_prises.py     d'autres prises des bruits qui reviennent souvent
+  outils/sons/fabriquer_paysage.py la carte de ce qu'on entend (donnees/paysage.bin)
+  scripts/maestro.gd   choisit l'air selon le lieu, l'heure et le temps ; retient ce qu'on a déjà entendu ; laisse des silences
+  scripts/paysage.gd   les fonds et les bruits isolés autour du roi, les cloches des vrais clochers
+  scripts/sons.gd      joue le tout : musique, bruits, pas, portes, voix
+  tests/test_sons.gd   les essais : --sons-seuls --parties=fichiers,prises,maestro,paysage,sols,portes,prologue
+
+Refaire un air
+--------------
+  python3 outils/musique/fabriquer_musique.py sons/airs promenade nuit --banques DOSSIER
+      DOSSIER/vcsl et DOSSIER/vsco sont les deux banques (voir plus bas). « titre » est à part : le copier sur sons/musique_titre.ogg. Les petites phrases (jingle_bon, jingle_bon_1…) vont dans
+      sons/. Puis ouvrir le projet une fois dans Godot, sinon il joue encore l'ancien.
+  Il faut python3 avec numpy et scipy, et ffmpeg.
+
+Ajouter un air
+--------------
+  1. Une fonction dans airs.py, et son nom dans AIRS. Une minute à deux, un vrai début, une vraie fin.
+  2. Son nom dans scripts/maestro.gd : REPERTOIRES (où il se joue) et TITRES (comment il s'appelle dans les réglages et sur
+     les pochettes de Barnabé). Rien d'autre : le maître de musique le glisse parmi les autres.
+
+Changer un bruit
+----------------
+  python3 outils/sons/vrais_sons.py CLIPS /tmp/essai merle       toutes les prises du merle (CLIPS : voir plus bas)
+  python3 outils/sons/sons_de_la_ville.py /tmp/essai merle       les mêmes, calculées
+  Les fonds, les oiseaux, les portes sont dans sons/ville/, les pas dans sons/. À quelle distance, à quelle heure, tous les
+  combien et à quelle force : ECLATS et FONDS, en tête de scripts/paysage.gd.
+
+Les règles
+----------
+  - Un air passe une fois, puis la ville reprend la parole. On ne réentend un air que lorsque tous les autres du lieu
+    ont servi, même d'une partie à la suivante.
+  - Aucun bruit ne joue deux fois de suite la même prise.
+  - À l'oreille : les voix autour de -15 LUFS, la musique entre -17 et -25 quand elle est seule, 6 dB de moins sous les voix,
+    les bruits isolés entre -28 et -32, les fonds juste dessous.
+  - La musique du prologue est écrite sur ses images : REPERES, dans airs.py, donne la seconde de chaque temps fort. Si l'on
+    change une durée dans scripts/cinematique.gd, on change la même ici, et on rejoue « cinematique ».
+
+Les banques : où les trouver
+---------------------------
+  Elles ne sont pas dans le dépôt (1,8 Go pour ce dont on se sert). Tout est gratuit et dans le domaine public (CC0).
+  DOSSIER/vcsl    github.com/sgossner/VCSL        flûtes à bec, clavecin, orgue, harpe, psaltérion, cloches, tambours
+  DOSSIER/vsco    github.com/sgossner/VSCO-2-CE   cordes, bois, cuivres
+  CLIPS           FSD50K (huggingface.co/datasets/Fhrozen/FSD50k), dont on ne prend que les sons marqués CC0
+  Dans lutherie.py, la table BANQUES dit quel dossier sert à quel instrument. Un instrument absent est remplacé par le même,
+  calculé : tout marche, en moins beau. Deux font toujours comme ça, le choeur et le cistre.
+  Un nouveau bruit : une ligne dans VILLE ou RACINE (vrais_sons.py), puis credits.py, qui refuse ce qui n'est pas CC0.

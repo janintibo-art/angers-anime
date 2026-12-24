@@ -2,8 +2,8 @@ extends Node3D
 ## Cinématique d'ouverture, d'après le prologue du scénario « René, ça déraille ! » (Q00).
 ## Au château d'Angers, en 1456, le bouffon Gaspard présente au roi René un guignolet
 ## maudit, dont l'étiquette porte un dessin de belladone. Le roi boit, les fils des tapisseries
-## s'échappent des murs et l'enveloppent : il se réveille en 2026 près de sa propre statue,
-## le portail tissé encore ouvert derrière lui. Le joueur prend alors la main.
+## s'échappent des murs et l'enveloppent. En 2026, près de sa propre statue, une porte se tisse
+## dans l'air et le roi en sort, encore retenu par quelques fils. Le joueur prend alors la main.
 ## Rien n'est préparé ni dosé à l'écran : le voyage vient d'une malédiction imaginaire.
 ##
 ## Entrée, Espace, Échap, un clic ou un appui sur l'écran : passer la cinématique.
@@ -22,6 +22,17 @@ const Qualite := preload("res://scripts/qualite.gd")
 const Fils := preload("res://scripts/fils.gd")
 const Effets := preload("res://scripts/effets.gd")
 
+## La dernière seconde.
+const FIN := 39.8
+## La porte est à tant de mètres derrière la place du roi ; lui attend encore un peu plus loin.
+const PORTE := 2.4
+const CACHE := 0.75
+## D'où la caméra le regarde sortir : presque de face.
+const DE_FACE := PI * 0.88
+## Les fils qui le retiennent : [d'où, sur l'arc de la porte, à quel os, la teinte].
+const AMARRES := [[Vector3(-0.92, 1.35, 0), "mixamorig_LeftArm", Fils.OR], [Vector3(0.95, 0.9, 0), "mixamorig_RightForeArm", Fils.ROUGE], [Vector3(0.80, 2.0, 0), "mixamorig_RightShoulder", Fils.OR_PALE],
+	[Vector3(-0.70, 2.15, 0), "mixamorig_Neck", Fils.CYAN], [Vector3(-0.95, 0.75, 0), "mixamorig_LeftForeArm", Fils.OR]]
+
 ## Mis à vrai par les tests automatiques, et après la première lecture (F2 recharge la scène).
 static var desactive := false
 
@@ -37,6 +48,7 @@ var decor: Node3D
 var table: MeshInstance3D
 var coupe: Node3D
 var portail: Fils.Portail
+var amarres: Fils.Amarres
 var main: BoneAttachment3D
 var couche: CanvasLayer
 var rideau: ColorRect
@@ -53,6 +65,8 @@ var fini := false
 var dans_la_piece := false
 var captures := false
 var numero := 0
+var _parti := false
+var _pied := 0.0
 
 
 static func voulue() -> bool:
@@ -152,6 +166,12 @@ func _accessoires() -> void:
 	table = interieurs.objet("gueridon")
 	table.position = Vector3(18.35, 0.0, 5.35)
 	decor.add_child(table)
+	# Le feu de la cheminée, dans le dos du roi.
+	var feu := Sons.attacher("feu", decor, 3.0)
+	if feu:
+		feu.position = Vector3(17.5, 0.5, 8.4)
+		feu.volume_db = -4.0
+		feu.play()
 	# La coupe d'étain et d'or, tenue dans la main droite du roi.
 	var squelettes := acteur.find_children("*", "Skeleton3D", true, false)
 	if squelettes.is_empty():
@@ -192,7 +212,8 @@ func _enrouler() -> void:
 	var cocon := Fils.cocon(sources, Vector3(17.5, 0.0, 5.6))
 	decor.add_child(cocon)
 	Fils.mener(cocon, "tisse" if avec_trouble else "force", 3.4)
-	Sons.jouer("tissage", -2.0)
+	Sons.jouer("froisse", -7.0)
+	Sons.jouer("tissage", -8.0)
 
 
 ## Gaspard fait un geste, avec la mine qui va.
@@ -204,10 +225,15 @@ func _bouffonner(geste: String, mine: String) -> void:
 
 # --- Déroulement ----------------------------------------------------------------
 
+## Les secondes sont celles de la musique (outils/musique/airs.py, REPERES) : elle est écrite sur ces images.
 func _jouer() -> void:
 	carte.text = "René, ça déraille !\n\nAngers, 1456\nChâteau du roi René"
 	note.text = "Fiction comique. La vraie belladone est une plante toxique : il ne faut jamais en consommer."
-	if not await _attendre(0.4):
+	# L'écran d'attente porte le même titre : on le laisse finir de s'effacer avant d'écrire celui-ci.
+	for t: Label in [carte, note]:
+		t.modulate.a = 0.0
+		create_tween().tween_property(t, "modulate:a", 1.0, 0.7).set_delay(0.6)
+	if not await _a(0.4):
 		return
 	# Cherché après les premières images, quand les murs de la ville existent pour la physique.
 	depart = _pres_de_la_statue()
@@ -234,7 +260,7 @@ func _jouer() -> void:
 			Perso.regarder(bouffon, visage_du_roi)
 			Perso.expression(bouffon, "malice", 0.0)
 		_plan(Vector3(11.0, 2.6, 1.1), Vector3(17.6, 1.3, 5.6), 50.0)
-		if not await _attendre(3.2):
+		if not await _a(3.6):
 			return
 		carte.text = ""
 		note.text = ""
@@ -242,28 +268,39 @@ func _jouer() -> void:
 		_glisser(Vector3(13.4, 2.0, 1.5), 5.0)
 		_dire("Gaspard : « Majesté, j'ai inventé un breuvage qui fait oublier les soucis. »")
 		_bouffonner("reverence", "malice")
-		if not await _attendre(5.0):
+		if not await _a(4.0):
+			return
+		Sons.jouer("grelots", -9.0)
+		if not await _a(5.0):
+			return
+		Sons.jouer("grelots", -13.0)
+		if not await _a(8.6):
 			return
 		await _image()
 		_plan(Vector3(18.1, 1.2, 4.55), Vector3(18.45, 1.06, 5.38), 30.0)
 		_glisser(Vector3(18.25, 1.17, 4.6), 4.0)
 		_dire("Du guignolet. Sur l'étiquette, le dessin d'une belladone…")
 		Effets.aura(table, 2.6)
-		if not await _attendre(4.5):
+		if not await _a(12.5):
+			return
+		Sons.jouer("verse", -8.0)      # on sert le roi, hors de l'image
+		if not await _a(13.1):
 			return
 		await _image()
 		_plan(Vector3(16.6, 1.55, 3.2), Vector3(17.5, 1.42, 5.6), 38.0)
 		_dire("René : « Avec toi, ce seraient plutôt mes soucis qui devraient boire. »")
 		_bouffonner("tendre", "malice")
-		if not await _attendre(1.6):
+		# Il finit sa phrase, il boit, et tout se tait pour écouter.
+		if not await _a(16.75):
 			return
 		_jouer_anim("boire")
 		if coupe:
 			Effets.aura(coupe, 0.0, 0.006)
-		if not await _attendre(1.5):
+		if not await _a(17.6):
 			return
+		Sons.jouer("boire", -4.0)
 		await _image()
-		if not await _attendre(1.7):
+		if not await _a(19.6):
 			return
 		_dire("René : « Gaspard… les murs se plissent comme du papier… »")
 		_jouer_anim("vertige")
@@ -272,34 +309,65 @@ func _jouer() -> void:
 		_glisser(Vector3(16.9, 1.6, 3.8), 4.0)
 		if avec_trouble:
 			create_tween().tween_method(_troubler, 0.0, 1.0, 3.6)
-		if not await _attendre(2.6):
+		if not await _a(22.2):
 			return
 		await _image()
-		if not await _attendre(1.4):
+		if not await _a(23.6):
 			return
 		_jouer_anim("chute")
 		_fondu(1.0, 1.2)
-		if not await _attendre(1.4):
+		Sons.jouer("siecles", -3.0)
+		if not await _a(25.0):
 			return
+	else:
+		temps = 25.0
 	_dire("")
 	_troubler(0.0)
 	carte.text = "Six siècles plus tard…\n\nAngers, 2026"
 	_revenir_en_ville()
-	_jouer_anim("regarder")
-	if not await _attendre(2.6):
+	if not await _a(27.6):
 		return
 	carte.text = ""
-	_fondu(0.0, 1.4)
-	_refermer_le_portail()
-	create_tween().tween_method(_tourner_autour, 0.0, 1.0, 6.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_dire("René : « Par saint Maurice… ceci n'est pas mon Angers. »")
-	if not await _attendre(2.8):
+	_fondu(0.0, 0.8)
+	_de_face(0.0)
+	create_tween().tween_method(_de_face, 0.0, 1.0, 4.2).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	portail.visible = true
+	portail.ouvrir(2.5)
+	if not await _a(29.4):
 		return
 	await _image()
-	if not await _attendre(1.2):
+	Sons.jouer_ici("ville/rafale", portail.global_position + Vector3(0, 1.5, 0), -4.0, 9.0)
+	if not await _a(29.65):
+		return
+	_passer_la_porte()
+	if not await _a(30.5):
+		return
+	await _image()
+	for quand: float in [30.7, 30.95, 31.15, 31.4]:
+		if not await _a(quand):
+			return
+		amarres.lacher()
+	await _image()
+	if not await _a(31.7):
+		return
+	_dire("René : « Par saint Maurice… ceci n'est pas mon Angers. »")
+	if not await _a(32.2):
+		return
+	amarres.lacher()       # le dernier fil le tenait par la manche
+	portail.fermer(2.0)
+	create_tween().tween_method(_tourner_autour, 0.0, 1.0, 6.8).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	if not await _a(34.2):
+		return
+	await _image()
+	# La ville d'aujourd'hui est bien de cet avis.
+	Sons.jouer_ici("ville/klaxon_loin", depart + acteur.global_basis.x * 34.0, -2.0, 24.0)
+	if not await _a(34.7):
 		return
 	_dire("Il est le seul homme réel dans une ville dessinée. Et sa statue le regarde.")
-	if not await _attendre(4.9):
+	if not await _a(36.6):
+		return
+	await _image()
+	if not await _a(FIN):
 		return
 	await _image()
 	terminer()
@@ -363,28 +431,50 @@ func _revenir_en_ville() -> void:
 	if statue != Vector3.ZERO:
 		joueur.set("lacet", atan2(depart.x - statue.x, depart.z - statue.z))
 		(joueur.get("corps_visuel") as Node3D).rotation.y = float(joueur.get("lacet"))
-	acteur.global_position = depart - Vector3(0, 0.2, 0)
 	acteur.rotation.y = float(joueur.get("lacet"))
-	camera.fov = 60.0
-	_tourner_autour(0.0)
-	# Il vient d'en sortir : le portail est dans son dos, encore grand ouvert.
+	# La porte sera dans son dos ; il attend derrière sa toile, où personne ne le voit.
 	portail = Fils.Portail.new()
+	portail.visible = false
 	add_child(portail)
-	portail.global_position = Relief.au_sol(acteur.global_position + acteur.global_basis.z * 1.4)
+	portail.global_position = Relief.au_sol(depart + acteur.global_basis.z * PORTE)
 	portail.rotation.y = acteur.rotation.y
-	portail.ouvrir_tout_de_suite()
+	acteur.visible = false
+	_avancer(0.0)
+	_de_face(0.0)
 
 
-## Il se défait avant que la caméra, qui tourne, ne passe derrière le roi.
-func _refermer_le_portail() -> void:
-	if await _attendre(1.3) and is_instance_valid(portail):
-		portail.fermer(2.0)
+## La caméra attend devant la porte qui se tisse, et s'approche de celui qui en sort.
+func _de_face(k: float) -> void:
+	var centre := Relief.au_sol(depart) + Vector3(0, 1.5, 0)
+	camera.global_position = centre + Basis(Vector3.UP, float(joueur.get("lacet")) + DE_FACE) * Vector3(0, lerpf(0.3, 0.1, k), lerpf(3.2, 2.9, k))
+	regard = centre + acteur.global_basis.z * PORTE * (1.0 - k) * 0.6 - Vector3(0, 0.12 * (1.0 - k), 0)
+	camera.fov = 50.0
+
+
+## Il sort de la toile en marchant, d'un bon pas de roi. Des fils voudraient le garder.
+func _passer_la_porte() -> void:
+	acteur.visible = true
+	_jouer_anim("marche")
+	var duree := (PORTE + CACHE) / Perso.PAS_DU_ROI.x
+	var marche := create_tween()
+	marche.tween_method(_avancer, 0.0, 1.0, duree)
+	marche.tween_callback(_jouer_anim.bind("regarder"))
+	amarres = Fils.Amarres.new()
+	add_child(amarres)
+	var squelettes := acteur.find_children("*", "Skeleton3D", true, false)
+	if avec_trouble and not squelettes.is_empty():
+		for f: Array in AMARRES:
+			amarres.nouer(portail.global_transform * (f[0] as Vector3), squelettes[0], f[1], f[2])
+
+
+func _avancer(k: float) -> void:
+	acteur.global_position = Relief.au_sol(depart + acteur.global_basis.z * (PORTE + CACHE) * (1.0 - k))
 
 
 ## La caméra part de face et vient se placer derrière le roi, là où sera celle du joueur.
 func _tourner_autour(k: float) -> void:
-	var angle: float = float(joueur.get("lacet")) + lerpf(PI * 0.88, 0.0, k)
-	var distance := lerpf(3.0, 4.3, k)
+	var angle: float = float(joueur.get("lacet")) + lerpf(DE_FACE, 0.0, k)
+	var distance := lerpf(2.9, 4.3, k)
 	var centre := acteur.global_position + Vector3(0, 1.5, 0)
 	camera.global_position = centre + Basis(Vector3.UP, angle) * Vector3(0, lerpf(0.1, 1.0, k), distance)
 	regard = centre + Vector3(0, lerpf(0.0, 0.1, k), 0)
@@ -396,6 +486,10 @@ func terminer() -> void:
 		return
 	fini = true
 	desactive = true
+	var passe := temps < FIN - 0.5
+	if passe:
+		Sons.taire()
+	Sons.apres_le_prologue(passe)
 	if dans_la_piece:
 		_soir(false)
 		interieurs.sortir_direct(false)
@@ -432,18 +526,27 @@ func _input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	if fini or camera == null:
 		return
-	temps += delta
+	# La première image compte encore tout le chargement du règne ; la musique, elle, part maintenant.
+	temps += delta if _parti else 0.0
+	_parti = true
 	if coupe and coupe.visible and main:
 		_tenir_coupe()
+	if acteur.visible and anim and anim.current_animation == "marche":
+		var u := fposmod(anim.current_animation_position / anim.current_animation_length - Perso.POSE_DU_PIED, 0.5)
+		if u < _pied:
+			Sons.jouer_ici("pas_pierre", acteur.global_position, 4.0, 6.0)
+		_pied = u
 	if camera.global_position.distance_to(regard) > 0.05:
 		camera.look_at(regard)
 
 
 # --- Petits outils --------------------------------------------------------------
 
-## Attend, et renvoie faux si la cinématique a été passée entre-temps.
-func _attendre(duree: float) -> bool:
-	await get_tree().create_timer(duree).timeout
+## Attend cette seconde-là du prologue, et renvoie faux si on l'a passé entre-temps. Tout se compte depuis le début : des
+## attentes mises bout à bout prendraient peu à peu du retard sur la musique.
+func _a(seconde: float) -> bool:
+	while temps < seconde and not fini and is_inside_tree():
+		await get_tree().process_frame
 	return not fini and is_inside_tree()
 
 
