@@ -9,13 +9,14 @@ Une fiche par objet ; le modèle est dans outils/blender/trouvailles.py (« t_<n
     charge      comment il tient : tour (en degrés), appui (la hauteur de l'objet qui repose sur la tête), couche (de tout son
                 long, dans le sens de la marche), envers (les pieds en l'air), taille
     dehors      comment il attend sur le trottoir : debout, appuye, roule, boule ; sinon, tel quel
-    rare        1 partout, 2 de temps en temps, 3 un jour de chance
+    rare        1 partout, 2 de temps en temps, 3 un jour de chance, 0 jamais dans la rue (les trésors des chasses)
     genre       couchage, siege, table, rangement, lumiere, decor, loisir, foyer : le confort préfère la variété
     confort     ce qu'il apporte
     usage       dormir, asseoir, coffre, allumer, regarder, ecouter, chauffer, cuire, baigner, pedaler, jouer, admirer
     verbe       ce que dit la touche E, quand les mots de l'usage ne vont pas (scripts/chambre.gd, VERBES)
     ou          pour dormir : hauteur du matelas ; pour s'asseoir : hauteur de l'assise, avancée, geste
     lampe       x, y, z, force, couleur, portée : ce qu'il éclaire une fois allumé
+    son         ce qu'on entend en y jouant ; sans lui, un piano
     trouve      ce que dit René la première fois (avec sa voix)
     mots        ce qui se passe quand on s'en sert (le narrateur, sans voix) : tiré sans remise, au moins trois
 """
@@ -377,6 +378,91 @@ OBJETS = {
         "mots": ["Il reste une liste au fond : « lait, piles, courage ».",
                  "La petite roue tremble. Elle a vu des promotions que vous ne verrez jamais.",
                  "Vous y rangez votre fortune. On voit tout à travers. C'est la transparence dont tout le monde parle."],
+    },
+    # --- Les trésors qu'on ne gagne qu'en marchant (outils/tresors/textes.py) : la rue ne les donne jamais ------------------------------
+    "maillet": {
+        "nom": "un maillet de mail", "le": "le maillet", "pose": "sol", "porte": "bras", "rare": 0, "genre": "loisir", "confort": 9,
+        "usage": "jouer", "verbe": "jouer au mail", "son": "boule",
+        "trouve": "Mon maillet ! Avec lui, j'ai battu mon neveu le roi de France, et un canard. Le canard conteste encore.",
+        "mots": ["Vous visez la porte. La plinthe n'avait rien demandé.",
+                 "Un coup, un seul. La boule roule encore, quelque part sous le plancher.",
+                 "Trois coups, deux murs, un vase. Vous n'aviez pas de vase.",
+                 "Vous criez « gare ! ». Personne ne passait. C'est le charme du jeu d'intérieur."],
+    },
+    "couronne_pliante": {
+        "nom": "une couronne pliante", "le": "la couronne pliante", "pose": "table", "porte": "bras", "rare": 0, "genre": "decor", "confort": 10,
+        "usage": "admirer", "verbe": "essayer %s",
+        "trouve": "Ma couronne de voyage ! Pliante, sans joyaux, garantie deux règnes. Je la cherchais depuis Aix.",
+        "mots": ["Vous la pliez, vous la dépliez. Vous êtes roi par intermittence.",
+                 "Le petit crochet vous a pincé l'oreille. Un règne, ça se paie.",
+                 "Deux couronnes, une tête. Il faudra annexer quelque chose.",
+                 "Vous saluez la foule dans la vitre. Elle vous ressemble, et elle est peu nombreuse."],
+    },
+    "gobelet": {
+        "nom": "le gobelet du roi", "le": "le gobelet", "pose": "table", "porte": "bras", "rare": 0, "genre": "decor", "confort": 6,
+        "usage": "admirer", "verbe": "boire dans %s",
+        "trouve": "Mon gobelet ! J'y ai bu à toutes les fontaines du royaume. Plutôt du vin, mais l'intention y était.",
+        "mots": ["De l'eau, un gobelet, un roi. Des dynasties ont commencé avec moins.",
+                 "Il fuit un peu. Il a toujours fui, surtout les inventaires.",
+                 "Vous trinquez avec le mur. Il ne finit pas le sien.",
+                 "Votre profil est gravé au fond. On ne le voit qu'une fois le vin bu. C'était étudié."],
+    },
+    "tonnelet": {
+        "nom": "un tonnelet", "le": "le tonnelet", "pose": "sol", "porte": "bras", "rare": 0, "genre": "decor", "confort": 8,
+        "usage": "admirer", "verbe": "vérifier %s",
+        "trouve": "Mon tonnelet ! Il est vide. Je soupçonne tout le monde, et d'abord moi.",
+        "mots": ["Toujours vide. Vous vérifiez par conscience, et par soif.",
+                 "Vous collez l'oreille au bois. On entend la mer, ou un regret.",
+                 "Toc. Un tonnelet plein répond moins vite.",
+                 "Une goutte ! Non. C'était l'idée d'une goutte."],
+    },
+    "malle_royale": {
+        "nom": "la malle du roi", "le": "la malle royale", "pose": "sol", "porte": "tete", "charge": {"tour": 90}, "rare": 0, "genre": "rangement", "confort": 13,
+        "usage": "coffre",
+        "trouve": "Ma malle ! Naples, Aix, Tarascon, Bar-le-Duc... Elle a plus voyagé que mes soldats, et elle s'est moins plainte.",
+        "mots": ["Il y a un double fond. Dedans, un troisième. Vous vous êtes toujours méfié de vous.",
+                 "Elle sent le cuir, le large et la dette.",
+                 "Tout au fond, une liste : « chemises, sceptre, chaussettes ». Le sceptre est coché."],
+    },
+    "filet_papillons": {
+        "nom": "un filet à papillons", "le": "le filet à papillons", "pose": "mur", "porte": "dos", "rare": 0, "genre": "decor", "confort": 8,
+        "usage": "admirer", "verbe": "chasser avec %s",
+        "trouve": "Un filet à papillons ! Le mien était en or. Les papillons aussi. Je les attrapais à tous les coups.",
+        "mots": ["Vous attrapez une mouche. Vous la relâchez avec un titre.",
+                 "Un grand geste, et voilà : rien. Un rien d'excellente qualité.",
+                 "Vous avez pris votre propre couronne. Elle s'est débattue.",
+                 "Vous poursuivez une tache de soleil. Elle passe sous la porte. Belle bête."],
+    },
+    "coiffe": {
+        "nom": "une coiffe d'Anjou", "le": "la coiffe", "pose": "table", "porte": "bras", "rare": 0, "genre": "decor", "confort": 9,
+        "usage": "admirer", "verbe": "essayer %s",
+        "trouve": "Une coiffe d'Anjou ! Elle ne va pas du tout avec ma couronne. Tant pis pour la couronne.",
+        "mots": ["Elle vous fait le visage d'une tante. Laquelle, c'est toute la question.",
+                 "Vous ne bougez plus. La dentelle non plus. C'est un duel.",
+                 "On vous dirait sage. C'est la dentelle qui ment.",
+                 "Le ruban se noue à droite, ou à gauche. Des villages entiers se sont fâchés pour moins."],
+    },
+    "hippopotame": {
+        "nom": "un hippopotame de bois", "le": "l'hippopotame", "pose": "sol", "porte": "tete", "charge": {"tour": 90}, "rare": 0, "genre": "loisir", "confort": 12,
+        "usage": "asseoir", "verbe": "monter sur %s", "ou": [0.50, 0.0, "assis"],
+        "trouve": "Un hippopotame de bois ! J'ai eu des lions, dans mon château. Celui-ci mange moins, et il ne regarde pas mes invités.",
+        "mots": ["Au galop ! L'hippopotame réfléchit. Il réfléchit depuis qu'il est arbre.",
+                 "Vous passez vos troupes en revue du haut de votre hippopotame. Les troupes sont une chaise.",
+                 "Plus confortable qu'un cheval, et il ne mange pas de foin.",
+                 "Il ne bouge pas. Vous non plus. C'est une promenade très reposante."],
+    },
+    "coffre_serrure": {
+        "nom": "un coffre qui parle", "le": "La Serrure", "pose": "sol", "porte": "bras", "rare": 0, "genre": "decor", "confort": 16,
+        "usage": "admirer", "verbe": "parler à %s",
+        "trouve": "Une serrure sans porte, qui parle et qui juge. J'ai eu des conseillers moins complets.",
+        "mots": ["La Serrure : « Le guichet est fermé. Mais puisque vous insistez, bonjour. »",
+                 "La Serrure : « Je suis en disponibilité. C'est comme la retraite, avec un formulaire de plus. »",
+                 "La Serrure : « On m'a souvent forcée. On ne m'avait jamais invitée. »",
+                 "La Serrure : « Votre porte ferme mal. Je ne juge pas. Je constate, en trois exemplaires. »",
+                 "La Serrure : « J'ai ouvert un oeil cette nuit. Rien à signaler. Je l'ai signalé quand même. »",
+                 "La Serrure : « Posez-moi une question. C'est mon tour de ne pas savoir. »",
+                 "La Serrure : « Je garde votre secret. J'ignore lequel. C'est la procédure. »",
+                 "La Serrure : « Ici, personne ne creuse. C'est reposant, pour une enterrée. »"],
     },
 }
 

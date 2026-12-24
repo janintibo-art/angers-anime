@@ -25,6 +25,7 @@ const Rumeur := preload("res://scripts/rumeur.gd")
 const Invite := preload("res://scripts/invite.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const GardeRobe := preload("res://scripts/garde_robe.gd")
+const Promenade := preload("res://scripts/promenade.gd")
 ## Points perdus par seconde : environ 35 minutes de jeu pour un ventre vide.
 const FAIM_PAR_S := 0.048
 const FATIGUE_PAR_S := 0.022
@@ -418,10 +419,10 @@ func _process(delta: float) -> void:
 	if _temps >= _prochaine_recherche:
 		_prochaine_recherche = _temps + 0.15
 		_chercher_passant()
-	if not dialogue_ouvert and not ouvert and not tranquille and not malaise and not joueur.get("camera_libre") and not _on_amenage():
+	if not dialogue_ouvert and not ouvert and not tranquille and not malaise and not joueur.get("camera_libre") and not _on_amenage() and not Promenade.treve:
 		_depenser(delta)
 	# Le ventre vide ou les jambes coupées, le roi ne court plus.
-	joueur.set("essouffle", not tranquille and (faim <= 0.0 or energie < 10.0))
+	joueur.set("essouffle", not tranquille and not Promenade.treve and (faim <= 0.0 or energie < 10.0))
 	_afficher()
 
 
@@ -488,8 +489,8 @@ func _afficher() -> void:
 	_jauge_energie.value = energie
 	Apparence.teindre(_jauge_faim, ROUGE if faim < 20.0 else Color("f0b35c"))
 	Apparence.teindre(_jauge_energie, ROUGE if energie < 20.0 else Color("86c98a"))
-	_jauge_faim.get_parent().visible = not tranquille
-	_jauge_energie.get_parent().visible = not tranquille
+	_jauge_faim.get_parent().visible = not tranquille and not Promenade.treve
+	_jauge_energie.get_parent().visible = not tranquille and not Promenade.treve
 	_bourse.text = euros(argent)
 	_action = ""
 	if not ouvert and not malaise:
@@ -664,7 +665,7 @@ func titrer(texte: String, dessin := "sac") -> void:
 	_titre.text = m[0]
 	_dessous.text = m[1] if m.size() > 1 else ""
 	_dessous.visible = _dessous.text != ""
-	_dessin.texture = Apparence.icone(dessin)
+	_dessin.texture = Apparence.icone(dessin) if Apparence.RANGS.has(dessin) else Apparence.objet(dessin)
 	_caisse.text = euros(argent)
 
 
@@ -736,6 +737,7 @@ func ligne(texte: String, bouton: String, action: Callable, dessin := "") -> voi
 		l.bbcode_enabled = true
 		l.fit_content = true
 		l.scroll_active = false
+		l.clip_contents = false          # l'accent des capitales dépasse un peu
 		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		l.add_theme_font_size_override("bold_font_size", 23)
 		l.add_theme_font_size_override("normal_font_size", 20)

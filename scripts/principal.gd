@@ -350,6 +350,9 @@ func _retour() -> void:
 	if has_node("Veille"):
 		get_node("Veille").reculer()
 		return
+	if histoire and histoire.promenade and histoire.promenade.poche.visible:
+		histoire.promenade.poche.rappeler()      # au fond d'une poche, on touche à tout
+		return
 	if photo and photo.actif:
 		photo.quitter()
 		return

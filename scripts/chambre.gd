@@ -686,7 +686,7 @@ func servir(quoi: Variant) -> bool:
 		"jouer":
 			_tourner_vers(m)
 			joueur.call("geste", "fouiller", 2.2)
-			Sons.jouer("piano_%d" % (randi() % 3), -3.0)
+			Sons.jouer(String(f.get("son", "piano_%d" % (randi() % 3))), -3.0)
 			_dire(m["nom"], f["mots"])
 		_:
 			_tourner_vers(m)

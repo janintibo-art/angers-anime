@@ -11,6 +11,7 @@ const Poignee := preload("res://scripts/poignee.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Repliques := preload("res://scripts/repliques.gd")
+const Promenade := preload("res://scripts/promenade.gd")
 const P := "mixamorig_"
 ## Place du ceinturon et du fourreau sur le roi debout (+X : sa gauche, +Z : devant lui).
 ## roi_gestes.py envoie la main droite au même endroit pour dégainer.
@@ -145,7 +146,7 @@ func empechement() -> String:
 
 ## Pourquoi l'on ne peut pas se battre ici (« - » : sans explication, sinon une rubrique de « armes ») ; vide si l'on peut.
 func interdit_ici(poings := false) -> String:
-	if histoire.occupe() or survie.get("malaise") or joueur.get("bloque") or joueur.get("assis") or joueur.get("passager") or joueur.get("camera_libre") or joueur.get("grimpe"):
+	if Promenade.treve or histoire.occupe() or survie.get("malaise") or joueur.get("bloque") or joueur.get("assis") or joueur.get("passager") or joueur.get("camera_libre") or joueur.get("grimpe"):
 		return "-"
 	if (survie.get("larcin") as Object).call("en_cours") or histoire.portage.mains_prises():
 		return "-"

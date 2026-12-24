@@ -28,6 +28,8 @@ const SURNOMS := [
 	["descentes", 8, "le Souterrain", "connaît la ville par en dessous, et la salue de là"],
 	["traites", 0.5, "l'Allié des Rats", "a signé la paix avec un roi de douze centimètres"],
 	["ploufs", 3, "le Plongeur", "vérifie la profondeur du lac, souvent, et tout habillé"],
+	["coffres", 8, "le Déterreur", "avait bien rangé ses affaires, mais pas noté où"],
+	["a_pied", 4000, "le Pèlerin", "marche pour de bon, et le fait savoir"],
 	["dettes", 0.34, "le Quitte", "a effacé cinq siècles d'ardoise, à l'éponge"],
 	["riche", 1, "le Riche", "a retrouvé le chemin du trésor"],
 	["fauche", 1, "sans Terre", "et sans monnaie"],
@@ -87,6 +89,10 @@ static func pages(etat: Dictionary) -> Array:
 		ville.append(["plaque", "Descentes sous la ville", str(n.call("descentes")), "par la plaque, et par curiosité"])
 	if n.call("ploufs") > 0:
 		ville.append(["plouf", "Plongeons au fond d'une mine", str(n.call("ploufs")), "quarante-deux mètres, sans maillot"])
+	if n.call("coffres") > 0:
+		ville.append(["tresor", "Coffres déterrés", str(n.call("coffres")), "« exactement où je les avais laissés »"])
+	if n.call("a_pied") >= 100:
+		ville.append(["marche", "Marché pour de vrai", distance(float(tout["a_pied"])), "vos jambes, sa gloire"])
 	return ville + [
 		["couronne", "Durée du règne", duree(float(tout.get("duree", 0.0))), "sieste de cinq siècles non comprise"],
 		["fleche", "Chemin parcouru", distance(float(tout.get("metres", 0.0))), "en souliers pointus"],

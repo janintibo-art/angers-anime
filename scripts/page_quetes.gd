@@ -14,6 +14,7 @@ const RECUEILS := {
 	"dessous": ["Le dessous", "plaque", "Trouvé"],
 	"fonds": ["L'ardoise du roi", "ardoise", "Rendu"],
 	"squats": ["Les maisons du roi", "squat", "Ouverte"],
+	"tresors": ["Les chasses au trésor", "tresor", "Déterré"],
 	"domaine": ["Le tour du domaine", "chateau", "Déjà vu"],
 	"sommets": ["Les toits du royaume", "sommet", "Déjà gravi"],
 	"curiosites": ["Le bonjour aux choses", "curiosite", "Salué"],
@@ -121,6 +122,7 @@ func _compte(cle: String) -> Array:
 		"dessous": return [Album.LIEUX.filter(func(l: String) -> bool: return histoire.dessous.vus.has(l)).size(), Album.LIEUX.size()]
 		"fonds": return [histoire.dessous.fonds.rang(), histoire.dessous.fonds.ETAPES.size() - 1]
 		"squats": return [histoire.squats.ouvertes().size(), histoire.squats.maisons.size()]
+		"tresors": return [histoire.tresors.coffres(), histoire.tresors.chasses.size()]
 		"domaine": return [histoire.domaine.combien(), histoire.domaine.lieux.size()]
 		"sommets": return [histoire.sommets.combien(), histoire.sommets.liste().size()]
 		"curiosites": return [_guide.donnees["devinettes"].keys().filter(func(k: String) -> bool: return histoire.vus.has(k)).size(), _guide.donnees["devinettes"].size()]
@@ -163,6 +165,10 @@ func _ecrire_la_fiche() -> void:
 		_pixel(choisi)
 		if choisi in ["dessous", "fonds"]:
 			_aller_dessous(histoire.dessous.fonds if choisi == "fonds" else histoire.dessous.royaume)
+		elif choisi == "tresors":
+			_fiche.add_child(Papeterie.bouton("Marcher en vrai", func() -> void:
+				menu.montrer("regne")
+				menu._pages["regne"].marcher(), "fleche"))
 
 
 func _titrer(dessin: String, nom: String, dessous: String) -> void:
@@ -371,6 +377,34 @@ func _ecrire_squats(dedans: VBoxContainer) -> void:
 		if not histoire.trouvailles.connus.has(nom):
 			im.modulate = Color(0.10, 0.08, 0.16, 0.20)          # une ombre : il sait qu'il manque quelque chose
 		tas.add_child(im)
+
+
+## Les huit chasses, et ce qu'elles ont rapporté ; un trésor encore en terre n'est qu'un coffret.
+func _ecrire_tresors(dedans: VBoxContainer) -> void:
+	var t: Node3D = histoire.tresors
+	dedans.add_child(Papeterie.texte("Le roi a semé ses affaires dans la vraie ville. Une énigme mène à un vrai lieu, on y creuse d'un bouton, et la réponse est sous vos yeux. Il faut un téléphone, et des jambes.", 20))
+	if t.chasse != "":
+		dedans.add_child(_etape("lys", "%s : étape %d sur %d." % [t.chasses[t.chasse]["nom"], t.rang(t.chasse) + 1, t.chasses[t.chasse]["etapes"].size()], Apparence.BORDEAUX, 21))
+	var g := _grille()
+	dedans.add_child(g)
+	for id: String in t.chasses:
+		var c: Dictionary = t.chasses[id]
+		var finie: int = t.finies.get(id, 0)
+		var h := Papeterie.large(Papeterie.rangee(9)) as HBoxContainer
+		h.custom_minimum_size.y = 62
+		h.add_child(Papeterie.image(Apparence.objet(c["objet"], "trouvailles") if finie > 0 else Apparence.objet("tresor"), 52))
+		var l := Papeterie.large(Papeterie.colonne(-2)) as VBoxContainer
+		l.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		l.add_child(Papeterie.court(Papeterie.texte(c["nom"], 19, Apparence.ENCRE, false)))
+		var rang: int = t.rang(id)
+		var etat: String = "Étape %d sur %d" % [rang + 1, c["etapes"].size()] if rang > 0 else ["", "Déterré de loin", "Déterré, sur place"][finie]
+		if etat == "":
+			etat = "%s, %s" % [c["ou"], Chronique.distance(float(c["metres"]))]
+		l.add_child(Papeterie.court(Papeterie.texte(etat, 16, Papeterie.SEPIA, false)))
+		h.add_child(l)
+		g.add_child(h)
+	if t.metres >= 100.0:
+		dedans.add_child(_ligne_d_objet("marche", "Marchés pour de vrai : %s." % Chronique.distance(t.metres)))
 
 
 ## Le royaume des rats : où l'on en est, puis l'album des lieux ; un lieu pas encore trouvé n'a qu'un indice.

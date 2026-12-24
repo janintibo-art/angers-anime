@@ -128,10 +128,13 @@ func _quartiers() -> void:
 		secteurs.batir(joueur.global_position, secteurs.portee, 900.0)
 		await aides._attendre(0.1)
 		_verifier_les_silhouettes("aller et retour, %s" % nom)
-	# De retour au centre, il n'en reste aucun de lointain.
+	# De retour au centre, il n'en reste aucun de lointain. Le fil qui bâtissait finit d'abord son carré, en temps réel.
 	joueur.global_position = RALLIEMENT
-	await aides._attendre(1.0)
-	t._verifier(secteurs.carres.keys().all(func(c): return secteurs._distance(c, Vector2(RALLIEMENT.x, RALLIEMENT.z)) < secteurs.portee + secteurs.SURSIS), "le sud reste bâti derrière le roi")
+	var ranges := func() -> bool: return secteurs.carres.keys().all(func(c): return secteurs._distance(c, Vector2(RALLIEMENT.x, RALLIEMENT.z)) < secteurs.portee + secteurs.SURSIS)
+	debut = Time.get_ticks_msec()
+	while not ranges.call() and Time.get_ticks_msec() - debut < 20000:
+		await t.get_tree().process_frame
+	t._verifier(ranges.call(), "le sud reste bâti derrière le roi")
 
 
 func _part() -> PackedStringArray:

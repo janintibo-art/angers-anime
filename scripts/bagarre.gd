@@ -15,6 +15,7 @@ const Chronique := preload("res://scripts/chronique.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Repliques := preload("res://scripts/repliques.gd")
 const Rumeur := preload("res://scripts/rumeur.gd")
+const Promenade := preload("res://scripts/promenade.gd")
 
 const PORTEE_POING := 1.75
 const PORTEE_ADVERSAIRE := 2.15
@@ -567,7 +568,7 @@ func _reprendre_le_trottoir(c: Variant) -> void:
 
 ## Vont-ils venir ? La nuit, si l'on transporte des bouteilles, ou si l'on doit de l'argent à Griotte.
 func _faire_venir_la_bande() -> void:
-	if phase != "" or sans_bande or _temps < _prochaine_bande:
+	if phase != "" or sans_bande or Promenade.treve or _temps < _prochaine_bande:
 		return
 	_prochaine_bande = _temps + 4.0
 	if survie.tranquille or survie.guet.niveau > 0 or not adversaires.is_empty() or a_terre or joueur.get("camera_libre") or joueur.get("assis"):

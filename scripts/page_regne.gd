@@ -1,18 +1,21 @@
 extends "res://scripts/page.gd"
 ## Le règne : son image et son surnom, la chronique de ce que le roi a fait sans y penser, trois marque-pages où revenir,
-## et tout ce qui ne va pas ailleurs : réglages, photo, promenade, grimoire, pigeonnier, écran-titre, sortie.
+## et tout ce qui ne va pas ailleurs : pigeonnier, promenade pour de vrai, réglages, photo, grimoire, écran-titre, sortie.
 
 const Archives := preload("res://scripts/archives.gd")
 const Parties := preload("res://scripts/parties.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Colombier := preload("res://scripts/colombier.gd")
 const PagePigeonnier := preload("res://scripts/page_pigeonnier.gd")
+const PagePromenade := preload("res://scripts/page_promenade.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 ## Les deux façons de régner : le dessin, le nom, ce que cela change.
 const ALLURES := {false: ["quignon", "À la dure", "La faim et la fatigue comptent"], true: ["pantoufles", "En pantoufles", "Ni faim ni fatigue"]}
 
 var _colonnes: HBoxContainer
-var _pigeonnier: PagePigeonnier   # il prend toute la page à la place des colonnes
+var _pigeonnier: PagePigeonnier
+var _promenade: PagePromenade
+var _grande: Control           # l'un ou l'autre : il prend toute la page, à la place des colonnes
 var _portrait: VBoxContainer
 var _pages: VBoxContainer
 var _droite: VBoxContainer
@@ -42,18 +45,18 @@ func entrer() -> void:
 	_panneau = ""
 	_marque = 0
 	_sortir = false
-	_fermer_le_pigeonnier()
+	_fermer_la_grande()
 	rafraichir()
 
 
 func quitter() -> void:
-	_fermer_le_pigeonnier()
+	_fermer_la_grande()
 
 
 func reculer() -> bool:
-	if _pigeonnier:
-		if not _pigeonnier.reculer():
-			_fermer_le_pigeonnier()
+	if _grande:
+		if not _grande.reculer():
+			_fermer_la_grande()
 		return true
 	if _panneau == "" and _marque == 0:
 		return false
@@ -101,11 +104,11 @@ func _ecrire_le_portrait() -> void:
 ## Un dessin, un nom, une ligne dessous, le tout à toucher.
 func _carton(dessin: String, nom: String, detail: String, action: Callable, choisi := false) -> Button:
 	var b := Papeterie.carton(choisi)
-	b.custom_minimum_size.y = 70.0
+	b.custom_minimum_size.y = 64.0
 	b.pressed.connect(action)
 	var h := Papeterie.rangee(11)
-	Papeterie.remplir(b, h, 9.0)
-	h.add_child(Apparence.vignette_objet(dessin, 50))
+	Papeterie.remplir(b, h, 7.0)
+	h.add_child(Apparence.vignette_objet(dessin, 48))
 	var c := Papeterie.large(Papeterie.colonne(-3)) as VBoxContainer
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(c)
@@ -146,6 +149,7 @@ func _ecrire_a_droite() -> void:
 			_marque_pages()
 			if _marque == 0:
 				_droite.add_child(_carton("pigeonnier", "Le pigeonnier", _ou_sont_les_amis(), _ouvrir_le_pigeonnier))
+				_droite.add_child(_carton("marche", "Marcher en vrai", _ou_en_sont_les_pas(), marcher, histoire.promenade.en_cours()))
 			var g := _deux_colonnes([["Réglages", principal.options.ouvrir.bind("image"), "reglages"], ["Mode photo", _photographier, "photo"],
 				["Flâner…", _aller.bind("flaner"), "fleche"], ["Grimoire…", _aller.bind("grimoire"), "grimoire"],
 				["Écran-titre", principal.vers_l_accueil, "chateau"], ["Pour de bon ?" if _sortir else "Quitter", _quitter, "croix"]])
@@ -238,29 +242,50 @@ func _ou_sont_les_amis() -> String:
 
 
 func _ouvrir_le_pigeonnier() -> void:
-	_colonnes.visible = false
 	_pigeonnier = PagePigeonnier.new()
-	_pigeonnier.menu = menu
-	_pigeonnier.principal = principal
-	_pigeonnier.histoire = histoire
-	Papeterie.remplir(self, _pigeonnier)
-	_pigeonnier.batir()
-	_pigeonnier.pied(_fermer_le_pigeonnier)
 	_pigeonnier.prendre.connect(principal.prendre_la_suite)
-	_pigeonnier.bavarder.connect(func(qui: String, texte: String) -> void:
+	_ouvrir_en_grand(_pigeonnier)
+
+
+func _ou_en_sont_les_pas() -> String:
+	if histoire.promenade.en_cours():
+		return "En promenade, %s à pied" % Chronique.distance(histoire.promenade.metres)
+	var n: int = histoire.tresors.coffres()
+	return "Dehors, vos pas mènent le roi" if n == 0 else "Trésors rapportés : %d sur %d" % [n, histoire.tresors.chasses.size()]
+
+
+## « Marcher en vrai » : la page des promenades et des chasses au trésor. La page des quêtes y mène aussi.
+func marcher() -> void:
+	_fermer_la_grande()
+	_promenade = PagePromenade.new()
+	_ouvrir_en_grand(_promenade)
+
+
+func _ouvrir_en_grand(p: Control) -> void:
+	_colonnes.visible = false
+	_grande = p
+	p.menu = menu
+	p.principal = principal
+	p.histoire = histoire
+	Papeterie.remplir(self, p)
+	p.batir()
+	p.pied(_fermer_la_grande)
+	p.bavarder.connect(func(qui: String, texte: String) -> void:
 		if texte != "":
 			Sons.dire(qui, texte)
 		menu.dire(texte))
-	_pigeonnier.entrer()
+	p.entrer()
 	Sons.jouer("papier", -4.0)
 
 
-func _fermer_le_pigeonnier() -> void:
-	if _pigeonnier:
-		_pigeonnier.quitter()
-		remove_child(_pigeonnier)
-		_pigeonnier.queue_free()
+func _fermer_la_grande() -> void:
+	if _grande:
+		_grande.quitter()
+		remove_child(_grande)
+		_grande.queue_free()
+		_grande = null
 		_pigeonnier = null
+		_promenade = null
 		_colonnes.visible = true
 		_ecrire_a_droite()
 
@@ -273,9 +298,11 @@ func _flaner() -> void:
 	_droite.add_child(_carton("sablier", "L'heure et le temps", principal.nom_ambiance(), func() -> void:
 		principal.ambiance_suivante()
 		_ecrire_a_droite()))
-	_droite.add_child(_carton("gare", "Le lieu suivant", "Le roi s'y retrouve d'un coup", func() -> void:
+	var suivant := _carton("gare", "Le lieu suivant", "En promenade, c'est vous qui choisissez" if joueur.meneur else "Le roi s'y retrouve d'un coup", func() -> void:
 		menu.fermer()
-		joueur.lieu_suivant()))
+		joueur.lieu_suivant())
+	suivant.disabled = joueur.meneur != null
+	_droite.add_child(suivant)
 	_droite.add_child(_carton("oeil", "Reprendre le roi" if joueur.camera_libre else "La caméra libre", "Elle est restée en l'air" if joueur.camera_libre else "Voler comme Pixel, sans les miettes", func() -> void:
 		menu.fermer()
 		joueur.basculer_camera_libre()))

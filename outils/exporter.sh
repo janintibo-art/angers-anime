@@ -43,7 +43,7 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées, squats, dessous, ardoisières, casque =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, soirées, squats, dessous, ardoisières, casque, promenade =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
 # raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
 ESSAIS=(
@@ -86,6 +86,12 @@ ESSAIS=(
   "fonds_lac --fonds-seuls --parties=lac --qualite=moyenne"
   "casque_0 --casque-seul --parties=mots,pas,paroles,livre,gestes --qualite=moyenne"
   "casque_1 --casque-seul --parties=etal,portes,voyage,dessous,rebatir --qualite=moyenne"
+  "promenade --promenade-seule --parties=textes,soleil,compter,imprevus,chez_soi,petits,livre --qualite=moyenne"
+  "promenade_chasse --promenade-seule --parties=chasse,sud --qualite=moyenne"
+  "promenade_rues --promenade-seule --parties=suivre --qualite=moyenne"
+  "tresors_0 --promenade-seule --parties=etapes --part=0/3 --qualite=moyenne"
+  "tresors_1 --promenade-seule --parties=etapes --part=1/3 --qualite=moyenne"
+  "tresors_2 --promenade-seule --parties=etapes --part=2/3 --qualite=moyenne"
 )
 LIMITE="${LIMITE_ESSAI:-480}"   # secondes : un essai en demande 20 à 90
 essai() {

@@ -59,6 +59,10 @@ var ancre := false
 var regarde := Vector3.INF
 ## Où les commandes veulent aller, à plat (longueur 1 au plus).
 var voulu := Vector3.ZERO
+## Qui le mène quand personne ne touche au joystick, et lui tient la laisse : les pas du joueur dans la vraie rue (promenade.gd).
+var meneur: Node = null
+## Vrai quand ce sont ces pas-là qui le portent : il passe devant les portes sans entrer.
+var mene := false
 var escalade: Escalade
 ## Vrai quand il est accroché à un mur, ou en train de se hisser.
 var grimpe: bool:
@@ -326,7 +330,7 @@ func lieu_suivant() -> void:
 
 
 func aller_au_lieu(i: int) -> void:
-	if i < 0 or i >= reperes.size():
+	if i < 0 or i >= reperes.size() or meneur:      # en promenade, ce sont les pas du joueur qui décident
 		return
 	_lieu = i
 	escalade.lacher()
@@ -506,11 +510,20 @@ func _physics_process(delta: float) -> void:
 	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
 	if dir.length() > 1.0:
 		dir = dir.normalized()
+	var elan := dir * vitesse
+	mene = false
+	if meneur:
+		dir = meneur.retenir(dir)
+		elan = dir * vitesse
+		if dir == Vector3.ZERO and not (bloque or ancre or _fige > 0.0):
+			elan = meneur.mener(delta)
+			dir = elan / VITESSE_MARCHE
+			mene = meneur.porte
 	voulu = dir
-	velocity.x = move_toward(velocity.x, dir.x * vitesse, 40.0 * delta)
-	velocity.z = move_toward(velocity.z, dir.z * vitesse, 40.0 * delta)
+	velocity.x = move_toward(velocity.x, elan.x, 40.0 * delta)
+	velocity.z = move_toward(velocity.z, elan.z, 40.0 * delta)
 	# Devant un mur, « Sauter » s'y accroche ; en l'air aussi, si l'on y revient. Ailleurs, il saute.
-	if saut_demande() and not (fardeau >= 1.0 and escalade.saisir()) and escalade.pose():
+	if saut_demande() and not (fardeau >= 1.0 and meneur == null and escalade.saisir()) and escalade.pose():
 		velocity.y = SAUT
 	if escalade.actif():
 		return

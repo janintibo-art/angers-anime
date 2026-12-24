@@ -21,6 +21,7 @@ const Apparence := preload("res://scripts/apparence.gd")
 const Repliques := preload("res://scripts/repliques.gd")
 const Rumeur := preload("res://scripts/rumeur.gd")
 const Effets := preload("res://scripts/effets.gd")
+const Promenade := preload("res://scripts/promenade.gd")
 
 const POSTE := "commerce_guet"
 ## Niveau de recherche -> nombre d'agents, allure (m/s), secondes sans voir le roi avant l'oubli.
@@ -220,7 +221,7 @@ func _lire_le_courrier(delta: float) -> void:
 ## Un délit est connu. `gravite` : 1 larcin, 2 coup ou flagrant délit, 3 tout le poste.
 ## `temoin` : le passant qui téléphone, ou null. `immediat` : un agent l'a vu faire.
 func signaler(gravite: int, temoin: Object = null, immediat := false) -> void:
-	if desactive or arrestation or histoire.a_bord != null:
+	if desactive or Promenade.treve or arrestation or histoire.a_bord != null:
 		return
 	if hors_du_centre():
 		_courrier = maxi(_courrier, gravite)

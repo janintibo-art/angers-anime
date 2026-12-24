@@ -10,6 +10,7 @@ const Sons := preload("res://scripts/sons.gd")
 const Apparence := preload("res://scripts/apparence.gd")
 const Repliques := preload("res://scripts/repliques.gd")
 const Rumeur := preload("res://scripts/rumeur.gd")
+const Promenade := preload("res://scripts/promenade.gd")
 
 enum Regard { LIBRE, BIENTOT, VU }
 
@@ -205,6 +206,9 @@ func decrocher(id: String) -> bool:
 	var v: Dictionary = _vitrines().get(id, {})
 	if v.is_empty() or pris.has(v["article"]):
 		return false
+	if Promenade.treve:
+		histoire.annoncer("En promenade, on ne vole rien : il faudrait courir pour de bon.", 4.0)
+		return true
 	_regarder()
 	var qui := String(v["vendeur"])
 	if regard == Regard.VU:

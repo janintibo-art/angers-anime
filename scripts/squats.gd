@@ -224,7 +224,7 @@ func _process(delta: float) -> void:
 			_facades.erase(id)
 		elif loin < VUE and not _affaire and not _taches.has(id) and (not _facades.has(id) or _facades[id].get_meta("etat") != _voulu(id)) and _batie(f):
 			_batir(id)
-		if loin < APPROCHE and int(maisons[id]["vu"]) == 0 and _facades.has(id) and _tranquille():
+		if loin < APPROCHE and int(maisons[id]["vu"]) == 0 and _facades.has(id) and _tranquille() and not histoire.promenade.prive():
 			maisons[id]["vu"] = 1
 			histoire.annoncer(Repliques.d_abord("squats/approche", communs("approche")), 6.5)
 			Sons.jouer("logis_craie", -8.0)
@@ -725,5 +725,6 @@ func idee_dite(id: String) -> String:
 	return "Trois planches à arracher, et c'est chez vous." if int(maisons[id]["vu"]) > 0 else "Cherchez des planches aux fenêtres, et une couronne à la craie sur la porte."
 
 
+## Ce que la rue peut donner. Les trésors des chasses ne se trouvent qu'à pied (tresors.gd).
 static func objets() -> Array:
-	return Trouvailles.fiches().keys()
+	return Trouvailles.fiches().keys().filter(func(nom: String) -> bool: return int(Trouvailles.fiche(nom).get("rare", 1)) > 0)

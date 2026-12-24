@@ -172,7 +172,8 @@ func _figer() -> void:
 	_fond.visible = not Casque.en_ville()        # le livre flotte dans la rue : pas besoin d'en montrer l'image
 	if im == null or im.is_empty():
 		return
-	Parties.ranger_image(Parties.recadrer(im), Parties.place)
+	if not histoire.promenade.prive():          # l'image du règne ne montre pas dans quelle rue se tient le joueur
+		Parties.ranger_image(Parties.recadrer(im), Parties.place)
 	im.resize(960, maxi(960 * im.get_height() / im.get_width(), 1), Image.INTERPOLATE_BILINEAR)
 	_fond.texture = ImageTexture.create_from_image(im)
 	get_viewport().disable_3d = true

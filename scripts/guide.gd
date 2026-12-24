@@ -82,7 +82,7 @@ func etat() -> Dictionary:
 	var e := {}
 	if banniere != Vector3.INF:
 		e["banniere"] = [snappedf(banniere.x, 0.1), snappedf(banniere.z, 0.1)]
-	if not vise.is_empty():
+	if not vise.is_empty() and vise["cle"] != "tresor":          # une chasse se reprend depuis sa page (tresors.gd)
 		e["vise"] = vise.duplicate()
 		e["vise"].erase("place")
 		e["vise"]["ou"] = [snappedf(vise["ou"].x, 0.1), snappedf(vise["ou"].z, 0.1)]
@@ -93,7 +93,7 @@ func charger(s: Dictionary) -> void:
 	cesser()
 	banniere = _lire_place(s.get("banniere"))
 	var v: Dictionary = s["vise"] if s.get("vise") is Dictionary else {}
-	if v.has("cle") and _lire_place(v.get("ou")) != Vector3.INF:
+	if v.has("cle") and v["cle"] != "tresor" and _lire_place(v.get("ou")) != Vector3.INF:
 		vise = {"cle": String(v["cle"]), "nom": String(v.get("nom", "")), "ou": _lire_place(v["ou"]), "icone": String(v.get("icone", "fleche")), "porte": v.get("porte") == true}
 		if histoire.dessous.plan()["regards"].has(v.get("lieu", "")) or histoire.dessous.plan()["salles"].has(v.get("lieu", "")):
 			vise["lieu"] = String(v["lieu"])
@@ -450,7 +450,7 @@ func _arriver(but: Vector3) -> bool:
 		else:
 			histoire.annoncer(String(mots["arret"]) % [de, "%s %s" % [trajet["moyen"], trajet["ligne"]], trajet["direction"]], 6.0)
 		return false
-	if vise["cle"] in ["quete", "dessous", "fonds"] or not vise.get("la", true):
+	if vise["cle"] in ["quete", "dessous", "fonds", "tresor"] or not vise.get("la", true):
 		return false       # la suite de la quête relancera la pelote ; ou bien celui qu'on cherche n'est pas encore là
 	if not _sous:          # dans un lieu du dessous, le narrateur a mieux à dire
 		histoire.annoncer(String(mots["porte" if vise.get("porte") else ("personne" if vise.has("la") else "arrivee")]) % String(vise["nom"]), 5.0)

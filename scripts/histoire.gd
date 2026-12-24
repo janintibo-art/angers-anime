@@ -45,6 +45,8 @@ const Trouvailles := preload("res://scripts/trouvailles.gd")
 const Portage := preload("res://scripts/portage.gd")
 const Squats := preload("res://scripts/squats.gd")
 const Dessous := preload("res://scripts/dessous.gd")
+const Promenade := preload("res://scripts/promenade.gd")
+const Tresors := preload("res://scripts/tresors.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -87,6 +89,8 @@ var trouvailles: Trouvailles
 var portage: Portage
 var squats: Squats
 var dessous: Dessous
+var promenade: Promenade
+var tresors: Tresors
 var pret := false
 
 # État sauvegardé.
@@ -226,6 +230,14 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	guide.name = "Guide"
 	principal.add_child(guide)            # et non ici : sous la ville, tout ce qui est à l'histoire se cache
 	guide.preparer(self, joueur)
+	promenade = Promenade.new()
+	promenade.name = "Promenade"
+	add_child(promenade)
+	promenade.preparer(self)
+	tresors = Tresors.new()
+	tresors.name = "Tresors"
+	add_child(tresors)
+	tresors.preparer(self)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -255,6 +267,7 @@ func _demarrer() -> void:
 	squats.charger(s.get("squats", {}))
 	dessous.charger(s.get("dessous", {}))
 	guide.charger(s.get("guide", {}))
+	tresors.charger(s.get("tresors", {}))
 	survie.transports.installer()
 	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
@@ -879,7 +892,7 @@ func _alleger(oui: bool) -> void:
 	for n in (principal.get("ville") as Node3D).find_children("*", "Label3D", true, false):
 		if not n.is_in_group("ecriteaux"):   # ceux-là sont peints sur un mur
 			(n as Label3D).visible = not oui and (Qualite.option("noms") or not n.is_in_group("noms_lieux"))
-	panneau_objectif.visible = not oui and panneau_objectif.text != ""
+	panneau_objectif.visible = not oui and panneau_objectif.text != "" and not tresors.en_tete()
 
 
 func _tourner_vers(n: Node3D, cible: Vector3) -> void:
@@ -993,6 +1006,8 @@ func _effet(e: String) -> void:
 			dessous.royaume.effet(morceaux[1])
 		"fonds":
 			dessous.fonds.effet(morceaux[1])
+		"tresor":
+			tresors.effet(morceaux[1])
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
 				_epreuve_voulue = morceaux[1]
@@ -1026,6 +1041,7 @@ func _fin_dialogue() -> void:
 		accomplir(String(cible[0]), String(cible[1]), String(cible[2]) if cible.size() > 2 else "")
 	_en_attente.clear()
 	survie.apres_dialogue()
+	tresors.apres_dialogue()
 	sauvegarder()
 	if _epreuve_voulue != "":
 		var nom := _epreuve_voulue
@@ -1056,7 +1072,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or principal.ecran_pris()
 
 
 ## L'heure ou le temps ont changé : ce qui attend sur les trottoirs et ce que porte le roi changent de lumière.
@@ -1111,7 +1127,7 @@ func _condition(si: Variant) -> bool:
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide). Une scène écrite se joue une fois ; la
 ## fois d'après, la personne puise dans sa mémoire (causerie.gd), et le roi peut encore demander où en est sa quête.
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe():
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe():
 		return false
 	if id == "":
 		id = proche
@@ -1336,16 +1352,18 @@ func _curiosite_proche() -> Array:
 	var ici := joueur.global_position
 	var choix := []
 	var mieux := INF
-	var seuil := logis.porte_proche(ici)
+	# Le joueur se tient pour de bon devant cette porte ou au bord de cette rue : ni sonnette, ni égout, ni bus, ni voiture.
+	var vraie_rue := promenade.prive()
+	var seuil := logis.porte_proche(ici) if not vraie_rue else []
 	if not seuil.is_empty():
 		mieux = 0.25          # la porte de quelqu'un : seul un habitant tout près compte davantage
 		choix = ["porte_ami", seuil[0], null, 0.0, seuil[1]]
 	var charge := portage.mains_prises()       # les bras pris, on peut rentrer chez soi, parler, attendre le bus, et c'est tout
-	seuil = squats.porte_proche(ici)
+	seuil = squats.porte_proche(ici) if not vraie_rue else []
 	if not seuil.is_empty():
 		mieux = 0.25
 		choix = ["porte_squat", seuil[0], null, 0.0, seuil[1]]
-	seuil = dessous.plaque_proche(ici)
+	seuil = dessous.plaque_proche(ici) if not vraie_rue else []
 	if not seuil.is_empty() and not charge:
 		mieux = 0.25
 		choix = ["plaque", seuil[0], null, 0.0, seuil[1]]
@@ -1363,7 +1381,8 @@ func _curiosite_proche() -> Array:
 				var d := Vector2(c[1].x - ici.x, c[1].z - ici.z).length()
 				# On compare la distance rapportée au rayon : un petit objet tout proche passe avant un grand.
 				var fiche: Dictionary = sortes[c[0]]
-				if charge and String(fiche.get("action", "")) != "arret":
+				var geste := String(fiche.get("action", ""))
+				if charge and geste != "arret" or vraie_rue and geste == "arret" or Promenade.treve and geste == "fouiller":
 					continue
 				var note := d / float(fiche.get("rayon", 2.2))
 				if note < 1.0 and fiche.get("passe_avant", false):
@@ -1407,7 +1426,7 @@ func _curiosite_proche() -> Array:
 				mieux = d
 				choix = ["agent_guet", a.c.global_position, a.c, 0.0]
 	# Le train est long et il bouge : on cherche son flanc, pas son milieu.
-	if sortes.has("train") and principal.get("gare") and mieux > 0.6 and not charge:
+	if sortes.has("train") and principal.get("gare") and mieux > 0.6 and not charge and not vraie_rue:
 		var flanc: Vector3 = principal.gare.flanc_du_train(ici, float((sortes["train"] as Dictionary).get("rayon", 1.2)))
 		if flanc != Vector3.INF:
 			return ["train", flanc, null, 0.0]
@@ -1439,6 +1458,9 @@ func agir() -> bool:
 		return false
 	if a_bord != null:
 		return survie.transports.agir()
+	if tresors.action() != "":
+		tresors.creuser()
+		return true
 	if survie.larcin.en_cours():
 		survie.larcin.arreter()
 		return true
@@ -1454,7 +1476,7 @@ func agir() -> bool:
 	if dessous.dedans():
 		return dessous.servir()
 	if curiosite.is_empty():
-		return portage.porte() and String(interieurs.get("dedans")) == "" and portage.poser_dehors()
+		return portage.porte() and String(interieurs.get("dedans")) == "" and not promenade.prive() and portage.poser_dehors()
 	var sorte := String(curiosite[0])
 	var fiche: Dictionary = (donnees.get("curiosites", {}) as Dictionary).get(sorte, {})
 	if sorte == "porte_ami":
@@ -1651,9 +1673,9 @@ func _process(delta: float) -> void:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
-	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and not tresors.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
-	bandeau.visible = not occupe() or squats.raconte() or dessous.raconte()
+	bandeau.visible = not occupe() or squats.raconte() or dessous.raconte() or tresors.occupe()
 	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
 	if agite != _agite:
 		_agite = agite
@@ -1679,12 +1701,14 @@ func _process(delta: float) -> void:
 	if a_pied and proche != "" and _se_cacher_d_abord():
 		proche = ""
 	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
-	vehicule_proche = survie.transports.a_quai() if a_pied and proche == "" and not joueur.get("assis") else null
+	vehicule_proche = survie.transports.a_quai() if a_pied and proche == "" and not joueur.get("assis") and not promenade.prive() else null
 	curiosite = _curiosite_proche() if a_pied and proche == "" and vehicule_proche == null else []
 	var tactile := Tactile.actif()
 	var action := ""
 	if a_bord != null:
 		action = survie.transports.verbe()
+	elif tresors.action() != "":
+		action = tresors.action()
 	elif survie.larcin.en_cours():
 		action = survie.larcin.verbe_arret()
 	elif proche != "":
@@ -1713,12 +1737,12 @@ func _process(delta: float) -> void:
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
 		if curiosite[0] == "habitant":
 			action = "parler " + habitants.a_qui(curiosite[2].habitant)
-	elif portage.porte() and a_pied:
+	elif portage.porte() and a_pied and not promenade.prive():
 		action = "poser " + portage.le()
 	if occupe():
 		action = ""
 	invite.dire("E : %s" % action if action != "" and not tactile else "")
-	bouton_parler.visible = action != "" and tactile
+	bouton_parler.visible = action != "" and tactile and not tresors.en_fete()
 	if action != "":
 		bouton_parler.text = action[0].to_upper() + action.substr(1)
 	_action = action
@@ -1764,7 +1788,7 @@ func _process(delta: float) -> void:
 			p.y = (lieux[cle] as Vector3).y + float((((donnees.get("pnj", {}) as Dictionary).get(cle, {})) as Dictionary).get("hauteur", 1.6)) + 0.75
 		var m := _marque(cle)
 		# Le roi suit la pelote vers autre chose : la quête attend, sauf si elle est juste là.
-		var ailleurs: bool = guide.guide() and guide.vise["cle"] != "quete" and (lieux[cle] as Vector3).distance_to(joueur.global_position) > 60.0
+		var ailleurs: bool = (guide.guide() and guide.vise["cle"] != "quete" or tresors.en_tete()) and (lieux[cle] as Vector3).distance_to(joueur.global_position) > 60.0
 		m.visible = Qualite.option("reperes") and not ailleurs
 		m.icone = "parler" if pnj.has(cle) and (lieux[cle] as Vector3).distance_to(joueur.global_position) < Repere.PRES else "lys"
 		m.viser(camera, p, (lieux[cle] as Vector3).distance_to(joueur.global_position), ecran, Tactile.cadre())
@@ -1927,7 +1951,7 @@ func _rafraichir() -> void:
 	panneau_objectif.text = ""
 	if titre != "" or not lignes.is_empty():
 		panneau_objectif.text = "[right]%s %s\n%s[/right]" % [Apparence.dessin("lys", 26), _en_titre(titre, 25, Apparence.OR_CLAIR), "\n".join(lignes)]
-	panneau_objectif.visible = panneau_objectif.text != "" and not occupe()
+	panneau_objectif.visible = panneau_objectif.text != "" and not occupe() and not (tresors and tresors.en_tete())
 	_maj_studio()
 
 
@@ -1993,6 +2017,8 @@ func _tenir_la_chronique(delta: float) -> void:
 func etat_du_regne() -> Dictionary:
 	var e := {"delits": survie.larcin.delits, "sommets": sommets.combien(), "curiosites": vus.size(), "domaine": domaine.combien(), "sceaux": sceaux().size(),
 		"riche": survie.argent / 10000.0, "fauche": 1.0 if survie.argent < 100 and Chronique.valeur("duree") > 900.0 else 0.0}
+	if tresors.metres > 0.0:
+		e["a_pied"] = tresors.metres
 	if quetes.has("Q03"):
 		e["reputation"] = _mot_reputation()
 	var doit := 0
@@ -2010,6 +2036,8 @@ func sceaux() -> Array:
 
 ## Où se tient le roi, en toutes lettres : une salle, un tram, une rue.
 func ou_est_il() -> String:
+	if promenade.prive():
+		return "En promenade"
 	var dedans := String(interieurs.get("dedans"))
 	if dessous.dedans():
 		return dessous.nom_du_lieu()
@@ -2037,7 +2065,7 @@ func a_joue(etat := {}) -> bool:
 
 func _etat() -> Dictionary:
 	return {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
-		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "repliques": Repliques.etat(), "entendus": entendus}
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "tresors": tresors.etat(), "repliques": Repliques.etat(), "entendus": entendus}
 
 
 func sauvegarder() -> void:
@@ -2052,8 +2080,12 @@ func sauvegarder() -> void:
 		Parties.geste = false
 		_ou_sauve = joueur.global_position
 		_fond = Parties.fond(etat)
-	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur.
-	if String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):
+	# La position n'est gardée que dehors, les pieds au sol : on ne reprend jamais dans un mur. Et jamais celle du joueur.
+	if promenade.prive():
+		var avant: Array = promenade.ou_il_etait()
+		etat["position"] = [snappedf(avant[0].x, 0.01), snappedf(avant[0].y + 0.1, 0.01), snappedf(avant[0].z, 0.01)]
+		etat["lacet"] = avant[1]
+	elif String(interieurs.get("dedans")) == "" and joueur.is_on_floor() and Relief.dehors(joueur.global_position) and a_bord == null and not joueur.get("assis"):
 		var p := joueur.global_position
 		etat["position"] = [snappedf(p.x, 0.01), snappedf(p.y + 0.1, 0.01), snappedf(p.z, 0.01)]
 		etat["lacet"] = float(joueur.get("lacet"))

@@ -59,8 +59,7 @@ static func titre(t: String, taille := 30, teinte := Apparence.BORDEAUX, coupe :
 
 ## Sur une seule ligne, coupé par des points de suspension s'il manque de place.
 static func court(l: Label) -> Label:
-	l.autowrap_mode = TextServer.AUTOWRAP_OFF
-	l.clip_text = true
+	l.autowrap_mode = TextServer.AUTOWRAP_OFF      # sans clip_text, qui rognait l'accent des capitales
 	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	return l
 

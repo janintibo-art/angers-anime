@@ -112,7 +112,9 @@ func _chez(id: String) -> void:
 
 func _donnees() -> void:
 	var d := Masures.donnees()
-	_verifier(Trouvailles.fiches().size() == 41 and Masures.fiches().size() == 10, "%d objets, %d maisons" % [Trouvailles.fiches().size(), Masures.fiches().size()])
+	var primes := Trouvailles.fiches().keys().filter(func(nom: String) -> bool: return int(Trouvailles.fiche(nom).get("rare", 1)) == 0)
+	_verifier(Trouvailles.fiches().size() - primes.size() == 41 and primes.size() == 9 and Masures.fiches().size() == 10,
+		"%d objets, dont %d récompenses des chasses ; %d maisons" % [Trouvailles.fiches().size(), primes.size(), Masures.fiches().size()])
 	for nom in Trouvailles.fiches():
 		var f := Trouvailles.fiche(nom)
 		var mi := Interieurs.objet("t_" + nom)
@@ -155,6 +157,7 @@ func _rues() -> void:
 			for x in h.trouvailles._cases[case]["objets"]:
 				ici += 1
 				noms[x["nom"]] = true
+				_verifier(int(Trouvailles.fiche(x["nom"]).get("rare", 1)) > 0, "%s : une récompense des chasses traîne sur le trottoir" % x["nom"])
 				var ou: Vector3 = x["ou"]
 				_verifier(Relief.dehors(ou) and absf(ou.y - Relief.hauteur(ou.x, ou.z)) < 0.05, "%s flotte ou s'enterre en %s" % [x["nom"], ou])
 				var place := false
@@ -227,7 +230,7 @@ func _porter() -> void:
 	await _images(3)
 	s.malaise = false
 	_verifier(not h.portage.porte() and (h.trouvailles.laisses.size() == 1 or q.remise.has("commode")), "le malaise ne lui fait rien lâcher")
-	# Les 41 se portent, et les mains trouvent où se poser.
+	# Tous se portent, et les mains trouvent où se poser.
 	for nom in Trouvailles.fiches():
 		h.portage.charger(nom)
 		await _images(2)

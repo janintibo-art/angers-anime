@@ -241,7 +241,7 @@ func lacher_tout() -> void:
 	if not mains_prises():
 		return
 	var nom := objet
-	var place := _place_au_sol(nom) if Relief.dehors(joueur.global_position) else []
+	var place := _place_au_sol(nom) if Relief.dehors(joueur.global_position) and not histoire.promenade.prive() else []
 	decharger()
 	if place.is_empty():
 		histoire.squats.remise[nom] = int(histoire.squats.remise.get(nom, 0)) + 1

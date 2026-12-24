@@ -38,6 +38,8 @@ var joueur: CharacterBody3D
 ## Sauvegardés : ce que le roi a déjà trouvé (nom -> combien de fois), ce qu'il a pris pendant cette tournée, ce qu'il a posé dehors.
 var connus := {}
 var pris := {}
+## Ce qu'il a pris en promenade, là où le joueur se tient pour de bon : à ne pas reprendre, mais à n'écrire nulle part.
+var _pris_dehors := {}
 var laisses := []
 
 var _cases := {}          # case -> {"tour": tournée, "objets": [trouvaille]}
@@ -277,7 +279,7 @@ func _garnir(case: Vector2i) -> void:
 			if ou.is_empty() or l.any(func(t: Dictionary) -> bool: return t["ou"].distance_to(ou[0]) < 14.0):
 				continue
 			var cle := "%d,%d,%d" % [case.x, case.y, k]
-			if int(pris.get(cle, -9)) != _tour:
+			if maxi(int(pris.get(cle, -9)), int(_pris_dehors.get(cle, -9))) != _tour:
 				var t := {"nom": nom, "ou": ou[0], "angle": ou[1], "cle": cle}
 				_montrer(t, a)
 				l.append(t)
@@ -465,7 +467,7 @@ func prendre(t: Dictionary) -> bool:
 	if t["cle"] == "":
 		laisses.erase(t)
 		return false
-	pris[t["cle"]] = _tour
+	(_pris_dehors if histoire.promenade.prive() else pris)[t["cle"]] = _tour
 	for case in _cases:
 		(_cases[case]["objets"] as Array).erase(t)
 	connus[t["nom"]] = int(connus.get(t["nom"], 0)) + 1

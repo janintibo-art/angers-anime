@@ -1650,6 +1650,85 @@ def appareil_casque(p):
     p.point(190, 184, 5, 0x6C7280)
 
 
+# --- Marcher en vrai ---------------------------------------------------------------------------------------------
+
+@dessin
+def tresor(p):
+    """La Serrure, sur son couvercle : elle vous a vu creuser."""
+    for x, y, r in ((74, 128, 12), (98, 118, 13), (124, 126, 12), (150, 116, 13), (178, 126, 12), (112, 134, 11), (164, 134, 11), (90, 138, 11)):
+        p.forme(cercle(x, y, r), OR, 0.8, ombre=0.12)
+    p.forme("M34 138 L222 138 L214 230 L42 230 Z", 0xA9713F, 1.2, ombre=0.10)
+    p.encre("M38 168 L218 168 M40 199 L216 199", 0.6, a=170)
+    for x in (62, 194):
+        p.forme(f"M{x - 9} 138 L{x + 9} 138 L{x + 8} 230 L{x - 8} 230 Z", 0x5B6070, 0.8, ombre=0.14)
+        for y in (152, 184, 216):
+            p.point(x, y, 2.4, ACIER)
+    p.forme("M106 146 L150 146 C160 160 158 184 128 194 C98 184 96 160 106 146 Z", OR, 1.0, ombre=0.12)
+    p.lavis(cercle(128, 163, 7), NOIR)
+    p.lavis("M124 164 L132 164 L136 182 L120 182 Z", NOIR)
+    # Le couvercle, levé d'un étonnement.
+    p.forme("M30 112 C22 58 60 22 128 22 C196 22 234 58 226 112 C170 94 86 94 30 112 Z", 0xB87C46, 1.2, ombre=0.08)
+    p.encre("M34 82 C90 64 166 64 222 82 M52 50 C100 38 156 38 204 50", 0.6, a=170)
+    for x, h in ((62, 40), (194, 40)):
+        p.forme(f"M{x - 10} {h + 3} L{x + 8} {h - 5} L{x + 12} {h + 60} L{x - 8} {h + 63} Z" if x < 100 else f"M{x - 8} {h - 5} L{x + 10} {h + 3} L{x + 8} {h + 63} L{x - 12} {h + 60} Z", 0x5B6070, 0.8, ombre=0.14)
+    p.oeil(106, 58, 16, (0.4, 0.5))
+    p.oeil(150, 58, 16, (-0.2, 0.5))
+    p.encre("M88 38 C98 30 110 30 120 38 M136 34 C146 26 160 28 168 38", 1.5)
+    p.encre("M128 82 C116 92 98 92 90 80 M128 82 C140 92 158 92 166 80", 1.7)
+    p.forme(cercle(128, 78, 7, 8), OR, 0.8)
+
+
+@dessin
+def poche(p):
+    """Le roi dans la poche : il ne voit rien, mais il entend tout."""
+    tourne(p, -7, 128, 110)
+    p.forme("M82 38 C82 28 88 22 98 22 L158 22 C168 22 174 28 174 38 L174 180 L82 180 Z", 0x3C4457, 1.1)
+    p.forme("M90 40 L166 40 L166 176 L90 176 Z", 0x8FC1E8, 0.7)
+    _petite_couronne(p, 128, 78, 1.0)
+    p.encre("M112 31 L144 31", 0.8, c=0x8A93A8)
+    p.c.restore()
+    p.forme("M38 104 C92 118 164 118 218 104 L214 196 C212 208 168 226 128 238 C88 226 44 208 42 196 Z", 0x4F77A8, 1.3, ombre=0.10)
+    p.encre("M48 118 C96 130 160 130 208 118 M52 130 L55 192 C70 206 98 216 128 226 C158 216 186 206 201 192 L204 130", 0.8, c=0xF0C77A, pointille=[9, 7])
+    p.point(44, 108, 5, OR)
+    p.point(212, 108, 5, OR)
+    p.encre("M96 156 C108 170 122 170 128 158 C134 170 148 170 160 156", 1.2, c=0xF0C77A)
+    p.encre("M18 60 C8 72 8 86 16 98 M34 66 C28 74 28 82 32 90 M238 60 C248 72 248 86 240 98 M222 66 C228 74 228 82 224 90", 1.1)
+
+
+@dessin
+def marche(p):
+    """Une poulaine, la pointe en avant, et les pas qu'elle a déjà faits."""
+    for x, y, a in ((30, 222, 16), (74, 238, 16), (118, 222, 16)):
+        tourne(p, 74 + a, x, y)
+        p.lavis(cercle(x, y - 5, 7, 11), BRUN, 150)
+        p.lavis(cercle(x, y + 12, 5, 6), BRUN, 150)
+        p.c.restore()
+    p.forme("M58 28 C84 20 116 20 136 30 C134 66 136 92 148 112 C176 124 204 128 222 118 C238 108 240 90 226 84 C246 82 256 104 246 126 C232 160 184 170 142 168 L62 168 C46 168 42 154 46 138 C56 100 60 64 58 28 Z", BORDEAUX, 1.3, ombre=0.08)
+    p.forme("M54 24 C84 12 116 12 140 26 L140 50 C114 40 82 40 56 50 Z", 0xF3E7CF, 1.1, ombre=0.12)
+    for x in (72, 97, 122):
+        p.point(x, 34, 3.2)
+    p.forme("M44 158 C76 168 150 172 196 160 C190 178 170 184 140 184 L58 184 C44 184 40 170 44 158 Z", 0x6E4A32, 1.0)
+    p.forme("M112 70 L160 78 L160 92 L112 84 Z", OR, 0.8, ombre=0.14)
+    p.forme("M130 70 L148 73 L148 93 L130 90 Z", CREME, 0.7)
+    p.forme(cercle(232, 82, 9), OR, 0.9)
+    p.encre("M168 40 L200 34 M176 58 L214 54 M20 96 L4 100 M22 126 L2 132", 1.1)
+
+
+@dessin
+def medaille(p):
+    """Trouvé sur place, avec de vraies jambes."""
+    p.forme("M72 12 L116 12 L142 104 L104 112 Z", AZUR, 1.1, ombre=0.10)
+    p.forme("M184 12 L140 12 L114 104 L152 112 Z", ROUGE, 1.1, ombre=0.10)
+    p.forme(cercle(128, 164, 76), OR, 1.3, ombre=0.08)
+    p.encre(cercle(128, 164, 62), 0.6, c=BRUN)
+    tourne(p, 14, 128, 164)
+    p.forme("M126 116 C148 114 156 134 150 156 C146 170 148 184 142 200 C136 214 116 212 114 196 C112 180 104 164 102 146 C100 128 108 117 126 116 Z", 0xC98A2A, 0.9)
+    for x, y, r in ((106, 112, 8.5), (122, 104, 8), (137, 104, 7), (150, 109, 6), (160, 118, 5)):
+        p.forme(cercle(x, y, r), 0xC98A2A, 0.8)
+    p.c.restore()
+    eclat(p, 84, 128, 15)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

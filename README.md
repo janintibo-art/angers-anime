@@ -62,6 +62,28 @@ sur internet.
 - Dans le casque : le PC et le PCVR partagent les mêmes règnes, sans rien faire. Le Quest fait connaissance au pigeonnier,
   comme un téléphone.
 
+## Marcher en vrai, et les chasses au trésor
+
+Sur le téléphone, page « Règne » du livre, « Marcher en vrai » : ce sont les pas du joueur qui mènent le roi. Les boutons
+servent toujours à tout le reste, et le joystick à faire quelques pas autour de soi.
+
+- « Dehors » : le GPS dit où l'on est, et le roi suit par les mêmes rues, à la même échelle, de jour comme de nuit selon
+  l'heure qu'il est. « N'importe où » : le téléphone compte les pas, sans aucune autorisation, et le roi suit son fil d'or.
+- Huit chasses, trente-deux étapes, de la cité jusqu'à Mûrs-Érigné. René dit une énigme, on trouve le lieu, on creuse d'un
+  bouton, et La Serrure, un coffre très à cheval sur le règlement, pose une question dont la réponse est sous les yeux.
+  Trois petits trésors par jour en plus, les mêmes pour tout le monde. Les récompenses se posent dans les squats.
+- Le bouton « Où ? » : réécouter l'énigme, demander un indice, se faire guider (Pixel dit où tourner), passer une étape
+  fermée ou en travaux, rentrer. « Poche » : l'écran s'éteint, la voix et les vibrations continuent.
+- La position ne quitte pas le téléphone, et le jeu ne la garde pas : ni dans la sauvegarde, ni sur l'image du règne, ni au
+  pigeonnier. Après une promenade, le roi retourne là où il était. Seuls restent les trésors et les mètres marchés.
+- Dehors, ce qui ferait courir ou entrer chez les gens est en pause : guet, bagarres, vols, faim, sonnettes, squats, plaques
+  d'égout, trams et bus. Pixel ne dit « c'est là » qu'une fois la rue traversée. Les parcs ne se cherchent que de jour.
+- Comment ça marche : `scripts/promenade.gd` mène le roi ; `satellite.gd` lit le GPS d'Android sans module à part ;
+  `podometre.gd` compte les pas ; `boussole.gd` tourne la caméra ; `poche.gd` ; `tresors.gd` fait les chasses,
+  `cadran.gd` et `page_promenade.gd` les montrent. Textes : `outils/tresors/textes.py`, qui écrit `donnees/tresors.json` ;
+  ce qui est vrai, et d'où ça vient : `outils/tresors/SOURCES.md`.
+- Un doute sur le GPS ? La dernière ligne du panneau « Où ? » dit ce que voit le téléphone, sans dire où l'on est.
+
 ## Les gens, et ce dont ils se souviennent
 
 Cinquante-trois habitants ont un nom, un caractère, des goûts, des amis et une mémoire. Tout se passe dans le jeu, sans
@@ -262,8 +284,8 @@ avant d'installer une nouvelle version, il faut désinstaller l'ancienne, ce qui
 règnes. S'ils sont aussi sur le PC, ils reviennent en refaisant connaissance au pigeonnier.
 Sinon, pour en garder un : Menu, « Grimoire… », copier le texte, l'envoyer quelque part,
 puis le recoller dans les archives de l'écran-titre. L'APK Android demande l'accès au réseau
-pour le seul pigeonnier : il ne parle qu'aux appareils de la maison. Aucune clé ne doit être ajoutée à ce
-dépôt, qui est public. Le numéro de version est dans `project.godot` (`config/version`).
+pour le seul pigeonnier : il ne parle qu'aux appareils de la maison. Il ne demande la position qu'à qui choisit
+de marcher « Dehors », et ne l'envoie nulle part. Aucune clé ne doit être ajoutée à ce dépôt, qui est public. Le numéro de version est dans `project.godot` (`config/version`).
 On le lit en bas de l'écran-titre et du menu du règne.
 
 ## Tester sur un PC Windows
@@ -316,6 +338,8 @@ scripts/menu_roi.gd    le livre du roi ; page_sac.gd, page_carte.gd, page_quetes
 scripts/toile.gd       les portraits et leurs fils, dans la page des gens ; scripts/medaillons.gd : les portraits
 scripts/carte.gd       la carte en relief ; scripts/carte_noms.gd : les noms et les repères écrits dessus
 scripts/chemin.gd      aller à pied par les rues (donnees/rues.bin) ; scripts/guide.gd : la pelote de fil d'or
+scripts/promenade.gd   les pas du joueur mènent le roi : satellite.gd (GPS), podometre.gd, boussole.gd, poche.gd ; page_promenade.gd
+scripts/tresors.gd     les chasses au trésor et La Serrure ; scripts/cadran.gd : froid, tiède, brûlant ; textes dans donnees/tresors.json
 scripts/garde_robe.gd  les habits du roi ; scripts/mannequin.gd : le roi en pied dans son livre
 scripts/chronique.gd   ce que le roi fait sans y penser, compté en silence, et son surnom
 scripts/drolerie.gd    les bêtes du bord des pages ; scripts/papeterie.gd : boutons, textes et colonnes du livre
@@ -375,7 +399,8 @@ outils/blender/        personnages, gestes, véhicules, salles, meubles et déco
 outils/interface/      dessine les images de l'interface, les icônes, les objets du sac, les bêtes des marges, les signes et le sceau
 outils/carte/          la carte peinte et le réseau des rues à pied ; à refaire si les rues ou les murs changent
 outils/gens/           les habitants : leurs textes, leurs soirées, le compilateur, la toile des portraits
-outils/squats/         les dix maisons et les quarante et un objets : textes, réglages, vignettes
+outils/squats/         les dix maisons, les quarante et un objets et les récompenses des chasses : textes, réglages, vignettes
+outils/tresors/        les énigmes, les questions et les lieux des chasses au trésor, et leurs sources
 outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
 outils/relief/         le terrain, puis la ville posée dessus
@@ -389,7 +414,8 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
                        règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), soirées (--logis-seuls),
                        squats (--squats-seuls), dessous (--dessous-seul), ardoisières (--fonds-seuls), casque (--casque-seul ;
-                       --casque ajouté à un autre essai le joue dans un faux casque) ; outils/exporter.sh
+                       --casque ajouté à un autre essai le joue dans un faux casque), promenade et trésors
+                       (--promenade-seule : un faux GPS et de fausses secousses) ; outils/exporter.sh
                        les lance sur GitHub avant l'export
 ```
 

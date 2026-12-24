@@ -6,7 +6,7 @@ config_version=5
 
 config/name="Angers Anime"
 config/description="René, ça déraille ! Angers en style anime, du château à Mûrs-Érigné."
-config/version="47"
+config/version="48"
 run/main_scene="res://scenes/principal.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 config/icon="res://icon.svg"
@@ -28,6 +28,8 @@ theme/custom="res://interface/theme.tres"
 [input_devices]
 
 pointing/emulate_mouse_from_touch=false
+sensors/enable_accelerometer.telephone=true
+sensors/enable_device_orientation.telephone=true
 
 [physics]
 

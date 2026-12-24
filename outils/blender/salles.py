@@ -17,6 +17,7 @@ import grandes_salles  # noqa: E402
 import logis  # noqa: E402
 import logis_ville  # noqa: E402
 import squats  # noqa: E402
+import tresors  # noqa: E402
 import trouvailles  # noqa: E402
 
 SALLES = {
@@ -55,6 +56,7 @@ SALLES = {
     "rideau_theatre": (grandes_salles.rideau_theatre, 14.0, {}),
     **squats.SALLES,                             # dix maisons abandonnées, vides : « squat_montee »…
     **trouvailles.SALLES,                        # ce que l'on ramasse dans la rue pour meubler un squat : « t_matelas », « t_canape »…
+    **tresors.SALLES,                            # ce que rendent les huit coffres, et le coffre qui parle : « t_maillet »…
     **{"public_%d" % g: (lambda s, g=g: grandes_salles.spectateur(s, g), 10.0, dict(cible=0.42, cible_lampes=0.42)) for g in range(len(grandes_salles.PUBLIC))},
 }
 

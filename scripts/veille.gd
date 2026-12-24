@@ -21,6 +21,7 @@ var _cadre: HBoxContainer
 var _nouvelles: Label
 var _rappel: Button
 var _tour := 0.0
+var _allure := 0               # les images par seconde d'avant
 
 
 func preparer(p_principal: Node3D, qui: String) -> void:
@@ -60,6 +61,7 @@ func preparer(p_principal: Node3D, qui: String) -> void:
 			fond.texture = ImageTexture.create_from_image(im)
 	visible = true
 	get_viewport().disable_3d = true      # plus rien ne bouge dehors : la machine se repose
+	_allure = Engine.max_fps
 	if not Casque.actif():                # la tête, elle, bouge toujours
 		Engine.max_fps = 20
 	if not OS.has_feature("mobile"):
@@ -70,7 +72,7 @@ func preparer(p_principal: Node3D, qui: String) -> void:
 
 
 func _exit_tree() -> void:
-	Engine.max_fps = 0
+	Engine.max_fps = _allure
 	get_viewport().disable_3d = false
 	Sons.regler_les_volumes()
 

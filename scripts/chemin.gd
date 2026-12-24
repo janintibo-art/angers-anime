@@ -9,6 +9,8 @@ const CASE := 200.0
 const MARGE := 45.0
 ## Ce qui se contourne sans cacher la rue.
 const PETITS := ["MobilierCollision", "ArbresCollision", "Bornes"]
+## De combien une rue peut être plus loin que la plus proche, et rester la bonne (recaler).
+const DOUTE := 14.0
 
 static var _astar: AStar2D = null
 static var _noeuds := PackedVector3Array()
@@ -94,9 +96,8 @@ static func _a_cote(k: int, p: Vector2) -> float:
 	return Geometry2D.get_closest_point_to_segment(p, Vector2(i.x, i.z), Vector2(j.x, j.z)).distance_to(p)
 
 
-## Où rejoindre les rues : le point le plus proche qu'aucun mur ne cache, si on peut le savoir.
-## [distance, tronçon, après lequel de ses points, ce point] ; vide au milieu de nulle part.
-static func _accroche(p: Vector3, espace: PhysicsDirectSpaceState3D) -> Array:
+## Les rues autour d'un point, la plus proche d'abord : [distance, tronçon, après lequel de ses points, ce point].
+static func _voisins(p: Vector3) -> Array:
 	var ici := Vector2(p.x, p.z)
 	var pres := []
 	var milieu := Vector2i(floori(p.x / CASE), floori(p.z / CASE))
@@ -125,6 +126,12 @@ static func _accroche(p: Vector3, espace: PhysicsDirectSpaceState3D) -> Array:
 		if mieux.size() > 1:
 			l.append(mieux)
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return l
+
+
+## Où rejoindre les rues : le point le plus proche qu'aucun mur ne cache, si on peut le savoir. Vide au milieu de nulle part.
+static func _accroche(p: Vector3, espace: PhysicsDirectSpaceState3D) -> Array:
+	var l := _voisins(p)
 	if espace:
 		for x in l.slice(0, 10):
 			if _se_voient(p, x[3], espace):
@@ -166,7 +173,18 @@ static func trouver(depart: Vector3, arrivee: Vector3, espace: PhysicsDirectSpac
 	var b := _accroche(arrivee, espace)
 	if a.is_empty() or b.is_empty():
 		return res
+	var entre := _relier(a, b)
+	if entre.is_empty():
+		return res
 	res.append(depart)
+	res.append_array(entre)
+	res.append(arrivee)
+	return res
+
+
+## D'un point de rue à un autre, par les rues.
+static func _relier(a: Array, b: Array) -> PackedVector3Array:
+	var res := PackedVector3Array()
 	if a[1] == b[1]:
 		# La même rue, d'un numéro à l'autre.
 		var t := _tracer(a[1], _aretes[5 * a[1]])
@@ -174,26 +192,62 @@ static func trouver(depart: Vector3, arrivee: Vector3, espace: PhysicsDirectSpac
 		for n in range(a[2] + 1, b[2] + 1) if b[2] >= a[2] else range(a[2], b[2], -1):
 			res.append(t[n])
 		res.append(b[3])
-	else:
-		# Deux carrefours provisoires, au milieu de leurs rues.
-		var n := _noeuds.size()
-		for q in [[n, a], [n + 1, b]]:
-			_astar.add_point(q[0], Vector2(q[1][3].x, q[1][3].z))
-			_astar.connect_points(q[0], _aretes[5 * q[1][1]])
-			_astar.connect_points(q[0], _aretes[5 * q[1][1] + 1])
-		var noeuds := _astar.get_id_path(n, n + 1)
-		_astar.remove_point(n)
-		_astar.remove_point(n + 1)
-		if noeuds.size() < 3:
-			return PackedVector3Array()
-		res.append_array(_bout(a, noeuds[1]))
-		for k in range(1, noeuds.size() - 2):
-			var cle := mini(noeuds[k], noeuds[k + 1]) * 100000 + maxi(noeuds[k], noeuds[k + 1])
-			res.append_array(_tracer(_entre[cle], noeuds[k]).slice(1))
-		var fin := _bout(b, noeuds[noeuds.size() - 2])
-		fin.reverse()
-		res.append_array(fin.slice(1))
-	res.append(arrivee)
+		return res
+	# Deux carrefours provisoires, au milieu de leurs rues.
+	var n := _noeuds.size()
+	for q in [[n, a], [n + 1, b]]:
+		_astar.add_point(q[0], Vector2(q[1][3].x, q[1][3].z))
+		_astar.connect_points(q[0], _aretes[5 * q[1][1]])
+		_astar.connect_points(q[0], _aretes[5 * q[1][1] + 1])
+	var noeuds := _astar.get_id_path(n, n + 1)
+	_astar.remove_point(n)
+	_astar.remove_point(n + 1)
+	if noeuds.size() < 3:
+		return res
+	res.append_array(_bout(a, noeuds[1]))
+	for k in range(1, noeuds.size() - 2):
+		var cle := mini(noeuds[k], noeuds[k + 1]) * 100000 + maxi(noeuds[k], noeuds[k + 1])
+		res.append_array(_tracer(_entre[cle], noeuds[k]).slice(1))
+	var fin := _bout(b, noeuds[noeuds.size() - 2])
+	fin.reverse()
+	res.append_array(fin.slice(1))
+	return res
+
+
+## À combien de mètres passe la rue la plus proche ; INF loin de tout.
+static func a_cote_d_une_rue(p: Vector3) -> float:
+	var l := _voisins(p) if _attendre() else []
+	return INF if l.is_empty() else Vector2(l[0][3].x - p.x, l[0][3].z - p.z).length()
+
+
+## Le chemin d'un marcheur parti de `ici`, que son téléphone croit maintenant en `la`. Entre deux hauts murs, le GPS se trompe
+## de dix mètres : la rue la plus proche n'est pas toujours la bonne. On préfère celle où l'on va tout droit, sans faire le tour
+## du pâté de maisons. Vide si rien ne convient à moins de `au_plus` mètres du point.
+static func recaler(ici: Vector3, la: Vector3, espace: PhysicsDirectSpaceState3D, au_plus := INF) -> PackedVector3Array:
+	var res := PackedVector3Array()
+	if not _attendre():
+		return res
+	var a := _accroche(ici, espace)
+	var l := _voisins(la)
+	if a.is_empty() or l.is_empty() or l[0][0] > au_plus:
+		return res
+	var note := INF
+	for b: Array in l.slice(0, 8):
+		if b[0] > minf(l[0][0] + DOUTE, au_plus):
+			break
+		var droit := Vector2(b[3].x - ici.x, b[3].z - ici.z).length()
+		if b[0] + 0.3 * droit >= note:
+			continue
+		var t := _relier(a, b)
+		if t.is_empty():
+			continue
+		var n := float(b[0]) + 0.3 * droit + 0.5 * maxf(longueur(t) + ici.distance_to(t[0]) - droit, 0.0)
+		if n < note:
+			note = n
+			res = t
+	# Inutile de passer d'abord au milieu de la chaussée.
+	while res.size() > 1 and _se_voient(ici, res[1], espace) and ici.distance_to(res[1]) < 12.0:
+		res = res.slice(1)
 	return res
 
 

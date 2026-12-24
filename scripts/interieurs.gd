@@ -142,7 +142,7 @@ func _porte_exterieure(d: Dictionary) -> void:
 	zone.rotation.y = angle
 	principal.ville.add_child(zone)
 	zone.body_entered.connect(func(corps: Node3D) -> void:
-		if corps == joueur and not joueur.get("grimpe"):      # il passe au-dessus de la porte
+		if corps == joueur and not joueur.get("grimpe") and not joueur.get("mene"):      # il passe au-dessus de la porte, ou devant
 			entrer(d["id"]))
 	if d.has("haut"):
 		panneau.text = "Monter\n%s" % d["nom"]
@@ -214,7 +214,7 @@ func _porte_du_haut(d: Dictionary) -> void:
 	zone.position = p + Vector3(0, 1.2, 0)
 	principal.ville.add_child(zone)
 	zone.body_entered.connect(func(corps: Node3D) -> void:
-		if corps == joueur and not joueur.get("grimpe"):
+		if corps == joueur and not joueur.get("grimpe") and not joueur.get("mene"):
 			passage(d, false))
 
 
