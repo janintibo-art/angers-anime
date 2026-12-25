@@ -45,6 +45,7 @@ const PORTE_GUET := {"id": "commerce_guet", "nom": "Poste du Guet", "type": "gue
 const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 const Squats := preload("res://scripts/squats.gd")
+const Visites := preload("res://scripts/visites.gd")
 const Sons := preload("res://scripts/sons.gd")
 ## Les heures et le temps qu'il fait, dans l'ordre de F3 et du menu : [nom, heure (0 jour, 1 heure dorée, 2 nuit), pluie].
 ## Pour partir de l'une d'elles, lancer avec `-- --ambiance=doree` (les clés de CIELS).
@@ -134,7 +135,7 @@ func _ready() -> void:
 	var donnees := Constructeur.lire_donnees(DONNEES)
 	await _souffler(0.12)
 	var constructeur := Constructeur.new(reglages)
-	donnees["entrees"] = PORTES_ARMES + [PORTE_GUET] + Logis.PORTES
+	donnees["entrees"] = PORTES_ARMES + [PORTE_GUET] + Logis.PORTES + Visites.PORTES
 	if _ecran:
 		constructeur.entre_deux = func(part: float) -> void: await _souffler(lerpf(0.12, 0.66, part))
 	ville = await constructeur.construire(donnees)
@@ -226,6 +227,7 @@ func _ready() -> void:
 	portes_interieurs.append(PORTE_GUET)
 	portes_interieurs.append_array(Logis.PORTES)
 	portes_interieurs.append_array(Squats.portes())
+	portes_interieurs.append_array(Visites.PORTES)                  # les six monuments de la v53
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# Musique, ambiances et bruitages (libres de droits : sons/CREDITS.txt).
 	var sons := Sons.new()

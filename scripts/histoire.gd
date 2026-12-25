@@ -50,6 +50,7 @@ const Tresors := preload("res://scripts/tresors.gd")
 const Coins := preload("res://scripts/coins.gd")
 const Peche := preload("res://scripts/peche.gd")
 const Ecurie := preload("res://scripts/ecurie.gd")
+const Visites := preload("res://scripts/visites.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -97,6 +98,7 @@ var tresors: Tresors
 var coins: Coins
 var peche: Peche
 var ecurie: Ecurie
+var visites: Visites
 var pret := false
 
 # État sauvegardé.
@@ -256,6 +258,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	ecurie.name = "Ecurie"
 	add_child(ecurie)
 	ecurie.preparer(self)
+	visites = Visites.new()
+	visites.name = "Visites"
+	add_child(visites)
+	visites.preparer(self)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false

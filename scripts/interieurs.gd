@@ -92,7 +92,7 @@ func _porte_exterieure(d: Dictionary) -> void:
 	var type := String(d.get("type", ""))
 	var boutique := Devantures.METIERS.has(type)
 	var t := Tas.new()
-	if boutique or type == "guet" or EN_PIERRE.has(d["id"]):
+	if boutique or type == "guet" or EN_PIERRE.has(d["id"]) or d.has("pierre"):
 		Devantures.batir(principal.ville, d, base, Vector2(n.x, n.z))
 	else:
 		t.boite(base + Vector3(0, 1.7, 0) + n * 0.1, Vector3(0.36, 3.4, 2.5), Color(0.93, 0.89, 0.78), angle)
@@ -285,8 +285,7 @@ func entrer_direct(id: String) -> void:
 	var n := Vector3(d["nx"], 0, d["nz"]).normalized()
 	retour = Relief.au_sol(Vector3(d["x"], 0, d["z"]) + n * 3.2, 0.1)
 	_montrer_ville(false)
-	for cle in pieces:
-		(pieces[cle] as Node3D).visible = cle == id
+	ne_garder_que(id)
 	dedans = id
 	joueur.set("plafond", 1.84 if float((pieces[id].get_meta("fiche") as Dictionary)["hauteur"]) < 2.6 else INF)
 	_clarte_de_la_salle()
@@ -301,8 +300,7 @@ func sortir_direct(teleporter: bool) -> void:
 	if dedans == "dessous":
 		principal.histoire.dessous.sortir_direct()
 		return
-	for cle in pieces:
-		(pieces[cle] as Node3D).visible = false
+	ne_garder_que("")
 	var ou := dedans
 	dedans = ""
 	joueur.set("plafond", INF)
@@ -312,6 +310,17 @@ func sortir_direct(teleporter: bool) -> void:
 		joueur.global_position = retour
 		_regarder(Vector3(portes[ou]["nx"], 0, portes[ou]["nz"]))
 	sorti.emit(ou)
+
+
+## Une seule salle à la fois : les autres sont cachées et mises en sommeil. Leurs murs, leurs meubles et leur porte de sortie
+## ne comptent plus. Toutes les salles sont bâties à la même altitude, chacune à l'aplomb de sa porte : celles de deux
+## monuments voisins (la Trinité et le Ronceray) se recouvrent là-haut, et l'une barrait l'autre de murs qu'on ne voyait pas.
+func ne_garder_que(id: String) -> void:
+	for cle in pieces:
+		var piece := pieces[cle] as Node3D
+		piece.visible = cle == id
+		if piece.has_meta("fiche"):          # une salle bâtie ici ; le dessous de la ville s'occupe de lui-même
+			piece.process_mode = Node.PROCESS_MODE_INHERIT if cle == id else Node.PROCESS_MODE_DISABLED
 
 
 ## La porte est dans le dos du roi : on voit la pièce où il entre, ou la rue qu'il retrouve.

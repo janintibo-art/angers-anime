@@ -1,0 +1,54 @@
+{
+  "_": "Les six monuments que l'on visite (scripts/visites.gd) : ce que dit le roi en y entrant. « premiere » : à sa première visite ; « retour » : ce qui lui revient ensuite, une fois sur deux, jamais deux fois la même. Les salles sont bâties par outils/blender/monuments.py d'après les plans de l'Inventaire du patrimoine (outils/monuments/SOURCES.md). Les faits sont vrais, les objets exposés sont inventés.",
+  "dits": {
+    "collegiale": {
+      "premiere": "René : « Saint-Martin ! Le lambris du transept porte les armes de ma mère. Chez nous, même les plafonds sont de la famille. »",
+      "retour": [
+        "René : « Des églises l'une sur l'autre depuis mille ans. Les Angevins ne jettent rien. »",
+        "René : « Brique, tuffeau, brique, tuffeau. On ne s'en lasse pas. Enfin, moi non. »",
+        "René : « Cette Vierge me sourit. C'est bien la seule, en ville. »"
+      ]
+    },
+    "toussaint": {
+      "premiere": "René : « Toussaint ! De mon temps, il y avait des voûtes. On les a remplacées par une fenêtre, et par des messieurs en plâtre. »",
+      "retour": [
+        "René : « Tous ces grands hommes, et pas une seule statue de moi. Je vais écrire au conservateur. »",
+        "René : « Un toit de verre. S'il grêle, je ne veux pas être dessous. »",
+        "René : « Le Général Ronflant me rappelle un cousin. »"
+      ]
+    },
+    "trinite": {
+      "premiere": "René : « La Trinité. Rien n'a bougé. Enfin une chose, dans cette ville, qui m'attendait. »",
+      "retour": [
+        "René : « Vingt-deux mètres sous la clé. On y logerait une tour de mon château. »",
+        "René : « Ici, je parle bas. Même un roi parle bas. »",
+        "René : « Sept niches de chaque côté. J'ai recompté : le compte est bon. »"
+      ]
+    },
+    "ronceray": {
+      "premiere": "René : « Le Ronceray. Ces dames étaient fort bien nées, et l'abbesse ne me craignait pas du tout. Mais où est passé le toit ? »",
+      "retour": [
+        "René : « Une pantoufle de quatre mètres. De mon temps, l'art avait de plus petits pieds. »",
+        "René : « Un tas de sable, avec un cartel. Je crois que j'ai compris l'art d'aujourd'hui. »",
+        "René : « Plus de toit sur le chœur. Ces dames auraient trouvé cela plein de courants d'air. »"
+      ]
+    },
+    "tour_aubin": {
+      "premiere": "René : « La tour Saint-Aubin. Ma mère y a fait monter une guérite pour le guet. J'avais dix-sept ans, et je trouvais cela très haut. »",
+      "retour": [
+        "René : « Le guetteur dort, et il a pris la clef. De mon temps, on l'aurait réveillé. »",
+        "René : « On lâchait du plomb de là-haut ? Et moi qui passais dessous sans chapeau. »",
+        "René : « Pas de flèche. On a manqué d'argent, ou d'échelle. »"
+      ]
+    },
+    "pince": {
+      "premiere": "René : « Ce logis n'était pas là. On bâtit donc encore, après moi ? Quelle audace. Et c'est joli, en plus. »",
+      "retour": [
+        "René : « Un chat vexé depuis trois mille ans. Moi, cela ne fait que cinq siècles. »",
+        "René : « Une armure de casseroles. J'en ai porté de plus lourdes, et de moins utiles. »",
+        "René : « La pince-monseigneur est prêtée à la police. Me voilà rassuré. »"
+      ]
+    },
+    "tout_vu": "Six monuments sur six : vous connaissez la ville mieux que son office de tourisme.\nRené : « J'ai tout vu. Tout tient encore debout, ou presque. Je suis content de mes Angevins. »"
+  }
+}

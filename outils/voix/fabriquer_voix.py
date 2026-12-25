@@ -196,6 +196,8 @@ def repliques(projet):
         vues += [("Pixel", e["vrai"]), ("La Serrure", e["question"])] + [("La Serrure", r[1]) for r in e["reponses"][1:]]
     # La section équestre (scripts/ecurie.gd) : ce que disent le roi, le planton et le haut-parleur de la caserne.
     vues += list(annonces(json.load(open(os.path.join(projet, "donnees/chevaux.json"), encoding="utf-8"))["dits"]))
+    # Les six monuments (scripts/visites.gd) : ce que dit le roi en y entrant.
+    vues += list(annonces(json.load(open(os.path.join(projet, "donnees/monuments.json"), encoding="utf-8"))["dits"]))
     # Les phrases écrites dans le code même : Sons.dire("Nom", "réplique").
     for chemin in sorted(glob.glob(os.path.join(projet, "scripts/*.gd"))):
         vues += re.findall(r'Sons\.dire\("([^"]+)", "([^"]+)"', open(chemin, encoding="utf-8").read())

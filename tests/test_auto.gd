@@ -31,7 +31,8 @@ func _ready() -> void:
 			or OS.get_cmdline_user_args().has("--dessous-seul") or OS.get_cmdline_user_args().has("--fonds-seuls")
 			or OS.get_cmdline_user_args().has("--pigeons-seuls") or OS.get_cmdline_user_args().has("--casque-seul")
 			or OS.get_cmdline_user_args().has("--promenade-seule") or OS.get_cmdline_user_args().has("--sons-seuls")
-			or OS.get_cmdline_user_args().has("--peche-seule") or OS.get_cmdline_user_args().has("--chevaux-seuls"))
+			or OS.get_cmdline_user_args().has("--peche-seule") or OS.get_cmdline_user_args().has("--chevaux-seuls")
+			or OS.get_cmdline_user_args().has("--monuments-seuls"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
 	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
@@ -160,6 +161,12 @@ func _ready() -> void:
 		return
 	if args.has("--chevaux-seuls"):
 		await load("res://tests/test_chevaux.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--monuments-seuls"):
+		await load("res://tests/test_monuments.gd").new().lancer(self, await _attendre_histoire())
 		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
@@ -400,6 +407,12 @@ func _test_interieurs() -> void:
 			continue
 		inter.entrer_direct(id)
 		var depart: Vector3 = joueur.global_position
+		# L'emprise de la salle : elle peut s'étendre des deux côtés de sa porte (la nef du Ronceray est derrière le roi).
+		var bas := Vector2(INF, INF)
+		var haut := Vector2(-INF, -INF)
+		for c in ((inter.pieces[id] as Node3D).get_meta("fiche") as Dictionary)["contour"]:
+			bas = bas.min(Vector2(c[0], c[1]))
+			haut = haut.max(Vector2(c[0], c[1]))
 		for d in 8:
 			joueur.global_position = depart
 			joueur.velocity = Vector3.ZERO
@@ -412,7 +425,7 @@ func _test_interieurs() -> void:
 			Input.action_release(&"courir")
 			var p: Vector3 = joueur.global_position
 			var local: Vector3 = p - (inter.pieces[id] as Node3D).position
-			if local.y < -0.5 or local.y > 3.0 or local.x < -0.5 or local.x > 90.0 or local.z < -0.5 or local.z > 49.0:
+			if local.y < -0.5 or local.y > 3.0 or local.x < bas.x - 0.5 or local.x > haut.x + 0.5 or local.z < bas.y - 0.5 or local.z > haut.y + 0.5:
 				echecs += 1
 				print("ECHEC interieur ", id, " direction ", d, " ", local)
 		print("interieur teste : ", id)

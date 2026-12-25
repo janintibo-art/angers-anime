@@ -2286,6 +2286,122 @@ def cheval(p):
     p.encre("M154 86 C162 80 172 82 178 90", 0.7)
 
 
+# --- Les monuments que l'on visite (scripts/visites.gd) : un dessin par monument, pour la carte du livre -------------------
+
+ARDOISE, TUFFEAU, TUFFEAU_CLAIR, BRIQUE, CHENE = 0x6D7C8E, 0xEFE0BC, 0xF6EACB, 0xB5523A, 0x5A4636
+
+
+def _arc(cx, cy, r, de=0.0, a=math.pi, n=24):
+    """Les points d'un arc de cercle, de la gauche vers la droite en passant par le haut."""
+    return [(cx - r * math.cos(de + (a - de) * k / n), cy - r * math.sin(de + (a - de) * k / n)) for k in range(n + 1)]
+
+
+@dessin
+def collegiale(p):
+    """Saint-Martin : l'arc où la brique et le tuffeau alternent."""
+    p.forme("M38 228 L38 60 L218 60 L218 228 Z", TUFFEAU, ombre=0.1)
+    for y in (84, 196):
+        p.lavis(f"M38 {y} L218 {y} L218 {y + 9} L38 {y + 9} Z", BRIQUE)
+        p.encre(f"M38 {y} L218 {y} M38 {y + 9} L218 {y + 9}", 0.45)
+    p.forme(polygone([(82, 228)] + _arc(128, 160, 46) + [(174, 228)]), 0x33282A, 0.9)
+    n = 9
+    for k in range(n):
+        a0, a1 = math.pi * k / n, math.pi * (k + 1) / n
+        coin = [(128 - r * math.cos(a), 160 - r * math.sin(a)) for r, a in ((46, a0), (76, a0), (76, a1), (46, a1))]
+        p.forme(polygone(coin), BRIQUE if k % 2 == 0 else TUFFEAU_CLAIR, 0.7)
+    for x in (70, 174):
+        p.forme(f"M{x} 228 L{x} 160 L{x + 12} 160 L{x + 12} 228 Z", TUFFEAU_CLAIR, 0.8)
+    p.lys(128, 200, 40, OR, 0.5)
+
+
+@dessin
+def toussaint(p):
+    """L'abbatiale Toussaint : un pignon sans voûte, coiffé d'une verrière, et un grand homme de plâtre."""
+    p.forme("M40 108 L128 30 L216 108 Z", 0xBFE0EE, 0.9)
+    p.encre("M84 69 L84 108 M128 30 L128 108 M172 69 L172 108 M62 89 L194 89", 0.5, c=ACIER)
+    p.forme("M40 228 L40 108 L216 108 L216 228 Z", TUFFEAU, ombre=0.1)
+    p.forme(cercle(150, 156, 30), AZUR, 0.9)
+    for k in range(6):
+        a = math.pi * k / 6
+        p.encre(f"M{150 - 30 * math.cos(a):.1f} {156 - 30 * math.sin(a):.1f} L{150 + 30 * math.cos(a):.1f} {156 + 30 * math.sin(a):.1f}", 0.5, c=CREME)
+    p.forme(cercle(150, 156, 8), OR, 0.6)
+    p.forme("M52 228 L52 204 L104 204 L104 228 Z", 0xD9CBAA, 0.8)
+    p.forme("M56 204 C56 176 100 176 100 204 Z", BLANC, 0.8)
+    p.forme(cercle(78, 162, 16), BLANC, 0.8)
+    p.encre("M70 160 L74 160 M82 160 L86 160 M73 170 C76 173 80 173 83 170", 0.6)
+
+
+@dessin
+def trinite(p):
+    """La Trinité : la longue nef et son clocher à lanternon."""
+    p.forme("M30 228 L30 150 L170 150 L170 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M22 150 L40 112 L160 112 L178 150 Z", ARDOISE, 1.0, ombre=0.14)
+    for x in (48, 86, 124):
+        p.forme(f"M{x} 214 L{x} 184 C{x} 166 {x + 22} 166 {x + 22} 184 L{x + 22} 214 Z", AZUR, 0.8)
+    p.forme("M160 228 L160 78 L222 78 L222 228 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.lavis("M180 138 L180 108 C180 94 202 94 202 108 L202 138 Z", NOIR)
+    p.forme("M154 78 C158 42 224 42 228 78 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M182 52 L182 32 L200 32 L200 52 Z", TUFFEAU_CLAIR, 0.8)
+    p.forme("M178 32 C180 14 202 14 204 32 Z", ARDOISE, 0.9)
+    p.encre("M191 18 L191 4 M185 10 L197 10", 0.8)
+    p.forme("M178 228 L178 196 C178 180 204 180 204 196 L204 228 Z", CHENE, 0.9)
+
+
+@dessin
+def ronceray(p):
+    """Le Ronceray : des arcs sans toit, l'herbe au pied, une ronce qui grimpe."""
+    p.forme("M34 228 L34 100 L50 86 L60 104 L78 72 L92 96 L92 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M164 228 L164 86 L180 100 L196 64 L212 92 L222 112 L222 228 Z", TUFFEAU, ombre=0.1)
+    p.forme(polygone(_arc(128, 156, 52) + _arc(128, 156, 36)[::-1]), TUFFEAU_CLAIR, 0.9)
+    for k in range(1, 7):
+        a = math.pi * k / 7
+        p.encre(f"M{128 - 36 * math.cos(a):.1f} {156 - 36 * math.sin(a):.1f} L{128 - 52 * math.cos(a):.1f} {156 - 52 * math.sin(a):.1f}", 0.45)
+    for x, h in ((100, 22), (118, 30), (136, 20), (152, 26)):
+        p.forme(f"M{x - 8} 228 C{x - 6} {228 - h * 0.6:.0f} {x - 10} {228 - h * 0.8:.0f} {x - 12} {228 - h} C{x - 2} {228 - h * 0.7:.0f} {x} {228 - h * 0.5:.0f} {x} 228 "
+                f"C{x + 2} {228 - h * 0.6:.0f} {x + 6} {228 - h * 0.9:.0f} {x + 12} {228 - h * 0.95:.0f} C{x + 8} {228 - h * 0.5:.0f} {x + 8} {228 - h * 0.3:.0f} {x + 8} 228 Z", VERT, 0.6)
+    p.encre("M44 226 C66 190 34 160 58 128 C70 112 62 98 72 86", 1.3, c=VERT)
+    for x, y in ((49, 190), (52, 150), (66, 112)):
+        p.forme(f"M{x} {y} C{x + 10} {y - 10} {x + 18} {y - 4} {x + 20} {y + 4} C{x + 12} {y + 6} {x + 4} {y + 6} {x} {y} Z", VERT, 0.5)
+    p.forme(cercle(74, 82, 10), ROSE, 0.7)
+    p.point(74, 82, 3.5, OR)
+
+
+@dessin
+def tour_aubin(p):
+    """La tour Saint-Aubin : haute, carrée, sans flèche, avec ses clochetons."""
+    p.forme("M72 228 L72 124 L86 108 L86 228 Z", 0xE4D2A8, 0.8)
+    p.forme("M184 228 L184 124 L170 108 L170 228 Z", 0xE4D2A8, 0.8)
+    p.forme("M84 228 L84 88 L172 88 L172 228 Z", TUFFEAU, ombre=0.12)
+    p.forme("M98 88 L98 52 L158 52 L158 88 Z", TUFFEAU_CLAIR, 0.9)
+    for x in (108, 134):
+        p.lavis(f"M{x} 86 L{x} 68 C{x} 58 {x + 14} 58 {x + 14} 68 L{x + 14} 86 Z", NOIR)
+    p.forme("M92 52 L128 28 L164 52 Z", ARDOISE, 0.9, ombre=0.14)
+    for x in (78, 166):
+        p.forme(f"M{x} 88 L{x} 66 L{x + 12} 66 L{x + 12} 88 Z", TUFFEAU_CLAIR, 0.8)
+        p.forme(f"M{x - 4} 66 L{x + 6} 36 L{x + 16} 66 Z", ARDOISE, 0.8)
+    p.lavis("M118 160 L118 124 C118 110 138 110 138 124 L138 160 Z", NOIR)
+    p.encre("M84 176 L172 176", 0.5)
+    p.forme("M112 228 L112 204 C112 188 144 188 144 204 L144 228 Z", CHENE, 0.9)
+
+
+@dessin
+def pince(p):
+    """Le logis Pincé : la tourelle d'escalier, le haut toit d'ardoise, les fenêtres à croisée."""
+    p.forme("M40 228 L40 118 L150 118 L150 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M32 118 L60 52 L130 52 L158 118 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M80 106 L80 80 L94 64 L108 80 L108 106 Z", TUFFEAU_CLAIR, 0.8)
+    p.lavis("M88 84 L100 84 L100 104 L88 104 Z", NOIR)
+    for x, y in ((54, 136), (102, 136), (54, 184)):
+        p.forme(f"M{x} {y} L{x + 30} {y} L{x + 30} {y + 34} L{x} {y + 34} Z", AZUR, 0.8)
+        p.encre(f"M{x + 15} {y} L{x + 15} {y + 34} M{x} {y + 14} L{x + 30} {y + 14}", 0.6, c=CREME)
+    p.forme("M102 228 L102 198 C102 184 132 184 132 198 L132 228 Z", CHENE, 0.9)
+    p.forme("M150 228 L150 84 L206 84 L206 228 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.forme("M142 84 L178 16 L214 84 Z", ARDOISE, 1.0, ombre=0.14)
+    for y in (106, 152, 198):
+        p.lavis(f"M166 {y + 8} L190 {y - 4} L190 {y + 16} L166 {y + 28} Z", NOIR)
+    p.encre("M178 16 L178 3", 0.8)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

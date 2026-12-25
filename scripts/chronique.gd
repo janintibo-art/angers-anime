@@ -31,6 +31,7 @@ const SURNOMS := [
 	["coffres", 8, "le Déterreur", "avait bien rangé ses affaires, mais pas noté où"],
 	["a_pied", 4000, "le Pèlerin", "marche pour de bon, et le fait savoir"],
 	["chevaux", 2, "le Cavalier", "emprunte les chevaux du Génie, et les rend quand il y pense"],
+	["monuments", 6, "le Touriste", "a visité sa propre ville, et trouvé qu'on l'avait bien tenue"],
 	["dettes", 0.34, "le Quitte", "a effacé cinq siècles d'ardoise, à l'éponge"],
 	["riche", 1, "le Riche", "a retrouvé le chemin du trésor"],
 	["fauche", 1, "sans Terre", "et sans monnaie"],
@@ -96,6 +97,8 @@ static func pages(etat: Dictionary) -> Array:
 		ville.append(["marche", "Marché pour de vrai", distance(float(tout["a_pied"])), "vos jambes, sa gloire"])
 	if n.call("chevaux") > 0:
 		ville.append(["couronne", "Chevaux pris au Génie", str(n.call("chevaux")), "« réquisitionnés », rectifie-t-il"])
+	if n.call("monuments") > 0:
+		ville.append(["cathedrale", "Monuments visités", "%d sur 6" % n.call("monuments"), "il a tout reconnu, sauf les cartels"])
 	if n.call("a_cheval") >= 100:
 		ville.append(["fleche", "Chevauchées", distance(float(tout["a_cheval"])), "sur un cheval qui n'était pas le sien"])
 	return ville + [

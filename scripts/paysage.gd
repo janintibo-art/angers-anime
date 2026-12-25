@@ -15,7 +15,7 @@ const FONDS := {"ambiance_ville": -8.0, "ville/lit_rue": 1.0, "ville/lit_feuille
 	"ville/lit_vent": 0.0, "ambiance_pluie": 2.0}
 ## Et ceux des salles.
 const SALLES := {"ville/salle_pierre": -5.0, "ville/salle_boutique": -6.0, "ville/salle_maison": -6.0, "ville/salle_squat": -3.0, "ambiance_salle": -8.0, "ambiance_dessous": -3.0, "ambiance_fonds": -3.0}
-const CHATEAU := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale"]
+const CHATEAU := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale", "collegiale", "toussaint", "trinite", "ronceray", "tour_aubin", "pince"]
 ## Pendant un air, les fonds se font plus petits.
 const SOUS_LA_MUSIQUE := -3.0
 ## Combien de bruits isolés à la fois, et le temps qu'on laisse entre deux.

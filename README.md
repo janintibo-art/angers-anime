@@ -138,6 +138,25 @@ planton qui dort (`scripts/ecurie.gd`, `donnees/chevaux.json`).
   (`sons/CREDITS.txt`). Là où le jeu bâtit ce que la carte ne connaît pas, il retire les arbres et les buissons de la
   carte (`scripts/emprises.gd`).
 
+## Les monuments que l'on visite
+
+Six monuments d'Angers s'ouvrent, bâtis d'après les plans publiés par l'Inventaire du patrimoine des Pays de la Loire :
+la disposition, les travées et les hauteurs viennent des relevés (`outils/monuments/SOURCES.md` donne les dossiers, les
+cotes, ce qui est vrai et ce qui est inventé). Un plan sert de référence, il n'est jamais copié dans le jeu.
+
+- La collégiale Saint-Martin : la nef aux grands arcs de brique et de tuffeau, la croisée, le chœur aux voûtes angevines.
+- L'abbatiale Toussaint : des murs sans voûtes sous un toit de verre, et la « Galerie des Grands Plâtres ».
+- L'église de la Trinité : une nef de quarante-huit mètres, sept niches de chaque côté, trois voûtes bombées, la coupole.
+- L'abbatiale du Ronceray : neuf travées sous un berceau de pierre, puis le transept et le chœur en ruine, à ciel ouvert.
+- La tour Saint-Aubin : la salle basse et sa voûte, la cloche descendue, l'escalier fermé.
+- Le logis Pincé : le vestibule de la tour d'escalier, la grande salle, le cabinet, devenus le « Musée Pince-sans-rire ».
+
+Les dates et les noms des cartels viennent des dossiers ; ce qui est exposé est inventé (grands hommes de plâtre,
+œuvres d'art pour rire, armure de casseroles). Le roi a connu presque tous ces murs : à sa première visite il le dit,
+de sa voix ; ensuite il lui revient parfois une réflexion, et quand il a tout dit il se tait (`scripts/visites.gd`,
+`donnees/monuments.json`). Les six sont sur la carte du livre, chacun avec son dessin, et la page du règne compte les
+visites. Les étages, les cryptes et les tribunes ne sont pas bâtis. Les salles sortent d'`outils/blender/monuments.py`.
+
 ## Chez les amis, et chez soi
 
 - Huit amis finissent par inviter le roi : une soirée jouée de bout en bout, un présent, un petit jeu, puis une maison
@@ -190,7 +209,7 @@ planton qui dort (`scripts/ecurie.gd`, `donnees/chevaux.json`).
 - `shaders/toon_perso.gdshader` : les personnages, ombre au trait net, visage dessiné (yeux, paupières, sourcils,
   bouche qui suit la voix, larmes, veine de colère) d'après `donnees/visages.json`. Le roi René est le seul
   personnage réaliste, exprès.
-- `shaders/salle.gdshader` : les trente et une salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
+- `shaders/salle.gdshader` : les trente-sept salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
   dans une image ; le jour baisse aux fenêtres, les lampes prennent le relais.
 - Pluie, flaques et reflets, cases de manga, signes au-dessus des têtes, fils d'or, et un tram qui n'est sur aucun
   plan, la nuit.
@@ -420,7 +439,8 @@ scripts/portrait.gd    décor derrière les personnages qui parlent à bord
 scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/personnage.gd  crée un personnage : modèle, gestes, visage, allures
 scripts/acteurs.gd     ce que font les personnages quand ils parlent ou qu'ils attendent ; qui regarde le roi
-scripts/interieurs.gd  les trente et une salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/interieurs.gd  les trente-sept salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/visites.gd     les six monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
 scripts/logis.gd       les invitations ; scripts/soiree.gd : une soirée ; scripts/services.gd, petit_jeu.gd : ce qu'on y fait
 scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ; chambre.gd, amenager.gd, curio.gd : dedans
 scripts/trouvailles.gd les objets laissés dans les rues ; scripts/portage.gd : le roi qui les porte ; textes dans donnees/squats.json
@@ -445,7 +465,7 @@ scripts/vitrines.gd    les devantures des boutiques, une par vrai commerce (plan
 scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles ; scripts/plaques.gd : noms des rues
 scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
 shaders/               toon et ses variantes, personnages, salles, véhicules, contours, eau, ciel, pluie, halos, fils
-salles/                les trente et une salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
+salles/                les trente-sept salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
 dessous/               galeries, regards et salles du dessous, avec leur lumière peinte, et leurs objets (outils/dessous)
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap et l'IGN)
 donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
@@ -457,6 +477,7 @@ outils/carte/          la carte peinte et le réseau des rues à pied ; à refai
 outils/gens/           les habitants : leurs textes, leurs soirées, le compilateur, la toile des portraits
 outils/squats/         les dix maisons, les quarante et un objets et les récompenses des chasses : textes, réglages, vignettes
 outils/tresors/        les énigmes, les questions et les lieux des chasses au trésor, et leurs sources
+outils/monuments/      les six monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
 outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
 outils/musique/        les airs : partitions, instruments, mélange ; outils/sons/ : les bruits, et la carte de ce qu'on entend
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend

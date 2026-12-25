@@ -331,8 +331,7 @@ func _vue_du_regard(id: String) -> Vector3:
 func arriver_a(ou: Vector3, vers: Vector3) -> void:
 	if not dedans():
 		interieurs._montrer_ville(false)
-		for cle in interieurs.pieces:
-			(interieurs.pieces[cle] as Node3D).visible = false
+		interieurs.ne_garder_que("")
 		interieurs.pieces[ID] = morceaux
 		interieurs.dedans = ID
 		morceaux.visible = true

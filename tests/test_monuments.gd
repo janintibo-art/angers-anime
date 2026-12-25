@@ -1,0 +1,396 @@
+extends "res://tests/test_gens.gd"
+## Tests des monuments que l'on visite (v53) : la collégiale Saint-Martin, l'abbatiale Toussaint, l'église de la Trinité,
+## l'abbatiale du Ronceray, la tour Saint-Aubin et le logis Pincé. Les six salles et leurs textes sont là, on entre par la
+## porte de la rue et l'on ressort par celle de la salle, on ne traverse aucun mur, le roi dit ce qu'il a à dire une fois et
+## pas deux, la chronique compte, la partie s'en souvient, et deux salles voisines ne se gênent pas.
+## Appelé par test_auto.gd avec --monuments-seuls ; à lancer avec « --headless --fixed-fps 60 ».
+## --parties=donnees,portes,salles,visites,voisines,reprise,carte : seulement celles-là.
+
+const Visites := preload("res://scripts/visites.gd")
+const Interieurs := preload("res://scripts/interieurs.gd")
+const Apparence := preload("res://scripts/apparence.gd")
+const Paysage := preload("res://scripts/paysage.gd")
+const PageCarte := preload("res://scripts/page_carte.gd")
+const Parties := preload("res://scripts/parties.gd")
+
+## Ce que chaque salle doit au moins avoir : sa hauteur sous voûte (m), ses cartels, ses triangles.
+const ATTENDU := {"collegiale": [15.0, 6, 30000], "toussaint": [15.0, 12, 30000], "trinite": [18.0, 5, 40000], "ronceray": [12.0, 12, 20000],
+	"tour_aubin": [8.0, 5, 5000], "pince": [4.0, 9, 10000]}
+
+var v: Visites
+var inter: Node3D
+
+
+func lancer(p_test: Node, p_histoire: Node) -> void:
+	t = p_test
+	h = p_histoire
+	s = h.survie
+	r = h.rumeur
+	joueur = h.joueur
+	vie = t.principal.get_node("Vie")
+	inter = t.principal.get_node("Interieurs")
+	v = h.visites
+	Interieurs.desactive = false          # les portes prennent le roi, comme dans le jeu
+	seed(1480)
+	t._verifier(v != null and v.pret, "les visites ne sont pas prêtes")
+	if v == null or not v.pret:
+		return
+	var parties := {"donnees": _donnees, "portes": _portes, "salles": _salles, "visites": _visites, "voisines": _voisines, "reprise": _reprise, "carte": _carte}
+	var voulues := PackedStringArray()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--parties="):
+			voulues = a.trim_prefix("--parties=").split(",")
+	for nom in parties:
+		if voulues.is_empty() or nom in voulues:
+			_table_rase()
+			_remettre()
+			await (parties[nom] as Callable).call()
+			print("monuments : %s teste" % nom)
+	_remettre()
+
+
+# --- Aides -------------------------------------------------------------------------------------------------------------
+
+## Le roi est dehors, il n'a rien visité et n'a rien dit.
+func _remettre() -> void:
+	for a: StringName in [&"avant", &"courir"]:
+		Input.action_release(a)
+	if inter.dedans != "":
+		inter.sortir_direct(true)
+	for p: Dictionary in Visites.PORTES:
+		h.drapeaux.erase(Visites.DRAPEAU + String(p["id"]))
+	Chronique.compte.erase("monuments")
+	h.bandeau.text = ""
+
+
+func _attendre_que(vrai: Callable, secondes: float) -> bool:
+	for f in int(secondes * 60.0):
+		if vrai.call():
+			return true
+		await t.get_tree().physics_frame
+	return vrai.call()
+
+
+func _piece(id: String) -> Node3D:
+	return inter.pieces[id] as Node3D
+
+
+## Où est le roi dans la salle, vu d'en haut.
+func _ici(id: String) -> Vector3:
+	return joueur.global_position - _piece(id).position
+
+
+func _contour(id: String) -> PackedVector2Array:
+	var c := PackedVector2Array()
+	for p in (_piece(id).get_meta("fiche") as Dictionary)["contour"]:
+		c.append(Vector2(p[0], p[1]))
+	return c
+
+
+## Marche tout droit dans la salle, de `depart` vers `lacet`, et rend où il s'arrête.
+func _marcher(id: String, depart: Vector3, lacet: float, images: int, courir := true) -> Vector3:
+	joueur.global_position = _piece(id).position + depart
+	joueur.velocity = Vector3.ZERO
+	joueur.lacet = lacet
+	Input.action_press(&"avant")
+	if courir:
+		Input.action_press(&"courir")
+	for f in images:
+		await t.get_tree().physics_frame
+	Input.action_release(&"avant")
+	Input.action_release(&"courir")
+	return _ici(id)
+
+
+# --- Les parties ----------------------------------------------------------------------------------------------------------
+
+func _donnees() -> void:
+	var fiches: Dictionary = Interieurs.fiches()
+	var textes: Dictionary = v.textes
+	t._verifier(Visites.PORTES.size() == 6 and ATTENDU.size() == 6, "il n'y a pas six monuments (%d)" % Visites.PORTES.size())
+	var dits := {}
+	for p: Dictionary in Visites.PORTES:
+		var id := String(p["id"])
+		t._verifier(ATTENDU.has(id) and v.en_est(id), "%s : monument inattendu" % id)
+		t._verifier(absf(Vector2(p["nx"], p["nz"]).length() - 1.0) < 0.01 and p.has("pierre") and String(p["nom"]).length() > 8, "%s : porte mal décrite" % id)
+		# La salle : son maillage, son image, et ce que le jeu doit en savoir.
+		t._verifier(fiches.has(id) and ResourceLoader.exists("res://salles/%s.res" % id) and ResourceLoader.exists("res://salles/%s.png" % id), "%s : il manque la salle" % id)
+		if not fiches.has(id) or not ATTENDU.has(id):
+			continue
+		var f: Dictionary = fiches[id]
+		var contour: Array = f["contour"]
+		var z0 := INF
+		var z1 := -INF
+		for c in contour:
+			z0 = minf(z0, c[1])
+			z1 = maxf(z1, c[1])
+		t._verifier(contour.size() >= 4 and float(f["hauteur"]) >= float(ATTENDU[id][0]), "%s : salle trop basse (%.1f m) ou sans contour" % [id, float(f["hauteur"])])
+		t._verifier(float(f["milieu"]) > z0 + 1.0 and float(f["milieu"]) < z1 - 1.0, "%s : la porte de sortie n'est pas sur un mur de la salle" % id)
+		t._verifier(not (f.get("lampes", []) as Array).is_empty() and f.has("clarte") and f.has("soleil"), "%s : pas de lampes, ou pas de lumière pour les personnages" % id)
+		var cartels: Array = f.get("cartels", [])
+		t._verifier(cartels.size() >= int(ATTENDU[id][1]), "%s : %d cartels" % [id, cartels.size()])
+		for c in cartels:
+			var titre := String(c[4])
+			var texte := String(c[5])
+			t._verifier(titre.length() >= 4 and titre.length() <= 36 and texte.length() >= 12 and texte.split("\n").size() <= 3, "%s : cartel mal écrit (%s)" % [id, titre])
+			t._verifier(not (titre + texte).contains("\\") and Array(texte.split("\n")).all(func(l: String) -> bool: return l.length() <= 40), "%s : cartel qui déborde (%s)" % [id, titre])
+		# Les textes : une première phrase, trois réflexions, toutes différentes, toutes dites par le roi avec sa voix.
+		var d: Dictionary = textes.get(id, {})
+		var lignes: Array = [d.get("premiere", "")] + (d.get("retour", []) as Array)
+		t._verifier(lignes.size() >= 4, "%s : il manque des phrases (%d)" % [id, lignes.size()])
+		for x: String in lignes:
+			t._verifier(x.begins_with("René : « ") and x.ends_with(" »") and x.length() <= 170 and not x.contains("\n"), "%s : phrase mal écrite : %s" % [id, x])
+			t._verifier(_voix_de(x), "%s : pas de voix pour : %s" % [id, x])
+			t._verifier(not dits.has(x), "%s : phrase dite deux fois : %s" % [id, x])
+			dits[x] = true
+		# L'air qu'on y joue, le fond de pierre, le dessin de la carte.
+		t._verifier(Sons.LIEUX.has(id) and Paysage.fond_de(id) == "ville/salle_pierre", "%s : pas d'air, ou pas le fond sonore d'une salle de pierre" % id)
+		t._verifier(PageCarte.SALLES.has(id) and Apparence.objet(String(PageCarte.SALLES.get(id, "inconnu"))).region.position != Apparence.objet("inconnu").region.position,
+			"%s : pas de dessin pour la carte" % id)
+	var fin := String(textes.get("tout_vu", ""))
+	t._verifier(fin.contains("René : « ") and fin.contains("Six monuments sur six") and _voix_de(fin), "la phrase de la sixième visite est mal écrite, ou sans voix")
+	t._verifier(v.mot("logis", true) == "" and v.mot("tout_vu", true) == "" and not v.en_est("tout_vu"), "le roi parle de monuments qui n'en sont pas")
+
+
+## On entre par la rue en marchant, on ressort par la porte de la salle en marchant.
+func _portes() -> void:
+	for p: Dictionary in Visites.PORTES:
+		var id := String(p["id"])
+		var n := Vector3(p["nx"], 0, p["nz"])
+		var seuil := Vector3(p["x"], 0, p["z"])
+		t._verifier(inter.portes.has(id) and h.lieux.has("porte_" + id), "%s : la porte n'est pas dans la ville" % id)
+		if not inter.portes.has(id):
+			continue
+		await _poser(seuil + n * 3.2, -n, 30)
+		var devant: Vector3 = joueur.global_position
+		t._verifier(Vector2(devant.x - seuil.x - n.x * 3.2, devant.z - seuil.z - n.z * 3.2).length() < 0.6 and joueur.is_on_floor(),
+			"%s : on ne tient pas debout devant la porte (%s)" % [id, devant])
+		Input.action_press(&"avant")
+		var entre := await _attendre_que(func() -> bool: return inter.dedans == id, 5.0)
+		Input.action_release(&"avant")
+		t._verifier(entre, "%s : on n'entre pas en marchant vers la porte (roi en %s)" % [id, joueur.global_position])
+		if not entre:
+			continue
+		await _attendre_que(func() -> bool: return not inter.occupe, 4.0)
+		var arrive := _ici(id)
+		var milieu := float(_piece(id).get_meta("milieu"))
+		t._verifier(not inter.occupe and not t.principal.ville.visible and _piece(id).visible, "%s : la salle ne s'ouvre pas" % id)
+		t._verifier(Vector2(arrive.x - 3.0, arrive.z - milieu).length() < 1.2 and arrive.y > -0.1 and arrive.y < 0.6, "%s : le roi n'arrive pas devant la porte de la salle (%s)" % [id, arrive])
+		t._verifier(_piece(id).get_node_or_null("Sortie") != null, "%s : pas d'écriteau de sortie" % id)
+		# Demi-tour : la porte est dans son dos.
+		joueur.lacet = PI * 0.5
+		Input.action_press(&"avant")
+		var sorti := await _attendre_que(func() -> bool: return inter.dedans == "", 5.0)
+		Input.action_release(&"avant")
+		t._verifier(sorti, "%s : on ne ressort pas en marchant vers la porte (roi en %s)" % [id, _ici(id)])
+		if not sorti:
+			inter.sortir_direct(true)
+			continue
+		await _attendre_que(func() -> bool: return not inter.occupe, 4.0)
+		await _images(20)
+		var dehors: Vector3 = joueur.global_position
+		t._verifier(t.principal.ville.visible and Vector2(dehors.x - seuil.x, dehors.z - seuil.z).length() < 5.0 and absf(dehors.y - Relief.hauteur(dehors.x, dehors.z)) < 0.6,
+			"%s : le roi ne se retrouve pas devant le monument (%s)" % [id, dehors])
+		# Ressorti, il ne rentre pas tout seul.
+		await _images(60)
+		t._verifier(inter.dedans == "", "%s : la porte reprend le roi qui vient de sortir" % id)
+
+
+## Dans chaque salle : elle est entière, le roi tient debout où il arrive, et aucun mur ne le laisse passer.
+func _salles() -> void:
+	for p: Dictionary in Visites.PORTES:
+		var id := String(p["id"])
+		inter.entrer_direct(id)
+		var piece := _piece(id)
+		var fiche: Dictionary = piece.get_meta("fiche")
+		var milieu := float(piece.get_meta("milieu"))
+		var salle := piece.get_node_or_null("Salle") as MeshInstance3D
+		var triangles := 0
+		if salle and salle.mesh:
+			for k in salle.mesh.get_surface_count():
+				triangles += (salle.mesh.surface_get_arrays(k)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+		t._verifier(triangles >= int(ATTENDU[id][2]), "%s : salle vide ou trop pauvre (%d triangles)" % [id, triangles])
+		var ecrits := piece.find_children("*", "Label3D", true, false).size()
+		t._verifier(ecrits >= 2 * (fiche["cartels"] as Array).size() + 1, "%s : il manque des cartels (%d écrits)" % [id, ecrits])
+		# Il tient debout où il arrive, sans rien sous les pieds ni dans le ventre.
+		for f in 40:
+			await t.get_tree().physics_frame
+		var ou := _ici(id)
+		t._verifier(Vector2(ou.x - 3.0, ou.z - milieu).length() < 0.3 and ou.y > -0.05 and ou.y < 0.2 and joueur.is_on_floor(), "%s : le roi arrive dans un meuble, ou en l'air (%s)" % [id, ou])
+		# Huit directions, en courant : il reste dans les murs, les pieds par terre.
+		var contour := _contour(id)
+		for d in 8:
+			var fin := await _marcher(id, Vector3(3.0, 0.3, milieu), TAU * d / 8.0, 170)
+			if inter.dedans != id or inter.occupe:
+				# Vers l'ouest, c'est la porte : il est sorti par elle, on le fait rentrer.
+				t._verifier(d in [1, 2, 3], "%s : le roi se retrouve dehors en courant vers %d" % [id, d])
+				await _attendre_que(func() -> bool: return not inter.occupe and inter.dedans == "", 5.0)
+				t._verifier(inter.dedans == "" and t.principal.ville.visible, "%s : la porte de sortie ne rend pas le roi à la ville" % id)
+				inter.entrer_direct(id)
+				continue
+			t._verifier(Geometry2D.is_point_in_polygon(Vector2(fin.x, fin.z), contour) and fin.y > -0.3 and fin.y < 2.6, "%s : le roi sort des murs vers %d (%s)" % [id, d, fin])
+		inter.sortir_direct(true)
+		await _images(4)
+		t._verifier(t.principal.ville.visible and not piece.visible and piece.process_mode == Node.PROCESS_MODE_DISABLED, "%s : la salle ne se referme pas derrière le roi" % id)
+
+
+## Ce que dit le roi : une première fois, puis trois réflexions, puis plus rien ; et la chronique compte.
+func _visites() -> void:
+	var textes: Dictionary = v.textes
+	t._verifier(v.vus() == 0 and Chronique.valeur("monuments") == 0.0, "une partie neuve a déjà vu des monuments")
+	# Entré et ressorti aussitôt : ce n'était pas une visite.
+	inter.entrer_direct("pince")
+	await _images(20)
+	inter.sortir_direct(true)
+	await _images(140)
+	t._verifier(v.vus() == 0 and h.bandeau.text == "", "une porte ouverte et refermée compte pour une visite")
+	# La première visite : la phrase du roi, le compte, le drapeau.
+	inter.entrer_direct("collegiale")
+	await _images(30)
+	t._verifier(h.bandeau.text == "", "le roi parle avant d'avoir vu la salle")
+	await _images(90)
+	t._verifier(h.bandeau.text == String(textes["collegiale"]["premiere"]), "première visite : le roi ne dit pas sa phrase (« %s »)" % h.bandeau.text)
+	t._verifier(v.vus() == 1 and Chronique.valeur("monuments") == 1.0 and h.drapeaux.has("monument_collegiale"), "première visite : elle n'est pas comptée")
+	inter.sortir_direct(true)
+	# Les suivantes : trois réflexions, jamais deux fois la même, puis le silence. La première phrase ne revient pas.
+	var entendues := {}
+	for k in 12:
+		h.bandeau.text = ""
+		inter.entrer_direct("collegiale")
+		await _images(120)
+		var dit: String = h.bandeau.text
+		t._verifier(dit != String(textes["collegiale"]["premiere"]), "le roi redit sa première phrase")
+		if dit != "":
+			t._verifier(dit in (textes["collegiale"]["retour"] as Array) and not entendues.has(dit), "le roi se répète : %s" % dit)
+			entendues[dit] = true
+		inter.sortir_direct(true)
+	t._verifier(entendues.size() >= 1 and entendues.size() <= 3 and Chronique.valeur("monuments") == 1.0, "retours : %d réflexions entendues en douze visites, compte %d" % [entendues.size(), int(Chronique.valeur("monuments"))])
+	var restent := 0
+	for k in 6:
+		restent += int(v.mot("collegiale", false) != "")
+	t._verifier(entendues.size() + restent == 3 and v.mot("collegiale", false) == "" and v.mot("collegiale", false, false) == "", "le roi a plus de trois réflexions, ou ne sait pas se taire")
+	# Les cinq autres ; à la sixième, il fait le compte.
+	var ordre := ["toussaint", "trinite", "ronceray", "tour_aubin", "pince"]
+	for k in ordre.size():
+		var id: String = ordre[k]
+		h.bandeau.text = ""
+		inter.entrer_direct(id)
+		await _images(120)
+		t._verifier(h.bandeau.text == String(textes[id]["premiere"]) and v.vus() == k + 2, "%s : première visite sans phrase, ou mal comptée (%d)" % [id, v.vus()])
+		if k == ordre.size() - 1:
+			await _images(int(Visites.SUITE * 60.0) + 30)
+			t._verifier(h.bandeau.text == String(textes["tout_vu"]), "sixième visite : le roi ne fait pas le compte (« %s »)" % h.bandeau.text)
+		inter.sortir_direct(true)
+	t._verifier(v.vus() == 6 and Chronique.valeur("monuments") == 6.0, "six visites, et le compte n'y est pas (%d)" % v.vus())
+	# La chronique : sa ligne, et le surnom.
+	var ligne: Array = Chronique.pages({}).filter(func(l: Array) -> bool: return String(l[1]) == "Monuments visités")
+	t._verifier(ligne.size() == 1 and String(ligne[0][2]) == "6 sur 6" and Apparence.objet(String(ligne[0][0])).region.position != Apparence.objet("inconnu").region.position,
+		"la chronique ne compte pas les monuments")
+	t._verifier(String(Chronique.surnom({"duree": 1000.0})[0]) == "le Touriste", "six monuments, et pas de surnom (%s)" % Chronique.surnom({"duree": 1000.0})[0])
+	# Tout vu : il ne refait pas le compte à chaque porte.
+	h.bandeau.text = ""
+	inter.entrer_direct("pince")
+	await _images(int((Visites.ATTENTE + Visites.SUITE) * 60.0) + 60)
+	t._verifier(h.bandeau.text != String(textes["tout_vu"]) and h.bandeau.text != String(textes["pince"]["premiere"]), "le roi refait le compte, ou redit sa première phrase")
+	inter.sortir_direct(true)
+
+
+## La Trinité et le Ronceray sont voisins : là-haut leurs salles se recouvrent, et l'une ne doit pas barrer l'autre.
+func _voisines() -> void:
+	inter.entrer_direct("trinite")
+	await _images(10)
+	inter.sortir_direct(true)
+	await _images(10)
+	inter.entrer_direct("ronceray")
+	await _images(10)
+	var trinite := _piece("trinite")
+	var ronceray := _piece("ronceray")
+	t._verifier(not trinite.visible and trinite.process_mode == Node.PROCESS_MODE_DISABLED and ronceray.visible and ronceray.process_mode == Node.PROCESS_MODE_INHERIT,
+		"la salle d'à côté reste éveillée")
+	# Là où serait la porte de sortie de la Trinité : rien ne se passe.
+	var porte := trinite.position + Vector3(0.75, 0.3, float(trinite.get_meta("milieu"))) - ronceray.position
+	t._verifier(Geometry2D.is_point_in_polygon(Vector2(porte.x, porte.z), _contour("ronceray")), "les deux salles ne se recouvrent plus : cet essai ne sert plus à rien")
+	joueur.global_position = ronceray.position + porte
+	joueur.velocity = Vector3.ZERO
+	for f in 60:
+		await t.get_tree().physics_frame
+	t._verifier(inter.dedans == "ronceray" and not inter.occupe, "la porte d'une salle cachée fait sortir le roi d'une autre")
+	t._verifier(Vector2(_ici("ronceray").x - porte.x, _ici("ronceray").z - porte.z).length() < 0.6, "un meuble d'une salle cachée pousse le roi (%s)" % _ici("ronceray"))
+	# De la croisée à la nef, tout droit, à côté de l'échelle : le mur de la Trinité serait en travers.
+	var fin := await _marcher("ronceray", Vector3(4.0, 0.3, 17.0), PI * 0.5, 150)
+	t._verifier(fin.x < -2.0 and inter.dedans == "ronceray", "un mur qu'on ne voit pas barre le Ronceray (%s)" % fin)
+	# Et dans l'autre sens : après le Ronceray, la Trinité est libre jusqu'au chœur.
+	inter.sortir_direct(true)
+	inter.entrer_direct("trinite")
+	await _images(10)
+	t._verifier(not ronceray.visible and ronceray.process_mode == Node.PROCESS_MODE_DISABLED and trinite.process_mode == Node.PROCESS_MODE_INHERIT, "le Ronceray reste éveillé sous la Trinité")
+	fin = await _marcher("trinite", Vector3(3.0, 0.3, float(trinite.get_meta("milieu"))), -PI * 0.5, 420)
+	t._verifier(fin.x > 40.0 and inter.dedans == "trinite", "on ne remonte pas la nef de la Trinité (%s)" % fin)
+	inter.sortir_direct(true)
+	# Aucune salle cachée ne reste éveillée.
+	for cle in inter.pieces:
+		var piece := inter.pieces[cle] as Node3D
+		t._verifier(not piece.visible and (piece.process_mode == Node.PROCESS_MODE_DISABLED or not piece.has_meta("fiche")), "dehors, la salle « %s » reste éveillée" % cle)
+
+
+## La partie se souvient de ce que le roi a vu et de ce qu'il a déjà dit.
+func _reprise() -> void:
+	var textes: Dictionary = v.textes
+	for id: String in ["tour_aubin", "ronceray"]:
+		inter.entrer_direct(id)
+		await _images(120)
+		inter.sortir_direct(true)
+	var dite := v.mot("ronceray", false)
+	t._verifier(v.vus() == 2 and dite != "", "reprise : deux visites mal comptées (%d)" % v.vus())
+	h.sauvegarder()
+	var lu: Dictionary = h._lire_sauvegarde()
+	t._verifier((lu.get("drapeaux", {}) as Dictionary).has("monument_tour_aubin") and (lu["drapeaux"] as Dictionary).has("monument_ronceray")
+		and int((lu.get("chronique", {}) as Dictionary).get("monuments", 0)) == 2, "reprise : la sauvegarde oublie les monuments")
+	# Un règne copié (le grimoire) ou porté par le pigeon garde ses visites.
+	var copie: Dictionary = Parties.filtrer(JSON.parse_string(JSON.stringify(lu)))
+	t._verifier((copie.get("drapeaux", {}) as Dictionary).has("monument_ronceray") and int((copie.get("chronique", {}) as Dictionary).get("monuments", 0)) == 2,
+		"reprise : un règne copié ailleurs perd ses visites")
+	# Tout s'oublie, puis tout revient : le roi ne redit ni sa première phrase, ni la réflexion déjà faite.
+	_table_rase()
+	_remettre()
+	t._verifier(v.vus() == 0, "reprise : une partie neuve garde les visites de l'ancienne")
+	h.drapeaux = (lu["drapeaux"] as Dictionary).duplicate()
+	Chronique.compte = (lu["chronique"] as Dictionary).duplicate()
+	Repliques.charger(lu.get("repliques", {}))
+	t._verifier(v.vus() == 2 and Chronique.valeur("monuments") == 2.0, "reprise : les visites ne reviennent pas")
+	var redites := 0
+	for k in 6:
+		redites += int(v.mot("ronceray", false) == dite)
+	t._verifier(redites == 0, "reprise : le roi refait une réflexion déjà faite avant la sauvegarde")
+	h.bandeau.text = ""
+	inter.entrer_direct("tour_aubin")
+	await _images(120)
+	t._verifier(h.bandeau.text != String(textes["tour_aubin"]["premiere"]) and v.vus() == 2, "reprise : le roi redécouvre la tour")
+	inter.sortir_direct(true)
+	_table_rase()
+	_remettre()
+
+
+## Les six monuments sont sur la carte du livre, chacun avec son dessin.
+func _carte() -> void:
+	var livre: CanvasLayer = t.principal.menu
+	livre.ouvrir("carte")
+	for f in 90:
+		if livre.visible:
+			break
+		await t.get_tree().process_frame
+	await _images(8)
+	var page: Control = livre._pages["carte"]
+	var reperes: Array = page.carte.noms.reperes.filter(func(x: Dictionary) -> bool: return x["sorte"] == "visite")
+	var dessins := {}
+	for p: Dictionary in Visites.PORTES:
+		var trouve: Array = reperes.filter(func(x: Dictionary) -> bool: return String(x["nom"]) == String(p["nom"]))
+		t._verifier(trouve.size() == 1 and trouve[0]["texture"] != null, "carte : « %s » n'y est pas" % p["nom"])
+		if trouve.size() == 1:
+			var ou: Vector3 = trouve[0]["place"]
+			t._verifier(Vector2(ou.x - float(p["x"]), ou.z - float(p["z"])).length() < 6.0, "carte : « %s » n'est pas à sa porte" % p["nom"])
+			dessins[(trouve[0]["texture"] as AtlasTexture).region.position] = true
+	t._verifier(dessins.size() == 6, "carte : deux monuments ont le même dessin (%d dessins)" % dessins.size())
+	livre.fermer()
+	await _images(18)
+	t._verifier(not livre.visible and not t.get_tree().paused, "carte : le livre ne se referme pas")

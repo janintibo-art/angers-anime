@@ -41,7 +41,8 @@ const TIMBRES := {
 const ROULEMENTS := {"tram": ["tram_roulement", 9.0], "bus": ["moteur_bus", 7.0], "taxi": ["moteur_taxi", 5.0]}
 ## Ce qu'on joue dans chaque salle (maestro.gd) ; dans les autres boutiques, l'air du comptoir.
 const LIEUX := {"logis": "cour", "ronde": "cour", "chapelle": "chapelle", "cathedrale": "chapelle", "apocalypse": "tenture", "theatre": "theatre", "commerce_1": "cabinet", "commerce_5": "cabinet",
-	"commerce_jeux": "cabinet", "commerce_guet": "poste"}
+	"commerce_jeux": "cabinet", "commerce_guet": "poste",
+	"collegiale": "chapelle", "trinite": "chapelle", "toussaint": "tenture", "ronceray": "tenture", "tour_aubin": "cour", "pince": "cabinet"}
 const AIR_DU_PROLOGUE := "airs/cinematique"
 ## Ceux-là doivent partir sans attendre : on ne fait pas patienter le guet.
 const TOUJOURS_PRETS := ["airs/poursuite", "airs/rixe"]
