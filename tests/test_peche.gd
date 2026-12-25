@@ -560,10 +560,8 @@ func _boutiques() -> void:
 		for a: String in b["achete"]:
 			t._verifier(int(s.article(a).get("valeur", 0)) > 0, "%s achète « %s », qui ne vaut rien" % [id, a])
 		t._verifier(s.marchand(id) != id and s.marchand(id) != "", "%s n'a pas de nom sur son étal" % id)
-	# Trois d'entre eux, pour de bon : la baraque à frites, la poissonnière, le kiosque.
-	for id: String in ["friturier", "poissonniere", "kiosquiere"]:
-		if not id in tenues:
-			continue
+	# Chacun de ceux qui ont leur place, pour de bon : on l'aborde, sa boutique s'ouvre, on lui achète de tout.
+	for id: String in postees:
 		var b: Dictionary = boutiques[id]
 		var ou: Vector3 = h.habitants.place_de(id)
 		await _poser(ou + Vector3(3.0, 0, 3.0))
@@ -624,21 +622,30 @@ func _boutiques() -> void:
 
 func _postes() -> void:
 	var postes: Array = h.habitants.postes
-	t._verifier(postes.size() >= 16, "seulement %d habitants ont une place" % postes.size())
+	t._verifier(postes.size() >= 44, "seulement %d habitants ont une place" % postes.size())
 	for id: String in postes:
 		var ou: Vector3 = h.habitants.place_de(id)
 		t._verifier(Relief.dehors(ou) and absf(ou.y - Relief.hauteur(ou.x, ou.z)) < 0.6, "%s n'a pas les pieds sur terre" % id)
 		t._verifier(pe.rive(ou.x, ou.z) < 0.0, "%s a sa place dans l'eau" % id)
-	# Ceux des coins : derrière leur comptoir, assis sur leur cageot, devant leur tente.
-	for id: String in ["friturier", "kiosquiere", "leandre", "bruno"]:
+	# Ceux des coins : derrière leur comptoir, assis sur leur cageot, devant leur tente, sur la piste de danse, au bord du trou.
+	for id: String in ["friturier", "kiosquiere", "leandre", "bruno", "suzon", "leon", "selim", "lulu", "basile", "gilbert", "bebert", "camille", "justin", "arsene", "abel",
+			"celeste"]:
 		if not id in postes:
 			t._verifier(false, "%s n'a pas de place" % id)
 			continue
 		var ou: Vector3 = h.habitants.place_de(id)
+		# L'astronome ne sort que la nuit.
+		var de_nuit: bool = (h.rumeur.cerveaux[id] as Object).fiche["heures"] == "nuit"
+		if de_nuit:
+			t.principal.ambiance = 2
+			t.principal.appliquer_ambiance()
 		await _poser(ou + Vector3(3.0, 0, 3.0))
 		t.principal.arriver()
 		h.guide.suivre(h.habitants.but(id))        # celui qu'on cherche attend à toute heure
 		var m: Object = await _venir(id)
+		if de_nuit:
+			t.principal.ambiance = 0
+			t.principal.appliquer_ambiance()
 		t._verifier(m != null, "%s n'est pas à sa place" % id)
 		if m == null:
 			continue
@@ -654,3 +661,22 @@ func _postes() -> void:
 		await _images(120)
 		t._verifier(h.habitants.en_ville.has(id) and m.noeud.global_position.distance_to(la) < 0.3, "%s quitte sa place" % id)
 		h.guide.cesser()
+	# Et devant chacun, ou presque, il y a la place pour celui qui vient le voir (la visite, habitants._ou_recevoir).
+	var sans := PackedStringArray()
+	for id: String in postes:
+		if id in h.habitants.SANS_VISITE:
+			continue
+		var angle := float((h.rumeur.cerveaux[id] as Object).fiche["poste"]["angle"])
+		var ou: Vector3 = h.habitants.place_de(id)
+		await _poser(ou + Vector3(sin(angle), 0, cos(angle)) * 30.0, Vector3.ZERO, 4)      # le roi derrière lui, à trente mètres : le coin est bâti
+		t.principal.arriver()
+		for k in 6:
+			await t.get_tree().physics_frame
+		var place: Vector3 = h.habitants._ou_recevoir(id)
+		if not place.is_finite():
+			sans.append(id)
+			continue
+		var entre := Vector2(place.x - ou.x, place.z - ou.z).length()
+		t._verifier(entre > 0.7 and entre < 2.8 and pe.rive(place.x, place.z) < -0.5, "celui qui vient voir %s serait mal placé (à %.1f m)" % [id, entre])
+	print("peche : %d habitants ont une place ; pas de quoi recevoir chez %d (%s)" % [postes.size(), sans.size(), ", ".join(sans)])
+	t._verifier(sans.size() <= 3, "%d habitants n'ont pas de quoi recevoir : %s" % [sans.size(), ", ".join(sans)])

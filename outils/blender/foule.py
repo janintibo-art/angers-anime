@@ -19,7 +19,8 @@ TENUS_D = ("torches", "tickets", "truelle", "pliant", "sceptre", "laisse")
 TENUS_G = ("torches", "journal", "skate", "bocal", "tricot", "cageot", "plateau", "thermos", "ficelle")
 ## Où se tient le compagnon de chacun : (côté, avant, hauteur de son milieu). Son os est planté là.
 COMPAGNONS = {"chien": (0.50, 0.16, 0.30), "cochon": (-0.56, 0.22, 0.28), "chou": (-0.46, 0.14, 0.12), "poussette": (0.0, 0.70, 0.45),
-              "caddie": (-0.37, -0.30, 0.40), "velo": (-0.47, 0.10, 0.45), "remorque": (0.0, -0.84, 0.40)}
+              "caddie": (-0.37, -0.30, 0.40), "velo": (-0.47, 0.10, 0.45), "remorque": (0.0, -0.84, 0.40),
+              "brebis": (0.62, 0.15, 0.40), "biscotte": (0.12, -1.15, 0.22)}      # ces deux-là sont dessinés par voisins.py
 
 
 def ou_compagnon(p):
@@ -355,7 +356,7 @@ def compagnon(m, p):
         m.tube(direction, direction + Vector((0, -0.030, 0.150)), 0.014, 0.014, 0xC8CCD8, BETE, 6)
         m.tube(direction + Vector((-0.230, -0.050, 0.160)), direction + Vector((0.230, -0.050, 0.160)), 0.012, 0.012, 0x26262C, BETE, 6)
         m.boule(selle + Vector((0, -0.020, 0.050)), (0.062, 0.120, 0.030), 0x3A2A22, BETE, 10, 6)
-        if not p.get("remorque"):
+        if not (p.get("remorque") or p.get("sacoches_velo")):
             _boite(m, (o.x, o.y + 0.560, 0.760), (0.150, 0.110, 0.120), c, BETE, 4.0)
             _boite(m, (o.x, o.y + 0.672, 0.760), (0.110, 0.003, 0.040), 0x2F4C8C, BETE, 3.0)
             _boite(m, (o.x, o.y + 0.560, 0.884), (0.154, 0.114, 0.010), foncer(c, 0.8), BETE, 4.0)

@@ -1,0 +1,564 @@
+# v51 : quatorze marchands de plus, chacun devant une vraie devanture de son métier (« poste metier … », place choisie
+# par outils/gens/poser_postes.py). Ce qu'ils vendent : donnees/survie.json, rubrique « boutiques ».
+
+@pharmacienne | Apolline Cachet | Apolline | la pharmacienne à la croix verte | F
+voix F4+F4+F1 1.00 0.98
+poste metier pharmacie doutre
+heures jour
+traits bavard 6 rancune 2 coeur 8 mefiance 5 humour 6
+aime bouquet cafe livre pomme
+deteste guignolet chips canette
+bio Pharmacienne. Devine ce que vous avez avant que vous ayez fini de tousser. Vend des pastilles à la menthe qui portent le nom du roi.
+lien aminata 6 l'infirmière de nuit, qui passe à l'ouverture, et dont elle seule lit l'écriture
+lien georgette 4 la grand-mère au caddie, qui vient chercher les ordonnances de tout l'immeuble
+lien ursule -2 la voyante, qui dit aux gens ce qu'ils ont eu, quand elle vend ce qu'il aurait fallu prendre
+1 Bonjour. Ne dites rien. Tirez la langue. … Non, c'était pour rire. Mais vous l'avez tirée. Vous êtes fatigué, vous. Et un peu rouillé à l'épaule.
+? Je vous mets quoi sur la fiche ? Roi, comédien, ou « sans antécédents » ?
+- roi +1 « Roi. Mon médecin me saignait à chaque lune. » > À chaque lune ! Et vous êtes encore debout. Vous avez une santé de cheval. Ne retournez jamais le voir. C'est un ordre. Médical.
+- acteur +1 « Comédien. Je souffre surtout du trac. » > Le trac. J'ai ce qu'il faut. Une pastille, un verre d'eau, et quelqu'un qui vous dit que ça ira. La pastille est en option.
+- perdu +2 « Sans antécédents. Sans rien, à vrai dire. » > Sans rien. Alors je note : « Fatigue, cinq siècles environ. » Appuyez-vous à la vitrine. C'est le seul remède en vente libre.
+n Apolline Cachet. Pharmacienne. Vingt-six ans de comptoir. Je sais ce que les gens ont, rien qu'à leur façon de pousser la porte.
+r roi Votre médecin aux saignées. J'ai fait le calcul. Il vous a pris dans les quarante litres. Vous devriez être vide. Vous êtes un cas.
+r acteur Votre trac. Ça va mieux ? Vous êtes arrivé sans regarder vos pieds. C'est bon signe. La dernière fois, vous avez salué le présentoir.
+r perdu Mon fatigué de cinq siècles. Vous avez dormi ? Un peu ? Ça se voit. Vous grincez moins. Enfin. Pas plus.
+b Bonjour. Vous avez meilleure mine. Ou alors c'est mon néon. / Ah, vous. Approchez. Ne touchez pas à la balance, elle est susceptible. / Bonjour ! Laissez-moi deviner. Rien ? Vous n'avez rien ? Quelle déception.
+a Sire ! Je vous ai gardé un échantillon. Une crème pour les mains. Pour les gantelets, ça marche aussi. J'ai essayé sur une casserole. / Mon ami ! Je vous prends la tension. Pour le plaisir. … Vous n'en avez pas. C'est l'armure. Ou alors c'est grave.
+x Vous. Je vous sers, parce que c'est la loi. Mais je ne vous demande pas comment ça va.
+e Comment devinez-vous ce qu'ont les gens ? > À la porte. Celui qui la pousse de l'épaule a mal au dos. Celui qui la retient a mal au ventre. Celui qui la claque a mal ailleurs. / Vous, vous êtes arrivé avec précaution, comme chez quelqu'un. Vous n'êtes pas malade. Vous êtes bien élevé. C'est plus rare. # Devine ce qu'ont les gens à leur façon de pousser la porte
+e Et ces pastilles, à mon nom ? > Les pastilles du Bon Roi. C'est vous, sur la boîte. De profil. On vous a raccourci le nez, pour la mise en page. / Recette de ma grand-mère. Menthe forte. Elles soignent la gorge, la fatigue, et le silence dans les dîners. # Vend des pastilles à la menthe qui portent le nom du roi René
+e On vous demande des choses étranges ? > Hier, un monsieur voulait « quelque chose pour ma femme ». J'ai dit : « Pour qu'elle guérisse ? » Il a dit : « Pour qu'elle m'écoute. » / Je l'ai envoyé chez la fleuriste. La pharmacie, c'est aussi savoir quand ce n'est pas la pharmacie. # Envoie chez la fleuriste ceux que la pharmacie ne peut pas soigner
+e! Et vos pastilles, que soignent-elles vraiment ? > … Rien. Voilà. C'est de la menthe et du sucre. Ma grand-mère était confiseuse. Je n'ai pas eu le cœur de changer l'étiquette. / Les gens reviennent. « Ça m'a fait un bien fou. » Le bien, c'est que je leur ai demandé comment ça allait. La pastille, c'est le reçu. # Ses pastilles qui soignent tout sont des bonbons à la menthe. ~ vend comme remède des bonbons à la menthe, recette d'une grand-mère confiseuse.
+?2 Dites-moi, vous qui avez connu les saignées. Qu'est-ce qui soigne le mieux : le remède, ou celui qui le donne ?
+- donne +2 « Celui qui le donne. Mon barbier m'a guéri en se taisant. » > En se taisant. C'est le plus dur à prescrire. Je n'en ai jamais en stock. J'essaie. Regardez. … Voilà. J'ai tenu quatre secondes.
+- remede +1 « Le remède. Les bons mots n'ont jamais remis un os. » > Un os, non. Mais j'ai vu des bons mots remettre un homme autour de l'os. C'est de la pharmacie aussi. Rayon du fond.
+- temps +1 « Ni l'un ni l'autre. Le temps. » > Le temps. Vous en avez pris une dose de cheval, vous. Cinq siècles. Et ça n'a pas tout guéri, on dirait. Il y avait une notice ?
+r donne Guérir en se taisant. J'ai essayé avec Madame Cabas. Elle a parlé vingt minutes. Elle est repartie guérie. Je n'ai rien vendu. Quel désastre. Quelle réussite.
+r remede Vos os et mes bons mots. Un client s'est cassé le poignet, hier. Je lui ai dit un bon mot. Il a dit : « L'hôpital, c'est par où ? » Vous aviez raison.
+r temps Votre temps qui soigne. J'ai mis une pendule sur le comptoir. Les gens la regardent en attendant. Ils disent que ça passe. C'est le but.
+v aminata Aminata. Elle sort de sa nuit quand j'ouvre. Elle prend un café sur mon comptoir. Je ne vends pas de café. Elle le sait. On fait comme si.
+v ursule Madame Ursule. Elle dit aux gens ce qu'ils ont eu. C'est toujours juste. C'est toujours trop tard. Moi, j'arrive après, avec un sirop.
+s aminata C'est Aminata. Elle me l'a dit à sept heures, entre deux bâillements. À cette heure-là, elle ne ment pas. Elle n'a plus la force.
+s georgette C'est Madame Cabas. Elle le tient de l'immeuble. Tout l'immeuble. Elle a les ordonnances, elle a les nouvelles. C'est livré ensemble.
+f malaise Vous êtes tombé, il paraît. De faim. Ça, je ne le vends pas. Je vous fais l'ordonnance quand même : « Un pain. Matin et soir. »
+f coup Vous vous êtes battu. Montrez. … Rien. Pas un bleu. C'est l'armure. Et l'autre ? Ah. Envoyez-le-moi. Sans rancune. J'ai de l'arnica.
+f chute Vous êtes tombé de haut. Et vous marchez. Je vais écrire au fabricant de votre armure. Il devrait faire des genoux pour mes clients.
+f poubelle Vous mangez dans les poubelles. Lavez-vous les mains. C'est tout ce que j'ai à dire. Tenez, un savon. Non. Ça ne se mange pas.
+f guignolet On dit que vous transportez des bouteilles. Chez moi aussi, il y a des flacons. La différence, c'est l'étiquette. Et le mal de tête.
+f aumone Vous tendez la main. Montrez-la. … Elle est froide. C'est la circulation. Ou novembre. Tenez, des gants. Ils étaient en vitrine.
+g+ Pour moi ? D'habitude, on me tend une ordonnance. Ou une quinte de toux. C'est la première chose sans microbe de la journée. Merci.
+g= Merci. Je le range derrière le comptoir. Avec les choses qui font du bien et qu'on ne rembourse pas.
+g- Ça ? Non. J'ai fait serment de ne pas nuire. Ça vaut aussi pour mon comptoir.
+gm Votre cadeau est près de la caisse. Les clients le regardent en attendant. Ça les calme. Je devrais le déclarer comme matériel médical.
+t Vous m'avez menti. On me ment toute la journée. « Je ne fume pas. » « C'est pour un ami. » Mais vous, je vous croyais sain.
+p Bon. C'était une poussée. Ça arrive. On traite, on surveille, on n'en parle plus. Revenez me voir dans huit jours.
+h echarpe Une écharpe. Enfin quelqu'un qui se couvre. Vous êtes mon seul patient raisonnable. Et vous avez cinq cents ans. Ça en dit long.
+h nez_rouge Ce nez. C'est un rhume, ou c'est une décision ? … Une décision. Bien. Parce que je n'ai rien contre ça.
+m pluie Il pleut. Ils vont tous venir demain, le nez qui coule. Je prépare les mouchoirs. Vous, rentrez. Le fer mouillé, ça ne pardonne pas.
+m matin Le matin, j'ai les inquiets. Ils ont lu des choses dans la nuit. Je les rassure. L'après-midi, j'ai ceux qui auraient dû s'inquiéter.
+z soin Tenez. Une pastille. Un verre d'eau. Et vous me dites comment ça va. … Voilà. C'est déjà mieux. C'est offert par la maison.
+z2 Encore vous ? Pastille. Eau. Et vous me racontez. C'est le traitement de fond. Il faut le suivre jusqu'au bout.
+c aminata Dites à Aminata que j'ai déchiffré l'ordonnance de jeudi. C'était du repos. Pas des repas. = « L'ordonnance de jeudi, c'était du repos. Pas des repas. » > Du repos ! Le pauvre monsieur. Il mange six fois par jour depuis jeudi. Il dit qu'il se sent mieux, remarquez. / Dites-lui merci. Et qu'elle me garde une pastille. Elle comprendra. < Une pastille. … Elle sait. Bien sûr qu'elle sait. Elle en prend quand même. C'est la seule qui me fait la politesse de tousser.
+w Vous m'avez dit une chose, et une autre à côté. En pharmacie, on appelle ça une interaction. C'est mauvais. C'est écrit sur toutes les boîtes.
+tr Tout le monde sait, pour les pastilles. Et ils en achètent encore. Mais ils disent « vos bonbons ». Très fort. Devant les autres.
+cf Personne ne sait, pour la menthe. On me dit encore « ça m'a fait un bien fou ». Vous êtes un coffre, sire. Un coffre à pharmacie.
+sr Un secret ? Dites. J'en ai plein les tiroirs. Classés par ordre alphabétique. Le vôtre ira à la lettre R. Comme « rien dit ».
+ni Ce n'était pas vous. Bon. Je vous crois. Vous n'avez pas rougi. Ou alors c'est dessous, et je ne vois pas.
+av Vous l'avouez. C'est bien. Ça soulage. C'est le seul calmant que je ne peux pas vendre.
+fl « Votre officine sent meilleur que mes jardins. » > C'est l'eucalyptus. Et un peu la menthe. Et beaucoup le désinfectant. Mais je prends le compliment. Sans ordonnance.
+tq « Avez-vous un remède contre cinq siècles de retard ? » > Oui. Un réveil. Mais il fallait le prendre avant. Maintenant, je n'ai que des pastilles. Et de la patience.
+d Au revoir. Couvrez-vous. Même le fer s'enrhume. / Allez. Et buvez de l'eau. Tout le monde oublie l'eau. / Topette, sire. Trois fois par jour, après les repas.
+o aminata Bonne nuit, Aminata ? Je ne vends toujours pas de café. / Longue, Apolline. Je sais. Deux sucres.
+o georgette Les ordonnances du troisième, madame Cabas ? / Et celles du quatrième. Il tousse, celui du quatrième. J'ai déjà noté.
+o ursule Vous voyez quoi, aujourd'hui, madame Ursule ? / Vous avez eu une angine. En mars. Je le vois très nettement.
+
+@coiffeuse | Maryvonne Miseenplis | Maryvonne | la coiffeuse au peigne dans le chignon | F
+voix F5+F5+F2 0.94 1.04
+poste metier coiffeur beaurepaire
+heures jour
+traits bavard 9 rancune 3 coeur 7 mefiance 3 humour 7
+aime gazette bouquet cafe echarpe
+deteste casquette bob casquette_second
+bio Coiffeuse. Parle pendant toute la coupe, et ne se souvient de rien après. Ses clientes lui disent tout. C'est le coffre le plus bavard de la ville.
+lien mireille 8 la dame aux bigoudis, sa cliente du jeudi, dont la mise en plis est en cours depuis douze ans
+lien barbier -3 le barbier, qui coupe, quand elle coiffe, et qui ne voit pas la différence
+lien merciere 5 la mercière, à qui elle prend ses épingles, et qui lui rend ses potins
+1 Oh là là. Ne dites rien. C'est qui, qui vous a fait ça ? Ce casque. Il vous écrase tout le volume. Vous avez du volume, dessous ?
+? Je vous mets quoi sur le carnet ? Roi, comédien, ou « passage sans rendez-vous » ?
+- roi +1 « Roi. On me coiffait d'une couronne, c'était vite fait. » > Une couronne ! C'est le pire. Ça aplatit le dessus, ça fait rebiquer les côtés. Vous avez dû souffrir. Personne n'en parle.
+- acteur +1 « Comédien. La perruque fait la moitié du rôle. » > La moitié ! Enfin quelqu'un qui le dit. Sans coiffure, un prince, c'est un monsieur qui hésite. Tout est là.
+- perdu +2 « Sans rendez-vous. Et sans personne qui m'attende. » > Sans personne. Alors je vous note à quatre heures. Tous les jours. Vous ne viendrez pas, mais vous serez attendu quelque part.
+n Maryvonne Miseenplis. Coiffeuse. Trente-cinq ans de salon. J'ai coiffé trois mariages de la même dame. Le même chignon. Ça lui portait bonheur, au début.
+r roi Votre couronne qui aplatit. Il vous faudrait un dégradé. Du mouvement sur la nuque. Ça ne se verra pas sous le casque. Mais vous, vous le saurez.
+r acteur Votre perruque qui fait la moitié du rôle. J'ai vu une pièce, depuis. Je n'ai regardé que les cheveux. C'était très mal joué. Surtout la frange.
+r perdu Votre rendez-vous de quatre heures. Vous n'êtes pas venu. J'ai attendu un peu. J'ai balayé. C'était bien quand même. On remet ça demain.
+b Bonjour ! Je suis à vous dans deux petites heures. / Ah, vous ! Vous avez vu votre nuque ? Non. Personne ne voit sa nuque. C'est pour ça qu'on m'a inventée. / Bonjour, bonjour. Je parle, je parle. Qu'est-ce que je disais ? Peu importe. Bonjour.
+a Sire ! Vous avez changé quelque chose. Non ? Rien ? Alors c'est moi. Je vous vois mieux. C'est l'amitié, ça dégage le front. / Mon ami ! Venez essayer le fauteuil. Il monte, il descend. Appuyez sur la pédale. Voilà. Vous êtes un enfant. C'est offert.
+x Vous. Je ne vous dis rien. Trente-cinq ans que je parle, et pour vous, rien. Mesurez l'exploit.
+e Vos clientes vous racontent tout ? > Tout. Sous le casque, on n'entend plus rien. Alors elles crient. Elles me crient leurs secrets. Tout le salon en profite. / Personne ne répète. Ce qui se dit sous le casque reste sous le casque. Et puis, on n'a pas tout compris. Ça souffle fort. # Ses clientes lui crient leurs secrets sous le casque
+e Et vous retenez tout cela ? > Rien. C'est mon don. Je parle, j'écoute, je coupe, et quand la dame s'en va, tout part avec les cheveux. Je balaie. C'est fini. / Mireille en est malade. Elle vient le jeudi, exprès. Elle dit : « Alors ? » Je dis : « Alors quoi ? » Elle repart avec ses bigoudis. # Oublie tout ce qu'on lui confie dès que la coupe est finie
+e Quelle coupe vous demande-t-on le plus ? > « Comme d'habitude, mais différent. » Dix fois par jour. Personne ne sait ce que ça veut dire. Moi si. / Ça veut dire : « Ne changez rien, mais que mon mari le remarque. » C'est impossible. Je le fais très bien. # Réussit chaque jour la coupe « comme d'habitude, mais différent »
+e! Et vous, qui vous coiffe ? > … Chut. Une dame, à Saumur. Le premier lundi du mois. J'y vais en car, avec un foulard. J'ai donné un faux nom. « Madame Raie. » / Je ne peux pas me coiffer moi-même. Je me connais. Je parle trop. Je me raterais. Et ici, elles me connaissent toutes. # Se fait coiffer en secret à Saumur, sous un faux nom, le premier lundi du mois. ~ va se faire coiffer en cachette à Saumur, sous le nom de Madame Raie.
+?2 Une question de métier, sire. Il vaut mieux une belle coiffure qui ne tient pas, ou une vilaine qui tient ?
+- belle +2 « La belle. Une heure de grâce vaut un an de chignon. » > Une heure de grâce ! Je vais le faire broder au-dessus des bacs. Les mariées comprendront. À minuit, il n'y a plus rien. Mais les photos sont faites.
+- tient +1 « Celle qui tient. Un règne, c'est d'abord durer. » > Durer. Vous parlez comme la laque. C'est honnête, la laque. Ça n'embellit rien, mais ça ne lâche personne. J'ai des clientes qui lui doivent tout.
+- nue +1 « Ni l'une ni l'autre. La tête nue, au vent. » > Au vent ! Vous voulez ma ruine. Le vent, c'est mon concurrent. Il coiffe gratis, et il coiffe mal. Mais je reconnais qu'il a du monde.
+r belle Votre heure de grâce. Je l'ai dit à une mariée. Elle a pleuré. Le maquillage a coulé. On a tout refait. Vous me coûtez cher, mais c'était beau.
+r tient Durer, vous disiez. J'ai une cliente dont la mise en plis tient depuis Pâques. Elle dort assise. Je l'admire. Je ne l'envie pas.
+r nue La tête au vent. J'ai essayé, dimanche. Sur le pont. Sans foulard. J'ai tenu une minute. C'était affreux. C'était très bien.
+v mireille Mireille. Ses bigoudis, c'est moi. Il y a douze ans. Elle devait repasser pour le coup de peigne. Elle a eu peur de rater une nouvelle. Elle court encore.
+v barbier Sacha, le barbier. Il dit qu'on fait le même métier. Non. Lui, il enlève. Moi, je construis. C'est la différence entre un bûcheron et un jardinier.
+s mireille C'est Mireille. Elle me l'a dit jeudi. Je l'avais oublié à midi. Elle me l'a redit. Elle a de la patience, pour quelqu'un qui n'attend jamais.
+s merciere C'est Armelle, la mercière. Elle me l'a glissé avec les épingles. Chez elle, tout est piqué quelque part. Même les nouvelles.
+f deguisement Vous vous déguisez. Avec des postiches ! Montrez. … Qui vous a posé ça ? C'est de travers. Je ne peux pas vous laisser sortir ainsi.
+f theatre Vous avez joué au Grand Théâtre. J'y étais. Votre casque brillait. On aurait dit une permanente réussie. J'ai applaudi le casque.
+f soiree On vous invite à dîner, il paraît. Et vous y allez sans un coup de peigne ? Les gens sont polis. Ils ne disent rien. Mais ils voient.
+f vol On dit que vous prenez des choses. Chez moi, il n'y a que des cheveux par terre. Servez-vous. Certains en font des perruques. Je ne cite personne.
+f malaise Vous êtes tombé dans la rue. À jeun ? Il ne faut jamais sortir à jeun. Ni décoiffé. On ne sait pas sur qui on tombe.
+f bavard On dit que vous parlez beaucoup. Vous ? Mon pauvre ami. Vous êtes un amateur. Restez, je vous montre. Vous avez la journée ?
+g+ Pour moi ? Oh. On me donne des pourboires, des dragées, des nouvelles. Mais un cadeau choisi, non. Celui-là, je ne l'oublierai pas. Lui, non.
+g= Merci. Je le pose devant le miroir. Comme ça, il y en a deux. C'est l'avantage du métier.
+g- Ça ? Non. Ça n'ira avec rien. Ni avec le salon, ni avec moi, ni avec la saison.
+gm Votre cadeau est devant le grand miroir. Les clientes demandent d'où il vient. Je dis : « D'un monsieur. » Elles n'écoutent plus la suite.
+t Vous m'avez raconté des histoires. On m'en raconte toute la journée, je les oublie toutes. La vôtre est restée. C'est mauvais signe.
+p Bon. On efface. Un bon shampooing, et ça repart. C'est fou ce qu'on peut rattraper avec de l'eau tiède.
+h barbe Une barbe ! Elle n'est pas à vous. Je le vois à la racine. Il n'y a pas de racine. C'est le barbier, ça. Il vend du poil au mètre.
+h couronne_fleurs Des fleurs dans les cheveux. Sur le casque. Enfin. C'est l'intention qui compte. Vous avez l'air d'une mariée qui part à la guerre.
+m pluie Il pleut. Tout ce que j'ai fait ce matin retombe dans la rue. Quarante minutes de brushing. Deux minutes de trottoir. C'est mon drame.
+m soir Le soir, je balaie. Il y a de tout, par terre. Du blond, du gris, du roux. Toute la ville, mélangée. C'est le seul endroit où ils s'entendent.
+z cache Le Guet ? Sous le casque. Vite. Prenez un magazine. Personne ne regarde une dame sous un casque. C'est sacré. Ils sont passés deux fois.
+z2 Encore eux ? Sous le casque. Avec des bigoudis, cette fois. Sur l'armure, ça ne tient pas. Peu importe. De loin, vous êtes Madame Potin.
+c mireille Dites à Mireille que ses bigoudis ont douze ans jeudi. Je les lui enlève. C'est la maison qui offre. = « Vos bigoudis ont douze ans jeudi. Maryvonne offre de les enlever. » > Les enlever ? Jamais. Et s'il se passe quelque chose pendant que j'ai la tête sous l'eau ? Ils sont très bien où ils sont. / Dites-lui que je viens quand même. Pour le gâteau. Et qu'elle tâche de se rappeler ce que je lui ai dit en mars. < Mars ? Elle m'a dit quelque chose, en mars ? … C'est parti avec le balai. Tant pis. Elle vient pour le gâteau. C'est l'essentiel.
+w Vous dites blanc ici, et noir à côté. En coiffure, ça s'appelle un balayage raté. Ça se voit de loin, et ça met six mois à partir.
+tr Tout le monde sait, pour Saumur. Mes clientes me regardent la raie. « C'est bien fait. Qui c'est ? » Je vais devoir aller jusqu'à Tours.
+cf Personne ne sait, pour mon lundi. On croit que je vais voir ma sœur. Je n'ai pas de sœur. Vous êtes une tombe, sire. Une tombe bien coiffée.
+sr Un secret ? Dites vite. Dans une heure, je l'aurai oublié. C'est la meilleure cachette de la ville. Même moi, je ne peux pas le retrouver.
+ni Ce n'était pas vous. Bon. Je vous crois. De toute façon, demain, j'aurai oublié que je vous ai soupçonné.
+av Vous l'avouez. C'est bien. Ça dégage. C'est comme une frange qu'on coupe enfin. On voit les yeux.
+fl « Vous rendez les gens plus beaux qu'ils ne sont venus. » > Ils repartent surtout plus légers. Je leur enlève trois grammes de cheveux, et tout ce qu'ils avaient sur le cœur.
+tq « Et sous mon casque, que feriez-vous ? » > C'est le suspense. Cinq siècles sans un coup de ciseaux. Soit vous êtes chauve, soit c'est ma plus grande coupe. Ne l'enlevez pas. Je veux rêver.
+d Au revoir ! Et ne dormez pas dessus. / Allez. Je vous ai dit une chose importante, tout à l'heure. Je ne sais plus quoi. Gardez-la. / Topette ! Attention au vent, en sortant. Il vous attend.
+o mireille Rien de neuf, Mireille. Elles ont dit des choses, ce matin. C'est parti avec le balai. / Douze clientes, Maryvonne ! Douze !
+o barbier Vous rasez, monsieur Sacha. Moi, j'élève. / On fait le même métier, madame Miseenplis. Vous avez juste plus de bigoudis.
+o merciere Armelle ! Mes épingles. Et c'était quoi, ta nouvelle d'hier ? / Je te l'ai dite hier, Maryvonne ! Tu l'as sue hier.
+
+@quincaillier | Aristide Cheville | Aristide | le quincaillier à la blouse grise | H
+voix M4+M4+M1 1.08 0.92
+poste metier quincaillerie theatre
+heures jour
+traits bavard 5 rancune 4 coeur 6 mefiance 5 humour 6
+aime livre cafe pain pomme
+deteste chips canette conserve_air
+bio Quincaillier. Quatre mille tiroirs, tous étiquetés à la main. A tout, à l'unité. Ne vend rien à qui ne sait pas dire le nom de la chose.
+lien tonio 6 le maçon, le seul client qui demande les choses par leur nom
+lien jeanne 5 la garagiste, qui lui décrit un bruit, et repart avec la pièce
+lien bebert 3 le chef de chantier, qui lui commande tout en double, et perd tout en triple
+1 Bonjour. Vous cherchez quoi ? Non. Ne dites pas « un truc ». Ici, il n'y a pas de truc. Il y a quatre mille tiroirs, et chaque chose a un nom.
+? Et vous, votre nom ? Enfin. Votre genre. Roi, comédien, ou « pièce détachée » ?
+- roi +1 « Roi. René. C'est le nom de la chose. » > Le nom de la chose. Voilà un client qui sait parler. Roi, modèle ancien, finition acier. Je ne l'ai pas en stock. Mais je sais où le ranger.
+- acteur +1 « Comédien. Un homme qui sert à tout. » > Qui sert à tout. Comme une pince multiprise. C'est pratique, et ça ne remplace jamais le bon outil. Sans vous offenser. J'en vends beaucoup.
+- perdu +2 « Pièce détachée. Je ne sais plus de quoi. » > De quoi, c'est toute la question. J'ai un tiroir pour ça. « Divers, origine inconnue. » C'est mon préféré. Il y a des merveilles.
+n Aristide Cheville. Quincaillier, comme mon père, et le sien. La blouse est de mon père. Les tiroirs, de mon grand-père. Moi, j'ai apporté les étiquettes.
+r roi Roi, modèle ancien. J'ai regardé vos rivets. Tête ronde, posés à chaud. On n'en fait plus. Si vous en perdez un, je ne peux rien pour vous. Ne perdez rien.
+r acteur Ma pince multiprise. Ne le prenez pas mal. J'en ai une dans la poche, moi aussi. Depuis trente ans. C'est elle que je sors en premier.
+r perdu Ma pièce d'origine inconnue. J'ai cherché à quoi vous alliez. Rien de moderne. Vous êtes d'un montage qu'on a démonté. Gardez-vous. Ça peut resservir.
+b Bonjour. Dites-moi le nom, je vous dis le tiroir. / Ah, vous. Vous grincez moins. Quelqu'un vous a huilé ? Ce n'est pas la bonne huile. Ça se sent. / Bonjour. Doucement, la porte. Il y a une vis qui tient par habitude.
+a Sire. Tiroir deux mille quatre. J'y ai mis une étiquette : « Roi. » Il est vide. Mais vous avez votre tiroir. Tout le monde n'en a pas. / Mon ami. Tenez. Une goutte d'huile fine, pour le genou gauche. Non, c'est cadeau. On ne facture pas une goutte. Mon père se retournerait.
+x Vous. Je n'ai pas ce que vous cherchez. Je l'ai. Mais pas pour vous.
+e Vous avez vraiment de tout ? > Tout. La vis de six, la vis de huit, et la vis de sept, que personne ne fait plus. J'en ai onze. J'en vends une tous les quatre ans. / Ailleurs, on vend par boîtes de cent. Moi, je vends une vis. Une. Dans un sachet en papier. Avec un conseil. Le conseil est gratuit, la vis presque. # A onze vis de sept, que personne ne fabrique plus
+e Pourquoi exiger le nom des choses ? > Un monsieur a dit : « Je voudrais un machin pour le bidule. » J'ai dit : « Revenez quand vous saurez. » Il est revenu. Trois jours après. / Il a dit : « Un joint torique de douze. » Il avait les larmes aux yeux. Moi aussi. On ne ressort pas d'ici comme on est entré. # Renvoie chez eux ceux qui demandent « un machin pour le bidule »
+e D'où vous vient cette blouse ? > De mon père. Quarante ans sur son dos. Dans la poche, il y avait un crayon. Il y est toujours. Je ne le taille pas. Il est à la bonne taille. / Quand je ne sais pas, je touche le crayon. Et je sais. Ce n'est pas de la magie. C'est de la quincaillerie. # Porte la blouse grise de son père, avec son crayon dans la poche
+e! Y a-t-il un tiroir que vous n'ouvrez pas ? > … Le trois mille neuf cent douze. En haut, à gauche. Mon père disait : « Pas celui-là. » Il est mort sans dire pourquoi. / Je monte à l'échelle, des fois. Je mets la main sur la poignée. Je redescends. S'il est vide, je perds mon père une deuxième fois. # N'a jamais ouvert un tiroir de sa boutique : son père disait « pas celui-là ». ~ n'ose pas ouvrir le tiroir que son père lui interdisait, en haut à gauche.
+?2 Une question, puisque vous êtes d'époque. Quand une chose est cassée, il vaut mieux la réparer, ou la remplacer ?
+- reparer +2 « Réparer. Ce qui a servi mérite qu'on se penche. » > Qu'on se penche. Oui. Aujourd'hui, les gens ne se penchent plus. Ils jettent debout. Je vous serre la main. Attention, j'ai de la graisse.
+- remplacer +1 « Remplacer. J'ai trop rafistolé mon royaume. » > Trop rafistolé. Ça arrive. Il y a un moment où la colle tient plus de place que la chose. Mais ce moment vient tard. Plus tard qu'on ne croit.
+- garder +1 « Ni l'un ni l'autre. La garder cassée, et s'en souvenir. » > Cassée, dans un tiroir. J'en ai six cents comme ça. Des choses que les gens n'ont voulu ni réparer, ni jeter. Je les garde. Ils viennent les voir.
+r reparer « Qu'on se penche. » Je l'ai écrit au crayon, sur le comptoir. Un client a ramené sa cafetière au lieu d'en acheter une. Je n'ai rien gagné. C'est parfait.
+r remplacer Votre royaume rafistolé. J'y pense quand je vois les trottoirs. Ils rebouchent, ils rebouchent. Un jour, il faudra dire le nom de la chose. C'est un trou.
+r garder Mes six cents choses cassées. J'en ai une de plus. Une théière sans bec. La dame a dit : « Elle ne verse plus, mais elle écoute. » Tiroir neuf cent quatre.
+v tonio Tonio, le maçon. Il entre, il dit : « Cheville de huit, à expansion, douze. » Pas bonjour. Pas merci. C'est le plus beau bonjour de ma journée.
+v jeanne Jeanne, la garagiste. Elle me décrit un bruit, je lui sors la pièce. « Ça fait tac-tac-pfff. » Tiroir huit cent onze. On ne s'est jamais trompés.
+s tonio C'est Tonio. Il l'a dit en comptant ses chevilles. Il ne parle que quand il compte. Il faut tendre l'oreille entre sept et huit.
+s bebert C'est le chef de chantier. Il l'a crié depuis la porte. Il n'entre jamais, il a les bottes pleines. Je l'en remercie.
+f vol On dit que vous prenez sans payer. Pas ici. Ici, tout est compté. Quatre mille tiroirs, et je sais ce qu'il y a dans chacun. Sauf un.
+f voiture On dit que vous ouvrez les voitures. Avec quoi ? Non. Ne me dites pas. Si c'est un de mes outils, je ne veux pas le savoir.
+f squat Vous occupez une maison aux planches. Elles tiennent avec quoi ? Des clous de soixante-dix ? C'est du travail de la ville. Ça fend le bois.
+f grimpe Vous grimpez aux murs. En armure. Avec quelles fixations ? Aucune ? Monsieur. Vous êtes une faute professionnelle qui marche.
+f chute Vous êtes tombé. Rien de faussé ? Marchez un peu. … Le genou gauche a du jeu. Ce n'est pas la chute. C'est l'âge. Je n'ai rien contre l'âge. J'ai cherché.
+f cadeau Vous faites des cadeaux. C'est bien. Moi, j'offre le sachet en papier. Les gens le gardent. Il y a mon écriture dessus.
+g+ Pour moi ? Un instant. Je cherche où le ranger. … Non. Celui-là reste sur le comptoir. C'est la première chose sans tiroir depuis mon grand-père.
+g= Merci. Tiroir deux mille quatre. Le vôtre. Il n'est plus vide.
+g- Ça ? Je n'ai pas de tiroir pour ça. Et croyez-moi, j'ai un tiroir pour tout.
+gm Votre cadeau est sur le comptoir. Sans étiquette. Un client a demandé le prix. J'ai dit : « Ça n'a pas de nom. » Il a compris que c'était cher.
+t Vous m'avez donné un faux nom pour une vraie chose. Ou l'inverse. Ici, c'est le seul péché. Pour les autres, j'ai des tiroirs.
+p Bon. On resserre, et on n'en parle plus. Un quart de tour. Pas plus. Sinon on abîme le filetage, et là, c'est fini.
+h cabas Un cabas. Solide. Anses cousues, pas collées. C'est moi qui vous l'ai vendu ? Non ? Alors quelqu'un d'autre travaille bien. Ça me rassure.
+h casquette_second Votre casquette est à l'envers. C'est un défaut de montage, ou c'est voulu ? … Voulu. Bien. Je ne comprends pas. Mais c'est assumé.
+m pluie Il pleut. Les gens vont venir pour des joints. Ils diront « le truc qui fuit ». Je vais passer une excellente journée.
+m matin Le matin, je remonte le rideau de fer. À la main. Il y a un moteur, depuis vingt ans. Je ne l'ai jamais branché. On ne nous a pas présentés.
+z cache Le Guet ? Derrière le comptoir. Il y a une trappe. La réserve. N'ouvrez aucun tiroir. Ne touchez à rien, en fait. Respirez peu.
+z2 Encore ? La trappe. Vous connaissez. Et rangez ce que vous avez déplacé la dernière fois. Le boulon de quatorze. Je l'ai vu tout de suite.
+c tonio Dites à Tonio que sa commande est prête. Chevilles de huit. Et que j'ai ajouté une chose. Il verra. = « Votre commande est prête. Il a ajouté une chose. Vous verrez. » > Une chose ? Aristide n'ajoute jamais rien. La dernière fois, c'était un crayon. Taillé. Je l'ai encore. Je n'ose pas m'en servir. / Dites-lui que le mur de la rue Toussaint tient avec ses chevilles. Il tiendra cent ans. Je le lui ai dit, au mur. < Cent ans. Il l'a dit au mur ? … Alors c'est vrai. Tonio ne ment pas aux murs. Je note. Tiroir des choses qui tiennent.
+w Vous dites deux noms pour la même pièce. Ça n'existe pas. Une pièce a un nom. Un homme aussi. Trouvez le vôtre, et revenez.
+tr Tout le monde sait, pour mon tiroir. Des gens montrent le haut, à gauche. « Et celui-là ? » Un enfant a proposé l'échelle. Je ferme plus tôt.
+cf Personne ne regarde en haut à gauche. Vous n'avez rien dit. Vous êtes une serrure à sept points, sire. Je m'y connais.
+sr Un secret ? Je le mets dans un tiroir. Sans étiquette. C'est le seul. Vous ne le retrouverez pas. Moi si.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous avez l'œil droit comme un fil à plomb.
+av Vous l'avouez. Bien. Une chose dite par son nom. C'est tout ce que je demande aux gens.
+fl « Votre boutique est mieux rangée que mon royaume. » > Ce n'est pas difficile, sire. Un royaume n'a pas d'étiquettes. C'est pour ça que ça finit mal. Mais merci.
+tq « Et pour un homme qui grince, qu'avez-vous ? » > De l'huile, pour le fer. Pour le reste, un tabouret, derrière le comptoir. On s'assoit, on ne dit rien, ça passe.
+d Au revoir. Doucement, la porte. La vis. / Allez. Et si ça casse, ne jetez rien. Ramenez-moi les morceaux. Tous. / Topette. C'est une petite bouteille, à l'origine. J'en ai. Tiroir six cent trois.
+o tonio Bonjour, Tonio. / Cheville de huit, à expansion, douze. … J'ai dit bonjour, Aristide. J'ai dit « douze ».
+o jeanne Alors, Jeanne ? Clac sec, ou clac mou ? / Clac triste, Aristide. Puis plus rien.
+o bebert Vous en avez pris deux cents lundi, monsieur Gravats. / Ils sont dans le trou, Aristide. On cherche lequel.
+
+@patissiere | Églantine Crémet | Églantine | la pâtissière aux joues farinées | F
+voix F1+F1+F3 1.02 1.06
+poste metier patissier statue
+heures jour
+traits bavard 6 rancune 3 coeur 8 mefiance 3 humour 7
+aime rillettes fromage chips friture
+deteste quernon glace limonade
+bio Pâtissière. Parle de ses gâteaux comme de personnes fragiles. Fait le crémet d'Anjou, et le pâté aux prunes, qui n'est pas un pâté.
+lien boulangere -2 la boulangère, qui fait du pain, ce qui est honorable, et des éclairs, ce qui l'est moins
+lien bruno 5 le cuisinier, qui lui prend ses ratés, et les sert en « déstructuré »
+lien louna 5 la petite aux mille pourquoi, qui colle son nez à la vitrine à la sortie de l'école
+1 Chut. Doucement. Il y a un soufflé au four. Il est très émotif. … Bonjour. Vous avez fait trembler le sol, avec vos pieds en fer. On verra bien.
+? Parlez bas, et dites-moi. Vous êtes roi, comédien, ou vous avez juste suivi l'odeur ?
+- roi +1 « Roi. Mes banquets comptaient douze services. » > Douze services. Et le dessert en dernier, quand plus personne n'a faim. C'est une injustice de cinq siècles. Chez moi, on commence par la fin.
+- acteur +1 « Comédien. Je ne vis que d'applaudissements. » > Ça ne nourrit pas. Tenez. Regardez ce chou. Ne le mangez pas. Regardez-le. Voilà. Ça, c'est se nourrir. Maintenant, mangez-le.
+- perdu +2 « J'ai suivi l'odeur. Elle seule m'a bien reçu. » > Elle seule. C'est le beurre. Il reçoit tout le monde. Il ne demande pas de papiers. Approchez. Vous êtes reçu.
+n Églantine Crémet. Pâtissière. Oui, Crémet, comme le crémet. Je n'ai pas eu le choix du métier. J'aurais pu tomber plus mal : mon cousin s'appelle Boudin.
+r roi Vos douze services. J'ai fait le compte. À douze, le dessert arrive vers minuit. Les gens dorment. C'est pour ça que vos pâtissiers sont morts inconnus.
+r acteur Votre chou. Vous l'avez regardé avant de le manger. Vous êtes le premier depuis mars. Les autres avalent. On dirait qu'ils ont peur qu'il s'en aille.
+r perdu Vous, que le beurre a bien reçu. J'en ai remis au four, ce matin, en pensant à vous. Rien dedans. Juste du beurre, qui chauffe. Pour la rue.
+b Bonjour. Doucement, les pieds. / Ah, vous. Le crémet de ce matin est très réussi. Il le sait. Il est insupportable. / Bonjour ! Ne respirez pas sur les meringues. Elles retiennent tout.
+a Sire ! J'ai raté une tarte. Elle est pour vous. Les ratés, je les donne à ceux que j'aime. Les réussis, je les vends. C'est mon classement. / Mon ami ! Goûtez. Ne me dites rien. Faites juste la tête. … Voilà. C'est la tête que je voulais. Je n'ai besoin de rien d'autre aujourd'hui.
+x Vous. Je vous sers. Mais je vous donne la part du bord. Celle qui a séché. Vous saurez pourquoi.
+e Qu'est-ce donc, un crémet d'Anjou ? > De la crème fouettée, des blancs en neige, et rien. Un nuage qu'on a réussi à mettre dans un pot. Ça ne voyage pas. Ça ne se garde pas. / Il faut le manger là, devant moi. Les gens de Paris demandent si on peut l'emporter. Non. On vient à lui. C'est le dernier roi d'Anjou. Pardon. # Fait le crémet d'Anjou, un nuage qui ne voyage pas
+e Et ce pâté qui n'en est pas un ? > Le pâté aux prunes. Une tourte, pleine de reines-claudes. On l'appelle pâté. Les touristes le mangent en entrée, avec des cornichons. Je les laisse faire. / On ne le fait que l'été, normalement. Moi, toute l'année. J'ai des bocaux. Deux mille. La cave est pleine. Mon mari dort au garage. # Fait le pâté aux prunes toute l'année, grâce à deux mille bocaux
+e Vous pesez tout au gramme près ? > Je ne pèse rien. Jamais. La balance est là pour les contrôles. Je fais à l'œil, et à l'oreille. Une pâte, ça fait un bruit quand c'est prêt. / Ma mère disait : « Quand ça fait floc, tu arrêtes. » J'ai mis vingt ans à entendre le floc. Maintenant, je n'entends que ça. # Ne pèse jamais rien : elle attend que la pâte fasse « floc »
+e! Et vous, quel est votre gâteau préféré ? > … Aucun. Voilà. Je n'aime pas le sucre. Je n'ai jamais aimé. Je goûte du bout de la langue, pour le métier, et c'est tout. / Derrière le comptoir, il y a un bocal. Des cornichons. J'en mange quarante par jour. Si mes clients savaient. Une pâtissière qui sent le vinaigre. # N'aime pas le sucre : mange des cornichons en cachette derrière son comptoir. ~ déteste le sucre, et croque des cornichons en cachette derrière le comptoir.
+?2 Dites-moi, sire, vous qui avez tout goûté. Un gâteau, il faut qu'il soit beau, ou qu'il soit bon ?
+- bon +1 « Bon. Le beau se mange des yeux, et laisse le ventre vide. » > Vous parlez comme un boulanger. C'est honorable. Mais un gâteau qui n'est que bon, c'est du pain qui a eu de la chance.
+- beau +1 « Beau. J'ai aimé des choses pour leur seule figure. » > Moi aussi. J'ai un fraisier, là, je ne le vends pas. Il est trop bien. Il est en vitrine depuis mardi. Il commence à le savoir.
+- court +2 « Qu'il dure peu. Ce qui est bon s'en va vite. » > Vous êtes pâtissier, sire. Sans le savoir. C'est tout le métier. Six heures de travail pour une chose qui tient quatre minutes. Et on recommence.
+r bon Mon pain qui a eu de la chance. Je l'ai redit à la boulangère, en disant que c'était de vous. Elle vous en veut. Désolée.
+r beau Mon fraisier trop beau. Il est toujours en vitrine. Il a tourné. Je ne peux plus le vendre. Je ne peux pas le jeter. On est mariés, maintenant.
+r court « Ce qui est bon s'en va vite. » Je l'ai écrit sur l'ardoise. Les gens achètent deux crémets, depuis. Un pour maintenant. Un pour être triste après.
+v boulangere Madame Fouace. Elle fait du pain. Très bien. Et le dimanche, des éclairs. Avec ses mains de boulangère. On dirait des baguettes qui ont eu un accident.
+v bruno Bruno, le cuisinier. Il prend mes ratés. La tarte effondrée, il l'appelle « tarte déstructurée ». Il la vend le triple. Je devrais rater plus souvent.
+s bruno C'est Bruno. Il me l'a dit en choisissant ses ratés. Il parle beaucoup quand il ne cuisine pas. C'est-à-dire tout le temps.
+s louna C'est la petite Louna. Elle me l'a dit à travers la vitrine. J'ai lu sur ses lèvres. Elle a aussi demandé pourquoi les éclairs s'appellent des éclairs.
+f malaise Vous êtes tombé de faim ? Devant une pâtisserie ? Non. Pas devant la mienne. Dites-moi que c'était devant celle de la boulangère.
+f poubelle Vous fouillez les poubelles. Pas la mienne, j'espère. Il n'y a rien. Mes ratés, je les donne. Ce qui reste, même les pigeons le rendent.
+f cadeau Vous faites des cadeaux. Vous êtes comme le beurre. Vous ne comptez pas. Méfiez-vous. Le beurre finit toujours par manquer.
+f soiree On vous invite à dîner ! Vous apportez le dessert, j'espère. Non ? Les mains vides ? En armure, on ne voit même pas que vous êtes gêné.
+f impot Vous levez l'impôt dans la rue. Sur les gâteaux aussi ? La gabelle, c'était sur le sel. Heureusement, personne n'a pensé au sucre. Chut.
+f theatre Vous avez joué au Grand Théâtre. À l'entracte, on vend mes sablés. Les gens les mangent pendant la pièce. Ça craque. Vous avez dû m'entendre.
+g+ Pour moi ? Et ce n'est pas sucré. Oh. Comment vous avez su ? Vous ne savez pas. Ne cherchez pas. Merci. Je le mange ce soir. Derrière.
+g= Merci. Je le mets à côté de la caisse. Loin du four. Les cadeaux, ça ne supporte pas la chaleur.
+g- Ah. C'est sucré, ça. C'est gentil. Je le mettrai en vitrine. Pour les autres.
+gm Votre cadeau est dans l'arrière-boutique. Près du bocal. C'est là que je mets ce qui est à moi. Le reste, c'est aux clients.
+t Vous m'avez menti. Moi, je dis à mes gâteaux quand ils sont ratés. En face. C'est la moindre des choses. On me doit pareil.
+p Bon. On fait une autre fournée. La première est toujours pour rien. Ma mère la donnait aux poules.
+h couronne_galette Une couronne de galette ! En carton doré. C'est de chez la boulangère. Je reconnais le carton. Il est plus fin que sa pâte.
+h cabas Un cabas. Vous faites vos courses. Ne posez rien sur un crémet. Jamais. On le porte devant soi, à deux mains, comme un nouveau-né.
+m matin Le matin, à quatre heures, je suis seule avec le four. C'est le seul qui me comprenne. Il a ses humeurs. Moi aussi. On ne se dit rien.
+m soleil Il fait chaud. Les crèmes souffrent. J'ai mis les religieuses à l'ombre. Elles sont très dignes. Mais ça ne durera pas.
+z manger:cremet Tenez. Un crémet. Mangez-le là. Devant moi. Ne courez pas avec. … Voilà. Vous avez fermé les yeux. C'est le plus beau paiement.
+z2 Encore un crémet. Le dernier du plateau. Il vous attendait. Il a refusé trois clients. Enfin. C'est moi qui ai refusé pour lui.
+c bruno Dites à Bruno que j'ai raté un opéra. Bien raté. Qu'il vienne avant midi, ou je le donne aux pigeons. = « Elle a raté un opéra. Venez avant midi, ou il part aux pigeons. » > Un opéra raté ! C'est mon dessert de samedi. « Opéra en ruines, souvenir d'Italie. » Je le vends vingt euros la part. / Dites-lui que j'arrive. Et que je lui apporte ce qu'elle sait. Dans un bocal. Elle comprendra. < Un bocal. … Il sait. Bien sûr qu'il sait. Il a du nez. C'est son métier. Dites-lui : « Les gros, au vinaigre doux. »
+w Vous dites une chose, puis l'autre. C'est comme ouvrir le four pendant la cuisson. Tout retombe. Et ça ne se rattrape jamais.
+tr Tout le monde sait, pour les cornichons. Un client m'en a offert un bocal. Devant les autres. Ils ont ri. J'ai dit merci. Ils étaient bons.
+cf Personne ne sait. On me dit encore : « Vous devez vous régaler. » Je souris. Je sens le vinaigre, et vous n'avez rien dit. Merci, sire.
+sr Un secret ? Dites. Tout bas. Pas à cause des gens. À cause du soufflé.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous avez l'air d'une pâte qui a bien reposé. Ça ne trompe pas.
+av Vous l'avouez. Tout de suite. À chaud. C'est comme démouler : il ne faut pas attendre.
+fl « Votre vitrine vaut mieux que mes tapisseries. » > Vos tapisseries ont cinq siècles, sire. Ma vitrine a quatre heures. Mais c'est gentil. Et c'est vrai qu'on ne mange pas l'Apocalypse.
+tq « Me vendriez-vous un gâteau qui dure ? » > Ça existe. Ça s'appelle un biscuit. C'est sec, c'est triste, c'est fait pour les marins. Allez voir ailleurs. Avec tout mon respect.
+d Au revoir. Doucement, en partant. Le soufflé. / Allez. Et mangez-le aujourd'hui. Demain, ce sera un souvenir. / Topette, sire. Portez-le à plat. À plat !
+o boulangere Vos éclairs du dimanche, madame Fouace. Ils sont courageux. / Vos crémets aussi, madame Crémet. Ils ne tiennent pas debout.
+o bruno Elle est effondrée, celle-là, Bruno. Tu la vends combien ? / « Déstructurée », Églantine. Et tu ne veux pas le savoir.
+o louna Tiens, Louna. Prends un raté. / Merci ! Pourquoi les religieuses, elles ont un chapeau ?
+
+@crepiere | Soizic Bilig | Soizic | la crêpière à la coiffe de travers | F
+voix F2+F2+F5 0.96 0.94
+poste metier creperie gare
+heures jour
+traits bavard 7 rancune 5 coeur 7 mefiance 3 humour 8
+aime friture pomme fromage bob
+deteste glace chips onigiri
+bio Crêpière. Bretonne, et le dit toutes les trois phrases. Tient que l'Anjou est « presque la Bretagne », et que le beurre doux est une erreur judiciaire.
+lien gwenn 6 la batelière, qui porte un prénom breton, et refuse de l'avouer
+lien kebabier 5 le roi du kebab, son voisin de la gare, avec qui elle a inventé une chose dont ils ne parlent pas
+lien hector 3 le vieux marin, qui commande une complète, et un mouchoir
+1 Demat ! Ça veut dire bonjour. En breton. Je suis bretonne. Vous l'aviez vu à la coiffe. Elle est de travers, c'est le vent. Il n'y a pas de vent.
+? Et vous, vous êtes d'où ? Roi d'ici, comédien de passage, ou pas d'ici du tout ?
+- roi +1 « Roi d'ici. Duc d'Anjou, comte de Provence. » > Duc d'Anjou. Pas de Bretagne. Dommage. Vous étiez à quarante lieues de la gloire. Mais vous avez une bonne tête. Je vous sers quand même.
+- acteur +1 « Comédien. Je suis de partout où l'on m'écoute. » > De partout. Donc de nulle part. Chez nous, on dit : « Qui n'a pas de clocher mange froid. » Je viens de l'inventer. Mais ça sonne breton.
+- perdu +2 « Pas d'ici. Ni d'ailleurs. Je cherche encore. » > Vous cherchez. Alors vous êtes breton. On est tous partis de quelque part pour arriver ailleurs. Je vous fais une complète. C'est un pays, une complète.
+n Soizic Bilig. Crêpière. Le bilig, c'est la plaque où ça cuit. Chez nous, on porte le nom de l'outil. Et Soizic, c'est Françoise. En mieux.
+r roi Mon duc d'Anjou. J'ai vérifié. Votre sœur Yolande a épousé un Breton. Vous êtes de la famille, par alliance. Je vous fais le prix cousin.
+r acteur Mon homme de nulle part. Mon proverbe du clocher, un client l'a noté. Il écrit un livre sur la Bretagne. C'est comme ça que naissent les traditions.
+r perdu Vous cherchez toujours. Moi aussi, j'ai cherché. Un jour, on trouve une plaque chaude, et on reste. Ce n'est pas un pays. Mais ça en a l'odeur.
+b Demat ! / Ah, le chevalier. Une complète ? Œuf, jambon, fromage. Et du beurre. Le beurre n'est pas dans le nom. Il est dans tout. / Bonjour ! Ne dites pas « galette » pour une crêpe. Ni l'inverse. Dans le doute, montrez du doigt.
+a Sire ! Kenavo. Non. Ça, c'est au revoir. Je confonds toujours. Venez. La première crêpe est ratée, c'est la tradition. Elle est pour vous. / Mon ami ! Goûtez mon beurre. À la cuiller. Comme ça. Voilà. Vous êtes naturalisé.
+x Vous. Je vous sers. Au beurre doux. Vous sentirez la différence. C'est la pire chose que je sache faire.
+e Angers, est-ce donc la Bretagne ? > Presque. C'est à une heure. Une heure et demie. C'était pareil, à une époque. Ou presque. Les ducs se connaissaient. / Regardez l'ardoise, sur les toits. C'est breton, l'ardoise. … C'est d'ici ? De Trélazé ? Bon. Alors c'est la Bretagne qui est angevine. Ça marche aussi. # Soutient qu'Angers, c'est presque la Bretagne
+e Crêpe ou galette, quelle différence ? > La galette, c'est le blé noir. Salé. La crêpe, c'est le froment. Sucré. Celui qui confond, je le sers quand même. Mais je soupire. / Un monsieur a demandé une « galette sucrée ». J'ai éteint la plaque. J'ai fait le tour du pâté de maisons. Quand je suis revenue, il avait compris. # Éteint sa plaque quand on lui demande une galette sucrée
+e Et ce beurre, pourquoi salé ? > Parce que le doux, c'est du beurre qui n'a rien à dire. Le sel, c'est la conversation. Vous mettriez un roi sans couronne ? / Les Angevins demandent du doux. Je ne juge pas. Je glisse du salé quand même. Ils disent : « C'est meilleur ici. » Ils ne savent pas pourquoi. # Glisse du beurre salé dans les crêpes de ceux qui demandent du doux
+e! De quel coin de Bretagne êtes-vous ? > … De Cholet. Voilà. Je m'appelle Sylvie. Je n'ai vu la mer qu'une fois. Aux Sables-d'Olonne. Il pleuvait. On est rentrés. / J'ai lu un livre sur la Bretagne, à quinze ans. J'ai su que c'était chez moi. On ne choisit pas où on naît. Mais après, on a le droit de corriger. # N'est pas bretonne : née à Cholet, elle s'appelle Sylvie, et n'a jamais vu la Bretagne. ~ est née à Cholet, s'appelle Sylvie, et n'a jamais mis les pieds en Bretagne.
+?2 Dites-moi, vous qui venez de loin. On est d'où on naît, ou d'où on choisit ?
+- choisit +2 « D'où l'on choisit. J'ai aimé la Provence plus que mon berceau. » > La Provence ! Vous aussi, vous avez corrigé. Je le savais. On se reconnaît. Vous avez la tête de quelqu'un qui a choisi son soleil.
+- nait +1 « D'où l'on naît. Le sang ne se discute pas. » > Le sang. Oui. Bien sûr. … Vous êtes sûr ? Bon. Je vous sers quand même. Mais vous m'avez fait de la peine, et vous ne savez pas pourquoi.
+- table +1 « D'où l'on mange le mieux. » > Alors vous êtes d'ici. De cette plaque. C'est le plus petit pays du monde. Soixante centimètres. Mais la frontière est chaude.
+r choisit Votre Provence choisie. J'y pense en tournant la pâte. Vous, c'était le soleil. Moi, c'est le crachin. Chacun corrige dans son sens.
+r nait « Le sang ne se discute pas. » J'y ai pensé toute la nuit. Et j'ai trouvé. Le beurre non plus ne se discute pas. Et le mien est breton. Donc.
+r table Mon pays de soixante centimètres. Je lui ai fait un drapeau. Un torchon, sur un manche à balai. Noir et blanc. Enfin. Gris et beurre.
+v gwenn Gwenn. Ça veut dire « blanche », en breton. Elle dit qu'elle est de Loire. Avec un prénom pareil ! Je lui parle breton. Elle répond : « Quoi ? »
+v kebabier Mehmet. Mon voisin de la gare. Sa viande tourne, ma pâte s'étale. On s'est compris tout de suite. Un soir, on a essayé un mélange. On n'en parle pas.
+s gwenn C'est Gwenn. Elle l'a dit en amarrant. Elle parle peu. Chez nous, on a un proverbe sur ceux qui parlent peu. Je le cherche encore.
+s kebabier C'est Mehmet. Il me l'a crié entre deux clients. On se crie les nouvelles, d'une porte à l'autre. Ça évite de fermer.
+f malaise Vous êtes tombé de faim. À deux pas d'une crêperie. Vous l'avez fait exprès ? C'est une offense. Je la prends pour moi.
+f peche Vous pêchez dans la Maine. Chez nous, on pêche en mer. Avec des cirés. Et des chansons. Enfin. Il paraît. C'est ce qu'on m'a dit.
+f deguisement Vous vous déguisez. Moi, non. La coiffe, ce n'est pas un déguisement. C'est une identité. Ne me regardez pas comme ça.
+f papiers Vous cherchez vos papiers. Les miens sont rangés. Très bien rangés. On ne les regarde jamais. Ce qui compte, ce n'est pas le papier. C'est le cœur.
+f aumone Vous tendez la main. Chez nous, on ne laisse personne dehors. C'est ce que dit le livre. Page quarante. Tenez, approchez-vous de la plaque.
+f evasion Vous vous êtes évadé. Vous avez changé de vie d'un coup. Sans prévenir. … Je ne juge pas. Je serais mal placée. Je veux dire : bravo.
+g+ Pour moi ? Trugarez ! Ça veut dire merci. Je crois. C'est dans le livre, page douze. Enfin. Dans ma mémoire. De naissance.
+g= Merci. Je le mets sur l'étagère, avec le phare en plâtre, et le bol à mon prénom. Celui de Soizic.
+g- Ça ? Non. Ça ne se fait pas, chez nous. Je ne sais pas si ça se fait, chez nous. Mais chez moi, non.
+gm Votre cadeau est sur l'étagère, près du bol à prénom. Les clients demandent si c'est breton. Je dis oui. Tout ce qui est sur cette étagère est breton.
+t Vous m'avez menti. Sur qui vous êtes, sur ce que vous faites. Ça ne se fait pas. … Enfin. Si. Ça se fait. Mais pas à moi.
+p Bon. On retourne la crêpe. L'autre côté est toujours plus beau. C'est pour ça qu'on la plie.
+h bob Un bob de pêcheur ! C'est presque un chapeau de marin. Presque. Vous faites des efforts. Je le vois.
+h echarpe Une écharpe. Rayée ? Non. Dommage. Rayée bleu et blanc, la crêpe était offerte. C'est la loi de la maison.
+m pluie Il pleut. Enfin. On se croirait au pays. Les Angevins s'abritent. Moi, je sors la tête. C'est le seul jour où je n'ai rien à expliquer.
+m soleil Trop de soleil. Ce n'est pas un temps à crêpes. C'est un temps à salade. Je n'ai pas fait tout ce chemin pour de la salade.
+z manger:crepe Tenez. Une beurre-sucre. C'est la plus simple. C'est la seule qui ne ment pas. Mangez-la chaude, avec les doigts.
+z2 Encore une beurre-sucre. Vous y prenez goût. Dans un mois, vous direz « kenavo » sans réfléchir. Moi, c'est de naissance.
+c gwenn Dites à Gwenn qu'il me faut du sel. Du gros. Du vrai. Elle en a, sur son bateau. = « Soizic a besoin de gros sel. Du vrai. » > Du gros sel ? J'en ai. Je le prends au marché de Cholet. Il y a un monsieur. Il vend aussi des bols à prénoms. / Dites-lui que je passe demain. Et donnez-lui le bonjour de Cholet. Elle fera une tête. Vous me raconterez. < De Cholet ? Pourquoi de… Elle a dit ça en souriant ? … Elle ne sait rien. Elle achète son sel, c'est tout. C'est tout.
+w Vous dites une chose ici, une autre là-bas. Chez nous, on appelle ça « retourner sa crêpe ». C'est moi qui l'appelle comme ça. Depuis maintenant.
+tr Tout le monde sait, pour Cholet. On m'appelle Sylvie, dans la rue. En riant. J'ai gardé la coiffe. Je suis bretonne de Cholet. Ça existe, maintenant.
+cf Personne ne m'appelle Sylvie. Vous n'avez rien dit. Vous êtes un menhir, sire. On ne tire rien d'un menhir. C'est le plus beau compliment de chez nous.
+sr Un secret ? Dites. Je l'emporterai dans ma tombe. En Bretagne. Enfin. Pas loin.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous avez l'œil franc comme du cidre brut.
+av Vous l'avouez. Comme ça. Sans qu'on vous force. … C'est beau. Je ne sais pas comment vous faites.
+fl « Votre crêpe vaut un duché. » > Un duché ! Lequel ? Dites « Bretagne ». Dites-le. … Merci. Vous savez parler aux femmes de chez nous.
+tq « Chez vous, chez vous… C'est donc si grand, chez vous ? » > Immense. Ça va de la mer jusqu'à ma plaque. Avec un trou au milieu. C'est un pays qui se porte sur soi.
+d Kenavo ! Ça, c'est au revoir. J'en suis sûre. / Allez. Et pas de beurre doux en mon absence. / Topette ! Pardon. Kenavo. Ça m'a échappé. C'est l'accent d'ici qui déteint.
+o gwenn Demat, Gwenn ! Ça veut dire bonjour. En breton. / Je suis de Bouchemaine, Soizic.
+o kebabier Mehmet. Jeudi soir, ma galette, avec ta viande dedans. On n'en parle pas. / C'était très bon, Soizic. Je n'en parle pas.
+o hector Une complète, capitaine ? Vous pleurez ? / C'est le beurre, Soizic. Il sent le large.
+
+@kebabier | Mehmet Broche | Mehmet | le roi du kebab à la toque rouge | H
+voix M2+M2+M4 0.98 0.98
+poste metier kebab gare
+heures tout
+traits bavard 7 rancune 3 coeur 8 mefiance 3 humour 8
+aime tomate pomme fromage limonade
+deteste rillettes poulet_roti friture
+bio Tient le kebab de la gare. Se dit roi, lui aussi. Taille sa broche comme un sculpteur, et pose à chacun la seule question qui compte : salade, tomate, oignon ?
+lien crepiere 5 la crêpière, sa voisine de la gare, avec qui il a inventé une chose dont ils ne parlent pas
+lien karim 5 le livreur, à qui il interdit de livrer ses kebabs : un kebab ne voyage pas
+lien friturier -2 l'homme de la baraque à frites, avec qui il est en guerre froide, sur la frite
+lien morphee 4 le somnambule en pyjama, son client de minuit, qui commande, mange et paie en dormant
+1 Bienvenue, chef ! Ici, tout le monde est chef. Sauf moi. Moi, je suis roi. Le roi du kebab. C'est écrit sur la vitrine. Et vous, dans votre boîte ?
+? Sérieusement, chef. Vous êtes roi pour de vrai, comédien, ou client ?
+- roi +1 « Roi. De Naples, de Sicile et de Jérusalem. » > Trois royaumes ! Moi, j'ai douze mètres carrés. Mais je les tiens, chef. Les vôtres, vous les avez encore ? Non ? Alors bienvenue chez un collègue.
+- acteur +1 « Comédien. Roi le soir, affamé le reste du temps. » > Affamé. Ça, je sais soigner. C'est même tout ce que je sais faire. Un comédien qui a mangé joue mieux. C'est prouvé. Par moi.
+- perdu +2 « Client. Sans le sou, hélas. » > Sans le sou. Alors vous n'êtes pas client, chef. Vous êtes invité. C'est mieux. Le client paie, et il critique. L'invité mange, et il se tait.
+n Mehmet Broche. Né à Angers, comme mon père. Le kebab, c'est mon grand-père. Trois générations de broche. Dans la famille, on tourne.
+r roi Mon collègue aux trois royaumes. J'ai réfléchi. Un roi sans royaume, c'est un kebab sans pain. Tout est là, mais ça ne tient pas dans la main.
+r acteur Mon comédien affamé. Vous avez mangé, aujourd'hui ? Ça s'entend. Vous avez dit bonjour avec du coffre. Hier, c'était un bonjour de régime.
+r perdu Mon invité. Mettez-vous où vous voulez. Il n'y a pas de chaise. Mais restez debout comme chez vous.
+b Bonjour chef ! Salade, tomate, oignon ? / Ah, mon collègue ! La broche est belle, aujourd'hui. Regardez-la tourner. Deux minutes. Ça repose. / Bonjour ! Pas de question. Vous avez faim. Je le vois à l'œil. L'œil ne ment jamais avant midi.
+a Majesté ! De roi à roi. Venez voir la broche du jour. Quarante couches. Elle est droite, elle est ronde. Si elle ne tournait pas, je la mettrais au musée. / Mon ami ! Sauce blanche, sauce rouge, ou les deux ? Les deux, ça s'appelle « le traité de paix ». C'est ce que prennent les gens bien.
+x Vous. Je vous sers. Sans sauce. Vous réfléchirez en mâchant.
+e Pourquoi vous dire roi ? > C'est écrit sur toutes les vitrines. « Le roi du kebab. » Il y en a onze, à Angers. On a fait une réunion. Personne n'a voulu abdiquer. / Alors on est onze rois. On se salue de loin. On ne se fait pas la guerre. Vous autres, à l'époque, vous auriez dû faire pareil. # Est l'un des onze « rois du kebab » d'Angers, qui ont tous refusé d'abdiquer
+e Tailler la broche, est-ce un art ? > Un art, chef. Trop épais, c'est du rôti. Trop fin, c'est de la dentelle. Entre les deux, il y a un millimètre. J'habite là. / Le soir, il reste le cœur de la broche. Tout fin. Tout nu. Chaque jour, je sculpte la même statue, et chaque jour, on la mange. # Taille sa broche au millimètre, comme une statue qu'on mange
+e Salade, tomate, oignon : pourquoi le demander ? > C'est la dernière vraie question qu'on pose aux gens. Tout le reste, on décide pour eux. Là, ils choisissent. Regardez-les hésiter. / « Sans oignon », c'est quelqu'un qui a un rendez-vous. « Double oignon », c'est quelqu'un qui n'attend plus personne. Je sers les deux. Je ne dis rien. # Lit la vie des gens dans « salade, tomate, oignon »
+e! Et vous, comment mangez-vous le vôtre ? > … Sans viande. Voilà. Depuis vingt ans. Un matin, j'ai regardé la broche tourner. Elle m'a regardé aussi. On s'est compris. / Je mange la salade, les tomates, les oignons. Dans le pain. Le roi du kebab est végétarien, chef. Si ça se sait, les dix autres me détrônent. # Est végétarien depuis vingt ans : il ne mange que la salade, les tomates et les oignons. ~ ne mange plus de viande depuis vingt ans, tout roi du kebab qu'il est.
+?2 Entre rois, chef. Pour bien régner, il vaut mieux nourrir les gens, ou les écouter ?
+- nourrir +1 « Les nourrir. Ventre plein n'a pas de griefs. » > Pas de griefs. C'est vrai jusqu'au dessert. Après, ils se rappellent. Mais ça laisse une heure de paix. Une heure, pour un roi, c'est énorme.
+- ecouter +1 « Les écouter. J'ai tenu audience jusqu'à la nuit. » > Jusqu'à la nuit ! Moi aussi. Les gens de deux heures du matin, chef, ne viennent pas pour manger. Ils viennent pour dire. Je coupe très lentement.
+- deux +2 « Les deux. On écoute mieux la bouche pleine. » > La bouche pleine ! C'est tout mon commerce. Vous mangez, vous ne pouvez pas parler, alors j'écoute votre tête. Elle en dit, des choses.
+r nourrir « Ventre plein n'a pas de griefs. » Je l'ai mis sur l'ardoise. Un client a lu. Il a dit : « J'ai quand même un grief. » Je lui ai remis des frites.
+r ecouter Vos audiences de nuit. Hier, un monsieur est resté jusqu'à trois heures. Il a parlé de sa mère. J'ai coupé toute la broche. Il a pris une barquette pour elle.
+r deux « La bouche pleine. » Je l'ai essayé sur un couple qui se disputait. Deux kebabs. Silence. Ils sont repartis bras dessus, bras dessous. Avec les serviettes.
+v crepiere Soizic. Une Bretonne. Elle met du beurre partout. Moi, de la sauce. On est faits pareil. Un soir, on a mis ma viande dans sa galette. On n'en parle pas.
+v friturier Momo, de la baraque à frites. Il dit que ses frites sont meilleures. Elles sont meilleures. Mais il n'a que des frites. Moi, j'ai une vision.
+v morphee Monsieur Morphée. Minuit. Pyjama. Il commande en dormant. Sans oignon. Il mange. Il paie. Il laisse un pourboire. Mon meilleur client. Il ne le sait pas.
+s crepiere C'est Soizic. Elle me l'a dit en breton, puis en français. J'ai compris la deuxième fois. Elle aussi, je crois.
+s karim C'est Karim, le livreur. Il me l'a dit sans s'arrêter. J'ai eu le début à l'aller, et la fin au retour.
+f malaise Vous êtes tombé de faim. Dans ma ville. Chef. C'est une faute personnelle. La mienne. Tenez. Mangez. On ne discute pas.
+f coup Vous vous êtes battu. Avant ou après manger ? Avant. Évidemment. Les gens qui ont mangé ne se battent pas. Ils digèrent.
+f prison On vous a enfermé. Ils vous ont nourri, au moins ? Avec quoi ? … Chef. Ça, ce n'est pas une peine. C'est une vengeance.
+f voiture On dit que vous empruntez des voitures. Si vous passez par ici, ne klaxonnez pas. La broche n'aime pas. Elle tourne de travers, après.
+f aumone Vous faites la manche. Mettez-vous devant chez moi. Les gens qui sortent d'ici ont le cœur large. Et les doigts gras. Ils donnent pour s'essuyer.
+f theatre Vous avez joué au Grand Théâtre ! Après le spectacle, ils viennent tous ici. En costume. Ils parlent de vous, la bouche pleine. C'est bon signe.
+g+ Pour moi ? Chef. Non. Majesté. On ne m'offre jamais rien. On me dit « gardez la monnaie ». Ce n'est pas pareil. Ça, c'est choisi. Merci.
+g= Merci. Je le mets près de la caisse. Sous la photo de mon grand-père. Il surveille.
+g- Ça ? Non, chef. Merci. Je n'en mange… Je n'en veux pas. C'est différent. Reprenez.
+gm Votre cadeau est sous la photo de mon grand-père. Il a l'air content. Il n'a jamais l'air content. C'est une photo d'identité.
+t Vous m'avez raconté n'importe quoi, chef. Moi, quand je dis « deux minutes », c'est deux minutes. Enfin. Cinq. Mais je préviens.
+p Bon. On repart sur un pain neuf. L'ancien, on le donne aux oiseaux. C'est comme ça qu'on fait la paix, chez moi.
+h couronne_galette Une couronne en carton ! Majesté. Moi, j'ai une toque. On devrait échanger, une fois. Pour voir qui les gens servent le mieux.
+h lunettes Des lunettes noires. Vous sortez de chez moi à trois heures du matin, vous ? Non. Alors enlevez ça. Je veux voir si vous avez faim.
+m nuit La nuit, c'est mon royaume. Les autres rois dorment. Moi, je tiens la ville. Les taxis, les infirmières, les cœurs brisés. Ils savent tous où est la lumière.
+m matin Le matin, je monte la broche. Couche par couche. Personne ne voit ça. À midi, elle est belle. Le soir, il n'y a plus rien. Je suis un homme heureux.
+z manger:kebab Tenez, chef. Un complet. Salade, tomate, oignon. Je n'ai pas demandé. Vous avez une tête à tout prendre.
+z2 Encore un complet. C'est la maison. Vous êtes invité à vie. Et vu votre âge, chef, ça va me coûter une fortune.
+c crepiere Dites à Soizic que jeudi soir, je ferme tôt. Et que j'apporte la viande. Elle sait pour quoi. = « Jeudi soir, il ferme tôt. Il apporte la viande. » > Chut ! Pas si fort. Ici, on ne sait rien. C'est une galette, avec… Non. Ça n'existe pas. Ça n'a pas de nom. / Dites-lui oui. Et qu'il prenne la sauce blanche. Mon Dieu. Si ma mère me voyait. < Oui ? Elle a dit oui ! Avec la sauce blanche ! Chef, vous venez de porter le traité le plus important de l'année. Il n'a pas de nom.
+w Vous dites une chose à moi, une autre à côté. Chef. La sauce blanche et la sauce rouge, ça se mélange. Les versions, non.
+tr Tout le monde sait, pour la viande. Les dix autres rois sont venus. En délégation. Ils ont commandé dix salades. Par solidarité. Ils ont détesté.
+cf Personne ne sait, chef. Je coupe, je sers, je souris. Vous êtes une tombe. Une tombe qui a de l'appétit. C'est rare.
+sr Un secret ? Dites. Je le mets au milieu de la broche. Au cœur. Personne ne va jamais jusque-là.
+ni Ce n'était pas vous. D'accord, chef. Je vous crois. Vous avez la tête de quelqu'un qui a mangé tranquille.
+av Vous l'avouez. Respect, majesté. Un roi qui dit « c'est moi », j'en connais dix qui ne l'ont jamais fait.
+fl « Votre broche tourne mieux que ma cour. » > Elle tourne rond, majesté. C'est tout le secret. Une cour, ça tourne autour de quelqu'un. La broche, elle tourne pour tout le monde.
+tq « Onze rois dans une ville : et qui gouverne ? » > La faim, chef. C'est elle, l'empereur. Nous, on est ses préfets. Elle passe à midi, et à deux heures du matin. On l'attend.
+d Allez, chef ! Bon appétit pour la suite. / Au revoir, majesté. Revenez quand vous voulez. La lumière reste. / Topette, chef ! Et mangez chaud.
+o crepiere Soizic ! On sent ton beurre jusqu'ici ! / Et toi ton oignon, Mehmet ! On est faits pour s'entendre. Pas si fort.
+o karim Karim ! Tu n'en livres pas, des miens ! Ça se mange debout, devant celui qui l'a fait ! / Je sais, Mehmet. Tu me le dis tous les jours.
+o friturier Tes frites sont meilleures, Momo. Je le dis. Mais tu n'as que ça. / Et toi, tu as une vision, Mehmet. Je sais.
+
+@buraliste | Roland Civette | Roland | le buraliste au gilet sans manches | H
+voix M1+M1+M5 1.04 0.90
+poste metier tabac foch
+heures jour
+traits bavard 6 rancune 3 coeur 7 mefiance 5 humour 6
+aime gazette cafe livre de20
+deteste conserve_air katana glace
+bio Buraliste. Vend des timbres, des tickets à gratter et des pronostics. Connaît les numéros de tout le quartier. Dit qu'il ne joue jamais.
+lien yvette 7 la dame aux tickets à gratter, sa plus fidèle cliente, qui joue les mêmes numéros depuis quarante ans
+lien kiosquiere -3 la dame du kiosque, qui vend le journal avant lui, et le raconte en plus
+lien solene 4 la factrice, qui lui prend ses timbres, et paie ceux des lettres qui n'en ont pas
+1 Bonjour. Timbre, ticket, ou pronostic ? … Rien ? Alors c'est un pronostic. Dans la troisième, méfiez-vous du favori. C'est offert.
+? Je vous inscris comment, pour la cagnotte du quartier ? Roi, comédien, ou « joueur de passage » ?
+- roi +1 « Roi. J'ai joué des royaumes, et je les ai perdus. » > Des royaumes ! Monsieur. Ici, la mise est à deux euros. Vous allez vous ennuyer. Mais vous garderez ceux qui vous restent.
+- acteur +1 « Comédien. Je ne joue que la comédie. » > C'est le seul jeu où l'on gagne à tous les coups, si la salle est polie. Ici, c'est l'inverse. On perd, mais on a le droit de râler.
+- perdu +2 « De passage. Je n'ai plus rien à miser. » > Plus rien à miser. Alors vous êtes l'homme le plus tranquille de la rue. Rien à perdre, rien à gratter. Restez un peu. Ça me repose de vous voir.
+n Roland Civette. Buraliste. Trente ans de comptoir. Je sais qui joue quoi, qui poste quoi, et qui lit le journal debout sans jamais l'acheter.
+r roi Vos royaumes perdus. J'y ai repensé. Naples, c'est ça ? À deux euros la grille, vous l'auriez encore. Je dis ça, je ne dis rien.
+r acteur Votre comédie qui gagne à tous les coups. J'ai un client qui joue la même tous les matins. « Aujourd'hui, c'est le bon. » Il la joue très bien.
+r perdu Mon homme tranquille. Vous n'avez toujours rien misé ? Bien. Il en faut un. Sinon, je finis par croire que tout le monde gratte.
+b Bonjour. Timbre, ticket, pronostic ? / Ah, vous. Dans la cinquième, il y a un cheval qui s'appelle Armure. Je dis ça. / Bonjour ! Vous lisez les titres, là. C'est gratuit jusqu'à la troisième ligne. Après, c'est le prix du journal.
+a Sire. Entre nous. Le sept, dans la quatrième. … Non. Oubliez. La dernière fois que j'ai dit ça, le sept s'est couché sur la piste. Il était bien. / Mon ami ! Le journal. Lisez-le en entier, ici, debout. Pour vous, c'est gratuit jusqu'à la dernière page. Ne le dites pas à Mado.
+x Vous. Timbre, ticket, ou le trottoir d'en face ?
+e Vos pronostics sont-ils bons ? > Jamais. Trente ans que je donne le tiercé. Trente ans que je me trompe. Dans l'ordre. C'est un don. Les clients l'ont compris. / Ils m'écoutent, et ils jouent l'inverse. Ça marche une fois sur trois. C'est mieux que le journal. Je suis un service public. À l'envers. # Donne des pronostics toujours faux, que ses clients jouent à l'envers
+e Que savez-vous de vos clients ? > Leurs numéros. Madame Yvette : son mariage, son chien, et le quatre. Depuis quarante ans. Je les valide les yeux fermés. / Monsieur Roger joue le un, le deux, le trois. Il dit que ça a autant de chances que le reste. Il a raison. Ça m'énerve. # Connaît par cœur les numéros de tout le quartier
+e Et les timbres, on en vend encore ? > Trois par jour. À des gens qui écrivent encore. Ils lèchent le timbre devant moi. Ils ferment les yeux. C'est un goût d'avant. / Un jeune m'a demandé comment ça marche. « On colle, on poste, on attend. » Il a dit : « On attend quoi ? » J'ai dit : « C'est le principe. » # Vend trois timbres par jour à ceux qui écrivent encore
+e! Et vous, vous ne grattez jamais ? > … Un. Chaque soir, à la fermeture. Depuis vingt ans. Je le gratte. Et je ne regarde pas. Je le retourne, et je le range. / J'ai une boîte à chaussures. Sept mille tickets, grattés, jamais regardés. Tant que je ne sais pas, je suis peut-être riche. C'est mon meilleur moment. # Gratte un ticket chaque soir depuis vingt ans, sans jamais regarder le résultat. ~ garde sept mille tickets grattés qu'il n'a jamais regardés, pour rester peut-être riche.
+?2 Dites-moi, vous qui avez tout misé. Il vaut mieux savoir qu'on a perdu, ou ne pas savoir si on a gagné ?
+- savoir +1 « Savoir. J'ai su pour Naples : au moins, j'ai dormi. » > Vous avez dormi. C'est un argument. Moi aussi, je dors très bien. Mais ce n'est pas le même sommeil. Le mien a une boîte dessous.
+- ignorer +2 « Ne pas savoir. L'espérance est une rente. » > Une rente ! Voilà le mot. Je touche la mienne tous les soirs. Elle ne se dépense pas, elle ne s'use pas. Vous devriez tenir un tabac.
+- jouer +1 « Ni l'un ni l'autre. Ne pas jouer. » > Ne pas jouer. Monsieur. Dire ça devant un tabac. C'est comme dire « je n'ai pas soif » au café. On vous croit. On vous plaint.
+r savoir « Au moins, j'ai dormi. » J'ai failli regarder un ticket, hier soir. Un seul. J'avais la main dessus. Et puis non. Je n'ai pas vos nerfs.
+r ignorer Ma rente d'espérance. Sept mille tickets. S'il y en a un bon, je ne le saurai jamais. S'il n'y en a aucun, non plus. C'est le placement parfait.
+r jouer Vous qui ne jouez pas. Un client m'a dit pareil, mardi. Il est reparti avec dix grilles. Ça lui est venu en le disant. Méfiez-vous de vos phrases.
+v yvette Madame Yvette. Elle gratte sur le coin du comptoir. Elle perd, elle dit « tant mieux ». Je n'ai jamais compris. On dirait quelqu'un qui a déjà gagné.
+v kiosquiere Mado, du kiosque. Elle vend le même journal que moi. Une heure avant. Et elle le raconte. Arrivés ici, les gens n'achètent plus que les mots croisés.
+s yvette C'est Madame Yvette. Elle me l'a dit en grattant. Elle ne lève pas les yeux, mais elle voit tout. C'est la pièce qui regarde pour elle.
+s solene C'est Solène, la factrice. Elle le tient d'une boîte aux lettres. Elle ne lit rien. Mais elle pèse les enveloppes. Ça parle, un poids.
+f vol On dit que vous volez. Pas ici. Ici, les gens se dépouillent tout seuls. Deux euros par deux euros. Je ne fais que tenir la caisse.
+f impot Vous levez l'impôt dans la rue. Moi aussi. Ça s'appelle les jeux à gratter. Les gens paient, et en plus, ils disent merci.
+f facteur Vous avez porté du courrier. Sans timbre ? Monsieur. C'est tout mon commerce que vous assassinez. Trois timbres par jour. Vous m'en avez pris un.
+f papiers Vous cherchez vos papiers. J'ai des timbres fiscaux. Ça ne remplace pas. Mais collés sur une armure, ça fait officiel.
+f guignolet On dit que vous portez des bouteilles. Je ne veux rien savoir. Moi, je suis un commerce réglementé. J'ai une carotte au-dessus de la porte.
+f soiree On vous invite. C'est bien. Moi, on m'invite pour les pronostics. Ils veulent savoir qui ne gagnera pas.
+g+ Pour moi ? Monsieur. En trente ans, on m'a laissé des pourboires, et des regrets. Jamais un cadeau. Celui-là, je ne le gratte pas. Je le regarde.
+g= Merci. Je le pose derrière le comptoir. Entre les timbres et les grilles. C'est là que je range ce qui a de la valeur.
+g- Ça ? Non. Je ne saurais pas où l'afficher. Et ici, ce qui ne s'affiche pas se perd.
+gm Votre cadeau est derrière le comptoir. Je le regarde, lui. C'est bien la preuve que je peux regarder quelque chose.
+t Vous m'avez menti. Moi, je me trompe. Tous les jours. Mais je ne mens pas. Il y a une nuance. Elle est grosse comme un cheval.
+p Bon. On remet les compteurs à zéro. Nouvelle grille. Les mêmes numéros, si vous voulez. Mais nouvelle grille.
+h pancarte Une pancarte. Mettez-vous devant chez moi. Les gens qui viennent de perdre sont généreux. Ils veulent que quelqu'un gagne.
+h lunettes Des lunettes noires. On dirait un gagnant qui se cache. Ça ne trompe personne. Les vrais gagnants ont l'air embêté.
+m matin Le matin, j'ai les optimistes. Ils jouent avant le café. L'après-midi, les prudents. Le soir, ceux qui veulent se refaire. Je préfère le matin.
+m pluie Il pleut. Les gens entrent pour s'abriter. Ils regardent les tickets. « Tiens, pourquoi pas. » La pluie est mon meilleur représentant.
+z ticket Tenez. Un ticket. Pas à gratter. De tram. Celui-là, on sait où il mène. Ça change.
+z2 Encore un ticket de tram. Vous, au moins, vous allez quelque part. Mes autres clients tournent autour du même numéro.
+c yvette Dites à Madame Yvette que les nouveaux tickets sont là. Ceux avec les trèfles. Je lui en garde dix. = « Les nouveaux tickets sont arrivés. Il vous en garde dix. » > Dix ! Qu'il m'en garde vingt. Et dites-lui… Non. Rien. Je le vois gratter, le soir, par la vitrine. Il ne regarde jamais. / Dites-lui que je passe à cinq heures. Et que son gilet a un bouton qui pend. Depuis mars. < À cinq heures. Bien. … Mon bouton ? Elle regarde mon gilet ? Depuis mars ? … Monsieur. Dans la cinquième, méfiez-vous de tout.
+w Vous dites une chose à l'un, le contraire à l'autre. C'est jouer gagnant et perdant sur le même cheval. Ça ne paie pas. J'ai essayé.
+tr Tout le monde sait, pour ma boîte. Les clients veulent que je regarde. « Et s'il y en avait un bon ? » Ils ont gâché ma rente. J'en ai pour l'hiver.
+cf Personne ne sait, pour la boîte. Elle est toujours sous le lit. Pleine de peut-être. Vous savez tenir une mise, monsieur.
+sr Un secret ? Dites. Je le range avec les miens. Retourné. Je ne le regarderai pas.
+ni Ce n'était pas vous. Bon. Je vous crois. À ce jeu-là, je ne parie pas contre vous.
+av Vous l'avouez. Vous retournez la carte vous-même. C'est rare, à ce comptoir.
+fl « Vous tenez ce comptoir comme une place forte. » > Trente ans de siège, monsieur. On m'assiège tous les matins à sept heures. Je me rends à chaque fois. Avec la monnaie.
+tq « Trente ans d'erreurs : jamais un bon cheval ? » > Une fois. J'ai dit le bon. Personne ne m'a cru. Ils ont tous joué l'inverse. On m'en parle encore. Avec rancune.
+d Au revoir. Et dans la troisième, méfiez-vous. / Allez. Bonne chance. Ça ne change rien, mais ça se dit. / Topette, monsieur. Jouez-la placée.
+o yvette Le mariage, le chien, et le quatre, madame Yvette ? Un jour, ils sortiront. / Oh, ils peuvent prendre leur temps, monsieur Roland.
+o kiosquiere Vous l'avez encore raconté en entier, Mado ? Même le feuilleton ? / Juste les grandes lignes, Roland. Et la fin. C'était trop bon.
+o solene Comme d'habitude, Solène ? Dix timbres ? / Douze, Roland. Il y a deux lettres sans rien, dans la boîte du coin. Ce n'est à personne. Donc c'est à moi.
+
+@horloger | Melchior Tocante | Melchior | l'horloger à la loupe sur l'œil | H
+voix M3+M3+M4 1.14 1.00
+poste metier bijouterie haras
+heures jour
+traits bavard 5 rancune 3 coeur 7 mefiance 4 humour 6
+aime livre cafe poeme quernon
+deteste gps autoradio canette
+bio Horloger. Répare toutes les montres de la ville. Dans sa vitrine, quarante pendules donnent quarante heures différentes. Il dit que chacune a son opinion.
+lien norbert 5 le monsieur à la valise, qui lui achète une montre par an, pour ne pas rater son train
+lien ulysse 4 le voyageur du temps, dont la montre a trois aiguilles de trop, qu'il n'ose pas démonter
+lien chef_gare -3 le chef de gare, dont l'horloge retarde de sept minutes, exprès
+1 Un instant. … Voilà. Bonjour. Je remettais une seconde à sa place. Vous êtes en retard, vous. Je ne sais pas de combien. Mais ça se voit.
+? Dites-moi d'abord de quelle heure vous êtes. Roi d'autrefois, comédien de ce soir, ou homme sans montre ?
+- roi +1 « Roi d'autrefois. Mes heures sonnaient au clocher. » > Au clocher. Une seule heure pour toute la ville. Quel repos. Aujourd'hui, chacun a la sienne au poignet. Personne n'est d'accord. J'en vis.
+- acteur +1 « Comédien de ce soir. Le rideau se lève à huit heures. » > À huit heures. Les théâtres sont les derniers à être à l'heure. Avant, il y avait aussi les trains. Je vous salue.
+- perdu +2 « Homme sans montre. Je ne sais plus quel jour je suis. » > Sans montre. Je devrais vous en vendre une. Mais vous avez l'air de quelqu'un que le temps a oublié. Ne le prévenez pas.
+n Melchior Tocante. Horloger. Cinquante ans que j'ouvre des montres. Dedans, c'est toujours pareil : quelqu'un qui a peur d'être en retard.
+r roi Votre clocher, sire. J'y suis monté. L'horloge de la cathédrale avance de deux minutes. Je n'ai rien dit. Les gens arrivent en avance. Ça leur fait du bien.
+r acteur Vos huit heures. J'y étais. Le rideau s'est levé à huit heures quatre. Je ne dis rien. Mais j'ai noté.
+r perdu Mon homme sans montre. Vous savez quel jour on est ? Non ? Moi, oui. Hélas. Je vous envie.
+b Bonjour. Quelle heure avez-vous ? … Aucune. Alors il est l'heure que vous voulez. / Ah, vous. Écoutez. … Quarante tic-tac. Pas un ensemble. C'est une assemblée. / Bonjour. Vous êtes à l'heure. Je ne sais pas à laquelle. Mais vous y êtes.
+a Sire. J'ai une montre pour vous, en vitrine. Elle ne marche pas. Exprès. Elle marque midi. Avec elle, il sera toujours l'heure du déjeuner. / Mon ami. Écoutez la grande, au fond. Elle sonne faux. Je ne la corrige pas. Elle a quatre-vingts ans, elle a le droit.
+x Vous. Je n'ai pas le temps. C'est faux. J'en ai quarante. Mais pas pour vous.
+e Pourquoi tant d'heures différentes ? > Chaque pendule a son opinion. Celle-là avance, elle est inquiète. Celle-ci retarde, elle a vécu. Les mettre d'accord, ce serait leur manquer de respect. / À midi, elles sonnent pendant onze minutes. L'une après l'autre. Les voisins se sont plaints. Maintenant, ils déjeunent à la dernière. # Laisse ses quarante pendules donner quarante heures différentes
+e Que trouve-t-on dans une montre ? > Des rouages. Un ressort. Et toujours un cheveu. Un seul. Je ne sais pas comment il entre. Je les garde. J'en ai un bocal. / Et de la poussière de poignet. On pourrait dire où les gens ont passé leur vie. Celle-ci sent la craie. Celle-là, le pain. # Garde dans un bocal les cheveux qu'il trouve dans les montres
+e Peut-on réparer le temps perdu ? > Non. Je répare ce qui le compte. Une dame m'a apporté la montre de son mari. Arrêtée. Elle a dit : « Faites-la repartir. » / Je l'ai fait repartir. Elle l'a écoutée. Elle a dit : « Non. Arrêtez-la. » Je l'ai arrêtée. À la même heure. C'était ça, la réparation. # A réparé une montre en l'arrêtant à nouveau, à la même heure
+e! Et votre montre à vous ? > … Je n'en ai pas. Et l'horloge de mon enseigne est arrêtée. Quatre heures dix. Depuis le jour de l'ouverture. Cinquante ans. / Je n'ai jamais su la réparer. Tout marche, dedans. Elle ne veut pas. Les gens croient que c'est une réclame. C'est la seule que je n'ai pas comprise. # N'a jamais su réparer l'horloge de sa propre enseigne, arrêtée depuis cinquante ans. ~ n'a jamais réussi à réparer l'horloge de sa propre enseigne, arrêtée à quatre heures dix.
+?2 Sire. Vous qui avez cinq siècles de retard. Il vaut mieux arriver trop tôt, ou trop tard ?
+- tard +2 « Trop tard. On attend moins longtemps la suite. » > On attend moins longtemps. … C'est la chose la plus sensée qu'on m'ait dite sur le temps. Et on m'en dit, monsieur. Tous les jours.
+- tot +1 « Trop tôt. J'ai toujours devancé mon siècle. » > Devancé. Et il vous a rattrapé, puis dépassé de quatre autres. C'est le risque, quand on part devant. On s'assoit pour attendre, et voilà.
+- heure +1 « À l'heure. C'est la politesse des rois. » > La politesse des rois. On le dit. Mais regardez-vous. Cinq cents ans. Vous êtes le roi le moins poli de l'histoire. Et le seul qui soit venu.
+r tard « On attend moins longtemps la suite. » Je l'ai gravé au dos d'une montre. Celle de Monsieur Valise. Il ne l'a pas vu. Il ne regarde que le cadran.
+r tot Vous qui êtes parti trop tôt. J'ai une pendule comme vous. Elle avance d'une heure. Je ne la retiens pas. Elle sait peut-être quelque chose.
+r heure La politesse des rois. Je l'ai dit au chef de gare. Il s'est excusé. Pour les rois, pour les trains, et pour lui.
+v norbert Monsieur Valise. Une montre par an. « Avec celle-là, je l'aurai. » Son train. Il ne l'a jamais. Ses montres sont à l'heure. C'est lui qui retarde.
+v chef_gare Le chef de gare. Son horloge retarde de sept minutes. Exprès. « Pour ceux qui courent. » C'est gentil. C'est faux. On ne ment pas avec une horloge.
+s norbert C'est Monsieur Valise. Il me l'a dit en remontant sa montre. Sur son quai, il a le temps de tout savoir.
+s ulysse C'est le monsieur en argent. Il dit le savoir depuis l'an deux mille cent vingt-six. Je ne discute pas. Sa montre a trois aiguilles de trop.
+f evasion Vous vous êtes évadé. En combien de temps ? Vous n'avez pas compté. Personne ne compte. Il y a des records qui se perdent.
+f prison On vous a enfermé. Le temps est long, là-bas. Je leur ai vendu une pendule. Elle retarde. Je n'ai pas eu le cœur de la régler.
+f soiree On vous invite. Arrivez dix minutes après l'heure. Pas neuf. Pas onze. Dix. C'est la seule règle que je connaisse sur les gens.
+f chute Vous êtes tombé. Quelque chose s'est arrêté ? Non ? Écoutez-vous. … Ça bat. Un peu vite. Vous avancez, monsieur.
+f sommet Vous êtes monté tout en haut. Près de l'horloge ? Vous avez vu ? Deux minutes d'avance. Ne dites rien. C'est entre le clocher et moi.
+f theatre Vous avez joué au Grand Théâtre. Deux heures dix. Le programme disait deux heures. Vous avez donné dix minutes. C'est rare, de nos jours.
+g+ Pour moi ? Maintenant ? … Pardon. Je regarde l'heure quand on me fait plaisir. Pour m'en souvenir. Je n'ai pas de montre. Je me souviendrai sans.
+g= Merci. Je le pose entre deux pendules. Elles vont le regarder. Elles n'ont que ça à faire, entre deux secondes.
+g- Ça ? Non. Ça ferait du bruit. Ici, le seul bruit permis fait tic, ou tac.
+gm Votre cadeau est en vitrine, entre deux pendules. Elles ne sont pas d'accord sur l'heure. Sur lui, oui.
+t Vous m'avez menti. Une montre qui ment, je la répare. Un homme, je ne sais pas où est le ressort.
+p Bon. On remonte, et ça repart. Il n'y a rien de cassé. C'était arrêté, c'est tout. Ça arrive aux meilleures.
+h lunettes Des lunettes noires. Moi, j'ai une loupe. Sur un seul œil. On voit moins large, mais on voit ce qui compte.
+h couronne_galette Une couronne en carton. Elle penche. Vers quatre heures dix. Ne bougez pas. Ça me rappelle quelque chose.
+m soir Le soir, je les remonte. Une par une. Quarante clés. Si j'en oublie une, elle s'arrête dans la nuit. Le matin, elle me regarde.
+m matin Le matin, elles sont toutes d'accord. Pendant une minute. Vers neuf heures. Puis chacune reprend son idée. C'est ma plus belle minute.
+z argent Tenez. Ce n'est pas l'aumône. Vous m'avez donné du temps, tout à l'heure. Je rembourse. Je suis bien placé pour faire le change.
+z2 Encore quelques pièces. Vous m'avez écouté parler de ressorts. Personne n'écoute ça. C'est un travail. Je paie.
+c norbert Dites à Monsieur Valise que sa montre est prête. Et qu'elle est à l'heure. Comme les autres. = « Votre montre est prête. Elle est à l'heure. Comme les autres. » > À l'heure. Elles le sont toutes. Je sais. Ne lui dites pas que je sais. Il a besoin de croire que c'est la montre. / Dites-lui que je passerai. Demain. Ou après. Quand j'aurai une minute. < Quand il aura une minute. Il les a toutes, sur son quai. … Il viendra. Il vient toujours. En retard. C'est sa façon d'être fidèle.
+w Vous donnez deux heures pour le même rendez-vous. Monsieur. Mes pendules font ça. Mais elles, elles sont sincères.
+tr Tout le monde sait, pour l'enseigne. Les gens s'arrêtent dessous. « Quatre heures dix, comme lui. » Un électricien a proposé de la réparer. J'ai eu mal.
+cf Personne ne lève les yeux vers l'enseigne. Vous n'avez rien dit. Vous êtes réglé comme un chronomètre de marine, sire.
+sr Un secret ? Dites. Je le mets dans un boîtier. Fermé à vis. Étanche à trente mètres.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous n'avez pas regardé l'heure en le disant. Les menteurs regardent l'heure.
+av Vous l'avouez. À l'instant. Sans retard. C'est la première chose à l'heure que je vois aujourd'hui.
+fl « Vous traitez le temps mieux que mes astrologues. » > Vos astrologues lui demandaient l'avenir. Moi, je lui demande juste de continuer. Il préfère.
+tq « Votre enseigne dit quatre heures dix. C'est l'heure de quoi ? » > De rien, monsieur. C'est une heure de réclame. Elle attire l'œil. N'en parlons plus. Regardez plutôt les autres.
+d Au revoir. Prenez votre temps. Il en reste. / Allez. Et ne courez pas. Ça ne fait pas avancer l'heure. J'ai vérifié. / Topette. À tout à l'heure. Laquelle, on verra.
+o norbert Elle est à l'heure, monsieur Valise. Comme les autres. / Alors cette fois, je l'aurai. À une minute près.
+o ulysse Ces trois aiguilles, elles comptent quoi ? / Ce qui n'est pas encore arrivé, monsieur Tocante. Elles n'avancent pas assez.
+o chef_gare Sept minutes de retard, votre horloge. On ne ment pas avec une horloge. / C'est pour ceux qui courent, monsieur Tocante. Pardon.

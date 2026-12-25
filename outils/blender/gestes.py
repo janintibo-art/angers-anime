@@ -435,6 +435,58 @@ def selfie(i):
     return r
 
 
+def valse(i):
+    """Léon : la valse, seul. Le dos droit, un bras arrondi autour de quelqu'un qui n'est pas venu, l'autre main qui
+    tient la sienne. Un, deux, trois : on descend sur le premier temps, on se hausse sur les deux autres."""
+    tour, pas, temps = balle(i, 96), balle(i, 48), abs(balle(i, 32))
+    r = debout(0.13 - 0.09 * temps, 0.17 * pas)
+    r["haut"] += 0.022 * temps
+    r["cote"] = 0.13 * tour
+    r["bassin"] = [(Z, 0.60 * balle(i, 96, 0.22))]
+    r["torse"] = [(X, 0.035), (Y, 0.06 * tour), (Z, 0.08 * tour)]
+    r["tete"] = [(X, 0.06), (Y, -0.07 * tour), (Z, 0.20)]
+    r.update(main_vers("D", (0.43, 0.17, 1.37 + 0.012 * temps), (0.3, -0.5, -1.0), 0.4))
+    r.update(main_vers("G", (0.03, 0.33, 1.21), (1.0, -0.15, -0.35), 0.1))
+    return r
+
+
+def peindre(i):
+    """Camille : quelques touches sur la toile, puis il se recule pour juger. La lumière a encore bougé."""
+    a = balle(i, 144)
+    t = suivi([(1, (0.0,)), (72, (0.0,)), (86, (1.0,)), (124, (1.0,)), (138, (0.0,)), (145, (0.0,))], i)[0]
+    touche = balle(i, 18) * (1.0 - t)
+    r = pose_debout(a)
+    r["torse"] = [(X, -0.05 + 0.13 * t), (Y, -0.04), (Z, -0.05 + 0.10 * t)]
+    r["tete"] = [(X, 0.02 - 0.06 * t), (Y, 0.03 + 0.16 * t), (Z, 0.04 - 0.10 * t)]
+    # Il est gaucher : le pinceau est du côté « D » du squelette, la palette de l'autre (voisins.py).
+    r.update(main_vers("D", entre((0.165 + 0.035 * touche, 0.410, 1.275 + 0.055 * touche), (0.240, 0.200, 1.020), t), (1.0, -0.5, -0.5), 0.3))
+    r.update(main_vers("G", (0.200, 0.225, 1.020), (0.9, -0.6, -0.4), 1.2))
+    return r
+
+
+def mains_dos(i):
+    """Les mains dans le dos, le buste un peu en avant : celui qui regarde travailler les autres, et qui hoche la tête."""
+    a = balle(i, 120)
+    r = pose_debout(a, 0.018)
+    r["torse"] = [(X, -0.10 + 0.015 * a), (Y, -0.03)]
+    r["tete"] = [(X, -0.08 + 0.05 * balle(i, 40)), (Y, 0.03), (Z, 0.12 * balle(i, 120, 0.2))]
+    r.update(main_vers("G", (0.060, -0.150, 0.930), (1.0, -0.8, 0.3)))
+    r.update(main_vers("D", (0.050, -0.160, 0.915), (1.0, -0.8, 0.3)))
+    return r
+
+
+def crier(i):
+    """Sélim : la main en porte-voix, le buste en arrière, et le prix part jusqu'au bout de la rue."""
+    t = suivi([(1, (0.0,)), (10, (1.0,)), (46, (1.0,)), (58, (0.0,)), (73, (0.0,))], i)[0]
+    b = balle(i, 12)
+    r = pose_debout(0.3 * b)
+    r["torse"] = [(X, 0.10 * t), (Y, -0.03), (Z, 0.10 * t)]
+    r["tete"] = [(X, 0.15 * t + 0.02 * b * t), (Y, 0.03)]
+    r.update(main_vers("G", entre(PEND_G, (0.130, 0.150, 1.395), t), (0.5, 0.25, -1.0), 0.5 * t))
+    r.update(main_vers("D", entre(PEND_D, (0.200, 0.050, 1.030), t), (1.0, -0.7, 0.1), -0.6 * t))
+    return r
+
+
 # nom -> (durée en images, fonction, pas entre deux clés)
 GESTES = {"garde": (24, garde, 2), "frapper": (23, frapper, 1), "touche": (10, touche, 1), "assomme": (48, assomme, 3),
           "mains": (8, mains, 1), "rire": (10, rire, 1), "siffler": (23, siffler, 1), "telephone": (24, telephone, 2),
@@ -443,7 +495,8 @@ GESTES = {"garde": (24, garde, 2), "frapper": (23, frapper, 1), "touche": (10, t
           "regarder_autour": (120, regarder_autour, 4), "col": (48, col, 2), "saluer": (42, saluer, 1), "reverence": (40, reverence, 2),
           "applaudir": (16, applaudir, 1), "assis": (96, assis, 8), "assis_applaudir": (16, assis_applaudir, 1), "volant": (96, assis_au_volant, 4),
           "hausser": (28, hausser, 2), "surpris": (24, surpris, 1), "content": (28, content, 1), "pointer": (40, pointer, 2),
-          "tamponner": (48, tamponner, 1), "servir": (120, servir, 4), "selfie": (72, selfie, 4)}
+          "tamponner": (48, tamponner, 1), "servir": (120, servir, 4), "selfie": (72, selfie, 4),
+          "valse": (96, valse, 2), "peindre": (144, peindre, 2), "mains_dos": (120, mains_dos, 8), "crier": (72, crier, 2)}
 
 
 def fabriquer(dossier):

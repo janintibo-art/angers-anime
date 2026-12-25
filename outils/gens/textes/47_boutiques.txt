@@ -1,0 +1,423 @@
+# La suite des marchands : mercière, tatoueuse, luthier, photographe, réparatrice de vélos, croque-mort.
+
+@merciere | Armelle Boutonnière | Armelle | la mercière au mètre ruban autour du cou | F
+voix F3+F3+F1 1.04 1.02
+poste metier mercerie academie
+heures jour
+traits bavard 7 rancune 3 coeur 7 mefiance 3 humour 7
+aime bouquet echarpe livre cafe
+deteste katana canette chips
+bio Mercière. A tous les boutons du monde, sauf celui qu'il vous faut. Prend les mesures des gens sans rien demander. Donne les meilleurs conseils de couture de la ville.
+lien ginette 6 l'aînée des sœurs Doublure, qui lui prend le fil, et lui rapporte les chutes
+lien paulette 6 la cadette des sœurs Doublure, qui choisit ses boutons d'après les signes
+lien penelope 5 la dame qui tisse et défait, à qui elle vend le même fil bleu depuis trente ans
+lien coiffeuse 5 la coiffeuse, à qui elle vend ses épingles, et donne des nouvelles pour rien
+1 Bonjour. Ne bougez pas. Tour de tête, soixante et un. Avec le casque. Je mesure à l'œil. C'est plus fort que moi. Vous cherchez un bouton ?
+? Je vous range dans quel tiroir ? Roi, comédien, ou « à reprendre » ?
+- roi +1 « Roi. On m'habillait de drap d'or et d'hermine. » > De l'hermine ! J'en ai. En synthétique. Au mètre. Ne faites pas cette tête. L'hermine était d'accord.
+- acteur +1 « Comédien. Mon costume tient par deux épingles. » > Deux épingles. Je le savais. Ça se voit à l'épaule gauche. Elle rit. Une épaule ne doit pas rire. J'en ai de plus solides.
+- perdu +2 « À reprendre. Je ne tombe plus bien nulle part. » > Ce n'est pas vous. C'est l'époque qui est mal coupée. Trop serrée aux entournures. On ne retouche pas une époque. J'ai demandé.
+n Armelle Boutonnière. Mercière. Dix mille boutons, en bocaux, rangés par humeur. Les sérieux en haut. Les fantaisie en bas. Les orphelins dans la soupière.
+r roi Votre hermine. J'ai retrouvé un vieux galon doré, au fond. Du vrai. Il a peut-être connu un roi. Il ne dit rien. Les galons sont discrets.
+r acteur Vos deux épingles. Elles tiennent ? Montrez. … Oui. Par miracle. Une épingle, ça tient par confiance. Ne lui dites jamais que vous doutez.
+r perdu Mon monsieur à reprendre. On ne retouche pas l'époque. Mais on peut vous faire un ourlet. Ça ne change rien au monde. On marche mieux.
+b Bonjour. Tour de cou, quarante-quatre. Pardon. Bonjour. / Ah, vous. Votre bouton, je ne l'ai toujours pas. J'en ai dix mille autres. Ils vous regardent. / Bonjour ! Vous avez un fil qui dépasse. Non. C'est une charnière.
+a Sire ! J'ai trouvé un bouton pour vous. Fleur de lys, en laiton. Il n'ira avec rien. C'est pour ça qu'il est à vous. / Mon ami ! Donnez votre bras. Je ne mesure pas. Je regarde où vous en êtes. … Vous avez pris un centimètre de moral.
+x Vous. Tour de tête : trop grand. C'est tout ce que j'ai à dire.
+e Vous n'avez jamais le bon bouton ? > Jamais. C'est une loi. J'ai dix mille boutons. Le client en a perdu un. C'est toujours le dix mille et unième. / Alors je propose de changer tous les autres. Six boutons neufs, pareils. Les gens pleurent un peu le dernier ancien. Puis ils sont contents. # A dix mille boutons, et jamais celui qu'on a perdu
+e Pourquoi mesurer tout le monde ? > Je ne peux pas m'en empêcher. Je vois quelqu'un, je vois des chiffres. Le maire, c'est un quarante-six qui se prend pour un cinquante. / Je sais qui a grossi, qui a fondu, qui est amoureux. L'amour, ça fait perdre deux centimètres de taille. Le chagrin aussi. Je demande lequel. # Mesure les gens à l'œil, et devine le reste
+e Que deviennent les boutons orphelins ? > La soupière. Trois cents boutons qui n'ont plus de frères. Chacun vient d'un vêtement que quelqu'un a aimé. Je ne peux pas les jeter. / Un monsieur y a reconnu le bouton du manteau de son père. Il l'a tenu une heure. Je le lui ai offert. Un bouton, ça peut porter un manteau entier. # Garde trois cents boutons orphelins dans une soupière
+e! Et vous, que cousez-vous de vos mains ? > … Rien. Je ne sais pas coudre. Voilà. Je n'ai jamais su. Je n'arrive pas à enfiler l'aiguille. Je tremble, et je louche. / Mes conseils sont dans le cahier de ma mère. Je l'ai appris par cœur. Mon gilet tient avec de la colle. Si une cliente tire dessus, je suis perdue. # Ne sait pas coudre : elle récite le cahier de sa mère, et son gilet tient à la colle. ~ ne sait pas coudre un bouton : elle récite le cahier de sa mère.
+?2 Dites-moi, vous qui portez du fer. Un vêtement, c'est fait pour montrer, ou pour cacher ?
+- cacher +1 « Pour cacher. Sous l'armure, personne ne voit trembler. » > C'est le principe de la doublure. Le beau tissu dehors, et dedans, tout ce qui tient avec des bouts de ficelle. Je connais.
+- montrer +1 « Pour montrer. Un roi mal vêtu est un roi contesté. » > Contesté. C'est vrai pour les rois, et pour les mariées. Et pour les messieurs qui passent un entretien. Le reste du temps, on souffle.
+- tenir +2 « Ni l'un ni l'autre. Pour tenir chaud à quelqu'un. » > Tenir chaud à quelqu'un. … Voilà. J'ai dix mille boutons pour dire ça. Vous l'avez dit en six mots. Je vous offre le galon.
+r cacher Votre armure qui cache. J'ai regardé mon gilet, après. Lui aussi, il cache quelque chose. Aux coutures. On est collègues, vous et moi.
+r montrer Votre roi mal vêtu. J'ai un client qui s'habille mal exprès. Pour qu'on le conteste. Il adore ça. C'est Monsieur Girouette. Enfin. Ça dépend des jours.
+r tenir « Tenir chaud à quelqu'un. » Je l'ai dit à Philomène. Elle a tricoté une écharpe à un lampadaire. Elle a très bien compris. Trop bien.
+v ginette Ginette. L'aînée. Elle sait ce qu'elle veut. Fil gris perle, numéro quarante. Elle ne dit pas bonjour avant de l'avoir en main. Après, elle est charmante.
+v penelope Madame Lisse. Le même fil bleu, tous les matins. Depuis trente ans. La même longueur. Une mercière ne demande jamais ce que devient le fil.
+s paulette C'est Paulette. Elle l'a su par un signe. Un bouton tombé à l'envers. Avec elle, les boutons parlent. Je vérifie quand même.
+s coiffeuse C'est Maryvonne. Enfin. Elle l'a su, puis elle l'a oublié. C'est moi qui le lui ai rappelé. Donc c'est moi. Je ne sais plus.
+f deguisement Vous vous déguisez. Avec des postiches qui tiennent mal. Il vous faut de l'élastique. Du plat, pas du rond. Le rond, ça roule.
+f theatre Vous avez joué au Grand Théâtre. J'ai fourni les galons du rideau. Quarante mètres. Vous avez joué devant mon travail.
+f soiree On vous invite. En armure ? Mettez au moins un mouchoir à la… Vous n'avez pas de poche. On ne pense jamais aux poches. C'est le drame des armures.
+f chute Vous êtes tombé. Rien de décousu ? Non. Rien n'est cousu. Vous êtes riveté. C'est une autre école. Je la respecte de loin.
+f cadeau Vous faites des cadeaux. Emballez-les. Un ruban, ça change tout. Sans ruban, c'est un objet. Avec, c'est une intention.
+f slip Vous avez repêché un slip, il paraît. À pois. Et l'élastique a tenu ? Dans l'eau ? Tout ce temps ? Je veux le nom du fabricant.
+g+ Pour moi ? Attendez. Je défais le… Il n'y a pas de ruban. Tant pis. C'est l'intention sans l'emballage. C'est encore plus rare. Merci.
+g= Merci. Je le range dans le tiroir du haut. Avec les sérieux.
+g- Ça ? Non. Je n'ai pas de bocal pour ça. Et ça n'irait même pas dans la soupière.
+gm Votre cadeau est en vitrine, entre les bobines. Je lui ai mis un ruban. Il fallait bien que quelqu'un le fasse.
+t Vous m'avez raconté des histoires. Cousues de fil blanc. Et le fil blanc, monsieur, c'est mon rayon. Je le reconnais de loin.
+p Bon. On reprend la couture. Un point en arrière, deux en avant. C'est comme ça qu'on avance, dans le cahier.
+h echarpe Une écharpe. Point mousse. C'est honnête. Elle est de chez moi ? Elle a l'étiquette qui gratte. C'est de chez moi.
+h manteau_paix Ce manteau. Ne bougez pas. Laissez-moi voir l'ourlet. … Cousu main. Par quelqu'un qui savait. Et qui était pressé. Qui vous l'a fait ?
+m pluie Il pleut. Les gens viennent pour des boutons de parapluie. Ça n'existe pas. Ils viennent quand même. Ils veulent être au sec, près des couleurs.
+m soir Le soir, je range les bobines par couleur. Du rouge au violet. Demain, les clientes auront tout mélangé. Je défais, je refais. Chacun son tricot.
+z habit:echarpe Tenez. Une écharpe. Point mousse. Ne regardez pas les coutures. C'est du fait main. La main de quelqu'un. Mettez-la.
+z2 Encore froid au cou ? Tenez. Celle-là a un défaut. Une maille de travers. C'est la seule que j'aime. Elle a l'air d'hésiter.
+c penelope Dites à Madame Lisse que le fil bleu est épuisé. Le fabricant arrête. Il me reste une bobine. = « Le fil bleu est épuisé. Il en reste une bobine. La dernière. » > La dernière. … Bien. Alors je ne déferai plus. Il faudra que ce soit la bonne. Trente ans que je repousse ce jour. / Dites-lui de me la garder. Et de ne rien demander. Elle ne demande jamais. C'est pour ça que je vais chez elle. < Elle ne déferait plus ? Avec ma dernière bobine ? … Je ne demande rien. Jamais. Mais ce fil-là, je vais le regarder partir.
+w Vous cousez une histoire ici, une autre là. Ça fronce. Une couture qui fronce, ça se voit à dix mètres.
+tr Tout le monde sait, pour mes mains. Ginette est venue. Elle a recousu mon gilet. Sans un mot. Devant six clientes. Quelle honte. Et comme j'ai eu chaud.
+cf Personne ne sait. On me demande encore conseil. Je récite. Mon gilet tient. Vous êtes un point noué, sire. Le plus solide.
+sr Un secret ? Dites. Je le mets dans la soupière. Au fond. Sous les orphelins.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous êtes droit comme un fil à bâtir.
+av Vous l'avouez. D'un coup. Comme on arrache un fil. Ça fait un trou, mais c'est net.
+fl « Votre boutique est un trésor mieux rangé que le mien. » > Dix mille boutons, sire. Et pas un qui aille avec un autre. C'est un trésor de solitudes. Mais c'est gentil.
+tq « Dix mille boutons, et aucun pour moi ? » > Vous n'avez pas de boutonnières, sire. Vous avez des rivets. Vous êtes le seul client à qui je ne peux rien vendre. Ça me repose.
+d Au revoir. Tour de taille, inchangé. C'est bien. / Allez. Et si ça se découd, revenez. Je vous dirai comment faire. / Topette ! Et rentrez ce fil. Non. C'est votre plumet.
+o ginette Fil gris perle, numéro quarante, Ginette ? / Bonjour d'abord, Armelle. … Non. Le fil d'abord. Tu as raison.
+o paulette Quel bouton, aujourd'hui, Paulette ? / Celui qui tombera à l'endroit, Armelle. Secoue la soupière.
+o penelope Votre fil bleu, madame Lisse. La même longueur ? / La même, madame Boutonnière. Au centimètre.
+o coiffeuse Tes épingles, Maryvonne. Et tu sais ce qu'on dit, sur le crieur ? / Non, Armelle. Tu me l'as dit hier ? Alors je l'ai su hier.
+
+@tatoueuse | Mika Dermographe | Mika | la tatoueuse aux bras dessinés | F
+voix F5+F5+F3 1.00 0.90
+poste metier tatoueur saint_aubin
+heures jour
+traits bavard 6 rancune 4 coeur 7 mefiance 5 humour 8
+aime manga rose poeme figurine
+deteste quernon parapluie conserve_air
+bio Tatoueuse. Refuse de tatouer ce qu'on lui demande. Tatoue ce qu'il vous faut, après une heure de conversation. Liste d'attente : deux ans.
+lien ziggy 6 le punk à la crête rose, qui réfléchit à son motif depuis six ans
+lien lila 5 la graffeuse, qui fait sur les murs ce qu'elle fait sur les gens
+lien fernand 4 le grand boxeur très doux, à qui elle a corrigé une faute sur le bras
+1 Bonjour. Non. Je ne tatoue pas le métal. On me l'a déjà demandé. Un motard, pour son réservoir. J'ai dit non. Lui, au moins, avait pris rendez-vous.
+? Vous êtes quoi, vous ? Roi, comédien, ou client perdu ?
+- roi +1 « Roi. Mes armes sont peintes sur mon écu. » > Sur l'écu. Pas sur la peau. Vous êtes prudent. Un blason, ça se repeint. Une peau, non. Vous aviez tout compris avant tout le monde.
+- acteur +1 « Comédien. On me dessine un visage chaque soir. » > Chaque soir. Et ça part à l'eau. Quelle chance. Chez mes clients, ça ne part pas. C'est pour ça que je leur parle une heure avant.
+- perdu +2 « Perdu. Je ne sais plus ce qui est écrit sur moi. » > Ce qui est écrit sur vous. … C'est la meilleure question qu'on m'ait posée ici. D'habitude, on me demande si ça fait mal.
+n Mika Dermographe. Tatoueuse. Quinze ans d'aiguille. Je ne fais pas les dauphins, ni les prénoms d'amoureux. J'ai vu trop de dauphins vieillir.
+r roi Votre blason. J'ai regardé. Des fleurs de lys, des barres, une croix. C'est chargé. Sur un bras, je vous aurais dit : « On en garde un. »
+r acteur Votre visage du soir. Vous l'enlevez avec quoi ? De la crème ? Moi, mes dessins… Enfin. Mes clients les gardent. C'est eux qui comptent.
+r perdu Ce qui est écrit sur vous. J'ai cherché. Il y a une rayure, sur l'épaule. En forme de virgule. C'est déjà une phrase qui continue.
+b Bonjour. Pas de rendez-vous ? Normal. La liste est à deux ans. Mais on peut causer. / Ah, l'armure. Je vous ai dessiné, hier. Sur une serviette en papier. Pour personne. / Bonjour. Ça ne fait pas mal. C'est la première question. Je réponds avant.
+a Sire ! Regardez mon bras. Là. C'est vous. Le casque, le plumet. Il est de ce matin. Ne touchez pas. Il est frais. / Mon ami. Si un jour vous avez de la peau, revenez. Je vous ferai le plus petit tatouage du monde. Un point. Derrière l'oreille.
+x Vous. La liste d'attente, pour vous, c'est jamais. C'est un délai que je maîtrise très bien.
+e Pourquoi refuser ce qu'on vous demande ? > Les gens demandent ce qu'ils ont vu sur un autre. Un loup, une rose, une date. Ce n'est pas eux. C'est le voisin. Alors on cause. Une heure. / À la fin, le monsieur au loup repart avec une petite cuiller, sur le poignet. Celle de sa grand-mère. Il pleure. Il dit merci. # Remplace le tatouage qu'on lui demande par celui qu'il vous faut
+e Que tatouez-vous le plus ? > Des corrections. Les fautes des autres. « Maman », avec un seul « m ». Je rajoute la lettre. Je ne fais pas payer. / L'orthographe, sur la peau, c'est pour la vie. J'ai un dictionnaire sur le comptoir. C'est mon outil le plus dangereux. # Corrige gratuitement les fautes d'orthographe des tatouages
+e Deux ans d'attente, vraiment ? > C'est la conversation qui prend deux ans. Les gens s'inscrivent pour un dragon. Deux ans après, ils ne veulent plus de dragon. / La moitié repart sans rien. Ils disent : « J'ai réfléchi. » Je réponds : « C'était ça, le tatouage. » Ceux-là me recommandent le plus. # La moitié de ses clients repart sans tatouage, et content
+e! Et sur vos bras, lequel fut le premier ? > … Aucun. Regardez de près. C'est du feutre. Je les refais tous les matins. Une heure. J'ai peur des aiguilles. Je m'évanouis. / Quinze ans que je pique les autres, les yeux à moitié fermés. Mes bras changent tous les jours. Les clients disent : « Encore un nouveau ! » # N'a aucun tatouage : elle se dessine les bras au feutre chaque matin, car elle a peur des aiguilles. ~ n'a pas un seul tatouage : elle a peur des aiguilles, et se dessine les bras au feutre.
+?2 Vous qui durez depuis cinq siècles. Il vaut mieux une marque qui reste, ou une qui s'efface ?
+- reste +1 « Qui reste. On doit pouvoir relire ce qu'on a été. » > Relire ce qu'on a été. Oui. Même les fautes. C'est pour ça que je les corrige au lieu de les couvrir. On voit encore dessous.
+- efface +2 « Qui s'efface. J'aurais aimé recommencer chaque matin. » > Chaque matin. … Vous dites ça comme si vous saviez. Vous ne savez pas. Mais vous dites juste. C'est du travail. Et c'est doux.
+- aucune +1 « Aucune. La peau a assez de mal avec le temps. » > Assez de mal avec le temps. C'est ce que dit ma mère. Et mon médecin. Et moi, le lundi. Vous êtes en bonne compagnie.
+r reste « Relire ce qu'on a été. » Un client voulait faire recouvrir un prénom. Je lui ai répété votre phrase. Il a gardé le prénom. Il a ajouté « merci ».
+r efface Recommencer chaque matin. J'y ai pensé en me préparant. Ce matin, j'ai mis un oiseau. Demain, autre chose. Vous m'avez fait aimer mon heure.
+r aucune La peau et le temps. J'ai une cliente de quatre-vingts ans. Son hirondelle est devenue une mouette. Elle dit : « Elle a grandi avec moi. »
+v ziggy Ziggy. Il vient tous les mois. Il regarde le catalogue, il dit : « Je réfléchis encore. » Depuis six ans. Son chien a choisi, lui. Un os. On attend le maître.
+v lila Lila. Elle fait sur les murs ce que je fais sur les gens. En plus grand. Et les murs ne bougent pas. Elle signe d'un oiseau. Moi aussi, certains jours.
+s ziggy C'est Ziggy. Il me l'a dit entre deux pages du catalogue. Il sait tout ce qui se passe dehors. C'est son salon, dehors.
+s fernand C'est Fernand. Il l'a dit tout bas. Avec lui, il faut se pencher. Un homme de cette taille qui chuchote, on l'écoute.
+f coup Vous vous êtes battu. Vous avez une marque ? Montrez. … Une bosse sur le plastron. C'est un tatouage en relief. Gardez-la. Elle raconte.
+f prison Vous avez fait de la prison. Là-bas, ils se tatouent à l'encre de stylo. Je ne juge pas. Mais je corrige beaucoup, à la sortie.
+f deguisement Vous vous déguisez. Avec des moustaches collées. C'est bien. Ça s'enlève. Tout ce qui s'enlève est sage. Enfin. Je trouve.
+f squat Vous habitez une maison aux planches. Lila a peint dessus ? Non ? Dommage. Une planche, c'est une peau qui ne dit pas non.
+f theatre Vous avez joué au Grand Théâtre. Un client s'est fait tatouer son billet. La date, la place. Rang douze. C'est sur son mollet.
+f grimpe Vous grimpez aux murs. En haut de la cathédrale, il y a des initiales de maçons. Cinq cents ans. C'étaient les premiers tatoueurs. Sur pierre.
+g+ Pour moi ? Sérieux ? … Je le dessinerai sur mon bras. Demain. Enfin. Je veux dire : ça mérite de rester.
+g= Merci. Je le pose sur l'étagère, à côté des encres. Ça leur fera de la visite.
+g- Ça ? Non. Même en dessin, je n'en voudrais pas. Et je dessine tout.
+gm Votre cadeau est sur l'étagère des encres. Un client a voulu se le faire tatouer. J'ai dit : « On en reparle dans deux ans. »
+t Vous m'avez menti. Je passe mes journées à empêcher les gens d'écrire des mensonges sur leur peau. Je les reconnais.
+p Bon. On recouvre. On ne voit plus rien. Enfin. Si. Moi, je verrai toujours dessous. Mais on avance.
+h moustache Une fausse moustache. Bien collée, d'ailleurs. C'est quoi, la colle ? … Pour rien. Simple curiosité professionnelle.
+h nez_rouge Un nez rouge. Ça, je ne tatoue pas. Un monsieur a voulu. J'ai dit : « Portez-en un six mois. » Il est revenu au bout de deux jours. Guéri.
+m pluie Il pleut. Je ne sors pas les bras nus sous la pluie. C'est mauvais pour l'encre fraîche. Voilà. C'est connu.
+m soir Le soir, je range les aiguilles. Sans les regarder. C'est une technique. On pose, on ferme, on respire.
+z temoin Le Guet est passé. J'ai dit que vous étiez un dessin. Un trompe-l'œil, sur le mur d'en face. Ils ont cherché le mur. Ils y sont encore.
+z2 Encore le Guet. J'ai dit : « L'homme en armure ? C'est un tatouage. Sur un client. Il est parti à Nantes. » Ils ont noté « Nantes ».
+c ziggy Dites à Ziggy que son rendez-vous est jeudi. Six ans qu'il réfléchit. Je l'ai inscrit d'office. = « Votre rendez-vous est jeudi. Elle vous a inscrit d'office. » > Jeudi ? Non. Je suis pas prêt. C'est pas le motif. C'est l'aiguille. Lui dis pas. Dis-lui que Patron est pas d'accord. / Dis-lui qu'on vient quand même. Pour le catalogue. Et qu'elle a un beau dragon, ce matin. Il y était pas hier. < Il a vu, pour le dragon. Qu'il n'y était pas hier. … Dites-lui que jeudi, on regarde le catalogue. Rien d'autre. Jamais rien d'autre.
+w Vous dites une chose ici, une autre ailleurs. C'est un tatouage par-dessus un autre. Ça fait une tache. J'en vois toute l'année.
+tr Tout le monde sait, pour le feutre. Un client a passé un doigt mouillé sur mon bras. Devant tout le monde. J'ai dit : « C'est du provisoire. »
+cf Personne ne sait. On admire mes bras. « C'est qui, votre tatoueur ? » Je dis : « Une fille patiente. » Vous êtes une encre qui ne bave pas, sire.
+sr Un secret ? Dites. Je le tatoue à l'intérieur. Là où personne ne regarde. Même pas moi.
+ni Ce n'était pas vous. D'accord. Je vous crois. Vous n'avez pas le trait qui tremble.
+av Vous l'avouez. Franchement. C'est indélébile, un aveu. Vous le savez ? Vous le faites quand même. Respect.
+fl « Vous écrivez sur les gens mieux que mes chroniqueurs. » > Vos chroniqueurs écrivaient ce que vous vouliez. Moi, j'écris ce que les gens sont. C'est moins flatteur. Ça tient mieux.
+tq « Et sur une armure, vous ne graveriez rien ? » > Graver, c'est un autre métier. Mais si vous insistez : un point. Sous le pied gauche. Vous seul le sauriez. C'est le meilleur genre.
+d Au revoir. Et réfléchissez. À rien. En général. / Allez. Si on vous demande, ça ne fait pas mal. / Topette. C'est joli, ça. Je le tatouerais bien. En petit.
+o ziggy Alors, Ziggy ? Ce motif ? / Je réfléchis encore, Mika. Patron hésite entre deux os.
+o lila Joli, ton mur de cette nuit, Lila. / Joli, ton bras de ce matin, Mika. Il a changé, non ?
+o fernand Ça tient, le deuxième « m », Fernand ? / Ça tient, mademoiselle Mika. Maman a toutes ses lettres, maintenant.
+
+@luthier | Stanislas Chanterelle | Stanislas | le luthier aux copeaux dans la barbe | H
+voix M5+M5+M3 1.10 0.94
+poste metier instruments lices
+heures jour
+traits bavard 5 rancune 4 coeur 6 mefiance 5 humour 6
+aime poeme livre rose bouquet
+deteste autoradio gps canette
+bio Luthier. Fait un violon tous les sept ans. Ne le vendra qu'à quelqu'un qui le mérite. N'en a encore vendu aucun. Répare, en attendant, tout ce qui fait du bruit en ville.
+lien zoran 6 l'accordéoniste, dont il recolle le soufflet, et à qui il ne demande jamais la fin de l'air
+lien barnabe 5 le tuba de la fanfare, qui lui apporte un cuivre, à lui, un homme du bois
+lien felix 5 l'homme-orchestre, onze instruments à réviser, qui le paie en « Au clair de la lune »
+1 Chut. Écoutez. … Vous sonnez creux. Ce n'est pas un reproche. Un violon aussi. C'est le creux qui chante. Mais vous, vous avez une tôle qui vibre. À gauche.
+? Dites-moi quel instrument vous êtes. Roi, comédien, ou corde cassée ?
+- roi +1 « Roi. J'ai composé des chansons, et tenu la viole. » > La viole ! Un roi qui joue. Jouiez-vous juste ? Ne répondez pas. Les rois jouent toujours juste. Les courtisans ont de l'oreille.
+- acteur +1 « Comédien. Ma voix est mon seul instrument. » > Un bel instrument. Mal entretenu. Vous forcez dans le haut. Ça se répare. Pas par moi. Par le silence. Trois jours.
+- perdu +2 « Corde cassée. Je ne sonne plus pour personne. » > Une corde, ça se change. Dix minutes. C'est la caisse qui compte. La vôtre a cinq cents ans. Le bois est sec. Vous sonnerez mieux qu'avant.
+n Stanislas Chanterelle. Luthier. La chanterelle, c'est la corde la plus fine. Celle qui casse en premier, et chante le plus haut. Mon père avait de l'humour.
+r roi Votre viole, sire. J'en ai une au mur. Ancienne. Je l'ai accordée en pensant à vous. Elle a tenu l'accord. C'est rare. Elle vous reconnaît.
+r acteur Votre voix forcée. Vous avez fait silence ? Non. Je l'entends. Vous êtes comme mes clients. On vous dit « repos », vous jouez.
+r perdu Ma corde cassée. Je vous ai écouté marcher. Vous sonnez en ré. Un ré grave. C'est une belle note pour repartir.
+b Bonjour. Tout bas. Il y a une colle qui prend. / Ah, vous. Votre tôle vibre toujours. À gauche. Ça donne un si bémol. Je m'y suis fait. / Bonjour. Vous entendez ? Rien. C'est le son d'un violon qui sèche. Il en a pour trois ans.
+a Sire. Venez voir le dernier violon. Il a six ans et demi. Je lui pose les cordes au printemps. Vous serez là. Vous n'en jouerez pas. Mais vous serez là. / Mon ami. Frappez votre plastron. Doucement. … Ré. Toujours ré. Vous êtes le seul homme accordé que je connaisse.
+x Vous. Vous sonnez faux. Ce n'est pas la tôle. C'est dedans.
+e Un violon en sept ans, n'est-ce pas long ? > Le bois sèche cinq ans. Je le regarde. Puis je taille, un an. Puis le vernis. Douze couches. Entre chaque, j'attends. Je suis payé à attendre. / Mon père en faisait un tous les cinq ans. Il était pressé. Ça s'entend. Ses violons finissent leurs phrases trop vite. # Fait un violon tous les sept ans, et trouve son père trop pressé
+e À qui vendez-vous vos violons ? > À personne. Pas encore. Il faut le mériter. Les gens essaient. J'écoute. Je dis : « Non. » Ils insistent. Je dis : « Revenez dans dix ans. » / J'en ai quatre, au mur. Vingt-huit ans de travail. Un jour, quelqu'un jouera trois notes. Je saurai. Je le lui donnerai. Gratis. # N'a jamais vendu un seul de ses quatre violons : personne ne les mérite encore
+e Et en attendant, de quoi vivez-vous ? > Je répare. L'accordéon de Zoran, qui fuit. Le tuba de Barnabé. Un tuba ! Je suis du bois, monsieur, pas du cuivre. Je répare quand même. / Et je vends des mirlitons. Aux enfants. Ça paie la colle. À chaque mirliton, je m'excuse auprès des violons. Ils comprennent. # Répare tous les instruments de la ville, et vend des mirlitons pour payer la colle
+e! Et vous, de quoi jouez-vous ? > … De la guitare électrique. Voilà. Rose. Avec des flammes. La nuit, à la cave. Au casque. Du métal. Du très lourd. / On m'appelle « Stan la Foudre », dans un groupe de Trélazé. On répète le mardi. Si mes violons l'apprennent, ils se décollent. # Joue du métal la nuit, sur une guitare électrique rose, sous le nom de « Stan la Foudre ». ~ joue en secret du métal sur une guitare rose, dans un groupe de Trélazé.
+?2 Sire, vous qui avez écrit des chansons. Une musique, c'est fait pour être belle, ou pour être forte ?
+- belle +1 « Belle. Le bruit, je l'ai eu à la guerre. » > À la guerre. Oui. Le bruit, c'est la guerre. Bien sûr. … C'est ce que je dis aussi. Le jour. Devant les clients.
+- forte +2 « Forte. Que les sourds même se retournent. » > Que les sourds se retournent. … Sire. Vous venez de dire une chose que je n'ose dire qu'à la cave. Le mardi. Je vous aime bien.
+- juste +1 « Ni l'une ni l'autre. Juste, et jouée au bon moment. » > Au bon moment. C'est le plus difficile. Zoran sait faire. Moi, je fabrique ce qui le permet. C'est un métier d'à côté. J'y suis bien.
+r belle Le bruit de la guerre. J'y ai pensé, mardi. Il y a des bruits qui ne font pas la guerre. Qui la sortent. Par les doigts. Enfin. Il paraît.
+r forte « Que les sourds se retournent. » Je l'ai dit à des amis. Des musiciens. Ils veulent en faire un titre. Le deuxième de l'album. Oubliez « album ».
+r juste Au bon moment. Hier, Zoran a joué sous ma fenêtre. Je doutais du vernis. Je n'ai plus douté. Je ne lui dirai pas. Il jouerait exprès.
+v zoran Zoran. Son soufflet fuit depuis dix ans. Je le recolle. Il revient. Il a un air qu'il ne finit pas. Je ne demande pas. Il a ses raisons.
+v barnabe Barnabé. Il m'apporte son tuba. « Il tousse. » Je fais des violons. Je débouche son tuba. Il y avait une balle de tennis. Il dit ne rien entendre de neuf.
+s zoran C'est Zoran. Il me l'a joué plus que dit. Deux notes, un regard. On comprend tout, avec lui. Sauf la fin.
+s felix C'est Félix. Il me l'a dit avec onze instruments à la fois. J'ai surtout retenu la grosse caisse.
+f theatre Vous avez joué au Grand Théâtre. L'acoustique y est sèche. Votre armure faisait écho. Un demi-ton trop haut. Mais avec conviction.
+f vol On dit que vous volez. Pas un instrument, j'espère. Un instrument volé ne sonne plus. Il boude. J'en ai réparé. On n'y peut rien.
+f bavard On dit que vous parlez beaucoup. Écoutez-vous. Vous finissez vos phrases en montant. C'est une question. Vous posez des questions à tout.
+f soiree On vous invite. S'il y a un piano, ne le touchez pas. Les pianos de salon sont tous faux. Par politesse, personne ne le dit. Moi, je le dis.
+f coup Vous vous êtes battu. Ça a fait quel bruit ? Un gong ? Un bon gong, c'est rare. Si vous recommencez, prévenez-moi. Je viendrai écouter.
+f sommet Vous êtes monté tout en haut. Là-haut, les cloches donnent le la. Un peu bas. Toute la ville est accordée trop bas. Personne ne le sait.
+g+ Pour moi ? … Posez-le là. Doucement. Tout ce qui entre ici a un son. Celui-là sonne bien. Je le garde près de l'établi.
+g= Merci. Je le mets au mur, entre deux violons. Il attendra avec eux.
+g- Ça ? Non. Ça fait un bruit que je n'aime pas. Même posé. Même éteint.
+gm Votre cadeau est près de l'établi. Quand je frappe du maillet, il résonne. Un fa. Il travaille avec moi.
+t Vous m'avez menti. Ça s'entend, un mensonge. Ça sonne un quart de ton au-dessus. J'ai l'oreille pour ça. Hélas.
+p Bon. On réaccorde. Ça prend deux minutes. C'était juste une corde qui avait glissé. Ça arrive au premier froid.
+h couronne_fleurs Des fleurs sur le casque. Ça étouffe le son. Vous sonnez mat. C'est reposant, remarquez. On dirait un tambour voilé.
+h casquette_second Une casquette de travers. Mon batteur… Un homme que je connais porte la même. Il tape sur des choses. C'est un bon garçon.
+m soir Le soir, je ferme tôt. Le mardi surtout. J'ai une colle à surveiller. À la cave. Avec un casque. Contre les vapeurs.
+m pluie Il pleut. Le bois gonfle. Les violons montent d'un cheveu. Je ne touche à rien. On ne discute pas avec un bois mouillé.
+z cache Le Guet ? À la cave. Derrière les étuis. Ne touchez pas au gros meuble noir. Celui avec les boutons. Ne touchez à rien.
+z2 Encore ? La cave. Et si vous voyez une guitare rose, vous n'avez rien vu. Elle est à un client. Un client de Trélazé.
+c zoran Dites à Zoran que son soufflet est prêt. Recollé à la colle d'os. Il tiendra un an. = « Votre soufflet est prêt. Recollé à la colle d'os. Il tiendra un an. » > Un an. Il dit ça tous les ans. Il pourrait le réparer pour dix. Il le sait. Il veut que je revienne. Moi aussi. / Dites-lui merci. Et que mardi, je passais par Trélazé. Il y avait du bruit, dans une cave. Du beau bruit. < Trélazé. Mardi. … Il a dit « beau » ? Sire. Je vais refaire son soufflet. Pour dix ans. Non. Pour un an. Qu'il revienne.
+w Vous donnez deux airs pour les mêmes paroles. Ça s'appelle chanter faux à deux voix. Il faut du talent. Ce n'est pas un compliment.
+tr Tout le monde sait, pour la guitare. Des gens viennent le mardi. À la cave. Ils secouent la tête en rythme. Les violons n'ont rien dit. Ils ont dû aimer.
+cf Personne ne sait, pour le mardi. On me croit couché à neuf heures. Vous êtes muet comme une sourdine, sire.
+sr Un secret ? Dites-le tout bas. Les violons répètent. C'est leur métier.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous l'avez dit en ré. On ne sait pas mentir en ré.
+av Vous l'avouez. D'une traite. Sans fausse note. C'est une belle phrase, un aveu, quand c'est bien attaqué.
+fl « Vos mains valent celles de mes maîtres de chapelle. » > Vos maîtres de chapelle dirigeaient. Moi, je fabrique ce qui se tait en attendant. C'est plus humble. Merci quand même.
+tq « Quatre violons, vingt-huit ans, et pas un acheteur ? » > Pas un. Ils sont patients. Moi aussi. Le premier a vingt-huit ans. Il n'a jamais été joué. Il est plus pur que nous tous.
+d Au revoir. Tout doux, en partant. La colle. / Allez. Et faites voir cette tôle. Elle vibre. / Topette. En ré. Vous l'avez dit en ré.
+o zoran Ton soufflet fuit encore, Zoran. / Il respire, Stanislas. Comme moi. Recolle-le pour un an.
+o barnabe C'est un tuba, Barnabé. Je fais des violons. / Des quoi ? Des ballons ? Il tousse, mon tuba. Regarde dedans.
+o felix Onze instruments, Félix. Par lequel je commence ? / Par la grosse caisse, Stanislas. C'est elle qui tient les autres.
+
+@photographe | Nicéphore Déclic | Nicéphore | le photographe au drap noir | H
+voix M4+M4+M2 1.06 1.02
+poste metier photographe maine
+heures jour
+traits bavard 6 rancune 3 coeur 7 mefiance 4 humour 7
+aime livre poeme bouquet cafe
+deteste gps nez_rouge chips
+bio Photographe. Travaille à la chambre, sous un drap noir. Quatre minutes de pose. Tout le monde cligne. Sa vitrine montre cinquante ans d'Angevins les yeux fermés.
+lien yuki 5 la jeune fille à l'appareil photo, à qui il apprend à attendre quatre minutes
+lien rosalie 4 la dame aux tramways, qui photographie des rames, et jamais une seule personne
+lien tampon -3 la dame du guichet, qui refuse toutes ses photos d'identité
+1 Ne bougeons plus. … Pardon. C'est un réflexe. Bonjour. Vous brillez trop. Il faudrait vous poudrer. Ou attendre un nuage. J'ai le temps.
+? Pour la légende, sous le portrait. Roi, comédien, ou « inconnu en armure » ?
+- roi +1 « Roi. On me peignait : il fallait poser six semaines. » > Six semaines ! Voilà un homme qui sait poser. Mes quatre minutes vont vous sembler un éclair. Vous ne clignerez pas. Enfin. J'espère.
+- acteur +1 « Comédien. Je change de visage à chaque acte. » > À chaque acte. Il me faudrait cinq plaques. Ou une seule, très longue. On vous verrait flou. Un flou sincère. C'est mon rêve.
+- perdu +2 « Inconnu. Personne n'a mon portrait. » > Personne. … Moi non plus, personne n'a le mien. Restez un peu. On est deux hommes sans photo. C'est rare, de nos jours.
+n Nicéphore Déclic. Photographe. Chambre en bois, plaques de verre, drap noir. Mon grand-père a acheté l'appareil neuf. Je n'ai rien changé. Sauf le drap.
+r roi Vos six semaines de pose. J'ai vu votre portrait, au musée. Vous ne clignez pas. Six semaines. Le peintre a triché. Ou vous êtes un monstre de patience.
+r acteur Votre flou sincère. J'ai essayé sur un client pressé. Il bougeait. On le voit trois fois. Il a dit : « C'est tout moi. » Il en a pris dix.
+r perdu Mon inconnu. Je vous ai tiré le portrait, de mémoire. Dans ma tête. Vous y êtes très bien. Vous ne clignez pas.
+b Bonjour. Ne bougeons plus. Pardon. Bougez. / Ah, vous. La lumière est douce, aujourd'hui. Elle pardonne. On devrait tous sortir par cette lumière. / Bonjour ! Vous avez cligné. Ce n'est pas grave. Il n'y avait pas de plaque.
+a Sire ! Mettez-vous là, devant le mur. Je ne prends rien. Je regarde. Quatre minutes. … Voilà. C'est la plus belle photo que je n'ai pas prise. / Mon ami. Venez voir la vitrine. Le monsieur aux yeux fermés, c'est un maire d'il y a quarante ans. Il a cligné. Il a perdu l'élection.
+x Vous. Je ne vous prends pas. Même flou.
+e Pourquoi tout le monde cligne-t-il ? > Quatre minutes. Personne ne tient. À trois minutes cinquante, la paupière tombe. C'est humain. Je déclenche. C'est fait. / J'ai cinquante ans d'archives. Dix mille Angevins. Tous les yeux fermés. On dirait une ville qui fait un vœu. Je trouve ça beau. # A photographié dix mille Angevins, tous les yeux fermés
+e Et vos photos d'identité ? > Refusées. Toutes. La dame du guichet dit : « Les yeux doivent être ouverts. » Je réponds : « Ils l'étaient, avant. » Elle ne veut rien savoir. / Un monsieur a tenu, une fois. Quatre minutes, les yeux ouverts. Il pleurait, à la fin. Photo refusée : « Expression non neutre. » # Aucune de ses photos d'identité n'a jamais été acceptée
+e Que voit-on, sous ce drap noir ? > Tout à l'envers. Les gens ont la tête en bas. On s'y fait. Au bout de cinquante ans, c'est quand je sors du drap que ça me surprend. / Et on ne me voit pas. C'est le meilleur endroit du monde. Je regarde quelqu'un quatre minutes. Il ne sait pas ce que je vois. # Voit le monde à l'envers sous son drap, et s'y trouve mieux qu'à l'endroit
+e! Et de vous, a-t-on une photographie ? > … Aucune. Pas une. Ni enfant, ni marié. J'étais toujours derrière. Ou sous le drap. Ma femme disait : « J'ai épousé un tissu. » / J'ai peur de ne pas ressembler à ce que je crois. Je montre aux gens leur tête depuis cinquante ans. La mienne, je la connais à l'envers. # Il n'existe aucune photographie de lui : il a peur de ne pas se ressembler. ~ n'a jamais été pris en photo, et a peur de ne pas ressembler à ce qu'il croit.
+?2 Dites-moi, vous dont on a fait cent portraits. Vaut-il mieux être montré comme on est, ou comme on voudrait être ?
+- voudrais +1 « Comme je voudrais. Mon peintre m'a rendu mes cheveux. » > Rendu vos cheveux. C'est un bon peintre. Moi, je ne peux pas. La plaque est honnête. C'est son défaut. On me le pardonne rarement.
+- suis +2 « Comme je suis. Qu'on sache au moins à qui parler. » > À qui parler. … Vous êtes courageux. Moi, je n'ose pas. Je vous expliquerai. Ou pas. Vous venez de me faire honte. Gentiment.
+- autres +1 « Comme me voient ceux qui m'aiment. » > Ceux-là vous voient flou. C'est le plus beau des objectifs. Je n'en vends pas. J'en cherche un.
+r voudrais Vos cheveux rendus. J'ai retouché une plaque, hier. J'ai ouvert les yeux d'une dame. À l'encre. Elle a l'air effrayée. J'ai remis les paupières.
+r suis « Qu'on sache à qui parler. » J'ai regardé l'objectif, hier soir. De face. Je n'ai pas déclenché. Mais je l'ai regardé. C'est un début.
+r autres L'objectif de ceux qui nous aiment. Ma femme me voyait ainsi. Elle disait que j'étais beau. Elle n'avait aucune preuve. C'était l'avantage.
+v yuki Yuki. Trois cents photos par jour. Je lui ai appris à en prendre une. En quatre minutes. Elle a tenu. Elle a dit : « C'est comme un tome entier. »
+v tampon La dame du guichet. Elle refuse mes photos depuis vingt ans. D'un coup de tampon. Un très beau geste. Net. J'aimerais le photographier. Elle refuserait.
+s yuki C'est Yuki. Elle me l'a montré sur son écran. Trois cents images. La nouvelle était sur la deux cent douzième.
+s rosalie C'est Rosalie. Elle l'a vu depuis le quai. Elle ne regarde que les trams, mais les gens passent devant. Elle les subit.
+f papiers Vous cherchez vos papiers. Il vous faudra une photo. Quatre minutes. Elle sera refusée. Mais vous l'aurez. C'est déjà quelqu'un.
+f deguisement Vous vous déguisez. Je vous ai vu avec une barbe. Puis sans. Sur une plaque de quatre minutes, vous auriez les deux. Ce serait vous, en entier.
+f theatre Vous avez joué au Grand Théâtre. J'ai fait la photo de troupe. Quatre minutes. Ils ont tous cligné, sauf le décor.
+f evasion Vous vous êtes évadé. Le Guet a votre photo ? Non ? Un dessin ? Montrez. … Ce n'est pas vous. C'est une casserole avec des jambes.
+f grimpe Vous grimpez sur les toits. De là-haut, la ville est une photo. Rien ne bouge. On peut enfin poser quatre minutes sans voir cligner personne.
+f vol On dit que vous prenez des choses. Moi aussi. Des portraits. On dit « prendre en photo ». C'est juste. On ne rend jamais tout.
+g+ Pour moi ? Attendez. Je voudrais garder ce moment. Je n'ai pas de plaque prête. Tant pis. Je ferme les yeux. Voilà. C'est pris.
+g= Merci. Je le mets dans la vitrine. Entre deux portraits. Ça leur fera quelque chose à regarder. S'ils ouvrent les yeux.
+g- Ça ? Non. Ça ne rendrait rien. Même en noir et blanc.
+gm Votre cadeau est en vitrine. Je l'ai photographié. Quatre minutes. Lui, au moins, n'a pas cligné.
+t Vous m'avez menti. Une plaque ne ment pas. C'est pour ça que les gens la détestent. Je vous croyais de son côté.
+p Bon. On refait la pose. La première est toujours ratée. Les gens se tiennent trop droit. Après, ils oublient. C'est la bonne.
+h lunettes Des lunettes noires. On ne voit pas si vous clignez. C'est de la triche. C'est aussi la solution. Cinquante ans que je la cherchais.
+h barbe Une fausse barbe. Sur une photo d'identité, c'est refusé. Remarquez, tout est refusé. Gardez-la.
+m soleil Trop de soleil. Les ombres sont dures. Tout le monde prend dix ans, à midi. Revenez à cinq heures. À cinq heures, tout le monde est jeune.
+m soir Le soir, je développe. Dans le noir. Les visages montent dans le bain, doucement. Les yeux fermés. On dirait qu'ils s'endorment à l'envers.
+z temoin Le Guet voulait votre portrait. J'en ai donné un. Flou. Vous, en train de marcher. Ils cherchent un brouillard d'un mètre quatre-vingts.
+z2 Encore le Guet. J'ai fourni une autre plaque. Vous, de dos, de nuit. Ils l'ont affichée. Les gens croient que c'est une réclame pour des poêles.
+c yuki Dites à Yuki que sa plaque est sèche. La seule. Elle peut venir la voir. = « Ta plaque est sèche. La seule. Tu peux venir la voir. » > Ma plaque ! Celle des quatre minutes ! J'ai cligné ? Dis-moi que non. … J'ai cligné. C'est sûr. Tout le monde cligne. / Dis-lui que j'arrive. Avec mon appareil. Je vais le prendre, lui. Sans prévenir. Quelqu'un doit le faire. < Elle veut me prendre. Moi. Sans prévenir. … Vous venez de prévenir. Merci. Ne me dites pas quand. Je vais me peigner. Tous les jours. Au cas où.
+w Vous montrez un profil ici, l'autre là-bas. Sur une plaque, ça donne un homme à deux nez. J'en ai une. Ce n'est pas flatteur.
+tr Tout le monde sait, pour mes photos. Des clients arrivent avec leur téléphone. « Souriez, monsieur Déclic ! » Je me cache sous le drap. Ils attendent.
+cf Personne ne m'a pris. Je suis toujours l'homme sans portrait. Vous êtes un obturateur fermé, sire. Rien ne passe.
+sr Un secret ? Dites. Je le mets en chambre noire. Il ne verra jamais le jour. C'est le principe.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous n'avez pas cligné en le disant.
+av Vous l'avouez. Sans cligner. Vous êtes le premier, en cinquante ans, à tenir la pose jusqu'au bout.
+fl « Vos portraits disent plus vrai que mes peintres. » > Ils disent les yeux fermés, sire. C'est une vérité, les yeux fermés. Vos peintres n'ont jamais osé. Merci.
+tq « Dix mille portraits, et pas un regard ? » > Pas un. Mais dix mille paupières. Personne ne photographie les paupières. C'est un marché que je tiens seul.
+d Au revoir. Ne bougeons plus. Si. Bougez. / Allez. Et à cinq heures, regardez la lumière. C'est gratuit. / Topette. Ne clignez pas trop. Ça s'use.
+o yuki Une seule, Yuki. Et quatre minutes. / Quatre minutes ! C'est un tome entier, monsieur Déclic. J'ai cligné au chapitre deux.
+o rosalie Un portrait, madame Rosalie ? Pour changer des rames ? / Une rame ne cligne pas, monsieur Déclic. Jamais.
+o tampon Les yeux étaient ouverts, madame. Avant. / Refusé, monsieur Déclic. Pièce suivante.
+
+@velociste | Colette Dérailleur | Colette | la réparatrice de vélos aux mains noires | F
+voix F2+F2+F4 0.92 0.92
+poste metier velo doutre
+heures jour
+traits bavard 7 rancune 4 coeur 8 mefiance 3 humour 8
+aime cafe sandwich pomme limonade
+deteste autoradio katana glace
+bio Répare les vélos de la Doutre. Parle aux chaînes, insulte les pneus. Dit « ça déraille » de tout ce qui ne va pas, et rien ne va jamais tout à fait.
+lien karim 6 le livreur, qu'elle répare une fois par semaine, lui et son vélo
+lien solene 6 la factrice au vélo jaune, dont elle tient la tournée en vie
+lien anneke 5 la cycliste d'Utrecht, la seule cliente dont le vélo n'a jamais rien
+1 Bougez pas. Faites trois pas. … Voilà. Vous êtes voilé de l'arrière. Genou gauche. Et vous grincez du pédalier. Ça déraille, mon grand. Ça déraille.
+? C'est quoi, votre modèle ? Roi, comédien, ou occasion à réviser ?
+- roi +1 « Roi. René. Et je ne déraille point, madame. » > René ! Qui déraille ! Pardon. C'est plus fort que moi. Un roi René, à Angers, qui grince du genou. Vous êtes toute la ville en un seul bonhomme.
+- acteur +1 « Comédien. Je roule ma bosse de ville en ville. » > De ville en ville. À pied, en ferraille. Vous devez faire du trois à l'heure. Je vous mettrais bien des roulettes. Sans vous vexer.
+- perdu +2 « D'occasion. Très ancien, et plus de garantie. » > Plus de garantie. Les meilleurs. Les neufs, ça casse au premier trottoir. Vous, vous avez fait cinq siècles. C'est du cadre acier. On n'en fait plus.
+n Colette Dérailleur. Oui. C'est mon vrai nom. Mon père était charcutier. Trente ans que je répare. Les vélos, et un peu les gens.
+r roi Mon René qui ne déraille pas. Vous avez marché droit, depuis ? Non. Je vous ai vu passer. Vous penchez à gauche. C'est le genou. Ou la couronne.
+r acteur Mon comédien à trois à l'heure. J'ai une remorque, derrière. Vide. Je dis ça. Si un jour vous êtes fatigué, on vous attelle.
+r perdu Mon cadre acier. On m'a apporté un vélo de mille neuf cent vingt. Il roule mieux que les neufs. Je lui ai dit : « Tu as un cousin en ville. »
+b Salut ! Ça déraille ? / Ah, mon grand. Venez que je vous écoute le genou. … Pareil. Il faudra de l'huile. De la fine. / Bonjour ! Bougez pas, je finis une chambre à air. Elle fait sa mauvaise tête.
+a Mon roi ! Je vous ai gardé une sonnette. Un beau « dring ». Vous n'avez pas de guidon. On la mettra au poignet. Les gens s'écarteront. / Venez, mon grand. Je vous resserre le genou. C'est cadeau. Un quart de tour. … Voilà. Vous ne déraillez presque plus.
+x Vous. Je ne répare pas ce qui est faussé dedans.
+e Pourquoi dire « ça déraille » ? > Parce que tout déraille. La chaîne, le voisin, la mairie, le temps. Une chaîne, au moins, je sais la remettre. Le reste, je constate. / Un client m'a dit : « Ma vie déraille. » Son dérailleur était tordu. J'ai redressé. Il est revenu : « Ça va mieux. » Je n'ai touché qu'au vélo. # Dit « ça déraille » de tout, et ne répare que ce qui a une chaîne
+e Vous insultez vos vélos ? > Les pneus, surtout. Un pneu ne comprend que ça. « Tu vas rentrer, tête de mule ? » Il rentre. Avec la douceur, j'y serais encore. / Les chaînes, non. Je leur parle doucement. Elles ont tout le travail. On ne crie pas sur quelqu'un qui tire toute la journée. # Insulte les pneus, et parle doucement aux chaînes
+e Qui sont vos clients ? > Le livreur. Une roue par semaine. La factrice. Des freins, à cause des chiens. Et une Hollandaise, qui n'a jamais rien. Elle vient me montrer un vélo propre. / C'est humiliant. Trente kilos de sacoches, pas un bruit. Je cherche. Rien. Elle dit merci, elle paie un café. Je la déteste. Je l'adore. # A une cliente hollandaise dont le vélo n'a jamais rien
+e! On parle d'un voleur de vélos, par ici ? > … C'est moi. Chut. La nuit, je prends ceux qui sont mal en point. Mal attachés, mal gonflés. Je les répare. Je les remets au matin. / Les gens retrouvent leur vélo avec des freins neufs. Ils portent plainte quand même. Le Guet cherche « un voleur qui rend ». Trente-deux dossiers. # C'est elle, le « voleur de vélos qui rend » : elle les emprunte la nuit pour les réparer. ~ emprunte la nuit les vélos mal en point, et les rend réparés au matin.
+?2 Dites, mon grand. Quand ça déraille, il vaut mieux s'arrêter tout de suite, ou finir la côte ?
+- arreter +1 « S'arrêter. J'ai fini trop de côtes sur la jante. » > Sur la jante. Ça fait mal rien que d'entendre. Vous avez raison. Mais personne ne s'arrête. Tout le monde finit la côte. C'est pour ça que j'ai du travail.
+- finir +1 « Finir la côte. On répare mieux en haut. » > En haut, on a la vue. Et la fierté. Et une chaîne en trois morceaux. Mais la vue, c'est vrai. Vous êtes un grimpeur.
+- pied +2 « Descendre, et pousser. Il n'y a pas de honte à pied. » > Pas de honte à pied. … Je vais l'écrire sur la porte. Les gens croient que pousser, c'est perdre. C'est juste aller à la vitesse de ce qui est cassé.
+r arreter Vos côtes sur la jante. J'ai un client pareil. Dix kilomètres à plat. Je lui ai dit votre phrase. « Quel roi ? » J'ai dit : « Arrête-toi, c'est tout. »
+r finir « On répare mieux en haut. » J'ai monté mon établi sur la butte, dimanche. Pour voir. On répare pareil. Mais on est content.
+r pied « Pas de honte à pied. » C'est sur ma porte, à la craie. Un monsieur a poussé son vélo jusqu'ici en souriant. Il n'avait rien de cassé. Il voulait essayer.
+v karim Karim. Une roue par semaine. Il ne freine pas, il espère. Je redresse sa jante, je lui remets la tête à l'endroit. Il repart au rouge. Je l'entends.
+v solene Solène, la factrice. Son vélo jaune a trente ans. Je le tiens en vie. S'il s'arrête, six cents boîtes aux lettres restent vides. Je suis un service public.
+s karim C'est Karim. Il me l'a dit pendant que je changeais sa roue. Il parle vite. J'ai fini la roue avant la phrase.
+s anneke C'est Madame Anneke. Elle l'a vu depuis sa selle. De là-haut, elle voit tout. Elle roule droite comme une digue.
+f vol On dit que vous prenez des choses. Moi, je ne juge pas. Prendre, ça dépend de ce qu'on en fait après. Je dis ça. Je ne dis rien.
+f voiture On dit que vous empruntez des voitures. Quatre roues, un toit, et tout seul dedans. Quelle tristesse. Prenez un vélo. Enfin. Achetez-le.
+f chute Vous êtes tombé. Montrez le genou. … Le même qu'avant. Vous tombez toujours du même côté. Comme Karim. Il faut équilibrer la charge.
+f malaise Vous êtes tombé de faim. Un cycliste dirait « fringale ». Ça se soigne à la banane. Je n'ai pas de banane. J'ai un sandwich. C'est une banane sérieuse.
+f facteur Vous avez porté une lettre. À pied. Solène fait ça six cents fois par jour. À vélo. Avec des chiens aux mollets. Saluez-la bas.
+f evasion Vous vous êtes évadé. En courant ? Avec ça sur le dos ? Mon grand. La prochaine fois, passez me voir avant. Je vous prête un tandem.
+g+ Pour moi ? Attendez, j'ai les mains noires. … Tant pis. Je le prends quand même. Il aura des traces. Ce sera ma signature. Merci, mon grand.
+g= Merci. Je le pose sur l'établi. Entre la clé de douze et le café. C'est la place d'honneur.
+g- Ça ? Non. Ça ne roule pas, ça ne se graisse pas, ça ne se mange pas. Je ne vois pas.
+gm Votre cadeau est sur l'établi. Il a du cambouis. C'est bon signe. Ici, ce qui est propre, c'est ce qui ne sert pas.
+t Vous m'avez baladée. Moi, quand un vélo a un problème, je le dis au client. En face. Même si c'est le cadre.
+p Bon. Je remets la chaîne. Ça arrive, de sauter. On ne jette pas un vélo pour une chaîne.
+h casquette Une casquette à visière courte. C'est une casquette de cycliste, ça. Relevez la visière. Voilà. Vous êtes un grimpeur d'avant-guerre.
+h bouee Une bouée autour de la taille. C'est une chambre à air de tracteur, ça. Je peux vous la regonfler. Elle est molle à gauche.
+m pluie Il pleut. Les freins couinent, les gens glissent, tout le monde arrive ici trempé et vexé. C'est ma meilleure journée. J'ai des chiffons pour tous.
+m matin Le matin, je trouve des vélos devant la porte. Avec un mot. « Il fait clac. » Je les aime, ceux-là. Ils me font confiance pour le clac.
+z soin Venez là. Une goutte d'huile au genou, un quart de tour à la hanche. Buvez ce café. … Voilà. Vous ne grincez plus. Vous ronronnez.
+z2 Révision. Genou, hanche, café. C'est le forfait. Vous l'avez à vie. Et vu le modèle, ça m'engage.
+c solene Dites à Solène que ses freins sont prêts. Et que j'ai mis une sonnette en plus. Pour les chiens. = « Vos freins sont prêts. Elle a mis une sonnette en plus. Pour les chiens. » > Une sonnette ! Les chiens vont adorer. Ils courent déjà après le vélo. Maintenant, ils auront la musique. / Dites-lui merci. Et que le vélo du docteur, rue Beaurepaire, a retrouvé ses freins, cette nuit. Tout seul. Elle saura. < Le vélo du docteur. Tout seul. … Solène voit tout, de sa tournée. Elle ne dit rien. Un matin, j'ai trouvé un mot sur un guidon. « Merci, le voleur. »
+w Vous dites une chose à l'aller, une autre au retour. C'est une roue voilée. Ça frotte à chaque tour. On l'entend de loin.
+tr Tout le monde sait, pour les vélos. Ce matin, il y en avait quarante devant ma porte. Mal attachés exprès. Avec des mots. « Le frein arrière, merci. »
+cf Personne ne sait. Le Guet cherche toujours son voleur qui rend. Trente-deux dossiers. Vous êtes un antivol, mon roi. Un bon. En acier.
+sr Un secret ? Dites. Je le mets dans une chambre à air. Je regonfle. Personne n'ira voir.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous roulez droit, là-dessus.
+av Vous l'avouez. Net. Sans faire patiner. Ça, mon grand, c'est du bon freinage.
+fl « Vous redressez ce que la ville a tordu. » > Je redresse des roues, mon roi. La ville, c'est plus gros. Mais si chaque roue tourne rond, ça fait déjà moins de bruit.
+tq « Dérailleur : est-ce un nom, ou un aveu ? » > Les deux. Mon père disait : « Avec un nom pareil, tu répares ou tu sabotes. » J'ai choisi. Enfin. Le jour.
+d Allez ! Et roulez droit. / Salut, mon grand. Si ça fait clac, vous savez où je suis. / Topette ! Et attention au genou. Il déraille.
+o karim Tu as freiné, cette semaine, Karim ? / Une fois, Colette. C'était une erreur.
+o solene Trente ans, ton vélo, Solène. Il tient ? / Il tient, Colette. C'est moi qui grince.
+o anneke Il n'a rien, votre vélo, madame Anneke. Encore. / Je sais, madame Colette. Je viens pour le café.
+
+@croquemort | Désiré Requiem | Désiré | le croque-mort au grand sourire | H
+voix M1+M1+M3 0.96 1.08
+poste metier pompes_funebres lices
+heures jour
+traits bavard 7 rancune 2 coeur 8 mefiance 3 humour 8
+aime bouquet couronne_fleurs rose poeme
+deteste nez_rouge de20 chips
+bio Croque-mort. Gai comme un pinson, et désolé de l'être. Prend vos mesures d'un coup d'œil, par habitude. N'a jamais de visite, sauf quand il est trop tard.
+lien fleuriste 6 la fleuriste, son associée de toujours : elle fait les couronnes, il fait le reste
+lien theodule 5 le vieux rentier, qui vient chaque mois demander un devis, et le trouve trop cher
+lien aminata -2 l'infirmière de nuit, qui soigne trop bien, ce qui est de la concurrence déloyale
+1 Bonjour ! Belle journée ! Un mètre quatre-vingt-quatre. Pardon. C'est l'œil. Je mesure tout le monde. Ne le prenez pas mal. Je suis de bonne humeur.
+? Je vous inscris à quel nom ? Sans urgence, hein. Roi, comédien, ou « passant bien portant » ?
+- roi +1 « Roi. René d'Anjou. On m'a déjà enterré, je crois. » > Déjà ! À la cathédrale. J'ai le registre. Tout est en règle, sire. Il ne manque que vous. Depuis cinq siècles. C'est notre plus gros retard.
+- acteur +1 « Comédien. Je meurs tous les soirs, au troisième acte. » > Tous les soirs ! Et vous vous relevez pour saluer. Vous êtes mon pire client. Et mon préféré. Vous devriez donner des cours.
+- perdu +2 « Bien portant. Mais sans personne pour me pleurer. » > Sans personne. … Alors je vous inscris sur ma liste. Pas celle-là. L'autre. Celle des gens à qui je dis bonjour le matin. Elle est courte.
+n Désiré Requiem. Pompes funèbres, de père en fils. Désiré, c'est mon prénom. Pour un croque-mort. Mes parents avaient le sens du commerce.
+r roi Votre place à la cathédrale, sire. Je suis passé voir. Tout est propre. Et vous êtes ici. C'est un dossier délicat. Je le garde ouvert.
+r acteur Votre mort du troisième acte. Je suis allé voir. Vous tombez bien. Un peu vite. Dans la réalité, les gens prennent leur temps. Mais c'était très propre.
+r perdu Mon bien portant. Bonjour ! Voilà. C'était pour la liste. Vous êtes le troisième, ce matin. Après la boulangère, et un chat.
+b Bonjour ! Belle journée, non ? Pardon. Je ne devrais pas. / Ah, vous ! Toujours un mètre quatre-vingt-quatre. Vous tenez bien. / Bonjour, bonjour ! Vous avez bonne mine. Ce n'est pas un reproche. Enfin. Presque pas.
+a Sire ! Mon seul client qui revient. J'ai du café, et des petits gâteaux. On les sert après les cérémonies. Il en reste toujours. Les gens n'ont pas faim. / Mon ami ! Essayez le fauteuil des familles. Il est très confortable. Personne n'en profite. Les gens s'y assoient sans le sentir.
+x Vous. Je ne vous souhaite rien. C'est ce que je peux faire de plus aimable.
+e Pourquoi tant de gaieté, dans ce métier ? > Je ne sais pas. C'est de naissance. Mon père était sinistre. Un grand professionnel. Moi, je siffle. Je ne peux pas m'en empêcher. / Aux cérémonies, je me mords la joue. Je pense aux impôts. Ça tient vingt minutes. Après, je souris. Les familles me changent de place. # Est gai de naissance, et se mord la joue pendant les cérémonies
+e Vous mesurez donc tout le monde ? > D'un coup d'œil. C'est le métier. Aux mariages, on ne m'invite plus. Je regardais le marié. Il a demandé pourquoi. J'ai répondu. / Vous, avec l'armure, il faudrait du chêne. Et huit porteurs. Je dis ça sans arrière-pensée. Vous avez l'air parti pour durer. # Mesure tout le monde d'un coup d'œil, par habitude du métier
+e Et vous avez de la visite ? > Jamais. Personne n'entre ici pour dire bonjour. Les gens changent de trottoir. Ils touchent du bois. / J'ai mis une pancarte : « Café offert. » Un monsieur est entré. Il s'était trompé de porte. On a parlé une heure. C'était Noël. # N'a jamais de visite : les gens changent de trottoir devant sa boutique
+e! Et vous ne pleurez donc jamais ? > … Si. À chaque fois. Voilà. Derrière le corbillard. Même pour les inconnus. Surtout pour eux. Quelqu'un doit le faire. / Je siffle le matin pour prendre de l'avance. Le soir, il ne reste rien. Ma gaieté, c'est une provision. Je la dépense avant cinq heures. # Pleure à chaque enterrement, caché derrière le corbillard, même pour les inconnus. ~ pleure à chaque enterrement, caché derrière son corbillard, même pour des inconnus.
+?2 Sire, vous qui revenez de loin. Que faut-il laisser derrière soi : un monument, ou un bon souvenir ?
+- souvenir +2 « Un bon souvenir. Les monuments, on les rebaptise. » > On les rebaptise ! C'est vrai. Votre statue, les gens disent « le bonhomme ». Alors qu'un bon souvenir, on ne se trompe pas de nom.
+- monument +1 « Un monument. J'ai le mien, et les pigeons m'y saluent. » > Les pigeons. Fidèles. Ils viennent tous les jours. C'est plus que les familles. J'ai des clients qui signeraient tout de suite pour des pigeons.
+- rien +1 « Rien. Que l'on fasse comme si j'allais revenir. » > Comme si vous alliez revenir. … Et vous êtes revenu. Vous êtes le seul à qui ça a réussi. Je ne peux pas le promettre aux autres. Je voudrais bien.
+r souvenir « Un bon souvenir. » Je l'ai proposé à une famille. À la place du marbre. Ils ont pris les deux. Je suis un mauvais commerçant. Mais ils ont souri.
+r monument Vos pigeons fidèles. Au cimetière, il y a une tombe où un merle vient chaque matin. Personne d'autre. Je l'ai inscrit comme famille.
+r rien « Comme si j'allais revenir. » Une dame met le couvert de son mari. Depuis neuf ans. Je lui ai parlé de vous. Elle a dit : « Vous voyez bien. »
+v fleuriste Capucine. Mon associée. Elle fait les couronnes. Moi, le reste. Elle sait, à la fleur, ce que les gens se reprochent. Je ne lis plus les rubans.
+v theodule Monsieur Théodule. Il vient tous les mois. Pour un devis. Il trouve ça cher. « J'attendrai que ça baisse. » Ça fait trente ans. C'est ma plus belle clientèle.
+s fleuriste C'est Capucine. Elle l'a su à une commande. Douze roses blanches, un mardi. Elle a dit : « Il y a une histoire. » Il y avait une histoire.
+s theodule C'est Monsieur Théodule. Il me l'a dit en trois mots. Il économise les autres. Mais c'étaient les trois bons.
+f malaise Vous êtes tombé dans la rue. On m'a appelé. Je suis venu en sifflant. Vous étiez debout. J'ai dit « tant mieux ». Je le pensais. Presque entièrement.
+f chute Vous êtes tombé de haut. Et rien. Pas une bosse. Sire. Vous êtes la ruine de ma profession. Continuez.
+f coup Vous vous êtes battu. Doucement, hein. Je ne veux pas de travail en plus. Je dis ça pour vous. Et pour ma joue.
+f prison On vous a enfermé. Entre quatre murs. J'ai des clients qui y sont pour plus longtemps. Ils se plaignent moins. Mais ils sortent moins.
+f slip Vous avez repêché un slip, au port. Il était perdu, on l'a retrouvé. Dans mon métier, c'est une histoire qui finit bien. Je la raconte aux familles.
+f theatre Vous avez joué au Grand Théâtre. Vous mourez, à la fin ? Non ? Dommage. Je veux dire : tant mieux. Je n'arrive pas à choisir.
+g+ Pour moi ? De votre vivant ? Sire. D'habitude, on m'apporte des choses pour quelqu'un d'autre. Celui-là est à moi. Je vais siffler jusqu'à mardi.
+g= Merci. Je le mets dans le salon des familles. Ça fera une chose gaie. Il n'y en avait qu'une. C'était moi.
+g- Ça ? Non. Ça ferait rire. Et ici, c'est moi qui ris. Un seul à la fois, c'est la règle.
+gm Votre cadeau est dans le salon des familles. Une dame l'a regardé, hier. Elle a souri. Au milieu de tout. Vous avez travaillé avec moi.
+t Vous m'avez menti. À moi. On ne me ment jamais, d'habitude. Mes clients sont d'une franchise absolue.
+p Bon. Paix à cette histoire. Je l'enterre. Petite cérémonie, pas de fleurs. C'est fait.
+h couronne_fleurs Une couronne de fleurs ! Sur la tête. Chez moi, on les pose ailleurs. Sur vous, c'est mieux. Elle a l'air de servir.
+h manteau_paix Un grand manteau. Sire. Vous êtes habillé comme moi. Mettez-vous à ma gauche. On dira que la maison s'agrandit.
+m pluie Il pleut. Un temps de cérémonie. Les gens disent : « Le ciel pleure aussi. » Je me mords la joue. J'adore la pluie. Ça sent bon.
+m matin Le matin, je siffle en ouvrant. Les voisins ferment leurs volets. Un croque-mort content, ça porte malheur. Je siffle plus bas.
+z cache Le Guet ? Dans le corbillard. À l'arrière. Allongez-vous. Personne n'arrête un corbillard. Personne ne regarde dedans. Je roule doucement.
+z2 Encore eux ? Le corbillard. Vous connaissez la place. Je fais le tour du boulevard. Les gens se découvriront. Vous aurez eu ça de votre vivant.
+c fleuriste Dites à Capucine que la couronne de jeudi était trop triste. Qu'elle mette du jaune. La dame aimait rire. = « La couronne de jeudi était trop triste. Mettez du jaune. La dame aimait rire. » > Du jaune ! Pour un enterrement. Il n'y a que Désiré. Il a raison. Je mets des renoncules. Ça rit tout seul. / Dites-lui que c'est fait. Et que derrière son corbillard, hier, il a oublié son mouchoir. Je l'ai. Lavé. < Mon mouchoir. Derrière le… Elle m'a vu. Elle voit tout, Capucine. Les fleurs, les gens. … Elle l'a lavé. Je vais siffler, je crois. Un peu.
+w Vous dites une chose aux uns, une autre aux autres. Ça fait deux versions. Moi, je n'en grave qu'une. Et c'est dans le marbre.
+tr Tout le monde sait que je pleure. Aux cérémonies, les familles me tendent des mouchoirs. À moi. C'est le monde à l'envers. C'est très doux.
+cf Personne ne regarde derrière le corbillard. Vous n'avez rien dit. Vous êtes une tombe, sire. Je le dis avec compétence.
+sr Un secret ? Dites. Je l'emporte. C'est mon métier, d'emporter. Et je n'ai jamais rien rapporté.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous avez l'air vivant en le disant. Les menteurs pâlissent.
+av Vous l'avouez. De votre vivant. La plupart attendent le dernier moment. Vous avez de l'avance.
+fl « Vous rendez la mort presque aimable. » > Presque. C'est le mot. Je fais ce que je peux avec le « presque ». C'est tout mon commerce, sire. Merci.
+tq « Cinq siècles de retard : me comptez-vous des pénalités ? » > Non, sire. Chez nous, le retard, on l'encourage. Prenez-en encore. Autant que vous voulez. C'est la maison qui offre.
+d Au revoir ! Et portez-vous bien. Je le dis sincèrement. / Allez. À bientôt. Non. Pardon. À plus tard. Très tard. / Topette, sire ! Le plus tard possible.
+o fleuriste Du jaune, Capucine. La dame aimait rire. / Des renoncules, Désiré. Ça rit tout seul.
+o theodule Votre devis, monsieur Théodule. Le même qu'en mars. / Toujours trop cher, monsieur Requiem. J'attendrai que ça baisse.
+o aminata Vous les soignez trop bien, madame Aminata. / Je fais ce que je peux pour vous ruiner, monsieur Requiem.

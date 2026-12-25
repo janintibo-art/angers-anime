@@ -1,0 +1,416 @@
+# Les bords de Loire et du Louet : la dame aux nains, le sourcier, le chercheur d'or, la guinguette de Suzon et son
+# danseur, la cycliste d'Utrecht.
+
+@mirabelle | Mirabelle Bonnet | Mirabelle | la dame au nain de jardin | F
+voix F2+F2+F4 0.98 1.04
+lieux erigne:160 murs:160 fontenelle:140
+heures tout
+traits bavard 6 rancune 4 coeur 8 mefiance 6 humour 7
+aime bouquet pomme livre couronne_fleurs
+deteste epee triangle autoradio
+bio Libère les nains de jardin, la nuit, et les raccompagne en forêt. Onze évadés à ce jour. Dit qu'aucun n'a jamais demandé à pousser une brouette vide.
+lien jeanloup -3 le garde champêtre, qui tient enfin un délit, et qui n'arrive pas à le prouver
+lien domitille 4 l'apicultrice, elle a donné ses deux nains d'elle-même, avec un pot de miel pour la route
+lien blanche 4 la lavandière, elle lave les bonnets des évadés, sans poser de questions
+1 Chut. Vous n'avez rien vu. Ce n'est pas un nain, dans mon sac. C'est… un thermos. Avec un bonnet. Il a froid.
+? Vous êtes de quel côté, vous ? Du côté des jardins, des théâtres, ou de ceux qu'on a posés là sans leur demander ?
+- roi +1 « Roi. J'avais des jardins. Et des nains, à la cour. » > À la cour ! Des vrais. Et ils étaient libres ? … Vous hésitez. Asseyez-vous. On va parler.
+- acteur +1 « Comédien. Je reste où l'on me place, c'est le métier. » > Où l'on vous place. Comme eux. Mais vous, le soir, vous rentrez. Eux, ils font la nuit dehors, à sourire.
+- perdu +2 « On m'a posé dans ce siècle sans me demander. » > Sans vous demander. … Vous êtes le plus grand que j'aie rencontré. Je n'ai pas de sac à votre taille. Mais je compatis.
+n Mirabelle Bonnet. Je suis… promeneuse. De nuit. Avec un sac. Ne notez rien.
+r roi Vos nains de cour, sire. J'ai lu. Ils avaient des gages, des habits, un lit. Les miens ont une brouette en plâtre. Rien à voir. Vous êtes pardonné.
+r acteur Vous restez où l'on vous place. J'y ai pensé toute la nuit. Si un soir vous voulez qu'on vous déplace, je connais une clairière.
+r perdu Vous qu'on a posé là. J'ai parlé de vous aux onze. Ils n'ont rien dit. Mais ils souriaient. Ils sourient toujours. C'est pénible, pour savoir.
+b Bonsoir. Bonjour. Peu importe. Vous n'avez rien vu. / Ah, vous. Marchez devant, vous faites du bruit, ça couvre. / Bonjour. Ne regardez pas le sac. Il dort.
+a Sire ! Il y en a un rue des Fusillés. Avec une lanterne. Il éclaire un parterre depuis vingt ans. Vous feriez le guet ? / Mon complice. Venez voir. Non, ne venez pas. Moins vous en savez. Mais merci d'être là.
+x Vous. Vous êtes du côté des clôtures. Je le vois à votre façon de vous tenir droit.
+e Que leur voulez-vous, à ces nains ? > Rien. Justement. Tout le monde leur veut quelque chose. « Tiens la lanterne. » « Pousse la brouette. » « Pêche. » Dans un bassin sans poisson. / Moi, je les pose en forêt, et je m'en vais. Ils font ce qu'ils veulent. Ils ne font rien. C'est leur droit. # Libère les nains de jardin, la nuit
+e Et les propriétaires ? > Ils cherchent une semaine. Puis ils en rachètent un. Plus gros. C'est sans fin. / Je laisse toujours un mot. « Il va bien. Il a vu un écureuil. » Ça console. Une dame m'a répondu. Sur le portail. « Dites-lui de mettre son bonnet. » # Laisse un mot à la place de chaque nain
+e Où vivent-ils, maintenant ? > Dans un bois, vers la Roche. Je ne dirai pas où. Onze, en rond, autour d'une souche. Ils ne poussent plus rien. Ils ne pêchent plus. / J'y vais le dimanche. Je m'assois dans le rond. Je fais la douzième. C'est très reposant. # A installé onze nains en rond dans un bois
+e! Tout cela a commencé comment ? > … Par le mien. Celui de mon père. Il l'avait posé devant la maison, l'année de ma naissance. Même bonnet que moi, sur les photos. / Quand la maison s'est vendue, les acheteurs l'ont jeté. Je l'ai repris dans la benne. C'est lui, le premier, près de la souche. # Le premier nain libéré était celui de son père, repris dans une benne. ~ a commencé par sauver d'une benne le nain de son père.
+?2 Sire. Un nain qui sourit dans un jardin. Il est heureux, ou il est peint ?
+- peint +1 « Peint. Comme mes portraits. J'y souris, et j'avais perdu Naples. » > Voilà. On vous a peint un sourire, à vous aussi. Vous savez ce que c'est. Vous devriez venir à la souche.
+- heureux +1 « Heureux, peut-être. Un jardin, c'est déjà un royaume. » > Un royaume de quatre mètres. Avec un tuyau d'arrosage. … Remarquez, il y en a un que j'ai laissé. Il avait une vue.
+- demander +2 « Il faudrait le lui demander. Et attendre longtemps. » > Attendre. Oui. Je fais ça. Je m'accroupis, je demande, j'attends. Dix minutes. S'il ne dit pas non, je l'emmène.
+r peint Votre sourire peint, sire. J'ai regardé votre statue. Elle ne sourit pas. Au moins, celle-là est honnête.
+r heureux Votre royaume de jardin. Je suis retournée voir celui que j'ai laissé. Il a une vue sur le Louet. Je lui ai mis une écharpe. On ne sait jamais.
+r demander J'ai demandé, comme vous disiez. À celui de la lanterne. Dix minutes. La lanterne a clignoté. J'ai pris ça pour un oui.
+v jeanloup Le garde champêtre. Dix-sept ans sans un délit, et il tombe sur moi. Il me suit. Il se cache derrière les thuyas. Il éternue. Je le salue.
+v domitille Domitille m'a donné les siens. « Ils effraient mes abeilles. » C'est faux. Elle voulait qu'ils voient du pays. Elle a mis du miel dans le sac.
+s jeanloup C'est le garde champêtre. Il me l'a dit pour me faire parler. Ça a marché, mais pas sur le bon sujet.
+s domitille C'est Domitille. Les abeilles le lui avaient dit. Elles se trompent rarement. Elles survolent tous les jardins.
+f vol On dit que vous prenez des choses. Moi aussi, on le dit. Vous voyez comme les gens parlent. On prend, on libère : ils ne font pas la différence.
+f squat Vous ouvrez les maisons fermées. Regardez dans les jardins, derrière. Il en reste toujours un, oublié, dans les orties. Faites-moi signe.
+f evasion Vous vous êtes évadé ! Sire. Vous comprenez donc. De l'intérieur. Racontez-moi le moment où la porte s'ouvre. Je le raconterai aux onze.
+f prison On vous a enfermé. Avec une fenêtre, au moins ? Eux, ils n'ont pas de murs, et ils sont enfermés quand même. C'est le socle.
+f guignolet Vous transportez des bouteilles en cachette. Moi, des nains. On devrait comparer nos chemins. Le mien passe derrière la boule de fort.
+g+ Pour moi ? Oh. Je vais le porter à la souche. Ils le regarderont. Ils regardent très bien. Ils n'ont que ça à faire, et ils le font à fond.
+g= Merci. Je le mets dans le sac. Avec le thermos. Le vrai, cette fois.
+g- Une lame. Non. On m'accuse déjà de vol. Je ne veux pas qu'on ajoute « à main armée ». Pour des nains.
+gm Votre cadeau est au milieu du rond, sur la souche. C'est la seule chose là-bas qui ne sourit pas. Ça fait du bien.
+t Vous m'avez trahie d'une façon ou d'une autre, sire. Comme un portail qu'on referme. J'ai entendu le loquet.
+p Bon. Je rouvre. Mais je garde un œil sur vous. Celui que je garde d'habitude sur les thuyas.
+h moustache Une fausse moustache ! Vous vous cachez. De qui ? Du garde ? Mettez-vous derrière un thuya, c'est plus sûr. Mais pas le troisième, il y est déjà.
+h casquette Une casquette. Les nains ont des bonnets. C'est plus chaud, mais ça pointe. On les repère de loin. Vous, on vous repère aussi, remarquez.
+m nuit La nuit. Mes heures de bureau. Marchez sur l'herbe, pas sur le gravier. Le gravier dénonce.
+m pluie Il pleut. Les jardins sont vides, les volets fermés. C'est un temps à évasions. Je vous laisse, j'ai du monde à voir.
+z cache Le Guet ? Venez. Derrière la haie, il y a un trou. Je l'ai fait pour un nain. Il faudra vous plier. Beaucoup.
+z2 Encore ? Le trou n'a pas grandi, sire. Mais il y a la cabane du jardin d'à côté. Entre deux tondeuses. Ne souriez pas, on vous prendrait pour l'un d'eux.
+c jeanloup Dites au garde champêtre que le nain de la mairie est toujours là. Qu'il vérifie. Ça l'occupera jusqu'à lundi. = « Le nain de la mairie est toujours à sa place. Vous pouvez vérifier. » > Toujours là ? J'y cours. Enfin, j'y vais. C'est une ruse. Elle veut m'éloigner. / Dites-lui que je sais que c'est une ruse. Et que j'y vais quand même. Par devoir. < Il y va. Il sait, et il y va. … Dix-sept ans sans délit. Je crois qu'il ne veut pas vraiment m'attraper, sire.
+w Vous m'avez dit une chose, et une autre à un autre. Vous souriez des deux côtés, sire. Comme eux. Mais vous, vous n'avez pas l'excuse du plâtre.
+tr Tout le monde connaît le bois, maintenant. Des gens sont venus, avec des enfants. Des photos. Quelqu'un en a remporté un. Chez lui. Dans son jardin.
+cf Personne n'a trouvé la souche. Onze, toujours. Vous n'avez rien dit. Je vous y emmènerai, un dimanche. Vous ferez le treizième.
+sr Un secret ? Je sais garder ça. J'en ai onze en forêt, et aucun n'a parlé.
+ni Ce n'était pas vous. Bon. Moi non plus, ce n'est jamais moi. On se comprend.
+av Vous avouez. Moi, je n'avoue jamais. Mais je trouve ça beau, chez les autres.
+fl « Vous êtes la reine d'un peuple très discret. » > Reine, non. Ils n'ont pas de reine. Ils ont une souche. Mais c'est gentil, sire.
+tq « Et ma statue, vous la libérez quand ? » > J'y ai pensé. Elle pèse deux tonnes. Il me faudrait un plus grand sac. Et un complice costaud. Vous faites quoi, mardi ?
+d Allez. Vous ne m'avez pas vue. / Au revoir. Si le garde demande, j'allais au pain. Avec un sac de randonnée. / Topette, sire. Regardez dans les jardins, en passant. Et saluez-les. Ça ne coûte rien.
+o jeanloup Bonsoir, monsieur le garde. Ce n'est qu'un thermos. / Un thermos à bonnet rouge, madame Bonnet ?
+o domitille Vos deux nains vont bien, Domitille. Ils regardent un champignon. Depuis mardi. / Ils mangent, au moins ?
+
+@fulbert | Fulbert Baguette | Fulbert | le sourcier à la baguette fourchue | H
+voix M5+M5+M2 1.10 0.90
+lieux loire:170 louet:160 ponts_de_ce:160
+heures jour
+traits bavard 7 rancune 2 coeur 7 mefiance 2 humour 6
+aime eau pain pomme canne
+deteste gps autoradio conserve_air
+bio Sourcier. Trouve de l'eau à tous les coups, entre la Loire et le Louet. En est très fier. Sa baguette n'a jamais tremblé ailleurs : il n'est jamais allé ailleurs.
+lien prosper 6 le chercheur d'or, ils cherchent côte à côte, l'un trouve toujours, l'autre jamais
+lien hector 4 le capitaine, qui lui demande parfois où est l'eau, par politesse
+1 Stop ! Ne bougez plus. Elle tire. Vous sentez ? Non ? Moi, si. Il y a de l'eau. Là. Sous vos pieds. Ou juste à côté.
+? Attendez. La baguette frémit en vous regardant. Vous êtes roi, comédien, ou vous avez soif ?
+- roi +1 « Roi. De Sicile, d'Anjou, et d'un peu d'eau salée. » > De l'eau salée ! Elle l'a senti. Elle sent tout. Elle a tiré vers vous comme vers un puits. Un puits en fer, mais un puits.
+- acteur +1 « Comédien. Je joue surtout à sec. » > À sec. Mon pauvre. Je peux vous trouver une source dans votre théâtre. Sous la scène. Il y en a toujours une. Enfin, ici, il y en a toujours une.
+- perdu +2 « J'ai soif, oui. De mon siècle. » > Soif d'un siècle. Ça, elle ne le trouve pas. Elle trouve l'eau. Mais buvez toujours, sire. On réfléchit mieux mouillé.
+n Fulbert Baguette. Sourcier. De père en fils. Mon père trouvait l'eau à cent mètres. Moi, à trois cents. Il faut dire qu'ici, le fleuve aide.
+r roi Votre eau salée, sire. J'ai promené la baguette vers le sud, pour voir. Elle a tiré. Vers la mer. À quatre cents kilomètres. Je progresse.
+r acteur Votre théâtre à sec. J'y suis passé. La baguette a tiré vers les toilettes. C'est de l'eau. Je n'ai rien inventé.
+r perdu Votre siècle. J'ai essayé quand même. La baguette a tourné sur elle-même. Trois fois. Puis elle a montré la Loire. Comme d'habitude.
+b Stop ! … Non. Fausse joie. C'était la Loire. Bonjour. / Tiens, vous. Vous avez bougé, depuis hier. L'eau, non. Elle est fidèle. / Bonjour. Ne restez pas là, vous êtes sur une veine. Enfin, sur une flaque.
+a Sire ! Tenez la baguette. Les deux mains. Avancez. … Elle tire ! Vous avez le don ! Bon, on est sur le pont. Mais quand même. / Mon ami. J'ai trouvé de l'eau, ce matin. Juste là. Regardez comme elle est large.
+x Vous. Vous asséchez tout ce que vous approchez. La baguette retombe.
+e Et vous en trouvez souvent, de l'eau ? > Toujours. Trente-huit ans de métier, pas un échec. Vous pouvez demander. Je pointe, on creuse, il y a de l'eau. / Certains disent que c'est à cause du fleuve. Des jaloux. Le fleuve, je l'ai trouvé aussi. # N'a jamais manqué une source, entre deux rivières
+e Comment marche cette baguette ? > C'est du coudrier. Coupé à la lune montante. On la tient souple, on pense à l'eau, et elle plonge. / Ici, elle plonge tout le temps. J'ai les poignets d'un forgeron. Le médecin n'en revient pas. # Sa baguette de coudrier plonge sans arrêt
+e Pourquoi ne pas chercher ailleurs ? > Ailleurs ? Où ça ? Dans un endroit sans eau ? Et si elle ne tirait plus ? / Un sourcier, sire, c'est comme un roi. Il lui faut son pays. Le mien fait trois kilomètres, et il est trempé. # N'a jamais cherché l'eau hors de son pays
+e! Vous n'avez jamais douté ? > … Une fois. J'ai lâché la baguette, exprès, au milieu d'un champ. Elle est tombée droit. Comme un bâton. Ça m'a fait un froid. / Je l'ai ramassée. J'ai marché jusqu'au Louet. Elle a tiré. J'ai pleuré comme une fontaine. Ça aussi, c'est de l'eau. # A douté un jour de sa baguette, puis a marché jusqu'au Louet pour se rassurer. ~ a douté une fois de son don, et s'est rassuré au bord du Louet.
+?2 Sire, question de métier. Vaut-il mieux chercher ce qu'on est sûr de trouver, ou ce qu'on ne trouvera jamais ?
+- sur +1 « Ce qu'on est sûr de trouver. Un roi doit réussir. » > Voilà. Dites-le à Prosper. Dix-neuf ans qu'il cherche de l'or. Moi, je trouve tous les jours. Qui est l'homme heureux ?
+- jamais +2 « Ce qu'on ne trouvera jamais. Ça fait marcher plus loin. » > Plus loin… Prosper dit pareil. Il dit que je triche. Que l'eau, ici, ça ne compte pas. Il a peut-être raison. Mais j'ai les pieds mouillés, et lui non.
+- deux +1 « Les deux. L'eau le matin, l'or le soir. » > L'eau le matin, l'or le soir. C'est ce qu'on fait, tous les deux. Sans le dire. Lui cherche, moi je trouve. À nous deux, on est complets.
+r sur Vous qui réussissez, sire. J'ai trouvé quatre sources hier. Enfin. La même, quatre fois. Mais de quatre côtés.
+r jamais « Plus loin. » J'ai fait un pas hors de mon pays, à cause de vous. Jusqu'au panneau. La baguette tremblait. Ou c'était moi.
+r deux L'eau le matin, l'or le soir. Prosper a ri. Puis il m'a prêté sa batée. J'ai trouvé de l'eau dedans. Il a dit : « Évidemment. »
+v prosper Prosper cherche de l'or dans la Loire. Il n'en trouve pas. Je lui montre où est l'eau, pour le consoler. Il dit qu'il la voit. Il est susceptible.
+v hector Le capitaine me demande où est l'eau. Il est sur un bateau. Je lui montre. Il dit merci. C'est un homme qui sait vivre.
+s prosper C'est Prosper. Il me l'a dit en secouant sa batée. Il secoue aussi les nouvelles. Il en reste toujours une paillette.
+s hector C'est le capitaine Boussole. Il me l'a lancé du pont de son bateau. Qui est à quai. Depuis trente ans. Mais il l'a lancé fort.
+f peche Vous pêchez ! Si vous cherchez l'eau, pour lancer, je vous la trouve. C'est gratuit, pour les rois.
+f chute Vous êtes tombé. Dans l'eau ? Non ? Dommage. Je vous aurais trouvé tout de suite.
+f malaise Vous avez eu un malaise. C'est le manque d'eau. Tout est le manque d'eau. Buvez. Je sais où il y en a.
+f slip Un slip repêché au port. La baguette l'avait senti, vous savez. Elle tirait vers le port depuis le matin. Enfin, elle tire toujours vers le port.
+f sommet Vous êtes monté tout en haut. Là-haut, il n'y a pas d'eau. La baguette ne lève jamais le nez. C'est une honnête baguette.
+f impot Vous taxez les passants. Moi, je ne fais payer que si l'on trouve. Je suis donc très riche. En théorie. Les gens disent que l'eau était déjà là.
+g+ Pour moi ? La baguette a tiré dessus avant que vous le sortiez. Elle a du goût. Merci, sire.
+g= Merci. Je le poserai près du puits. J'ai un puits. Je l'ai trouvé moi-même. Il était dans le jardin, avec une margelle.
+g- Ça ne contient pas d'eau. Ça n'en a jamais vu. La baguette se détourne, regardez.
+gm Votre cadeau, je l'ai mis au frais. Dans le puits. Dans un seau. Il a la meilleure place de la maison.
+t Vous m'avez fait une chose pas claire, sire. Et moi, le pas clair, je connais. C'est de la vase.
+p Bon. L'eau a coulé dessus. C'est le cas de le dire. On repart au sec. Enfin, non. On repart.
+h bouee Une bouée ! Vous avez donc trouvé de l'eau. Sans moi. … Non, non. Je suis content. Vraiment.
+h bob Un bob. C'est pour la pluie ? La pluie, je la sens venir. Dans la baguette. Et dans le genou. Le genou est plus fiable.
+m pluie Il pleut. Je ne travaille pas, par temps de pluie. Ce serait trop facile. J'ai ma fierté.
+m soleil Grand soleil. Tout est sec. C'est là qu'on voit les vrais sourciers. Regardez-moi faire. … Là. La Loire. Vous voyez ?
+z boire Tenez. De l'eau. Trouvée ce matin. Elle vient de là-dessous. Enfin, du robinet. Mais c'est moi qui ai trouvé le robinet.
+z2 Encore soif ? Tenez. Celle-ci vient du puits. Elle a un goût de seau. C'est le terroir.
+c prosper Dites à Prosper qu'il y a de l'eau, là où il cherche. Il le sait, mais ça m'amuse. = « Fulbert vous fait dire qu'il y a de l'eau, là où vous cherchez. » > De l'eau. Dans la Loire. Sans blague. Dix-neuf ans qu'il me la fait. / Dites-lui que le jour où je trouve une pépite, je la lui cache dans son puits. Il la trouvera, avec sa baguette. Ou pas. < Dans mon puits ! Il le ferait. … Sire, vous ne voudriez pas regarder, de temps en temps ? Moi, je ne vois que l'eau.
+w Vous dites une chose en amont et une autre en aval. Ça fait des remous, sire. La baguette n'aime pas.
+tr Tout le pays sait que j'ai douté. On me dit : « Alors, Fulbert, elle tire encore ? » En riant. Je ne sors plus la baguette. Je la garde dans ma manche.
+cf Personne ne sait, pour le jour du champ. Vous êtes un puits, sire. Profond. Je m'y connais.
+sr Un secret ? Je le descends au fond. J'ai du fond. C'est mon métier, de savoir ce qu'il y a dessous.
+ni Ce n'était pas vous. Bon. La baguette ne bouge pas. Elle bougerait. Elle sent le louche.
+av Vous avouez. C'est limpide. J'aime ce qui est limpide. J'en vois peu, ici. C'est de l'eau de Loire.
+fl « Vous trouveriez de l'eau dans un désert. » > Dans un désert… Je n'irai pas vérifier, sire. Mais laissez-moi le croire. Merci.
+tq « Et la Loire, c'est vous qui l'avez trouvée ? » > En soixante-quatorze. J'avais huit ans. Mon père m'a dit : « Pointe. » J'ai pointé. Elle était là. On ne m'a jamais retiré ça.
+d Allez. Et si vous cherchez l'eau, c'est par là. Et par là. Et par là. / Au revoir, sire. Buvez. C'est le secret. Enfin, ce n'en est pas un. / Topette ! Ne marchez pas trop vite, vous allez la trouver sans moi.
+o prosper Tu trouves, Prosper ? Moi, de l'eau. Encore. Je ne sais plus où la mettre. / Du sable, Fulbert. Du très beau sable.
+
+@prosper | Prosper Paillette | Prosper | le chercheur d'or aux bottes dans la Loire | H
+voix M3+M3+M5 1.02 0.96
+lieux loire:170 louet:160 ponts_de_ce:150
+heures jour
+traits bavard 6 rancune 4 coeur 6 mefiance 5 humour 7
+aime ecu pain rillettes cafe
+deteste eau conserve_air chips
+bio Cherche de l'or dans la Loire, à la batée, depuis dix-neuf ans. A trouvé trois dixièmes de gramme. Les garde dans une fiole, autour du cou. Dit que le reste arrive.
+lien fulbert 6 le sourcier, qui trouve tous les jours, et ça l'agace autant que ça le rassure
+lien gwenn 3 la batelière, elle lui signale les bancs de sable neufs, contre un café
+lien huguette -4 la dame aux oiseaux, il retourne le sable où ses sternes voudraient pondre
+1 Ne marchez pas dans le courant, vous troublez. Là, c'est mon sable. Je l'ai lavé ce matin. Il est à moi jusqu'à midi.
+? Vous brillez drôlement, vous. C'est du vrai ? Vous êtes roi, comédien, ou en plaqué ?
+- roi +1 « Roi. L'or, j'en ai eu. Je l'ai dépensé en tournois. » > Dépensé ! En tournois ! Sire. Moi, j'ai trois dixièmes de gramme, et je ne les ai jamais sortis de la fiole. On n'a pas la même relation.
+- acteur +1 « Comédien. Tout est en fer-blanc, y compris moi. » > En fer-blanc. Vous êtes honnête. Ici, tout ce qui brille, c'est du mica. Le mica aussi fait du théâtre. Je me suis fait avoir neuf ans.
+- perdu +2 « Je cherche quelque chose de plus rare que l'or. » > Plus rare ? Ça existe ? … Votre siècle. Ah. Oui. Ça, la batée ne le remonte pas. Mais prenez-en une. On ne sait jamais ce que charrie la Loire.
+n Prosper Paillette. Orpailleur. Dix-neuf ans de Loire. Trois dixièmes de gramme. Faites le calcul. Non. Ne le faites pas.
+r roi Votre or dépensé en tournois. J'ai essayé d'imaginer. Un tournoi, avec mes trois dixièmes. On m'aurait prêté un cure-dent.
+r acteur Le fer-blanc honnête. Je préfère. Une fois, j'ai trouvé une alliance. En vrai or. Je l'ai rapportée. La dame a dit : « Gardez-la. » Je n'ai pas osé demander.
+r perdu Votre siècle, sire. J'ai lavé un banc de sable entier en pensant à vous. J'ai trouvé un bouton. Ancien. Il est peut-être à vous. Regardez.
+b Ne troublez pas ! Voilà. Bonjour. / Tiens, la ferraille. Ne vous penchez pas sur ma batée, vous allez me faire croire à quelque chose. / Bonjour. Rien ce matin. Mais du beau rien. Bien lavé.
+a Sire ! Regardez la fiole. Vous voyez le reflet, au fond ? Trois dixièmes. Et demi, peut-être. Depuis mardi. / Mon ami. Prenez la seconde batée. On tourne ensemble. Si vous trouvez, c'est moitié-moitié. Si je trouve, aussi. Je suis comme ça.
+x Vous. Hors de mon sable. Vous portez la poisse. Et la poisse, ça ne se lave pas à la batée.
+e Il y a vraiment de l'or dans la Loire ? > Il y en a. Elle descend des montagnes, elle en arrache, elle en roule. Des paillettes. Fines comme un cil. / Le tout, c'est d'être là quand elles passent. J'ai dû en rater. Je dors, la nuit. C'est mon défaut. # Cherche de l'or dans la Loire depuis dix-neuf ans
+e Trois dixièmes de gramme, c'est beaucoup ? > Pour la Loire, c'est une fortune. Pour le bijoutier, c'est « revenez quand vous aurez de quoi faire une boucle d'oreille ». / Une. Il faut un gramme. À ce rythme, j'aurai la boucle dans quarante ans. Je cherche déjà à qui l'offrir. # Il lui faudrait quarante ans de plus pour une boucle d'oreille
+e Et Fulbert, à côté, ça ne vous pèse pas ? > Il trouve de l'eau. Tous les jours. Dans un fleuve. Et il vient me le dire. Avec sa baguette. Tout content. / Certains jours, je le noierais. Et puis il m'apporte du café, il regarde ma batée, il dit : « Ça vient. » Il le croit. Ça aide. # Supporte Fulbert parce qu'il croit en lui
+e! Et cette alliance trouvée, vous l'avez toujours ? > … Dans la fiole. Avec les paillettes. La dame a dit de la garder. Elle avait l'air soulagée. Je n'ai pas demandé pourquoi. / Quand on me demande mon poids d'or, je dis trois dixièmes. L'alliance, je ne la compte pas. Elle n'est pas à moi. Elle n'est plus à personne. # Garde dans sa fiole une alliance que sa propriétaire n'a pas voulu reprendre. ~ garde une alliance trouvée dans la Loire, que sa propriétaire a refusé de reprendre.
+?2 Sire. Dix-neuf ans pour trois dixièmes de gramme. Je suis un fou, ou un patient ?
+- patient +2 « Un patient. J'ai mis vingt ans à perdre Naples. » > Vingt ans à perdre. Moi, dix-neuf à presque rien gagner. On a la même constance, sire. Pas dans le même sens. Mais la même.
+- fou +1 « Un fou. Mais j'en ai couronné de pires. » > Couronné ! Vous me donneriez un titre ? « Grand orpailleur du roi. » Sans gages. J'ai l'habitude.
+- riche +1 « Un homme riche. Vous possédez un fleuve le matin. » > Un fleuve le matin… C'est vrai qu'à six heures, il n'y a que moi. Et un héron. On se partage. Lui trouve plus que moi.
+r patient Vous, vos vingt ans de Naples. J'y ai pensé en tournant. La batée tournait mieux. La patience, ça graisse le poignet.
+r fou « Grand orpailleur du roi. » Je l'ai gravé sur la batée. Au couteau. Fulbert veut un titre aussi. Trouvez-lui quelque chose d'humide.
+r riche Mon fleuve du matin. J'y étais à cinq heures, pour en avoir plus. Le héron y était déjà. On ne possède rien, sire. On est toléré.
+v fulbert Fulbert. « Il y a de l'eau, Prosper ! » Tous les matins. Dix-neuf ans. Le jour où il ne le dira pas, je m'inquiéterai. Je crois que c'est ça, un ami.
+v gwenn La batelière sait où la Loire a posé du sable neuf. Elle me le dit contre un café. Je ne trouve rien, mais au bon endroit. C'est déjà une science.
+s fulbert C'est Fulbert. Il l'a trouvé comme il trouve tout : c'était devant lui. Mais il l'a trouvé.
+s gwenn C'est Gwenn. Elle me l'a dit du bateau, sans s'arrêter. Avec elle, les nouvelles ont du courant.
+f impot Vous levez l'impôt. Sur mes trois dixièmes, ça ferait combien ? Non. Ne répondez pas. Vous allez me faire pleurer dans la batée, et ça fausse.
+f vol On dit que vous avez volé. De l'or ? Non ? Ah. Alors ça ne me regarde pas.
+f poubelle Vous fouillez les poubelles. C'est de l'orpaillage, sire. En plus sec. On lave, on trie, on espère. Vous trouvez plus que moi, je parie.
+f peche Vous pêchez. Si vous remontez quelque chose de jaune, sire, ne le rejetez pas. Montrez-moi d'abord. Même si ça frétille.
+f slip Un slip, dans le Louet ! Vous voyez qu'on y trouve des choses. Il faut le dire à ceux qui se moquent. Il était doré ? Non. Rouge. Tant pis.
+f aumone Vous tendez la main. Tendez plutôt une batée, sire. C'est la même forme, et les gens croient que vous travaillez.
+g+ Pour moi ? Ça brille ? … Non. Mais c'est beau. Les belles choses qui ne brillent pas, je n'en vois jamais. Merci.
+g= Merci. Je le mettrai dans la caisse à outils. Avec le tamis. Il y sera au sec.
+g- De l'eau ? Sire. J'ai de l'eau jusqu'aux genoux depuis dix-neuf ans. Et il y a Fulbert. Reprenez.
+gm Votre cadeau, je l'ai pesé. Par habitude. Il fait plus que tout mon or. Je ne lui en veux pas.
+t Vous m'avez volé quelque chose, sire. Pas de l'or. Pire. Une matinée de confiance.
+p Bon. Je relave tout ça. Il restera bien une paillette de sympathie, au fond.
+h lunettes Des lunettes noires. C'est pour le reflet de l'or ? Moi, je n'en ai pas besoin. Hélas.
+h couronne_galette Une couronne. En carton doré. J'ai eu un coup au cœur, de loin. Ne me refaites jamais ça.
+m matin Le matin, l'eau est claire et le héron est de bonne humeur. C'est l'heure où l'on croit. Après dix heures, on sait.
+m pluie Il pleut. La Loire monte, elle brasse, elle apporte du neuf. Demain sera un grand jour. Je le dis à chaque pluie.
+z argent Tenez. Deux pièces. Ce n'est pas de l'or, c'est de la monnaie. Ça, j'en trouve. Les gens en jettent du pont, en faisant un vœu.
+z2 Encore à sec ? Tenez. Les vœux des autres. Ils ne se sont pas réalisés, sinon ils viendraient reprendre la pièce.
+c fulbert Dites à Fulbert que j'ai trouvé quelque chose. Ne dites pas quoi. Laissez-le chercher. = « Prosper a trouvé quelque chose. Il ne dit pas quoi. » > Quelque chose ! De l'or ? Enfin ! … Ou de l'eau. S'il a trouvé de l'eau, il se moque de moi. / Dites-lui que je viens voir. Avec la baguette. Si elle tire, c'est de l'eau. Si elle ne tire pas, c'est de l'or. Ou rien. < Il vient avec la baguette. Parfait. J'ai trouvé un bouton, sire. Mais il va y penser toute la nuit. Ça lui fera les pieds.
+w Vous me dites une chose et une autre ailleurs. Ça brille des deux côtés, sire. C'est du mica.
+tr Tout le monde sait, pour l'alliance. On me demande à qui elle était. Quelqu'un a dit un nom. La dame ne passe plus sur le pont.
+cf L'alliance est toujours dans la fiole. Personne ne pose de questions. Vous valez votre poids, sire. Et vous pesez lourd.
+sr Un secret ? Donnez. Je le mets dans la fiole. Il n'y a pas grand monde, il aura de la place.
+ni Ce n'était pas vous. Bon. Je vous crois comme je crois à l'or : sans preuve, mais tous les matins.
+av Vous avouez. Ça, c'est une pépite. On n'en trouve pas souvent, et jamais où l'on cherche.
+fl « Vous êtes plus riche que moi : vous savez ce que vous cherchez. » > C'est vrai que vous avez l'air de chercher large, sire. Merci. Je le prends. C'est toujours ça de trouvé.
+tq « Trois dixièmes ? Ma couronne en perd autant quand j'éternue. » > Alors éternuez au-dessus de ma batée, sire. Par amitié. Deux ou trois fois.
+d Allez. Et ne troublez pas en repartant. / Au revoir, sire. Si ça brille sous votre pied, ne bougez plus, et criez. / Topette. Je retourne au sable. Il ne se lavera pas tout seul. Enfin si. Mais sans moi, à quoi bon.
+o fulbert Ta baguette tremble, Fulbert. / Il y a de l'eau, Prosper ! … Ah. Tu as les pieds dedans.
+o gwenn Du neuf, Gwenn ? Je te devrai une boucle d'oreille, un jour. / Un banc de sable, après le pont. Frais de cette nuit. En attendant, tu me dois un café.
+
+@suzon | Suzon Flonflon | Suzon | la patronne de la guinguette | F
+voix F1+F1+F3 0.96 0.92
+poste ici 2573.60 5694.00 -1.571 0.03
+heures tout
+traits bavard 9 rancune 3 coeur 9 mefiance 2 humour 9
+aime ablette gardon bouquet rose
+deteste canette chips gps
+bio Tient une guinguette au bord de l'eau : six tables, des lampions, une friture. Sert tout le monde, fait danser les timides, et ne ferme que quand le dernier a fini de parler.
+lien leon 7 le danseur, qui attend sa cavalière chez elle depuis toujours, et elle lui garde sa table
+lien hector 6 le capitaine, son plus vieux client, il paie en histoires de mer
+lien franky 5 le pêcheur du port, il lui apporte la friture, elle lui rend en limonade
+lien zoran 5 l'accordéoniste, il descend jouer le dimanche, pour une assiette et un public
+lien anneke 4 la cycliste, elle s'arrête tous les ans, et commande dans une langue à elle
+lien come 3 le rameur à une rame, qui boit sa limonade sous la rame clouée au-dessus du bar
+1 Entrez, entrez ! Y a pas de porte, c'est fait pour. Asseyez-vous où ça tient. La chaise verte, non, elle a un pied qui pense à autre chose.
+? Dites donc, vous. Habillé comme ça, vous venez danser ? Vous êtes roi, artiste, ou vous avez raté le dernier bus ?
+- roi +1 « Roi. J'ai donné des fêtes de trois jours. » > Trois jours ! Ici, on tient jusqu'à minuit, et encore, en semaine. Mais on a des lampions. Vous en aviez, des lampions ? Voilà.
+- acteur +1 « Artiste. Je joue les rois, et les utilités. » > Les utilités ! Alors vous savez porter un plateau. Tenez. Table trois. Non, je rigole. Asseyez-vous. Enfin, si vous passez devant la trois…
+- perdu +2 « J'ai raté le dernier bus. De cinq siècles. » > Cinq siècles de retard ! Et moi qui râle pour dix minutes. Asseyez-vous, mon grand. Ici, personne n'est en retard. Personne ne sait l'heure.
+n Suzon Flonflon. Patronne. Cuisinière. Serveuse. Et orchestre, quand Zoran ne vient pas : je siffle.
+r roi Vos fêtes de trois jours, sire. J'ai fait le calcul. En friture, ça fait six cents kilos. Franky dit qu'il peut fournir. Il a dit ça sans rire.
+r acteur L'artiste ! La table trois vous réclame. Vous leur avez porté un verre en disant « Majesté ». Ils sont revenus quatre fois.
+r perdu Votre bus de cinq siècles. Je vous ai gardé une chaise. Pas la verte. Si votre siècle repasse, vous le verrez d'ici. Tout passe par ici.
+b Tiens, mon chevalier ! Votre table vous attend. Elle boite, mais elle attend. / Ah, vous voilà. Vous avez faim ? Vous avez l'air de quelqu'un qui a faim depuis longtemps. / Bonjour, bonjour ! Mettez-vous au soleil, vous ferez de la lumière pour tout le monde.
+a Mon roi ! La friture sort. Je vous mets la plus dorée. Et ne payez pas, ça me vexe. / Sire ! Venez par là. Léon va danser. Tout seul, comme d'habitude. Mais ce soir, il a mis sa cravate.
+x Vous. Il n'y a plus de place. Si, il y en a. Mais pas pour vous. C'est rare que je dise ça.
+e Une guinguette, c'est quoi ? > Une cabane, de l'eau qui passe, du poisson frit et de la musique. On vient pour manger, on reste pour danser, on repart ami avec la table d'à côté. / Les rois avaient des cours. Les gens d'ici ont ça. Entre nous, on rit plus. # Tient une guinguette au bord de l'eau
+e D'où vient votre friture ? > Du fleuve, à cent mètres. Des ablettes, des goujons. Franky m'en porte, d'autres aussi. Si vous pêchez, je vous prends tout. / Passé dans la farine, plongé dans l'huile, du sel, un citron. Ça se mange avec les doigts. Même les rois. Surtout les rois. # Achète le petit poisson des pêcheurs pour sa friture
+e Qui vient danser, chez vous ? > Tout le monde. Des jeunes qui ne savent pas, des vieux qui savent trop. Je mets les uns avec les autres. À la troisième valse, c'est réglé. / J'ai fait onze mariages, comme ça. Et deux divorces. Mais les deux se sont remariés ici. # A fait onze mariages sur sa piste de danse
+e! Et vous, Suzon, vous dansez avec qui ? > … Avec personne. Je sers. Depuis trente ans, je regarde danser Léon tout seul, en attendant sa cavalière. Et je porte des assiettes. / Sa cavalière ne viendra pas. Je le sais. Et moi, je suis là tous les soirs, à trois mètres. Avec un plateau. Je n'ai jamais posé le plateau. # Aime Léon depuis trente ans, et n'a jamais posé son plateau pour l'inviter. ~ est amoureuse de Léon, le danseur, depuis trente ans, sans jamais l'avoir invité.
+?2 Dites-moi, mon grand. Dans une fête, le meilleur moment, c'est quand ?
+- debut +1 « Le début. Quand on allume, et que rien n'est encore raté. » > Quand on allume ! Oui. Les lampions, un par un. Tout le monde lève le nez. Vous êtes un homme de fêtes, vous.
+- fin +2 « La fin. Quand il reste trois personnes, et la vérité. » > Trois personnes et la vérité. … C'est l'heure où Léon s'assoit. Où je pourrais m'asseoir aussi. Je range les verres, à la place.
+- milieu +1 « Le milieu. Quand on a oublié pourquoi on est venu. » > Ah, ça ! On vient pour un anniversaire, on finit à refaire le monde avec un inconnu. C'est pour ça que je n'ai pas d'horloge.
+r debut Vous et vos lampions qu'on allume. Hier, je les ai allumés plus lentement. Un par un. En regardant les gens. Ça vaut un spectacle.
+r fin « Trois personnes et la vérité. » Hier soir, on était trois. Léon, Hector, et moi. La vérité n'est pas venue. Mais je lui ai gardé une chaise.
+r milieu Votre milieu de fête. Un monsieur est venu pour un enterrement de vie de garçon. Il est reparti président de l'amicale des pêcheurs. Il ne pêche pas.
+v leon Léon. Soixante-quatorze ans, le dos droit, les souliers cirés. Il danse avec quelqu'un qui n'est pas là. Il la tient bien. Elle a de la chance.
+v hector Le capitaine vient depuis trente ans. Il commande une friture et raconte le cap Horn. Il n'a jamais passé le pont de Cé. Je lui ressers du cap Horn.
+s leon C'est Léon. Il me l'a dit entre deux valses. Il ne ment pas. Les menteurs dansent mal, ça se voit aux épaules.
+s hector C'est le capitaine. Avec lui, la nouvelle a fait le tour du monde avant d'arriver. Mais au fond, elle est vraie.
+f peche Vous pêchez ! Alors écoutez-moi bien : l'ablette, le gardon, je prends tout. Franky ne suffit plus, depuis qu'il cause plus qu'il ne pêche.
+f slip Le slip de Pierre ! On en a parlé toute la soirée. J'ai mis des pois rouges sur les nappes, depuis. Par solidarité.
+f theatre Vous avez joué au Grand Théâtre ! Et vous venez manger chez moi après. Je le dirai. « Fournisseur des artistes. » Sur l'ardoise.
+f soiree On vous invite, en ville. Et chez moi, alors ? Ici, pas d'invitation. On pousse la chaise, et c'est fait.
+f malaise Vous êtes tombé de faim ! Dans mon pays ! J'ai honte pour tout le département. Asseyez-vous, je ne veux rien entendre.
+f coup Vous vous êtes battu. Pas chez moi, hein. Chez moi, on règle ça à la valse. Le perdant paie la tournée. Le gagnant aussi, souvent.
+g+ Pour moi ? Oh, mon grand. Personne n'offre rien à celle qui sert. On lui laisse la monnaie. Merci. Je le mets au-dessus du bar.
+g= Merci ! Je l'accroche avec les lampions. Tout finit avec les lampions, ici.
+g- Ça, ça se mange pas, ça se boit pas, ça danse pas. Je sais pas quoi en faire, mon pauvre.
+gm Votre cadeau est au-dessus du bar. Les clients demandent. Je dis : « C'est le roi. » Ils rient. Tant pis pour eux.
+t Vous m'avez fait une vilaine chose. Chez moi, on se fâche fort et pas longtemps. Mais là, on en est au fort.
+p Allez. Asseyez-vous. Je vous sers. Quand je sers quelqu'un, c'est que c'est fini.
+h couronne_fleurs Des fleurs sur la tête ! Vous êtes prêt pour le bal. Il vous manque une cavalière. J'en ai, en cuisine. Non. C'est moi. Je rigole.
+h nez_rouge Un nez rouge ! Mettez-vous à la table des enfants. Non, restez. C'est vous, le spectacle.
+m soir Le soir, on allume. C'est l'heure où la Loire devient noire, et nous jaunes. De l'autre rive, on doit ressembler à un gâteau.
+m pluie Il pleut. On rentre les nappes, on serre les tables sous la bâche, on est plus près. Les meilleures soirées, c'est sous la bâche.
+z manger Tenez. Une friture. Toute chaude. Avec les doigts, j'ai dit. Posez ce gantelet.
+z2 Encore faim ? Bien sûr, encore faim. Vous avez cinq siècles à rattraper. Tenez. Et finissez le citron.
+c leon Dites à Léon que la piste est cirée. Et que… non. Rien. Dites que la piste est cirée. = « Suzon a ciré la piste. Elle allait ajouter quelque chose, puis non. » > Elle allait ajouter quelque chose ? Suzon ? Elle ajoute toujours quelque chose. Trois choses. / Dites-lui que si un soir elle pose son plateau… Non. Dites merci pour la piste. < Il a dit « si elle pose son plateau ». Il a dit ça. … Sire, tenez-moi ce plateau. Non. Reprenez. Pas ce soir. Mais il l'a dit.
+w Vous racontez une chose à une table et une autre à la voisine. Chez moi, les tables se parlent, mon grand. Ça se sait dans l'heure.
+tr Toute la guinguette sait, pour Léon. Ils me regardent quand il danse. Ils attendent. Lui ne vient plus. Sa table est vide, avec sa carafe.
+cf Léon ne sait rien. Il danse, je sers. Vous avez gardé ça pour vous. Vous aurez la friture à vie. Je pèse mes mots, et mes portions.
+sr Un secret ? Ici ? Avec ce monde ? Penchez-vous. Dites-le dans le bruit de la friture. Personne n'entend rien, dans la friture.
+ni Ce n'était pas vous. Je préfère. Asseyez-vous, alors. Les innocents ont toujours faim.
+av Vous le dites en face. Bien. Un verre pour celui qui avoue. C'est la maison qui offre. C'est toujours la maison.
+fl « Votre cabane vaut mes châteaux. » > Vos châteaux, on y dansait ? Oui ? Alors c'étaient des guinguettes avec des murs. On est collègues.
+tq « Votre chaise verte a failli coûter un roi à la France. » > Elle a déjà coûté un adjoint au maire. Il est tombé assis dans la friture. Il a été réélu.
+d Allez, mon grand. Et revenez, c'est pas un endroit où l'on vient une fois. / Au revoir ! Passez par le port, dites à Franky que j'attends ses ablettes. / Topette, sire. La chaise verte vous salue. Elle penche, c'est sa façon.
+o leon Je te ressers, Léon ? / Elle n'est pas encore arrivée, Suzon. J'attendrai pour trinquer.
+o hector Le cap Horn, capitaine ? C'est la Loire, ici. / Avec une friture, Suzon. Et la mer par tribord.
+o anneke Comme l'an dernier, madame Anneke ? / Une… frite-ure ! Oui ! Avec le citron de l'an dernier !
+
+@leon | Léon Javanais | Léon | le monsieur qui danse seul | H
+voix M1+M1+M4 1.12 0.96
+poste ici 2577.65 5693.70 1.571 0.03
+heures tout
+traits bavard 4 rancune 1 coeur 9 mefiance 2 humour 5
+aime bouquet poeme echarpe limonade
+deteste autoradio canette katana
+bio Danse à la guinguette, chaque soir, avec une cavalière qui n'est pas venue. Soixante-quatorze ans, le dos droit, le bras arrondi. Lui garde sa place, et le rythme.
+lien suzon 7 la patronne, qui cire la piste pour lui et garde sa table, sans jamais s'asseoir
+lien blanche 5 la lavandière, elle repasse sa chemise de bal chaque semaine, et refuse d'être payée
+1 Pardon. Je vous ai marché sur le pied ? Non. C'est du fer. Alors c'est vous qui avez failli marcher sur le sien. Elle est là, à ma gauche. Enfin. Elle y sera.
+? Monsieur, vous avez le port d'un danseur. Raide, mais le port. Vous êtes roi, comédien, ou sans cavalière ?
+- roi +1 « Roi. J'ai ouvert des bals, avec deux reines. » > Deux reines. L'une après l'autre, j'espère. Moi, j'en attends une seule. Ça demande plus de temps, mais moins de place.
+- acteur +1 « Comédien. Je danse quand le rôle l'exige. » > Quand le rôle l'exige. Moi, le rôle l'exige tous les soirs. Je joue celui qui n'est pas seul. Je le tiens bien, on me le dit.
+- perdu +2 « Sans cavalière. La mienne est restée au quinzième siècle. » > Au quinzième. La mienne, je ne sais pas où elle est restée. On est deux, alors. Mettez-vous là. On attendra en mesure.
+n Léon Javanais. Danseur. Amateur, mais sérieux. Je suis à la table du fond. Deux couverts. Le second est pour elle.
+r roi Vos deux reines, sire. J'ai repensé à vos bals. Vous ouvriez. Moi, je ferme. Je suis le dernier sur la piste. Il faut quelqu'un pour ça aussi.
+r acteur Le comédien. J'ai essayé de danser sans y croire, pour voir, comme au théâtre. J'ai perdu le pas à la troisième mesure. Il faut y croire.
+r perdu Votre cavalière du quinzième. J'ai fait une valse pour elle, hier. À droite. Je garde la gauche pour la mienne. Elles ne se sont pas gênées.
+b Bonsoir. Bonjour, peut-être. Je ne regarde que la piste. / Ah, monsieur. Vous arrivez pour la valse. Mettez-vous au bord. Elle tourne large. / Bonjour. Elle n'est pas encore là. Mais c'est gentil de demander. Vous n'avez pas demandé ? C'est gentil quand même.
+a Sire. Venez. Je vous montre le pas. Main sur l'épaule. Non, la mienne. Voilà. Un, deux, trois. Vous grincez en mesure. C'est rare. / Mon ami. Je lui ai parlé de vous. À ma gauche. Elle aurait aimé vos manières.
+x Monsieur. Je ne danse pas avec n'importe qui. Même quand il n'y a personne.
+e Qui attendez-vous ? > Une dame. Je l'ai invitée ici, un samedi. Elle a dit : « Je viendrai. » Elle n'a pas dit quel samedi. J'ai pris les devants. / Je viens tous les soirs, comme ça je ne peux pas la manquer. C'est mathématique. # Attend une cavalière qui a dit « je viendrai »
+e Et vous dansez quand même ? > Il faut rester prêt. Si elle arrive et que j'ai perdu la valse, de quoi j'aurai l'air ? / Je tiens le bras rond, à sa hauteur. Un mètre soixante-deux. Elle me l'avait dit. Je n'ai rien oublié d'autre, mais ça, je l'ai gardé. # Danse le bras arrondi, à la hauteur de l'absente
+e Depuis quand, tout cela ? > Depuis un certain temps. Suzon dit trente ans. Suzon exagère, elle compte en fritures. / Les lampions ont été changés quatre fois. La chaise verte boitait déjà. Disons que c'est récent, à l'échelle de la Loire. # Attend depuis trente ans, d'après Suzon
+e! Vous croyez vraiment qu'elle viendra ? > … Non. Depuis longtemps. Elle m'a écrit, la première année. Elle s'était mariée à Cholet. Une carte, avec une église. / Mais si j'arrête de venir, qu'est-ce qu'il me reste ? Une valse dans un salon. Ici, il y a la piste, les lampions. Et Suzon, qui cire pour moi. # Sait depuis longtemps que sa cavalière ne viendra pas. Vient pour la piste, et pour Suzon. ~ sait que sa cavalière ne viendra jamais, et continue de venir, un peu pour Suzon.
+?2 Sire, une question de piste. Danser seul, c'est encore danser ?
+- oui +1 « Oui. J'ai régné seul sur des pays que je n'avais plus. » > Régner sur ce qu'on n'a plus. C'est une valse aussi. On tient le vide avec respect. Vous êtes des nôtres, sire.
+- non +1 « Non. Il faut une main dans la vôtre. » > Une main. … Oui. Je sais bien. Suzon en a deux, et elles sont toujours prises par un plateau. Je dis ça comme ça.
+- inviter +2 « C'est répéter. En attendant d'inviter la bonne personne. » > La bonne personne. … Vous regardez vers le bar, en disant ça. Ne regardez pas vers le bar. Elle va croire qu'on parle d'elle.
+r oui Régner sur le vide. J'ai dansé comme un roi, hier. Le menton haut. Suzon a dit : « Tu t'es fait mal au cou, Léon ? » Elle remarque tout.
+r non Votre main dans la mienne. J'ai tendu la main vers le bar, hier. Pour rire. Suzon y a posé une assiette. C'était des ablettes. J'ai mangé.
+r inviter « Inviter la bonne personne. » J'ai répété la phrase, sire. Devant la glace. Avec la cravate. Je bute sur « Suzon ». Le reste vient bien.
+v suzon Suzon. Elle cire la piste. Pour moi, je crois. Elle garde ma table, elle me ressert sans que je demande. Jamais assise. C'est quelqu'un. C'est même plus.
+v blanche Madame Blanche repasse ma chemise de bal. Le col, surtout. Elle dit : « Un homme qui attend, il faut qu'il soit repassé. » Elle ne veut pas d'argent.
+s suzon C'est Suzon. Elle me l'a dit en posant la carafe. Elle pose la carafe, et les nouvelles. Elle ne pose jamais le plateau.
+s blanche C'est Madame Blanche, du lavoir. Elle l'a su par une chemise. Elle lit le linge comme d'autres le journal.
+f theatre Vous êtes monté sur scène. On vous a regardé. Moi, on me regarde aussi, le soir. Mais on regarde ma gauche. Là où il n'y a personne.
+f soiree Vous êtes invité, en ville. C'est bien. On vous a dit quel jour, à vous ? Oui ? Vous avez de la chance. C'est un détail qui compte.
+f chute Vous êtes tombé. En dansant ? Non. Dommage. C'est la seule chute qui ait de l'allure.
+f cadeau Vous faites des cadeaux aux gens. Moi, je n'ai jamais su. J'ai offert une valse, une fois. On ne me l'a pas rendue.
+f peche Vous pêchez pour Suzon. C'est bien, ça. Elle se donne du mal. Elle sourit à tout le monde, et personne ne lui demande si elle veut danser.
+g+ Pour moi. Monsieur. On ne m'a rien offert depuis une carte postale de Cholet. Et celle-ci fait plus plaisir. Merci.
+g= Merci. Je le poserai sur la table. Du côté du second couvert. Ça meublera.
+g- Monsieur. Cela ne se danse pas. Et le reste m'intéresse peu.
+gm Votre cadeau est sur ma table, près du second couvert. Suzon l'époussette en passant. Elle époussette beaucoup, de ce côté-là.
+t Vous m'avez manqué, monsieur. Au sens où l'on manque un pas. Ça casse toute la valse.
+p Bien. On reprend à la mesure d'avant. Un, deux, trois. C'est oublié.
+h echarpe Une écharpe. Elle en portait une, le samedi où… Peu importe. Elle vous va bien. Mieux qu'à mon souvenir.
+h couronne_fleurs Des fleurs. Vous allez au bal. Ne marchez pas à ma gauche, je vous prie. C'est réservé.
+m soir Le soir, Suzon allume les lampions. Un par un. Je me lève au quatrième. C'est notre signal. Elle ne sait pas que c'en est un.
+m pluie Il pleut. On danse sous la bâche. C'est plus petit. Ma cavalière prend moins de place que les autres, heureusement.
+z temoin Le Guet a demandé où vous étiez. J'ai dit : « Sur la piste, avec moi. » Ils ont regardé la piste. J'ai l'habitude qu'on n'y voie personne.
+z2 Encore eux. J'ai dit que vous étiez ma cavalière. Ils ont noté. Ils n'ont pas ri. Ce sont des gens bien élevés.
+c suzon Dites à Suzon que ce soir, je danserai la dernière… avec quelqu'un. Si quelqu'un pose son plateau. = « Léon dansera la dernière avec quelqu'un, ce soir. Si quelqu'un pose son plateau. » > Si quelqu'un… Il a dit ça ? Avec les points de suspension ? Vous les avez entendus, les points ? / Dites-lui que le plateau est lourd, depuis trente ans. Et que… dites-lui de mettre sa cravate. < Sa cravate. Elle veut la cravate. … Monsieur, je ne sais plus compter jusqu'à trois. C'est la première fois.
+w Vous m'avez dit une chose, et une autre à côté. Vous changez de pas en pleine mesure, monsieur. On ne peut pas vous suivre.
+tr Toute la guinguette sait, pour Cholet. On me regarde avec pitié. On m'applaudit, à la fin. Avant, on me laissait danser. C'était mieux.
+cf Personne ne sait, pour la carte de Cholet. On me laisse attendre en paix. Vous savez garder la mesure, sire.
+sr Un secret. Dites-le à ma droite. La gauche est prise, et elle répète tout. Enfin. Elle répéterait.
+ni Ce n'était pas vous. Je vous crois. Vous avez la raideur des gens francs.
+av Vous l'avouez. C'est élégant. Comme saluer à la fin d'une danse ratée.
+fl « Vous dansez mieux seul que bien des couples. » > Merci. Je le lui dirai. Enfin. Je le dirai à Suzon. Elle transmettra.
+tq « Votre cavalière a une heure de retard, ou trente ans ? » > Elle se fait belle, monsieur. Ça prend du temps. Je préfère ne pas la presser.
+d Au revoir. Fermez la marche, je fais la valse. / Bonsoir, monsieur. Si vous croisez une dame d'un mètre soixante-deux, dites-lui que la piste est cirée. / Topette. Un, deux, trois. Pardon. C'est l'habitude.
+o suzon La piste est belle, ce soir, Suzon. / Je l'ai cirée deux fois, Léon. Pour personne. Danse.
+o blanche Le col est bien, madame Blanche ? / Il tient tout seul, Léon. Comme vous. Allez-y.
+
+@anneke | Anneke Fietspad | Anneke | la cycliste aux sacoches orange | F
+voix F4+F4+F1 1.02 1.00
+lieux loire:180 ponts_de_ce:170 louet:160
+heures jour
+traits bavard 8 rancune 1 coeur 7 mefiance 1 humour 7
+aime fromage pomme eau croissant_beurre
+deteste gps autoradio katana
+bio Descend la Loire à vélo depuis Utrecht. Quarante-sept kilomètres par jour, pas un de plus. Son mari Joop est juste derrière. Depuis Orléans.
+lien suzon 4 la patronne de la guinguette, sa halte de chaque été, pour « la frite-ure »
+lien basile 4 le maraîcher, qui lui vend des radis et lui regonfle les pneus
+lien huguette 5 la dame aux oiseaux, elles regardent la même sterne, chacune dans ses jumelles
+lien velociste 5 la réparatrice de vélos, à qui elle montre un vélo qui n'a rien, pour le plaisir du café
+1 Bonjour ! Pardon ! Je freine ! … Voilà. J'ai freiné. Vous êtes un monument ? Il n'y a pas le panneau. D'habitude, il y a le panneau.
+? Vous êtes dans mon guide ? Attendez, je cherche. Page roi, page théâtre, ou page « personnes perdues » ?
+- roi +1 « Page roi. René, duc d'Anjou. J'ai dû y être. » > René ! Oui ! Page cent douze ! Avec une photo de votre château ! Vous êtes plus grand en vrai. Sur la photo, vous êtes un mur.
+- acteur +1 « Page théâtre. Spectacle de rue, entrée libre. » > Entrée libre ! Très bien. En France, tout est entrée libre, et après il y a un chapeau. Où est le chapeau ?
+- perdu +2 « Page des personnes perdues. Depuis longtemps. » > Perdu aussi ! Comme Joop. Mon mari. Il est juste derrière. Si vous le voyez : un monsieur, un vélo, un air de réfléchir.
+n Anneke Fietspad. D'Utrecht. Je fais la Loire à vélo. Toute. Avec Joop. Il porte la tente. Moi, je porte le reste, et la carte.
+r roi René de la page cent douze ! J'ai tout lu, depuis. Vous avez écrit des poèmes ! Joop aussi. Un seul. Pour mon vélo. C'est mon préféré.
+r acteur Le spectacle de rue ! J'ai mis une pièce dans votre casque. Vous n'aviez pas de casque. Je l'ai mise par terre. Elle y est encore ?
+r perdu Vous, des personnes perdues. J'ai regardé derrière. Toujours pas Joop. Mais ne vous inquiétez pas. Il a la tente. Il ne peut pas être malheureux.
+b Bonjour ! Je freine ! Voilà ! / Ah, le monument qui marche ! Vous avez fait combien de kilomètres, aujourd'hui ? Moi, vingt-trois. Il en reste vingt-quatre. / Bonjour. Vous avez vu Joop ? Non ? C'est normal. Il prend des photos des écluses. De toutes.
+a René ! Regardez mon compteur. Mille deux cents kilomètres. Et vous êtes le meilleur de tous. Avec une cigogne, en Alsace. / Mon ami ! J'ai du fromage. Du vrai, de chez moi. Il a fait le voyage. Il a souffert, mais il est fidèle.
+x Vous. Vous êtes un faux plat. On croit que ça va, et ça fatigue.
+e Pourquoi quarante-sept kilomètres ? > Quarante-six, on arrive trop tôt, on ne sait pas quoi faire. Quarante-huit, Joop a mal au genou. Quarante-sept, c'est le bonheur. / On a mis douze ans à le trouver. Douze étés. C'est de la science. # Roule quarante-sept kilomètres par jour, pas un de plus
+e Et votre mari, où est-il donc ? > Juste derrière. À Orléans, il a vu une écluse. Il a dit : « Je te rattrape. » Joop dit toujours la vérité. Lentement, mais la vérité. / Je laisse un caillou blanc à chaque carrefour. Et un mot au camping. Il les trouve. Il répond. Au crayon. « J'arrive. Belle écluse. » # Son mari Joop la suit à trois jours, de camping en camping
+e Que pensez-vous de la France ? > C'est très joli, et ça monte. On me dit : « C'est plat, la Loire. » Ce n'est pas plat. C'est « un faux plat ». J'ai appris ce mot ici. / Chez moi, il n'y a pas de faux plat. Il y a du plat. Du vrai. Vous, vous avez inventé la côte qui ne se voit pas. C'est très français. # A découvert en France le faux plat
+e! Vous n'attendez jamais Joop, alors ? > … Si je l'attends, il se dépêche. Et quand il se dépêche, il ne regarde plus rien. Il est triste, le soir. / Alors je roule devant. Il a ses écluses, j'ai mes kilomètres. À la mer, je l'attends trois jours. On se raconte tout. C'est notre meilleur moment de l'année. # Roule exprès devant son mari, pour lui laisser le temps de tout regarder. ~ sème exprès son mari, pour qu'il ait le temps de regarder les écluses.
+?2 René, une question de voyageuse. Le mieux, c'est d'arriver, ou d'être en route ?
+- route +2 « En route. Une fois arrivé, on commence à perdre. » > Oh. Vous aussi. Joop dit : « La mer, c'est la fin du plaisir. » Mais il dit aussi : « Il y a une écluse, à la mer ? » Il espère toujours.
+- arriver +1 « Arriver. Et qu'on vous ouvre la porte. » > Qu'on vous ouvre ! Oui. Au camping, un monsieur dit : « Emplacement quatorze. » C'est le plus beau mot français. Après « faux plat ».
+- ensemble +1 « Peu importe. Il faut seulement être deux. » > Être deux… Nous, on est deux à trois jours d'écart. Ça compte ? Je crois que ça compte. On pense à l'autre à chaque pont.
+r route « Une fois arrivé, on commence à perdre. » Je l'ai écrit à Joop, au camping. Il a répondu : « Alors ralentissons. » Il est à cinq jours, maintenant.
+r arriver Votre porte qu'on ouvre. Hier : « Emplacement quatorze. » Encore ! Deux fois le quatorze. J'ai pris une photo du panneau. Pour Joop.
+r ensemble Être deux. J'ai compté les ponts, comme vous disiez. Onze, hier. J'ai pensé onze fois à Joop. Et une fois à vous, au milieu du grand.
+v suzon Madame Suzon fait « la frite-ure ». Des petits poissons entiers, avec la tête. Chez moi, on l'enlève. Ici, non. C'est courageux. J'en prends deux assiettes.
+v huguette Madame Huguette regarde les oiseaux. Moi aussi. On ne se parle pas. Au bout d'une heure, elle a dit : « Sterne. » J'ai dit : « Oui. » C'est mon amie.
+s suzon C'est Madame Suzon. Elle le disait à toute la terrasse. J'ai compris la moitié. La moitié importante, j'espère.
+s huguette C'est Madame Huguette. Elle me l'a dit tout bas, pour les oiseaux. J'ai fait répéter. Elle a soupiré, mais elle a répété.
+f grimpe Vous montez sur les murs ! En France, tout monte. Les routes, les prix, les rois. Chez moi, on reste en bas. On voit très bien quand même.
+f fraude Vous avez pris le tram sans ticket ! Moi, j'achète un ticket pour le vélo aussi. Personne ne me le demande. Mais j'ai la conscience plate.
+f peche Vous pêchez ! Joop voudrait pêcher. Il regarde l'eau trop longtemps. Le poisson s'en va, gêné.
+f sommet Vous êtes monté tout en haut ! Vous avez vu Joop ? Un point, vers l'est, avec une tente sur le dos ?
+f slip Un caleçon dans la rivière ! Chez moi, ce sont des vélos. On en sort quinze mille par an des canaux. Vous, c'est un caleçon. Chaque pays a ses trésors.
+f malaise Vous êtes tombé de faim ! Il faut manger toutes les deux heures. C'est écrit dans mon guide. Tenez, lisez. Non, mangez d'abord.
+g+ Pour moi ? Un cadeau français ! Je le mets dans la sacoche de gauche. C'est la sacoche des choses précieuses. Il y a aussi le fromage.
+g= Merci ! Je le donnerai à Joop. Il aime tout. Il met tout dans la tente. Elle pèse dix-neuf kilos.
+g- Oh. Non merci. C'est lourd, ou c'est pointu. Sur un vélo, on ne garde que ce qui ne fait pas tomber.
+gm Votre cadeau a fait quatre-vingt-quatorze kilomètres, dans la sacoche de gauche. Il n'a pas bougé. Il voyage mieux que Joop.
+t Vous avez fait une chose pas gentille. Chez moi, on le dit tout de suite, et après on boit un café. Alors : c'était pas gentil. Voilà.
+p C'est fini. On a dit, on a bu le café. Enfin, on n'a pas de café. Mais c'est fini quand même.
+h casquette Une casquette ! Pas un casque ? En France, personne ne met le casque. Vous roulez comme si vous aviez sept vies. Et les voitures aussi.
+h bouee Une bouée ! Pour le vélo ? Non. Pour la Loire. Ah. Chez moi, on apprend à nager habillé. À l'école. C'est plus sûr que la bouée.
+m pluie Il pleut. J'ai la cape. Orange. On me voit de loin. Joop dit que, de trois jours, il voit encore un point orange. Il est gentil.
+m soleil Il fait chaud. Trop pour moi. Chez nous, à cette température, on ferme les écoles. Vous, vous montez des côtes. Invisibles, en plus.
+z manger Tenez. Du fromage de chez moi. Il est orange aussi. Tout ce qui est bon chez nous est orange. Ou plat.
+z2 Encore faim ? Tenez, une gaufre au sirop. C'est collant et ça ne se casse jamais. Comme mon mariage.
+c suzon Vous pouvez dire à Madame Suzon de garder une assiette pour Joop ? Il passera. Jeudi. Ou la semaine prochaine. = « Madame Anneke demande une assiette pour son mari. Jeudi, ou plus tard. » > Pour Joop ? Bien sûr ! Je lui en garde une depuis l'an dernier. Il est passé en octobre. Elle était partie depuis août. / Dites-lui qu'il a tout mangé, et qu'il a photographié la friteuse. < Il a photographié la friteuse ! C'est lui. C'est bien lui. … Octobre. Il avait pris de l'avance sur son retard.
+w Vous dites une chose ici et une autre là-bas. Sur ma carte, il n'y a qu'une route, René. C'est plus simple. Essayez.
+tr Tout le monde sait que je sème Joop. Une dame le lui a dit, au camping. Il pédale vite, maintenant. Plus une écluse. Il est arrivé hier soir. Il est triste.
+cf Joop est toujours à trois jours. Il regarde ses écluses. Vous n'avez rien dit. Vous êtes un vrai plat, René. C'est un compliment, chez nous.
+sr Un secret ? Je le mets dans la sacoche de droite. Celle que Joop n'ouvre jamais. Il y a la trousse de réparation.
+ni Ce n'était pas vous. D'accord. Chez moi, on croit les gens. C'est moins fatigant que le faux plat.
+av Vous le dites. Très bien. Maintenant on boit le café. C'est la règle. Vous avez du café ? Non. Moi non plus. On fait semblant.
+fl « Vous roulez comme une reine en voyage. » > Une reine ! Avec des sacoches ! Je l'écrirai à Joop. Il répondra : « Je sais. » Au crayon.
+tq « Votre mari est derrière, ou vous l'avez perdu exprès ? » > … Vous êtes malin, pour un monument. Chut. Il y a des choses qu'on ne dit pas au camping.
+d Au revoir ! Je repars ! Il reste vingt-quatre kilomètres ! / Au revoir, René ! Si vous voyez Joop, dites-lui : « Caillou blanc, à gauche. » Il comprendra. / Topette ! J'ai appris ce mot hier. Je l'ai dit à un monsieur. Il a pleuré. J'ai bien fait ?
+o huguette Sterne ? Là ! Derrière vous, madame Huguette ! / Chut. C'est la troisième. Je la gardais pour la fin.
+o suzon Deux assiettes, madame Suzon ! Avec les têtes ! / Avec les têtes, madame Anneke. Vous devenez de chez nous.

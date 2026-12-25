@@ -144,9 +144,13 @@ func _connaitre_du_monde() -> void:
 	r.messages = {"ginette>paulette": 1, "clotilde>achille": 2}
 	for n in ["grimpe", "vol", "evasion"]:
 		r._arrive(n, "")
-		for k in 60:
+		# Soixante tours au moins. Avec un seul témoin, dans une ville de 165 habitants, la nouvelle peut dormir un moment :
+		# on lui laisse alors le temps de faire son chemin, puisque c'est ce chemin que la page doit montrer.
+		var tours := 0
+		while tours < 60 or (tours < 900 and r.cerveaux.values().filter(func(c: RefCounted) -> bool: return c.sait.has(n)).size() < 6):
 			Chronique.compte["duree"] = Chronique.valeur("duree") + 6.0
 			r.tour()
+			tours += 1
 
 
 # --- Les pages, sur tous les écrans ---------------------------------------------------------
@@ -218,7 +222,7 @@ func _pages() -> void:
 						p._tourner_vers("dit")
 						if moment != "au réveil":
 							p._suivre("vol")
-							t._verifier(p._toile._ordre.size() > 3, ou + " : la rumeur n'a pas de trajet")
+							t._verifier(p._toile._ordre.size() > 3, ou + " : la rumeur n'a pas de trajet (%d le savent)" % p._toile._ordre.size())
 						await _images(3)
 						_tenir(ou + ", les rumeurs")
 						p._tourner_vers("gens")

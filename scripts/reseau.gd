@@ -7,6 +7,9 @@ extends RefCounted
 
 const Relief := preload("res://scripts/relief.gd")
 const FICHIER := "res://donnees/reseau.json"
+## Le coût au mètre à partir duquel une rue est un passage étroit, que les voitures évitent (fabriquer_reseau.py : vingt fois
+## le coût de sa classe, qui ne dépasse pas 9).
+const ETROITE := 20.0
 ## Les rues sont rangées par cases de cette taille (mètres) : on ne regarde que celles d'à côté.
 const CASE := 80.0
 ## Accélération et freinage des véhicules (m/s²), et ce qu'ils supportent dans les virages.
@@ -247,10 +250,13 @@ static func rue_proche(p: Vector2) -> Array:
 
 
 ## Ce point est-il sur la chaussée d'une rue, ou à moins de `marge` mètres d'elle (un mètre au plus) ?
-static func sur_la_chaussee(p: Vector2, marge := 0.3) -> bool:
+## `meme_etroite` faux : sans compter les passages que les voitures évitent, trop étroits une fois les façades dessinées.
+static func sur_la_chaussee(p: Vector2, marge := 0.3, meme_etroite := true) -> bool:
 	_ranger_les_rues()
 	for k in _cases.get(_case(p.x, p.y), PackedInt32Array()):
 		var r: Array = donnees()["rues"][k]
+		if not meme_etroite and float(r[5]) >= ETROITE:
+			continue
 		var demi := float(r[3]) * 0.5 + marge
 		for i in range(11, r.size(), 2):
 			var a := Vector2(r[i - 2], r[i - 1])

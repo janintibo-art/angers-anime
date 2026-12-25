@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests des habitants à mémoire (v41) : des centaines de conversations, sans une phrase redite.
 ## Appelé par test_auto.gd avec --gens-seuls ; à lancer avec « --headless --fixed-fps 60 ».
-## --parties=textes,phrases,causeries,scenes,rumeur,rancune,messages,sauvegarde,rue,chercher,duo : seulement celles-là.
+## --parties=textes,phrases,causeries,scenes,rumeur,rancune,messages,sauvegarde,rue,chercher,duo,visite : seulement celles-là.
 
 const Cerveau := preload("res://scripts/cerveau.gd")
 const Causerie := preload("res://scripts/causerie.gd")
@@ -11,6 +11,7 @@ const Chronique := preload("res://scripts/chronique.gd")
 const Perso := preload("res://scripts/personnage.gd")
 const Sons := preload("res://scripts/sons.gd")
 const Relief := preload("res://scripts/relief.gd")
+const Reseau := preload("res://scripts/reseau.gd")
 
 var t: Node             # test_auto.gd
 var h: Node3D           # l'histoire
@@ -35,7 +36,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	vie = t.principal.get_node("Vie")
 	bandes = JSON.parse_string(FileAccess.get_file_as_string(Sons.INDEX_DES_BANDES))
 	seed(1456)
-	var parties := {"textes": _textes, "phrases": _phrases, "causeries": _causeries, "scenes": _scenes, "rumeur": _rumeur, "rancune": _rancune, "messages": _messages, "sauvegarde": _sauvegarde, "rue": _rue, "chercher": _chercher, "duo": _duo}
+	var parties := {"textes": _textes, "phrases": _phrases, "causeries": _causeries, "scenes": _scenes, "rumeur": _rumeur, "rancune": _rancune, "messages": _messages, "sauvegarde": _sauvegarde, "rue": _rue, "chercher": _chercher, "duo": _duo, "visite": _visite}
 	var voulues := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--parties="):
@@ -220,7 +221,7 @@ func _phrases() -> void:
 
 func _textes() -> void:
 	var fiches := Cerveau.fiches()
-	t._verifier(fiches.size() == 105, "%d habitants" % fiches.size())
+	t._verifier(fiches.size() == 165, "%d habitants" % fiches.size())
 	for id in fiches:
 		var f: Dictionary = fiches[id]
 		t._verifier((f["lieux"] as Array).is_empty() == h.donnees["pnj"].has(id), "%s : dans la rue ou dans l'histoire ?" % id)
@@ -463,7 +464,8 @@ func _rue() -> void:
 	t._verifier(qui.size() >= mini(attendus, 6), "il n'y a que %d habitants dans la rue" % qui.size())
 	# Ceux qui ont leur place à eux (le commerçant devant sa boutique) ne prennent celle d'aucun passant : ils viennent en plus.
 	var sans_poste: int = h.habitants.en_ville.keys().filter(func(id: String) -> bool: return not id in h.habitants.postes).size()
-	t._verifier(sans_poste <= attendus and h.habitants.en_ville.size() <= attendus + 6, "trop d'habitants dans la rue : %d, dont %d sans place à eux" % [h.habitants.en_ville.size(), sans_poste])
+	# Au plus huit de ceux-là à la fois, au cœur du centre.
+	t._verifier(sans_poste <= attendus and h.habitants.en_ville.size() <= attendus + 8, "trop d'habitants dans la rue : %d, dont %d sans place à eux" % [h.habitants.en_ville.size(), sans_poste])
 	for id in h.habitants.en_ville:
 		var m: Object = h.habitants.en_ville[id]
 		t._verifier(m.habitant == id and m.modele.get_parent() == m.noeud, "%s est mal habillé" % id)
@@ -562,8 +564,10 @@ func _duo() -> void:
 			await _images(15)
 			if not hb._duo.is_empty():
 				break
+			if k % 40 == 39:
+				joueur.lacet += PI * 0.5       # le roi regarde ailleurs, comme le fait un joueur : c'est là qu'ils se mettent en place
 			OS.delay_msec(6)       # l'essai court, mais leurs modèles se chargent en vraies secondes
-		t._verifier(not hb._duo.is_empty(), "personne ne bavarde dans la rue")
+		t._verifier(not hb._duo.is_empty(), "personne ne bavarde dans la rue (%s)" % _qui_attend(hb))
 		if hb._duo.is_empty():
 			return
 		var x: Dictionary = hb._duo[2]
@@ -571,9 +575,22 @@ func _duo() -> void:
 		var b: Object = hb.en_ville[hb._duo[1]]
 		var d: float = a.noeud.global_position.distance_to(joueur.global_position)
 		t._verifier(d < 80.0, "ils bavardent à %d mètres, trop loin pour être entendus" % d)
-		t._verifier(a.noeud.global_position.distance_to(b.noeud.global_position) < 1.6, "ils se parlent à %.1f mètres l'un de l'autre" % a.noeud.global_position.distance_to(b.noeud.global_position))
-		print("gens : %s et %s bavardent à %d mètres" % [hb._duo[0], hb._duo[1], d])
-		joueur.global_position = a.noeud.global_position + (b.noeud.global_position - a.noeud.global_position).normalized() * 4.0 + Vector3(0, 0.3, 0)
+		# Deux passants se font face sur le trottoir. Celui qui vient voir quelqu'un à sa place se tient devant l'étal. Et deux
+		# voisins se parlent chacun de chez soi.
+		var roles: Array = hb._duo[3] if hb._duo.size() > 3 else []
+		var entre: float = a.noeud.global_position.distance_to(b.noeud.global_position)
+		var borne := 1.6
+		var pres: Vector3 = a.noeud.global_position + (b.noeud.global_position - a.noeud.global_position).normalized() * 4.0
+		if not roles.is_empty():
+			borne = 2.8
+			var hote: Vector3 = hb.en_ville[roles[0]].noeud.global_position
+			pres = hote + (hb.en_ville[roles[1]].noeud.global_position - hote).normalized() * 4.0      # du côté de la rue, pas dans la boutique
+		elif hb._duo[0] in hb.postes:
+			borne = hb.PORTEE_VOISINS
+			pres = a.noeud.global_position + (b.noeud.global_position - a.noeud.global_position).normalized() * minf(4.0, entre * 0.5)
+		t._verifier(entre < borne, "ils se parlent à %.1f mètres l'un de l'autre" % entre)
+		print("gens : %s et %s bavardent à %d mètres%s" % [hb._duo[0], hb._duo[1], d, "" if roles.is_empty() else " (%s reçoit)" % roles[0]])
+		joueur.global_position = pres + Vector3(0, 0.3, 0)
 		joueur.velocity = Vector3.ZERO
 		for k in 12:
 			Sons.taire()           # quelqu'un d'autre a pu prendre la parole
@@ -585,3 +602,164 @@ func _duo() -> void:
 		t._verifier((r.cerveaux[a.habitant] as Cerveau).deja_dit(x["soi"]), "ils pourraient le redire")
 		Sons.taire()
 		await _images(20)
+
+
+## Pour comprendre un essai raté : qui la ville avait choisi de réunir, et où ils en étaient.
+func _qui_attend(hb: Node) -> String:
+	var att: Array = hb._attendus
+	if att.is_empty():
+		return "personne de choisi, roi en %s" % joueur.global_position
+	var ou := func(id: String) -> String:
+		if not hb.en_ville.has(id):
+			return "%s pas encore là (modèle prêt : %s)" % [id, hb._modele_pret(id)]
+		var p: Vector3 = hb.en_ville[id].noeud.global_position
+		return "%s à %d m (caché : %s)" % [id, p.distance_to(joueur.global_position), hb._cache(p)]
+	var roles: Array = att[3] if att.size() > 3 else []
+	return "choisis : %s, %s%s, roi en %s" % [ou.call(att[0]), ou.call(att[1]), "" if roles.is_empty() else ", %s reçoit" % roles[0], joueur.global_position]
+
+
+# --- La visite (v51) ------------------------------------------------------------------------------------------
+
+## Pose le roi quelque part dehors, tourné vers « vers », le sol bâti sous ses pieds.
+func _poser(ou: Vector3, vers := Vector3.ZERO, images := 24) -> void:
+	if joueur.batir.is_valid():
+		joueur.batir.call(ou)
+	await t.get_tree().physics_frame
+	await t.get_tree().physics_frame
+	joueur.global_position = Relief.au_sol(ou, 0.1)
+	joueur.velocity = Vector3.ZERO
+	if vers.length() > 0.1:
+		(joueur.get("corps_visuel") as Node3D).rotation.y = atan2(-vers.x, -vers.z)
+		joueur.lacet = atan2(-vers.x, -vers.z)
+	await _images(images)
+
+
+## Attend que quelqu'un ait pris sa place.
+func _venir(id: String, secondes := 25.0) -> Object:
+	for k in int(secondes * 4.0):
+		if h.habitants.en_ville.has(id):
+			break
+		await _images(15)
+		OS.delay_msec(4)           # son modèle se charge en vraies secondes
+	return h.habitants.en_ville.get(id)
+
+
+## Ce que ces deux-là ont à se dire : [celui qui commence, l'autre, leurs répliques], ou rien.
+func _leur_aparte(a: String, b: String) -> Array:
+	for paire: Array in [[a, b], [b, a]]:
+		for x: Dictionary in (r.cerveaux[paire[0]] as Cerveau).dit["apartes"]:
+			if x["avec"] == paire[1]:
+				return [paire[0], paire[1], x]
+	return []
+
+
+## On prépare leur aparté comme le fait la ville (habitants._une_paire), et on attend qu'ils soient en place.
+func _les_reunir(paire: Array, roles: Array) -> bool:
+	var hb: Node = h.habitants
+	if not hb._duo.is_empty():
+		hb._separer()
+	hb._attendus = paire + [roles]
+	hb._patience = Cerveau.heure() + 100000.0
+	hb._prochain_duo = 0.0
+	for k in 400:
+		await _images(15)
+		if not hb._duo.is_empty():
+			return true
+		OS.delay_msec(6)
+	hb._attendus = []
+	return false
+
+
+## Le roi vient tout près : il doit entendre les deux répliques, une seule fois.
+func _les_entendre(x: Dictionary, qui: String, ou: Vector3, vers: Vector3) -> void:
+	await _poser(ou, vers, 6)
+	for k in 12:
+		Sons.taire()               # quelqu'un d'autre a pu prendre la parole
+		await _images(30)
+		if h.bandeau.text.contains(x["soi"]):
+			break
+	t._verifier(h.bandeau.text.contains(x["soi"]) and h.bandeau.text.contains(x["autre"]), "le roi n'entend rien de « %s » (occupé %s, à %.1f m, bandeau « %s »)" % [x["soi"], h.occupe(),
+		h.habitants.en_ville[qui].noeud.global_position.distance_to(joueur.global_position) if h.habitants.en_ville.has(qui) else -1.0, h.bandeau.text])
+	t._verifier((r.cerveaux[qui] as Cerveau).deja_dit(x["soi"]) and h.habitants._duo.is_empty(), "ils pourraient le redire")
+	Sons.taire()
+
+
+## Un habitant vient voir celui qui tient boutique : il se plante devant lui pendant que le roi regarde ailleurs, on les entend
+## en passant, puis il repart et l'autre garde sa place. Deux voisins, eux, se hèlent d'un étal à l'autre sans en bouger.
+func _visite() -> void:
+	var hb: Node = h.habitants
+	for id: String in hb.VISITES.keys() + hb.SANS_VISITE + hb.ASSIS + hb.REPOS.keys():
+		t._verifier(id in hb.postes, "%s n'a pas de place à lui" % id)
+	for cas: Array in [["poissonniere", "hortense"], ["kiosquiere", "roger"]]:
+		var hote: String = cas[0]
+		var visiteur: String = cas[1]
+		var paire := _leur_aparte(hote, visiteur)
+		t._verifier(not paire.is_empty(), "%s et %s n'ont rien à se dire" % [hote, visiteur])
+		if paire.is_empty():
+			continue
+		var x: Dictionary = paire[2]
+		var angle := float((r.cerveaux[hote] as Cerveau).fiche["poste"]["angle"])
+		var ici: Vector3 = hb.place_de(hote)
+		var devant := Vector3(-sin(angle), 0, -cos(angle))
+		var droite := Vector3(cos(angle), 0, -sin(angle))
+		# Le roi est à deux pas, et tourne le dos à la boutique : c'est là que le visiteur arrive.
+		var loin := ici + devant * 30.0 + droite * 16.0
+		await _poser(loin, loin - ici, 40)
+		var m: Object = await _venir(hote)
+		t._verifier(m != null, "%s n'est pas à sa place" % hote)
+		if m == null:
+			continue
+		t._verifier(hb._visite_possible([hote, visiteur], [hote], false), "%s ne pourrait pas venir voir %s" % [visiteur, hote])
+		var pose := await _les_reunir(paire, [hote, visiteur])
+		t._verifier(pose and hb._visites.get(visiteur, "") == hote and hb.en_ville.has(visiteur), "%s ne vient pas voir %s (place %s)" % [visiteur, hote, hb._ou_recevoir(hote)])
+		if not pose or not hb.en_ville.has(visiteur):
+			continue
+		var v: Object = hb.en_ville[visiteur]
+		var la: Vector3 = v.noeud.global_position
+		var entre: float = la.distance_to(m.noeud.global_position)
+		print("gens : %s est venu voir %s, à %.1f m" % [visiteur, hote, entre])
+		t._verifier(entre > 0.7 and entre < 2.8, "%s se tient à %.1f m de %s" % [visiteur, entre, hote])
+		t._verifier(v.immobile and not Reseau.sur_la_chaussee(Vector2(la.x, la.z), 0.3, false), "%s attend au milieu de la rue" % visiteur)
+		t._verifier(absf(la.y - Relief.hauteur(la.x, la.z)) < 0.35, "%s n'a pas les pieds sur terre" % visiteur)
+		var vers_lui: Vector3 = ((m.noeud.global_position - la) * Vector3(1, 0, 1)).normalized()
+		t._verifier((-v.noeud.global_basis.z).dot(vers_lui) > 0.8, "%s tourne le dos à %s" % [visiteur, hote])
+		t._verifier(not hb._visite_possible([hote, "raymonde"], [hote], false), "%s recevrait deux visiteurs à la fois" % hote)
+		# Le roi approche, par la rue.
+		var milieu: Vector3 = (la + m.noeud.global_position) * 0.5
+		await _les_entendre(x, paire[0], milieu + devant * 4.0 + droite * 2.0, -devant)
+		await _images(40)
+		t._verifier(hb._visites.has(visiteur) and v.noeud.global_position.distance_to(la) < 0.2, "%s file sous les yeux du roi" % visiteur)
+		if hb.se_tourne(m):
+			t._verifier((-m.noeud.global_basis.z).dot(-vers_lui) > 0.5, "%s ne regarde pas %s" % [hote, visiteur])
+		# Il s'éloigne et regarde ailleurs : le visiteur s'en va, l'hôte reste.
+		await _poser(loin, loin - ici, 10)
+		for k in 80:
+			await _images(15)
+			if not hb._visites.has(visiteur):
+				break
+		t._verifier(not hb._visites.has(visiteur), "%s ne repart jamais" % visiteur)
+		t._verifier(not hb.en_ville.has(visiteur) or not hb.en_ville[visiteur].immobile, "%s reste planté devant chez %s" % [visiteur, hote])
+		t._verifier(hb.en_ville.has(hote) and hb.en_ville[hote].noeud.global_position.distance_to(ici) < 0.6, "%s a quitté sa place" % hote)
+	# Deux voisins : la crêpière et le roi du kebab, chacun devant chez soi.
+	var voisins := _leur_aparte("kebabier", "crepiere")
+	t._verifier(not voisins.is_empty() and hb._peuvent_se_parler("kebabier", "crepiere") and hb._roles("kebabier", "crepiere", ["kebabier", "crepiere"]).is_empty(), "le kebab et la crêperie ne sont plus voisins")
+	if voisins.is_empty():
+		return
+	var chez_a: Vector3 = hb.place_de(voisins[0])
+	var chez_b: Vector3 = hb.place_de(voisins[1])
+	await _poser(chez_a.lerp(chez_b, 0.5) + Vector3(0, 0, 22.0), Vector3(0, 0, -1), 40)
+	var a: Object = await _venir(voisins[0])
+	var b: Object = await _venir(voisins[1])
+	t._verifier(a != null and b != null, "les deux voisins ne sont pas à leur place")
+	if a == null or b == null:
+		return
+	var en_place := await _les_reunir(voisins, [])
+	t._verifier(en_place and hb._visites.is_empty(), "les deux voisins ne se parlent pas")
+	if not en_place:
+		return
+	print("gens : %s et %s se hèlent à %.0f m" % [voisins[0], voisins[1], chez_a.distance_to(chez_b)])
+	# On les entend aussi près de celui qui répond.
+	var vers_a: Vector3 = ((chez_a - chez_b) * Vector3(1, 0, 1)).normalized()
+	await _les_entendre(voisins[2], voisins[0], chez_b + vers_a * 3.0, -vers_a)
+	await _images(40)
+	t._verifier(a.noeud.global_position.distance_to(chez_a) < 0.6 and b.noeud.global_position.distance_to(chez_b) < 0.6, "un des deux voisins a quitté sa place")

@@ -1,0 +1,417 @@
+# Ce que les habitants d'avant la v51 disent des soixante nouveaux venus : la suite de leurs fiches.
+# Une ligne « +id » rouvre la fiche de quelqu'un qui existe déjà ; on n'y met que des liens, des avis, des sources et des faits.
+
++achille
+lien tristan 5 son doctorant, à qui il dit « creusez » depuis huit ans, et qui creuse
+lien gauvain 2 un chevalier en couscoussiers, qui lui écrit trois lettres par semaine au sujet des rivets
+v tristan Annexe. Mon doctorant. Huit ans sur un menu de mille quatre cent cinquante-trois. Je lui dis « creusez ». Il creuse. Il va ressortir de l'autre côté.
+v gauvain Le chevalier des Ponts-de-Cé. Trois lettres par semaine. Sur les rivets. J'ai répondu une fois : « Le couscoussier est postérieur. » Il a pleuré, paraît-il.
+s tristan C'est Annexe. Il me l'a dit en note de bas de page. Tout ce qu'il dit est en bas de page. Il faut se pencher.
+
++agnes
+lien colombe -2 la dame qui parle aux statues, et qui lui reproche de les corriger devant tout le monde
+lien gauvain 4 le chevalier des Ponts-de-Cé, dont elle corrige les « oyez », et à qui elle amène ses classes
+lien preau 5 la maîtresse d'école, qui lui prépare ses élèves six ans à l'avance
+v colombe Madame Socle parle aux statues. Moi, je les corrige. Elle dit que je les vexe. Une plaque fausse depuis trente ans, madame, c'est la plaque qui vexe.
+v gauvain Le chevalier Gauvain. Il dit « oyez » à tout bout de champ. Je corrige. Mais mes élèves l'écoutent. Ils retiennent tout. Y compris les couscoussiers.
+v preau Madame Préau. Elle me les envoie six ans plus tard. Ils savent lire, compter, et lever le doigt. Après, c'est moi qui les abîme.
+s preau C'est Madame Préau. Elle me l'a dit en recomptant ses élèves. Elle recompte aussi ses phrases. Il n'en manquait pas.
+
++aminata
+lien croquemort -2 le croque-mort, qui lui reproche en sifflant de soigner trop bien
+lien morphee 5 le somnambule en pyjama, qu'elle croise en rentrant, et qu'elle reboutonne
+lien pharmacienne 6 la pharmacienne, la seule à lire son écriture après une nuit de garde
+v croquemort Monsieur Requiem. Il dit que je soigne trop bien. Que je lui prends ses clients. Il le dit en sifflant. C'est le seul reproche qui me fasse plaisir.
+v morphee Le monsieur en pyjama. Je le croise en rentrant. Il boutonne lundi avec mardi. Je refais. Je ne le réveille pas. On ne réveille pas quelqu'un d'aussi poli.
+v pharmacienne Apolline. Elle lit mon écriture. Personne d'autre. Même pas moi, après une nuit. Elle me dit ce que j'ai voulu écrire. Elle a souvent raison.
+s pharmacienne C'est Apolline, la pharmacienne. Elle me l'a dit à l'ouverture. À sept heures, les nouvelles sont fraîches. Moi, moins.
+
++auguste
+lien selim 5 le marchand de fruits, qui lui met de côté ce qui est talé, et le crie en vers
+lien lulu 4 la rôtisseuse, qui lui garde le jus et les pommes de terre du fond
+lien marius 3 le jardinier, qui donne ses tomates sans reçu, ce qui fausse tous les comptes
+v selim Selim, au marché. Il me garde ce qui est talé. Il le crie : « Pour monsieur Auguste, les pêches qui ont vécu. » Douze pieds. J'ai compté. C'est mon métier.
+v lulu Madame Lulu. Elle me garde le jus, et les pommes de terre du fond. J'ai fait le compte : en un an, ça fait un poulet entier. En jus.
+v marius Marius. Il donne ses tomates. Sans reçu. Sans rien. Comptablement, c'est une folie. Je les accepte pour équilibrer ses stocks.
+s selim C'est Selim. Il me l'a dit en pesant. Il pèse ses mots aussi. Il arrondit toujours en ma faveur.
+
++balthazar
+lien celeste -3 l'astronome du trottoir, qui lui reproche les nuages, personnellement
+v celeste Madame Lunette. Elle me reproche les nuages. Personnellement. J'annonce, madame, je ne fabrique pas. Elle m'envoie des factures de chiffon. Je les classe.
+
++barbier
+lien coiffeuse -3 la coiffeuse, qui dit que couper n'est pas coiffer, et qui a raison, ce qui l'agace
+v coiffeuse Madame Miseenplis. Elle coiffe. Moi, je coupe. Elle dit que ce n'est pas le même métier. Elle a raison. Le mien a une fin.
+
++barnabe
+lien luthier 5 le luthier, un homme du bois, qui a regardé son tuba pendant une heure
+v luthier Monsieur Chanterelle dit qu'il est un homme du bois, que mon tuba ne le regarde pas. Il l'a regardé une heure ! Il est conquis. Il n'ose pas le dire.
+s luthier C'est le luthier. Il me l'a dit en me rendant le tuba. Il a dit « reprenez-le vite ». Il avait peur de s'attacher.
+
++bastien
+lien thierry 4 l'entraîneur des poussins, avec qui il s'échauffe, et contre qui il perd
+lien come 3 le rameur à une rame, avec qui il compare des entraînements très courts
+v thierry Thierry, le coach. Je m'échauffe avec ses poussins. Ils ont six ans. Ils me battent. Il dit : « L'important, c'est de participer. » Il me le dit à moi.
+v come Côme, le rameur. On compare nos entraînements. Lui, une rame. Moi, quarante secondes. On se comprend. On est des athlètes de l'essentiel.
+
++berengere
+lien clemence 3 la bergère, une collègue, quoique sa brebis n'ait aucune manière
+v clemence Madame Clémence a une brebis. En ville. Sans laisse. Rillaud la regarde avec indulgence. Nous ne sommes pas du même monde. Nous, nous avons des manières.
+
++bertille
+lien clemence 4 la bergère, qui la salue de très loin, à cause de l'appétit de sa brebis
+v clemence La bergère me salue de loin. De très loin. Sa brebis regarde Brutus avec un intérêt que je n'aime pas. Il le sent. Il se referme.
+
++boulangere
+lien patissiere -2 la pâtissière, qui traite ses éclairs de pain déguisé
+v patissiere Madame Crémet dit que mes éclairs sont « du pain qui se prend pour un autre ». Mon pain, lui, ne s'est jamais pris pour personne.
+
++bruno
+lien lulu 3 la rôtisseuse du marché, dont il étudie le poulet, en lunettes noires
+lien patissiere 5 la pâtissière, dont il sert les ratés sous des noms très longs
+v lulu Madame Lulu. Son poulet. J'y passe en lunettes noires. Pour étudier. C'est de la veille gastronomique. Il est parfait. C'est insupportable.
+v patissiere Églantine. Ses ratés sont des trouvailles. Une tarte effondrée, je l'appelle « tarte, souvenir de ». Douze euros. Elle ne veut pas le savoir.
+s patissiere C'est Églantine. Elle me l'a dit en me tendant une boîte de ratés. Chez elle, même les nouvelles sont un peu de travers. Mais elles sont bonnes.
+
++chef_gare
+lien horloger -3 l'horloger, qui veut remettre à l'heure une horloge dont il soigne le retard
+v horloger Monsieur Tocante veut régler mon horloge. Elle retarde de sept minutes. Je m'en excuse. Mais il y a des gens qui courent. Ça leur laisse une chance.
+
++clotilde
+lien tristan 5 le doctorant de la place douze, à qui elle garde un biscuit
+v tristan Monsieur Annexe. Place douze. Depuis huit ans. Je lui garde un biscuit. Il le mange sans bruit. C'est le seul lecteur que je n'ai jamais repris.
+s tristan C'est Monsieur Annexe. Il me l'a écrit sur une fiche de prêt. Très lisiblement. Il sait que je n'aime pas qu'on parle.
+
++domitille
+lien germaine 5 une joueuse de boule de fort, qui refuse son miel contre la toux, parce que sa toux lui sert
+lien mirabelle 4 la dame aux nains, à qui elle a donné les siens, avec du miel pour la route
+v germaine Germaine, de la boule de fort. Mon miel guérit la toux. Elle n'en veut pas. Sa toux lui sert, il paraît. J'en ai parlé aux abeilles. Elles ne comprennent pas.
+v mirabelle Mirabelle libère les nains de jardin. Je lui ai donné les miens. Deux. Avec du miel pour la route. Les abeilles ont dit : « Enfin. » Ils gênaient le passage.
+s germaine C'est Germaine. Elle me l'a dit entre deux quintes. Avec elle, il faut écouter entre les toux. C'est là qu'elle met l'important.
+
++edith
+lien fatou 3 l'animatrice, qui est pour tout, ce qui l'oblige à être contre deux fois plus
+lien gedeon -4 le crieur, qui méprise son mégaphone, alors qu'il a une cloche
+v fatou Fatou est pour. Pour tout. Les fêtes, les repas, les tournois. Il faut bien que quelqu'un soit contre. Sinon ce n'est plus un quartier, c'est une kermesse.
+v gedeon Le crieur dit que mon mégaphone « n'est pas du métier ». Lui, il a une cloche. Une cloche ! Je suis contre les cloches. J'ai une association pour ça.
+
++emile
+lien come 4 le rameur à une rame, qui tourne en rond devant sa ligne
+lien isidore 4 l'égoutier, qui sort de sa plaque pour lui dire combien de poissons sont passés
+v come Le rameur. Il passe et repasse devant ma ligne. Avec une seule rame. Il tourne en rond. Le poisson aussi, du coup. On ne s'en sortira pas.
+v isidore L'égoutier. Il sort de sa plaque, à midi, et il me dit combien il en est passé. Des poissons. Par en dessous. Je lui dis de se taire. Je préfère espérer.
+
++enzo
+lien inaya 5 sa voisine de palier, qui écrit dans l'escalier, et trouve qu'il tombe en rythme
+lien lazare 3 le couvreur, qui garde sa planche sur un toit depuis deux ans
+lien louna 4 la petite aux mille pourquoi, qui le suit, et veut savoir ce qu'il dit quand il tombe
+v inaya Inaya ? Ma voisine. Elle écrit dans l'escalier. Quand je tombe, elle dit que c'est en rythme. Du coup, je tombe mieux. Enfin. Plus souvent.
+v lazare Le couvreur ? Il a ma planche. Sur un toit. Depuis deux ans. Il dit : « Demande poliment. » J'ai demandé. Il dit : « Plus poliment. » Mec.
+v louna La petite Louna ? Elle me suit. Elle demande pourquoi je tombe. Et ce que je dis quand je tombe. J'ai juré que c'était « flûte ».
+s inaya C'est Inaya. Elle me l'a dit dans l'escalier. En rimes. J'ai pas tout compris, mais ça sonnait vrai.
+
++felicie
+lien camille 4 le peintre d'en bas, qui lui crie de ne plus bouger, au milieu d'une paroi
+v camille Le peintre, en bas. Je traverse son tableau tous les matins. Il crie : « Ne bougez plus ! » À une grimpeuse. Au milieu d'une paroi. Je bouge.
+
++felix
+lien luthier 5 le luthier, qui révise ses onze instruments, et qu'il paie en musique
+v luthier Monsieur Chanterelle révise mes onze instruments. Je le paie en musique. Toujours le même morceau. Il dit qu'il a compris. Qu'il préférerait un chèque.
+
++fernand
+lien tatoueuse 4 la tatoueuse, qui a changé en fleur une faute qu'il portait au bras
+v tatoueuse Mademoiselle Mika. J'avais « Mamant » sur le bras. Avec un t. Trente ans. Elle a fait du t une petite fleur. Ma mère a pleuré. Moi aussi. Ne le dites pas.
+s tatoueuse C'est Mademoiselle Mika. Elle me l'a dit en travaillant. On ne ment pas à quelqu'un qu'on pique. Enfin. C'est ce que je croyais.
+
++fleuriste
+lien croquemort 6 le croque-mort, son associé des jours gris, qui siffle en portant ses couronnes
+v croquemort Désiré. Mon associé, pour les jours gris. Je fais les couronnes. Il siffle en les portant. Il essaie de se retenir. Je lui mets du jaune. Ça l'aide.
+s croquemort C'est Désiré. Il me l'a dit gaiement, puis il s'est excusé d'être gai. Avec lui, les nouvelles arrivent toujours en deux fois.
+
++franky
+lien jordan 5 le petit jeune aux quatorze cannes, qui le regarde pêcher, et prend des notes
+lien suzon 5 la patronne de la guinguette, à qui il porte la friture, contre de la limonade
+v jordan Le petit Jordan. Quatorze cannes. Il me regarde faire, et il note. Dans un carnet. Je lui ai dit : « La pêche, ça ne s'écrit pas. » Il l'a noté.
+v suzon Suzon, à la guinguette. Je lui porte la friture. Elle me paie en limonade. Et en sourires. La limonade, je la partage avec Pierre. Le reste, non.
+s suzon C'est Suzon. Elle me l'a dit par-dessus le comptoir. Avec le plateau sur la hanche. Elle ne pose jamais le plateau. Même pour les grandes nouvelles.
+
++friturier
+lien kebabier -2 l'homme du kebab, qui met des frites dans du pain, ce qui ne se pardonne pas
+lien lulu 3 la rôtisseuse du marché, une consœur du gras et du sel
+lien raoul 5 le gardien de la Roseraie, qui finit ses journées chez lui, et lui raconte l'immeuble
+v kebabier Mehmet. Le kebab de la gare. Il met des frites dans le pain. Dans le pain ! Une frite, ça respire. Je ne lui parle plus. Je lui fais dire.
+v lulu Lulu, au marché. Elle fait le poulet. Moi, la frite. On est faits pour s'entendre. On ne se le dit pas. On s'envoie des clients.
+v raoul Raoul, le gardien. Il finit sa journée chez moi. Une barquette, sans sel. Il me raconte l'immeuble. Je connais tous les étages. Je n'y suis jamais monté.
+s raoul C'est Raoul. Il me l'a dit en soufflant sur ses frites. Il sait tout ce qui se passe dans quatre-vingts logements. Et il ne dit que le gentil.
+
++georgette
+lien pharmacienne 4 la pharmacienne, chez qui elle porte les ordonnances de tout l'immeuble
+lien selim 4 le marchand de fruits, avec qui elle marchande vingt minutes, pour le plaisir
+v pharmacienne La pharmacienne. Je lui porte les ordonnances de tout l'immeuble. Sept. Elle me donne des pastilles pour la route. Je les distribue dans l'escalier.
+v selim Le petit Selim. Il me crie ses prix en poésie. Je réponds en prose : « Trop cher. » Il baisse. En vers. On en a pour vingt minutes. C'est ma sortie.
+s selim C'est le petit Selim. Il me l'a dit en rendant la monnaie. Avec lui, même les nouvelles riment. Ça aide à retenir.
+
++ginette
+lien merciere 6 la mercière, à qui elle prend le fil, et rapporte les chutes
+v merciere Armelle, la mercière. Je lui prends le fil, je lui rapporte les chutes. Elle les range par couleur. Elle n'en fait rien. Elle les regarde.
+
++glacier
+lien justin 5 le marchand de marrons, son contraire, à qui il serre la main deux fois par an
+v justin Justin. Mon contraire. Au changement d'heure, on se serre la main. La sienne brûle. On a fait une glace à la châtaigne. Elle attend son public.
+s justin C'est Justin. Il me l'a dit près de son feu. J'ai fondu un peu. C'est le risque du métier.
+
++gontran
+lien bebert -4 le chef de chantier, qui refuse de déplacer son trou, par manque de vision
+v bebert Monsieur Gravats. Le chantier. J'ai fait évoluer le tracé trois fois. Par conviction. Il veut que le trou reste où il est. C'est un homme sans vision.
+
++griotte
+lien arsene 5 le vendeur à la couverture, un confrère : l'un étale, l'autre boutonne
+v arsene Arsène. Un confrère. Lui, il étale. Moi, je boutonne. On s'échange les articles qui ne partent pas. Sa fourchette a fait trois fois l'aller-retour.
+s arsene C'est Arsène. Il me l'a dit en repliant. Quatre secondes. Il a eu le temps de tout dire. C'est un homme concis.
+
++gwenn
+lien blanche 5 la lavandière, devant qui elle ralentit, pour ne pas mouiller le linge
+lien crepiere 6 la crêpière, qui veut absolument qu'elle soit bretonne
+lien prosper 3 le chercheur d'or, à qui elle signale les bancs de sable neufs, contre un café
+v blanche Blanche, au lavoir. Je ralentis devant son linge. Une toue, ça fait des vagues. Elle me fait signe avec un drap. C'est le plus grand bonjour de la rivière.
+v crepiere Soizic, la crêpière. Elle dit : « Gwenn, c'est breton. » Je dis : « C'est de Bouchemaine. » Elle me sert une complète quand même. Avec du cidre.
+v prosper Prosper, l'orpailleur. Je lui signale les bancs de sable neufs. Contre un café. Il n'a jamais rien trouvé. Le café, lui, est bon.
+s blanche C'est Blanche. Elle me l'a crié du lavoir, entre deux coups de battoir. Ça donnait du rythme à la nouvelle.
+
++hector
+lien suzon 6 la patronne de la guinguette, chez qui il mouille depuis trente ans, et paie en histoires de mer
+lien come 5 le rameur à une rame, le seul marin d'Angers qui navigue, en rond
+lien constant 5 le compteur de ponts, qu'il a promis d'emmener compter par l'eau, quand le vent sera bon
+lien fulbert 4 le sourcier, qui lui demande parfois où est l'eau
+lien crepiere 3 la crêpière, avec qui il parle de la mer, sans jamais poser de question précise
+v suzon Suzon. Trente ans que je mouille à sa guinguette. Je paie en histoires de mer. Elle dit que mon ardoise est longue comme le cap Horn. Elle écoute quand même.
+v come Côme. Un rameur à une rame. Il tourne en rond sur la Maine. C'est le seul marin d'Angers qui navigue vraiment. Je le salue. De la berge.
+v constant Constant compte les ponts. Je lui ai promis de l'emmener les compter par l'eau. Un jour. Quand le vent sera bon. Il ne l'est jamais. C'est le métier.
+v fulbert Le sourcier. Il me demande parfois où est l'eau. À moi. Un capitaine. Je montre la Loire. Il dit merci. Sa baguette aussi.
+v crepiere La crêpière. Je prends une complète. Elle parle de la mer. Moi aussi. On ne se pose aucune question précise. C'est une entente de gens du large.
+s suzon C'est Suzon. Elle me l'a dit en essuyant un verre. Les patronnes de guinguette savent tout. Les marins leur racontent, et l'eau fait le reste.
+
++hortense
+lien hubert -2 le monsieur aux affiches, qui cherche un chien, alors qu'il y a tant de chats
+v hubert Le monsieur aux affiches. Il cherche un chien. J'ai écrit « bon débarras » sur trois. Mes chats ont signé. Avec la patte. Ils ont une belle écriture.
+
++jeanloup
+lien gustave 4 un joueur de boule de fort, qui le bat aux cartes le jeudi
+lien mirabelle -3 la dame aux nains, son seul délit en dix-sept ans, s'il arrivait à le prouver
+v gustave Gustave, de la boule de fort. On joue aux cartes, le jeudi. Je perds. Lui, il perd à la boule. On est quittes. J'en ai fait un procès-verbal.
+v mirabelle Mirabelle. Des nains de jardin disparaissent. Elle a de la terre sous les ongles, et un bonnet rouge dans la poche. Ce n'est pas une preuve. Hélas.
+
++jeanmi
+lien gerard 2 le chauffeur de bus à pied, à qui il a offert une leçon de créneau
+v gerard Gérard. Chauffeur de bus. Il fait sa ligne à pied. Je lui ai offert une leçon de créneau. Il a dit : « Avec quoi ? » Je freine rien que d'y penser.
+
++jeanne
+lien quincaillier 5 le quincaillier, à qui elle fait le bruit de la panne, et qui ouvre le bon tiroir
+v quincaillier Aristide. Je lui fais le bruit. « Clac, clac, pfff. » Il ouvre un tiroir sur quatre mille. C'est la bonne pièce. Je ne sais pas son nom. Lui non plus.
+s quincaillier C'est Aristide. Il me l'a dit en comptant des rondelles. Il ne s'est pas trompé. Ni dans les rondelles, ni dans la nouvelle.
+
++jeanrene
+lien colombe 3 la dame aux statues, devant qui il pose à côté du bronze, pour comparer
+lien gauvain -3 le chevalier aux couscoussiers, qui le traite de honte pour la reconstitution
+v colombe Madame Socle parle à notre bronze. Nous posons à côté, pour comparer. Elle dit que le bronze a plus de conversation. Nous sommes au-dessus de cela.
+v gauvain Le chevalier aux couscoussiers nous trouve « une honte pour la reconstitution ». Nous portons un rideau, certes. Mais nous ne faisons pas de vapeur.
+
++josiane
+lien gerard -3 le chauffeur de bus à pied, qu'elle suit au pas, vitre baissée, pour rire
+v gerard Gérard ? Le chauffeur de bus à pied ? Je lui propose de le déposer. Il dit non. Je roule à côté de lui, au pas, vitre baissée. Ça l'énerve. C'est gratuit.
+
++karim
+lien kebabier 5 l'homme du kebab, qui lui interdit de livrer ses sandwichs
+lien velociste 6 la réparatrice de vélos, qui le répare tous les jeudis, lui et sa roue
+v kebabier Mehmet ? Il veut pas que je livre ses kebabs. « Un kebab, ça voyage pas. » J'en ai livré un en cachette. Il l'a su. Au goût. De loin.
+v velociste Colette. Elle répare mon vélo tous les jeudis. Et elle regarde mes genoux. Elle dit : « Tu roules trop. » Elle regonfle. Elle soupire. Je reviens.
+s velociste C'est Colette. Elle me l'a dit la tête dans ma roue. Ça résonnait. Mais elle se trompe jamais, ni de clé ni de nouvelle.
+
++kiosquiere
+lien buraliste -3 le buraliste, qui vend le journal après elle, et sans le raconter
+lien gedeon -2 le crieur, qui crie gratuitement ses nouvelles de la veille
+v buraliste Roland, du tabac. Il vend le journal après moi. Et sans le raconter. Un journal qu'on ne raconte pas, c'est du papier. Il dit que je déflore. Je résume.
+v gedeon Le crieur. Il crie mes nouvelles de la veille. Avec une cloche. Gratuitement. Les gens l'écoutent, puis ils viennent vérifier chez moi. Ça m'arrange.
+
++leandre
+lien casimir 5 l'inspecteur des bancs, qui a donné un point de plus au sien, pour « usage noble »
+v casimir Monsieur Lattes a donné un point de plus à mon banc. Pour « usage noble ». Je pense dessus. Depuis, je n'ose plus y penser à des bêtises.
+s casimir C'est Monsieur Lattes. Il me l'a dit assis. Il dit que les nouvelles dites assis sont plus vraies. C'est une théorie. Elle se défend.
+
++leontine
+lien arsene 4 le vendeur à la couverture, son fournisseur : entre son prix et le sien, il y a une étiquette
+lien penelope 4 la tisserande, dont elle veut acheter l'ouvrage, et n'a jamais vu que le début
+v arsene Monsieur Babiole. Mon fournisseur. Il vend un euro ce que je vends vingt. Entre les deux, il y a une étiquette. C'est moi qui l'écris. Ça se paie.
+v penelope Madame Lisse tisse une merveille. Je viens pour l'acheter. J'arrive, elle l'a défaite. Je n'ai jamais vu que le début. Un début, ça se vend mal.
+s arsene C'est Monsieur Babiole. Il me l'a dit pour un euro. Je vous le répète pour rien. Vous voyez que je ne suis pas si dure.
+
++lila
+lien inaya 6 la jeune slameuse, dont elle a peint une phrase en bleu, sur trois mètres de mur
+lien corentin 4 le dessinateur au carton, qui cache en petit ce qu'elle montre en grand
+lien tatoueuse 5 la tatoueuse, qui fait sur les gens ce qu'elle fait sur les murs
+v inaya Inaya. Elle dit des trucs dans son escalier. J'en ai peint un sur le mur du gymnase. En bleu. Trois mètres. Elle est passée devant. Elle a rougi.
+v corentin Corentin. Il dessine tout petit, dans un carton. Moi, tout grand, sur un mur. On a le même trac. Sauf que lui, il a une fermeture éclair dessus.
+v tatoueuse Mika. Elle fait sur les gens ce que je fais sur les murs. Sauf que ses murs à elle disent « aïe ». Et ils reviennent. Les miens, on les repeint.
+s inaya C'est Inaya. Elle me l'a dit vite, sans respirer, comme elle dit tout. J'ai dû lui faire répéter. La deuxième fois, ça rimait.
+
++lucien
+lien ernestine -8 la dame au balai, qui chasse ses amis tous les matins, et revient à midi, comme eux
+v ernestine Madame Chasse-Plume. Elle balaie mes amis tous les matins. Ils reviennent à midi. Elle aussi. C'est une histoire d'amour. Personne n'ose le lui dire.
+
++margaux
+lien tristan 3 le doctorant, qui lui a rendu un surligneur vide, ce qui est un litige
+v tristan Tristan, le doctorant. Il m'a rendu mon surligneur. Vide. C'est un prêt à usage : il devait le restituer en l'état. J'ai surligné l'article. Avec un autre.
+
++mireille
+lien coiffeuse 8 sa coiffeuse du jeudi, qui lui laisse ses bigoudis d'une semaine à l'autre
+lien gedeon 6 le crieur, à qui elle donne le lundi ce qu'il crie le jeudi
+lien edgar 4 le détective, qu'elle voit de sa fenêtre, et à qui elle laisse quelques nouvelles, par bonté
+v coiffeuse Maryvonne. Ma coiffeuse. Le jeudi. Je garde les bigoudis d'une semaine à l'autre. « Ce n'est pas fini », elle dit. Tant mieux. On a des choses à se dire.
+v gedeon Gédéon, le crieur. Je lui donne les nouvelles le lundi. Il les crie le jeudi. Entre les deux, tout le monde les sait. Par moi. Mais il a une belle voix.
+v edgar Edgar, le détective. Je le vois de ma fenêtre. Tout le monde le voit. Il sait les choses trois semaines après moi. Je lui en laisse quelques-unes. Par bonté.
+s coiffeuse C'est Maryvonne. Sous le casque. On crie, sous le casque. Tout le salon l'a su en même temps que moi. C'est rare.
+
++nadine
+lien gerard 5 un collègue chauffeur de bus, qui fait sa ligne à pied, et marque tous les arrêts
+lien raoul 4 le gardien de la Roseraie, qui lui descend un café pendant ses sept minutes de pause
+v gerard Gérard. Un collègue. Il fait sa ligne de bus à pied. Il s'arrête à chaque arrêt. Il attend trente secondes. Il repart. Je le salue d'un coup de sonnette.
+v raoul Raoul, le gardien. Ma pause, c'est sous ses fenêtres. Sept minutes. Il descend avec un café. Il met quatre minutes à descendre. Ça en laisse trois.
+s raoul C'est Raoul. Il me l'a dit au terminus. En trois minutes. Il va à l'essentiel. Il n'a pas le choix.
+
++norbert
+lien horloger 5 l'horloger, à qui il prend une montre par an, pour ne pas rater son train
+lien casimir 4 l'inspecteur des bancs, le seul qui attende avec lui sans demander quoi
+v horloger Monsieur Tocante. Une montre par an. Pour ne pas rater mon train. J'en ai une pleine valise. Elles sont toutes à l'heure. C'est le train qui ne l'est pas.
+v casimir Monsieur Lattes. Il inspecte mon banc. Il s'assoit à côté, il note, il ne dit rien. C'est le seul qui attende avec moi sans demander quoi.
+s horloger C'est Monsieur Tocante. Il me l'a dit à dix heures dix. Précises. Avec lui, on sait toujours quand on a appris les choses.
+
++patricia
+lien casimir -2 l'inspecteur des bancs, qui trouve que son pliant n'est pas homologué
+v casimir L'inspecteur des bancs. Il dit que mon pliant n'est « pas homologué ». J'ai fait quatre heures de queue dessus, à la préfecture. Son banc, il était où ?
+
++paulette
+lien merciere 6 la mercière, chez qui elle choisit ses boutons d'après les signes
+v merciere Armelle. Je choisis mes boutons chez elle. D'après les signes. Un Bélier, c'est du rouge, quatre trous. Elle ne discute jamais. Elle dit que je sais mieux.
+
++perrine
+lien preau 4 la maîtresse d'école, qui suit ses visites, et corrige ses dates tout bas
+v preau Madame Préau suit mes visites avec sa classe. Elle corrige mes dates. Tout bas. Les enfants me plaignent. J'ai ajouté un dragon. Pour reprendre la main.
+
++philomene
+lien penelope 6 la tisserande, sa sœur d'aiguille : l'une ne finit rien, l'autre défait tout
+v penelope Pénélope. Ma sœur d'aiguille. Moi, je tricote, et je laisse. Elle, elle tisse, et elle défait. À nous deux, on fait un ouvrage normal.
+s penelope C'est Pénélope. Elle me l'a dit le jour. La nuit, elle l'aurait repris. Il faut lui parler avant le soir.
+
++pierre
+lien blanche 3 la lavandière, qui a vu passer son slip dans le courant, et n'a rien dit à personne
+lien jordan 4 le petit jeune aux quatorze cannes, à qui il a donné un sandwich en guise de conseil
+v blanche Madame Blanche, au lavoir. Mon slip est passé chez elle. Dans le courant. Elle l'a reconnu. Elle n'a rien dit à personne. Elle m'a juste regardé. Longtemps.
+v jordan Le petit Jordan. Il m'a demandé un conseil. J'ai réfléchi. Je lui ai donné un sandwich. C'est ce que j'avais de mieux. Il a eu l'air content. Il l'a noté.
+
++pixel
+lien ernestine -6 la dame au balai, sa meilleure ennemie, qui fait courir tout le pigeonnier
+v ernestine La dame au balai ? On l'adore. Elle nous fait courir, ça maintient. À midi, on revient. Elle aussi. Sans elle, tout le pigeonnier grossirait.
+
++placide
+lien colombe 5 la dame aux statues, qui trouve qu'il répond trop vite, et revient quand même
+lien corentin 6 le dessinateur au carton, qui le dessine des heures, et ne lui montre jamais
+lien edgar 3 le détective au journal, qui l'a suivi six heures sans qu'aucun des deux ne bouge
+v colombe Madame Socle me parle comme aux autres statues. Mais moi, je réponds. Elle trouve que je manque de tenue. Elle revient quand même. Pour le dialogue.
+v corentin Le jeune au carton à dessin. Il me dessine des heures. Il ne me montre jamais. Je ne demande pas. Je ne bouge pas. C'est notre contrat.
+v edgar Le monsieur au journal. Il m'a suivi six heures. Je n'ai pas bougé. Lui non plus. C'est le plus beau duel de ma carrière. Match nul.
+s corentin C'est le jeune au carton. Il me l'a dit en dessinant. Sans lever les yeux. J'ai écouté sans bouger. On a fait ça très proprement.
+
++raymonde
+lien abel 5 un joueur de boule de fort, à qui elle fournit la fillette du dimanche
+lien blanche 6 la lavandière, à qui elle confie ses torchons de vendange, qui reviennent blancs
+lien camille 4 le peintre de la Roche, qui peint ses vignes, et le verre qu'elle lui porte
+v abel Abel. Je fournis la fillette du dimanche, à la société. Il boit lentement. Il joue lentement. Quatre-vingts ans de lenteur. Il nous enterrera tous.
+v blanche Blanche. Je lui confie mes torchons de vendange. Ils reviennent blancs. Blancs ! Du rouge de Mûrs ! Je ne sais pas ce qu'elle leur dit.
+v camille Le peintre. Il peint mes vignes. Elles changent de couleur avant qu'il ait fini. Il dit que c'est exprès. Je lui porte un verre. Il le peint aussi.
+s blanche C'est Blanche. Elle me l'a dit en pliant un drap. À deux. On se rapproche, on s'éloigne. Les nouvelles passent bien, comme ça.
+
++roger
+lien gilbert 6 son voisin de barrière, avec qui il regarde le trou, et tombe d'accord sur tout
+v gilbert Gilbert. Mon voisin de barrière. On regarde le trou. Il dit : « Ils vont tomber sur un tuyau. » Je dis : « Je l'avais dit. » On est d'accord sur tout.
+
++rosalie
+lien photographe 4 le photographe, qui voudrait qu'elle mette quelqu'un devant ses tramways
+v photographe Monsieur Déclic me dit : « Mettez quelqu'un devant le tram. » Quelqu'un ! Ça cache les portes. Il n'a jamais aimé une rame, cet homme.
+
++sifflet
+lien arsene -3 le vendeur à la couverture, qu'elle n'a jamais pu verbaliser, faute de temps
+v arsene Babiole. Le vendeur à la couverture. Quand j'arrive, il a déjà tout plié. Trois secondes neuf. Je n'ai jamais pu verbaliser. Alors je chronomètre.
+
++silvere
+lien edgar -3 le détective au journal, qu'il suit en l'imitant, par admiration, ce que l'autre prend mal
+v edgar Le détective. Je marche derrière lui. Je tiens un journal qui n'existe pas. Je regarde par des trous qui n'existent pas. Il se fâche. C'est un hommage.
+
++solene
+lien buraliste 4 le buraliste, qui lui vend ses timbres, et arrondit toujours en dessous
+lien velociste 6 la réparatrice de vélos, sans qui sa tournée s'arrêterait à la deuxième côte
+v buraliste Roland, au tabac. Je lui prends mes timbres. Il voit bien que j'en colle sur les lettres des autres. Il ne dit rien. Il arrondit en dessous.
+v velociste Colette. Sans elle, ma tournée s'arrête à la deuxième côte. Elle me change un rayon par semaine. Elle dit que mon vélo est jaune de fatigue.
+s velociste C'est Colette. Elle me l'a dit en changeant un rayon. Les mains pleines de cambouis. Elle ne touche à rien de faux.
+
++tampon
+lien photographe -3 le photographe, dont elle refuse toutes les photos d'identité, parce que les gens y sourient
+v photographe Monsieur Déclic. Ses photos d'identité. Refusées. Toutes. Les gens y sourient. Un sourire, ce n'est pas une identité. C'est une opinion.
+
++theodule
+lien croquemort 5 le croque-mort, à qui il demande un devis par mois, depuis trente ans
+v croquemort Requiem. Un devis par mois. Trop cher. J'attends que ça baisse. Trente ans. Lui, il sourit. C'est gratuit. Je prends.
+
++tonio
+lien bebert 5 le chef de chantier, qui lui demande son avis d'un coup de menton
+lien gilbert 5 le monsieur qui commente les travaux, et se tait quand il regarde
+lien nicolas -3 le monsieur en rouge, qui lui reproche chaque cheminée murée
+lien quincaillier 6 le quincaillier, heureux d'entendre enfin les choses appelées par leur nom
+v bebert Bébert. Il me demande mon avis d'un coup de menton. Je réponds pareil. On a fait trois chantiers comme ça. Sans un mot. Du beau travail.
+v gilbert Gilbert. Il commente tout. Sauf quand je regarde. Là, il se tait. Je crois qu'il attend que je dise quelque chose. Je ne dis rien. Ça le travaille.
+v nicolas Le monsieur en rouge. Il me reproche les cheminées que je mure. Les gens ont froid, monsieur. Il dit : « Et moi, je passe par où ? » Je n'ai pas compris.
+v quincaillier Aristide. Je lui demande une cheville de huit. Il dit : « Enfin quelqu'un qui parle. » Les autres disent « un truc pour le machin ». Il souffre, cet homme.
+s bebert C'est Bébert. Il me l'a dit du fond du trou. Ça montait bien. Un trou, ça porte la voix. C'est de la bonne maçonnerie.
+
++ulysse
+lien horloger 4 l'horloger, qui regarde sa montre à trois aiguilles de trop, et n'ose pas l'ouvrir
+v horloger L'horloger regarde ma montre. Trois aiguilles de trop. Il n'ose pas l'ouvrir. Il a raison. À mon époque, on ne les ouvre plus. Elles s'ouvrent seules.
+
++ursule
+lien pharmacienne -2 la pharmacienne, qui vend ce qu'il aurait fallu prendre, quand elle dit ce qu'on a eu
+v pharmacienne La pharmacienne vend ce qu'il aurait fallu prendre. Moi, je dis ce que vous avez eu. On arrive toutes les deux trop tard. Mais moi, je le savais.
+
++violette
+lien corentin 3 le dessinateur au carton, à qui elle commande des portraits de rimes
+lien inaya 4 la jeune slameuse, qui a trouvé en trois secondes la rime qu'elle cherche depuis neuf ans
+v corentin Corentin. Je lui commande des portraits de rimes. Il a dessiné « orange ». Un fruit, seul, sur une chaise. C'était exactement ça. Elle ne rime avec rien.
+v inaya Inaya a trouvé une rime à « Angers ». En trois secondes. Dans un escalier. Je ne veux pas la connaître. Neuf ans de travail. On a sa fierté.
+
++yuki
+lien corentin 5 le garçon au carton à dessin, qui le referme chaque fois qu'elle approche
+lien photographe 5 le photographe, qui lui apprend à attendre quatre minutes avant de déclencher
+v corentin Corentin ? Il ferme son carton dès que j'arrive. Il doit dessiner des trucs gênants. Genre des mains. Tout le monde rate les mains.
+v photographe Monsieur Déclic ! Il m'apprend à attendre. Quatre minutes sans déclencher. J'ai tenu deux. J'ai pris quarante photos dans ma tête. Il l'a vu.
+s photographe C'est Monsieur Déclic. Il me l'a dit sous son drap noir. J'entendais mal. Mais lui, il voit tout à l'envers, donc il vérifie deux fois.
+
++yvette
+lien buraliste 7 son buraliste, qui sort ses numéros avant qu'elle ait poussé la porte
+v buraliste Roland. Mon buraliste. Quarante ans que je joue chez lui. Les mêmes numéros. Il les sort avant que j'entre. « Un jour, madame Yvette. » Il est gentil.
+s buraliste C'est Roland. Il me l'a dit en me rendant la monnaie. Il compte juste. Pour les nouvelles aussi.
+
++zephirine
+lien camille 5 le peintre, à côté de qui elle s'installe, parce qu'elle ne fait pas d'ombre
+v camille Le peintre. Je m'installe à côté de lui. Je ne fais pas d'ombre, moi : je vends de l'air. Il a peint une de mes boîtes. On voit bien qu'elle est pleine.
+
++ziggy
+lien hubert 4 le monsieur aux affiches, à qui il a dit trois fois où était son chien
+lien tatoueuse 6 la tatoueuse, qui attend depuis six ans qu'il ait choisi son motif
+v hubert Le monsieur aux affiches. Je lui ai dit trois fois où est son chien. Poliment. Derrière lui. Il dit merci, et il recolle une affiche. Patron ne comprend pas.
+v tatoueuse Mika. Six ans que je cherche mon motif. Elle attend. Elle dit : « C'est pour la vie, prends ton temps. » Aucun adulte ne m'avait dit ça.
+s tatoueuse C'est Mika. Elle me l'a dit entre deux clients. Elle parle peu. Chaque mot est comme à l'encre. On ne revient pas dessus.
+
++zoran
+lien luthier 6 le luthier, qui recolle son soufflet, et ne demande jamais la fin de l'air
+lien suzon 5 la patronne de la guinguette, chez qui il joue le dimanche, pour une assiette et des danseurs
+v luthier Stanislas. Il recolle mon soufflet. Il ne demande jamais la fin de mon air. C'est le seul. Les autres disent : « Et après ? » Lui, il sait ce que c'est.
+v suzon Suzon. Je joue chez elle, le dimanche. Une assiette, et des gens qui dansent. Ils dansent jusqu'où je m'arrête. Puis ils attendent. Elle sert à boire.
+s suzon C'est Suzon. Elle me l'a dit entre deux valses. Je n'ai pas raté une mesure. Mais j'ai joué plus doucement, après.

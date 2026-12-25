@@ -25,12 +25,16 @@ bio …                       ce qu'on lit sur sa fiche
 lien paulette -3 sa sœur    de -9 (ennemis) à 9 ; un lien suffit pour les deux
 poste metier fromager lices     une place à soi, à la place de « lieux » : devant une vraie devanture de ce métier, près de ce quartier
 poste ici 132.1 2936.8 3.14     ou bien à cet endroit précis (x, z, et le tour sur soi quand on regarde la rue)
+poste ici 992.2 7779.5 0.28 0.05    un quatrième nombre : il est debout sur un plancher, à cette hauteur au-dessus du sol
 
 Qui a un poste y est à ses heures, dès que le roi est dans le quartier, et ne prend la place d'aucun passant. Son décor
-(pliant, baraque, kiosque, tente) est posé par scripts/coins.gd, à partir de la même place. Après un changement de poste :
+(pliant, baraque, kiosque, tente, étal, piste de danse, jeu de boule) est posé par scripts/coins.gd, à partir de la même
+place : il a ses collisions, et rien ne se pose sur un sentier. Après un changement de poste :
     python3 outils/gens/poser_postes.py --voir      les cinq devantures les plus proches, pour choisir
     python3 outils/gens/poser_postes.py             puis compiler
 S'il vend quelque chose, sa boutique est dans donnees/survie.json, rubrique « boutiques », sous son id.
+Sa façon de se tenir (assis, en train de valser, de peindre, les mains dans le dos) : ASSIS et REPOS dans scripts/habitants.gd ;
+ses manies et son pas : ALLURES, au même endroit.
 
 +id                         rouvre la fiche de quelqu'un qui existe déjà, dans un autre fichier (textes/30_anciens.txt) : on n'y
                             met que des liens, des avis (v), des sources (s) et des faits (f)
@@ -43,6 +47,7 @@ r clé …   quand elle repense à cette réponse          w  quand un ami lui a
 b bonjour    a bonjour d'ami    x bonjour fâché    d au revoir       (« / » sépare ici des variantes)
 e Ce que demande le roi. > Un morceau de son histoire. # La note pour sa fiche
 e! …  pareil, mais c'est un secret ; « ~ » en donne la version courte, celle qu'on peut répéter
+      (le roi la répète avec ses formules, « Je ne devrais pas, mais <nom> <version courte> » : 150 signes en tout, pas plus)
 v id …    ce qu'elle pense de quelqu'un                s id …    « c'est lui qui me l'a dit »
 f nouvelle …   ce qu'elle dit d'une nouvelle (vol, coup, évasion, cadeau…)     f+ …   la même, exagérée par la rumeur
 g+ g= g-   un cadeau qui plaît, qui laisse froid, qui vexe     gm  quand elle y repense
@@ -50,10 +55,25 @@ t  après un tort      p  quand elle pardonne      ni  si le roi nie      av  s'
 h article …   sur ce que porte le roi         m pluie|nuit|soir|soleil|matin …   sur le temps
 z service …   ce qu'elle offre à un ami (manger, boire, argent, soin, ticket, cache, temoin, habit)     z2  la fois d'après
 c id message = « ce que répète le roi » > réaction de l'autre < réponse rapportée
-o id Ce qu'elle dit. / Ce que l'autre répond.          un échange surpris dans la rue
+o id Ce qu'elle dit. / Ce que l'autre répond.          un échange surpris dans la rue : deux bulles, pas une de plus, et c'est
+                            la fiche qui parle la première ; seulement avec quelqu'un de ses liens
 cf un ami lui a dit du bien du roi       sr / tr  un secret bien gardé, ou trahi
 fl « Un compliment du roi. » > sa réponse        tq « Une taquinerie. » > sa réponse
 q clé …   une réplique de quête, dite quand le jeu la demande (la pêche au slip : scripts/peche.gd)
+
+LES APARTÉS ET LA VISITE (scripts/habitants.gd)
+-----------------------------------------------
+Un aparté (ligne « o ») se joue quand ses deux personnes peuvent se trouver au même endroit, à portée d'oreille du roi :
+- deux passants du même quartier se rejoignent sur un trottoir, hors de sa vue ;
+- deux voisins qui ont chacun leur place à moins de 45 mètres se parlent sans en bouger (PORTEE_VOISINS) ;
+- si l'un des deux a sa place, l'autre vient le voir : c'est la visite. Il se plante devant lui pendant que le roi regarde
+  ailleurs, et repart quand il a le dos tourné. Un marchand vient aussi, quand il n'est pas à sa propre boutique.
+Où se tient le visiteur : VISITES pour ceux qui ont un décor (devant, à droite, au-dessus du sol), sinon la première place
+libre d'EN_FACE, hors de la chaussée, du tram et de l'eau. SANS_VISITE : ceux chez qui il n'y a pas la place. Ceux qui sont
+assis (ASSIS) reçoivent, mais ne vont voir personne. Un aparté avec un personnage de l'histoire (sans « lieux ») ne se joue
+jamais : il est derrière son comptoir. Qui a sa place n'est choisi que si elle est à moins de 70 mètres du roi
+(PORTEE_CHEZ_EUX), et pour une visite à plus de 28 (SOUS_SON_NEZ) : le visiteur ne paraît jamais à moins de 25 mètres de
+lui. Pour regarder une visite en image : sources/foule_v51/visite.sh, dans les fichiers du projet.
 
 LES SOIRÉES (soirees/*.txt)
 ---------------------------

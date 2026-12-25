@@ -17,7 +17,11 @@ const Clavier := preload("res://scripts/clavier_casque.gd")
 const FILTRES := {"marchands": ["Marchands", "ecu"], "visites": ["À visiter", "chateau"], "domaine": ["Le domaine", "banniere"], "sommets": ["Les toits", "sommet"],
 	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"], "gens": ["Les gens", "gens"], "dessous": ["Le dessous", "plaque"]}
 const ENSEIGNES := {"boulangere": "croissant_beurre", "libraire": "livre", "cafetier": "cafe", "fleuriste": "bouquet", "epicier": "pomme", "vendeuse": "casquette",
-	"dede": "de20", "maud": "manga", "griotte": "guignolet"}
+	"dede": "de20", "maud": "manga", "griotte": "guignolet", "fromagere": "fromage", "boucher": "rillettes", "poissonniere": "friture", "barbier": "barbe",
+	"opticienne": "lunettes", "cordonnier": "semelles", "fripiere": "bob", "caviste": "rose", "glacier": "glace", "friturier": "frites", "kiosquiere": "gazette",
+	"zephirine": "conserve_air", "pharmacienne": "pastilles", "patissiere": "cremet", "crepiere": "crepe", "kebabier": "kebab", "buraliste": "grattage",
+	"merciere": "echarpe", "luthier": "mirliton", "quincaillier": "niveau", "selim": "clementine", "lulu": "poulet_roti", "basile": "tomate", "suzon": "limonade",
+	"justin": "marrons"}
 const SALLES := {"logis": "trone", "chapelle": "cathedrale", "apocalypse": "peste", "ronde": "chateau", "cathedrale": "cathedrale", "theatre": "theatre", "commerce_guet": "guet"}
 const MOYENS := {"pied": ["fleche", "À pied"], "tram": ["tram", "Tram"], "bus": ["bus", "Bus"], "taxi": ["taxi", "Taxi"], "dessous": ["echelle", "Par en dessous"]}
 const TROP := 14                 # au-delà, une liste ne se lit plus

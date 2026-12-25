@@ -14,6 +14,8 @@ const Repliques := preload("res://scripts/repliques.gd")
 const PAS := 0.17
 const AU_PLUS := 5.0
 const SENS := {&"ui_left": Vector2.LEFT, &"ui_right": Vector2.RIGHT, &"ui_up": Vector2.UP, &"ui_down": Vector2.DOWN}
+## Au-delà, la toile est une foule : on n'y écrit plus tous les noms, seulement celui qu'on vise et ceux que ses fils relient.
+const FOULE := 70
 
 var rumeur: Rumeur
 var nouvelle := ""
@@ -27,6 +29,7 @@ var _avance := 0.0:          # combien de ceux-là sont déjà allumés
 		queue_redraw()
 var _film: Tween
 var _vise := ""              # sous la souris, ou choisi aux flèches
+var _proches := []           # ceux qu'un fil relie à celui qu'on vise
 
 
 func _init() -> void:
@@ -88,11 +91,14 @@ func _sait(id: String) -> Array:
 func _draw() -> void:
 	if rumeur == null or _places.is_empty():
 		return
+	var foule := _places.size() > FOULE
 	for l in _liens:
 		var connus := int(rumeur.connus.has(l[0])) + int(rumeur.connus.has(l[1]))
 		var a: float = [0.34, 0.62, 1.0][connus] * (0.26 if nouvelle != "" else 1.0)
 		if _vise != "" and _vise in [l[0], l[1]]:
 			a = 1.0
+		elif foule and _places.has(_vise):
+			a *= 0.4             # dans la foule, on ne suit bien que les fils de celui qu'on regarde
 		var pts := _arc(_places[l[0]], _places[l[1]], l[0])
 		draw_polyline(pts, Color(Medaillons.fil(l[2]), a), 3.0 if absf(l[2]) >= 5.0 or l[3] else 2.0, true)
 		if l[3]:
@@ -102,14 +108,24 @@ func _draw() -> void:
 		if _avance > k and _places.has(par):
 			_tendre(par, _ordre[k], clampf(_avance - k, 0.0, 1.0))
 	for id in _places:
-		if id != _vise:
+		if id != _vise and not id in _proches:
 			_poser(id, _rayon)
+	for id in _proches:
+		_poser(id, _rayon * _grossi(id))
 	for id in _places:
-		if id != _vise and rumeur.connus.has(id):
+		if id != _vise and rumeur.connus.has(id) and (not foule or id in _proches):
 			_nommer(id)
 	if _places.has(_vise):
-		_poser(_vise, _rayon * 1.32)
+		_poser(_vise, _rayon * _grossi(_vise))
 		_nommer(_vise)
+
+
+## Dans la foule, celui qu'on vise grossit franchement, et ses proches un peu : on les retrouve d'un coup d'œil.
+func _grossi(id: String) -> float:
+	var foule := _places.size() > FOULE
+	if id == _vise:
+		return 1.7 if foule else 1.32
+	return 1.2 if foule and id in _proches else 1.0
 
 
 ## Un fil n'est jamais tout à fait droit ; il penche toujours du même côté.
@@ -160,7 +176,10 @@ func _poser(id: String, r: float) -> void:
 	var p: Vector2 = _places[id]
 	if sait:
 		draw_circle(p, r + 7.0, Color(1.0, 0.80, 0.30, 0.75), true, -1.0, true)
-	Medaillons.dessiner(self, id, p, r, connu, Medaillons.cadre(c, connu), 0.55 if nouvelle != "" and not sait and id != _vise else 0.0)
+	var voile := 0.55 if nouvelle != "" and not sait and id != _vise else 0.0
+	if voile == 0.0 and _places.size() > FOULE and _places.has(_vise) and id != _vise and not id in _proches:
+		voile = 0.38         # les autres s'effacent un peu derrière celui qu'on regarde et les siens
+	Medaillons.dessiner(self, id, p, r, connu, Medaillons.cadre(c, connu), voile)
 	if sait and String(_sait(id)[0]) in ["", "*"]:
 		var o := p + Vector2(r, -r) * 0.72
 		draw_circle(o, 15.5, Color("cf3a2c"), true, -1.0, true)
@@ -173,7 +192,7 @@ func _nommer(id: String) -> void:
 	var c: Cerveau = rumeur.cerveaux[id]
 	var connu := rumeur.connus.has(id)
 	var p: Vector2 = _places[id]
-	var r := _rayon * (1.32 if id == _vise else 1.0)
+	var r := _rayon * _grossi(id)
 	var police := get_theme_default_font()
 	if id == _vise:
 		var mot := Repliques.majuscule(String(c.fiche["court"]) if connu else String(c.fiche["allure"]))
@@ -194,12 +213,16 @@ func _nommer(id: String) -> void:
 func _viser(id: String) -> void:
 	if _vise != id:
 		_vise = id
+		_proches = []
+		for l in _liens:
+			if id in [l[0], l[1]]:
+				_proches.append(l[1] if l[0] == id else l[0])
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if id != "" else Control.CURSOR_ARROW
 		queue_redraw()
 
 
 func _sous(p: Vector2) -> String:
-	var mieux := _rayon * 1.45
+	var mieux := maxf(_rayon * 1.45, 17.0)       # un doigt est plus gros qu'un petit portrait
 	var qui := ""
 	for id in _places:
 		var d := (_places[id] as Vector2).distance_to(p)

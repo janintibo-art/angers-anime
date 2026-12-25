@@ -1,0 +1,426 @@
+# Ceux des marges : le vendeur à la couverture, le marchand de marrons, l'astronome de trottoir, les deux frères Échelon
+# (l'un sous la ville, l'autre dessus), et le monsieur en rouge qui mesure les cheminées.
+
+@arsene | Arsène Babiole | Arsène | le vendeur à la couverture | H
+voix M2+M2+M2+M5 0.92 1.02
+poste ici -2.78 640.42 0.136
+heures jour
+traits bavard 9 rancune 2 coeur 7 mefiance 5 humour 8
+aime figurine autoradio triangle livre
+deteste sifflet_pigeons pancarte
+bio Tient le plus petit grand magasin d'Anjou : une couverture, quatre rayons, un étage. Remballe en quatre secondes. Fait les soldes toute l'année.
+lien leontine 4 la brocanteuse, qui lui achète tout pour le revendre dix fois plus cher : il l'appelle sa succursale de luxe
+lien griotte 5 Tonton Griotte, un confrère : l'un vend dans son manteau, l'autre sur sa couverture
+lien sifflet -3 la Brigadière, qui chronomètre ses remballages, et n'a jamais eu le temps de sortir son carnet
+1 Entrez, entrez ! Enfin. Approchez. Bienvenue aux Galeries Babiole. Quatre rayons. Un étage. Attention à la marche : c'est un pli.
+? Et monsieur vient pour quel rayon ? Le rayon rois, le rayon comédiens, ou les objets trouvés ?
+- roi +1 « Le rayon rois. René d'Anjou. Je cherche ma ville. » > Votre ville ! Rayon souvenirs. J'ai un porte-clés du château. Le château, je ne l'ai pas. On me l'a déjà demandé deux fois.
+- acteur +1 « Le rayon comédiens. Je joue un roi égaré. » > Comédien ! J'ai un nez, une moustache, et un rideau. Un petit rideau. Pour les petits rôles. Vous voyez grand ? Je le déplie.
+- perdu +2 « Les objets trouvés. C'est moi, l'objet. » > Ah. … Alors asseyez-vous là, au bord. Si quelqu'un vous réclame, je vous rends. Sinon, dans un an et un jour, vous êtes à vous.
+n Arsène Babiole. Directeur général des Galeries Babiole. Et vendeur. Et vigile. Et l'ascenseur, quand il faut porter.
+r roi Votre ville, sire. Je l'ai cherchée dans mon stock. J'ai trouvé un plan. De Cholet. Je vous le mets de côté. On ne sait jamais.
+r acteur Mon comédien ! Votre roi égaré. J'ai reçu une couronne. En carton doré. Je vous la garde ? Un monsieur en porte déjà une. Ça se vend bien.
+r perdu Mon objet trouvé. Personne ne vous a réclamé. J'ai compté : ça fait un jour de moins. Vous serez bientôt à vous. Tenez bon.
+b Bonjour, bonjour ! On regarde avec les yeux. On touche avec le portefeuille. / Ah, monsieur ! Arrivage ce matin. Une fourchette. Presque toutes ses dents. / Entrez ! Enfin, restez dehors. C'est pareil. C'est l'avantage de la maison.
+a Sire ! Mon client préféré. Pour vous, la maison fait crédit. Enfin. La couverture fait crédit. Elle est large d'esprit. / Mon ami ! Asseyez-vous au rayon literie. C'est le coin sans rien dessus. Je le garde pour les amis.
+x Vous. Le magasin est fermé. Je sais, il n'a pas de porte. Je la ferme quand même. Vous entendez ? Clac.
+e Comment tient-on un magasin sur une couverture ? > Avec de l'ordre ! Rayon cuisine : la fourchette. Rayon musique : l'autoradio. Rayon mystère : je ne sais pas ce que c'est. / Il y a un étage. C'est le pli, au milieu. Les enfants l'adorent. L'ascenseur est en panne. C'est moi. J'ai mal au dos. # Range sa couverture en rayons, avec un étage, qui est un pli
+e Et quand le Guet passe ? > Quatre secondes. Les quatre coins, un nœud, et je suis un monsieur avec un baluchon. Qui attend le bus. / La Brigadière chronomètre. Elle a dit : « Trois secondes huit. » J'ai dit : « C'est mon record. » Elle a noté. On progresse ensemble. # Remballe son magasin en quatre secondes quand le Guet approche
+e D'où viennent vos articles ? > De partout. Des trottoirs, des greniers, des gens qui déménagent vite. Je ne prends rien à personne. Je prends à la rue. / Chaque objet a eu quelqu'un. Je leur écris une notice. « Fourchette. A beaucoup servi. Demande à resservir. » Ça part mieux. # Ramasse ce que la rue laisse, et écrit une notice à chaque objet
+e! Et la couverture, elle est à vendre ? > … Non. Regardez le bord. Les fils. Une dame du musée est passée. Elle a pâli. Elle a dit un siècle, et un prix. J'ai eu chaud. / C'est une tapisserie. Une vraie. Elle vaut cent fois ce que je pose dessus. Et je m'assois dessus. C'est mon magasin. On ne vend pas les murs. # Sa couverture est une tapisserie ancienne, qui vaut cent fois tout son étalage. Il le sait, et s'assoit dessus. ~ a pour couverture une tapisserie ancienne, qui vaut cent fois tout ce qu'il vend dessus.
+?2 Sire, une question de commerçant. Un objet cassé : on le répare, ou on le vend « dans son jus » ?
+- repare +1 « On le répare. Un royaume aussi, cela se recolle. » > Cela se recolle ! Je note. J'ai de la colle. Elle ne colle plus très bien. Elle aussi, il faudrait la réparer. C'est un métier sans fin.
+- jus +1 « Dans son jus. J'y suis moi-même depuis cinq siècles. » > Cinq siècles de jus ! Sire, vous êtes une pièce de collection. Ne vous faites pas nettoyer. Vous perdriez la moitié de votre valeur.
+- donne +2 « On le donne à qui saura l'aimer cassé. » > … L'aimer cassé. Sire. Vous venez de décrire toute ma clientèle. Et le patron. Je vous offre la fourchette. Elle est pour vous.
+r repare « Cela se recolle. » J'ai recollé une tasse. L'anse est à l'intérieur. C'est une erreur. Je la vends comme « tasse discrète ».
+r jus Votre jus de cinq siècles, sire. J'ai mis une étiquette sur une casserole : « Jamais nettoyée, comme le roi. » Elle est partie en une heure.
+r donne « L'aimer cassé. » J'ai donné le réveil sans aiguilles à un monsieur. Il a dit : « Enfin un qui ne me presse pas. » Vous aviez raison.
+v leontine Madame Léontine. Elle m'achète un cendrier deux euros. Elle le revend vingt, « époque incertaine ». C'est ma succursale de luxe. Je suis fier.
+v griotte Tonton Griotte. Un confrère. Lui, son magasin est dans son manteau. Quand il pleut, il ferme les boutons. Moi, je replie. On s'estime.
+s leontine C'est Madame Léontine. Elle me l'a dit en marchandant. Elle baisse toujours la voix quand c'est vrai. Et le prix quand c'est faux.
+s griotte C'est Tonton Griotte. Il me l'a soufflé de l'intérieur de son manteau. Les nouvelles y sont au chaud. Elles arrivent tièdes.
+f vol On dit que vous prenez sans payer. Chez moi, tout est à un euro. Voler un euro, sire, ce n'est pas un vol. C'est de la timidité.
+f poubelle Vous fouillez les poubelles. Confrère ! Moi, je dis « je m'approvisionne ». Venez le mardi, rue Bressigny. Les gens y jettent du presque neuf.
+f squat Vous habitez une maison aux planches. Il vous faut des meubles. J'ai une chaise. Trois pieds. Contre un mur, elle est parfaite. Vous avez des murs ?
+f impot Vous levez l'impôt dans la rue. Sur mon magasin ? Mesurez d'abord. Un mètre sur deux. Je suis imposable au centimètre. Ça fera un bouton.
+f evasion Vous vous êtes évadé. En combien de secondes ? Moi, je plie en quatre. Si vous voulez des leçons, c'est gratuit. Entre gens qui partent vite.
+f cadeau Vous faites des cadeaux. Passez chez moi avant. J'emballe. Dans du journal. Le cadeau, et les nouvelles de mars. Ça fait deux cadeaux.
+g+ Pour moi ? Un article qui entre sans que je le ramasse ! Sire. Je ne le mets pas en rayon. Celui-là monte à la direction. C'est ma poche.
+g= Merci. Je le mets au rayon « divers ». C'est le plus grand rayon. C'est toute la couverture, en fait.
+g- Ça ? Sire. Même ma couverture a des principes. Elle n'en veut pas. Regardez, elle se plisse.
+gm Votre cadeau est toujours à la direction. Poche gauche. Un client a voulu l'acheter. J'ai dit : « Pas à vendre. » Ça ne m'arrive presque jamais.
+t Vous m'avez roulé. Moi. Un homme qui vend des fourchettes sans dents. Je croyais connaître tous les tours. Il y en avait un de plus.
+p Bon. Je vous reprends. Comme un article retourné. Sans ticket, sans question. La maison est comme ça.
+h cabas Un cabas ! Vide ? Sire, un cabas vide devant un magasin, c'est une promesse. Ne me faites pas de promesse en l'air.
+h couronne_galette Une couronne de galette ! J'en ai eu une. Vendue en janvier. Reprise en février. Les rois, ça ne dure pas. Sans vous offenser.
+m pluie Il pleut. Je replie. Le magasin devient un parapluie. C'est le seul grand magasin qu'on peut se mettre sur la tête.
+m soleil Du soleil. Les articles brillent. Même ceux qui ne devraient pas. La fourchette a l'air neuve. Je monte les prix de dix centimes.
+z cache Le Guet ? Sous la couverture. Au rayon literie. Ne bougez pas. Je mets une étiquette : « Armure. Bon état. Ne pas toucher. »
+z2 Encore eux ? Sous la couverture. Je change l'étiquette : « Vendu. » Personne ne fouille un article vendu. C'est sacré.
+c leontine Dites à Madame Léontine que j'ai un bougeoir. Un seul. Qu'elle n'en fasse pas une paire, cette fois. = « Arsène a un bougeoir. Un seul. N'en faites pas une paire, cette fois. » > Un seul ! Les bougeoirs seuls, je les vends « veufs ». Ça touche les gens. Je double le prix. / Dites-lui que je passe à midi. Et que sa fourchette, je l'ai vendue à un collectionneur. De fourchettes. Il existe. < Un collectionneur de fourchettes ! Sire, je le savais. Chaque objet a quelqu'un. Il faut seulement attendre qu'il passe.
+w On me dit que vous avez raconté l'inverse à côté. Sire. Chez moi, un article a un seul prix. Une parole, c'est pareil. Sinon, c'est des soldes.
+tr Tout le monde sait, pour la couverture. Trois messieurs en cravate sont venus la mesurer. Je l'ai repliée. Avec moi dedans, presque.
+cf Personne n'est venu pour la couverture. Vous n'avez rien dit. Sire, vous êtes un coffre. J'en ai eu un. Il fermait moins bien.
+sr Un secret ? Donnez. Je le range au fond, sous le pli. Rayon réserve. Personne n'y va. Il y a une araignée. Elle est discrète.
+ni Ce n'était pas vous. Bon. Je vous crois. J'ai l'œil pour le faux. C'est la moitié de mon stock.
+av Vous l'avouez. Sans marchander. Sire. C'est la première fois qu'on me donne le vrai prix du premier coup.
+fl « Vous donnez une seconde vie aux choses. » > Une troisième, souvent. Certaines en sont à leur cinquième. La fourchette a vécu plus que moi. Merci, sire. Elle a entendu.
+tq « Votre magasin tient dans un baluchon. » > Et le vôtre, sire, tenait dans un château. Qui a encore le sien sous le bras ? Je dis ça avec respect. Et un baluchon.
+d Au revoir ! La maison ne reprend pas, n'échange pas, mais elle salue. / Revenez ! On reçoit du neuf tous les jours. Enfin. Du vieux. Tous les jours. / Topette, sire ! Sortie à droite. Ou à gauche. Ou devant. C'est l'avantage.
+o leontine Deux euros le cendrier, madame Léontine. / Un euro, monsieur Babiole. Et je le revends vingt.
+o griotte Ton manteau a encore grossi, Tonton. / C'est l'inventaire, Arsène. Ta couverture, elle, a maigri.
+o sifflet Trois secondes six, Brigadière. / Trois secondes neuf, monsieur Babiole. Vous vieillissez.
+
+@justin | Justin Brasero | Justin | le marchand de marrons chauds | H
+voix M3+M3+M3+M1 1.04 0.96
+poste ici 2247.60 1922.30 -0.785
+heures tout
+traits bavard 6 rancune 3 coeur 8 mefiance 3 humour 6
+aime gazette cafe echarpe
+deteste eau glace
+bio Marchand de marrons chauds, de père en fils. Le feu des Brasero brûle depuis mil neuf cent cinquante-quatre. Vend toute l'année. En août, c'est plus calme.
+lien glacier 5 Gino le glacier, son contraire : ils se partagent l'année, et se serrent la main au changement d'heure
+lien preau 5 la maîtresse d'école, qui lui amène sa classe compter les marrons : c'est sa leçon de calcul préférée
+lien nicolas 6 le monsieur en rouge qui mesure les cheminées, et qui vient se chauffer les mains en soupirant
+1 Chauds, les marrons ! Chauds ! … Pardon. Je crie par habitude. Vous êtes à un mètre. Approchez-vous du feu. C'est gratuit, le feu.
+? Vous avez les mains de qui, vous ? D'un roi, d'un comédien, ou de quelqu'un qui a froid ?
+- roi +1 « D'un roi. René d'Anjou. Mes cheminées étaient hautes comme vous. » > Hautes comme moi ! Et il fallait un arbre par soirée. Moi, une poignée de charbon. Je suis une cheminée de poche. Mais je chauffe la rue.
+- acteur +1 « D'un comédien. Sur scène, le feu est en papier rouge. » > En papier ! Et vous vous chauffez devant ? Le métier est dur. Venez ici après la pièce. Le mien ne joue pas. Il brûle pour de bon.
+- perdu +2 « De quelqu'un qui a froid. Depuis longtemps. » > Alors ne dites plus rien. Tendez-les. Là. … Voilà. Le feu ne demande pas d'où on vient. Il demande juste qu'on reste un peu.
+n Justin Brasero. Troisième du nom. Mon grand-père a allumé ce feu en cinquante-quatre. Depuis, on se le passe. Comme un prénom.
+r roi Vos cheminées hautes comme moi, sire. J'y ai repensé. Un arbre par soir. Et personne pour y griller des marrons ? Quel gâchis de braises.
+r acteur Votre feu en papier rouge. J'ai essayé d'imaginer. Je n'ai pas pu. J'ai eu froid rien que d'y penser. J'ai remis du charbon.
+r perdu Vos mains. Montrez. … C'est mieux. Elles ont repris de la couleur. Le feu vous reconnaît, maintenant. Il a fait « pchh ». C'est bon signe.
+b Chauds, les marrons ! Bonsoir. Ou bonjour. Devant le feu, c'est toujours un peu le soir. / Ah, vous ! Le feu vous a vu venir. Il a monté d'un doigt. / Chauds ! Tout chauds ! Et le marchand est tiède. C'est sa bonne température.
+a Sire ! Votre place est là. Côté sans fumée. Un monsieur a voulu s'y mettre. J'ai dit : « Réservé. » À un brasero. Il a ri. Pas moi. / Mon ami ! J'ai gardé les plus gros. Ceux du fond. Ils cuisent lentement. Comme les amitiés. Tenez, soufflez dessus.
+x Vous. Le feu a baissé quand vous êtes arrivé. Je ne dis rien. Mais lui, il ne sait pas mentir.
+e Des marrons chauds toute l'année ? > Toute l'année. En janvier, on fait la queue. En août, je suis seul. Je vends quand même. Deux cornets. À des gens qui ont perdu un pari. / Un feu, ça ne prend pas de vacances. Si je ferme l'été, en octobre, il ne me reconnaît plus. Il faut tout lui réapprendre. # Vend des marrons chauds toute l'année, même en août, pour ne pas vexer son feu
+e Et ces cornets, dans quoi les roulez-vous ? > Dans de vieux journaux. Je les lis d'abord. Je connais toutes les nouvelles de quatre-vingt-sept. Jamais la fin. Elle est dans le cornet d'après. / Un client m'a rapporté le sien. Pour que je sache qui avait gagné. C'était Cholet. J'aurais préféré ne pas savoir. # Roule ses cornets dans de vieux journaux, qu'il lit d'abord, sans jamais avoir la fin
+e Comment sait-on qu'un marron est cuit ? > Il chante. Un tout petit sifflement. Puis il se fend, comme quelqu'un qui sourit. Trop tôt, il est dur. Trop tard, il vous saute au nez. / Mon père disait : « Écoute-les. » Il était sourd d'une oreille. À cause d'un marron. Il n'avait pas écouté. # Sait à l'oreille quand un marron est cuit : il chante, puis il se fend
+e! Ce feu ne s'est donc jamais éteint ? > … Une fois. Une nuit de mars. La pluie, le vent, et moi qui dormais. Au matin, il était gris. Froid. Soixante ans de braises. Finies. / Je l'ai rallumé. Au briquet. Un briquet jetable. Maman croit que c'est toujours le feu de grand-père. C'est un feu de bureau de tabac. # Le feu de famille s'est éteint une nuit de mars. Il l'a rallumé au briquet jetable, et n'a rien dit à sa mère. ~ a laissé s'éteindre le feu de sa famille, une nuit de mars, et l'a rallumé avec un briquet jetable.
+?2 Sire, vous qui avez vu passer des hivers. Un feu, il vaut mieux qu'il soit grand, ou qu'il dure ?
+- dure +2 « Qu'il dure. Les grands feux font de grandes cendres. » > De grandes cendres. C'est ça. Mon grand-père disait : « Petit feu, longue soirée. » Vous vous seriez entendus. Il n'aimait personne.
+- grand +1 « Grand ! Qu'on le voie depuis Saumur. » > Depuis Saumur ! Sire. Avec mon brasero, on me voit depuis le trottoir d'en face. Et encore. Quand il n'y a pas de bus.
+- partage +2 « Ni l'un ni l'autre. Qu'on soit plusieurs autour. » > Plusieurs autour. … Sire. C'est tout mon métier, et vous l'avez dit en trois mots. Les marrons, c'est pour que les gens osent s'arrêter.
+r dure « Les grands feux font de grandes cendres. » Je l'ai écrit sur un cornet. Le client a demandé : « C'est de qui ? » J'ai dit : « D'un roi. » Il en a repris.
+r grand Votre feu visible depuis Saumur. J'ai mis deux poignées de charbon, pour voir. Le bus s'est arrêté. Le chauffeur a cru à un feu rouge.
+r partage « Plusieurs autour. » Hier, on était six. Personne ne se connaissait. À la fin, deux ont échangé leurs numéros. Je n'ai rien fait. C'est le feu.
+v glacier Gino. Mon contraire. Au changement d'heure, on se serre la main. Lui, la main gelée. Moi, brûlante. À deux, on fait un homme tiède.
+v nicolas Monsieur Nicolas. Il vient se chauffer. Il regarde mon brasero, et il soupire : « Une cheminée sans conduit. Le rêve. » Je ne sais pas ce qu'il fait.
+s glacier C'est Gino. Il me l'a dit en me serrant la main. Avec lui, les nouvelles arrivent fraîches. C'est le seul.
+s nicolas C'est Monsieur Nicolas. Il le tient d'une cheminée. Il écoute aux conduits, il paraît. Je ne pose pas de questions. Il a froid aux mains.
+f malaise Vous êtes tombé de faim, on m'a dit. À côté d'un homme qui vend à manger. Vous me vexez. La prochaine fois, tombez ici. Je vous rattrape.
+f aumone Vous tendez la main. Tendez-la par ici. Au-dessus du feu. Voilà. C'est déjà ça de pris. Et un cornet. Il était en trop. Je compte mal.
+f vol On dit que vous prenez des choses. Pas des marrons chauds, j'espère. Ça ne se vole pas. Ça brûle les poches. Le voleur se dénonce en sautillant.
+f prison On vous a enfermé. Il faisait froid ? Ils chauffent, là-bas ? Non ? J'irai me mettre sous la fenêtre. Avec le brasero. La chaleur, ça monte.
+f squat Vous habitez une maison aux planches. Sans feu ? Sire. Venez chercher une pelle de braises, le soir. Dans un seau. Ça tient jusqu'au matin.
+f soiree On vous invite à dîner. Apportez des marrons. Ça se mange avec les doigts. Tout le monde se brûle. Ça fait parler les timides.
+g+ Pour moi ? … Sire. D'habitude, c'est moi qui tends quelque chose par-dessus le feu. Dans l'autre sens, ça chauffe aussi. Je ne savais pas.
+g= Merci. Je le pose là, près du charbon. Pas trop près. Enfin. On verra bien ce qu'il supporte.
+g- Ça ? Près du feu ? Sire. Regardez le brasero. Il a baissé. Il boude. Je vais devoir lui parler toute la soirée.
+gm Votre cadeau. Je l'ai mis à côté du sac de charbon. Les clients demandent ce que c'est. Je dis : « C'est du roi. » Ils reprennent un cornet.
+t Vous m'avez fait un coup froid. À moi. Je passe ma vie à réchauffer les gens, et vous m'avez glacé en une phrase.
+p Bon. C'est oublié. Un feu, ça ne garde rien. Ça brûle tout, et ça recommence. J'essaie de faire pareil.
+h echarpe Une écharpe ! Enfin quelqu'un de raisonnable. Remontez-la sur le nez. Là. On ne voit plus que les yeux. Ça suffit pour choisir un marron.
+h bob Un bob ! En plein hiver ? Ou en plein été. Je ne sais plus. Devant le feu, je perds les saisons. Il vous va bien dans les deux cas.
+m nuit La nuit, on me voit de loin. Un point rouge. Les gens viennent comme des papillons. Mais des papillons qui paient. C'est mieux.
+m pluie Il pleut. Le feu siffle. Chaque goutte fait « tss ». Il déteste. Je mets le parapluie au-dessus de lui. Moi, je sèche après.
+z manger:marrons Tenez. Un cornet. Les gros du fond. Ne payez pas. Le feu vous doit bien ça : vous lui tenez compagnie. Il s'ennuie, entre deux clients.
+z2 Encore un cornet ? Tenez. Celui-là est roulé dans la page des sports. Vous me direz qui a gagné. Si c'est Cholet, ne dites rien.
+c glacier Dites à Gino que je lui garde sa place au soleil jusqu'en avril. Et qu'il me doit une poignée de main. Celle d'octobre, il l'a faite avec un gant. = « Justin garde votre place jusqu'en avril. Vous lui devez une poignée de main. » > Avec le gant, oui ! J'avais les doigts gelés. Je ne voulais pas lui éteindre la main. Il est susceptible, pour un homme chaud. / Dites-lui que je viens ce soir. Sans gant. Et que j'apporte une glace à la châtaigne. C'est notre enfant. Personne n'en veut. < Une glace à la châtaigne. … Il l'a faite. On en parle depuis dix ans. Personne n'en voudra, sire. On en mangera deux. Près du feu. Vite.
+w On me dit que vous avez dit le contraire ailleurs. Sire. Un marron, c'est chaud ou c'est froid. Tiède, personne n'en veut.
+tr Maman le sait, pour le briquet. Quelqu'un a parlé. Elle a regardé le feu. Longtemps. Elle a dit : « Il chauffe pareil. » Mais tout bas.
+cf Maman croit toujours au feu de grand-père. Vous n'avez rien dit. Sire. Vous l'avez gardé allumé, vous aussi. À votre façon.
+sr Un secret ? Dites-le au-dessus du feu. Ça part en fumée. Personne n'a jamais rien lu dans une fumée. J'ai essayé. Ça pique.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous l'avez dit sans reculer du feu. Les menteurs ont chaud d'un coup.
+av Vous l'avouez. Ça fait le bruit d'un marron qui se fend. C'est le signe que c'est cuit. On peut passer à autre chose.
+fl « Vous réchauffez toute la rue. » > C'est le feu, sire. Moi, je tourne. Mais dites-le plus fort. Il aime les compliments. Regardez. Il a rougi.
+tq « Des marrons en août ! Avez-vous toute votre tête ? » > La tête, oui. Ce sont les clients qui manquent. En août, je vends surtout l'idée. « Pensez à l'hiver. » Ça ne rapporte rien.
+d Au revoir ! Gardez le cornet. Vide, il tient encore chaud dix minutes. / Allez. Et revenez avant que ça refroidisse. Les marrons, ou vous. / Topette, sire ! Le feu vous salue. Il a fait une étincelle. C'est rare.
+o glacier Gino, tu as la main gelée. / La tienne sent le charbon, Justin. On fait la paire.
+o preau Combien de marrons dans le cornet, les enfants ? / Douze, monsieur Justin. Des nombres entiers. C'est reposant.
+o nicolas Approchez vos mains, monsieur Nicolas. / Une cheminée sans conduit, monsieur Justin. Vous vivez mon rêve.
+
+@celeste | Céleste Lunette | Céleste | l'astronome de trottoir | F
+voix F2+F2+F1 1.12 1.00
+poste ici -276.40 -141.50 -2.330
+heures nuit
+traits bavard 6 rancune 4 coeur 7 mefiance 4 humour 6
+aime lunettes cafe livre poeme
+deteste parapluie gps
+bio Astronome de trottoir. Montre la Lune pour une pièce, et Saturne pour deux, à cause des anneaux. Les lampadaires sont ses ennemis personnels.
+lien balthazar -3 Monsieur Météo, qui annonce « ciel dégagé » les soirs où il pleut dans sa lunette
+lien morphee 6 le somnambule, qui passe à onze heures vingt : elle le remet dans le bon sens quand il part vers la Maine
+lien penelope 5 la tisserande, sa voisine de nuit : l'une défait son ouvrage, l'autre compte les étoiles
+1 Bonsoir ! Une pièce pour la Lune. Deux pour Saturne. Trois pour… non. À trois, il faut attendre que le lampadaire grille. Je le surveille.
+? Vous regardez le ciel comme quelqu'un qui le connaît. Vous êtes quoi : roi, comédien, ou tombé de là-haut ?
+- roi +1 « Roi. De mon temps, le ciel tournait autour de nous. » > Autour de vous ! C'était plus simple. Et plus flatteur. Depuis, on a vérifié. C'est nous qui tournons. Les rois ne s'en sont pas remis.
+- acteur +1 « Comédien. Je joue sous des étoiles peintes. » > Peintes ! Au moins, aucun lampadaire ne les cache. Dites à votre peintre qu'il a oublié Saturne. Ils oublient toujours Saturne.
+- perdu +2 « Tombé de là-haut, peut-être. Je ne retrouve rien. » > Alors regardez. Là. La Polaire. Elle n'a pas bougé depuis votre naissance. Quand on ne retrouve rien, on commence par elle. Elle attend.
+n Céleste Lunette. Oui. Je sais. Mes parents ne m'ont pas laissé le choix. J'aurais pu être opticienne. J'ai visé plus haut.
+r roi Votre ciel qui tournait autour de vous, sire. J'ai essayé d'y croire, une minute. C'est reposant. On est au milieu, et on ne bouge pas.
+r acteur Vos étoiles peintes. Je suis allée voir. Il y en a quarante. J'ai cherché Saturne. Elle n'y est pas. J'ai laissé un mot au concierge.
+r perdu Mon tombé du ciel. Vous avez retrouvé la Polaire ? Seul ? Bien. Demain, je vous montre le nord. Après-demain, votre rue. On y va par étapes.
+b Bonsoir ! Ciel dégagé à l'est. Lampadaire à l'ouest. On fera avec. / Ah, vous ! La Lune vous attendait. Enfin. Elle était là, quoi. / Bonsoir. Parlez bas. Pas pour les étoiles. Pour les voisins du deuxième.
+a Sire ! Pour vous, c'est gratuit. Et je vous montre celle que je ne montre à personne. Non. Pas celle-là. Une autre. Presque aussi bien. / Mon ami ! Venez. Jupiter est levé. Quatre lunes. Il en a d'autres, mais il n'en montre que quatre. Il est comme tout le monde.
+x Vous. La lunette est en panne. Pour vous. Le ciel est fermé. Circulez, il n'y a rien à voir. Pour une fois, c'est vrai.
+e Que voit-on, depuis un trottoir ? > Tout. La Lune, ses cratères. Saturne, ses anneaux. Et, si on vise trop bas, une antenne. Les gens paient quand même. Ils croient que c'est Mars. / Ils regardent, et ils disent tous la même chose : « Ah ouais. » Depuis dix ans. C'est ma phrase préférée. Elle veut tout dire. # Montre la Lune et Saturne depuis le trottoir, pour entendre les gens dire « ah ouais »
+e Pourquoi cette guerre aux lampadaires ? > Ils éclairent le ciel ! Le ciel n'a rien demandé. Avant, d'ici, on voyait la Voie lactée. Maintenant, on voit le trottoir. Très bien. / J'ai écrit à la mairie. Pour le numéro quarante-sept. Juste lui. Ils ont répondu : « Il est neuf. » Et ils l'ont réglé plus fort. # Fait la guerre aux lampadaires, et surtout au numéro quarante-sept
+e Et les soirs de nuages ? > Je raconte. De mémoire. « Là, derrière le gris, il y a Véga. Bleue. Faites-moi confiance. » Les gens paient moitié prix. C'est honnête. / Un soir de brouillard, un monsieur est resté une heure. Il a dit : « C'est mieux que la télé. » Il n'avait rien vu. Moi non plus. # Les soirs de nuages, raconte le ciel de mémoire, à moitié prix
+e! Avez-vous déjà trouvé quelque chose, là-haut ? > … Oui. Il y a trois hivers. Une comète. Petite. Pas sur les cartes. J'ai vérifié six nuits. Personne d'autre ne l'avait vue. / Il faut la déclarer. Elle aurait mon nom. Je ne l'ai pas fait. Tant qu'elle n'a pas de nom, elle n'est à personne. Elle est juste là. # A découvert une comète, et ne l'a jamais déclarée, pour qu'elle reste sans nom. ~ a découvert une comète, il y a trois hivers, et ne l'a déclarée à personne.
+?2 Sire, vous qui venez de loin. Si l'on pouvait éteindre une seule lumière en ville, laquelle ?
+- toutes +1 « Toutes ! Une heure. Que la ville revoie son ciel. » > Toutes ! Sire. Vous êtes plus radical que moi. Je n'ose demander qu'un lampadaire. Vous, vous signez l'ordonnance. Signez. J'ai un stylo.
+- aucune +1 « Aucune. J'ai trop marché dans le noir. » > Trop marché dans le noir. … Oui. Je n'y pense pas assez. Mes ennemis, pour d'autres, ce sont des amis. Je leur dirai bonsoir. Sans plus.
+- sienne +2 « La mienne. Qu'on cesse de me regarder. » > La vôtre. Ah. Je connais. On brille, les gens montrent du doigt, et personne ne demande si on est fatigué. Les étoiles ont le même souci.
+r toutes Votre ordonnance, sire. « Une heure sans lumière. » Je l'ai affichée sur le quarante-sept. Quelqu'un a écrit dessous : « Et ma télé ? »
+r aucune Vous et le noir. J'ai dit bonsoir au quarante-sept, hier. Il a grésillé. Je ne sais pas si c'est de l'amitié. C'est un début.
+r sienne Votre lumière à éteindre. Venez un soir sans armure. Vous brillerez moins. On regardera en l'air, tous les deux. Personne ne nous verra.
+v balthazar Monsieur Météo. Il annonce : « Ciel dégagé. » Je sors la lunette. Il pleut dedans. Je lui envoie la facture du chiffon. Il ne répond pas.
+v morphee Le monsieur en pyjama. Onze heures vingt. Réglé comme une planète. Quand il part vers la Maine, je le tourne par les épaules. Il dit merci.
+s balthazar C'est Monsieur Météo. Donc méfiance. Mais ce n'était pas une prévision. Sur ce qui est déjà arrivé, il se trompe moins.
+s morphee C'est le monsieur en pyjama. Il l'a dit en passant, les yeux fermés. Les gens qui dorment ne mentent pas. Ils n'ont pas la place.
+f sommet Vous êtes monté tout en haut. De nuit ? Vous étiez plus près que moi. De combien ? Soixante mètres. Sur des milliards. Je suis jalouse quand même.
+f grimpe Vous grimpez aux murs. Si vous passez près du quarante-sept, là-haut. Un petit coup de coude. Dans l'ampoule. Je n'ai rien dit.
+f chute Vous êtes tombé de haut. Comme une étoile filante. En moins rapide. Et personne n'a fait de vœu. Les gens ne sont jamais prêts.
+f evasion Vous vous êtes évadé. De nuit ? Il y avait la Lune ? Elle a tout vu, alors. Elle ne dira rien. Elle voit tout, et elle se tait.
+f squat Vous habitez une maison aux planches. Il y a un trou dans le toit ? Sire. Ne le bouchez pas. C'est un observatoire. Les gens paient pour ça.
+f bavard On dit que vous parlez beaucoup. La nuit aussi ? Venez parler ici. Le ciel écoute. Il ne coupe jamais la parole. C'est reposant.
+g+ Pour moi ? … Je n'ai pas l'habitude de regarder ce que j'ai dans les mains. Je regarde toujours plus loin. C'est beau, de près. Merci, sire.
+g= Merci. Je le range dans l'étui de la lunette. Avec le chiffon et le thermos. Il sera au chaud.
+g- Ça ? Sire. Ça cache le ciel. Ou ça me dit où je suis. Je sais où je suis. Sous la Grande Ourse, à gauche. Reprenez-le.
+gm Votre cadeau. Je l'ai sorti hier, pendant un nuage. J'ai attendu en le regardant. Le nuage est passé trop vite. Je ne dis jamais ça.
+t Vous m'avez déçue. Je passe mes nuits à regarder des choses très lointaines. Je ne pensais pas qu'on pouvait me blesser de si près.
+p Bon. On efface. Les étoiles que je vois sont vieilles de mille ans. Elles ont peut-être changé depuis. Vous aussi. Je vous laisse le doute.
+h lunettes Des lunettes ! Confrère. La mienne fait un mètre vingt. Mais c'est le même principe. Du verre, et de l'espoir.
+h couronne_fleurs Une couronne de fleurs. De nuit. Elles se referment, vous savez. Vous portez un bouquet qui dort. Parlez plus bas.
+m nuit Belle nuit. Regardez. Là, c'est Véga. Là, Arcturus. Et là, ce point qui bouge. C'est un avion. Il a payé sa place. Lui, je le laisse.
+m pluie Il pleut. Monsieur Météo avait dit : « Pas une goutte. » Je compte les gouttes. Je lui enverrai le total. J'en suis à quatre cents.
+z boire:cafe Tenez. Du café. Du thermos. La nuit est longue, et vous n'avez même pas de pyjama, vous. Buvez. Il est noir comme entre deux étoiles.
+z2 Encore un café ? Tenez. C'est le fond du thermos. Le plus fort. Avec ça, vous verrez Saturne sans la lunette. Je plaisante. À peine.
+c penelope Dites à Pénélope que la Lune se lève à minuit dix. Elle y verra mieux pour défaire. Qu'elle attende. = « La Lune se lève à minuit dix. Attendez-la pour défaire : vous y verrez mieux. » > Minuit dix ! Elle pense à mes yeux. Je défais à tâtons depuis onze heures. Hier, j'ai défait un bout de ma manche. / Dites-lui que je lui tisse un cache pour sa lunette. Bleu nuit. Je ne le déferai pas. Enfin. J'essaierai. < Un cache bleu nuit. Qu'elle ne défera pas. … Sire. Venant d'elle, c'est comme si une étoile promettait de rester allumée.
+w On me dit que vous avez dit autre chose ailleurs. Sire. Une étoile n'a qu'une position. Si elle en a deux, c'est un avion. Ou un menteur.
+tr Tout le monde sait, pour ma comète. Un monsieur de Paris a téléphoné. Il veut lui donner un numéro. Un numéro. À elle.
+cf Personne n'a téléphoné. Vous n'avez rien dit. Elle est toujours sans nom, là-haut. Sire, nous sommes deux à savoir. C'est le bon nombre.
+sr Un secret ? Dites. Je le mets très loin. À quatre années-lumière. Le temps qu'il revienne, on aura tous oublié de quoi il s'agissait.
+ni Ce n'était pas vous. Bon. Je vous crois. J'ai l'habitude de croire à des choses que je ne peux pas toucher.
+av Vous l'avouez. C'est rare. La plupart des gens sont comme la Lune. Ils montrent toujours la même face.
+fl « Vous rendez le ciel aux passants. » > Je le prête, sire. Dix minutes par personne. Mais merci. On ne me le dit jamais. Les gens disent « ah ouais », et ils s'en vont.
+tq « Une pièce pour la Lune ? Elle est à tout le monde ! » > La Lune, oui. C'est la lunette, sire, qui est à moi. Je fais payer le trajet. Quatre cent mille kilomètres pour une pièce. Trouvez moins cher.
+d Bonne nuit ! Levez le nez en rentrant. C'est offert par la maison. / Allez. Et si vous voyez une lumière qui file, faites un vœu. Ou baissez-vous. / Topette, sire ! Je vous suis à la lunette jusqu'au coin. Après, c'est le lampadaire.
+o penelope La Lune à minuit dix, Pénélope. / Je défais jusque-là, Céleste. À tâtons.
+o morphee Pas par là, monsieur. Là, c'est la Maine. / Merci, madame. Je rêvais d'un pont.
+o balthazar Vous aviez dit « ciel dégagé », monsieur Météo. / Il l'est, madame Lunette. Au-dessus des nuages.
+
+@isidore | Isidore Échelon | Isidore | l'égoutier qui cligne des yeux | H
+voix M1+M5+M5+M5 1.10 0.82
+lieux strasbourg:140 lafayette:140
+heures jour
+traits bavard 6 rancune 2 coeur 8 mefiance 4 humour 7
+aime sandwich cafe lunettes
+deteste eau bouee
+bio Égoutier. Connaît Angers par en dessous, rue par rue. Remonte dix minutes à midi, et trouve la surface très bruyante. Frère du couvreur.
+lien lazare 7 son frère le couvreur : l'un travaille sous la ville, l'autre dessus, et ils ne se croisent qu'au pot-au-feu du dimanche
+lien bebert 4 le chef de chantier, le seul qui descende un peu : ils se disent bonjour par le tuyau
+lien emile 4 le pêcheur de la Maine, installé au-dessus d'une de ses sorties : il voit passer tout ce qu'Émile ne prend pas
+lien gilbert 2 le monsieur qui regarde les travaux, et cherche un tuyau qu'Isidore voit tous les jours : on ne lui demande rien
+1 Oh. Pardon. Je cligne. C'est le jour. Il y en a beaucoup, chez vous. En bas, on a une lampe, et on s'en contente. Bonjour. Vous êtes flou.
+? Ce pas-là, je ne l'ai jamais entendu d'en bas. C'est un pas de roi, de comédien, ou de quelqu'un qui cherche sa rue ?
+- roi +1 « De roi. René d'Anjou. Mes douves étaient mes égouts. » > Vos douves ! Je les connais. Elles arrivent chez moi, sire. Par un petit conduit, à gauche. Vous êtes mon affluent. Enchanté.
+- acteur +1 « De comédien. Je marche pour être entendu du balcon. » > Du balcon ! Je vous entends du collecteur, monsieur. Quatre mètres de pierre. Vous articulez du talon. C'est du grand art.
+- perdu +2 « De quelqu'un qui cherche sa rue. Et son siècle. » > Votre rue, je peux. Je les connais toutes par le ventre. Votre siècle… En bas, il y a une voûte très vieille. On commencera par là.
+n Isidore Échelon. Égoutier. Mon frère Lazare est couvreur. Maman dit : « J'en ai un qui monte et un qui descend. » Elle soupire entre les deux.
+r roi Vos douves, sire. J'ai regardé le conduit. Il coule toujours. Cinq siècles que vous m'envoyez de l'eau. Je ne vous avais jamais remercié.
+r acteur Votre talon. Je vous ai reconnu ce matin, rue Volney. Vous marchiez moins fort. Fatigué ? En bas, on entend tout. Même la mauvaise mine.
+r perdu Votre rue. J'ai cherché par en dessous. Il y a une plaque très ancienne, avec une fleur de lys. Personne ne sait pourquoi. C'est peut-être chez vous.
+b Bonjour. Attendez. Je cligne. … Voilà. Vous êtes net. / Ah, vous ! Je vous ai entendu arriver. Trois rues. Vous avez un caillou dans la botte gauche. / Bonjour d'en bas. Enfin. Je suis en haut. Mais le cœur n'y est pas encore.
+a Sire ! Je suis remonté exprès. J'ai reconnu votre pas, rue Bressigny. J'ai couru. En bottes. Sous terre. Vous ne saurez jamais l'effort. / Mon ami ! Venez voir en bas, un jour. C'est calme. Ça résonne. On dit « bonjour », et la ville répond une minute après.
+x Vous. Je vous entends très bien, d'en bas. Et depuis quelque temps, votre pas me déplaît.
+e Comment est Angers, vue d'en dessous ? > Pareille. Mais à l'envers, et sans les gens. Les rues ont les mêmes noms. Il y a des plaques. Je suis rue Volney toute la journée. Personne ne klaxonne. / On entend tout. Les talons, les valises, les poussettes. Je sais l'heure au bruit. À midi, ça sent la frite jusque chez moi. C'est Momo. # Connaît la ville par en dessous, et sait l'heure au bruit des pas
+e Et la surface ne vous manque pas ? > Dix minutes par jour. Je remonte, je mange mon sandwich, je regarde les gens. Ils vont vite. Ils ne savent pas ce qu'il y a dessous. Moi. / Au bout de dix minutes, j'ai mal aux yeux et aux oreilles. Je redescends. C'est comme rentrer chez soi après un mariage. # Remonte dix minutes par jour, et trouve la surface trop claire et trop bruyante
+e Que trouve-t-on, en bas ? > Tout ce que la ville perd. Des clés, des pièces, un dentier. Un trombone. L'instrument. Entier. Je n'ai jamais su par où il était passé. / Je rapporte tout à la mairie. Pour le dentier, quelqu'un est venu. Il a dit merci sans ouvrir la bouche. On le comprend. # Retrouve en bas tout ce que la ville perd, et le rapporte à la mairie
+e! Et rien de vivant, là-dessous ? > … Si. Un poisson rouge. Tombé d'une grille, il y a quinze ans. Un lot de fête foraine. Il a trouvé un bassin, sous la rue Volney. Il est resté. / Je le nourris. Il a la taille d'un chat. Je l'appelle Monsieur. Si la mairie l'apprend, on le mettra dans un bocal. Il ne rentre plus dans un bocal. # Nourrit en secret, sous la rue Volney, un poisson rouge tombé d'une grille, devenu gros comme un chat. ~ nourrit en secret, dans les égouts, un poisson rouge gros comme un chat, qu'il appelle Monsieur.
+?2 Sire, une question de fond. Ce qu'on jette, est-ce que ça nous regarde encore, ou plus du tout ?
+- regarde +2 « Cela nous regarde. Un roi répond aussi de ses restes. » > De ses restes ! Sire. Si tout le monde pensait comme vous, j'aurais moitié moins de travail. Et deux fois plus de conversation.
+- plus +1 « Plus du tout. Ce qui est tombé est tombé. » > Tombé, oui. Mais pas disparu, sire. Ça arrive chez quelqu'un. Chez moi. Je ne me plains pas. Je précise l'adresse.
+- dessous +1 « Cela regarde surtout celui qui est en dessous. » > Celui qui est en dessous. … C'est la première fois qu'on pense à lui. D'habitude, on tire la chasse et on pense à autre chose. Merci.
+r regarde « Un roi répond de ses restes. » Je l'ai écrit à la craie, dans le collecteur. Personne ne le lira. Sauf moi. Et les rats. Ils ont l'air d'accord.
+r plus « Ce qui est tombé est tombé. » Hier, il est tombé une clé. J'ai sonné à six portes. À la septième, un monsieur attendait dehors depuis midi. Il m'a embrassé.
+r dessous Vous avez pensé à celui d'en dessous. Depuis, quand ça tombe, je me dis : « Quelqu'un y a pensé. » Une fois sur mille. Ça suffit.
+v lazare Mon frère. Il est là-haut, sur les toits. Moi, là-dessous. Ce qui glisse de chez lui finit chez moi. On travaille sur la même pluie.
+v bebert Bébert. Il creuse, au chantier. Il descend à deux mètres. C'est un début. On se parle par le tuyau. Il dit « ça va ? ». Je dis « ça coule ».
+s lazare C'est mon frère. Il l'a vu d'en haut. Il voit tout, de là-haut. Il me l'a crié dans une gouttière. Ça m'est arrivé le lendemain.
+s bebert C'est Bébert. Il me l'a dit par le tuyau. Ça résonne, mais on comprend l'essentiel. Le reste, je l'ai deviné au ton.
+f evasion Vous vous êtes évadé. Par en dessous ? Non ? Dommage. Je vous aurais fait visiter. On sort où on veut. C'est la seule ville sans portes.
+f chute Vous êtes tombé de haut. D'un toit ? Mon frère vous a vu passer ? Il ne m'a rien dit. Remarquez, il ne me dit rien. On ne se croise pas.
+f poubelle Vous fouillez les poubelles. Moi, je passe après elles. Ce qu'elles ne gardent pas, je le vois. On est collègues, à un étage près.
+f peche Vous pêchez dans la Maine. Je connais ce qui y entre, sire. Par mes sorties. Ne me demandez rien. Mangez tranquille.
+f slip Vous avez repêché un slip, au port. Il n'est pas passé par chez moi. Je le saurais. Je tiens un registre. Un slip, je l'aurais noté.
+f grimpe Vous grimpez aux murs. Vous montez. Comme mon frère. Tout le monde monte. Personne ne dit : « Tiens, si je descendais ? » C'est la mode.
+g+ Pour moi ? … Sire. D'habitude, ce qui m'arrive, on l'a jeté. Ça, on me l'a donné. Je sens la différence. Elle est énorme.
+g= Merci. Je le descends avec moi. Il aura une étagère. Au sec. J'ai une étagère au sec. Une.
+g- Ça ? Sire. Ça, je le reverrai. Dans trois jours. Dans le collecteur. Autant gagner du temps : gardez-le.
+gm Votre cadeau est en bas. Sur l'étagère au sec. Je l'éclaire en passant, avec la lampe. C'est la seule chose, là-dessous, qu'on n'a pas jetée.
+t Vous m'avez fait une saleté. À moi. Je suis du métier, sire. Je sais reconnaître quand ça vient d'en haut.
+p Bon. C'est passé. Chez moi, tout passe. C'est le principe. Il suffit d'attendre que ça coule.
+h bouee Une bouée ! Sage précaution. En bas, je n'en ai pas. J'ai des bottes jusqu'ici. Au-delà, je siffle très fort, et j'attends.
+h lunettes Des lunettes. Vous aussi, le jour vous gêne ? Non ? C'est pour voir mieux ? Sire. Il y a déjà trop à voir. Je cherche l'inverse.
+m soleil Du soleil. Aïe. Qui a réglé ça si fort ? Attendez. Je me mets dos au mur. Voilà. Je vous parle de profil. Ne le prenez pas mal.
+m pluie Il pleut. Vous, vous ouvrez un parapluie. Moi, dans une heure, j'ai tout ça aux genoux. On ne vit pas la même averse. Bonne journée.
+z cache Le Guet ? La plaque. Là. Je la soulève. Descendez six barreaux, et ne bougez plus. Ils ne regardent jamais en bas. Personne ne regarde en bas.
+z2 Encore eux ? La plaque. Six barreaux. Vous connaissez. Cette fois, dites bonjour, en bas. Ça résonne. C'est poli.
+c lazare Dites à mon frère que maman fait le pot-au-feu dimanche. Et qu'il descende. C'est le seul étage où on se voit. = « Votre mère fait le pot-au-feu dimanche. Isidore dit : descendez. » > Dimanche ! Je descends. C'est le seul jour où je touche terre. J'ai le vertige, en bas. Mais pour le pot-au-feu de maman… / Dites-lui que j'ai changé la gouttière, rue Volney. Elle coulait de travers, chez lui. Il ne se plaint jamais. Je l'ai vu d'en haut. < La gouttière de la rue Volney. C'était lui. … Ça tombait droit, depuis mardi. Il veille sur moi par le haut. Ne lui dites pas que j'ai compris.
+w On me dit que vous avez dit l'inverse là-haut. Sire. En bas, l'eau ne coule que dans un sens. C'est une bonne règle. Prenez-la.
+tr La mairie sait, pour Monsieur. Ils sont venus avec une épuisette. Elle était trop petite. Ils reviennent avec une plus grande. Sire. Pourquoi ?
+cf Personne n'est descendu avec une épuisette. Vous n'avez rien dit. Monsieur va bien. Il a fait un rond dans l'eau. C'est pour vous.
+sr Un secret ? Dites. Je l'emmène en bas. Quatre mètres de pierre par-dessus. Et moi, je ne parle qu'à un tuyau.
+ni Ce n'était pas vous. Bon. Je vous crois. J'ai entendu votre pas, ce jour-là. Il était ailleurs. Un pas, ça ne ment pas.
+av Vous l'avouez. Voilà. C'est sorti. C'est toujours mieux dehors que dedans. Parole d'égoutier.
+fl « Sans vous, la ville ne tiendrait pas un jour. » > Un jour et demi, sire. J'ai calculé. Mais merci. On me le dit peu. On ne me dit rien, en fait. On ne sait pas que je suis là.
+tq « Vous clignez comme une chouette en plein midi. » > Une chouette, sire, on la laisse dormir le jour. Moi, on me donne un sandwich et dix minutes. Je cligne par protestation.
+d Au revoir. Je redescends. Si vous entendez taper sous vos pieds, c'est moi. C'est amical. / Allez. Marchez doucement, rue Volney. J'y suis jusqu'à cinq heures. / Topette, sire ! Je vous suis à l'oreille jusqu'au boulevard. Après, c'est un collègue.
+o bebert Ça va, là-haut, Bébert ? / Ça creuse, Isidore ! Et chez toi, ça coule ?
+o emile Il en est passé trois ce matin, monsieur Émile. / Ne me dites rien, monsieur Isidore. Je préfère espérer.
+o gilbert Votre tuyau, monsieur Gilbert, je le vois tous les jours. / On ne vous a rien demandé, monsieur Isidore. On cherche.
+
+@lazare | Lazare Échelon | Lazare | le couvreur qui a le mal de terre | H
+voix M1+M1+M1+M5 0.98 1.08
+lieux leroy:150 haras:140
+heures jour
+traits bavard 6 rancune 3 coeur 7 mefiance 4 humour 7
+aime sandwich cafe casquette
+deteste semelles ticket
+bio Couvreur. Trente ans d'ardoise. Voit toute la ville d'en haut, et chacun par le dessus du crâne. En bas, il a le vertige. Frère de l'égoutier.
+lien isidore 7 son frère l'égoutier : ce qui glisse de son toit finit dans son tuyau, et ils ne se parlent que par les gouttières
+lien nicolas 6 le monsieur en rouge, le seul qui le salue là-haut, et qui lui demande l'état des cheminées
+lien enzo 3 le garçon au skate, dont il garde la planche sur un toit depuis deux ans, en attendant qu'il la demande poliment
+lien ernestine -2 la dame au balai, qui veut des piques sur tous les toits : il refuse, les pigeons étaient là avant l'ardoise
+1 Attention ! … Non. Rien. Je croyais que vous alliez tomber. Vous êtes au sol. C'est moi. En bas, j'ai toujours peur pour tout le monde.
+? Vous, je ne connais pas votre dessus de tête. C'est une tête de roi, de comédien, ou de quelqu'un qui cherche ?
+- roi +1 « De roi. René d'Anjou. Ces toits étaient les miens. » > Les vôtres ! Alors vous me devez trente ans d'entretien, sire. Je plaisante. L'ardoise, je la pose par plaisir. Mais la mousse, c'est vous.
+- acteur +1 « De comédien. Je joue sous un toit qui fuit. » > Qui fuit ! Au Grand Théâtre ? Côté cour ? Je le savais. Je l'ai dit. On m'a répondu : « C'est l'émotion. » Non. C'est le zinc.
+- perdu +2 « De quelqu'un qui cherche. Je ne reconnais plus rien. » > Montez. Enfin. Si vous osez. D'en haut, on reconnaît tout. Les rues changent, pas les toits. Le vôtre y est sûrement. Je vous le montrerai.
+n Lazare Échelon. Couvreur. Mon frère Isidore est égoutier. On a la même échelle. Lui, il la prend dans l'autre sens.
+r roi Vos toits, sire. J'ai regardé au château. Il manque trois ardoises, tour nord. Je ne dis pas que c'est vous. Je dis que ça date.
+r acteur Votre fuite, côté cour. J'y suis monté dimanche. Sans rien dire. Un bout de zinc, deux clous. Jouez tranquille. C'était l'émotion, on dira.
+r perdu Votre toit. Je cherche, d'en haut. J'en ai vu un, vieux, avec une girouette en forme de couronne. Elle tourne mal. Elle hésite. Comme vous.
+b Bonjour. Ne restez pas sous l'échelle. Ce n'est pas le malheur. C'est moi, je lâche tout. / Ah, vous ! Je vous ai vu d'en haut. Vous brillez. On dirait une cuillère qui marche. / Bonjour d'en bas. Je ne m'y fais pas. Tout est si près. Les gens ont des visages.
+a Sire ! Je suis descendu pour vous. Quatorze barreaux. J'ai la tête qui tourne. Ça passera. Parlez-moi d'en haut, ça me calme. / Mon ami ! Un jour, je vous monte. Au faîte. On voit la Loire, les deux flèches, et le linge de ma mère. De là-haut, tout va bien.
+x Vous. D'en haut, vous êtes tout petit. Je viens de vérifier : d'en bas aussi.
+e Comment est Angers, vue d'en haut ? > Bleue. Toute en ardoise. On dirait la mer, avec des cheminées. Les gens sont des ronds qui avancent. Je les reconnais au rond. / La boulangère a un rond blanc. Madame Mireille, un rond à bigoudis. Vous, un rond qui brille. De là-haut, personne n'a de menton. # Voit la ville d'en haut, toute bleue d'ardoise, et reconnaît chacun au dessus de sa tête
+e Un couvreur qui a le vertige en bas ? > Le mal de terre. Ça existe. En haut, tout est loin, tout est calme. En bas, les choses vous arrivent dessus. Les vélos. Les gens. Les questions. / Sur un toit, si je tombe, je sais où. En bas, on tombe sur n'importe qui. Hier, un cousin. Deux heures. J'ai préféré le clocher. # A le mal de terre : en bas, tout est trop près, les vélos, les gens, les questions
+e Que voit-on, là-haut, que nous ne voyons pas ? > Les gouttières. Les nids. Les ballons perdus. Il y en a quarante, sur la ville. Je les connais tous. Je ne les rends pas. Ils ont voulu monter. / Et les gens qui pleurent à leur fenêtre, le soir. Ils se croient seuls. Je regarde ailleurs. Je cloue plus fort, pour qu'ils sachent qu'il y a quelqu'un. # Voit d'en haut les nids, les ballons perdus, et ceux qui pleurent à leur fenêtre
+e! Et pas une seule faute, en trente ans ? > … Une. Exprès. Sur le toit de la mairie. Une ardoise posée à l'envers. La troisième en partant du faîte. Pour voir si quelqu'un lèverait la tête. / Onze ans. Personne. Des milliers de gens passent dessous. Elle est là, à l'envers, en plein milieu. J'attends. Je ne la retournerai pas. # A posé exprès une ardoise à l'envers sur le toit de la mairie, pour voir si quelqu'un lèverait la tête. Onze ans qu'il attend. ~ a posé exprès une ardoise à l'envers sur le toit de la mairie, et attend depuis onze ans que quelqu'un la remarque.
+?2 Sire, une question de hauteur. Pour bien voir quelqu'un, il faut être au-dessus, en dessous, ou en face ?
+- face +2 « En face. À hauteur d'homme. C'est le plus difficile. » > Le plus difficile. Oui. C'est pour ça que je monte. … Je vais m'entraîner, sire. Je commence par vous. Voilà. Bonjour. C'est haut, un visage.
+- dessus +1 « Au-dessus. Un roi voit de haut, par métier. » > Par métier. Alors on est confrères, sire. Mais vous, on vous a mis là-haut. Moi, j'y monte tous les matins. Avec les ardoises.
+- dessous +1 « En dessous. On juge un homme à ses semelles. » > À ses semelles ! Vous parlez comme mon frère. Il juge tout le monde aux talons. Il dit que les miens, il ne les entend jamais. Forcément.
+r face « En face. » Je m'entraîne. Ce matin, j'ai regardé la boulangère dans les yeux. Elle a les yeux verts. Trente ans que je connais son chignon.
+r dessus Votre métier de voir de haut. J'y ai pensé, au faîte. De là-haut, on voit tout, sauf ce que les gens ont sur le cœur. C'est sous le chapeau.
+r dessous Vos semelles, sire. J'ai regardé les miennes. Neuves. Depuis six ans. Je ne les use pas. Je ne touche le sol que le dimanche.
+v isidore Mon frère. Il est là-dessous. Quand il pleut, je pense à lui. Je cure mes gouttières deux fois. Pour que ça lui arrive propre.
+v nicolas Monsieur Nicolas. Il monte me voir. Il regarde les cheminées. Il dit : « Celle-là, je passe. Celle-là, non. » Je ne pose pas de questions.
+s isidore C'est mon frère. Il l'a entendu d'en bas. Il entend tout. Il me l'a fait dire par un tuyau de descente. Ça met du temps à monter.
+s nicolas C'est Monsieur Nicolas. Il le tient d'un conduit de cheminée. Il y colle l'oreille. Il dit que c'est pour le travail.
+f grimpe Vous grimpez aux murs. Sans échelle. Sans corde. En armure. Sire. Je ne sais pas si je dois vous engager ou appeler quelqu'un.
+f sommet Vous êtes monté tout en haut. Je vous ai vu. On était deux, là-haut, ce jour-là. Vous ne m'avez pas salué. On regarde ses pieds, au début.
+f chute Vous êtes tombé de haut. J'ai entendu. Ça fait un bruit de seau. Vous allez bien ? Bon. L'ardoise, elle, est fendue. Je note.
+f squat Vous habitez une maison aux planches. J'ai vu son toit. Il lui manque un rang, côté jardin. Je passerai. De nuit. Vous n'aurez rien vu.
+f evasion Vous vous êtes évadé. Par les toits ? C'est le plus sûr. Le Guet ne monte pas. Ils ont une échelle, mais elle est dans un bureau.
+f cadeau Vous faites des cadeaux. Si un jour vous m'en lancez un, visez bien. Ce qui tombe d'un toit, c'est mon frère qui le reçoit.
+g+ Pour moi ? Vous me le tendez d'en bas. … Attendez, je descends. Ça, ça vaut quatorze barreaux. Je les compte. Merci, sire.
+g= Merci. Je le monte avec moi. Il verra du pays. Je le cale contre la cheminée, qu'il ne glisse pas.
+g- Ça ? Sire. Ça ne monte pas sur un toit. Et tout ce qui ne monte pas, je m'en méfie.
+gm Votre cadeau est là-haut. Contre la cheminée du numéro douze. C'est le seul cadeau de la ville qui voit la Loire.
+t Vous m'avez fait tomber de haut. Moi. En trente ans de toits, ça ne m'était jamais arrivé.
+p Bon. Je remonte la pente. C'est mon métier, les pentes. Celle-là était raide. C'est fait.
+h casquette Une casquette ! Bien. Ça protège. De quoi ? De moi. Je fais tomber un clou par jour. C'est une moyenne.
+h couronne_galette Une couronne en carton. D'en haut, elle fait un rond doré. Je vous reconnaîtrai de loin, sire. Ne l'enlevez plus.
+m pluie Il pleut. Ça glisse. Je descends. Dans une heure, toute cette eau sera chez mon frère. Je lui envoie mes amitiés par la gouttière.
+m soleil Du soleil. L'ardoise chauffe. On cuirait un œuf, là-haut. J'ai essayé. Il a glissé. Il est chez mon frère.
+z temoin Le Guet vous cherche pour ça ? À cette heure-là, j'étais sur le toit d'en face. J'ai tout vu, d'en haut. Vous n'y étiez pas. Je le signerai.
+z2 Encore un témoignage ? D'accord. Je voyais votre casque, de là-haut. Il était ailleurs. Un casque, ça brille. On ne le confond pas.
+c isidore Dites à mon frère qu'il pleut jeudi. Je le vois venir, de là-haut. Qu'il mette les grandes bottes. Les vertes. = « Il pleuvra jeudi. Lazare dit : les grandes bottes. Les vertes. » > Jeudi ! Il le voit venir, lui. Moi, je le reçois. Les vertes prennent l'eau. Il ne peut pas le savoir, d'en haut. C'est gentil quand même. / Dites-lui merci. Et qu'une ardoise est arrivée dans mon collecteur, hier. Entière. Elle a fait tout le chemin. Je la lui garde. < Une ardoise entière, dans son collecteur. … Celle de la rue Volney. Elle m'a échappé. Je l'ai cherchée partout. Elle est allée voir mon frère.
+w On me dit que vous avez dit l'inverse en bas. Sire. Une ardoise a deux faces. Mais on n'en montre qu'une. Sinon, il pleut dedans.
+tr Tout le monde sait, pour l'ardoise de la mairie. Ils sont cent, en bas, le nez en l'air. Onze ans. Et il a fallu qu'on le leur dise.
+cf Personne ne lève la tête, devant la mairie. Vous n'avez rien dit. Elle est toujours à l'envers. Sire, on est deux à attendre, maintenant.
+sr Un secret ? Dites. Je le monte. Je le glisse sous une ardoise. Il sera au sec pour cent ans. C'est la garantie.
+ni Ce n'était pas vous. Bon. Je vous crois. D'en haut, j'aurais vu. Je vois tout. Enfin. Le dessus.
+av Vous l'avouez. En face. Sans regarder vos pieds. Sire. Je prends des notes. Je m'entraîne à ça.
+fl « Vous gardez toute la ville au sec. » > La moitié, sire. L'autre moitié, c'est mon frère. Moi, j'empêche l'eau d'entrer. Lui, il l'aide à sortir. Merci pour nous deux.
+tq « Le vertige en bas ! Descendez-vous en rappel de votre lit ? » > Presque, sire. Je dors au grenier. Un lit haut. Avec une échelle. Ma mère dit que je n'ai jamais vraiment atterri.
+d Au revoir. Je remonte. Si une ardoise vous frôle, c'est un salut. / Allez. Levez les yeux, de temps en temps. Les toits aiment ça. / Topette, sire ! Je vous suis des yeux jusqu'au boulevard. Vous faites un beau rond.
+o nicolas La cheminée du douze est bouchée, monsieur Nicolas. / Je la raye, monsieur Lazare. Encore une.
+o enzo Ta planche est toujours sur le toit du gymnase, Enzo. / Wesh, m'sieur Lazare. Elle voit la Loire, au moins ?
+o ernestine Pas de piques sur mes toits, madame Ernestine. / Alors ils gagneront, monsieur Échelon. Par votre faute.
+
+@nicolas | Nicolas Hotte | Monsieur Nicolas | le monsieur en rouge qui mesure les cheminées | H
+voix M5+M5+M4 1.10 0.84
+lieux madeleine:170 justices:170 leroy:150
+heures tout
+traits bavard 6 rancune 2 coeur 9 mefiance 3 humour 7
+aime clementine pate_prunes cafe echarpe
+deteste barbe nez_rouge
+bio En repérage. Mesure les cheminées, compte les lits, note qui est sage. Précise qu'il n'est pas celui qu'on croit : il est du repérage. Onze mois de terrain.
+lien lazare 6 le couvreur, le seul qui le salue sur les toits, et qui lui dit quelles cheminées sont bouchées
+lien louna 4 une écolière, qui lui a dit en face qu'il n'existait pas : il l'a notée « sage quand même »
+lien tonio -3 le maçon, qui a muré trois cheminées cette année, « pour l'isolation »
+lien justin 6 le marchand de marrons, dont le brasero est pour lui une cheminée qui a réussi
+1 Bonjour. Ne faites pas attention. Je mesure. Quarante sur quarante. Trop étroit. … Pardon. Vous disiez ? Rien. Très bien. C'est noté aussi.
+? Vous n'êtes sur aucune de mes listes. À quel nom dois-je vous inscrire ? Roi, comédien, ou « sans adresse fixe » ?
+- roi +1 « Roi. René d'Anjou. J'ai offert plus que je n'ai reçu. » > Offert plus que reçu ! Sire. Vous êtes du métier. Asseyez-vous. Entre gens qui donnent, on peut se dire la vérité : c'est épuisant.
+- acteur +1 « Comédien. On m'a déjà fait jouer un homme en rouge. » > Un homme en rouge. Avec un coussin sur le ventre ? Monsieur. Il y a des gens qui travaillent. Enfin. Vous étiez sage, au moins ? Je note.
+- perdu +2 « Sans adresse fixe. Et sans cheminée. » > Sans cheminée. … Ce n'est pas grave. J'ai une colonne pour ça. « À remettre en main propre. » C'est ma préférée. On voit les visages.
+n Nicolas Hotte. Service du repérage. Je ne suis pas celui que vous croyez. Lui, il passe une nuit. Moi, je fais les onze mois d'avant.
+r roi Sire. J'ai cherché votre nom dans les vieux registres. Mille quatre cent neuf. « Enfant sage. A demandé une province. » On a fait ce qu'on a pu.
+r acteur Votre rôle en rouge. J'y ai repensé. Vous disiez « ho, ho, ho » ? Personne ne dit ça, chez nous. On dit « attention à la gouttière ».
+r perdu Mon « main propre ». Je vous ai gardé dans la colonne. Ne changez pas d'endroit trop souvent. Ou alors prévenez. Un mot, sous une pierre.
+b Bonjour. Vous avez été sage, depuis hier ? Je demande par habitude. / Ah, vous ! J'ai mesuré douze cheminées ce matin. Onze trop étroites. La douzième est un poêle. / Bonjour. Ne dites rien aux enfants. Je suis un géomètre. En rouge. Ça arrive.
+a Sire ! Je vous ai mis en haut de la liste. La bonne. Il y a une étoile à côté de votre nom. Je n'en mets que trois par an. / Mon ami ! Venez, on se chauffe chez Justin. Un brasero. Une cheminée sans maison. C'est ce que j'ai vu de plus beau cette année.
+x Vous. Je ne dis rien. Mais j'ai un carnet. Et dans ce carnet, il y a une page. Je vous laisse imaginer laquelle.
+e En quoi consiste le repérage ? > Tout vérifier. La largeur du conduit. La pente du toit. S'il y a un chien. Le chien, c'est la moitié du dossier. / Les immeubles, c'est le pire. Pas de cheminée. Un code à la porte. Je ne peux pas le demander. Je note : « Passer par le balcon. » # Mesure les conduits, les pentes des toits, et note s'il y a un chien
+e Les cheminées se perdent, dit-on ? > On les mure ! « Pour l'isolation. » Trois, cette année, rien que dans le quartier. Par un maçon. Très aimable. Je l'ai noté quand même. / Dans vingt ans, il n'y aura plus que des radiateurs. On ne descend pas par un radiateur. J'ai essayé d'imaginer. Non. # S'inquiète des cheminées qu'on mure, et n'imagine pas descendre par un radiateur
+e Et comment sait-on qui est sage ? > On écoute. Aux conduits. Les gens disent tout, près d'une cheminée. Ils croient qu'ils sont seuls. Ils sont seuls. Plus moi. / Les enfants, c'est facile. Ils avouent tout, en décembre. Les grands, c'est plus dur. Ils croient qu'on ne regarde plus. On regarde. # Écoute aux conduits de cheminée pour savoir qui est sage, les grands aussi
+e! Et la liste des gens pas sages ? > … Regardez. Non, plus près. Tournez la page. Elle est blanche. Elle l'a toujours été. Trente ans de carnet. Je n'y ai jamais écrit un nom. / J'ai essayé. Un monsieur avait donné un coup de pied à un chien. J'ai écrit la première lettre. J'ai gommé. Il avait peut-être mal dormi. # Sa liste des gens pas sages est blanche : en trente ans, il n'y a jamais écrit un seul nom. ~ n'a jamais écrit un seul nom sur sa liste des gens pas sages : la page est blanche depuis trente ans.
+?2 Sire, une question de métier. Un cadeau, il vaut mieux qu'il soit utile, ou qu'il fasse plaisir ?
+- plaisir +2 « Plaisir. L'utile, on se l'achète soi-même. » > On se l'achète soi-même ! Voilà. Trente ans que je le dis au service. Ils répondent : « Des chaussettes. » Sire, venez leur parler.
+- utile +1 « Utile. J'ai reçu trop de coupes en or. » > Des coupes en or. Oui. Et pas une paire de gants. Je connais ce genre de dossier. Les riches reçoivent du brillant, et ils ont froid aux mains.
+- surprise +2 « Ni l'un ni l'autre. Qu'on ne l'ait pas vu venir. » > Pas vu venir. … C'est pour ça qu'on passe par le toit, sire. Par la porte, les gens ont le temps de dire « il ne fallait pas ».
+r plaisir « L'utile, on se l'achète soi-même. » Je l'ai dit au service. Ils ont demandé : « Qui a dit ça ? » J'ai dit : « Un roi. » Ils ont retiré les chaussettes.
+r utile Vos coupes en or. J'ai ajouté une ligne à mon carnet. « Regarder les mains des gens riches. » On ne pense jamais à eux. C'est injuste aussi.
+r surprise « Pas vu venir. » J'ai laissé une clémentine sur un rebord, hier. Sans raison. Hors saison. La dame a regardé le ciel. J'étais derrière la cheminée.
+v lazare Monsieur Lazare. Le couvreur. Il me dit : « Celle du douze est bouchée. » Je raye. Sans lui, je descendrais dans des impasses. Ça m'est arrivé.
+v louna La petite Louna. Elle m'a dit : « Vous existez pas. » En face. J'ai dit : « Je suis du repérage. » Elle a dit : « Ah. » J'ai noté : sage quand même.
+s lazare C'est Monsieur Lazare. Il l'a vu des toits. Il voit tout. Il ferait un bon collègue. Mais il ne veut travailler que le jour.
+s louna C'est la petite Louna. Elle me l'a dit pour me tester. Elle voulait voir si je le savais déjà. Je le savais. Enfin. Presque.
+f vol On dit que vous prenez des choses. J'ai ouvert le carnet. … Et je l'ai refermé. Vous aviez faim. Ce n'est pas la même colonne.
+f cadeau Vous faites des cadeaux. Toute l'année. Sans traîneau. Sans équipe. Sire. Vous me faites de l'ombre. Continuez. Il y a de la place.
+f aumone Vous tendez la main. Noté. Pas dans le mauvais carnet. Dans l'autre : « À qui personne ne donne. » Cette liste-là, elle est longue.
+f grimpe Vous grimpez aux murs. Un conseil de collègue : jamais par la gouttière. Elle promet, et elle lâche. La cheminée, elle, tient.
+f coup Vous vous êtes battu. Hm. Qui a commencé ? Non. Ne dites rien. Je mets : « S'est défendu. » C'est ma formule. Elle sert beaucoup.
+f squat Vous habitez une maison aux planches. Avec une cheminée ? Ouverte ? Sire. C'est la seule du quartier. Vous êtes mon adresse la plus simple.
+g+ Pour moi ? … Non. Attendez. Vous vous trompez de sens. C'est moi qui… Trente ans de métier. Personne n'y avait pensé. Comment on ouvre ?
+g= Merci. Je le mets dans la hotte. Tout en haut. Pour une fois qu'il y a quelque chose à moi dedans.
+g- Ça ? Hm. Je ne note rien. Je ne note jamais rien. Mais je le regarde un moment, pour que vous compreniez.
+gm Votre cadeau. Je ne l'ai pas rangé avec les autres. Il est sur ma table. Je le regarde le matin. C'est donc ça, que ça fait. Je comprends mieux mon métier.
+t Vous m'avez fait de la peine. J'ai sorti le carnet. J'ai tenu le crayon au-dessus de la page. Longtemps.
+p Bon. J'ai rangé le crayon. La page est comme avant. Ne me demandez pas comment elle était. Elle est comme avant.
+h barbe Une fausse barbe. Monsieur. Dans mon secteur, c'est un sujet sensible. Il y a des usurpateurs, en décembre. Devant les magasins. Ôtez-la.
+h manteau_paix Un grand manteau. Sans rouge. C'est sobre. Chez nous, le rouge, c'est pour qu'on nous retrouve dans la neige. Vous, on vous entend.
+m nuit La nuit, je compte les fenêtres allumées. Celles qui s'éteignent tard, ce sont les gens qui attendent quelque chose. Je note l'adresse.
+m pluie Il pleut. Les conduits sont trempés. Je ne mesure pas. Un conduit mouillé, ça rétrécit. Ou c'est moi. Je ne veux pas savoir.
+z manger:clementine Tenez. Une clémentine. J'en ai toujours une dans la hotte. Ce n'est pas un cadeau. C'est un échantillon. Le vrai, c'est plus tard.
+z2 Encore une ? Tenez. C'est la dernière de la hotte. Ne le dites pas au service. Ils comptent les clémentines. Pas moi.
+c louna Dites à la petite Louna que j'ai mesuré sa cheminée. Elle est bonne. Et que je n'existe toujours pas. Qu'elle soit tranquille. = « Ta cheminée est bonne. Et il n'existe toujours pas. Sois tranquille. » > Ma cheminée ? Il est monté sur mon toit ? Mais il existe pas ! … Il est monté pour de vrai ? T'as vu son échelle ? Elle est grande ? / Dis-lui que j'y crois pas. Mais que si jamais, je voudrais des feutres. Les gros. C'est pas pour moi. C'est pour un copain. < Des feutres. Les gros. Pour un copain. … Je note. Colonne « sage quand même ». C'est la colonne des enfants qui pensent aux autres.
+w On me dit que vous avez dit le contraire ailleurs. Hm. Je n'aime pas les doubles listes. J'en ai déjà une de trop.
+tr Tout le monde sait que ma page est blanche. Les enfants me l'ont dit en riant. « Même pas peur. » Sire. C'était mon seul outil de travail.
+cf Les enfants ont encore un peu peur de la page. Vous n'avez rien dit. Sire. Vous protégez mon métier. Une étoile de plus.
+sr Un secret ? Dites. J'en garde un gros depuis des siècles. Tout le monde le connaît, et personne ne le dit aux petits. C'est ça, un secret bien tenu.
+ni Ce n'était pas vous. Bon. Je vous crois. De toute façon, je n'aurais rien écrit. Ne le répétez pas.
+av Vous l'avouez. En dehors de décembre. Sans rien attendre. Sire. C'est le plus bel aveu de l'année. Je le note. Dans la bonne colonne.
+fl « Vous veillez sur les gens sans qu'ils le sachent. » > C'est le principe, sire. Si on se fait voir, c'est raté. Mais merci. Vous m'avez vu. C'est raté. Ça fait du bien quand même.
+tq « Onze mois de repérage pour une seule nuit ! » > Et vous, sire ? Quarante ans de règne pour une statue. Chacun son rendement. Moi, au moins, on m'attend.
+d Au revoir. Soyez sage. Ou ne le soyez pas. Ça ne changera rien. Ne le répétez pas. / Allez. Je continue. Il me reste la rue. Et celle d'après. / Topette, sire ! Laissez une fenêtre entrouverte. On ne sait jamais.
+o lazare Et celle du quatorze, monsieur Lazare ? / Elle tire bien, monsieur Nicolas. Vous passerez large.
+o justin Je me chauffe une minute, monsieur Justin. / Restez-en dix, monsieur Nicolas. Le feu vous aime bien.
+o louna Tu as été sage, cette semaine, Louna ? / Vous existez pas, monsieur. Mais oui.
+o tonio Encore une cheminée murée, monsieur Tonio ? / Pour l'isolation, monsieur Nicolas. Les gens ont froid.

@@ -86,8 +86,9 @@ servent toujours à tout le reste, et le joystick à faire quelques pas autour d
 
 ## Les gens, et ce dont ils se souviennent
 
-Cent cinq habitants ont un nom, un caractère, des goûts, des amis et une mémoire : des commerçants, des gens des marges,
-des gens de tous les jours, des excentriques. Tout se passe dans le jeu, sans connexion et sans service extérieur.
+Cent soixante-cinq habitants ont un nom, un caractère, des goûts, des amis et une mémoire : des commerçants, des gens des
+marges, des gens de tous les jours, des excentriques, du centre jusqu'à Mûrs-Érigné. Tout se passe dans le jeu, sans
+connexion et sans service extérieur.
 
 - Une tête par personne (`scripts/cerveau.gd`) : ce qu'elle pense du roi, ce qu'elle sait de lui, ce qu'il lui a répondu,
   offert ou fait. On devient connaissance, ami, puis « frère d'armes » ; on se fâche, et l'on se fait pardonner.
@@ -98,13 +99,21 @@ des gens de tous les jours, des excentriques. Tout se passe dans le jeu, sans co
   l'habit du roi, les nouvelles et les souvenirs. Une réplique dite ne revient jamais ; quand tout est dit, il reste un geste.
 - On les croise dans la rue (`scripts/habitants.gd`), chacun dans son quartier et à ses heures. Deux qui se connaissent
   s'arrêtent parfois pour bavarder, et le roi les entend en passant.
-- Certains ont leur place à eux (ligne « poste » de leur fiche) : le commerçant devant une vraie devanture de son métier,
-  Momo dans sa baraque à frites, Mado dans son kiosque, Léandre devant sa tente. Treize tiennent boutique dans la rue :
-  on achète en leur parlant, et ils sont sur la carte du livre (`scripts/coins.gd`, `donnees/survie.json`).
+- Quarante-quatre ont leur place à eux (ligne « poste » de leur fiche) : le commerçant devant une vraie devanture de son
+  métier, Momo dans sa baraque à frites, Mado dans son kiosque, Léandre devant sa tente. Vingt-six tiennent boutique dans
+  la rue : on achète en leur parlant, et ils sont sur la carte du livre (`scripts/coins.gd`, `donnees/survie.json`).
+- Des coins où l'on vit : la société de boule de fort de la Roche de Mûrs (Abel, Germaine, Gustave) et le chevalet de
+  Camille, la guinguette de Suzon au bord de la Loire, où Léon valse seul, la planche de Basile aux Ponts-de-Cé, le marché
+  de la Roseraie (Sélim, Lulu et sa rôtissoire, Momo), le trou de Bébert que Gilbert surveille, la couverture d'Arsène à
+  la gare, le brasero de Justin aux Justices, la lunette de Céleste au bord de la Maine, la nuit
+  (`outils/blender/placettes.py`, `scripts/coins.gd`).
+- Qui tient un étal reçoit de la visite : un habitant qui a quelque chose à lui dire vient se planter devant lui pendant
+  que le roi regarde ailleurs, et repart quand il a le dos tourné. Deux voisins se hèlent d'un étal à l'autre
+  (« la visite », dans `scripts/habitants.gd`).
 - Au port de la Fontenelle, à Mûrs-Érigné, Franky et Pierre pêchent. Pierre a perdu son slip de rechange : le roi le
   repêche, d'un seul bouton, et gagne une canne. Ensuite, on pêche partout où l'eau est à portée de lancer
   (`scripts/peche.gd`, `donnees/peche.json`). Le livre du roi tient le carnet de pêche, page « Quêtes ».
-- Les 7 484 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
+- Les 11 978 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
   vérifie qu'aucune n'est écrite deux fois. Le mode d'emploi est dans `outils/gens/LISEZ_MOI.txt`.
 - Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
   revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.

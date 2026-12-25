@@ -20,6 +20,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 PROJET = os.path.dirname(os.path.dirname(ICI))
 LONG = 158          # une bulle doit tenir sur trois lignes au téléphone
 LONG_ROI = 84       # et un choix sur une seule
+LONG_REDIT = 150    # un secret que le roi répète (« Entre nous : <nom> <le secret en court> ») tient sur deux
 
 LIEUX = {
     "ralliement": (300, -60), "theatre": (287, -40), "impasse": (317, -190), "chateau": (-225, 120), "statue": (-172, 150), "academie": (-203, 234),
@@ -99,9 +100,12 @@ def lire(chemin, gens):
                     erreurs.append(ou + " : lieu inconnu " + nom); continue
                 qui["lieux"].append([LIEUX[nom][0], LIEUX[nom][1], int(r or 180)])
         elif code == "poste":
-            # « poste ici x z angle » : une place fixe ; « poste metier fromager lices » : devant une vraie devanture de ce métier.
+            # « poste ici x z angle [haut] » : une place fixe (haut : debout sur un plancher, tant de mètres au-dessus du sol) ;
+            # « poste metier fromager lices » : devant une vraie devanture de ce métier.
             c = reste.split()
             qui["poste"] = {"x": float(c[1]), "z": float(c[2]), "angle": float(c[3])} if c[0] == "ici" else {"metier": c[1], "pres": c[2]}
+            if c[0] == "ici" and len(c) > 4:
+                qui["poste"]["haut"] = float(c[4])
             if c[0] != "ici" and c[2] not in LIEUX:
                 erreurs.append(ou + " : lieu inconnu " + c[2])
         elif code == "heures":
@@ -256,6 +260,8 @@ def verifier(gens, articles):
         if len(ts) > 1:
             avis_.append("formule reprise : « %s » : %s" % (s, " | ".join(sorted(ts))[:230]))
     roi = collections.Counter()
+    formules = json.load(open(os.path.join(PROJET, "donnees", "causeries.json"), encoding="utf-8"))
+    redites = formules["roi"]["secret"] + formules["roi_tu"]["secret"]
     for g in gens.values():
         d = g["dit"]
         i = g["id"]
@@ -265,6 +271,12 @@ def verifier(gens, articles):
                 erreurs.append("%s : choix du roi de %d caractères : %s" % (i, len(t), t))
             if re.search(r"[0-9—–]", t):
                 erreurs.append("%s : chiffre ou tiret long dans un choix : %s" % (i, t))
+        if "secret" in d:
+            # Le roi le répète avec ses propres formules (donnees/causeries.json) : la plus longue doit encore tenir.
+            court = d["secret"]["court"]
+            n = max(len("« %s »" % m.replace("{court}", g["court"]).replace("{secret?}", court.rstrip(".") + " ?").replace("{secret}", court)) for m in redites)
+            if n > LONG_REDIT:
+                erreurs.append("%s : secret trop long à répéter, %d caractères avec la formule du roi (%d au plus) : %s" % (i, n, LONG_REDIT, court))
         for l in g["liens"]:
             if l not in gens:
                 erreurs.append("%s connaît %s, qui n'existe pas" % (i, l))

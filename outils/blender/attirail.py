@@ -19,7 +19,8 @@ TENUS_G = ("seau", "valise", "panier", "carnet", "planchette", "boule_cristal")
 
 def tient(p):
     import foule
-    return {"D": any(p.get(c) for c in TENUS_D + foule.TENUS_D), "G": any(p.get(c) for c in TENUS_G + foule.TENUS_G)}
+    import voisins
+    return {"D": any(p.get(c) for c in TENUS_D + foule.TENUS_D + voisins.TENUS_D), "G": any(p.get(c) for c in TENUS_G + foule.TENUS_G + voisins.TENUS_G)}
 
 
 def _boite(m, c, demi, couleur, os_, bombe=0.0, coins=7.0):
@@ -38,7 +39,9 @@ def _fil_courbe(m, points, r, couleur, os_, segs=5):
 
 def coiffe(m, p):
     import foule
+    import voisins
     foule.coiffe(m, p)
+    voisins.coiffe(m, p)
     sorte = p.get("chapeau")
     accent, accent2 = p.get("accent", 0xE45B5B), p.get("accent2", 0xF2F2F2)
 
@@ -47,10 +50,10 @@ def coiffe(m, p):
                  couleur, (ACCENT if couleur == accent else UNI) if zone is None else zone, segs, bouts, bombe=bombe)
 
     if sorte == "bob":
-        # Le bob du pêcheur, hameçons et mouches piqués dans le ruban.
+        # Le bob du pêcheur, hameçons et mouches piqués dans le ruban (`mouches=False` : un chapeau de jardin, sans rien).
         profil([(0.178, 1.668), (0.236, 1.618), (0.240, 1.626), (0.182, 1.682), (0.174, 1.744), (0.120, 1.762)], accent)
         profil([(0.183, 1.684), (0.180, 1.704)], accent2, bouts=(False, False))
-        for a, teinte in ((0.5, 0xE0243A), (-0.35, 0xF2C94C), (-1.0, 0x4FA9D8)):
+        for a, teinte in ((0.5, 0xE0243A), (-0.35, 0xF2C94C), (-1.0, 0x4FA9D8)) if p.get("mouches", True) else ():
             m.boule((0.184 * math.sin(a), 0.184 * math.cos(a), 1.700), (0.013, 0.013, 0.013), teinte, "tete", 8, 6)
             m.tube((0.186 * math.sin(a), 0.186 * math.cos(a), 1.698), (0.196 * math.sin(a + 0.1), 0.196 * math.cos(a + 0.1), 1.672), 0.004, 0.002, 0xC8CCD8, "tete", 5)
     elif sorte == "cloche":
@@ -66,14 +69,16 @@ def coiffe(m, p):
         profil([(0.176, 1.664), (0.262, 1.660), (0.266, 1.668), (0.176, 1.680), (0.166, 1.760), (0.170, 1.905), (0.166, 1.914)], accent)
         profil([(0.178, 1.680), (0.174, 1.722)], accent2, bouts=(False, False))
     elif sorte == "foulard":
-        # Le foulard de la voyante : noué derrière, des sequins au front, deux grands anneaux aux oreilles.
+        # Le foulard de la voyante : noué derrière, des sequins au front, deux grands anneaux aux oreilles (`sequins=False` : un fichu tout simple).
         profil([(0.184, 1.622), (0.188, 1.650), (0.182, 1.704), (0.146, 1.752), (0.070, 1.776)], accent, bombe=0.004)
         profil([(0.188, 1.620), (0.192, 1.632), (0.188, 1.644)], accent2, bouts=(False, False))
-        for k in range(9):
+        bijoux = p.get("sequins", True)
+        for k in range(9 if bijoux else 0):
             a = math.radians(-64 + 16 * k)
             m.tube((0.190 * math.sin(a), 0.190 * math.cos(a), 1.610), (0.196 * math.sin(a), 0.196 * math.cos(a), 1.612), 0.013, 0.013, 0xF2C94C, "tete", 10)
         for sx in (1, -1):
-            m.volume([_anneau_fil((sx * 0.166, 0.002 + 0.036 * math.cos(math.tau * k / 12.0), 1.446 + 0.036 * math.sin(math.tau * k / 12.0)), 0.0055) for k in range(13)], 0xF2C94C, UNI, 5)
+            if bijoux:
+                m.volume([_anneau_fil((sx * 0.166, 0.002 + 0.036 * math.cos(math.tau * k / 12.0), 1.446 + 0.036 * math.sin(math.tau * k / 12.0)), 0.0055) for k in range(13)], 0xF2C94C, UNI, 5)
             m.lame([(sx * 0.010, -0.186, 1.640), (sx * 0.040, -0.226, 1.560), (sx * 0.066, -0.222, 1.430)], (0.022, 0.040, 0.012), 0.012, accent, "tete", vers=(0, -1, 0), zone=ACCENT, etapes=5)
         m.boule((0, -0.192, 1.640), (0.028, 0.022, 0.024), accent, "tete", 8, 6, zone=ACCENT)
     elif sorte == "bigoudis":
@@ -168,8 +173,11 @@ def _pigeon(m, c):
 def attirail(m, p, devant, bandouliere, cercle):
     """`devant`, `bandouliere` et `cercle` viennent de personnages.py, qui importe ce fichier."""
     import foule
+    import voisins
     foule.attirail(m, p)
     foule.compagnon(m, p)
+    voisins.attirail(m, p, devant, bandouliere)
+    voisins.compagnon(m, p)
     if p.get("canne_peche"):
         # La canne sur l'épaule, son moulinet, et le fil qui pend sans hameçon.
         bois = p["canne_peche"]

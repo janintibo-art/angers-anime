@@ -333,12 +333,12 @@ def chapeau(m, p):
         m.tube((0, -0.180, 1.725), (0, -0.400, 1.760), 0.021, 0.018, 0x2A2A30, "tete", 8)
         m.boule((0, -0.405, 1.761), (0.021, 0.024, 0.021), 0x2A2A30, "tete", 8, 6)
     elif sorte == "feutre":
-        # Chapeau mou de conspirateur, bord baissé sur les yeux, ruban et deux cerises.
+        # Chapeau mou de conspirateur, bord baissé sur les yeux, ruban et deux cerises (`cerises=False` : sans).
         from corps import X, Y, Anneau
         profil([(0.176, 1.660), (0.286, 1.646, 0.010), (0.290, 1.656, 0.010), (0.178, 1.676), (0.170, 1.740), (0.150, 1.800)], accent, bouts=(False, False))
         m.volume([Anneau((0, -0.006, z), rx, ry, "tete", ax=X, ay=Y) for rx, ry, z in ((0.150, 0.154, 1.799), (0.128, 0.148, 1.822), (0.070, 0.112, 1.806), (0.020, 0.070, 1.790))], accent, ACCENT, 18, (False, True))
         profil([(0.182, 1.674), (0.176, 1.712)], accent2, bouts=(False, False))
-        for sx in (0.115, 0.158):
+        for sx in (0.115, 0.158) if p.get("cerises", True) else ():
             m.boule((sx, 0.115, 1.700 + 0.018 * (sx > 0.13)), (0.026, 0.026, 0.026), 0xE0243A, "tete", 10, 8)
             m.tube((sx, 0.115, 1.715), (0.140, 0.110, 1.775), 0.005, 0.004, 0x4F8F3E, "tete", 5)
     elif sorte == "damier":

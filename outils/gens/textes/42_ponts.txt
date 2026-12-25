@@ -1,0 +1,420 @@
+# Les Ponts-de-Cé et les pelouses du sud : le compteur de ponts, la dame aux oiseaux, le maraîcher, le chevalier du
+# dimanche, la bergère et sa brebis, le jardinier qui donne tout.
+
+@constant | Constant Parapet | Constant | le monsieur qui compte les ponts | H
+voix M2+M2+M4 1.06 0.94
+lieux ponts_de_ce:170 loire:150
+heures jour
+traits bavard 7 rancune 2 coeur 6 mefiance 3 humour 5
+aime ticket livre cafe gps
+deteste bouee conserve_air katana
+bio Retraité. Compte les ponts des Ponts-de-Cé, et ne trouve jamais deux fois le même nombre. A écrit à la mairie, qui a répondu : « Plusieurs. »
+lien gauvain 4 le chevalier du donjon, qui lui sert de vigie, avec une visière
+lien hector 5 le capitaine, qui promet de l'emmener compter par l'eau
+lien huguette 3 la dame aux oiseaux, qui lui a appris à compter tout bas
+1 Sept. Non. Huit. Vous comptez la passerelle, vous ? Tout le monde compte la passerelle. C'est une erreur. Ou pas. Je ne dors plus.
+? Vous avez l'air de venir de loin. Vous êtes roi, comédien, ou vous avez traversé par hasard ?
+- roi +1 « Roi. Ces ponts étaient à moi. J'y levais un péage. » > Un péage ! Alors vous saviez combien il y en avait ! Dites-moi. … Vous ne savez plus. Même le propriétaire ne sait plus.
+- acteur +1 « Comédien. Je fais le pont entre deux rôles. » > Entre deux rôles. Ça ne compte pas. Enfin. Je le note quand même. Au crayon. Dans la colonne « douteux ».
+- perdu +2 « J'ai passé un pont de trop, et changé de siècle. » > Un pont de trop ! Lequel ? Montrez-moi ! S'il y en a un de trop, c'est le huitième. Ça expliquerait tout.
+n Constant Parapet. Retraité des ponts et chaussées. Enfin, des chaussées. Les ponts, on ne me les a jamais confiés. Je me rattrape.
+r roi Votre péage, sire. J'ai cherché aux archives. On payait à chaque pont. Les gens comptaient, à l'époque. Rien ne motive comme une taxe.
+r acteur Le pont entre deux rôles. Je l'ai rayé de la liste. Puis remis. Il me manquait.
+r perdu Votre pont de trop. J'ai refait le compte avec lui dedans. Ça fait huit et demi. Je progresse à reculons.
+b Sept. Bonjour. Huit. Pardon, je recommence. / Ah, vous. Vous êtes passé par lequel ? Dites-moi le nom, pas le numéro. Les numéros bougent. / Bonjour. Ne me parlez pas tout de suite. Je suis au milieu d'un pont. Dans ma tête.
+a Sire ! Venez compter avec moi. Vous prenez les pairs, moi les impairs. On se retrouve au milieu. Si on se retrouve. / Mon ami. J'en ai trouvé un nouveau. Sous une route. Personne ne sait qu'il roule sur un pont. Moi, je sais.
+x Vous. Vous m'avez fait perdre le compte. Exprès. Je reprends à un.
+e Combien y a-t-il de ponts, ici ? > Ça s'appelle les Ponts-de-Cé. « Les. » Au pluriel. Sans chiffre. Vous trouvez ça sérieux, pour une commune ? / J'ai écrit à la mairie. Ils ont répondu : « Plusieurs. » Avec un tampon. # Veut savoir combien de ponts comptent les Ponts-de-Cé
+e Pourquoi le compte change-t-il ? > Ça dépend de ce qu'on appelle un pont. Sur la Loire, oui. Sur le Louet, oui. Sur l'Authion ? Sur un fossé ? Sur une idée de ruisseau ? / Et la passerelle. Et le chemin de fer. Un pont où l'on ne passe pas à pied, est-ce un pont ? Je vous le demande. # Ne sait pas ce qui compte comme un pont
+e À quoi bon les compter ? > Parce que personne ne le fait ! Trente mille voitures par jour, et pas une ne sait sur combien de ponts elle roule. / Moi, quand je traverse, je dis merci à chacun. À voix basse. Sept fois. Ou huit. C'est bien le problème. # Remercie chaque pont en le traversant
+e! Vous n'avez jamais trouvé le bon compte ? > … Si. Une fois. Un matin de brouillard. J'ai compté neuf. Net. J'étais sûr de moi comme jamais. / Le brouillard s'est levé. Le neuvième, c'était la rive. J'avais compté la terre ferme. Je n'en ai parlé à personne. # A compté un jour la terre ferme comme un pont, dans le brouillard. ~ a compté un jour la rive comme un pont, par temps de brouillard.
+?2 Sire. Un pont, c'est fait pour passer, ou pour s'arrêter au milieu ?
+- passer +1 « Pour passer. Un roi ne s'arrête que pour encaisser. » > Encaisser. Toujours. Remettez donc un péage, sire. Les gens ralentiraient. Je pourrais leur demander de compter avec moi.
+- milieu +2 « Pour s'arrêter au milieu. On n'est plus d'aucune rive. » > D'aucune rive… C'est exactement ça. Au milieu, je ne suis plus retraité, plus rien. Je suis sur le quatrième. Ou le cinquième.
+- dessous +1 « Pour pêcher dessous. Demandez aux pêcheurs. » > Dessous ! Je n'ai jamais compté par dessous. Il y a peut-être des arches que je ne connais pas. Sire, vous m'ouvrez un chantier.
+r passer J'ai mis une soucoupe sur le troisième, façon péage. Pour voir. Une dame y a laissé un bouton. Je l'ai compté aussi.
+r milieu « D'aucune rive. » Je suis resté une heure au milieu, hier. Un cycliste m'a demandé si ça allait. J'ai dit : « Je suis sur le quatrième. » Il a accéléré.
+r dessous J'ai regardé par dessous, sire. Onze arches au grand. Onze ! Faut-il compter les arches ? Je ne dors plus du tout.
+v gauvain Gauvain garde le donjon, en armure. Il dit qu'au Moyen Âge, il y avait davantage de ponts. Il n'a pas de preuves. Mais il le dit avec un casque.
+v hector Le capitaine doit m'emmener compter par l'eau. On est montés à bord. Lui à la barre, moi au carnet. On n'a pas quitté le quai. J'ai compté le quai.
+s gauvain C'est Gauvain. Il me l'a crié du haut du donjon. Avec le casque, ça résonne. J'ai compris un mot sur deux, mais les bons.
+s hector C'est le capitaine. Il me l'a dit en tirant sur sa pipe. Entre deux bouffées. Ça fait des nouvelles à trous, mais solides.
+f fraude Vous avez pris le tram sans ticket. Vous savez qu'il passe sur un pont ? Vous avez donc fraudé un pont. Je le note à part.
+f grimpe Vous grimpez aux murs. Montez donc sur une pile, et dites-moi ce qu'on voit. S'il y en a un que j'ai oublié, on le verra de là-haut.
+f sommet Vous êtes monté tout en haut. Vous avez regardé vers le sud ? Combien ? … Vous n'avez pas compté. Personne ne compte. Je suis seul.
+f peche Vous pêchez. Sous un pont, j'espère. Lequel ? Le troisième ? Ah. Le troisième, c'est peut-être le quatrième. Ça dépend d'où l'on part.
+f chute Vous êtes tombé. D'un pont ? Non. D'un trottoir. Ça ne compte pas. Rien ne compte, d'ailleurs. C'est tout mon drame.
+f voiture Vous avez pris une voiture. Par les ponts ? Le volant a tremblé combien de fois ? Chaque secousse, c'est un pont. Enfin, je crois.
+g+ Pour moi ? C'est le premier cadeau de l'année. Et le seul. Voilà un compte facile. Merci, sire.
+g= Merci. Je le rangerai avec les carnets. J'en ai quarante. Tous faux. Mais bien tenus.
+g- Non. Ça ne sert ni à compter, ni à traverser. Je ne vois pas.
+gm Votre cadeau est sur mon bureau, à côté du plan. Je le regarde quand je perds le fil. C'est-à-dire souvent.
+t Vous m'avez trompé, sire. Moi qui ne suis déjà sûr de rien. Ça fait une incertitude de plus. Je n'avais pas la place.
+p Bon. Je vous recompte parmi les amis. Ça fait un. Là, au moins, je suis sûr.
+h lunettes Des lunettes noires. Vous ne verrez pas les ponts. Remarquez, ils sont là quand même. C'est ce qui me rassure, chez eux.
+h bouee Une bouée ! Vous comptez traverser sans pont. Sire. C'est de la provocation.
+m matin Le matin, il y a de la brume sur l'eau. On ne voit qu'un pont à la fois. C'est reposant. On croirait qu'il n'y en a qu'un.
+m pluie Il pleut. Sous un pont, on est au sec. C'est comme ça qu'on sait que c'en est un. Je tiens mon critère ! Ne bougez pas, je vérifie.
+z ticket Tenez. Un ticket de tram. Il passe sur un pont. Asseyez-vous à droite, on voit mieux les piles. Comptez-les pour moi.
+z2 Encore un ? Tenez. Cette fois, asseyez-vous à gauche. Ça fait d'autres piles. Ou les mêmes. Vous me direz.
+c gauvain Dites à Gauvain que j'en compte huit. Qu'il vérifie du haut de son donjon. = « Constant en compte huit. Il vous prie de vérifier d'en haut. » > Huit ? Au quinzième siècle, il y en avait davantage. C'est une certitude. Je l'ai lu sur un panneau. / Dites-lui que d'ici, j'en vois six. Mais j'ai la visière. Elle enlève un pont de chaque côté. < Six, avec la visière. Donc huit sans. … Sire ! Ça concorde ! Pour la première fois ! Ne lui dites surtout pas d'enlever son casque.
+w Vous m'avez donné deux versions, sire. Comme les ponts. Je n'ai pas besoin de ça chez les gens aussi.
+tr Tout le monde sait que j'ai compté la rive. « Alors, Parapet, on compte les trottoirs ? » Je ne vais plus sur le grand. Je compte de chez moi, sur le plan.
+cf Personne ne sait, pour le brouillard. On me laisse compter. Vous êtes un homme sûr, sire. C'est la seule chose sûre que j'aie trouvée ici.
+sr Un secret ? Je le range avec le neuvième pont. Là où personne n'ira chercher.
+ni Ce n'était pas vous. Bon. Un doute de moins. J'en ai tellement que ça ne se verra pas, mais merci.
+av Vous avouez. C'est net. C'est un chiffre rond. J'aime les chiffres ronds. Je n'en ai aucun.
+fl « Sans vous, ces ponts ne sauraient pas qu'ils existent. » > C'est gentil, sire. Eux le savent. C'est le nombre qui les gêne. Merci.
+tq « Et mon pont-levis, vous le comptez ? » > Un pont qui se lève ! Levé, il compte ? … Sire, vous êtes cruel. Je rentre réfléchir.
+d Allez. Et si vous traversez, dites-moi par lequel. / Au revoir, sire. Sept. Non. Au revoir. / Topette. Dites merci au pont, en passant. Peu importe lequel. Il transmettra.
+o gauvain Combien, d'en haut, Gauvain ? Et enlève ton casque pour compter. / Six, messire Constant ! Le casque, jamais !
+o hector On y va, capitaine ? On compte par l'eau ? / On lève l'ancre, Constant. Dans un instant. Finis ta phrase.
+o huguette Sept. Huit. Pardon. Je compte tout bas. / Merci, monsieur Parapet. Elles couvent.
+
+@huguette | Huguette Sterne | Huguette | la dame aux jumelles sur le sable | F
+voix F5+F5+F2 1.12 0.94
+lieux loire:170 ponts_de_ce:150 louet:150
+heures jour
+traits bavard 4 rancune 6 coeur 7 mefiance 7 humour 5
+aime sifflet_pigeons livre eau pomme
+deteste canne autoradio katana canette
+bio Garde les sternes qui nichent sur les bancs de sable de la Loire. Parle tout bas, d'avril à août. Les appelle toutes Jacqueline, pour simplifier les comptes.
+lien prosper -4 le chercheur d'or, qui retourne le sable où elles pondent, avec une poêle
+lien jordan -3 le jeune pêcheur aux quatorze cannes, qui lance partout, y compris sur le banc
+lien anneke 5 la cycliste, la seule amie qui sache se taire une heure d'affilée
+lien constant 3 le compteur de ponts, à qui elle a appris à compter sans bruit
+1 Chut. Plus bas. Encore. Et vous brillez, en plus. Mettez-vous à l'ombre, vous allez me les faire lever. Il y a des œufs, là-bas. À même le sable.
+? Vous faites un drôle d'oiseau, vous. De quelle espèce ? Roi, comédien, ou égaré ?
+- roi +1 « Roi. J'avais des volières, des paons, un jardin de bêtes. » > Des volières. Hm. Les miennes viennent d'Afrique toutes seules, pondent par terre et repartent. Sans personne. Prenez-en de la graine.
+- acteur +1 « Comédien. Je fais très bien la mouette, au besoin. » > Tout le monde fait la mouette. Faites-moi la sterne. … Non. Ça, c'est un canard. Enrhumé. Mais vous avez essayé à voix basse. C'est bien.
+- perdu +2 « Égaré. Un migrateur qui a raté sa saison. » > Raté sa saison… Ça arrive. J'en ai eu une, en novembre, toute seule sur le banc. Elle a passé l'hiver. Je lui ai tenu compagnie. Asseyez-vous.
+n Huguette Sterne. C'est mon vrai nom. Oui. On me l'a assez dit. Je surveille la grève, d'avril à août. Bénévole. Personne ne me l'a demandé.
+r roi Vos volières, sire. J'ai lu que vous aimiez vos oiseaux, que vous les peigniez. Alors venez les regarder libres. C'est mieux, et ça économise la graine.
+r acteur Votre sterne en canard enrhumé. Je l'ai refaite à Anneke. Elle a ri. Tout bas. C'est la première fois que je l'entends rire.
+r perdu Le migrateur. J'ai pensé à vous, ce matin. Il y en avait une qui tournait sans se poser. Elle a fini par trouver. Près de l'eau. Faites pareil.
+b Chut. … Bonjour. / Ah, la ferraille. Marchez sur l'herbe, pas sur le sable. Le sable est à elles jusqu'en août. / Bonjour. Tout bas. Il y en a une qui couve à trente mètres. Elle vous a vu. Elle vous juge.
+a Sire. Prenez les jumelles. Là. Le petit tas de rien. C'est un œuf. Il y en a trois. Vous êtes le seul à qui je les montre. / Mon ami. Elle a pêché, devant moi. Un plongeon, une ablette. Vous auriez été jaloux.
+x Vous. Reculez. Vous êtes pire qu'un chien sans laisse. Lui, au moins, il ne sait pas lire le panneau.
+e Que surveillez-vous donc ? > Des sternes. Petites, blanches, la calotte noire. Elles viennent d'Afrique pondre sur le sable de la Loire. À même le sol. Sans nid. / Un œuf de sterne, ça ressemble à un caillou. Les gens marchent dessus en disant : « Tiens, un caillou. » Alors je suis là. # Garde les sternes qui pondent sur les bancs de sable
+e Pourquoi parler si bas ? > Si elles s'envolent, les œufs cuisent au soleil. Ou une corneille passe. Il faut dix minutes. J'ai chronométré. / Alors je chuchote. D'avril à août. En septembre, je crie pendant deux jours. Pour évacuer. Les voisins sont prévenus. # Chuchote d'avril à août, crie deux jours en septembre
+e Comment les reconnaissez-vous ? > Je ne les reconnais pas. Elles sont toutes pareilles. Je les appelle toutes Jacqueline. Ça simplifie les comptes. / « Jacqueline a pondu. » « Jacqueline s'est battue avec Jacqueline. » Mon carnet est très clair. Pour moi. # Appelle toutes ses sternes Jacqueline
+e! Vous n'avez jamais envie de crier ? > … J'ai un sifflet, dans la poche. Trente ans de piscine municipale. « On ne court pas ! » « Pas de bombe ! » On me craignait. / Ici, je chuchote. Mais certains jours, un pêcheur lance sur le banc, et la main descend toute seule. Je la retiens. De l'autre main. # Ancienne maître-nageuse, garde son sifflet en poche et se retient de s'en servir. ~ a été maître-nageuse trente ans, et se retient de siffler les pêcheurs.
+?2 Dites-moi. Tout bas. Protéger quelque chose, c'est rester devant, ou savoir s'en aller ?
+- devant +1 « Rester devant. Avec une épée, de préférence. » > Une épée. Contre des promeneurs en short. C'est tentant. J'ai un panneau. « Ne pas déranger. » Ils le lisent. Puis ils dérangent.
+- aller +2 « S'en aller. Ce qu'on garde trop finit en cage. » > … En cage. Oui. En août, elles partent. Je ne les retiens pas. Je range les jumelles. Ça me fait quelque chose. Chaque année.
+- compter +1 « Tenir les comptes. Un roi protège par registre. » > Par registre ! J'ai le carnet. Onze Jacqueline, sept nids, dix-neuf œufs. Signez-le, comme roi. Ça ferait officiel.
+r devant Votre épée contre les shorts. J'ai planté un deuxième panneau. « Vraiment. » Il marche mieux que le premier.
+r aller « Ce qu'on garde trop finit en cage. » J'ai reculé de dix mètres, hier. Pour voir. Elles n'ont rien remarqué. C'est vexant. C'est très bien.
+r compter Le registre, sire. J'ai mis votre nom en haut. « Vu par le roi. » La mairie ne répond toujours pas. Mais maintenant, c'est elle qui a tort.
+v prosper Le chercheur d'or. Il retourne le sable. Mon sable. Avec une poêle. J'ai dit : « Pas avant août. » Il a dit : « Et si l'or passe en juillet ? »
+v anneke La Hollandaise. Elle s'est assise à côté de moi. Une heure. Sans un mot. Avec ses propres jumelles. Je n'ai jamais eu d'amie aussi reposante.
+s prosper C'est le chercheur d'or. Il me l'a crié depuis l'eau. Crié. En mai. J'ai noté l'information, et l'infraction.
+s anneke C'est Anneke, la cycliste. Elle me l'a écrit sur un papier, pour ne pas parler. Avec trois fautes, et un dessin de vélo.
+f peche Vous pêchez. Bon. Pas sur le banc. Pas vers le banc. Pas en pensant au banc. Le reste de la Loire est à vous.
+f coup Vous vous êtes battu. Les sternes aussi se battent. Pour un mètre de sable. Mais elles, elles ont pondu dessus. Vous, quelle est votre excuse ?
+f grimpe Vous grimpez partout. Pas aux arbres de la rive, s'il vous plaît. Il y a un héron qui y tient.
+f poubelle Vous fouillez les poubelles. Les corneilles aussi. Je ne vous compare pas. Elles, je les ai à l'œil.
+f sommet Vous êtes monté tout en haut. Vous avez vu la Loire comme elles la voient. Envie de plonger ? Non ? Vous n'êtes pas une sterne. Je raye.
+f slip Un slip sorti du Louet. Bien. Un déchet de moins. Il en reste. Je tiens la liste. Elle est plus longue que celle des œufs.
+g+ Pour moi ? Vous avez parlé bas en le donnant. C'est ça, le vrai cadeau. Mais je garde l'autre aussi.
+g= Merci. Je le mettrai dans l'affût. Avec le thermos. Sans bruit.
+g- Non. Ça fait du bruit, ou ça fait peur. Rangez. Doucement. Doucement, j'ai dit.
+gm Votre cadeau est dans mon affût. Je le regarde quand il n'y a pas d'oiseau. C'est-à-dire de septembre à mars.
+t Vous avez fait une chose qui ne se fait pas. Je ne crierai pas. Nous sommes en saison. Mais je vous ai noté. À l'encre.
+p Bon. Je barre votre nom. Au crayon. On verra en août.
+h bob Un bob. Couleur sable. C'est bien. Vous vous fondez. À part l'armure. Et la taille. Et vous.
+h pancarte Une pancarte ! Vous en avez une aussi. Elle dit quoi ? Rien d'utile. Écrivez « Chut ». C'est toujours vrai quelque part.
+m matin Le matin, elles pêchent. Regardez. Elle s'arrête en l'air, et elle tombe. Comme une pierre qui aurait une idée.
+m pluie Il pleut. Elles couvent sous l'eau, sans bouger. Trois heures. Moi, j'ai un ciré. Je n'ai aucun mérite.
+z cache Le Guet ? Dans l'affût. Vite. C'est une toile avec un trou. Regardez par le trou. Taisez-vous. Vous êtes ornithologue.
+z2 Encore ? L'affût, toujours. Tenez le carnet. Si l'on vous parle, dites : « Jacqueline. » Ils n'insistent jamais.
+c anneke Dites à Anneke qu'il y a un poussin. Le premier. Qu'elle vienne. Sans sonnette. = « Il y a un poussin. Le premier. Venez, sans sonnette. » > Un poussin ! Un bébé sterne ! Je viens ! Je laisse le vélo ! Je marche sur l'herbe ! / Dites-lui que j'apporte le fromage. Et que je ne dirai rien. Sauf « Oh ». Tout bas. < Elle vient. À pied. Avec du fromage. … Elle a le droit de dire « Oh ». Une fois.
+w Vous dites une chose sur une rive et une autre en face. La Loire porte les voix, sire. Surtout les fausses.
+tr Tout le monde sait, pour le sifflet. Un pêcheur m'a lancé : « Sifflez donc, la maître-nageuse ! » En riant. Fort. Deux nids sont vides, depuis.
+cf Personne ne sait, pour la piscine. Je chuchote en paix. Vous êtes discret comme un œuf sur le sable. C'est mon plus haut grade.
+sr Un secret ? Tout bas, alors. Je ne fais que ça, garder des choses que personne ne voit.
+ni Ce n'était pas vous. Bien. Je vous crois. Vous marchez sur l'herbe. Ça ne trompe pas.
+av Vous l'avouez. C'est propre. À la piscine, personne n'avouait. « C'est pas moi qui ai couru. » Trente ans.
+fl « Vous veillez mieux que mes guetteurs de créneau. » > Vos guetteurs dormaient, sire. C'est connu. Moi, je cligne à peine. Merci quand même.
+tq « Vous chuchotez aussi pour acheter le pain ? » > D'avril à août, oui. La boulangère me répond pareil. Toute la file chuchote. Ça a un succès fou.
+d Allez. Sans bruit. Sur l'herbe. / Au revoir. Si vous voyez un caillou qui vous regarde, faites le tour. / Topette. Tout bas. Voilà. Vous apprenez.
+o anneke Sterne. À gauche du caillou. Non. C'est le caillou. / Très beau caillou, madame Huguette.
+o prosper Pas avant août, monsieur Paillette. L'or attendra, comme tout le monde. / Et s'il passe en juin, madame Sterne ?
+
+@basile | Basile Planche | Basile | le maraîcher à la boîte en fer | H
+voix M2+M2+M5 1.08 0.92
+poste ici 2267.53 4979.49 -1.150
+heures jour
+traits bavard 6 rancune 1 coeur 9 mefiance 0 humour 6
+aime pissenlit pain fromage bouquet
+deteste conserve_air chips epee
+bio Maraîcher. Vend ses légumes au bord de la route, sur une planche, avec une boîte en fer pour payer. Ne compte jamais la boîte. Elle est toujours trop pleine. Ça l'inquiète.
+lien anneke 4 la cycliste, à qui il regonfle les pneus chaque été, contre des radis payés
+lien marius 4 le jardinier, dont les tomates sont plus belles que les siennes, et gratuites
+lien selim 3 le marchand du marché, qui lui prend ses cageots et lui rend ses nouvelles
+1 Servez-vous. Vous prenez, vous mettez dans la boîte. Si vous n'avez pas, vous mettrez demain. Si vous n'avez jamais, c'est que vous aviez faim.
+? Vous avez une tête à payer en quoi, vous ? En écus, en applaudissements, ou en promesses ?
+- roi +1 « En écus. Frappés à mon nom, il y a longtemps. » > À votre nom ! La boîte les prend. Elle prend tout. J'y ai trouvé des francs, un jeton de caddie, et une dent. Avec un mot : « Pour les carottes. »
+- acteur +1 « En applaudissements. Je n'ai que cela sur moi. » > Applaudissez, alors. … Voilà. Les poireaux se redressent. Je ne plaisante pas, regardez. Prenez-en une botte. C'est payé.
+- perdu +2 « En promesses. C'est tout ce qu'il me reste. » > Une promesse, ça va dans la boîte comme le reste. Écrivez-la. J'en ai une vingtaine. Toutes tenues. Sauf une. Et elle a encore le temps.
+n Basile Planche. Maraîcher. La planche, c'est l'étal. La boîte, c'est la caisse. Et moi, je suis au champ. Enfin, là, je suis là. Mais d'habitude, non.
+r roi Vos écus, sire. J'en ai trouvé un dans la boîte. Je ne sais pas quoi vous rendre. La monnaie d'un écu, en radis, ça fait une brouette.
+r acteur Vos applaudissements. Les poireaux en redemandent. Je les ai applaudis moi-même, ce matin. Ce n'est pas pareil. Ils sentent l'amateur.
+r perdu Votre promesse est dans la boîte, sire. Sous les pièces. C'est elle qui pèse le plus.
+b Servez-vous, servez-vous. Bonjour. Dans cet ordre. / Ah, le chevalier. Les radis sont de ce matin. La boîte est d'hier, mais elle tient. / Bonjour ! Ne comptez pas, mettez ce que vous pensez. Les gens pensent toujours plus cher que moi.
+a Sire ! Je vous ai mis un panier de côté, sous la planche. Ne mettez rien dans la boîte. Elle déborde, vous me rendriez service. / Mon ami. Goûtez ça. Ne demandez pas ce que c'est. Une tomate. Une vraie. Elle a eu une enfance heureuse.
+x Vous. La boîte, je la laisse. Même pour vous. Mais je vous regarderai mettre.
+e Vous laissez la caisse sans surveillance ? > Depuis vingt-six ans. Une boîte à biscuits, un caillou dessus pour le vent. On m'a dit : « Tu te feras voler. » / On m'a volé une fois. Des courgettes. Le lendemain, il y avait un gratin sur la planche. Avec le plat. J'ai rendu le plat. # Laisse sa caisse sans surveillance depuis vingt-six ans
+e Et les gens paient ? > Trop ! C'est mon souci. Je marque « un euro la botte », ils en mettent deux. Par gêne. Parce que personne ne regarde. / Si je restais derrière, ils marchanderaient. Seuls devant une boîte, ils sont généreux. Les gens sont meilleurs sans témoin. Ne le répétez pas. # Sa boîte en fer est toujours trop pleine
+e Que faites-vous du surplus ? > Je le remets en légumes. Sur une deuxième planche, plus bas. Celle-là n'a pas de boîte. Ni d'ardoise. / Elle est vide tous les soirs. Je ne sais pas qui passe. Je ne veux pas le savoir. Elle est faite pour ça. # Tient une seconde planche, sans boîte, pour ceux qui n'ont rien
+e! Rien ne vous intrigue, dans cette boîte ? > … Si. Tous les lundis, un billet de vingt. Plié en quatre. Avec un mot : « Pour les radis de quatre-vingt-sept. » Toujours la même écriture. / En quatre-vingt-sept, c'était mon père. Quelqu'un lui devait des radis, et rembourse. Je ne guette pas. J'aurais peur de devoir dire que c'est payé. # Reçoit chaque lundi un billet « pour les radis de quatre-vingt-sept », et ne veut pas savoir de qui. ~ trouve chaque lundi dans sa boîte un billet pour une vieille dette de radis, sans chercher de qui.
+?2 Sire. Vous qui avez gouverné. On tient mieux les gens par la confiance, ou par le cadenas ?
+- confiance +2 « Par la confiance. Le cadenas donne des idées. » > Voilà ! Le cadenas dit : « Il y a quelque chose à prendre. » La boîte ouverte dit : « Il y a quelqu'un à ne pas décevoir. » Vous auriez fait un bon maraîcher.
+- cadenas +1 « Par le cadenas. J'ai eu des trésoriers. » > Des trésoriers. Et ils vous volaient ? … Vous voyez. Moi, j'ai une boîte à biscuits. Elle ne m'a jamais rien pris.
+- chien +1 « Par les deux. La confiance, et un chien pas loin. » > Un chien ! J'en ai un. Il dort sous la planche. Il remue la queue aux voleurs. Je crois que c'est lui qui les fait payer double.
+r confiance « Quelqu'un à ne pas décevoir. » Je l'ai écrit sur l'ardoise, sous le prix des poireaux. La boîte a doublé. Je ne sais plus où mettre les pièces.
+r cadenas Vos trésoriers, sire. J'ai essayé un cadenas, à cause de vous. Les gens ont posé l'argent à côté. En tas. Avec un caillou dessus.
+r chien Le chien pas loin. Il a aboyé, hier. Pour la première fois. Sur un monsieur qui rendait la monnaie à la boîte. Il a ses principes.
+v anneke La Hollandaise. Tous les étés, elle arrive à plat. Je regonfle, elle prend des radis. Elle met le compte exact. C'est la seule. La boîte ne la comprend pas.
+v marius Marius, des jardins. Ses tomates sont plus belles que les miennes. Il les donne. Moi, je les vends. On s'est demandé qui était l'idiot. On n'a pas tranché.
+s anneke C'est la dame hollandaise. Elle me l'a dit pendant que je regonflais. Elle tenait le vélo, et la conversation.
+s marius C'est Marius. Il me l'a dit par-dessus un cageot. Les nouvelles de jardin, c'est lent, mais c'est mûr.
+f vol On dit que vous prenez sans payer. Chez moi, ça n'existe pas. Vous prenez, et vous payez plus tard. Ou jamais. Ce n'est pas voler. C'est en cours.
+f aumone Vous avez tendu la main. Venez à la deuxième planche, plus bas. Il n'y a pas de boîte. Il n'y a personne. Il y a des légumes.
+f malaise Vous êtes tombé de faim. À cent mètres de mes carottes. Sire. Vous me faites de la peine. La planche est là. Nuit et jour.
+f impot Vous taxez les passants. Dites. Vous ne comptez pas taxer la boîte ? Elle ne déclare rien. Elle ne sait pas compter. Moi non plus.
+f poubelle Vous fouillez les poubelles. Passez plutôt le soir. Ce qui est moche, je ne le vends pas, je le donne. Une carotte tordue, c'est une carotte.
+f cadeau Vous faites des cadeaux. Mettez-en un dans la boîte, pour voir. Elle a tout eu, sauf ça.
+g+ Pour moi ? Pas dans la boîte, alors. Dans la main. C'est la première chose qu'on me donne en face depuis des années. Merci.
+g= Merci. Je le pose sur la planche. Si quelqu'un en a plus besoin que moi, il le prendra. C'est le principe.
+g- Ça, je n'en ai pas l'usage. La boîte non plus. Reprenez. Sans rancune. Et prenez un poireau pour la route.
+gm Votre cadeau est sur l'étagère, dans la serre. Entre les semis. Il y fait bon. Il a pris des couleurs.
+t Vous m'avez déçu, sire. C'est rare. La boîte ne m'a jamais fait ça en vingt-six ans.
+p Allez. C'est remis dans la boîte. On referme le couvercle. On pose le caillou.
+h cabas Un cabas ! Vous venez faire vos courses. Remplissez. Les radis en dessous, les salades dessus. On ne tasse pas une salade. Jamais.
+h couronne_fleurs Des fleurs sur la tête. Vous attirez mes abeilles. Elles vont vous suivre jusqu'au pont. Ne courez pas. Elles adorent ça.
+m matin Le matin, je cueille. À sept heures, la planche est faite. À huit, la boîte sonne. C'est mon réveil. Enfin. Mon deuxième.
+m pluie Il pleut. Bien. Ça m'évite d'arroser. La boîte, je la retourne. Les pièces, ça rouille. Les promesses, non.
+z manger Tenez. Des radis, du pain, du beurre. Le beurre, c'est la ferme d'à côté. On ne se paie pas, on s'échange. Ça évite de compter.
+z2 Encore faim ? Tenez. Une tomate et du sel. C'est un repas. Les gens ne le croient pas. Ils n'ont jamais eu de vraie tomate.
+c marius Dites à Marius que ses tomates sont plus belles que les miennes. Je ne le lui dirai jamais en face. = « Basile trouve vos tomates plus belles que les siennes. » > Il a dit ça ? Basile ? Le professionnel ? … Je vais m'asseoir. Non. Je vais lui en porter un cageot. / Dites-lui merci. Et que ses radis sont imbattables. < Imbattables. Il a dit ça. … On va finir par s'apprécier tout haut, sire. C'est dangereux. Les amitiés commencent comme ça.
+w Vous dites une chose à la planche et une autre à la boîte, sire. Elles sont à trente centimètres. Elles se parlent.
+tr Tout le monde sait, pour le billet du lundi. Des gens ont guetté. Avec un téléphone. Lundi, il n'y avait pas de billet. Ni le lundi d'après.
+cf Le billet était là, lundi. Plié en quatre. Personne ne guette. Vous avez tenu votre langue. La boîte vous dit merci. Elle a tinté.
+sr Un secret ? Mettez-le dans la boîte. Elle en a d'autres. De ce côté-là, elle n'a jamais rien rendu.
+ni Ce n'était pas vous. Je vous crois. Je crois tout le monde. C'est moins fatigant, et je me trompe rarement.
+av Vous le dites. Voilà. C'est comme remettre la pièce le lendemain. Ça vaut plus cher qu'au jour même.
+fl « Votre boîte à biscuits vaut ma Chambre des comptes. » > Votre chambre comptait, sire. C'est son tort. Merci. Je le dirai à la boîte.
+tq « Et si je repartais avec la boîte ? » > Vous la rapporteriez demain. Avec un gratin. Ça s'est déjà vu.
+d Allez. Et servez-vous en repassant. / Au revoir, sire. La planche est là la nuit aussi. La boîte dort, mais d'un œil. / Topette. Prenez un radis pour la route. Non, deux. Un radis seul, ça s'ennuie.
+o anneke À plat, madame Anneke ? Je regonfle. Prenez des radis en attendant. / À plat, monsieur Basile. Comme mon pays.
+o marius Tes tomates, Marius. Mets-les sur ma planche. Je dirai qu'elles sont de moi. / Sûrement pas, Basile.
+
+@gauvain | Gauvain Cotte | Gauvain | le chevalier du dimanche | H
+voix M5+M5+M3 0.98 1.02
+lieux ponts_de_ce:160 loire:140
+heures jour
+traits bavard 8 rancune 3 coeur 6 mefiance 4 humour 5
+aime epee poeme pain fromage
+deteste gps autoradio chips canette
+bio Chevalier le dimanche, comptable la semaine. Garde le donjon des Ponts-de-Cé dans une armure faite maison. Trouve celle du roi « pas d'époque ».
+lien achille 5 le professeur, à qui il écrit trois lettres par semaine au sujet des rivets
+lien jeanrene -3 l'homme à la couronne en carton, une honte pour la reconstitution
+lien agnes 4 la professeure, qui corrige ses « oyez » et lui amène ses classes
+lien constant 4 le compteur de ponts, pour qui il fait la vigie, visière baissée
+1 Halte-là, messire ! Qui va là ? … Oh. Belle pièce. Très belle. Mais les rivets, là. Ce n'est pas d'époque. Je dis ça, je ne dis rien. Si. Je le dis.
+? Déclinez vos qualités, messire. Vous êtes roi, saltimbanque, ou visiteur sans billet ?
+- roi +1 « Roi. Et ce donjon, c'est moi qui l'ai fait bâtir. » > Vous ? C'est le roi René qui l'a bâti. C'est sur le panneau. … Vous dites que c'est vous. Tout le monde dit ça. Vous avez la facture ?
+- acteur +1 « Saltimbanque. Cette armure est un costume. » > Un costume ! Ça se voit, aux rivets. Mais c'est du beau travail. Vous l'avez louée où ? Moi, j'ai fait la mienne. Avec quatre couscoussiers.
+- perdu +2 « Visiteur. Je viens de l'époque, justement. » > De l'époque ! … Et là-bas, les rivets, ils étaient comme ça ? Vraiment ? Ne bougez pas. Je prends des notes. Ça va tout changer.
+n Gauvain Cotte. Chevalier. Le dimanche et les jours fériés. La semaine, je suis comptable. Ne le dites pas aux enfants, ça casse tout.
+r roi Vous disiez avoir bâti le donjon. J'ai relu le panneau. « Bâti par le roi René. » Il ne dit pas que ce n'est pas vous. C'est troublant.
+r acteur Votre costume, messire. J'ai compté vos rivets, de mémoire. Ça fait trois nuits. Ma femme dit que je parle de vous en dormant.
+r perdu Vous qui venez de l'époque. J'ai refait mes rivets comme les vôtres. L'association dit que c'est faux. J'ai dit : « Allez le lui expliquer. »
+b Halte-là ! Ah, c'est vous. Passez, messire. / Oyez ! Non. Rien. Je m'entraîne. Bonjour. / Le bonjour, messire. Ne touchez pas le mur, il est du quinzième. Moi, je suis de soixante-dix-huit.
+a Messire ! Venez voir. J'ai refait ma visière. Elle se lève ! Presque. Aidez-moi. Tirez. Non, l'autre côté. Aïe. / Mon ami. Dimanche, il y a tournoi. Avec des balais. Venez. Vous serez juge. Vous avez l'œil d'époque.
+x Arrière, félon ! J'ai toujours voulu le dire. Arrière. Félon.
+e Que gardez-vous ici ? > Le donjon. Bâti par le roi René. Un grand roi. Très mal imité, de nos jours. Je ne dis pas ça pour vous. Un peu. / Je monte la garde le dimanche. Je dis « Halte-là » aux familles. Les enfants adorent. Les parents demandent où sont les toilettes. # Monte la garde au donjon des Ponts-de-Cé, le dimanche
+e Et cette armure, d'où vient-elle ? > Je l'ai faite. Quatre couscoussiers, deux plaques de four, une passoire pour la visière. Trois ans de travail. / Elle pèse neuf kilos. La vraie en pesait vingt-cinq. Je triche un peu. Mais moi, je prends le bus avec. # A fait son armure avec des couscoussiers et une passoire
+e Pourquoi dire « pas d'époque » ? > Parce que rien ne l'est ! Les gens viennent avec des épées en plastique, des capes de bain. Il faut de la rigueur. / J'ai un classeur. Tout ce qui est d'époque est dedans. Votre armure n'y est pas. C'est le classeur qui le dit, pas moi. # Juge tout « pas d'époque », d'après son classeur
+e! Un chevalier sans cheval, cela existe ? > … Vous avez remarqué. J'ai peur des chevaux. Voilà. Ils sont hauts, ils soufflent, ils vous regardent de côté. / Je dis que le mien est au pré. Depuis onze ans. Les enfants demandent son nom. J'ai dit : « Dimanche. » Je ne mens qu'à moitié. # A peur des chevaux, et prétend que le sien est au pré. ~ est un chevalier qui a peur des chevaux, et dit que le sien est au pré.
+?2 Messire. Question d'honneur. Un chevalier, c'est l'armure, ou ce qu'il y a dedans ?
+- dedans +2 « Ce qu'il y a dedans. J'ai vu régner des armures vides. » > Des armures vides… Alors la mienne, en couscoussier, avec moi dedans, elle vaut ? Messire. Vous venez de m'adouber. Je le sens.
+- armure +1 « L'armure. Dedans, on transpire, voilà tout. » > On transpire ! Oui ! Enfin quelqu'un qui le dit. En juillet, je suis une cocotte-minute. Mais je tiens. C'est ça, la chevalerie.
+- serment +1 « Ni l'un ni l'autre. C'est le serment. » > Le serment. J'en ai prêté un, à l'association. « Jamais de fermeture éclair. » Je le tiens. Sauf au dos. Personne ne voit le dos.
+r dedans « Des armures vides. » J'ai ôté le casque, dimanche, devant les enfants. Ils ont vu un comptable. Ils ont dit : « Remets-le. » Mais gentiment.
+r armure La cocotte-minute, messire. J'ai percé deux trous sous les bras. Ce n'est pas d'époque. Mais l'époque n'avait pas nos mois de juillet.
+r serment Le serment. J'ai retiré la fermeture éclair du dos. J'ai mis des lacets. Il me faut vingt minutes, et ma femme. Elle a prêté serment aussi.
+v achille Le professeur Parchemin. Je lui écris pour chaque rivet. Il répond toujours. En latin, une fois. J'ai fait traduire. Ça disait : « Laissez-moi tranquille. »
+v jeanrene L'homme à la couronne en carton. Du carton ! Doré à la bombe ! Avec une tringle ! Il fait reculer la reconstitution de quarante ans.
+s achille C'est le professeur. Il me l'a écrit en bas d'une lettre, après « cordialement ». Chez lui, c'est une confidence.
+s jeanrene C'est le faux roi au carton. Je n'aime pas le citer comme source. Mais il le tenait d'un vrai passant.
+f ecorcheurs Vous avez affronté les Écorcheurs. Des routiers ! Ça, c'est d'époque. Enfin quelque chose d'époque dans cette ville. Racontez. Lentement.
+f coup Vous avez frappé quelqu'un. À main nue ? Sans gantelet ? Messire. Le gantelet, c'est la base. Je vous prête le gauche. Le droit, je l'ai perdu dans le bus.
+f deguisement On dit que vous vous déguisez. Bienvenue. Nous sommes quarante, à l'association. Cotisation en septembre. Pas de fermeture éclair.
+f grimpe Vous escaladez les murs. Celui du donjon aussi ? Il est classé. Moi, je ne m'y adosse même pas. Je me tiens à dix centimètres. Par respect.
+f papiers Vous cherchez vos papiers. Moi, j'ai ma carte de l'association. Avec photo. En heaume. On ne me reconnaît pas. C'est le but.
+f theatre Vous avez joué sur scène. En armure ? Devant des gens assis ? Moi, ils passent, ils mangent une glace. Vous avez de la chance.
+g+ Pour moi ? Messire. Est-ce d'époque ? Peu importe. Si. Ça importe. Mais merci. Je le mets dans le classeur. Section « dons royaux ».
+g= Grand merci. Ce n'est pas d'époque, mais c'est d'usage. Je le garde pour la semaine.
+g- Ça, messire, c'est du vingtième. Au mieux. Je ne peux pas être vu avec. Reprenez, je vous prie.
+gm Votre présent est dans le classeur, messire. Section « dons royaux ». C'est la seule pièce de la section. Elle a une page entière.
+t Félonie, messire. Je pèse le mot. C'est un mot d'époque, et vous l'avez mérité.
+p Soit. Je vous rends mon salut. Le poing sur le cœur. Aïe. La plaque de four.
+h couronne_galette Une couronne. En carton. Messire ! Vous aussi ! Vous, qui avez une vraie armure ! Ôtez ça, par pitié. Pensez au classeur.
+h moustache Une moustache postiche. Pas d'époque. Remarquez, la vôtre, dessous, non plus. Rien n'est d'époque, chez vous. C'en est fascinant.
+m soleil Grand soleil. Je cuis. Ne me touchez pas l'épaule, vous vous brûleriez. Une dame y a fait tiédir un biberon, tout à l'heure.
+m pluie Il pleut. Ça tambourine. Je n'entends plus rien. Si vous me parlez, frappez d'abord. Trois coups. Sur le couscoussier du haut.
+z temoin Le Guet vous cherchait. J'ai dit : « Nul n'est passé, sinon un preux. » Ils ont demandé ce qu'était un preux. Je leur ai fait la visite. Une heure.
+z2 Encore le Guet. Je leur ai refait la visite. Avec le premier étage. Ils ont pris l'abonnement. Vous avez le temps de filer.
+c achille Dites au professeur que j'ai vu une armure aux rivets ronds. Sur un homme qui dit venir de l'époque. = « Gauvain a vu une armure aux rivets ronds, sur un homme de l'époque. » > Des rivets ronds. Sur vous, donc. Il m'écrit trois lettres par semaine, et maintenant il m'envoie la pièce à conviction. / Dites-lui que les rivets sont justes. Et que cela m'ennuie beaucoup. < Justes ! Le professeur a dit « justes » ! … Messire. Je vous dois des excuses. Et un nouveau classeur.
+w Vous tenez deux discours, messire. Un chevalier n'a qu'une parole. C'est même tout ce qu'il a, avec les couscoussiers.
+tr Tout le monde sait, pour les chevaux. Dimanche, un père a amené un poney. « Pour le chevalier. » Je suis resté dans le donjon. Tout le jour.
+cf Nul ne sait, pour le cheval. Dimanche est toujours au pré. Vous êtes un preux, messire. Je vous inscris d'office à l'association.
+sr Un secret ? Sous le heaume, messire. Rien n'en sort. Même pas moi, sans aide.
+ni Vous dites que ce n'était pas vous. Parole de chevalier ? … Alors c'est dit. Je n'ai pas d'autre outil.
+av Vous avouez, messire. Voilà qui est d'époque. Enfin. C'est la première chose d'époque que vous faites.
+fl « Vous faites un plus fier chevalier que bien des miens. » > Messire. … Pardon. C'est la visière. Elle s'embue. Ce n'est pas d'époque non plus, de pleurer dedans.
+tq « Vos couscoussiers ont-ils connu la semoule ? » > Trois sur quatre, messire. Le quatrième était neuf. Les trois autres, on les sent. On me suit à l'odeur jusqu'à la gare.
+d Allez en paix, messire. Et surveillez vos rivets. / À vous revoir. Dimanche, si Dieu le veut. Et si le bus passe. / Topette, messire. Ce n'est pas d'époque. Mais c'est d'ici.
+o constant Six ponts en vue, messire Constant ! / Et sans la visière, Gauvain, ça fait combien ?
+o achille Professeur ! Un mot sur les rivets ! J'ai un doute, depuis jeudi. / J'ai répondu mardi, monsieur Cotte. Et jeudi.
+
+@clemence | Clémence Houlette | Clémence | la bergère des pelouses | F
+voix F2+F2+F5 1.00 0.98
+lieux athletis:170 roseraie:160 justices:150
+heures jour
+traits bavard 6 rancune 2 coeur 8 mefiance 3 humour 7
+aime pissenlit bouquet pomme pain
+deteste autoradio canette chips
+bio Bergère municipale. Accompagne Débroussailleuse, une brebis, qui tond les pelouses de la ville. La brebis a une fiche de poste, des congés, et un avis sur le gazon.
+lien marius 5 le jardinier, qui garde ses fanes pour la brebis, et ses salades derrière un grillage
+lien hubert 3 le monsieur qui cherche son chien, lequel joue avec la brebis dans son dos
+lien bertille 4 la dame au chou en laisse, qu'elle salue de très loin, à cause de l'appétit de la brebis
+lien berengere 3 la dame au cochon, une collègue, à sa manière
+1 Attention où vous marchez. Pas pour vous. Pour elle. Elle a commencé ce carré à huit heures, et elle déteste qu'on piétine son travail.
+? Vous êtes des espaces verts ? Non. Du patrimoine, alors. Roi, comédien, ou égaré sur la pelouse ?
+- roi +1 « Roi. J'ai écrit des bergeries, et joué au berger. » > Joué au berger ! Avec des rubans, je parie. Et des moutons lavés. Tenez-la deux minutes, pour voir. … Voilà. Elle vous a déjà mangé un lacet.
+- acteur +1 « Comédien. Un berger de théâtre, sans mouton. » > Sans mouton. C'est reposant. La mienne a un avis sur tout. La hauteur de coupe, la météo, mes fréquentations.
+- perdu +2 « Égaré. La brebis perdue de mon siècle. » > Brebis perdue. Venez là. Mettez-vous à côté d'elle. Elle ne dit rien, mais elle fait de la place. C'est sa façon d'adopter.
+n Clémence Houlette. Bergère municipale. Catégorie C. Elle, c'est Débroussailleuse. Débrou, pour les intimes. Catégorie C aussi.
+r roi Vos bergeries, sire. J'ai lu. Vous étiez berger par plaisir. Moi, c'est par arrêté municipal. On arrive au même pré.
+r acteur Le berger sans mouton. Débrou vous a regardé partir. Longtemps. Elle n'a pas l'habitude qu'on ne lui demande rien.
+r perdu La brebis perdue. Débrou vous a gardé un coin d'herbe. Elle a brouté tout autour. Ça fait un rond. À votre taille.
+b Bonjour. Contournez, s'il vous plaît, elle est en pleine coupe. / Ah, c'est vous. Elle vous a reconnu. Elle a levé la tête. C'est énorme, chez elle. / Bonjour ! Ne lui dites pas qu'elle a oublié un coin. Elle le sait. Elle y revient quand elle veut.
+a Sire ! Tenez la houlette, je vais au café. Si elle part vers les rosiers, dites « non ». Elle n'écoutera pas, mais c'est la procédure. / Mon ami. Elle a fini le rond-point. Seule. En une matinée. Regardez cette finition. Aux ciseaux, on ne fait pas mieux.
+x Vous. Elle vous a tourné le dos. Je fais comme elle. Elle se trompe rarement.
+e Une bergère en ville, vraiment ? > La ville a fait ses comptes. Une tondeuse, c'est de l'essence, du bruit, un agent. Une brebis, c'est de l'herbe, et moi. / Elle tond, elle engraisse le sol, elle amuse les écoles. Et jamais de panne. Elle fait grève, parfois. Ce n'est pas pareil. # Accompagne une brebis qui tond les pelouses de la ville
+e Comment se passe une journée ? > On pointe à huit heures. Elle attaque par les bords. Pause à dix. Elle rumine. Moi aussi, à ma façon. / À midi, elle refuse le trèfle de la veille. À seize heures, elle regarde le bus. C'est son heure. Je ne discute pas les horaires. # Sa brebis pointe à huit heures et regarde passer le bus de seize heures
+e Elle obéit à quelque chose ? > À rien. On m'a donné une houlette et un sifflet. Elle a mangé le cordon du sifflet. / J'ai compris le premier mois : je ne la mène pas, je l'accompagne. Ma fiche de poste dit « conduite du troupeau ». Je n'ai pas fait corriger. # A compris qu'elle suit sa brebis plus qu'elle ne la mène
+e! Elle n'a jamais fait de bêtise ? > … Le massif de la mairie. Les bégonias. Quarante. Un soir. Je parlais à quelqu'un, je me suis retournée : il restait les tiges. / J'ai replanté dans la nuit. Des faux. En plastique. Ça fait deux ans. Le maire les trouve « très résistants ». Je regarde ailleurs. # Sa brebis a mangé les bégonias de la mairie ; elle a replanté des fleurs en plastique. ~ a remplacé par du plastique les bégonias de la mairie, mangés par sa brebis.
+?2 Dites-moi, vous qui avez mené des gens. Un troupeau, on marche devant, ou derrière ?
+- devant +1 « Devant. Un roi montre le chemin. » > Devant. Avec elle, si je marche devant, je me retourne, elle est à la boulangerie. Elle aime l'odeur. Vous aviez des sujets plus dociles.
+- derriere +2 « Derrière. On voit mieux qui s'égare. » > Derrière… Oui. On voit tout. Qui traîne, qui boite, qui a trouvé un trèfle. C'est ma place. Vous êtes un vrai berger, sous la tôle.
+- cote +1 « À côté. En faisant semblant d'avoir choisi la route. » > Semblant d'avoir choisi ! C'est tout mon métier. Hier, on a fini au stade. J'ai dit : « C'était prévu. » Rien n'était prévu.
+r devant Vous marchiez devant, vous. J'ai essayé, ce matin. Je me suis retournée au bout de la rue. Elle était montée dans le bus. Assise.
+r derriere « On voit mieux qui s'égare. » Je marche derrière, maintenant. Hier, c'est moi qui me suis égarée. Elle m'a attendue. Sans commentaire.
+r cote Faire semblant d'avoir choisi. Je l'ai mis dans le rapport du mois. « Itinéraire : concerté. » Le chef a signé.
+v marius Marius me garde ses fanes de carottes. Débrou le sait. Elle accélère à cent mètres du jardin. C'est le seul moment où l'on dirait que je commande.
+v bertille Madame Bertille et son chou en laisse. Brutus. Débrou le regarde comme un dessert. Je serre la corde. On se salue de loin. De très loin.
+s marius C'est Marius, le jardinier. Il me l'a dit en me passant les fanes. Il parle peu, mais ça pousse droit.
+s bertille C'est la dame au chou. Elle me l'a crié de l'autre trottoir. On ne se parle qu'à distance, à cause de Brutus.
+f vol On dit que vous volez. Débrou aussi. Des tulipes, un goûter, une écharpe. Je rembourse sur ma paie. Vous avez quelqu'un qui rembourse, vous ?
+f evasion Vous vous êtes évadé. Elle aussi. Trois fois. Dont une par le tram. Elle est descendue à la Roseraie, toute seule. Comme une habituée.
+f malaise Vous êtes tombé de faim. Regardez-la. Elle ne tombe jamais de faim. Il y a une leçon, là-dedans. Je ne sais pas laquelle.
+f fraude Vous avez pris le tram sans ticket. Elle aussi. Le contrôleur lui a demandé son titre. Elle a mangé le carnet du contrôleur. Il n'a pas su quoi cocher.
+f bavard On dit que vous parlez beaucoup. Elle, jamais. Elle bêle une fois par jour. À seize heures. Pour le bus.
+f chute Vous êtes tombé. Sur l'herbe ? Coupée ras ? C'est elle. Elle vous avait préparé le terrain. Dites merci.
+g+ Pour moi ? Oh. Attendez, elle le renifle. … Elle n'en veut pas. C'est donc bien pour moi. C'est rare. Merci !
+g= Merci. Je le range en hauteur. Tout ce qui est à moins d'un mètre est à elle. C'est la règle.
+g- Non. Si elle le mange, elle est malade. Si elle ne le mange pas, elle boude. Reprenez-le vite, elle arrive.
+gm Votre cadeau est au local, sur l'étagère du haut. Elle le regarde en montant sur le seau. Elle n'y arrive pas. Pour l'instant.
+t Vous m'avez joué un tour de travers. Débrou l'avait senti. Elle avait refusé votre herbe. J'aurais dû l'écouter.
+p Bon. Elle a mangé dans votre main, tout à l'heure. Je suis l'avis du service. C'est pardonné.
+h couronne_fleurs Des fleurs sur la tête ! Enlevez ça. Vite. Elle a vu. Trop tard. Ne bougez pas. Ça ira plus vite si vous ne bougez pas.
+h echarpe Une écharpe. En laine ? Ne lui dites pas d'où ça vient. Elle a une cousine qui a mal tourné.
+m matin Le matin, l'herbe est mouillée. Elle préfère. C'est comme une salade lavée. Elle a ses exigences, et je m'y suis faite.
+m pluie Il pleut. Elle sent le chien mouillé. Un chien, tout à l'heure, a protesté. Il a sa fierté.
+z soin Vous êtes blessé ? Montrez. J'ai la trousse du troupeau. C'est prévu pour les pattes. Mais une jambe, c'est une patte qui a réussi.
+z2 Encore ? Asseyez-vous. Voilà. Le pansement est bleu, c'est celui du troupeau. Si l'on vous demande, vous êtes ma deuxième brebis.
+c marius Dites à Marius qu'on passe jeudi. Qu'il rentre ses salades. Je ne garantis rien. = « La bergère passe jeudi. Rentrez les salades. Rien n'est garanti. » > Jeudi ! Je mets le grillage. Et les fanes sur le muret, pour l'occuper. C'est une négociation. / Dites à Clémence que je sacrifie une laitue. Une seule. Qu'elle le lui explique bien. < Une laitue. Je lui expliquerai. Elle comprendra « toutes ». Elle comprend toujours « toutes ».
+w Vous dites blanc ici et noir là-bas. Débrou est blanche, avec une tache noire. Mais elle, c'est de naissance.
+tr Tout le monde sait, pour les bégonias. Le maire est venu toucher les fleurs. Il a dit : « Ah. » J'ai un entretien lundi. Elle aussi.
+cf Les bégonias tiennent toujours. Le maire les arrose. Vous n'avez rien dit. Débrou vous a laissé le meilleur trèfle. Si. Regardez. Elle s'est poussée.
+sr Un secret ? Dites-le-lui, à elle. Elle rumine tout, et rien ne ressort. Enfin. Rien de reconnaissable.
+ni Ce n'était pas vous. Bon. Elle ne s'écarte pas de vous. C'est mon détecteur. Il a quatre pattes, et il est fiable.
+av Vous avouez. C'est bien. Elle, quand elle a mangé quelque chose, elle regarde le ciel. Vous, au moins, vous regardez en face.
+fl « Vous êtes plus vraie que les bergères de mes poèmes. » > Les vôtres n'avaient pas de fiche de poste, sire. Mais merci. Je le dirai à Débrou. Elle aime qu'on parle d'elle en vers.
+tq « Votre brebis est donc fonctionnaire ? » > Titulaire. Depuis mars. Elle a eu sa visite médicale avant moi. Et de meilleurs résultats.
+d Allez. Et marchez où c'est déjà tondu. / Au revoir ! Si vous voyez une brebis dans un bus, c'est normal. Enfin. C'est la mienne. / Topette, sire. Elle vous salue. Si. Ce mouvement d'oreille. C'est beaucoup.
+o marius Elle approche, Marius ! Elle a vu le grillage. Elle réfléchit. / Mauvais signe, Clémence. Très mauvais signe.
+o bertille Tenez bien Brutus, madame Bertille ! Passez la première ! / Tenez bien votre bête, madame Clémence !
+
+@marius | Marius Binette | Marius | le jardinier aux tomates | H
+voix M4+M4+M1 1.14 0.90
+lieux madeleine:170 justices:160
+heures jour
+traits bavard 5 rancune 3 coeur 8 mefiance 4 humour 6
+aime pain rillettes cafe fromage
+deteste chips conserve_air canette
+bio Retraité. Cultive la parcelle trente et un des jardins ouvriers, et beaucoup trop de tomates. Les distribue de force. Gagne le concours du jardin depuis onze ans.
+lien clemence 5 la bergère, à qui il garde les fanes, derrière un grillage
+lien basile 4 le maraîcher, qui l'accuse de casser le marché en donnant tout
+lien auguste 3 le glaneur, le seul qui accepte ses tomates sans faire de manières
+1 Tenez. Prenez. Si, si. Une tomate. Deux. J'en ai quatre-vingts kilos, et il en vient encore. Je ne dors plus, je cueille.
+? Vous avez de quoi les porter ? Vous êtes roi, comédien, ou vous avez un jardin ?
+- roi +1 « Roi. Et de mon temps, ce fruit rouge n'existait pas. » > Pas de tomates ! De votre temps ! Mon pauvre. Vous mangiez quoi, en août ? Asseyez-vous. Je vous en ouvre une. C'est un moment, dans une vie.
+- acteur +1 « Comédien. On m'en a déjà lancé, des tomates. » > Lancé ! Sur un homme ! Quel gâchis. Les miennes, on ne les lance pas. On les regarde, on dit merci, et on met du sel.
+- perdu +2 « Je n'ai ni jardin, ni maison, ni siècle. » > Ni jardin… Alors prenez le bout du mien. Derrière les haricots. Il y a un carré que je n'arrive pas à faire. Il vous attendait peut-être.
+n Marius Binette. Parcelle trente et un. Trente ans que je l'ai. La cabane est verte, la brouette aussi, et moi, le dimanche soir.
+r roi Vous qui n'aviez pas de tomates. Je n'en reviens pas. J'en ai parlé au jardin. On a fait une minute de silence. Pour votre siècle.
+r acteur On vous en a lancé. J'y repense. Si c'étaient des tomates de supermarché, remarquez, elles ne méritaient pas mieux. Et ça rebondit.
+r perdu Votre carré, derrière les haricots. J'ai bêché. J'ai mis un piquet à votre nom. « René. » Les voisins demandent qui c'est. Je dis : « Un nouveau. »
+b Tenez. Une tomate. Bonjour. / Ah, vous. Ouvrez les mains. Non, plus grand. Voilà. Ne discutez pas. / Bonjour ! Vous tombez bien. Enfin, vous tombez toujours bien. J'en ai toujours trop.
+a Sire ! Votre carré a donné. Trois radis. C'est un début. Je les ai laissés en terre, pour que vous les voyiez. / Mon ami. Venez voir la grosse. Un kilo deux. Je ne la cueille pas. Je lui ai mis un petit chapeau, pour le soleil.
+x Vous. Je ne vous donnerai pas de tomate. Voilà. C'est ce que j'ai de pire.
+e Pourquoi tant de tomates ? > Je ne sais pas ! J'en plante douze pieds. Comme tout le monde. Les autres en ont trois kilos. Moi, quatre-vingts. / J'en donne au facteur, au bus, aux gens qui passent. Une dame a changé de trottoir. Je lui en ai mis dans la boîte aux lettres. # A trop de tomates, et les distribue de force
+e Et ce concours du jardin ? > Premier prix. Onze ans de suite. Le jury vient en juillet, il regarde mes tomates, il dit : « Ah, quand même. » / Les autres me détestent. Poliment. Ils me demandent mon secret. Je dis : « L'amour. » Je n'en sais rien. # Gagne le concours du jardin depuis onze ans
+e Vous y passez vos journées ? > De six heures à la nuit. Je bine, j'arrose, je parle aux haricots. Ma femme dit que le jardin me voit plus qu'elle. / Elle vient le dimanche. Elle s'assoit sur la chaise, elle lit. Je bine autour. C'est notre sortie. # Passe ses journées à sa parcelle, de six heures à la nuit
+e! Vous ignorez vraiment votre secret ? > … Non. C'est le voisin. La parcelle trente-deux. Il arrose mes pieds, la nuit, en cachette. Avec je ne sais quoi dans l'arrosoir. / Il croit que je l'ignore. Je gagne le concours, et je lui laisse des courgettes sur le muret. On ne s'est jamais parlé. Trente ans. # Son voisin de parcelle arrose ses tomates en cachette ; ils ne se sont jamais parlé. ~ doit ses belles tomates à son voisin de jardin, qui les arrose la nuit en secret.
+?2 Sire. Vous qui avez eu des terres. Un jardin, c'est ce qui y pousse, ou ceux à qui on le donne ?
+- donner +2 « Ceux à qui on le donne. Le reste pourrit. » > Le reste pourrit. Voilà. Une tomate qu'on garde, c'est une tomate perdue. Je l'ai dit à ma femme. Elle a dit : « Garde-m'en quand même une. »
+- pousser +1 « Ce qui pousse. Un beau jardin se suffit. » > Se suffit… Le jury dit pareil. Mais le jury repart avec un cageot. Personne ne repart les mains vides. C'est le règlement. Le mien.
+- voisin +1 « Les voisins. Un jardin, c'est d'abord une clôture. » > Une clôture… Le muret. Oui. Trente ans que j'y pose des courgettes. Et qu'elles disparaissent. C'est une conversation, à sa façon.
+r donner « Le reste pourrit. » J'ai donné la grosse. Celle au chapeau. À une petite qui passait. Elle a dit : « C'est une citrouille ? » Je l'ai laissée croire.
+r pousser Le jardin qui se suffit. J'ai essayé de ne rien donner, une journée. J'ai tenu jusqu'à dix heures. Le facteur avait l'air si triste.
+r voisin Le muret, sire. J'y ai posé une tomate, au lieu d'une courgette. Pour changer de sujet. Le lendemain, il y avait un pot de confiture. On progresse.
+v clemence La bergère passe le jeudi. Sa brebis regarde mes salades comme un huissier. Je donne les fanes. C'est un impôt. Je le paie de bon cœur, derrière un grillage.
+v basile Basile vend, moi je donne. Il dit que je casse le marché. Je lui ai offert un cageot pour m'excuser. Il a dit : « Tu vois, tu recommences. »
+s clemence C'est la bergère. Elle me l'a dit par-dessus le grillage. La brebis écoutait. Elle écoute tout, celle-là.
+s basile C'est Basile, le maraîcher. Il me l'a glissé avec la monnaie. Enfin, je ne lui achète rien. Il me l'a glissé tout court.
+f aumone Vous avez tendu la main. Tendez les deux. Voilà. Six tomates. Et ne dites pas merci, ça me soulage.
+f malaise Vous êtes tombé de faim. Avec mes quatre-vingts kilos qui attendent ! Sire. C'est à moi de m'excuser. Je ne vous ai pas trouvé à temps.
+f vol On dit que vous volez. Venez voler chez moi. Parcelle trente et un. Je laisse le portillon ouvert. Prenez tout. Par pitié.
+f facteur Vous avez porté des lettres. Passez par le jardin, en tournée. Le vrai facteur ne passe plus. Il dit que son vélo penche, avec mes cageots.
+f poubelle Vous fouillez les poubelles. Non. Non, non. Pas tant que j'ai des tomates. C'est une question d'honneur. Le mien.
+f cadeau Vous faites des cadeaux. C'est bien. Mais attention. On commence par un, et on finit comme moi, à courir après les gens avec un cageot.
+g+ Pour moi ? On ne me donne jamais rien. On a trop peur que je rende en tomates. Vous avez raison d'avoir peur. Tenez.
+g= Merci. Je le mettrai dans la cabane. Sur l'étagère des graines. C'est la place d'honneur.
+g- Ça ne se plante pas, ça ne se mange pas. Au jardin, on n'en a pas l'usage. Mais prenez quand même une tomate.
+gm Votre cadeau est dans la cabane, sur l'étagère des graines. Ma femme l'a vu. Elle a dit : « Tiens, quelqu'un t'a eu. »
+t Vous m'avez fait un vilain tour. Comme la grêle en juin. On ne s'y attend pas, et ça abîme tout.
+p Bon. Après la grêle, on retaille, et ça repart. Tenez. Une tomate. C'est signé.
+h cabas Un cabas ! Vide ! Vous êtes un envoyé du ciel. Ne bougez pas. Je reviens avec la brouette.
+h bob Un bob. C'est bien, au soleil. J'en ai mis un à la grosse. Elle le porte mieux que vous. Sans vous vexer.
+m soleil Grand soleil. Elles rougissent à vue d'œil. J'en entends certaines. Si. Ça craque. C'est la peau qui se tend.
+m pluie Il pleut. Je n'arrose pas. Lui non plus, cette nuit. Ça nous fait un soir de congé, à tous les deux.
+z manger Tenez. Tomates, sel, pain. Et un œuf dur, de la poule du trente. Asseyez-vous sur le seau retourné. C'est la salle à manger.
+z2 Encore faim ? Mais oui ! Venez. Aujourd'hui, c'est tomates. Hier aussi. Demain, je vous fais la surprise.
+c basile Dites à Basile que je ne casse pas le marché. Que je l'arrose. = « Marius dit qu'il ne casse pas le marché : il l'arrose. » > Il l'arrose ! De tomates gratuites ! À deux kilomètres de ma planche ! … Bon. Elles sont bonnes. C'est ça, le pire. / Dites-lui de m'en porter dix kilos. Je les vendrai. On partagera. Il refusera l'argent. Je le connais. < Partager l'argent ? Pour quoi faire ? Dites-lui que j'en porte vingt. Et que l'argent, il en fasse des radis pour sa planche du bas.
+w Vous dites une chose au jardin et une autre à la rue. Au jardin, on entend tout, sire. Il n'y a que des haies.
+tr Tout le jardin sait, pour le voisin. On m'a retiré le prix. Lui, il a rendu sa parcelle. Le trente-deux est en friche. Mes tomates sont petites.
+cf Le trente-deux arrose toujours. Je pose toujours mes courgettes. Personne ne sait rien. Vous êtes un bon terreau, sire. Ce qu'on y met ne ressort pas.
+sr Un secret ? Je l'enterre au pied des tomates. C'est là que sont les autres. Ça leur réussit.
+ni Ce n'était pas vous. Bon. Je vous crois. Tenez, une tomate. Je ne sais pas faire autrement.
+av Vous avouez. C'est comme arracher une mauvaise herbe. Ça fait un trou, mais c'est propre.
+fl « Votre jardin vaut tous mes vergers de Provence. » > De Provence. Où il fait beau sans effort. Ici, il faut le mériter. Merci, sire. Prenez-en deux.
+tq « Et si je vous rendais une tomate ? » > Rendre ! Malheureux ! Personne n'a jamais fait ça. Je ne saurais pas où la mettre.
+d Allez. Et prenez-en une pour la route. / Au revoir, sire. Les poches aussi. Voilà. Elles sont faites pour ça. / Topette. Si l'on vous demande d'où elles viennent, dites : « Du trente et un. » Pas du trente-deux.
+o basile Tu vends, Basile ? Moi, je donne. / Alors va donner plus loin, Marius.
+o auguste Glanez chez moi, monsieur Auguste. Avant que ça tombe. / Ce n'est plus de la glane, monsieur Marius. C'est de la récolte.

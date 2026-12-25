@@ -28,6 +28,10 @@ var _x0 := 0.0
 var _z0 := 0.0
 var _cote := 320
 var _neuf := []
+## Là où quelque chose couvre la pelouse (la dalle d'un jeu de boule, un plancher de guinguette) : [centre, grand axe,
+## demi-longueur, demi-largeur]. Donné une fois, d'un bloc, par qui pose ces choses (coins.gd) : le fil qui plante ne
+## fait que le lire.
+static var dalles: Array = []
 
 
 func preparer(p_portee: float, p_maille: float) -> void:
@@ -129,6 +133,16 @@ func _verte(x: int, z: int) -> bool:
 	return (o[(v - j * _cote) * (_cote >> 3) + (a >> 3)] >> (a & 7)) & 1 == 1
 
 
+## Vrai si ce point est sous une des dalles : pas de touffe à travers un plancher.
+static func _sous_une_dalle(couvert: Array, x: float, z: float) -> bool:
+	for c in couvert:
+		var r := Vector2(x, z) - (c[0] as Vector2)
+		var axe: Vector2 = c[1]
+		if absf(r.dot(axe)) < float(c[2]) + 0.15 and absf(r.dot(Vector2(-axe.y, axe.x))) < float(c[3]) + 0.15:
+			return true
+	return false
+
+
 static func _hasard(a: int, b: int) -> int:
 	var h := (a * 73856093) ^ (b * 19349663)
 	h = (h ^ (h >> 13)) * 1274126177
@@ -140,6 +154,8 @@ func _planter(oeil: Vector3) -> void:
 	for s in SORTES:
 		sacs.append(PackedFloat32Array())
 	var loin := portee + PAS
+	var couvert := dalles.filter(func(c: Array) -> bool:
+		return (c[0] as Vector2).distance_to(Vector2(oeil.x, oeil.z)) < loin + float(c[2]) + float(c[3]))
 	var x0 := floori((oeil.x - loin) / maille)
 	var z0 := floori((oeil.z - loin) / maille)
 	for i in range(x0, x0 + ceili(2.0 * loin / maille) + 1):
@@ -149,7 +165,7 @@ func _planter(oeil: Vector3) -> void:
 			var z := (j + float((h >> 8) & 255) / 255.0) * maille
 			var d := Vector2(x - oeil.x, z - oeil.z).length()
 			# Serrée près de l'œil, puis une touffe sur deux.
-			if d > loin or (d > portee * 0.55 + 4.0 and (h >> 16) & 1) or not _sur_herbe(x, z):
+			if d > loin or (d > portee * 0.55 + 4.0 and (h >> 16) & 1) or not _sur_herbe(x, z) or _sous_une_dalle(couvert, x, z):
 				continue
 			var sorte := (h >> 17) % 3
 			# Les fleurs des champs poussent par plaques.

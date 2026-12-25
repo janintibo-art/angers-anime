@@ -1,0 +1,415 @@
+# v51 : soixante habitants de plus, surtout là où il n'y avait presque personne. Ici, Mûrs-Érigné : la société de boule
+# de fort (Abel, Germaine, Gustave), le jeune pêcheur aux quatorze cannes, la lavandière du Louet, le peintre de la Roche.
+
+@abel | Abel Lefort | Abel | le vieux monsieur en charentaises | H
+voix M4+M4+M5 1.22 0.82
+poste ici 992.17 7779.49 0.277 0.05
+heures jour
+traits bavard 6 rancune 3 coeur 8 mefiance 3 humour 7
+aime rose rillettes fromage pain
+deteste chips canette gps
+bio Doyen de la société de boule de fort. Quatre-vingt-huit ans, dont soixante-treize en charentaises. Roule lentement, pense de même, gagne souvent.
+lien germaine 5 son adversaire depuis soixante ans, et il s'en porte bien
+lien gustave 8 son coéquipier, qui roule toujours trop court, et qu'il ne changerait pour rien
+lien raymonde 5 la vigneronne, elle fournit la fillette du dimanche
+1 Halte ! Vos pieds. Ici, on ne marche qu'en chaussons. C'est le jeu qui veut ça. Il a cent ans, et pas une rayure.
+? Vous arrivez d'où, ferré comme ça ? D'un château, d'une scène ou d'un fossé ?
+- roi +1 « D'un château. Le mien. On m'en a changé les serrures. » > Un roi sans clés. Asseyez-vous. Ici, on a des rois de la boule. Aucun n'a de château non plus.
+- acteur +1 « D'une scène. Je joue un roi, on me paie en bravos. » > Un comédien. Ça tombe bien. Germaine fait du théâtre chaque fois qu'elle perd. C'est rare, mais c'est long.
+- perdu +2 « D'un fossé, sans doute. Je ne sais plus d'où je viens. » > Alors restez. Ici, personne ne va nulle part. La boule met une minute pour faire vingt mètres.
+n Abel Lefort. Lefort, comme le côté de la boule. Elle penche de là. Moi aussi, depuis ma hanche.
+r roi Vos serrures, sire. J'y ai pensé. Chez nous, la porte du jeu ne ferme pas. On a perdu la clé en soixante-huit. On y a gagné des amis.
+r acteur Le comédien ! J'ai dit à Germaine qu'un vrai acteur était passé. Elle a répondu : « Un de plus. » Elle regardait Gustave.
+r perdu Vous cherchiez d'où vous venez. Moi, je sais d'où je viens : d'à côté. Je n'en suis jamais parti. Ça repose.
+b Vos pieds ! Bien. Entrez. / Tiens, l'armure. Doucement sur le plancher, il est plus vieux que moi. / Bonjour. Vous tombez bien, Gustave va jouer. Ça dure, mais c'est beau.
+a Sire ! Je vous ai trouvé une paire de chaussons. Du quarante-six. Avec vos fers, il faudra pousser. / Mon ami. Asseyez-vous, on roule pour vous. Germaine a promis de ne pas tricher. Elle a souri en le disant.
+x Vous. Dehors. Et essuyez vos pieds en sortant, pour une fois.
+e Qu'a-t-elle donc, votre boule ? > Elle a un côté fort et un côté faible. Comme les gens. Elle part droit, elle hésite, et elle se couche du côté fort. / Il faut lui parler en la lâchant. Pas trop haut. Elle n'aime pas qu'on la presse. # Sa boule a un côté fort, comme lui
+e Pourquoi des chaussons ? > Le jeu est creux comme une gouttière, et lisse comme une joue. Un talon, et il boite pour vingt ans. / Alors on entre en charentaises. Les miennes ont vu trois présidents. De la société. Ceux de la République, j'ai arrêté de compter. # On n'y joue qu'en charentaises
+e Et vous gagnez, à ce train ? > Une partie dure l'après-midi. On roule, on regarde, on commente, on boit un coup. / À la fin, quelqu'un a gagné. On ne sait plus toujours qui. On recommence le lendemain, pour vérifier. # Une partie dure tout l'après-midi
+e! Vous n'avez jamais voulu changer de coéquipier ? > … Gustave roule toujours trop court. Alors, quand personne ne regarde, je pousse sa boule du pied. Un rien. / Il croit qu'elle finit toute seule. Il lui dit merci. Je ne dirai jamais rien. Vous non plus. # Pousse du pied la boule de Gustave, quand personne ne regarde. ~ pousse en douce la boule de Gustave, tous les dimanches.
+?2 Dites voir. Dans la vie, vous êtes plutôt du côté fort, ou du côté faible ?
+- fort +1 « Du côté fort. J'ai été roi de quatre pays. » > Quatre pays. Et vous voilà en fer, à Mûrs-Érigné. Le côté fort, ça finit toujours par se coucher. Bienvenue.
+- faible +2 « Du côté faible. J'ai perdu presque toutes mes guerres. » > Alors vous êtes des nôtres. Gustave a perdu toutes ses parties. C'est l'homme le plus aimé de la société.
+- milieu +1 « Je roule au milieu, et j'attends de voir. » > Au milieu ! Personne ne tient au milieu, sire. Le jeu penche. C'est fait exprès. C'est toute la philosophie.
+r fort Quatre pays ! J'ai raconté ça à la société. On vous a nommé membre d'honneur. Cotisation offerte. Chaussons à vos frais.
+r faible Vos guerres perdues. Je les ai dites à Gustave. Il en a eu les larmes aux yeux. Il veut vous serrer la main. Laissez-vous faire.
+r milieu Votre milieu, j'y ai repensé. J'ai essayé, hier. La boule a tenu droit trois mètres. Trois. On a applaudi.
+v germaine Germaine triche. Avec élégance. Elle tousse quand je lâche. Soixante ans que je sursaute. Je l'épouserais, si elle perdait une fois.
+v gustave Gustave est le plus mauvais joueur du Maine-et-Loire. Et le meilleur homme. On ne peut pas tout avoir. Lui, il n'a que le second.
+s germaine C'est Germaine qui le dit. Elle l'a dit en toussant, donc c'est peut-être faux.
+s gustave C'est Gustave. Chez lui, les nouvelles roulent comme sa boule : lentement, et à côté.
+f grimpe Vous montez aux murs, paraît-il. En fer. Moi, je ne monte plus sur une chaise. Chacun son siècle, sire.
+f peche On vous a vu pêcher au port. Franky dit que vous lancez comme un roi. Pierre dit que c'est gentil pour les rois.
+f slip Le slip de Pierre flotte au mât. Toute la société est allée voir. En chaussons. On a salué. C'est notre drapeau, maintenant.
+f coup Vous avez frappé quelqu'un. Ici, le pire qu'on ait fait, c'est tousser pendant un lancer. Et encore. C'était Germaine.
+f malaise Vous êtes tombé de fatigue. À votre âge. Vous avez quel âge, d'ailleurs ? … Ah. Oui. Alors asseyez-vous.
+f squat Vous logez dans une maison aux planches. On en a une, à la société : le vestiaire. Il y fait bon. Il y a des chaussons.
+g+ Pour moi ? À mon âge, on ne reçoit plus que des factures. Merci, sire. Je le montrerai à la société.
+g= C'est gentil. Je le poserai sur le banc, à côté du tableau des scores. Il verra du pays, lentement.
+g- Ça. Sur le jeu, jamais. Ça roulerait. Ou pire, ça rayerait.
+gm Votre cadeau est sur l'étagère des coupes. Entre celle de cinquante-huit et celle de soixante-trois. Il fait jeune.
+t Vous avez marché sur le jeu avec vos fers, pour ainsi dire. Ça laisse une marque, sire.
+p Allez. Une rayure, ça se cire. J'ai de la cire. On n'en parle plus.
+h bob Un bob de pêcheur. Franky a le même. Mais lui, dessous, il y a Franky.
+h couronne_galette Une couronne en carton. Chez nous, le roi de la galette paie sa tournée. Je dis ça, je ne dis rien.
+m pluie Il mouille. Tant mieux. Le jeu est couvert, et les autres restent chez eux. On roule entre nous.
+m soir Le soir, les boules rentrent dans leur casier. Chacune a son nom. La mienne s'appelle Marguerite. Elle dort bien.
+z boire Tenez. Une fillette d'Anjou. C'est le règlement : qui regarde, boit. Qui boit, commente. Qui commente, reste.
+z2 Encore soif ? C'est que vous commentez bien. Tenez. Germaine dit que je vide la cave. Elle exagère. Elle en a la clé.
+c germaine Dites à Germaine que je l'ai vue tousser. Je ne le lui dirai pas moi-même, elle tousserait. = « Abel vous a vue tousser. » > Moi ? Je tousse, c'est l'âge. Et le plancher, qui fait de la poussière. / Dites-lui que s'il sursaute encore à son âge, c'est qu'il a le cœur solide. Je l'entretiens. < Elle m'entretient le cœur. Soixante ans de toux. … Ne lui répétez pas que ça m'a fait plaisir.
+w Vous m'avez dit blanc, et noir à un autre. Ici, on ne ment qu'en toussant, sire. Et c'est réservé à Germaine.
+tr Toute la société sait, pour mon pied. Gustave ne joue plus. Il dit qu'il n'a jamais rien réussi tout seul. C'est vrai. Mais il l'ignorait.
+cf Gustave a remercié sa boule, dimanche. Comme d'habitude. Vous n'avez rien dit. Vous êtes un homme de jeu, sire.
+sr Un secret ? Roulez-le doucement. Voilà. Il est arrivé. Il ne bougera plus d'ici.
+ni Ce n'était pas vous. Bon. À mon âge, on croit les gens. Ça va plus vite.
+av Vous l'avouez. Bien. Un homme qui avoue, c'est une boule qui se couche du bon côté.
+fl « Vous jouez comme on gouverne : lentement et bien. » > Lentement, oui. Bien, demandez à Germaine. Non. Ne lui demandez pas.
+tq « À ce train, ma statue irait plus vite que votre boule. » > Votre statue n'a pas de côté fort, sire. Elle irait tout droit. Et tout droit, c'est le mur.
+d Topette, sire. Et les pieds, en sortant. / Allez. Revenez dimanche, Gustave joue. On aura le temps de causer. / Au revoir. Fermez doucement, la porte a l'âge du jeu.
+o germaine Tu as toussé, Germaine. / Moi ? C'est le plancher qui grince, Abel. Roule, va.
+o gustave Ne crie pas sur ta boule, Gustave. Elle sait où elle va. / Elle s'approche, Abel ! Regarde ! Elle s'approche toute seule !
+
+@germaine | Germaine Biaise | Germaine | la dame à la boule sous le bras | F
+voix F5+F5+F3 1.10 0.84
+poste ici 989.85 7780.10 2.896 0.05
+heures jour
+traits bavard 7 rancune 6 coeur 6 mefiance 6 humour 9
+aime rose fromage bouquet quernon
+deteste eau conserve_air sifflet_pigeons
+bio Soixante ans de boule de fort, et autant de victoires douteuses. Tousse au bon moment. Dit que c'est le pollen, en toute saison.
+lien abel 5 son adversaire préféré, elle le fait sursauter depuis soixante ans
+lien gustave 6 le seul qu'elle laisse gagner un point, par an, à son anniversaire
+lien domitille 5 l'apicultrice, son miel est souverain contre la toux, donc elle n'en prend pas
+1 Entrez, entrez. En chaussons. … Ne faites pas attention, je tousse. C'est le pollen. Oui, en décembre. Il est tenace.
+? Vous, là. Vous êtes roi, comédien, ou vous cherchez la sortie ?
+- roi +1 « Roi. De Sicile, de Naples, d'Anjou. Entre autres. » > Sicile, Naples… Vous devez savoir tricher, alors. On ne garde pas tout ça en jouant franc. Vous me plaisez.
+- acteur +1 « Comédien. Je fais semblant, c'est mon métier. » > Faire semblant ! Un confrère. Moi, je fais semblant de tousser. Enfin non. Je tousse. Vous voyez, c'est du métier.
+- perdu +2 « Je cherche surtout l'entrée. De mon siècle. » > Votre siècle ? Prenez le nôtre, en attendant. Il a des défauts, mais on y joue à la boule, assis, avec du vin.
+n Germaine Biaise. Avec un i tréma. La boule biaise, et moi aussi. C'est une affaire de famille.
+r roi Sire ! J'ai dit à Abel que vous trichiez sûrement mieux que moi. Il a sursauté. Sans que je tousse. C'est une première.
+r acteur Le comédien. J'ai travaillé ma toux, depuis vous. Je la fais du ventre. Abel a lâché sa boule à l'envers.
+r perdu Votre siècle, vous l'avez retrouvé ? Non ? Tant mieux. Il nous manque un quatrième pour dimanche.
+b Tiens, vous. Les pieds ! Voilà. / Entrez. Ne regardez pas mes boules, je les ai cirées, elles sont timides. / Bonjour, l'armure. Vous arrivez pour mon lancer. Retenez votre souffle. Moi, je ne promets rien.
+a Sire ! Mettez-vous derrière Abel. Si vous éternuez au bon moment, je vous paie un verre. / Mon roi. Venez. Aujourd'hui, je joue honnêtement. Je voulais un témoin. Personne ne me croira.
+x Vous. Je ne tousse même pas pour vous. Vous ne valez pas le pollen.
+e Vous trichez vraiment ? > Tricher. Tout de suite. Je tousse. Je fais tomber mon mouchoir. J'éternue. Une fois, j'ai eu un malaise. Très beau. Abel a perdu la partie. / Rien n'est interdit dans le règlement. Je l'ai relu. C'est moi qui l'ai tapé. # Tousse au moment où l'autre lâche sa boule
+e Et Abel ne dit rien ? > Abel sursaute, grogne, et revient le lendemain. Soixante ans. S'il voulait que j'arrête, il mettrait du coton. / Il n'a jamais mis de coton. Je vous laisse conclure. Moi, j'ai conclu en soixante-quatre. # Abel pourrait se boucher les oreilles. Il ne l'a jamais fait.
+e D'où vient ce jeu ? > Des mariniers de Loire, à ce qu'on dit. Ils jouaient à fond de cale, avec des boules qui ne roulaient pas droit. Comme le bateau. / Ici, on a gardé le creux, les boules, et le vin. On a seulement retiré le bateau. # Le jeu viendrait des mariniers de Loire
+e! Pourquoi n'avoir jamais épousé Abel ? > … Il me l'a demandé. En soixante-quatre. En plein lancer. J'ai toussé. Par réflexe. Il a cru que c'était non. / Je n'ai jamais osé lui dire que c'était le pollen. Le vrai, cette fois. Le seul vrai de ma vie. # A toussé le jour où Abel l'a demandée en mariage. C'était un vrai rhume. ~ a toussé quand Abel l'a demandée en mariage, et il a cru que c'était non.
+?2 Entre nous. Gagner en trichant, ou perdre proprement ?
+- tricher +2 « Gagner. La manière, on l'oublie. La couronne reste. » > Voilà un roi. Abel dit que la manière compte. Abel a quatre coupes. J'en ai trente et une.
+- perdre +1 « Perdre proprement. J'ai de l'entraînement. » > De l'entraînement. Vous êtes drôle. Triste, mais drôle. Venez, je vous apprends à tousser.
+- nul +1 « Faire match nul, et boire ensemble. » > Match nul ! Ça n'existe pas, à la boule. Mais boire ensemble, oui. On peut commencer par la fin.
+r tricher Sire ! « La couronne reste. » Je l'ai fait graver sous ma boule. Abel veut la faire contrôler. Qu'il essaie. Elle est cirée.
+r perdre Vous qui perdez proprement. J'ai essayé, mardi. J'ai tenu deux lancers. Puis j'ai toussé. On ne se refait pas à mon âge.
+r nul Votre match nul. On a bu ensemble, Abel et moi, sans jouer. Trois heures. Personne n'a gagné. C'était très bien.
+v abel Abel. Quatre-vingt-huit ans, et il sursaute comme à vingt. C'est ce qui me plaît chez lui. Le cœur répond toujours.
+v gustave Gustave ne gagne jamais. Alors une fois l'an, pour sa fête, je rate exprès. Il le sait. Il fait celui qui ne sait pas. C'est un monsieur.
+s abel C'est Abel. Il me l'a dit lentement. Chez lui, c'est signe que c'est vrai. Le faux, il n'a plus le temps.
+s gustave C'est Gustave. Il était si content de savoir une chose avant moi qu'il me l'a dite trois fois.
+f slip Le slip au mât ! J'y suis allée. Des pois rouges. Brodé main. Sa mère cousait bien. Abel a ôté sa casquette. Moi, j'ai toussé. D'émotion.
+f fraude Vous êtes monté sans payer dans le tram. Et alors ? Moi, je voyage avec le ticket de mon défunt mari depuis vingt-deux ans.
+f vol On dit que vous avez pris quelque chose. Si c'est bien fait, ce n'est pas du vol. C'est de l'adresse. Demandez à mes trente et une coupes.
+f impot Vous levez l'impôt dans la rue ? Sans reçu ? Sire, vous êtes un artiste. Abel, lui, déclare même ses pourboires.
+f theatre Vous avez joué au Grand Théâtre. Moi aussi, je joue. Tous les dimanches. Un seul rôle : la dame qui tousse. On me réclame.
+g+ Oh ! Pour moi ! Abel ! Regarde ! Un roi m'offre des choses ! … Il sursaute. Parfait. Merci, sire, deux fois.
+g= Merci. Je le mettrai dans mon casier. Avec ma boule de secours. Celle qui n'existe pas, officiellement.
+g- Ça, je le donnerai à Abel. Il croira que c'est gentil.
+gm Votre cadeau, je l'ai posé bien en vue. Abel le regarde en lâchant. Il rate. Merci encore.
+t Vous m'avez fait un coup, sire. Et sans tousser. C'est déloyal. Moi, au moins, je préviens.
+p Bon. Je passe l'éponge. Je la passe du côté fort, remarquez. Vous me devez un lancer.
+h barbe Une fausse barbe ! Montrez. L'élastique se voit. Il faut tousser en la mettant, ça détourne l'œil. Je vous apprendrai.
+h lunettes Des lunettes noires. Vous cachez votre jeu. Vous progressez, sire.
+m pluie La pluie. Mon pollen préféré. Ne cherchez pas, c'est médical.
+m soleil Du soleil. Les jeunes vont au fleuve. Les vieux vont au jeu. Et moi, je vais gagner.
+z boire Buvez. C'est le vin d'Abel. Il croit qu'il lui en reste six bouteilles. Il lui en reste quatre.
+z2 Tenez. Il lui en reste trois. Ne dites rien. Je tousserai quand il comptera.
+c abel Dites à Abel que dimanche, je jouerai sans tousser. Regardez bien sa tête. = « Germaine jouera sans tousser, dimanche. » > Sans tousser ? Elle est malade ? … Non. C'est pire. Elle prépare quelque chose. / Dites-lui que je viendrai quand même. Avec du coton. Non. Sans coton. Dites sans coton. < Sans coton. Il a dit sans coton. … Soixante ans, sire. Et il vient sans coton.
+w Vous dites une chose ici et une autre là. C'est de la triche, sire. Et mal faite. Venez me voir avant, la prochaine fois.
+tr Tout le monde sait, pour soixante-quatre. Abel me regarde autrement. Il attend que je dise quelque chose. Je tousse. Je ne sais faire que ça.
+cf Abel ne sait toujours rien, pour soixante-quatre. Vous avez tenu votre langue. Moi qui ne tiens même pas ma toux.
+sr Un secret ? Donnez. Je le rangerai avec les miens. Ils sont nombreux, ils lui feront bon accueil.
+ni Ce n'était pas vous. Vous le dites sans tousser. Ça compte, chez moi.
+av Vous avouez ! Quelle drôle d'idée. Mais c'est élégant. Je n'ai jamais essayé.
+fl « Vous trichez avec une grâce de reine. » > De reine ! Abel ! Tu entends ? … Il fait le sourd. Il a très bien entendu.
+tq « Votre toux mériterait un prix. » > Elle en a trente et un, sire. Ils sont dans la vitrine. Avec mon nom.
+d Topette ! Et couvrez-vous, vous allez prendre mon rhume. / Allez, sire. Et si l'on vous demande, je n'ai pas toussé. / Au revoir. Dimanche, mettez-vous derrière Abel. On s'entendra sur le signal.
+o abel Abel, tu comptes tes bouteilles ? / Six, Germaine. Enfin… cinq. Tiens. Quatre.
+o gustave Gustave, c'est quand, ta fête ? / En mars, Germaine. Tu vas encore rater exprès, ce jour-là ?
+
+@gustave | Gustave Lemaître | Gustave | le monsieur qui remercie sa boule | H
+voix M1+M1+M5 1.16 0.92
+poste ici 993.34 7781.40 1.847 0.07
+heures jour
+traits bavard 5 rancune 0 coeur 10 mefiance 1 humour 6
+aime pain pomme croissant_beurre limonade
+deteste epee katana guignolet
+bio N'a jamais gagné une partie de boule de fort, en soixante ans. Porte le nom du but, qu'il n'atteint pas. Remercie sa boule, à chaque fois, pour l'effort.
+lien abel 8 son coéquipier, qui ne lui a jamais fait un reproche
+lien germaine 5 elle gagne toujours, et il trouve ça très bien fait
+lien jeanloup 4 le garde champêtre, le seul à perdre plus souvent que lui, mais aux cartes
+1 Bonjour ! Vous venez me voir jouer ? C'est gentil. Mettez-vous loin du but. Ma boule n'y va jamais, vous serez tranquille.
+? Dites-moi. Vous avez l'air de quelqu'un qui a beaucoup perdu. Roi, acteur, ou égaré ?
+- roi +2 « Roi. J'ai perdu Naples, la Lorraine et deux fils. » > Oh. Sire. Moi, je n'ai perdu que des parties. Asseyez-vous. On va perdre ensemble, ce sera moins lourd.
+- acteur +1 « Acteur. Je joue un roi qui perd. On pleure beaucoup. » > Un roi qui perd ! C'est mon rôle. Je le tiens depuis soixante ans, sans costume. Vous avez de la chance, pour le costume.
+- perdu +1 « Égaré. J'ai perdu jusqu'à mon siècle. » > Votre siècle ! Moi, c'est mes lunettes. Elles sont sur mon front, on me l'a dit. Mais je ne veux pas vexer.
+n Gustave Lemaître. Le maître, c'est la petite boule, le but. Je porte son nom. C'est ce que j'en ai de plus près.
+r roi Sire, j'ai pensé à vos fils. J'ai roulé une boule pour chacun. Elles sont allées à côté. Mais elles sont allées ensemble.
+r acteur Votre roi qui perd ! Je suis allé voir une pièce, depuis. Le roi perdait aussi. J'ai applaudi debout. On m'a fait rasseoir.
+r perdu Vos lunettes, sire ? Non, pardon. Votre siècle. Les lunettes, c'était moi. Elles étaient sur mon front. On avait raison.
+b Bonjour ! Vous arrivez bien, je viens de rater. C'était très beau. / Sire ! Regardez. Elle est partie droit. Elle va tourner. Voilà. Elle a tourné. Merci, ma grande. / Ah, vous ! Ne bougez pas. Je joue. Ça ne changera rien, mais ne bougez pas.
+a Mon ami le roi ! Venez. J'ai parlé de vous à ma boule. Elle a fait un mètre de plus. / Sire ! Abel dit que vous portez chance. J'ai roulé à deux doigts du maître. Deux doigts. Larges, mais deux.
+x Oh. C'est vous. Je… je vais regarder ma boule. Elle, au moins, elle fait de son mieux.
+e Vous n'avez vraiment jamais gagné ? > Jamais. Soixante ans. Deux mille parties, à peu près. J'ai le carnet. Tout est noté, d'une belle écriture. / Abel dit qu'un jour, par erreur, ça viendra. J'attends l'erreur. Je la soigne. # N'a jamais gagné une partie en soixante ans
+e Pourquoi remercier votre boule ? > Elle fait ce qu'elle peut. Elle a un côté fort, et elle le suit. On ne reproche pas à quelqu'un de suivre sa pente. / Et depuis quelque temps, elle finit mieux. Toute seule. Sur la fin. Je ne sais pas ce qu'elle a. La reconnaissance, peut-être. # Dit merci à sa boule après chaque lancer
+e Et vous ne vous lassez pas ? > De quoi ? J'ai un banc, des amis, un jeu couvert. Germaine me laisse un point, pour ma fête. Elle croit que je ne vois rien. / Je vois tout. Je vois même qu'Abel a la hanche qui tire, le dimanche, vers ma boule. Je dis merci à la boule. C'est plus simple. # Sait très bien pourquoi sa boule finit mieux
+e! Vous savez donc, pour le pied d'Abel ? > … Depuis le premier jour. Il pousse, je remercie la boule, il est content, je suis content. Soixante ans de bonheur. / Ne lui dites jamais que je sais. Ça lui ôterait son plaisir. Et puis il pousserait moins bien. # Sait depuis toujours qu'Abel pousse sa boule. Ne dit rien, pour lui laisser ce plaisir. ~ sait très bien qu'Abel pousse sa boule du pied, et le laisse faire.
+?2 Sire, une question de perdant. Qu'est-ce qui console le mieux ?
+- amis +2 « Ceux qui restent à table quand on a perdu. » > Voilà. Vous savez. Abel reste. Germaine reste. Moi, je paie la tournée, et je suis l'homme le plus riche du jeu.
+- peinture +1 « Peindre. J'ai peint, après chaque défaite. » > Peindre ! Moi, je note. Dans mon carnet. « Perdu, beau temps. » « Perdu, Germaine a toussé. » C'est mon tableau à moi.
+- oubli +1 « Oublier. Et recommencer, comme si de rien n'était. » > Oublier, je sais faire. J'oublie le score dès la troisième boule. C'est pour ça que je reviens. Je crois toujours qu'on en est à zéro.
+r amis Vos amis qui restent à table. J'ai compté les miens, dimanche. Deux. Plus vous, si vous voulez bien. Trois, c'est une table.
+r peinture Vous peignez vos défaites, sire. J'ai dessiné la mienne de mardi. Une boule, loin d'une autre. C'est ressemblant. Abel l'a affichée.
+r oubli « Comme si de rien n'était. » Je l'ai dit en lâchant. Ma boule a fait pareil : comme si de rien n'était. Elle est allée à côté.
+v abel Abel est le meilleur des hommes. Il ne m'a jamais rien reproché. Et il a la hanche qui tire du bon côté. Je n'en dirai pas plus.
+v germaine Germaine triche si bien que c'est un honneur. On vient de loin pour être battu par elle. Moi, je viens d'à côté. J'ai de la chance.
+s abel C'est Abel. Il ne ment pas. Il pousse un peu les choses, parfois. Mais il ne ment pas.
+s germaine C'est Germaine. Elle me l'a dit sans tousser. Alors je l'ai crue. J'aurais peut-être dû attendre la toux.
+f peche Vous pêchez ! J'ai pêché, jeune. Je n'ai rien pris non plus. Mais je n'avais pas de boule à remercier. C'était plus dur.
+f slip Pierre a retrouvé son slip. Grâce à vous. Vous voyez, sire : vous, quand vous cherchez, vous trouvez. Vous n'êtes pas un vrai perdant. Ne le prenez pas mal.
+f aumone Vous tendez la main dans la rue. Il n'y a pas de honte. J'ai tendu la mienne à Abel, en soixante-deux. Il l'a serrée. Elle l'est toujours.
+f chute Vous êtes tombé de haut. Moi, je ne tombe que de mon banc, quand Germaine gagne. De joie. Elle joue si bien.
+f evasion Vous avez faussé compagnie au Guet. Jean-Loup, notre garde champêtre, en rêve. Qu'on lui échappe. Personne ne s'en donne la peine.
+g+ Pour moi ? Mais je n'ai rien gagné ! … Ah. C'est pour ça. Merci, sire. C'est ma première coupe, en quelque sorte.
+g= Merci. Je le montrerai à ma boule. Elle aime voir des choses. Elle est beaucoup dans son casier.
+g- Oh. Une lame. Rangez ça, sire. Si je la tenais, je trouverais le moyen de perdre contre elle.
+gm Votre cadeau est noté dans mon carnet. À la page de droite. C'est la première fois que j'écris à la page de droite.
+t Vous m'avez fait de la peine, sire. Ce n'est pas grave. J'ai l'habitude de perdre. Mais d'habitude, on me prévient.
+p C'est oublié. Vous voyez, je vous l'avais dit : oublier, je sais faire.
+h nez_rouge Un nez rouge. Vous faites rire, alors. Moi aussi, mais sans le nez. Les gens sont gentils.
+h couronne_fleurs Des fleurs sur la tête. Vous avez gagné quelque chose ? Non ? Alors c'est encore plus beau.
+m matin Le matin, je cire ma boule. Elle n'ira pas plus droit. Mais elle sera polie. Dans les deux sens.
+m pluie Il pleut. Abel dit « il mouille ». Germaine dit « mon pollen ». Moi, je dis merci. On est à l'abri, et ensemble.
+z manger Tenez. Un bout de pain et du fromage. C'est mon goûter de perdant. Il est bon quand même. Le fromage ne regarde pas le score.
+z2 Encore faim ? Prenez. J'en apporte toujours pour deux. On ne sait jamais qui perd avec moi.
+c abel Dites à Abel que ma boule a encore mieux fini, hier. Toute seule. Regardez-le bien. = « La boule de Gustave a mieux fini, hier. Toute seule. » > Toute seule. Oui. C'est… c'est le plancher. Il a de la pente, par là. / Dites-lui qu'elle progresse. Qu'il continue. Que c'est le travail qui paie. < Le travail. Oui. Le sien. … Merci, sire. Ne cherchez pas à comprendre. Je suis heureux.
+w Vous m'avez dit une chose, et une autre à Abel. Je ne suis pas fâché. Mais je l'ai noté dans le carnet. Page de gauche.
+tr Abel sait que je sais. Il ne pousse plus. Ma boule s'arrête où elle s'arrête, maintenant. C'est-à-dire tôt. Il regarde ses chaussons.
+cf Abel pousse toujours ma boule. Il ne sait pas que je sais. Grâce à vous, on est deux à être contents en cachette.
+sr Un secret ? Je le garde. Je perds tout, sire, sauf ça. Les secrets, je ne sais pas comment on les perd.
+ni Ce n'était pas vous. Je vous crois. Je crois tout le monde. C'est reposant, vous devriez essayer.
+av Vous l'avouez. C'est comme perdre, sire. Ça fait mal une minute. Et après, on est entre amis.
+fl « Vous êtes le plus beau perdant que j'aie connu. » > Le plus beau ! Abel ! Germaine ! Un roi l'a dit ! … C'est noté. Page de droite.
+tq « Même ma statue gagnerait contre vous. » > Oh, sûrement. Dites-lui de venir, sire. On manque d'un quatrième. Elle aura des chaussons ?
+d Au revoir, sire ! Revenez me voir perdre, ça me porte bonheur. / Topette ! Je retourne à ma boule. Elle m'attend. Elle ne sait faire que ça. / Allez. Et merci d'avoir regardé. On perd mieux devant du monde.
+o abel Tu as vu, Abel ? Deux doigts du maître ! / Deux doigts, Gustave. Bientôt un.
+o germaine Germaine, tu as raté exprès ? / Moi ? C'est le pollen, Gustave. Bon anniversaire.
+
+@jordan | Jordan Leurre | Jordan | le jeune pêcheur aux quatorze cannes | H
+voix M2+M2+M1 0.90 1.10
+lieux fontenelle:150 louet:170 erigne:150
+heures jour
+traits bavard 8 rancune 3 coeur 6 mefiance 4 humour 5
+aime canette chips gps sandwich
+deteste ablette botte pissenlit
+bio Pêche avec quatorze cannes, un sonar, une épuisette en carbone et une caméra sur le front. N'a encore rien pris. Admire Franky et Pierre, de loin, sans le dire.
+lien franky 5 le pêcheur du port, il le regarde faire, et il prend des notes
+lien pierre 4 l'autre pêcheur du port, il lui a demandé un conseil, il a eu un sandwich
+lien huguette -3 la dame aux oiseaux, elle siffle chaque fois qu'il lance
+1 Attention au fil ! C'est de la tresse huit brins. Quarante euros la bobine. Vous êtes dessus. Voilà. Merci.
+? Vous faites quoi, comme pêche, vous ? Au leurre ? Au posé ? À la couronne ?
+- roi +1 « À la couronne. On appâte avec un royaume. » > Un royaume en appât ! C'est du gros montage, ça. Il vous faut une canne lourde. J'en ai une. J'en ai quatorze.
+- acteur +1 « Je joue les pêcheurs de perles. Sur scène. » > Sur scène ? Il y a du fond ? Parce que sans sonar, vous ne saurez jamais. J'ai un sonar. Il ne trouve rien non plus.
+- perdu +2 « Je pêche mon chemin. Ça ne mord pas. » > Ah. Comme moi. Trois ans que ça ne mord pas. Mais j'ai tout le matériel. Asseyez-vous, on n'attrapera rien à deux.
+n Jordan Leurre. Pêcheur de carnassiers. Quatorze cannes, deux moulinets par canne, une chaîne de vidéos. Onze abonnés. Dont ma mère, deux fois.
+r roi Votre royaume en appât, sire. J'en ai fait une vidéo. « Pêcher comme un roi. » Douze vues. C'est mon record.
+r acteur Vos pêcheurs de perles ! J'ai regardé. Il n'y a pas d'eau, sur scène. C'est pour ça. Sans eau, moi aussi je serais bon.
+r perdu Votre chemin, il a mordu ? Non ? Le mien non plus. J'ai changé de leurre. Onze fois. C'est peut-être le poisson qui n'a pas le niveau.
+b Chut ! Non, parlez, de toute façon ça ne mord pas. / Salut. Ne touchez pas la noire, c'est la prototype. Ni la rouge. Ni les autres. / Ah, c'est vous. Vous filmez ? Non ? Dommage, pour une fois que j'ai de la visite.
+a Sire ! Tenez, la numéro neuf. Je vous la prête. Elle n'a jamais servi. Enfin si. Mais elle n'a jamais pris. / Mon abonné préféré ! Vous n'êtes pas abonné ? Ce n'est pas grave. Vous êtes là, c'est mieux.
+x Vous. Reculez. Vous faites de l'ombre au sonar.
+e Quatorze cannes, pourquoi tant ? > Une par poisson. Brochet, sandre, perche, silure. Et dix de secours. Si une casse, j'en ai une. Si dix cassent, j'en ai une aussi. / Elles n'ont jamais cassé. Pour casser, il faudrait que ça tire. # Possède quatorze cannes, toutes neuves
+e Et ceux du port, ils pêchent comment ? > Franky et Pierre ? Avec rien. Un bouchon, un ver, un pliant. C'est de la pêche de musée. / Et ils sortent du poisson. Tous les jours. J'ai filmé. J'ai regardé image par image. Je ne comprends pas. # Étudie Franky et Pierre image par image
+e Qu'avez-vous pris de plus gros ? > Un sac de courses. Bien ferré, attention. Gros combat. Deux minutes dix. J'ai la vidéo. / Dedans, il y avait une boîte de sardines. Fermée. Techniquement, c'est du poisson. Je l'ai compté. # Sa plus belle prise : un sac avec une boîte de sardines
+e! Vous admirez donc ces deux-là ? > … Ne le dites pas. La nuit, je regarde mes vidéos d'eux. Le geste de Franky. Le silence de Pierre. C'est parfait. / J'ai acheté un pliant. Le même. Je n'ose pas le déplier devant eux. Il est dans le coffre. # Rêve de s'asseoir à côté de Franky et Pierre. A acheté le même pliant. ~ a acheté le même pliant que Franky et Pierre, et n'ose pas le déplier.
+?2 Question technique. Pour prendre du poisson, il faut du matériel, ou du temps ?
+- materiel +1 « Du matériel. On ne prend pas Naples avec une fourche. » > Voilà ! Merci ! Je le savais. J'ai commandé une quinzième canne. Elle détecte la lune. Je ne sais pas pourquoi.
+- temps +2 « Du temps. Le poisson a tout le sien. Prenez le vôtre. » > Du temps… Franky dit pareil. « Assieds-toi, gamin. » Je croyais qu'il se moquait. Il se moquait. Mais il avait raison.
+- chance +1 « De la chance. Et un pigeon qui la porte. » > Un pigeon ? En appât ? Non ? En conseiller. Ah. Moi, j'ai un sonar. Il conseille mal, mais il clignote.
+r materiel La quinzième canne est arrivée, sire. Elle détecte bien la lune. La lune est là-haut. Ça, au moins, c'est vérifié.
+r temps J'ai pris mon temps, comme vous disiez. Une heure, sans rien toucher. J'ai vu un martin-pêcheur. Il a pris un poisson. Devant moi. Sans matériel.
+r chance Votre pigeon porte-chance. J'ai essayé avec une mouette. Elle a mangé mes appâts. Tous. Mais elle est revenue. C'est de la fidélité.
+v franky Franky. Il parle tout le temps, il mange, il rit, il ne regarde même pas son bouchon. Et ça mord. C'est un génie. Il ne faut pas qu'il le sache.
+v pierre Pierre ne dit rien. Il sait où est le poisson. Je lui ai demandé comment. Il m'a tendu un sandwich. Je cherche encore le sens.
+s franky C'est Franky. Il le criait à Pierre, qui est à un mètre. Je l'ai sur la vidéo.
+s pierre C'est Pierre. Enfin, il a hoché la tête. Chez lui, ça vaut une conférence.
+f peche On m'a dit que vous aviez pris du poisson. Avec la canne de Franky. Une canne en bois. Sire, vous me faites très mal. Racontez-moi tout.
+f slip Vous avez sorti le silure au slip. Le silure du port ! Je le traque depuis trois ans. Au sonar. Et vous, avec un bouchon. Je vais m'asseoir.
+f jumelles On dit que vous observez les gens de loin. Moi aussi. Enfin, deux seulement. Et c'est pour la science.
+f poubelle Vous fouillez les poubelles ? J'y ai trouvé un moulinet, une fois. Presque neuf. Il marche mieux que les miens. Ça m'a vexé.
+f cadeau Vous faites des cadeaux, paraît-il. Si vous avez un poisson en trop, sire… Juste pour la photo. Je le relâche. Je dirai que c'est moi.
+g+ Sérieux ? Pour moi ? Attendez, je filme. Refaites le geste. Voilà. « Un roi me sponsorise. » Ça va faire quinze vues.
+g= Merci. Je le range dans la boîte numéro six. Celle des choses qui ne servent pas encore.
+g- Un poisson ? Pris par un autre ? Sire. C'est cruel. Reprenez-le. Non, laissez. Je le regarderai.
+gm Votre cadeau est dans la vidéo de mardi. À la fin. C'est la seule partie où il se passe quelque chose.
+t Vous m'avez fait une vacherie, sire. Devant la caméra. C'est en ligne. Onze personnes l'ont vue. Dont ma mère. Deux fois.
+p Bon. J'ai coupé au montage. On repart de zéro. Zéro poisson, zéro rancune.
+h bob Vous avez le bob de Franky ! Il vous l'a donné ? À vous ? … Non, non. Je suis content pour vous. Très.
+h casquette Une casquette. Il vous faudrait la caméra dessus. Je vous montre. Non, ça, c'est la lampe. Attendez.
+m matin Le matin, c'est le coup du matin. Tous les pros le disent. Je suis là à cinq heures. Le poisson, lui, fait la grasse matinée.
+m pluie Il pleut. Normalement, ça mord. C'est écrit partout. Le poisson d'ici ne lit pas.
+z cache Le Guet vous cherche ? Planquez-vous derrière mes housses. Quatorze cannes, ça fait un mur. Personne ne regarde jamais derrière.
+z2 Encore ? Allez, derrière les housses. Prenez la glacière comme siège. Elle est vide, de toute façon.
+c franky Vous pourriez demander à Franky ce qu'il met comme appât ? Sans dire que c'est moi. Dites que c'est pour un ami. = « Un ami voudrait savoir ce que vous mettez comme appât. » > Un ami avec quatorze cannes et une caméra sur le front ? Dites-lui : du pain. / Et dites-lui aussi qu'il y a un pliant de libre. S'il enlève la caméra. < Du pain. Du PAIN. Et… un pliant ? Il a dit un pliant ? … Sire, je vais chercher le mien dans le coffre.
+w Vous m'avez dit un truc, et le contraire à un autre. Je l'ai sur la vidéo, sire. Les deux fois.
+tr Franky sait, pour le pliant. Il m'a crié « Alors, on se déplie ? » devant tout le port. J'ai lancé. J'ai accroché un arbre. Tout est filmé.
+cf Personne ne sait, pour le pliant. Vous n'avez rien dit. Vous êtes un pote, sire. Je vous mets dans les remerciements.
+sr Un secret ? Attendez, je coupe la caméra. Voilà. Non, ça, c'était la lampe. Voilà. Dites.
+ni Ce n'était pas vous. OK. Je vérifierai sur les images. Mais OK.
+av Vous avouez. Respect. Moi, je n'ai jamais avoué pour le sac de sardines. Enfin, si. À vous.
+fl « Avec un tel matériel, le poisson devrait venir saluer. » > C'est ce que je dis ! Il devrait. Par politesse. Merci, sire.
+tq « Vos cannes ont pris quoi, à elles quatorze ? » > Un sac, un arbre, et une fois ma casquette. Mais avec une technique irréprochable.
+d Salut, sire. Attention au fil en partant. Et à l'autre. Et à celui-là. / À plus. Si vous croisez Franky, vous ne m'avez pas vu. / Ciao. Abonnez-vous. Ah non, c'est vrai. Vous n'avez pas de téléphone. Venez, alors.
+o franky Monsieur Franky ! J'ai changé de leurre ! Ça va venir ! / C'est le douzième, gamin. Essaie le pain.
+o pierre Monsieur Pierre, vous pêchez à quelle profondeur ? / … Tiens. Un sandwich.
+
+@blanche | Blanche Battoir | Blanche | la dame au lavoir | F
+voix F3+F3+F5 1.08 0.88
+lieux louet:160 fontenelle:150 erigne:150
+heures jour
+traits bavard 8 rancune 4 coeur 7 mefiance 3 humour 7
+aime echarpe bouquet pain cafe
+deteste slip botte canette
+bio Lave son linge au Louet, à genoux, au battoir. Possède une machine, qui tourne à vide pour faire du bruit. Dit que la rivière, au moins, répond.
+lien raymonde 6 la vigneronne, elle lui confie ses torchons de vendange
+lien gwenn 5 la batelière, elle ralentit en passant, pour ne pas mouiller le linge
+lien pierre 3 le pêcheur, dont le slip a traversé son lavoir, et elle l'a reconnu
+lien leon 5 le danseur de la guinguette, dont elle repasse la chemise de bal chaque semaine, sans vouloir un sou
+lien mirabelle 4 la dame aux nains, dont elle lave les petits bonnets rouges, sans poser de questions
+1 Ne marchez pas là, c'est mes draps. Ils sèchent. Si. Sur l'herbe. C'est comme ça qu'ils sentent le dimanche.
+? Vous, avec tout ce fer. Qui vous le frotte ? Vous êtes roi, comédien, ou sans famille ?
+- roi +1 « Roi. On me frottait. J'avais des gens pour ça. » > Des gens. Et où sont-ils ? Partis. Voilà. Le linge, on finit toujours par le laver soi-même. Approchez, vous avez du vert-de-gris.
+- acteur +1 « Comédien. Le costume est loué, je n'y touche pas. » > Loué ! Et vous le rendez dans cet état ? Donnez-moi ce coude. Non, pas vous. Le coude seulement.
+- perdu +2 « Sans famille, depuis cinq siècles. » > Cinq siècles sans une lessive. Mon pauvre. Asseyez-vous sur la pierre. On va commencer par les genoux.
+n Blanche Battoir. Lavandière. La dernière du Louet. Les autres ont pris des machines. Elles s'ennuient, je les vois au marché.
+r roi Vos gens qui frottaient. Je leur aurais appris. On ne frotte pas le fer comme le lin. Ils vous ont rayé l'épaule. Je l'ai vu tout de suite.
+r acteur Le costume loué. J'y ai repensé. Dites au loueur que je lui fais un prix. Le battoir est compris.
+r perdu Cinq siècles, vous disiez. J'ai mis un drap de côté. Du bon. Pour quand vous aurez un lit.
+b Attention aux draps ! Voilà. Bonjour. / Tiens, l'armure. Vous avez encore traîné où ? Montrez les coudes. / Bonjour. L'eau est bonne. Froide, mais bonne. Comme les gens d'ici.
+a Mon roi ! Venez là, que je vous passe un coup. Vous brillez du côté gauche, pas du droit. Ça ne fait pas sérieux. / Sire. J'ai repassé votre mouchoir. Vous n'en avez pas ? Alors j'ai repassé le mien. Tenez.
+x Passez au large. Vous salissez mon eau rien qu'en la regardant.
+e Pourquoi laver à la rivière ? > La machine tourne, et elle ne dit rien. Quarante minutes, sans un mot. J'ai essayé de lui parler. Elle essore. / Le Louet, lui, il répond. Il emporte la mousse, il ramène un canard. Il se passe des choses. # Lave au Louet parce que la rivière répond
+e Qu'apprend-on, dans le linge des autres ? > Tout. Une tache de vin, c'est un baptême. Deux, un mariage. Trois, c'est Raymonde. / Je ne répète rien. Je frotte. Mais je sais qui a pleuré dans quel mouchoir. # Lit les familles dans leur linge
+e Et ce slip, il est passé par ici ? > À pois rouges ? Il a descendu le courant comme un petit bateau. Je l'ai reconnu à la broderie. La mère de Pierre brodait serré. / J'ai tendu le battoir. Trop court. Je n'ai jamais rien raté d'aussi près. Je n'en dors pas. # A vu passer le slip de Pierre, et l'a raté d'un battoir
+e! Et votre machine, alors, elle sert à quoi ? > … Elle tourne. Vide. Tous les soirs. Depuis que mon Henri est parti, la maison ne faisait plus de bruit. / Quarante minutes de tambour, ça fait une présence. J'éteins à l'essorage. C'est le moment où il ronflait. # Fait tourner sa machine à vide, le soir, pour entendre quelqu'un. ~ fait tourner sa machine à vide tous les soirs, depuis qu'elle est veuve, pour le bruit.
+?2 Dites-moi, sire. Une tache qui ne part pas. On frotte encore, ou on apprend à vivre avec ?
+- frotter +1 « On frotte. Un roi ne renonce pas. » > On frotte. Bien. Mais on finit par trouer, sire. J'ai troué une nappe, comme ça. Une belle. Je frottais de colère.
+- vivre +2 « On vit avec. Mes drapeaux étaient pleins de taches. » > Voilà. Une tache, c'est un souvenir qui a tenu. Le drap de mon mariage en a une. Du vin. Je ne la lave plus.
+- cacher +1 « On la cache sous un blason. » > Sous un blason ! C'est de la broderie, ça, pas de la lessive. Mais c'est malin. J'en parlerai à la mercière.
+r frotter Vous frottez toujours, sire ? Moi, j'ai posé le battoir, hier. Une heure. J'ai regardé l'eau. La tache est restée. Moi aussi. On s'entend.
+r vivre Vos drapeaux tachés. J'y pense en étendant. Un drap tout blanc, au fond, ça n'a rien vécu.
+r cacher Votre blason sur la tache. J'ai essayé avec un napperon, sur la table. On ne voit plus le rond du verre. On voit le napperon. C'est pire.
+v raymonde Raymonde me confie ses torchons de vendange. Violets jusqu'à la trame. Je les rends roses. Elle dit que c'est mon rosé à moi.
+v gwenn La batelière. Elle coupe son moteur en passant devant mon linge. Personne ne le lui a demandé. C'est quelqu'un de bien élevé, par l'eau.
+v leon Monsieur Léon. Sa chemise de bal. Tous les jeudis. Je la repasse comme pour un mariage. Il attend quelqu'un, le dimanche. La chemise, au moins, sera prête.
+v mirabelle Mirabelle m'apporte des bonnets. Rouges. Tout petits. Pleins de terre. Je lave. Je ne demande pas à qui. Ils sèchent sur le fil, comme des piments.
+s raymonde C'est Raymonde. Elle me l'a dit en me donnant ses torchons. Avec elle, les nouvelles arrivent toujours tachées, mais elles arrivent.
+s gwenn C'est Gwenn, la batelière. Elle me l'a crié du bateau. Le Louet porte bien la voix. Et les nouvelles.
+f slip Vous l'avez repêché, vous ! Le slip à pois ! Là où j'ai échoué d'un battoir. Sire, je m'incline. Il a déteint ? Montrez. Non, ne montrez pas.
+f peche Vous pêchez, maintenant. Ne lancez pas vers mes draps. Franky m'a ferré une taie, une fois. Il l'a combattue dix minutes.
+f chute Vous êtes tombé. Dans cet attirail. Vous êtes cabossé où ? Là ? Ça ne se repasse pas, le fer. Je le saurais.
+f papiers Vous cherchez vos papiers. Vous avez regardé dans vos poches avant la lessive ? Tout le monde oublie. J'ai lavé un testament, comme ça.
+f soiree On vous invite, paraît-il. Avec ces coudes ? Passez me voir avant. On ne va pas dîner chez les gens en rouille.
+g+ Pour moi ! Oh. Posez-le sur la pierre, que je m'essuie les mains. … Voilà. Il est beau. Il sent le propre, presque.
+g= Merci. Je le mettrai sur le buffet. Sous un napperon. Tout va sous un napperon, chez moi.
+g- Ça ! Ça déteint, ça tache, ou ça pique. Je connais. Remportez.
+gm Votre cadeau, je l'ai épousseté ce matin. Il n'en avait pas besoin. Mais ça lui fait de la compagnie.
+t Vous m'avez sali quelque chose, sire. Et ce n'est pas du linge. Ça, je ne sais pas le ravoir.
+p Allez. Ça partira au rinçage. Tout part au rinçage, si on ne frotte pas de colère.
+h echarpe Une écharpe. De la laine. Ne la passez jamais à chaud, sire. Jamais. J'ai vu des écharpes devenir des bracelets.
+h manteau_paix Ce manteau, il a besoin d'un bain. Je ne dis pas ça pour vous vexer. Je dis ça pour le manteau.
+m soleil Grand soleil. Jour de draps. Vous allez voir tout Mûrs-Érigné étendu sur l'herbe. Ne marchez nulle part.
+m pluie Il pleut. Le ciel rince. Je le laisse faire, il travaille bien. Mais il n'essore pas.
+z habit Tenez. Un tricot de mon Henri. Il était large d'épaules. Pas autant que votre fer, mais ça ira dessous.
+z2 Encore froid ? Tenez, ses chaussettes. De la laine du pays. Ne les perdez pas. Enfin. Si. Il en avait douze paires.
+c pierre Dites à Pierre que la prochaine fois, il coud une étiquette. Avec son nom. Comme à la colonie. = « Blanche vous conseille de coudre votre nom dans vos slips. » > Mon nom ? Ma mère l'avait déjà… Non. Rien. Dites-lui merci. / Et demandez-lui si elle sait ravoir le blanc. Les pois ont un peu coulé. < Les pois ont coulé ! Évidemment qu'ils ont coulé ! Qu'il me l'apporte. À l'eau froide. Et qu'il ne regarde pas.
+w Vous dites blanc à l'un et gris à l'autre. Chez moi, on trie avant de laver, sire. Triez vos paroles.
+tr Tout le monde sait, pour la machine. La voisine m'a dit : « Vous gaspillez. » J'ai éteint. La maison ne fait plus de bruit. Vous voyez ce que vous avez fait.
+cf La machine tourne toujours, le soir. Personne ne me demande pourquoi. Vous avez su vous taire. Vous êtes bien repassé, en dedans.
+sr Un secret ? Donnez. Je sais plier. Petit, serré, au fond de l'armoire, sous les draps du dessous.
+ni Ce n'était pas vous. Bon. Vous avez les mains propres, alors. Montrez quand même.
+av Vous le dites. C'est bien. Une faute avouée, c'est une tache à l'eau froide : ça part tout seul.
+fl « Votre linge est plus blanc que mes bannières. » > Vos bannières, sire, je les ai vues en peinture. Elles demandaient un bon savon.
+tq « Vous laveriez aussi une armure ? » > Je l'ai déjà fait, en pensée, trois fois, depuis que vous êtes là. Les coudes d'abord.
+d Allez. Et ne marchez pas sur les draps. / Au revoir, sire. Revenez sale, que je serve à quelque chose. / Topette. Le Louet vous salue. Enfin, il coule. C'est sa façon.
+o pierre Pierre ! Les pois ont déteint ? À l'eau froide, je t'avais dit. / Un peu, madame Blanche. Je vous l'apporte.
+o gwenn Tu coupes ton moteur pour moi, Gwenn ? / Pour vos draps, Blanche. Vous, je vous éclabousserais bien.
+
+@camille | Camille Chevalet | Camille | le peintre de la Roche | H
+voix M3+M3+M1 1.14 0.94
+poste ici 933.00 7443.50 0.000
+heures jour
+traits bavard 5 rancune 5 coeur 6 mefiance 4 humour 6
+aime bouquet poeme cafe pain
+deteste gps autoradio parapluie
+bio Peint la même vue, du haut de la Roche de Mûrs, depuis trente ans. Mille quatre cents toiles. Aucune n'est finie : la lumière bouge.
+lien felicie 4 la grimpeuse, elle traverse son paysage au moment où il le tient
+lien zephirine 5 la dame aux conserves d'air, elle s'installe à côté et ne fait pas d'ombre
+lien raymonde 4 la vigneronne, dont les vignes changent de couleur exprès pour l'embêter
+1 Ne bougez pas. Si. Bougez. Vous êtes dans le Louet. Enfin, devant. Un pas à gauche. Voilà. Maintenant le nuage est parti. Merci bien.
+? Vous posez pour quelqu'un ? Vous avez une tête à ça. Roi, modèle, ou tombé dans le tableau ?
+- roi +1 « Roi. Et peintre, à mes heures. » > Peintre ! Un confrère couronné. Alors vous savez. La lumière. Elle était là, et hop. Dites-moi que vous savez.
+- acteur +1 « Modèle. Je tiens la pose sur les planches. » > Vous tenez la pose ? Combien de temps ? Parce que le coteau d'en face ne tient pas dix minutes. Vous pourriez lui apprendre.
+- perdu +2 « Tombé dans le tableau, je le crains. » > Tombé dedans. Ça arrive. J'y suis depuis trente ans. On s'y fait. Tenez-moi ce pinceau, vous avez l'air libre.
+n Camille Chevalet. Peintre de la Roche. Un seul motif : la vue d'ici. Le Louet, les prés, le ciel. Ça devrait suffire. Ça ne tient pas en place.
+r roi Sire, vous qui peignez. J'ai regardé vos œuvres, dans un livre. Vous finissiez vos tableaux. Comment faisiez-vous ? Le ciel vous obéissait ?
+r acteur Le modèle. J'ai essayé de vous mettre dans le pré, en bas à droite. Vous brilliez trop. Le pré s'est vexé. J'ai tout gratté.
+r perdu Vous êtes toujours dans le tableau. Je vous y ai laissé. Un petit point gris, vers la rive. C'est ce que j'ai de plus fini.
+b Bonjour. Ne dites rien, le ciel est en train de faire quelque chose. … Non. Fausse alerte. / Tiens, le reflet. Vous m'éblouissez le fleuve. Tournez-vous d'un quart. / Ah, vous. Regardez. Là. Ce vert. Il était là hier. Enfin, presque. Il est parti à quatre heures.
+a Sire ! Venez voir. La mille quatre cent unième. Elle a tenu jusqu'à midi. C'est mon record. / Mon ami. Mettez-vous là. Avec vous devant, la lumière hésite. Elle vous respecte. J'ai dix minutes.
+x Vous. Vous êtes dans mon ciel. Sortez-en.
+e Mille quatre cents fois la même vue ? > La même ? Vous plaisantez. Lundi, le Louet était gris perle. Mardi, gris souris. Ce matin, il a fait un bleu que je n'ai pas en tube. / Ce n'est jamais la même. C'est bien le problème. Si c'était la même, j'aurais fini en quatre-vingt-quinze. # Peint la même vue depuis trente ans
+e Pourquoi ne pas finir de mémoire ? > De mémoire ! On voit que vous êtes roi. La mémoire arrange. Elle met du soleil partout. Elle peint comme un calendrier. / Moi, je veux ce qui est là. Et ce qui est là s'en va. C'est honnête, mais c'est fatigant. # Refuse de peindre de mémoire
+e Où sont toutes ces toiles ? > Dans ma grange. Mille quatre cents ciels commencés. Quand j'ouvre la porte, ça fait un temps bizarre. Toutes les heures à la fois. / Raymonde est entrée, une fois. Elle a dit : « Il va pleuvoir, là-dedans. » Elle a pris un parapluie. # Sa grange contient mille quatre cents ciels commencés
+e! Vous n'en avez jamais fini une seule ? > … Une. En quatre-vingt-dix-huit. Par temps de brouillard. Il n'y avait rien à voir. J'ai tout peint en gris, en vingt minutes. / Elle est parfaite. Exacte. Je l'ai cachée derrière le buffet. Si on la voit, on me demandera pourquoi je continue. # A fini une seule toile : un brouillard, tout gris. Il la cache. ~ a fini un seul tableau en trente ans, tout gris, caché derrière son buffet.
+?2 Sire, vous qui avez peint. Un tableau, c'est fait pour être fini, ou pour être en train ?
+- fini +1 « Fini. Signé, encadré, et qu'on n'en parle plus. » > Signé, encadré… Vous aviez des ateliers, vous. Des aides. Moi, j'ai un chevalet et le vent. Mais je note. Signé. On verra.
+- train +2 « En train. Ce qu'on finit, on le perd. » > Ce qu'on finit, on le perd. … Sire. Trente ans que je cherche cette phrase. Je peux la prendre ? Je la mettrai au dos.
+- vendu +1 « Vendu. Un roi a des dettes. » > Vendu ! Je n'y avais jamais pensé. Qui achèterait un ciel pas fini ? … Quelqu'un de pressé, peut-être.
+r fini Signé, encadré. J'ai signé une toile, pour voir. En bas. Puis la lumière a changé. Maintenant, il n'y a que la signature de juste.
+r train « Ce qu'on finit, on le perd. » C'est au dos des mille quatre cents. À la craie. Ça m'a pris la semaine. Je n'ai pas peint. C'était reposant.
+r vendu J'en ai vendu une, sire ! À un cycliste. Il a dit : « J'aime, on dirait qu'il va se passer quelque chose. » C'est exactement ça.
+v felicie Félicie. Elle grimpe la falaise, juste sous mon paysage. Casque bleu. Au moment où je tiens le gris. Il me faudrait un autre tube. Ou une autre grimpeuse.
+v zephirine Zéphirine met son air en conserve à côté de moi. Elle ne fait pas d'ombre, elle ne dit rien. On regarde la même chose. Elle, elle la finit.
+s felicie C'est Félicie. Elle me l'a crié d'en bas. Elle était en plein dans mon ocre.
+s zephirine C'est Zéphirine. Elle me l'a dit entre deux bocaux. Elle parle peu. Chaque mot est sous vide.
+f sommet Vous êtes monté tout en haut de quelque chose. Alors vous avez vu. D'en haut, la lumière. Elle bougeait ? Elle bouge aussi, là-haut ? Dites non.
+f grimpe Vous escaladez. Pas ma roche, j'espère. Pas entre dix heures et midi. C'est l'heure où le rocher est rose.
+f deguisement Vous vous déguisez, paraît-il. Changez de couleur tant que vous voulez. Mais pas devant mon chevalet. J'ai déjà le ciel qui fait ça.
+f peche Vous pêchez en bas, dans mon premier plan. Soit. Mais tenez-vous droit. Un pêcheur penché, ça me déséquilibre la rive.
+f theatre Vous avez joué, au théâtre. Un décor peint, des lumières qu'on règle. Qu'on règle ! Avec un bouton ! Je n'en dors plus.
+g+ Pour moi ? Posez-le là. Non. Là. À l'ombre. … Il est d'une couleur qui ne bouge pas. Vous ne savez pas ce que ça me fait.
+g= Merci. Je le mettrai dans la grange. Il y fait mille quatre cents temps. Il trouvera le sien.
+g- Ça brille, ça parle, ou ça s'ouvre par temps sec. Non merci. J'ai assez de traîtres dans le ciel.
+gm Votre cadeau est sur le rebord de la fenêtre. Il prend la lumière. Il ne la rend pas. C'est le seul.
+t Vous m'avez gâché quelque chose, sire. Et ce n'était pas la lumière. Elle, au moins, elle ne le fait pas exprès.
+p Bon. C'est sec. On peut repeindre par-dessus. C'est l'avantage de l'huile, et des amis.
+h couronne_fleurs Des fleurs sur la tête. Ne bougez plus. Ce jaune. Il me le faut. … Trop tard, vous avez respiré.
+h bouee Une bouée ! Orange ! Au milieu de mes verts ! Sire, vous êtes une faute de goût très visible. Reculez jusqu'au gris.
+m soir Le soir, tout devient rose, puis mauve, puis plus rien. En douze minutes. Douze. On se moque de moi.
+m pluie Il pleut. Tout est gris. C'est le seul temps qui tient la pose. Ne le dites à personne.
+z temoin Le Guet est monté jusqu'ici. J'ai dit que vous posiez pour moi depuis ce matin. La preuve : la toile n'est pas finie.
+z2 Encore eux. J'ai dit que vous étiez dans le tableau. Ils ont cherché. Ils ont trouvé le point gris. Ça leur a suffi.
+c felicie Si vous descendez, dites à la grimpeuse de passer plus à gauche. Hors du cadre. Demain, vers onze heures. = « Le peintre vous demande de grimper plus à gauche, hors du cadre. » > Hors du cadre ? Je monte où il y a des prises. Pas où il y a de la peinture. / Dites-lui que s'il veut, je mets un casque de la couleur du rocher. < De la couleur du rocher. … Elle ferait ça ? Mais le rocher change, sire. Il lui faudrait quatorze casques.
+w Vous m'avez dit une chose, et une autre plus bas. Vous changez comme mon ciel, sire. Et lui, je ne lui pardonne pas non plus.
+tr Tout le monde sait, pour le tableau gris. On vient le voir. On dit : « Il est très bien, pourquoi vous continuez ? » Je n'ai rien à répondre.
+cf Le gris est toujours derrière le buffet. Personne ne demande rien. Vous savez garder une couleur, sire.
+sr Un secret ? Dites. Je le mettrai sous une couche de blanc. On peindra par-dessus.
+ni Ce n'était pas vous. Bien. J'ai dû mal voir. La lumière, sans doute. C'est toujours elle.
+av Vous le reconnaissez. C'est net. C'est fini. Je vous envie, vous n'imaginez pas.
+fl « Vos ciels pas finis valent mieux que bien des couronnes. » > Mieux que des couronnes… Répétez ça à la lumière, sire. Elle se croit tout permis.
+tq « Peignez de nuit, la lumière ne bougera plus. » > J'ai essayé. J'ai peint mon pouce. Très ressemblant, d'ailleurs.
+d Au revoir. Sortez par la droite, vous resterez hors du cadre. / Allez. Et si vous voyez un nuage rond, dites-lui de revenir. / Topette, sire. Je retourne au ciel. Il a encore changé pendant qu'on parlait.
+o felicie Plus à gauche, Félicie ! / Il n'y a pas de prises à gauche, Camille ! Peignez-moi, ça ira plus vite !
+o zephirine Tu la finis, toi, ta vue, Zéphirine. / Je visse le couvercle, Camille. C'est tout le secret.

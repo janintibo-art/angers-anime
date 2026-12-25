@@ -40,10 +40,11 @@ SIGLES = {"GPS": "G P S", "TGV": "T G V", "BAP": "bap"}
 
 
 def a_dire(texte):
-    """Un mot crié en capitales serait épelé : on le dit en minuscules, sauf les vrais sigles. « Chut » et « psst » s'écrivent comme ils s'entendent."""
+    """Un mot crié en capitales serait épelé : on le dit en minuscules, sauf les vrais sigles. « Chut », « psst » et « demat » s'écrivent comme ils s'entendent."""
     t = re.sub(r"\b[A-ZÀ-Ý]{2,}\b", lambda m: SIGLES.get(m.group(0), m.group(0).lower()), texte)
     t = re.sub(r"\b([Cc])hut\b", r"\1hute", t)
     t = re.sub(r"\b[Pp]ss+t\b", "Psitt", t)
+    t = re.sub(r"\b([Dd])emat\b", r"\1émate", t)       # le bonjour breton de Soizic : on entend le « t »
     return fv.a_dire(t)
 
 

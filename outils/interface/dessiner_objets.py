@@ -2052,6 +2052,214 @@ def chaise(p):
         p.lavis(f"M{x} {y - 12} C{x + 9} {y} {x + 7} {y + 9} {x} {y + 9} C{x - 7} {y + 9} {x - 9} {y} {x} {y - 12} Z", BLEU, 235)
 
 
+# --- Les marchands des quartiers (v51) ---------------------------------------------------------------------------
+
+@dessin
+def pastilles(p):
+    """La boîte ronde de la pharmacie : le profil du Bon Roi sur le couvercle, le nez un peu raccourci."""
+    p.forme(cercle(116, 140, 94, 90), 0xB89A4A, 1.2, ombre=0.10)
+    p.forme(cercle(116, 128, 94, 90), 0xF6EBC6, 1.2)
+    p.encre(cercle(116, 128, 82, 78), 0.6, c=BORDEAUX)
+    p.forme("M112 82 C96 82 86 92 86 106 L74 124 L86 128 L84 138 L90 142 L88 152 C92 162 104 164 114 160 L118 180 L156 180 "
+            "C150 166 150 152 154 140 C162 120 152 84 112 82 Z", BORDEAUX, 0.8)
+    p.forme("M88 92 L84 62 L100 76 L112 54 L124 76 L140 58 L146 90 C128 80 106 80 88 92 Z", OR, 0.9)
+    ecrit(p, "DU BON ROI", 116, 192, 13, BORDEAUX)
+    for x, y in ((206, 196), (228, 168), (190, 228)):
+        p.forme(cercle(x, y, 15, 12), BLANC, 0.9, ombre=0.12)
+
+
+@dessin
+def cremet(p):
+    """Le crémet d'Anjou : un dôme de crème, démoulé de sa mousseline, et son coulis rouge."""
+    p.forme(cercle(128, 206, 110, 26), 0xE8EEF2, 1.1, ombre=0.10)
+    p.lavis(cercle(128, 206, 86, 17), 0xC8324A, 230)
+    p.forme("M62 202 C58 122 92 80 128 80 C164 80 198 122 194 202 C170 214 86 214 62 202 Z", 0xFFFDF4, 1.2, ombre=0.10)
+    for d in ("M128 82 C124 122 122 162 124 208", "M104 88 C92 126 86 166 90 206", "M152 88 C164 126 170 166 166 206"):
+        p.encre(d, 0.5, a=90)
+    p.lavis("M100 94 C108 80 148 80 156 94 C162 110 158 130 152 134 C148 122 142 118 138 132 C136 148 128 152 126 134 "
+            "C124 120 116 120 112 134 C106 138 96 114 100 94 Z", 0xC8324A, 235)
+    p.forme(cercle(128, 70, 15, 14), 0xD8344E, 0.9)
+    for x, y in ((122, 66), (132, 64), (127, 74), (136, 73), (119, 75)):
+        p.encre(cercle(x, y, 3.2), 0.35, a=160)
+    p.forme("M128 56 C120 46 112 48 108 52 C116 56 122 58 128 56 Z", VERT, 0.7)
+
+
+@dessin
+def pate_prunes(p):
+    """Le pâté aux prunes : une tourte dorée, sa cheminée au milieu, et une part qui montre les reines-claudes."""
+    p.forme("M28 118 C28 88 228 88 228 118 L228 144 C228 178 28 178 28 144 Z", 0xC98A45, 1.2, ombre=0.12)
+    p.forme(cercle(128, 116, 100, 34), 0xE8B55A, 1.2)
+    p.encre(cercle(128, 116, 86, 27), 0.5, c=0xB7782E)
+    for k in range(8):
+        a = math.radians(22.5 + k * 45)
+        p.encre(f"M{128 + math.cos(a) * 26:.0f} {115 + math.sin(a) * 9:.0f} L{128 + math.cos(a) * 76:.0f} {116 + math.sin(a) * 24:.0f}", 0.5, c=0xB7782E)
+    p.forme(cercle(128, 114, 12, 5), 0x6B5A2A, 0.8)
+    vapeur(p, 128, 100, 2, 16)
+    # La part, devant.
+    p.forme("M70 204 L196 184 L200 226 L78 244 Z", 0xAEBB48, 1.0)
+    for x, y in ((98, 222), (128, 217), (158, 212), (184, 208)):
+        p.forme(cercle(x, y, 12, 9, -8), 0xD3DB72, 0.6)
+    p.forme("M66 196 L196 176 L200 190 L72 210 Z", 0xE8B55A, 0.9)
+    p.forme("M74 238 L200 220 L202 230 L78 248 Z", 0xC98A45, 0.9)
+
+
+@dessin
+def crepe(p):
+    """Pliée en quatre, dorée par plaques, avec sa noisette de beurre qui fond."""
+    p.forme("M36 96 C92 60 176 62 224 104 L128 240 Z", 0xE9BE6E, 1.2, ombre=0.12)
+    p.lavis("M36 96 C84 116 172 122 224 104 C176 62 92 60 36 96 Z", 0xF5DCA0, 235)
+    p.encre("M36 96 C84 116 172 122 224 104", 0.7, c=0xB7782E)
+    for x, y, rx, ry in ((104, 142, 16, 10), (152, 150, 12, 9), (126, 182, 10, 8), (172, 128, 9, 6), (86, 122, 8, 5), (130, 212, 6, 5)):
+        p.lavis(cercle(x, y, rx, ry, 20), 0xB7782E, 150)
+    p.forme("M110 76 L146 72 L150 94 L114 98 Z", 0xFFF2A8, 0.9)
+    p.lavis("M104 98 C118 106 148 106 160 94 C152 112 116 114 104 98 Z", 0xFFF2A8, 235)
+    vapeur(p, 128, 56, 3, 26)
+
+
+@dessin
+def kebab(p):
+    """Le pain, la viande rasée, la salade, la tomate, la sauce : complet."""
+    p.forme("M48 116 C52 82 92 90 102 74 C120 58 152 62 162 78 C182 70 210 88 208 116 Z", 0x7FA64A, 1.0)
+    for x, y, a in ((82, 98, -20), (116, 84, 8), (152, 88, -10), (182, 100, 18)):
+        tourne(p, a, x, y)
+        p.forme(f"M{x - 22} {y} C{x - 12} {y - 13} {x + 12} {y - 13} {x + 22} {y} C{x + 12} {y + 9} {x - 12} {y + 9} {x - 22} {y} Z", 0x8A4B2A, 0.8, ombre=0.2)
+        p.c.restore()
+    for x, y in ((100, 108), (140, 104), (172, 112)):
+        p.forme(cercle(x, y, 13, 9), 0xD8342A, 0.8)
+        p.encre(cercle(x, y, 6, 4), 0.4, c=0xF3B0A0)
+    p.encre("M66 110 C80 98 94 116 108 104 C122 94 136 116 150 106 C164 98 178 116 194 106", 1.6, c=BLANC)
+    p.forme("M38 116 L218 116 C216 184 178 220 128 220 C78 220 40 184 38 116 Z", 0xE6C48A, 1.2, ombre=0.12)
+    for x, y in ((74, 138), (104, 152), (140, 144), (176, 150), (196, 132), (122, 170), (160, 168)):
+        p.lavis(cercle(x, y, 5, 3, 20), 0xC49A5A, 200)
+    p.forme("M66 184 L190 184 L172 250 L84 250 Z", BLANC, 1.1, ombre=0.08)
+    for x in (80, 110, 140, 170):
+        k0, k1 = (x - 128) / 62.0, (x + 12 - 128) / 62.0
+        p.lavis(f"M{x} 184 L{x + 12} 184 L{128 + k1 * 44:.0f} 250 L{128 + k0 * 44:.0f} 250 Z", 0xD8342A, 225)
+    p.encre("M66 184 L190 184 L172 250 L84 250 Z", 1.1)
+    vapeur(p, 128, 54, 2, 44)
+
+
+@dessin
+def tomate(p):
+    p.forme("M128 78 C84 62 34 94 36 146 C38 198 80 232 128 232 C176 232 218 198 220 146 C222 94 172 62 128 78 Z", 0xD8342A, 1.2, ombre=0.12)
+    p.encre("M84 90 C62 124 62 178 88 218", 0.5, a=60)
+    p.encre("M172 90 C194 124 194 178 168 218", 0.5, a=60)
+    p.lavis(cercle(80, 128, 14, 26, 24), 0xF5A08C, 190)
+    p.forme("M128 86 L102 70 L112 94 L80 102 L114 110 L106 136 L128 114 L150 136 L142 110 L176 102 L144 94 L154 70 Z", 0x5E8A3A, 0.9)
+    p.encre("M128 90 C126 72 130 58 140 46", 1.8, c=0x4F6F35)
+
+
+@dessin
+def clementine(p):
+    """Une orange de poche : on en a déjà détaché deux quartiers."""
+    p.forme(cercle(106, 138, 80, 74), 0xF28C1E, 1.2, ombre=0.12)
+    for x, y in ((84, 110), (104, 96), (126, 118), (92, 144), (140, 152), (112, 170), (66, 160), (130, 192), (152, 122), (62, 128)):
+        p.point(x, y, 1.6, 0xD8741A)
+    p.lavis(cercle(72, 108, 13, 22, 28), 0xFAC27A, 190)
+    p.forme(cercle(108, 68, 6, 4), 0x5E8A3A, 0.7)
+    p.forme("M110 66 C126 36 162 34 180 48 C168 76 134 82 110 66 Z", 0x5E8A3A, 0.9, ombre=0.15)
+    p.encre("M114 66 C136 58 158 52 176 50", 0.5)
+    for x, y, a in ((186, 204, -14), (214, 168, 30)):
+        tourne(p, a, x, y)
+        p.forme(f"M{x - 34} {y - 8} C{x - 22} {y + 28} {x + 22} {y + 28} {x + 34} {y - 8} C{x + 14} {y + 4} {x - 14} {y + 4} {x - 34} {y - 8} Z", 0xF7A640, 1.0)
+        p.encre(f"M{x - 22} {y + 4} C{x - 10} {y + 15} {x + 10} {y + 15} {x + 22} {y + 4}", 0.5, c=BLANC, a=210)
+        p.c.restore()
+
+
+@dessin
+def poulet_roti(p):
+    """Doré, luisant, les pilons en l'air, sur son plat."""
+    p.forme(cercle(128, 206, 114, 26), 0xE8EEF2, 1.1, ombre=0.10)
+    p.forme("M48 172 C38 122 80 84 130 84 C186 84 224 120 212 170 C206 204 58 206 48 172 Z", 0xC97A2A, 1.2, ombre=0.14)
+    p.lavis("M78 124 C94 100 128 94 152 100 C124 104 98 118 86 140 C80 136 76 130 78 124 Z", 0xF0B866, 200)
+    for sx in (-1, 1):
+        x = 128 + sx * 58
+        p.forme(f"M{x - sx * 28} 156 C{x - sx * 30} 124 {x + sx * 4} 104 {x + sx * 22} 86 L{x + sx * 38} 100 "
+                f"C{x + sx * 30} 126 {x + sx * 16} 156 {x - sx * 8} 174 Z", 0xB8661E, 1.1, ombre=0.14)
+        p.forme(cercle(x + sx * 33, 88, 10, 8), CREME, 0.9)
+        p.forme(cercle(x + sx * 41, 80, 6, 6), CREME, 0.8)
+    p.encre("M98 180 C116 190 142 190 160 180", 0.8, c=CREME)
+    vapeur(p, 128, 66, 3, 30)
+
+
+@dessin
+def marrons(p):
+    """Un cornet de papier journal, et des marrons fendus qui fument."""
+    for x, y, a in ((90, 102, -14), (132, 88, 6), (170, 104, 20), (110, 122, 10), (150, 124, -8)):
+        tourne(p, a, x, y)
+        p.forme(f"M{x} {y - 26} C{x + 26} {y - 20} {x + 30} {y + 14} {x} {y + 22} C{x - 30} {y + 14} {x - 26} {y - 20} {x} {y - 26} Z", 0x7A4526, 1.0, ombre=0.16)
+        p.encre(f"M{x - 10} {y - 10} L{x + 10} {y + 2} M{x + 9} {y - 11} L{x - 9} {y + 3}", 0.9, c=0xF3DDA8)
+        p.c.restore()
+    p.forme("M56 130 L200 130 L134 248 L122 248 Z", 0xECE6D6, 1.2, ombre=0.12)
+    p.lavis("M84 142 L132 142 L130 158 L92 158 Z", 0x4A3426, 190)
+    for y in (170, 182, 194, 206):
+        w = (248 - y) * 0.52
+        p.encre(f"M{128 - w + 10} {y} L{128 + w - 10} {y}", 0.45, a=120, pointille=[10, 4])
+    p.encre("M142 146 L176 146 M142 156 L170 156", 0.45, a=120, pointille=[10, 4])
+    vapeur(p, 128, 54, 3, 30)
+
+
+@dessin
+def grattage(p):
+    """« Trésor d'Anjou » : trois cases à gratter. Sous la première, un navet."""
+    tourne(p, -8)
+    p.forme("M36 52 L220 52 L220 204 L36 204 Z", 0xF3C84A, 1.2, ombre=0.06)
+    p.lavis("M44 60 L212 60 L212 102 L44 102 Z", BORDEAUX)
+    ecrit(p, "TRÉSOR", 128, 74, 19, CREME)
+    ecrit(p, "D'ANJOU", 128, 92, 14, OR)
+    for k, x in enumerate((74, 128, 182)):
+        p.forme(f"M{x - 23} 114 L{x + 23} 114 L{x + 23} 162 L{x - 23} 162 Z", CREME if k == 0 else 0xB9C0C8, 0.9)
+        if k:
+            p.encre(f"M{x - 14} 126 L{x + 12} 126 M{x - 12} 138 L{x + 14} 138 M{x - 14} 150 L{x + 10} 150", 0.5, c=BLANC, a=210)
+    p.forme("M74 126 C88 126 92 138 86 146 C82 152 76 154 74 158 C72 154 66 152 62 146 C56 138 60 126 74 126 Z", BLANC, 0.7)
+    p.lavis("M60 134 C62 126 86 126 88 134 C82 129 66 129 60 134 Z", 0xB05A9A, 235)
+    p.encre("M74 126 C72 120 76 116 80 118 M74 126 C70 120 66 120 64 122", 0.7, c=0x5E8A3A)
+    p.encre("M50 178 L156 178 M50 190 L132 190", 0.6, a=150)
+    p.c.restore()
+    p.forme(cercle(204, 214, 27, 27), OR, 1.0, ombre=0.12)
+    p.lys(204, 214, 28, BORDEAUX, 0)
+    for x, y in ((146, 200), (158, 212), (138, 216), (166, 226)):
+        p.point(x, y, 2.2, 0x9AA2AA)
+
+
+@dessin
+def mirliton(p):
+    """Un tube de carton, du papier en spirale, des franges au bout : cela fait « pouet »."""
+    tourne(p, -28)
+    p.forme("M34 110 L200 110 L200 148 L34 148 Z", 0xF3E7C0, 1.2, ombre=0.12)
+    for x in range(56, 190, 30):
+        p.lavis(f"M{x} 110 L{x + 15} 110 L{x + 1} 148 L{x - 14} 148 Z", 0xD8342A, 235)
+    p.lavis("M34 110 L46 110 L46 148 L34 148 Z", OR)
+    p.lavis("M188 110 L200 110 L200 148 L188 148 Z", OR)
+    p.encre("M34 110 L200 110 L200 148 L34 148 Z", 1.1)
+    p.forme(cercle(117, 129, 9, 6), NOIR, 0.7)
+    for k in range(5):
+        y = 113 + k * 8
+        p.encre(f"M200 {y} L{224 + (k % 2) * 10} {y + (k - 2) * 6}", 1.0, c=(AZUR, OR, 0xD8342A, VERT, AZUR)[k])
+    p.c.restore()
+    for x, y in ((190, 40), (226, 92)):
+        p.forme(cercle(x, y, 9, 7, -20), ENCRE, 0.6)
+        p.encre(f"M{x + 8} {y - 2} L{x + 8} {y - 30} L{x + 20} {y - 24}", 1.1)
+
+
+@dessin
+def niveau(p):
+    """Une règle jaune et sa bulle d'air, qui décide de ce qui est droit."""
+    tourne(p, -10)
+    p.forme("M16 100 L240 100 L240 158 L16 158 Z", 0xF2C12E, 1.2, ombre=0.10)
+    p.lavis("M16 100 L240 100 L240 109 L16 109 Z", 0xFAE08A, 235)
+    p.encre("M16 100 L240 100 L240 158 L16 158 Z", 1.2)
+    p.forme("M92 115 L164 115 C173 115 173 145 164 145 L92 145 C83 145 83 115 92 115 Z", 0xCDEB8A, 0.9)
+    p.encre("M115 115 L115 145 M141 115 L141 145", 0.6)
+    p.forme(cercle(132, 130, 11, 8), BLANC, 0.7)
+    for x in (46, 210):
+        p.forme(cercle(x, 130, 17, 17), 0xE9EEF0, 0.9)
+        p.forme(f"M{x - 6} 117 L{x + 6} 117 L{x + 6} 143 L{x - 6} 143 Z", 0xCDEB8A, 0.7)
+        p.forme(cercle(x, 123, 4.5, 4.5), BLANC, 0.5)
+    p.c.restore()
+    eclat(p, 58, 62, 11)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

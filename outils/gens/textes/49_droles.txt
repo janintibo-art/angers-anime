@@ -1,0 +1,282 @@
+# Quatre drôles : le somnambule, la dame au balai, l'inspecteur des bancs, le détective au journal troué.
+
+@morphee | Morphée Traversin | Morphée | le somnambule en pyjama rayé | H
+voix M4+M4+M4+M2 1.20 1.00
+lieux maine:160 beaurepaire:150 gare:140
+heures nuit
+traits bavard 5 rancune 1 coeur 8 mefiance 2 humour 7
+aime tartine livre echarpe
+deteste cafe sifflet_pigeons
+bio Somnambule. Sort chaque nuit en pyjama rayé, les bras devant, à onze heures vingt. Très poli. Prend tout le monde pour un rêve, et s'en excuse.
+lien celeste 6 l'astronome du trottoir, qui le remet dans le bon sens quand il part vers la Maine
+lien aminata 5 l'infirmière de nuit, qui lui reboutonne son pyjama sans le réveiller
+lien kebabier 4 Mehmet, qui le sert à minuit : il mange en dormant, paie en dormant, et laisse un pourboire
+1 Bonsoir. Ne me réveillez pas. C'est dangereux, il paraît. Pour vous. Je ne sais pas pourquoi. Je dors. … Vous êtes nouveau, dans ce rêve.
+? D'habitude, à cette heure, je rêve de ma tante. Vous êtes qui, dans mon rêve ? Un roi, un comédien, ou quelqu'un qui passe ?
+- roi +1 « Un roi. René d'Anjou. Et je crains de ne pas dormir. » > Un roi ! Mon rêve fait des frais, ce soir. D'habitude, c'est ma tante, et un escalier. Restez. Elle ne viendra pas. Elle a horreur du monde.
+- acteur +1 « Un comédien. Je joue dans les rêves des autres. » > Dans les rêves des autres ! C'est un métier ? Vous êtes payé à la nuit ? Jouez doucement. Je dors au premier rang.
+- perdu +2 « Quelqu'un qui passe. Et qui voudrait se réveiller. » > Se réveiller. … Oh. Non. Restez de ce côté encore un peu. De l'autre, il y a les factures, et le plafond. Je connais bien le plafond.
+n Morphée Traversin. Oui. C'est mon vrai nom. Avec un nom pareil, on n'a pas le choix du rêve. Je dors, là. Vous l'aviez compris.
+r roi Le roi de mon rêve. Vous êtes revenu. D'habitude, les rêves ne reviennent pas. Sauf l'escalier. Vous êtes mieux que l'escalier.
+r acteur Mon comédien de nuit. Vous avez bien joué, hier. Je ne me rappelle rien. C'est la preuve. Un bon rêve, on l'oublie en se levant.
+r perdu Vous vouliez vous réveiller. Vous avez réussi ? Non. Vous êtes encore là. Tant mieux. Enfin. Pardon. Tant mieux pour moi.
+b Bonsoir. Je dors. Mais je vous écoute. On fait très bien les deux. / Ah, vous ! Vous êtes encore dans mon rêve. Il manque de variété. Je ne me plains pas. / Bonsoir. Poussez-vous un peu, s'il vous plaît. Dans mon rêve, il y a une porte, juste là.
+a Sire ! Le meilleur moment de ma nuit. Marchons. Je connais un banc. Dans mon rêve, il est au même endroit que dans la rue. C'est pratique. / Mon ami ! Quand vous êtes là, je rêve mieux. Tout est plus net. On dirait presque que j'ai les yeux ouverts. Presque.
+x Vous. Dans mon rêve, vous êtes devenu un cauchemar. Un petit. De ceux où on a oublié son cartable.
+e Où vous mènent vos nuits ? > Toujours pareil. La rue, le pont, la place. Je salue un lampadaire. Je m'excuse auprès d'une poubelle. À deux heures, je rentre. / Les gens sont gentils, avec un homme qui dort. Ils parlent bas. Ils s'écartent. Le jour, personne ne s'écarte. J'ai essayé. En costume. # Fait chaque nuit le même tour, salue un lampadaire, et rentre à deux heures
+e Ne vous a-t-on jamais réveillé ? > Une fois. Un monsieur a crié : « Hé ! » Je suis resté debout, très digne. J'ai dit : « Je dors, monsieur. » Il s'est excusé. Il m'a raccompagné. / Depuis, il y a une règle, dans le quartier. On ne réveille pas Monsieur Traversin. La Brigadière l'a écrite. Je suis protégé, comme un arbre. # Protégé par une règle du quartier : on ne réveille pas Monsieur Traversin
+e De quoi rêvez-vous, en marchant ? > D'une ville. Celle-ci, mais en mieux. Les gens ont le temps. Les bancs sont secs. Il y a un kebab ouvert, et le patron ne pose pas de questions. / Ah. Ça, c'est vrai aussi hors du rêve. C'est Mehmet. Parfois, les deux se touchent. C'est pour ça que je sors. # Rêve d'une ville où les gens ont le temps, et la retrouve parfois la nuit
+e! Dormez-vous vraiment, monsieur Traversin ? > … Non. Voilà. Quatre ans que je n'ai pas fermé l'œil. Rien. Le plafond, toute la nuit. Alors j'ai mis un pyjama, et je suis descendu. / Un homme qui ne dort pas, on lui dit : « Va te coucher. » Un homme qui dort debout, on lui parle doucement. J'ai choisi. Ne me réveillez pas. # Ne dort pas : insomniaque depuis quatre ans, il se promène en pyjama parce qu'on parle doucement aux somnambules. ~ ne dort pas du tout : insomniaque depuis quatre ans, il joue le somnambule pour qu'on lui parle doucement.
+?2 Monsieur le roi de mon rêve. Une question. La nuit, il vaut mieux dormir, ou en profiter ?
+- profiter +1 « En profiter. La nuit, les rois n'ont plus de cour. » > Plus de cour. Personne qui regarde. Oui. C'est le seul moment où on peut être en pyjama devant un château. J'y étais hier. Il n'a rien dit.
+- dormir +1 « Dormir. J'ai cinq siècles de sommeil en retard. » > Cinq siècles de retard ! Sire. Et moi qui me plains pour… pour rien. Je dors très bien. Vous voyez. Là. Je dors.
+- veiller +2 « Veiller. Il faut bien que quelqu'un garde les autres. » > Garder les autres. … Sire. Je croyais que je traînais. En fait, je fais ma ronde. En pyjama. Mais ma ronde. Ça change tout.
+r profiter « Plus de cour. » J'ai dansé, place du Ralliement. Trois pas. À quatre heures. Personne. C'était dans mon rêve, bien sûr. Bien sûr.
+r dormir Vos cinq siècles de retard. J'ai compté les miens. Moins. Beaucoup moins. Je veux dire : aucun. Je dors. On en a déjà parlé.
+r veiller Ma ronde. Hier, une fenêtre est restée allumée très tard, rue Toussaint. J'ai attendu dessous qu'elle s'éteigne. Voilà. Rien à signaler.
+v celeste La dame à la lunette. Dans mon rêve, elle me prend par les épaules, et elle me tourne. Du bon côté. Tous les soirs. C'est un bon rêve.
+v aminata L'infirmière. Elle rentre quand je sors. Elle reboutonne mon pyjama. Lundi avec mardi, toujours. Elle ne dit rien. Elle a des mains de jour.
+s celeste C'est la dame à la lunette. Elle me l'a dit en me tournant. Je dormais. Mais j'ai tout retenu. Le sommeil, c'est une éponge.
+s aminata C'est l'infirmière. Elle me l'a dit tout bas, pour ne pas me réveiller. Les gens me disent tout, la nuit. Ils croient que j'oublie.
+f vol Dans mon rêve, on disait que vous preniez des choses. Mes rêves colportent, ces temps-ci. Je leur ai dit de se taire. Ils continuent.
+f coup Vous vous êtes battu, dans mon rêve. Enfin. Dans la rue. Je ne sais plus. Ne recommencez pas. Le bruit, ça réveille. Les autres, je veux dire.
+f prison On vous a enfermé. La nuit aussi ? Ils éteignent, là-bas ? Non ? Sire. Une lumière toute la nuit. Je connais. Je veux dire : j'imagine.
+f squat Vous habitez une maison aux planches. Je passe devant, vers minuit. Je ne frappe pas. Un somnambule qui frappe, ça inquiète. Je salue la porte.
+f malaise Vous êtes tombé de faim. Venez à minuit, chez Mehmet. Il sert sans demander pourquoi on est là. C'est le seul endroit où je ne rêve pas.
+f deguisement Vous vous déguisez. Vous aussi. Enfin. Non. Pas « aussi ». Moi, c'est un pyjama. C'est très différent. Parlons d'autre chose.
+g+ Pour moi ? Dans mon rêve ? … Il a un poids. Les choses rêvées n'ont pas de poids. Sire. Vous allez me réveiller de joie. Doucement.
+g= Merci. Je le mets dans la poche du pyjama. Il y a une poche. Sur le cœur. Elle n'avait jamais servi.
+g- Ça ? Non, sire. Ça, ça réveille. Ou ça fait du bruit. Reprenez-le. Sur la pointe des pieds.
+gm Votre cadeau. Je l'ai trouvé sur ma table de nuit, au matin. Donc ce n'était pas un rêve. Ou alors j'en fais de très solides.
+t Vous m'avez fait un mauvais rêve. À moi. Qui les choisis avec tant de soin.
+p Bon. La nuit porte conseil. La mienne est longue. Elle en a porté beaucoup. C'est pardonné.
+h couronne_galette Une couronne en carton. Dans mon rêve, les rois en ont toujours une. Je suis content que vous ayez fait l'effort. C'est cohérent.
+h echarpe Une écharpe. Vous avez raison. Les nuits sont fraîches. Moi, je ne sens rien. Je dors. Enfin. Un peu aux chevilles.
+m nuit Belle nuit. Je ne la vois pas, je dors. Mais on me l'a dit. La dame à la lunette. Elle m'a tourné vers la Lune. J'ai dit « ah ouais ».
+m pluie Il pleut. Je le sens à travers le rêve. Le pyjama colle. Un somnambule sous un parapluie, ça ne ferait pas sérieux. Je me mouille.
+z cache Le Guet ? Marchez à côté de moi. Les bras devant. Fermez les yeux. Personne n'arrête deux somnambules. On ne réveille pas, c'est la règle.
+z2 Encore eux ? Les bras devant, sire. Vous connaissez. Et ne ronflez pas, cette fois. Ça fait trop. Un somnambule sobre, c'est plus crédible.
+c celeste Dites à la dame à la lunette que demain, je passerai à onze heures vingt-cinq. Qu'elle ne s'inquiète pas. J'ai un rêve plus long. = « Demain, il passera à onze heures vingt-cinq. Ne vous inquiétez pas. » > Vingt-cinq ! Il prévient. En dormant. C'est un sommeil très bien élevé. Je ne pose pas de questions. Je ne lui en poserai jamais. / Dites-lui que la Lune sera pleine. Et que je laisserai la lunette réglée à sa hauteur. S'il passe devant. Par hasard. En dormant. < La lunette à ma hauteur. … Par hasard. Sire, cette dame sait viser. Je regarderai. Les yeux fermés, bien sûr. Entrouverts.
+w On me dit que vous avez dit l'inverse à quelqu'un. Dans quel rêve ? Le mien, ou le sien ? Mettez-vous d'accord avec vous-même. Sans bruit.
+tr Tout le monde sait que je ne dors pas. Ce soir, un monsieur m'a dit : « Alors, on fait semblant ? » Fort. Les gens ne s'écartent plus.
+cf Les gens parlent toujours bas, quand je passe. Vous n'avez rien dit. Sire. Vous me laissez dormir. C'est le plus beau des cadeaux.
+sr Un secret ? Dites-le-moi maintenant. Je dors. Demain, je ne saurai plus si je l'ai rêvé. C'est la meilleure cachette du monde.
+ni Ce n'était pas vous. Bon. Je vous crois. Dans mes rêves, les coupables courent. Vous, vous êtes resté.
+av Vous l'avouez. En pleine nuit. C'est l'heure où on dit les choses vraies. J'en sais quelque chose. Enfin. Je dors.
+fl « Vous avez la démarche la plus paisible de la ville. » > C'est le pyjama, sire. Ça détend la jambe. Essayez. Le jour, je marche comme tout le monde : mal.
+tq « Pour un dormeur, vous avez la réplique bien vive. » > C'est un rêve bavard, sire. J'en fais aussi des muets. Vous êtes tombé sur un bon soir. Ne cherchez pas plus loin.
+d Bonne nuit. Enfin. Bonne suite. Je continue tout droit. Dans mon rêve, c'est par là. / Allez. Si vous me croisez demain, de jour, je ne vous reconnaîtrai pas. Par principe. / Topette, sire ! Ne faites pas de bruit en partant. Je dors.
+o celeste Bonsoir, madame. Je dors. / Je sais, monsieur. Tournez à gauche. La Maine est à droite.
+o aminata Bonsoir, madame l'infirmière. Je dors. / Lundi avec mardi, monsieur Traversin. Je vous reboutonne.
+o kebabier Comme d'habitude, monsieur Mehmet. Je dors. / Sans oignon, monsieur Morphée. Ça réveille.
+
+@ernestine | Ernestine Chasse-Plume | Madame Ernestine | la dame au balai, en guerre contre les pigeons | F
+voix F3+F3+F2 0.94 0.88
+lieux statue:140 academie:140 chateau:140
+heures jour
+traits bavard 8 rancune 8 coeur 5 mefiance 7 humour 5
+aime parapluie pastilles cafe
+deteste sifflet_pigeons quignon pain
+bio Défend la statue du roi René contre les pigeons, au balai, tous les matins depuis vingt ans. Les pigeons reviennent à midi. Elle aussi.
+lien lucien -8 le monsieur au pigeon, qui les nourrit sous ses yeux : pour elle, un traître à la ville
+lien pixel -6 un pigeon qui se croit tout permis, et qui se pose sur l'épaule du roi sans demander
+lien colombe 5 la dame qui parle aux statues : l'une leur parle, l'autre les lave, à deux elles font une mère
+lien lazare -2 le couvreur, qui refuse de poser des piques sur les toits
+1 Halte ! Ne bougez pas. Vous avez un pigeon sur l'épaule. Je vais chercher le balai. … Il est avec vous ? Avec vous. Volontairement. Ah.
+? Vous ressemblez à ma statue. En moins propre. Vous êtes qui : le roi, un comédien, ou un perchoir ?
+- roi +1 « Le roi. C'est donc vous qui me lavez chaque matin ? » > Chaque matin, sire. Vingt ans. À l'eau tiède. Et vous arrivez avec un pigeon sur l'épaule. Vivant. Je ne dis rien. Mais je le pense très fort.
+- acteur +1 « Un comédien. Je n'ai de bronze que la voix. » > Un comédien. Alors on ne vous lave pas. Vous vous lavez seul. C'est déjà ça de moins. Ne restez pas sous la corniche. Ils visent.
+- perdu +2 « Un perchoir, apparemment. Les pigeons m'ont adopté. » > Adopté ! Mon pauvre monsieur. Ils vous ont repéré. … Venez. Je vous brosse l'épaule. C'est gratuit. Ne bougez pas.
+n Ernestine Chasse-Plume. Oui. C'est mon nom de jeune fille. Certaines personnes naissent avec une mission. Moi, je l'ai eue à l'état civil.
+r roi Sire. J'ai lavé votre statue ce matin. Derrière les oreilles aussi. Vous devriez en prendre de la graine. Je dis ça pour votre épaule gauche.
+r acteur Mon comédien. Vous jouez un roi, il paraît. Jouez-le propre. Le vrai, je le brosse tous les matins. Il ne se plaint jamais.
+r perdu Mon perchoir. Montrez l'épaule. … Ça va. Il se retient, votre pigeon. Il a de l'éducation. C'est rare. Je ne le lui dirai pas.
+b Bonjour. Levez les bras. Tournez. … Bon. Rien sur le dos. Vous pouvez approcher. / Ah, vous. Et lui. Toujours sur l'épaule. Je le regarde. Il me regarde. On se comprend. / Bonjour. Parlez vite. À midi, ils reviennent, et je dois être en position.
+a Sire ! Je vous ai gardé le côté propre du banc. Je l'ai brossé. Et le pigeon peut rester. Sur le dossier. Pas plus près. C'est mon dernier mot. / Mon ami ! Ce matin, pas un seul sur votre statue jusqu'à dix heures. Dix heures ! J'ai pleuré. Puis il en est venu quarante. Mais dix heures !
+x Vous. Vous et votre volaille. Passez au large de ma statue. J'ai un balai, et vingt ans d'entraînement.
+e Pourquoi cette guerre aux pigeons ? > Parce qu'ils se croient chez eux ! Sur les corniches, sur les bancs, sur la tête du roi. Sur la tête ! Un homme qui écrivait des vers. / J'ai tout essayé. Le hibou en plastique : ils dorment dessus. Les rubans brillants : ils trouvent ça joli. Reste le balai. Et la volonté. # Fait la guerre aux pigeons au balai, après avoir tout essayé, même le hibou en plastique
+e Et la statue, chaque matin ? > Six heures. Un seau, une brosse, un escabeau. Je commence par la couronne. Je finis par les bottes. Je lui dis bonjour. Il ne répond pas. Il est bien élevé. / La mairie ne me paie pas. La mairie ne sait pas. Ils croient qu'il pleut juste où il faut. Vingt ans qu'il pleut juste où il faut. # Lave la statue du roi René chaque matin à six heures, sans que la mairie le sache
+e N'y en a-t-il pas un seul de sympathique ? > Un seul ? … Il y en a un gris, avec une patte tordue. Il attend que j'aie fini de laver pour se poser. Il s'essuie. Enfin. On dirait. / Ça ne change rien. C'est un pigeon. Mais lui, quand je lève le balai, je vise à côté. Ne le répétez pas. Ça ferait jurisprudence. # Vise à côté quand elle chasse un certain pigeon gris, à la patte tordue
+e! Que portez-vous là, sous le gilet ? > … Une médaille. « Amie des Oiseaux de l'Ouest. » En or. Reçue il y a vingt-six ans. Par erreur. Une autre Ernestine, à Segré. Elle nourrissait les mésanges. / On m'a applaudie. Un monsieur a fait un discours. Personne ne m'avait jamais applaudie. Je ne l'ai pas rendue. Elle est là. Elle brille. # Porte sous son gilet une médaille d'« Amie des Oiseaux de l'Ouest », reçue par erreur et jamais rendue. ~ porte sous son gilet une médaille d'« Amie des Oiseaux », reçue par erreur et jamais rendue.
+?2 Sire, puisque vous êtes là. Votre statue : faut-il la garder propre, ou la laisser vivre ?
+- propre +1 « Propre. Je vous dois vingt ans de dignité. » > Vingt ans de dignité. … Sire. Personne ne m'a jamais dit merci. Le bronze ne dit rien. Vous, vous parlez. Ça change tout. Je vais m'asseoir.
+- vivre +1 « Laissez-la vivre. Un roi sans oiseau n'est qu'un poteau. » > Un poteau ! Sire ! Un poteau propre, alors. … Bon. Un seul. Le gris. Sur la main gauche. Pas la tête. Jamais la tête. C'est ma limite.
+- ensemble +2 « Venez plutôt vous asseoir dessous, avec moi. » > M'asseoir. Sous la statue. Avec le modèle. … Je n'ai jamais fait que frotter, sire. Je ne me suis jamais assise. Elle est belle, vue d'en bas ?
+r propre « Vingt ans de dignité. » Je l'ai répété à la statue, ce matin. En frottant. Elle n'a rien dit. Mais elle brillait plus. J'en suis sûre.
+r vivre Votre poteau. J'ai laissé le gris sur la main gauche. Une heure. Il a été correct. Je ne dis pas que je recommencerai. Je dis une heure.
+r ensemble Je me suis assise dessous, hier. Dix minutes. Sans brosse. Elle est belle, d'en bas. Je ne l'avais jamais regardée. Je la lavais.
+v lucien Lucien Moineau. Il les nourrit. Du pain, tous les jours, sous mes yeux. Je balaie, il sème. À nous deux, on ne fait rien. Je le hais poliment.
+v colombe Madame Colombe. Elle parle aux statues. Moi, je les lave. À nous deux, on fait une mère. Elle s'appelle Colombe. Personne n'est parfait.
+s lucien C'est Lucien Moineau. Je ne lui parle pas. Mais il parle à ses pigeons, et j'écoute. C'est de l'espionnage. C'est la guerre.
+s colombe C'est Madame Colombe. Elle le tient d'une statue. Je sais. Mais ses statues sont mieux renseignées que mon journal.
+f sommet Vous êtes monté tout en haut. Chez eux. Dans leur quartier général. Combien étaient-ils ? Vous n'avez pas compté ? Sire. Une occasion pareille.
+f grimpe Vous grimpez aux murs. Par les corniches. Vous avez vu l'état des corniches ? Non. Vous avez mis les mains dedans. Lavez-les. Deux fois.
+f poubelle Vous fouillez les poubelles. Comme eux. Vous voyez ce qu'ils font de vous ? Ça commence par l'épaule, ça finit dans les épluchures.
+f facteur Vous portez des messages. À pied. C'est très bien. Avant, on confiait ça à des pigeons. Des pigeons ! Avec du courrier ! Dans cet état !
+f aumone Vous tendez la main. Pas ici. Pas sous la corniche. Mettez-vous là, sous l'auvent. Au moins, ce qui tombera dedans, ce sera des pièces.
+f theatre Vous avez joué au Grand Théâtre. Il y en a un dans les cintres, là-bas. Depuis mars. Il a vu toutes les pièces. Il ne paie pas. Je l'ai signalé.
+g+ Pour moi ? … On ne m'offre jamais rien. On m'évite. Les gens changent de trottoir. Comme les pigeons, mais eux, ils reviennent. Merci, sire.
+g= Merci. Je le range dans le seau. Le seau propre. J'ai deux seaux. Je précise.
+g- Du… ça ? Dans la rue ? Sire. Vous voulez les attirer ? Rangez ça. Vite. Ils ont des guetteurs sur la corniche.
+gm Votre cadeau. Je l'ai posé sur le buffet. À côté de la brosse de rechange. Ce sont les deux choses auxquelles je tiens.
+t Vous m'avez fait un coup de pigeon. Par-derrière, et de haut. Je croyais que vous valiez mieux que votre épaule.
+p Bon. Je passe l'éponge. J'ai l'habitude. Je la passe tous les matins. Il y a des taches qui partent, quand on insiste.
+h casquette Une casquette. Enfin une tête protégée. Je le dis à tout le monde. On me répond : « De quoi ? » Les gens ne lèvent jamais les yeux.
+h bob Un bob. Ça couvre bien. Les bords sont larges. C'est un chapeau de quelqu'un qui a compris. Je vous félicite, sire.
+m matin Le matin, c'est l'heure du seau. La statue est fraîche. Les pigeons dorment encore. On est tranquilles, elle et moi. Ça dure vingt minutes.
+m pluie Il pleut. Tant mieux. Ça lave. Ils se cachent sous les corniches, tout mouillés. Ils ont l'air malheureux. … Ça ne me fait rien. Rien.
+z soin Ne bougez pas. Je vous brosse. L'épaule, le dos, le casque. Voilà. Vous êtes aussi propre que votre statue. C'est mon plus beau compliment.
+z2 Encore ? Tournez-vous. … Mais où allez-vous traîner ? Voilà. Un sou neuf. Et dites à votre pigeon de se tenir. Je le dis pour lui.
+c colombe Dites à Madame Colombe que j'ai lavé le général du jardin du Mail. Elle peut lui parler. Il a les oreilles propres. = « Le général est lavé. Vous pouvez lui parler : il a les oreilles propres. » > Le général ! Enfin. Il n'entendait plus rien. Je lui parlais de la pluie, il répondait à côté. Enfin. Il ne répondait pas. Mais à côté. / Dites-lui merci. Et que le roi de bronze m'a dit du bien d'elle, hier. La statue. Pas vous. Vous, vous êtes le monsieur. < La statue a dit du bien de moi. … Vingt ans que je la frotte. Et elle le dit à une autre. Sire, les statues sont comme les enfants.
+w On me dit que vous avez dit autre chose ailleurs. Sire. Ma statue, elle, ne dit qu'une chose : rien. Prenez-en de la graine.
+tr Tout le monde sait, pour la médaille. Lucien Moineau m'a saluée. « Chère amie des oiseaux. » Devant quarante pigeons. Ils ont roucoulé.
+cf Personne ne m'appelle « amie des oiseaux ». Vous n'avez rien dit. Sire. La médaille est au chaud. Vous êtes plus sûr qu'une corniche.
+sr Un secret ? Dites-le bas. Ils écoutent. Là-haut. Ne levez pas la tête. Voilà. Je le garde sous le gilet. Il y a de la place. Enfin. Un peu.
+ni Ce n'était pas vous. Bon. Je vous crois. C'était sûrement un pigeon. C'est toujours un pigeon.
+av Vous l'avouez. Bien. Un pigeon n'avoue jamais. Il vous regarde de côté, et il recommence. Vous êtes au-dessus.
+fl « Ma statue vous doit son éclat, madame. » > Elle me doit surtout quarante brosses, sire. Mais dites-le encore. Plus lentement. Je n'ai pas l'habitude.
+tq « Vingt ans de balai, et ils sont toujours là ! » > Et vous, sire ? Cinq siècles, et vous êtes toujours là aussi. On ne juge pas une guerre à la mi-temps.
+d Au revoir. Rasez les murs. Non. Pas les murs. Le milieu du trottoir. / Allez. Il est bientôt midi. Je prends position. / Topette, sire ! Et tenez votre pigeon. Je vise à côté, mais je vieillis.
+o lucien Vous les nourrissez encore, monsieur Moineau. / Et vous les chassez encore, madame Ernestine. On les occupe.
+o colombe Le général est lavé, madame Colombe. / Je le lui dirai, madame Ernestine. Il sera touché.
+o lazare Des piques, monsieur Échelon. Sur chaque faîte. / Jamais, madame. Ils étaient là avant l'ardoise.
+
+@casimir | Casimir Lattes | Casimir | l'inspecteur des bancs | H
+voix M3+M3+M3+M5 1.12 0.92
+lieux mairie:150 mendes:140 gare:130
+heures jour
+traits bavard 7 rancune 4 coeur 6 mefiance 5 humour 6
+aime gazette livre cafe
+deteste bouee pancarte
+bio Inspecteur des bancs publics. S'est nommé lui-même, en quatre-vingt-dix-huit. Note chaque banc sur vingt : assise, dossier, vue, voisinage. Écrit à la mairie.
+lien leandre 5 le philosophe, qui pense sur le banc numéro douze : le banc y a gagné un point, pour « usage noble »
+lien patricia -2 la dame au pliant, qui s'assoit sur du matériel personnel : pour lui, de la concurrence déloyale
+lien norbert 4 le monsieur à la valise, sur le banc de la gare : le plus long essai d'endurance de sa carrière
+1 Ne vous asseyez pas ! … Pas encore. Je n'ai pas fini. Assise : quatorze. Dossier : onze. Il manque une latte. Voilà. Vous pouvez. À vos risques.
+? Vous avez une façon de vous tenir. Vous vous asseyez comment, vous ? En roi, en comédien, ou en homme fatigué ?
+- roi +1 « En roi. Sur un trône. Très dur, d'ailleurs. » > Très dur ! Je le savais. Un trône, c'est tout pour le dossier, rien pour l'assise. Je lui mets huit. Sans l'avoir vu. Le velours ne trompe personne.
+- acteur +1 « En comédien. Je m'assieds pour qu'on me voie de loin. » > Pour qu'on vous voie. Donc de trois quarts, un bras sur le dossier. Une assise d'affiche. Fatigante. Je vous donne dix minutes avant la crampe.
+- perdu +2 « En homme fatigué. Là où il y a de la place. » > Là où il y a de la place. … Alors venez. Celui-ci. Seize sur vingt. Il a un creux, à gauche. Les gens fatigués le trouvent tout seuls.
+n Casimir Lattes. Inspecteur des bancs. Nommé en quatre-vingt-dix-huit. Par moi. Il fallait bien que quelqu'un le fasse. La mairie n'y pensait pas.
+r roi Votre trône, sire. J'ai révisé ma note. Huit, c'était sévère. Neuf. Pour l'ancienneté. Mais il lui manque des accoudoirs à hauteur d'homme.
+r acteur Votre assise d'affiche. J'ai essayé, au jardin du Mail. De trois quarts, un bras sur le dossier. Une dame m'a demandé si j'allais bien.
+r perdu Le banc au creux. Vous y êtes retourné ? Vous avez laissé une trace dans la rosée. Je l'ai notée : « Occupé par quelqu'un de bien. »
+b Bonjour. Debout ? Vous avez tort. Il y a un quinze sur vingt à trente mètres. / Ah, vous ! J'ai testé le banc de la gare. Douze. Il penche vers les voies. C'est tentant, mais non. / Bonjour. Asseyez-vous. Non, à droite. La gauche grince. Je l'ai signalé en deux mille trois.
+a Sire ! Pour vous, j'ai un dix-huit. Je ne le montre à personne. Venez. On s'assoit, et on ne dit rien. C'est comme ça qu'on le goûte. / Mon ami ! Aujourd'hui, je vous nomme adjoint. Vous testez le dossier, moi l'assise. On compare. C'est un métier qui se partage mal, d'habitude.
+x Vous. Restez debout. Je retire tous les bancs de sous vous. Administrativement. C'est dans mes pouvoirs. Je me les suis donnés.
+e Comment note-t-on un banc ? > Quatre critères. L'assise. Le dossier. La vue. Et le voisinage : qui s'assoit à côté. Un bon banc avec un bavard, c'est un onze. / Je reste une heure. Montre en main. Au bout de vingt minutes, le banc montre son vrai visage. Avant, il fait des manières. Comme les gens. # Note chaque banc sur vingt : l'assise, le dossier, la vue et le voisinage
+e Et que fait la mairie de vos rapports ? > Elle les reçoit. Un par semaine, depuis vingt-six ans. En recommandé. J'ai eu une réponse, en deux mille onze. « Bien reçu. » C'était un stagiaire. / Ils ont repeint le banc numéro trente. Deux ans après mon rapport. Je ne dis pas que c'est grâce à moi. Je dis que j'ai gardé le journal. # Envoie un rapport par semaine à la mairie, qui lui a répondu une fois
+e Quel est le pire banc d'Angers ? > Un arrêt de bus, boulevard Foch. Ce n'est pas un banc. C'est une barre. Inclinée. On ne s'assoit pas : on s'appuie, comme une échelle. Je lui ai mis deux. / Deux, pour l'effort. Le fabricant appelle ça un « assis-debout ». Monsieur, on est assis ou debout. Il faut choisir. Même les rois choisissent. # Tient pour le pire banc d'Angers la barre inclinée d'un arrêt de bus
+e! Et le meilleur banc de la ville ? > … Bon. À vous, je le dis. Il est dans mon registre : « Vermoulu. Dangereux. À éviter. » J'ai même mis un ruban, une fois. C'est faux. / Il est parfait. Vingt sur vingt. Le soleil à quatre heures, un tilleul, personne. Je l'ai mal noté pour le garder. Vingt-six ans de rigueur, et une tricherie. # A noté « dangereux » le meilleur banc de la ville, un vingt sur vingt sous un tilleul, pour le garder pour lui. ~ a classé « dangereux » le meilleur banc de la ville, pour être le seul à s'y asseoir.
+?2 Sire, une question de fond. Enfin. D'assise. Un banc, c'est fait pour se reposer, ou pour regarder passer les gens ?
+- regarder +1 « Pour regarder. Un trône ne sert pas à autre chose. » > Ha ! Un trône est un banc à une place, avec vue sur la cour. Je le mets dans mon prochain rapport. Chapitre « mobilier d'observation ».
+- reposer +1 « Pour se reposer. J'ai cinq siècles dans les jambes. » > Cinq siècles dans les jambes. Sire. Il vous faut un dossier haut, et des accoudoirs. J'en connais trois. Je vous fais une ordonnance.
+- attendre +2 « Pour attendre quelqu'un. Même s'il ne vient pas. » > … Même s'il ne vient pas. Oui. C'est un cinquième critère. Je ne l'avais jamais noté. Le banc de la gare aurait vingt.
+r regarder Votre trône à une place. Je l'ai écrit à la mairie. « Sa Majesté confirme : le banc est un outil d'observation. » Pas de réponse. Ils réfléchissent.
+r reposer Vos cinq siècles dans les jambes. J'ai ajouté un critère : « convient aux très longues fatigues ». Trois bancs seulement. Je vous donne les adresses.
+r attendre « Pour attendre quelqu'un. » J'ai relevé tous mes bancs avec ce critère. Les mieux notés sont les plus tristes. Je ne sais pas quoi en faire.
+v leandre Monsieur Léandre. Il pense, sur le douze. Des heures. Sans bouger. J'ai ajouté un point : « usage noble ». Le banc a pris un air important.
+v norbert Monsieur Norbert. Sur le banc de la gare. Il attend le train de Saumur. C'est le plus long essai d'endurance de ma carrière. Le banc tient. Lui aussi.
+s leandre C'est Monsieur Léandre. Il me l'a dit du banc douze. Ce qu'on dit assis est toujours plus vrai. Debout, les gens pensent déjà à partir.
+s norbert C'est Monsieur Norbert. Il me l'a dit entre deux trains. Il a le temps de vérifier ses nouvelles. Elles sont mûres.
+f malaise Vous êtes tombé dans la rue. Où ? Il y avait un banc ? À combien de mètres ? Quarante ! Je l'écris à la mairie. Il en faut un tous les trente.
+f aumone Vous tendez la main. Debout ? Sire. Asseyez-vous. Un homme assis qui tend la main, on s'arrête. Debout, on le contourne. C'est mesuré.
+f prison On vous a enfermé. Il y avait un banc ? En béton. Scellé au mur. Sans dossier. Je connais le modèle. Quatre sur vingt. C'est ça, la vraie peine.
+f squat Vous habitez une maison aux planches. Vous vous asseyez sur quoi ? Un cageot ? Sire. J'ai un banc réformé. Il lui manque une latte. Il est à vous.
+f chute Vous êtes tombé de haut. Et vous restez debout pour me le dire ! Asseyez-vous. Là. On raconte mieux ses chutes assis. On les revit moins.
+f soiree On vous invite à dîner. Regardez les chaises. On sait tout d'une maison à ses chaises. Si elles sont toutes pareilles, méfiez-vous.
+g+ Pour moi ? … Asseyons-nous. Un cadeau, ça se reçoit assis. Debout, on dit merci trop vite. Voilà. Merci. Lentement.
+g= Merci. Je le pose sur le banc, entre nous. Il fait une bonne troisième personne. Il ne bavarde pas.
+g- Ça ? Sire. Ça ne se pose pas sur un banc. Et ce qui ne se pose pas sur un banc, je ne sais pas où le mettre.
+gm Votre cadeau. Je l'emmène en tournée. Je le pose à côté de moi, sur chaque banc. Il a déjà testé le douze. Il lui met quinze. Je crois.
+t Vous m'avez retiré la latte du milieu. C'est ce que ça fait. On s'assoit en confiance, et on passe au travers.
+p Bon. Je revisse. Une latte neuve, ça se voit un an, puis ça grise comme les autres. On n'en parlera plus.
+h cabas Un cabas. Posé sur le banc, il prend une place. C'est une infraction. Posé par terre, il prend l'eau. Le monde est mal fait. Je l'ai signalé.
+h pancarte Une pancarte ! Si c'est pour réclamer des bancs, je signe. Si c'est pour autre chose, je signe aussi, mais assis.
+m soleil Du soleil. Les bancs en métal sont à cinquante degrés. Je l'ai vérifié. Une fois. Depuis, je note debout.
+m pluie Il pleut. Je note quand même. Un banc mouillé, c'est un banc honnête. On voit où l'eau reste. C'est là que les gens ne reviendront pas.
+z ticket Tenez. Un ticket de tram. Les sièges du tram : treize sur vingt. Ça secoue, mais on voit du pays. Allez-y de ma part.
+z2 Encore un ticket ? Tenez. Prenez la place près de la vitre, dans le sens de la marche. Quinze. Les autres, c'est onze. Je ne plaisante jamais avec ça.
+c norbert Dites à Monsieur Norbert que son banc aura une latte neuve jeudi. Qu'il ne s'inquiète pas : je la poserai entre deux trains. = « Votre banc aura une latte neuve jeudi. Il la posera entre deux trains. » > Une latte neuve ! Mais l'ancienne me connaît. Elle a ma forme. Des années d'attente, ça marque le bois. Enfin. S'il le faut. / Dites-lui de garder la vieille. Qu'il me la donne. Je la mettrai chez moi. Le jour où le train viendra, je voudrai un souvenir. < Il veut garder la vieille latte. … Sire. C'est la première fois qu'on me demande un morceau de banc. Je la lui vernirai. Avec la date.
+w On me dit que vous avez dit l'inverse sur un autre banc. Sire. On ne peut pas être assis entre deux bancs. J'ai vérifié. On tombe.
+tr Tout le monde sait, pour mon banc. J'y suis passé à quatre heures. Six personnes. Un pique-nique. Un enfant debout dessus. Sire. Vingt sur vingt.
+cf Mon banc était vide, à quatre heures. Vous n'avez rien dit. Sire. Venez-y jeudi. Il y a de la place pour deux. Je l'ai mesuré.
+sr Un secret ? Asseyons-nous. … Voilà. Dites. Les bancs ont tout entendu, et ils n'ont jamais rien répété. Je fais partie du mobilier.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous l'avez dit sans vous lever. Un menteur se lève toujours.
+av Vous l'avouez. Assis. Sans gigoter. C'est un aveu de dix-huit sur vingt. Deux points en moins : vous regardiez vos bottes.
+fl « Grâce à vous, la ville sait où s'asseoir. » > Elle ne le sait pas encore, sire. Mes rapports sont dans un tiroir. Mais vous, vous le savez. Ça fait un lecteur. C'est le premier.
+tq « Inspecteur nommé par lui-même ! Belle carrière. » > Et vous, sire, qui vous a nommé ? Votre père. C'est presque pareil. Moi, au moins, j'ai passé un entretien. Je me suis trouvé convaincant.
+d Au revoir. Si vos jambes fatiguent : deuxième à droite, un quatorze. / Allez. Je continue ma tournée. Il m'en reste neuf avant la nuit. / Topette, sire ! Et ne restez jamais debout par politesse. C'est mauvais pour tout le monde.
+o leandre Toujours sur le douze, monsieur Léandre ? / Toujours, monsieur Lattes. On y pense mieux qu'ailleurs.
+o patricia Votre pliant n'est pas homologué, madame Patricia. / Il ne grince pas, lui, monsieur Lattes.
+o norbert Le banc tient bon, monsieur Norbert ? / Mieux que l'horaire, monsieur Lattes.
+
+@edgar | Edgar Filature | Edgar | le monsieur au journal troué | H
+voix M2+M2+M2+M4 1.02 0.86
+lieux impasse:140 theatre:140 moliere:140
+heures tout
+traits bavard 6 rancune 3 coeur 6 mefiance 9 humour 6
+aime gazette moustache barbe lunettes
+deteste nez_rouge pancarte
+bio Détective privé. Imperméable, chapeau, journal avec deux trous. Tout le monde le voit, personne ne le lui dit. File quelqu'un. Ne peut pas dire qui.
+lien placide 3 la statue vivante, qu'il a filée six heures : le suspect le plus reposant de sa carrière
+lien silvere -3 le mime, qui le suit en l'imitant : il est filé par quelqu'un qui fait semblant de se cacher
+lien mireille 4 la dame aux bigoudis, qui sait tout : sa meilleure source, et sa pire concurrence
+1 Chut. Ne vous retournez pas. Faites comme si je n'étais pas là. … Vous me regardez. Arrêtez. Regardez le journal. Pas les trous. Le journal.
+? Vous n'êtes dans aucun de mes dossiers. Je vous classe où : roi, comédien, ou individu non identifié ?
+- roi +1 « Roi. René d'Anjou. Disparu depuis cinq siècles. » > Disparu cinq siècles ! Et personne ne m'a appelé. Sire, c'est la plus vieille affaire de la ville. Je la prends. Gratuitement. Vous êtes retrouvé.
+- acteur +1 « Comédien. Je me fais passer pour un autre, par métier. » > Par métier ! Et vous le dites. À visage découvert. Monsieur, vous êtes le suspect le plus honnête que j'aie rencontré. Ça ne m'arrange pas.
+- perdu +2 « Non identifié. Moi-même, je cherche qui je suis. » > Vous cherchez qui vous êtes. … C'est une recherche de personne. C'est mon métier. Je vous suivrai un peu. Je vous dirai où vous allez.
+n Edgar Filature. Détective. Ce n'est pas écrit sur ma porte. Je n'ai pas de porte. Un détective avec une adresse, c'est un détective qu'on trouve.
+r roi Sire. J'ai rouvert votre dossier. « Disparu en mil quatre cent quatre-vingts. Retrouvé place du Ralliement. » Entre les deux, j'ai mis : « à préciser ».
+r acteur Mon suspect honnête. Je vous ai suivi, hier. Vous êtes allé au théâtre. Vous êtes monté sur scène. Devant témoins. Vous ne cachez rien. C'est louche.
+r perdu Mon non identifié. J'ai un début de piste. Vous tournez toujours à gauche, quand vous hésitez. Les gens qui tournent à gauche cherchent le fleuve.
+b Chut. Bonjour. Parlez dans le journal. Page quatre. / Vous ! Ne dites pas mon nom. Je suis en planque. Depuis mardi. / Bonjour. Vous ne m'avez pas vu. Moi non plus. C'est une rencontre qui n'a pas eu lieu.
+a Sire ! Venez derrière le journal. Il y a deux trous. Un chacun. C'est la première fois que je partage. Ne respirez pas sur la page des sports. / Mon ami ! J'ai un dossier sur vous. Il est vide. C'est le plus beau compliment de ma carrière. Rien à signaler. Vous êtes un homme sans trous.
+x Vous. Je vous ai à l'œil. Les deux. Par les deux trous. Et ce que je vois ne me plaît pas.
+e Qui filez-vous, en ce moment ? > Je ne peux pas le dire. Secret professionnel. … Un monsieur. Peint en gris. Sur une caisse. Six heures de filature. Il n'a pas bougé. / J'ai noté : « Midi. Rien. Une heure. Rien. Deux heures. Un pigeon. » Le pigeon, je l'ai suivi aussi. Il est rentré chez lui. Rien à signaler. # A filé six heures la statue vivante, qui n'a pas bougé : son suspect le plus reposant
+e Ce journal a des trous, il me semble. > Des trous ? Où ? … Ah. Ceux-là. C'est l'usure. Deux trous ronds, à hauteur d'yeux. Ça arrive, avec le papier. Ne cherchez pas. / Il date de deux mille neuf. Je n'en change pas. Les trous sont à la bonne hauteur. Un journal neuf, il faudrait tout recommencer. Et le relire. # Se cache derrière le même journal troué depuis deux mille neuf
+e Avez-vous résolu de grandes affaires ? > Le chat de Mamie Georgette. Disparu trois jours. Je l'ai retrouvé. Sous son lit. Il n'était pas sorti. Mais c'est moi qui ai regardé. / Et le parapluie du notaire. Retrouvé chez le notaire. Les gens perdent les choses chez eux. C'est ma spécialité. Je cherche d'abord où c'est. # A retrouvé un chat sous un lit, et un parapluie chez son propriétaire
+e! Et qui est votre client, monsieur Filature ? > … Ma mère. Voilà. Depuis onze ans. Elle me paie pour savoir si je mange bien. Si je sors couvert. Je me file moi-même. Je lui envoie un rapport. / « Mardi. Le sujet a mangé des légumes. » C'est faux. « Le sujet a mis son écharpe. » C'est vrai. Elle paie rubis sur l'ongle. C'est ma seule cliente. # Son seul client, depuis onze ans, est sa mère : elle le paie pour savoir s'il mange bien, et il se file lui-même. ~ n'a qu'un client, sa mère, qui le paie depuis onze ans pour savoir s'il mange bien : il se file lui-même.
+?2 Sire, une question de métier. La vérité sur quelqu'un : faut-il la chercher, ou attendre qu'il la dise ?
+- attendre +2 « Attendre. Ce qu'on avoue vaut plus que ce qu'on trouve. » > Plus que ce qu'on trouve. … Sire, vous venez de ruiner ma profession en une phrase. Et je suis d'accord. Je vais m'asseoir derrière mon journal.
+- chercher +1 « La chercher ! Un roi sans espions est un roi aveugle. » > Des espions ! Vous en aviez ? Ils étaient payés ? Régulièrement ? Sire. Si vous rouvrez le service, j'ai un imperméable et des références.
+- laisser +1 « Ni l'un ni l'autre. Chacun a droit à ses trous. » > À ses trous ! Comme mon journal. Oui. On regarde par deux petits ronds, et le reste, on le laisse à la personne. C'est une déontologie.
+r attendre « Ce qu'on avoue vaut plus. » Hier, j'ai baissé mon journal devant un suspect. J'ai dit : « Je vous suis. » Il a dit : « Je sais. Venez, on gagne du temps. »
+r chercher Vos espions, sire. J'ai préparé un devis. Filature simple, filature avec chapeau, filature de nuit. La troisième est plus chère. Il fait froid.
+r laisser « Chacun a droit à ses trous. » J'ai rendu un dossier, hier. À la personne. Sans l'ouvrir. Elle a dit merci. Elle ne savait pas qu'il existait.
+v placide Le monsieur gris, sur sa caisse. Six heures. Pas un geste. Soit il n'a rien à cacher, soit il cache tout. J'y retourne mardi.
+v mireille Madame Mireille. Elle sait tout avant moi. Sans imperméable, sans journal. Depuis sa fenêtre. C'est ma meilleure source, et ça me vexe.
+s placide C'est le monsieur gris. Il l'a dit sans remuer les lèvres. J'étais derrière mon journal. On était deux à ne pas bouger. C'était beau.
+s mireille C'est Madame Mireille. Évidemment. Je l'aurais trouvé seul. En trois semaines. Elle a mis trois minutes. Elle a des bigoudis, pas des méthodes.
+f vol On dit que vous prenez des choses. Je le savais. J'étais derrière un lampadaire. On me voyait des deux côtés. Mais j'ai tout noté.
+f deguisement Vous vous déguisez. Monsieur. Vous marchez sur mes plates-bandes. Une fausse moustache, ça se colle par le milieu. Jamais par un bout. Ça bâille.
+f evasion Vous vous êtes évadé. On m'a demandé de vous retrouver. J'ai dit : « Je cherche. » Je vous regardais. J'ai un journal troué, pas un cœur troué.
+f voiture On dit que vous empruntez des voitures. J'ai relevé une plaque. Puis une autre. Je relève toutes les plaques. Neuf carnets. Ça ne sert à rien. Ça calme.
+f squat Vous habitez une maison aux planches. Je sais laquelle. Je ne dirai rien. Si un journal traîne devant, le soir, ne le ramassez pas. Je monte la garde.
+f soiree On vous invite à dîner. Chez qui, je le sais. Ce qu'on a servi, aussi. Ne me demandez pas comment. Il y a une haie. J'étais dedans.
+g+ Pour moi ? … Attendez. Je vérifie qu'on ne nous regarde pas. Personne. Sire. On ne m'offre rien. On me sème. C'est le contraire d'un cadeau.
+g= Merci. Je le classe. Dossier « bienveillance ». Il était vide. Il a une pièce, maintenant.
+g- Ça ? Sire. Ça se voit à cent mètres. Je suis un homme discret. J'ai un journal troué. On ne peut pas faire plus discret.
+gm Votre cadeau. Je l'ai signalé dans mon rapport de la semaine. « Le sujet a reçu un présent. Le sujet était content. » C'est exact.
+t Vous m'avez mené en bateau. Moi. Un professionnel. Je vous filais, et c'est vous qui me promeniez.
+p Bon. Affaire classée. Je referme le dossier. Je n'ai pas mis de tampon « coupable ». Je n'ai pas ce tampon. Je ne l'ai jamais acheté.
+h moustache Une fausse moustache. Bien collée. Par le milieu. Sire, vous avez du métier. On ne vous reconnaît presque pas. Il reste l'armure.
+h lunettes Des lunettes. Bon réflexe. Mais deux verres, c'est deux reflets. On vous repère au soleil. Moi, j'ai deux trous. Ça ne brille pas.
+m nuit La nuit, je planque. Dans une porte cochère. Le journal ne sert à rien, il fait noir. Je le tiens quand même. On a ses habitudes.
+m pluie Il pleut. Le journal ramollit. Les trous s'agrandissent. À la fin de l'averse, on me voit en entier. C'est la saison creuse.
+z cache Le Guet ? Derrière le journal. Vite. Il est grand. Regardez par le trou de gauche. Ne bougez plus. On est deux messieurs qui lisent. Très près.
+z2 Encore eux ? Derrière le journal. Vous connaissez votre trou. Cette fois, faites semblant de lire. Remuez les lèvres. Page quatre.
+c mireille Dites à Madame Mireille que je sais qui a pris le pot de géraniums du numéro huit. Depuis ce matin. Avant elle. = « Il sait qui a pris le pot de géraniums du numéro huit. Depuis ce matin. » > Depuis ce matin ! Moi, depuis jeudi. C'est le vent. Le pot est dans la cour du six. Je l'ai vu tomber. Pauvre Edgar. Il a dû suivre quelqu'un. / Dites-lui que c'est le vent. Gentiment. Et que sa mère a téléphoné. Elle demande s'il a mis son écharpe. Je n'ai rien dit. Je sais me taire. < Le vent. Elle le savait jeudi. … Et ma mère a… Sire. Cette dame n'est pas une source. C'est une inondation.
+w On me dit que vous avez donné deux versions. J'ai les deux. Dans deux carnets. Ça ne colle pas. Un témoin qui ne colle pas, sire, on le refile.
+tr Tout le monde sait, pour ma mère. Ce matin, un gamin m'a crié : « T'as mis ton écharpe ? » Toute la rue a ri. Ma couverture est fichue.
+cf Personne ne me parle d'écharpe. Vous n'avez rien dit. Sire. Vous feriez un bon détective. Vous savez, et ça ne se voit pas.
+sr Un secret ? Dites. Derrière le journal. J'en ai des carnets pleins. Personne ne les lira. Mon écriture est illisible. C'est une sécurité.
+ni Ce n'était pas vous. Bon. Je vous crois. J'étais là. Enfin. J'étais derrière. Je n'ai rien vu. Mais vous n'aviez pas l'air.
+av Vous l'avouez. Sans filature, sans preuve, sans rien. Sire. Si tout le monde faisait comme vous, je lirais enfin mon journal.
+fl « Rien ne vous échappe, monsieur Filature. » > Tout m'échappe, sire. C'est le métier. On suit, et les gens tournent au coin. Mais merci. Je le mets dans mon rapport.
+tq « On vous voit de loin, pour un homme caché. » > On me voit, sire, mais on ne sait pas ce que je regarde. C'est toute la différence. Là, par exemple. Vous croyez que c'est vous.
+d Au revoir. Partez le premier. Je compte jusqu'à vingt. Par habitude. / Allez. Si vous sentez quelqu'un derrière vous, ce n'est pas moi. Ou alors c'est amical. / Topette, sire ! Je ne vous ai jamais vu. Vous non plus. C'était très agréable.
+o placide Vous n'avez pas bougé depuis midi, monsieur. / Vous non plus, monsieur. Je vous vois par vos trous.
+o silvere Cessez de me suivre, monsieur le mime. / Je ne vous suis pas, je vous imite. Tout bas. C'est un hommage.
+o mireille Je mène une enquête, madame Mireille. / C'est le vent, monsieur Edgar. Depuis jeudi.

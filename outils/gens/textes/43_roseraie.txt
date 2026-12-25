@@ -1,0 +1,426 @@
+# La Roseraie et son marché : le gardien, l'animatrice, l'entraîneur des poussins, la slameuse de l'escalier, le
+# marchand de fruits qui crie en vers, la rôtisseuse.
+
+@raoul | Raoul Palier | Raoul | le gardien d'immeuble au balai | H
+voix M1+M1+M3 1.08 0.90
+lieux roseraie:170 jean_vilar:160
+heures tout
+traits bavard 5 rancune 2 coeur 9 mefiance 4 humour 6
+aime cafe pain livre quernon
+deteste canette katana autoradio
+bio Gardien d'immeuble à la Roseraie. Quatre tours, six cents boîtes aux lettres, un balai. Sait qui rentre, à quelle heure, et dans quel état. N'en dit rien. Presque.
+lien fatou 6 l'animatrice, qui dit « il faudrait », et pour qui il a déjà trouvé
+lien inaya 5 la jeune slameuse, qui écrit dans son escalier, et autour de qui il balaie
+lien friturier 5 Momo, de la baraque à frites, chez qui il finit ses journées
+lien nadine 4 la conductrice de tram, qui prend sa pause au terminus, sous ses fenêtres
+1 Essuyez vos pieds. Tous les pieds. Vous en avez combien, là-dessous ? Deux. Bon. Le fer, ça raye le lino. Marchez sur le bord.
+? Vous venez voir qui ? Vous êtes roi, comédien, ou démarcheur ?
+- roi +1 « Roi. Je ne viens voir personne. On venait me voir. » > On venait vous voir. Ici aussi. Moi, on vient me voir pour une ampoule, une fuite, un chagrin. Je suis un peu roi. Avec un balai.
+- acteur +1 « Comédien. Je cherche un public, palier par palier. » > Palier par palier. Quatre tours, quatorze étages. L'ascenseur est en panne. Vous aurez un public au septième, essoufflé. Et moi.
+- perdu +2 « Ni l'un ni l'autre. Je n'ai plus la clé de nulle part. » > Plus de clé. Regardez ce trousseau. Deux cents. J'en ai bien une qui vous ira. Sinon, il y a ma loge. Elle ne ferme pas. Elle n'a jamais fermé.
+n Raoul Palier. Gardien. Tours A, B, C. Et la D, quand le collègue est malade. Il est malade depuis deux mille dix-neuf.
+r roi Vous, qu'on venait voir. J'ai dit aux locataires qu'un roi était passé. Madame Lebrun a demandé si vous aviez essuyé vos pieds. J'ai dit oui. J'ai menti.
+r acteur Votre public du septième. Ils vous attendent. Ils ont sorti des chaises sur le palier. Je n'ai rien organisé. Ça s'est su tout seul.
+r perdu Votre clé, monsieur. J'ai essayé tout le trousseau, de tête. Aucune ne va à un siècle. Mais la loge est ouverte. Je vous l'ai dit.
+b Essuyez vos pieds. Bonjour. / Ah, c'est vous. Attention, c'est mouillé. C'est toujours mouillé quelque part. / Bonjour, bonjour. Je finis le hall. Enfin. Je le recommence.
+a Monsieur René ! J'ai un colis pour vous. Non. C'est faux. Mais j'ai du café. Entrez dans la loge. Poussez les colis des autres. / Mon ami. Venez voir. L'ascenseur a bougé. D'un centimètre. Vers le haut. Je crois qu'il reprend espoir.
+x Vous. Restez sur le paillasson. Il est fait pour les gens comme vous.
+e Que faites-vous, toute la journée ? > Je balaie le hall. Le temps d'arriver au bout, le début est sale. Alors je recommence. C'est un métier sans fin. / Entre deux, je change une ampoule, je tiens une porte, je garde un colis, un enfant, un secret. Tout tient dans la loge. # Balaie le même hall depuis des années, et garde tout dans sa loge
+e Vous connaissez tout le monde ? > Six cents boîtes aux lettres. Je sais qui reçoit des lettres d'amour, qui reçoit des rappels, qui ne reçoit rien. / À ceux qui ne reçoivent rien, je dis bonjour deux fois. Une fois pour moi, une fois pour le facteur. # Dit bonjour deux fois à ceux qui ne reçoivent jamais de courrier
+e Et cet ascenseur en panne ? > Depuis le douze. Je ne dis plus de quel mois. Le réparateur est passé. Il a regardé, il a dit : « Ah oui. » Il est reparti. / Alors je monte les courses de Madame Lebrun. Quatorzième étage. Elle me donne un bonbon à la violette. J'en ai quatre cents. # Monte les courses à pied jusqu'au quatorzième étage
+e! Vous ne répétez vraiment rien ? > … Rien. Mais j'écris. Chaque mois, un mot, dans une boîte au hasard. « Vous êtes quelqu'un de bien. » Sans signer. / Les gens croient que ça vient d'un voisin. Ils se regardent autrement, dans l'escalier. Ils se tiennent la porte. C'est mon meilleur entretien. # Glisse chaque mois un mot anonyme et gentil dans une boîte aux lettres. ~ glisse en secret des mots gentils, sans signature, dans les boîtes aux lettres.
+?2 Dites. Vous qui avez eu des châteaux. Une maison, c'est les murs, ou ceux qui montent l'escalier ?
+- gens +2 « Ceux qui montent. Mes châteaux sont vides, et froids. » > Vides et froids. Ici, c'est plein et ça fuit. Mais à dix-neuf heures, ça sent quatorze cuisines. Aucun château ne sent ça.
+- murs +1 « Les murs. Eux, au moins, ils restent. » > Ils restent. Avec leurs fissures. Je les connais par leur prénom. Mais sans la petite du troisième qui dévale, un mur, c'est du parpaing.
+- gardien +1 « C'est celui qui en garde la porte. » > Le gardien. … Vous dites ça pour me faire plaisir. Ça marche. Entrez. Je vous fais un café. Essuyez vos pieds.
+r gens Vos châteaux vides. J'y ai pensé en fermant la tour B. Six cents fenêtres allumées. Je me suis dit : « Le pauvre homme. » Sans offense.
+r murs Les murs qui restent. J'ai rebouché une fissure, hier. Elle s'appelait Germaine. Elle reviendra. Elles reviennent toujours.
+r gardien Celui qui garde la porte. Je l'ai répété à ma femme. Elle a dit : « Il a raison, ton roi. Maintenant, viens manger. »
+v fatou Fatou, de la maison de quartier. Elle a une idée par heure. Moi, je porte les tables. On fait une bonne équipe : elle rêve, je visse.
+v inaya La petite Inaya écrit dans l'escalier, entre le quatrième et le cinquième. Je balaie autour. Je ne lis pas. Enfin. Je lis. C'est beau.
+s fatou C'est Fatou. Elle me l'a dit en me tendant une liste. Avec elle, les nouvelles ont toujours une liste accrochée.
+s inaya C'est Inaya, du quatrième. Elle me l'a dit sans lever le nez du carnet. Les jeunes voient tout, de la cage d'escalier.
+f squat Vous ouvrez des maisons fermées. Je devrais vous gronder. Mais un logement vide, moi, ça me fend le cœur. Essuyez vos pieds en entrant, au moins.
+f facteur Vous avez porté des lettres. Six cents boîtes, ici. Si vous en avez une pour le quatorzième, donnez. L'ascenseur, vous savez.
+f papiers Vous cherchez vos papiers. J'ai un carton d'objets trouvés. Trois dentiers, une béquille, un diplôme de plongée. Pas de papiers de roi. Je regarde encore.
+f vol On dit que vous chapardez. Pas ici. Ici, il n'y a rien à prendre, tout le monde le sait. Sauf les bonbons à la violette. Servez-vous.
+f malaise Vous êtes tombé de faim. Venez à dix-neuf heures. Je frappe à quatorze portes. Vous repartez avec quatorze assiettes. Ils sont comme ça.
+f soiree On vous invite chez les gens. C'est bien. Montez à pied, alors. Et redescendez sans bruit après vingt-deux heures. Le troisième se lève tôt.
+g+ Pour moi ? D'habitude, on me donne des clés, des colis, des soucis. Un cadeau, c'est la première fois depuis les étrennes. Merci, monsieur René.
+g= Merci. Je le mettrai dans la loge. Sur l'étagère du haut. Celle des choses à moi. Il y a de la place.
+g- Ça, je ne peux pas. Si un locataire le voit, il me posera des questions. Et je ne mens bien que pour les autres.
+gm Votre cadeau est dans la loge, sur l'étagère du haut. Les enfants demandent ce que c'est. Je dis : « C'est d'un roi. » Ils me croient. Eux.
+t Vous m'avez fait une saleté, monsieur. Et les saletés, je connais. Celle-là ne part pas au balai.
+p Bon. J'ai passé la serpillière. C'est sec. On peut remarcher dessus.
+h cabas Un cabas. Vous montez des courses ? À quel étage ? Donnez. Si, donnez. C'est mon escalier, je le connais marche par marche.
+h casquette Une casquette. Ôtez-la dans le hall. Non, je plaisante. Personne n'ôte plus rien. Mais vous, vous auriez su le faire.
+m soir Le soir, ça rentre. J'entends les clés. Je reconnais chaque trousseau. Celui du huitième a un grelot. C'est pour son chat, qu'il sache.
+m pluie Il pleut. Six cents paires de pieds mouillés. Je ne dis plus rien. Je regarde le lino, et le lino me regarde.
+z cache Le Guet ? Dans la loge. Derrière les colis. Vous êtes un colis. Un gros. « Fragile. » Tenez, je vous colle l'étiquette.
+z2 Encore ? La loge, toujours. Cette fois, vous êtes un frigo en attente de livraison. Ne ronronnez pas.
+c fatou Dites à Fatou que j'ai trouvé quarante chaises, pour sa fête. Qu'elle ne demande pas où. = « Raoul a trouvé quarante chaises pour la fête. Ne demandez pas où. » > Quarante ! Je lui en avais demandé vingt ! Il double toujours. Je ne demande pas où. Je demande s'il a des tables. / Dites-lui qu'il est le meilleur. Non. Il va rougir. Dites-lui qu'il manque des nappes. < Des nappes. Elle a dit ça pour ne pas dire autre chose. Je la connais. … J'ai des nappes. J'en ai soixante.
+w Vous dites une chose au rez-de-chaussée et une autre au quatorzième. Les murs sont fins, monsieur. C'est moi qui les entretiens. Je sais.
+tr Tout l'immeuble sait que les mots viennent de moi. On me remercie, dans le hall. Tout haut. Plus personne ne se demande qui est le voisin gentil.
+cf Personne ne sait, pour les mots. Hier, le neuvième a tenu la porte au deuxième. Ils se sont souri. Vous savez vous taire, monsieur René.
+sr Un secret ? Dans la loge. J'en garde deux cents. Avec les clés. Je ne confonds jamais.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous avez la tête de quelqu'un qui essuie ses pieds quand on ne regarde pas.
+av Vous le dites vous-même. C'est bien. Ici, quand un carreau casse, personne n'a jamais de ballon.
+fl « Vous tenez ces tours mieux que je n'ai tenu l'Anjou. » > L'Anjou n'avait pas de vide-ordures, monsieur. Vous auriez vu. Mais merci. Ça me va droit au trousseau.
+tq « Deux cents clés, et pas une pour l'ascenseur ? » > J'en ai trois, pour l'ascenseur. Elles ouvrent très bien. C'est après que ça se gâte.
+d Allez. Et tenez la porte, en sortant. Elle claque. / Au revoir, monsieur René. Si vous repassez, sonnez « gardien ». Ça ne sonne pas, mais j'entends. / Topette. Je retourne au hall. Il s'est resali pendant qu'on causait.
+o fatou La sono est dans la loge, Fatou. Depuis mardi. / Je ne l'ai demandée qu'aujourd'hui, Raoul !
+o inaya Tu écris, la miss ? Lève les pieds, je passe le balai. / J'écris, monsieur Raoul. Vous balayez en rythme.
+o nadine Sept minutes de pause, Nadine ? Le café est prêt depuis cinq. / Six, Raoul. J'en ai perdu une à la Madeleine.
+
+@fatou | Fatou Planning | Fatou | l'animatrice aux six feutres | F
+voix F1+F1+F4 0.94 1.04
+lieux roseraie:170 jean_vilar:150
+heures jour
+traits bavard 9 rancune 2 coeur 9 mefiance 2 humour 8
+aime bouquet panier_dimanche cafe couronne_fleurs
+deteste katana canette conserve_air
+bio Animatrice de la maison de quartier. Organise le loto, la couture, le tournoi, la fête des voisins. A un tableau et six couleurs de feutres. Personne ne dit non à Fatou.
+lien raoul 6 le gardien, qui trouve des chaises avant qu'elle ait fini de les demander
+lien inaya 7 la jeune slameuse, qu'elle inscrit à toutes les scènes sans la prévenir
+lien thierry 4 l'entraîneur des poussins, à qui elle commande des tournois perdus d'avance
+lien edith 3 la présidente de onze associations contre, alors qu'elle est pour tout
+1 Vous ! Oui, vous ! Vous êtes libre samedi ? Il me manque quelqu'un pour tenir la buvette, arbitrer les boules et faire le clown. Vous faites les trois ?
+? Attendez, je vous inscris. Dans quelle colonne ? Roi, artiste, ou bénévole qui ne le sait pas encore ?
+- roi +1 « Roi. J'ai donné des tournois de quarante jours. » > Quarante jours ! Avec quelle subvention ? … Sans dossier ? Vous faisiez ça sans dossier ? Monsieur. Asseyez-vous. Racontez-moi comment.
+- acteur +1 « Artiste. Je me produis où l'on m'applaudit. » > Samedi, quinze heures, salle polyvalente. On vous applaudira. J'ai un panneau « Applaudissez ». Je le lève, ils applaudissent. C'est rodé.
+- perdu +2 « Bénévole, alors. Je n'ai plus que du temps. » > Plus que du temps ! Mais c'est ce qui manque à tout le monde ! Vous êtes riche. Je vous mets mardi, jeudi, samedi. Et dimanche, si vous êtes triste.
+n Fatou Planning. Oui, c'est mon nom. Non, je ne l'ai pas choisi. Si, ça m'arrange. Animatrice. Maison de quartier. La porte verte.
+r roi Vos quarante jours sans dossier. J'ai essayé d'imaginer le budget. J'ai fait un tableau. Il sort du mur. Il passe dans le couloir.
+r acteur L'artiste ! Samedi, vous êtes entre le loto et la tombola. Vingt minutes. Si vous dépassez, je lève le panneau « Merci ».
+r perdu Mon bénévole ! Vous êtes sur le tableau. En violet. C'est la couleur des gens sur qui je compte. Il n'y en a que trois.
+b Vous ! Parfait. Tenez-moi ça. Bonjour. / Ah, mon chevalier ! Vous tombez pile, il me manque quelqu'un. Il me manque toujours quelqu'un. / Bonjour, bonjour ! Vous avez deux mains libres ? Plus maintenant.
+a Mon roi ! J'ai besoin de vous. Non. Pour une fois, non. Asseyez-vous. Je voulais juste vous voir. … Bon. Tant que vous êtes là, les gobelets. / René ! Ils ont demandé si vous veniez samedi. Tous. Vous êtes ma tête d'affiche. Devant le loto.
+x Vous. Je vous ai rayé du tableau. Au feutre noir. Je ne le sors jamais.
+e Qu'organisez-vous donc ? > Tout. Lundi, couture. Mardi, aide aux devoirs. Mercredi, les petits. Jeudi, loto. Vendredi, cuisine du monde. Samedi, tournoi. / Dimanche, je me repose. C'est-à-dire que je prépare lundi. # Organise tout à la maison de quartier
+e Et les gens viennent ? > Au début, non. Alors je frappe aux portes. « Il me manque une quatrième à la belote. » Elle dit non. Elle vient. / Il manque toujours un quatrième. C'est mon secret de métier. Personne ne résiste à être celui qui manquait. # Fait sortir les gens en leur disant qu'il manque quelqu'un
+e Vous ne vous arrêtez jamais ? > Si je m'arrête, je pense. Et si je pense, je vois ce qui manque. La salle fuit, le budget baisse, le car est annulé. / Alors je prends un feutre. Je fais une case. Dans une case, tout a l'air possible. # Remplit des cases pour ne pas voir ce qui manque
+e! Et vous, qui vous invite ? > … Personne. On m'invite à organiser. « Fatou, tu viens ? Tu peux amener les gobelets ? » J'amène les gobelets. / À mon propre anniversaire, j'ai fait le plan de table. Je me suis mise près de la porte. Pour ouvrir aux retardataires. # N'est jamais invitée sans qu'on lui demande d'apporter quelque chose. ~ organise les fêtes de tout le monde, et personne ne l'invite juste pour venir.
+?2 Dites-moi, vous qui avez donné des fêtes. Une fête réussie, c'est quand tout marche, ou quand ça déborde ?
+- deborde +2 « Quand ça déborde. Le reste, c'est une cérémonie. » > Une cérémonie ! Voilà ! Le jour où la sono a lâché, ils ont chanté. Faux. Tous. Jusqu'à minuit. J'ai déchiré le planning. Enfin. Je l'ai plié.
+- marche +1 « Quand tout marche. J'avais un maître des cérémonies. » > Un seul ? Pour quarante jours ? Il a fini comment ? … Vous ne savez pas. Personne ne sait jamais comment finit celui qui organise.
+- danse +1 « Quand celle qui l'organise danse aussi. » > … Qui danse aussi. Monsieur. On ne dit pas des choses pareilles à quelqu'un qui tient six feutres.
+r deborde « Le reste, c'est une cérémonie. » Jeudi, j'ai laissé le loto déborder. Madame Lebrun a crié « quine » debout sur sa chaise. On en parle encore.
+r marche Votre maître des cérémonies. J'ai pensé à lui toute la semaine. J'espère qu'on lui a dit merci. Ne répondez pas. Je préfère espérer.
+r danse Danser aussi. Samedi, j'ai posé les feutres. Une chanson. Raoul a tenu la buvette. J'ai dansé. Trois minutes. Personne n'est mort.
+v raoul Raoul. Je dis « il faudrait », il a déjà trouvé. Des chaises, une sono, un barnum. Je ne demande jamais où. Il doit avoir un deuxième quartier dans sa loge.
+v inaya Inaya. Dix-sept ans. Elle écrit des textes qui font taire une salle. Je l'ai inscrite à la scène ouverte sans lui dire. Elle m'a fait la tête. Elle est venue.
+s raoul C'est Raoul, le gardien. Il ne répète jamais rien. Alors, quand il le fait, c'est que c'est vrai, et que c'est utile.
+s inaya C'est Inaya. Elle me l'a dit en regardant ses baskets. C'est comme ça qu'elle dit les choses importantes.
+f theatre Vous avez joué au Grand Théâtre ! Et la salle polyvalente, alors ? Elle a une estrade. Et un rideau. Enfin, un drap. Samedi ?
+f soiree Vous allez aux soirées des gens. Vous savez donc vous tenir. Je vous mets à l'accueil de la fête des voisins. En armure. Ça pose.
+f cadeau Vous faites des cadeaux. Il me manque trois lots pour le loto. Non, je ne demande rien. Je dis juste qu'il en manque trois.
+f bavard On dit que vous parlez beaucoup. Parfait. Mardi, atelier conversation. Vous parlez, ils corrigent votre français. Il est un peu vieux, mais il est joli.
+f coup Vous vous êtes battu. Jeudi, atelier « gestion des conflits ». Avec des coussins. Je vous inscris d'office. Ce n'est pas une punition. Si. Un peu.
+f aumone Vous avez tendu la main. Vendredi, cuisine du monde. On mange ce qu'on a fait. Vous éplucherez. Qui épluche mange. C'est la seule règle.
+g+ Pour moi ? Pas pour le loto ? Pas pour la tombola ? Pour moi, moi ? … Je ne sais pas dans quelle case le mettre. Merci.
+g= Merci ! Je le mets dans le placard des lots. Non. Je le garde. Je m'entraîne à garder.
+g- Ça, non. Si je le pose à la maison de quartier, un petit le trouve en quatre minutes. J'ai chronométré.
+gm Votre cadeau est sur mon bureau. Pas dans le placard des lots. Quelqu'un a voulu l'étiqueter pour la tombola. J'ai dit non. Fort.
+t Vous m'avez lâchée, monsieur. Comme un bénévole le matin de la fête. Je connais. Ça fait le même trou.
+p Bon. Je vous remets sur le tableau. Au crayon. Le feutre, ça se regagne.
+h nez_rouge Un nez rouge ! Vous avez dit oui pour le clown ! Je savais. Samedi, quinze heures. Les petits vous attendent. Ils mordent un peu.
+h pancarte Une pancarte ! Donnez. Je la retourne. Voilà : « Fête des voisins, samedi. » Remettez-la. Marchez beaucoup.
+m matin Le matin, j'ouvre la salle. J'allume, je mets le café, je regarde le tableau. C'est le seul moment où il est à jour.
+m pluie Il pleut. Le tournoi passe en salle. J'avais prévu. J'ai un planning « pluie ». Et un planning « pluie et panne de courant ».
+z manger Tenez. Il reste du mafé de vendredi. Ou du couscous. Ou des nems. On a fait trois mondes, cette semaine.
+z2 Encore faim ? Venez vendredi. En attendant, tenez : les crêpes du tournoi. On a perdu. Il en reste toujours quand on perd.
+c inaya Dites à Inaya que la scène ouverte est samedi. Qu'elle passe en troisième. Qu'elle ne discute pas. = « Scène ouverte samedi. Tu passes en troisième. On ne discute pas. » > En troisième ? Elle m'a encore inscrite ? Sans me demander ? Elle fait toujours ça ! / Dites-lui que je viens pas. Dites-lui… que j'ai un texte neuf. Mais qu'elle se mette pas au premier rang. < Un texte neuf ! Je me mets au fond. Promis. … Au deuxième rang. Derrière quelqu'un de grand. Vous faites quoi, samedi ?
+w Vous dites oui à moi, et non dans mon dos. Sur mon tableau, ça fait une case de deux couleurs. Je déteste ça.
+tr Tout le quartier sait, pour mon anniversaire. Ils m'ont fait une fête surprise. Ils m'ont demandé où étaient les gobelets. J'ai pleuré dans la réserve.
+cf Personne ne sait, pour les invitations. Hier, Raoul m'a dit : « Viens manger. N'apporte rien. » Vous lui aviez parlé ? Non ? … Alors c'est encore mieux.
+sr Un secret ? Je le note. Non ! Je ne le note pas. Vous voyez, je fais des progrès.
+ni Ce n'était pas vous. Bien. Je vous laisse en violet sur le tableau.
+av Vous le dites en face. Ça, c'est quelqu'un qui range la salle après. J'en connais peu.
+fl « Vous auriez tenu ma cour d'une seule main. » > Avec six feutres, monsieur. Et un tableau par aile du château. Ne me tentez pas.
+tq « Et le dimanche, vous organisez votre repos ? » > Sieste de quatorze à quinze. C'est écrit. En bleu. Je ne l'ai jamais faite, mais elle est écrite.
+d Allez ! Samedi, quinze heures. Ne me dites pas non, je n'entends pas ce mot-là. / Au revoir, mon roi. Prenez un tract. Deux. Donnez-en un à quelqu'un de seul. / Topette ! Et si l'on vous demande où vous allez, dites : « À la porte verte. »
+o raoul Raoul, tu n'aurais pas… / Dans la loge, Fatou. À gauche en entrant. Quoi que ce soit.
+o thierry Un tournoi samedi, Thierry ? Contre qui ? Il n'y a que vous. / On va perdre quand même, Fatou. On trouvera.
+o edith Vous êtes contre ma fête, madame Palissade ? Venez la tenir. Il me manque quelqu'un à la buvette. / À quelle heure, madame Planning ?
+
+@thierry | Thierry Crampon | Thierry | l'entraîneur des poussins | H
+voix M3+M3+M2 0.94 1.04
+lieux athletis:170 jean_vilar:150
+heures jour
+traits bavard 8 rancune 1 coeur 9 mefiance 2 humour 7
+aime eau pomme sifflet_pigeons casquette
+deteste guignolet katana canette
+bio Entraîne les poussins du club, les moins de sept ans. Onze joueurs, onze ballons, aucun dans le même sens. N'a pas gagné un match en neuf ans. Dit que « le groupe vit bien ».
+lien fatou 4 l'animatrice, qui lui commande des tournois où il n'y a qu'une équipe
+lien bastien 4 le coureur, qui s'échauffe avec les poussins, et perd contre eux
+lien preau 3 la maîtresse, qui lui rend les mêmes enfants le mercredi, déjà fatigués
+1 On se replace ! On se replace ! … Pardon. Je vous prenais pour un plot. Vous êtes grand, pour un plot. Vous jouez arrière ?
+? Vous venez pour la licence ? Vous êtes roi, comédien, ou parent d'élève ?
+- roi +1 « Roi. J'ai couru des joutes, lance au poing. » > Des joutes ! Un contre un, en ligne droite ! Vous avez de la chance. Les miens courent en rond. Autour du ballon. Comme des moineaux sur une frite.
+- acteur +1 « Comédien. Je sais tomber sans me faire mal. » > Tomber sans se faire mal ! C'est tout le programme de l'année ! Vous êtes pris. Mercredi, quatorze heures. Vous tomberez devant eux. Lentement.
+- perdu +2 « Ni l'un ni l'autre. Je suis hors-jeu depuis cinq siècles. » > Hors-jeu. Chez les poussins, il n'y en a pas. On a supprimé. Personne ne comprenait. Venez sur le terrain. Ici, tout le monde est en jeu.
+n Thierry Crampon. Éducateur des poussins. On dit « éducateur », pas « entraîneur ». À six ans, on n'entraîne rien. On accompagne la pagaille.
+r roi Vos joutes, sire. J'ai essayé avec les petits. Deux par deux, avec des frites de piscine. Ils se sont fait un câlin au milieu. J'ai compté un partout.
+r acteur Votre chute, mercredi. Ils en parlent encore. Le petit Noa tombe « à la René », maintenant. Les deux bras en croix. Il dit « Majesté » en touchant l'herbe.
+r perdu Vous, le hors-jeu de cinq siècles. Je vous ai fait une licence. Catégorie « vétéran plus plus ». Le club n'avait pas la case. Je l'ai écrite à la main.
+b On se replace ! Bonjour. / Ah, mon arrière central ! Vous avez vos protège-tibias ? Oui. Partout. Très bien. / Bonjour ! Attention au ballon. Non, l'autre. Non, celui-là aussi.
+a Sire ! Samedi, on joue. Venez sur le banc. Vous ne direz rien, vous brillerez. Ça impressionne l'adversaire. Ils ont six ans, ça marche. / Mon ami. On a fait une passe. Une vraie. De Lina à Noa. Volontaire. J'ai la date. Je l'ai fait graver.
+x Vous. Au vestiaire. Pas le nôtre. Celui des visiteurs.
+e Qui entraînez-vous ? > Les poussins. Ils sont onze. Deux qui regardent les avions, un qui cueille des pâquerettes, et un gardien qui dort. / Les sept autres courent après le ballon. En grappe. Si le ballon s'arrête, la grappe tombe. # Accompagne onze poussins qui courent tous au même endroit
+e Et vous gagnez, parfois ? > Jamais. Neuf ans. Notre meilleur score, c'est zéro à quatre. On a fêté ça. Avec des crêpes. / Samedi, on a marqué. Contre notre camp. Ils étaient si contents que je n'ai rien dit. On a fêté ça aussi. # N'a pas gagné un match en neuf ans, et fête quand même
+e Que leur apprenez-vous, alors ? > À lacer. C'est la moitié de la séance. Vingt-deux chaussures. Le temps de finir la dernière, la première est défaite. / Et à se relever. Ça, ils savent. Ils tombent, ils rient, ils se relèvent. Les grands ont oublié comment on fait. # Passe la moitié de la séance à lacer vingt-deux chaussures
+e! Vous n'avez jamais voulu les grands ? > … On m'a proposé les seniors. Deux fois. Un vrai banc, de vrais résultats. J'ai dit que je réfléchissais. / J'ai joué, jeune. J'étais bon. Je criais sur tout le monde. Je revois les visages. Avec les poussins, je me l'interdis. C'est pour ça que je reste. # A refusé deux fois d'entraîner les grands, pour ne plus jamais crier sur personne. ~ reste avec les tout-petits parce qu'il s'est juré de ne plus crier sur un joueur.
+?2 Dites-moi, vous qui avez combattu. L'important, c'est de gagner, ou de vouloir revenir mercredi ?
+- revenir +2 « De vouloir revenir. Je perdais, et j'y retournais. » > Vous y retourniez ! Voilà. Mes onze reviennent. Tous. Sous la pluie. Après un zéro à neuf. Montrez-moi un grand club qui fait ça.
+- gagner +1 « De gagner. On ne chante pas les vaincus. » > Nous, si. On a une chanson. « On a perdu, on a perdu, on a mangé des crêpes. » Les parents la détestent.
+- art +1 « De bien perdre. C'est un art, et je le possède. » > Un art ! Je vais leur dire. « Samedi, on perd avec art. » Ils demanderont ce que c'est. Je dirai : « C'est quand on salue après. »
+r revenir « Je perdais, et j'y retournais. » Je l'ai écrit dans le vestiaire. À leur hauteur. Ils ne savent pas lire. Mais ils savent que c'est écrit.
+r gagner Les vaincus qu'on ne chante pas. On a ajouté un couplet. Il y a votre nom dedans. Ça rime avec « crêpe au sucré ». À peu près.
+r art On a perdu avec art, samedi. Zéro à sept. Ils ont salué. L'arbitre. Les parents. Le poteau. Un chien. C'était très beau.
+v fatou Fatou m'a commandé un tournoi entre les tours. J'ai dit : « On perdra. » Elle a dit : « Il n'y a que vous. » On a perdu quand même. Contre les parents.
+v bastien Bastien, le coureur. Il s'échauffe avec mes poussins. Quarante secondes. Après, il s'arrête, eux continuent. Ça lui fait du bien. Il a quelqu'un devant.
+s fatou C'est Fatou. Elle me l'a dit en me donnant un planning. Je n'ai lu que la nouvelle. Le planning, je le perds toujours.
+s bastien C'est Bastien. Il me l'a dit en courant. Il a eu le temps de dire la moitié. J'ai deviné la fin.
+f chute Vous êtes tombé. Et relevé ? Tout seul ? Bien. Très bien. C'est le niveau poussin confirmé. Je vous mets une étoile.
+f coup Vous avez frappé quelqu'un. Chez les poussins, je n'ai pas de carton. J'ai un banc. On s'assoit, on respire, on revient. Allez. Au banc.
+f grimpe Vous grimpez aux murs. Ne le montrez pas aux miens. J'en ai déjà un sur la cage, tous les mercredis. Il dit qu'il garde « d'en haut ».
+f malaise Vous êtes tombé de faim. Avant l'effort, une banane. C'est la base. Je l'explique aux parents depuis neuf ans. Tenez. J'en ai onze.
+f sommet Vous êtes monté tout en haut. Belle condition. Avec vingt kilos de ferraille. Vous ne voudriez pas montrer l'échauffement ? Sans la ferraille.
+f evasion Vous vous êtes évadé. Bon appel de balle. Départ dans le dos de la défense. Je ne cautionne pas. Mais techniquement, c'est propre.
+g+ Pour moi ? Pas pour le club ? … Les parents m'offrent un panier, en juin. Il y a toujours du savon. Là, c'est autre chose. Merci, sire.
+g= Merci. Je le mets dans le sac de plots. Tout ce que j'ai de précieux est dans le sac de plots.
+g- Ça, pas au bord du terrain. Il y en a un qui le mettrait dans sa bouche. Je sais lequel.
+gm Votre cadeau est dans le sac de plots. Lina l'a trouvé. Elle a dit : « C'est la coupe ? » J'ai dit oui. C'est notre première.
+t Vous avez triché, sire. Avec moi. Je ne crie pas. Je ne crie plus. Mais je vous sors.
+p Bon. Vous avez fait votre temps sur le banc. Retour au jeu. On se serre la main. Voilà. Comme les petits.
+h casquette Une casquette ! Très bien, au soleil. Mettez-la à l'envers, les petits vous écouteront. À l'endroit, vous êtes un adulte.
+h nez_rouge Un nez rouge. Parfait. Samedi, vous êtes la mascotte. On n'en a pas. L'équipe d'en face a un lapin. Il est très fort.
+m soleil Grand soleil. On boit toutes les dix minutes. Onze gourdes, onze prénoms, onze bouchons perdus. J'ai du scotch.
+m pluie Il pleut. On joue quand même. Le ballon ne roule plus, ils glissent sur le ventre. C'est leur meilleur match de l'année.
+z soin Vous saignez ? Montrez. J'ai la trousse. Bombe de froid, pansement à dinosaures, bisou magique. Le bisou, c'est réservé aux moins de sept ans.
+z2 Encore ? Asseyez-vous sur le ballon. Voilà. Un dinosaure de plus. Vous en avez trois. À cinq, vous gagnez une gourde.
+c bastien Dites à Bastien que mercredi, les poussins courent quarante-cinq secondes. Qu'il se prépare. = « Mercredi, les poussins courent quarante-cinq secondes. Préparez-vous. » > Quarante-cinq ! Cinq de plus ! D'un coup ! Sans palier ! C'est de l'inconscience. C'est du haut niveau. / Dites-lui que j'en serai. Je prends un gel. Et une couverture de survie. < Il vient. Avec une couverture de survie. Pour quarante-cinq secondes. … Les petits vont l'adorer. Ils l'adorent déjà. Il perd contre eux.
+w Vous dites une chose à moi et une autre au vestiaire. Chez nous, on dit tout dans le rond central. Devant tout le monde. Même le gardien se réveille.
+tr Tout le club sait pourquoi je reste. Les seniors m'appellent « le gentil ». En riant. Un père m'a dit : « Criez un peu, ça les réveillerait. »
+cf Personne ne sait, pour les seniors. Je lace mes vingt-deux chaussures. Tranquille. Vous êtes un bon coéquipier, sire. Vous gardez le ballon.
+sr Un secret ? Dans le vestiaire. Ce qui se dit au vestiaire reste au vestiaire. Même à six ans, ils le savent.
+ni Ce n'était pas vous. D'accord. Je vous crois. Chez moi, on croit le joueur. L'arbitre, on verra.
+av Vous avouez. Bien joué. C'est comme lever la main quand on a touché le ballon. Personne ne le fait. Vous, si.
+fl « Vos onze poussins valent ma garde écossaise. » > Votre garde savait lacer ses chaussures ? Alors elle avait de l'avance. Merci, sire.
+tq « Neuf ans sans victoire, vous visez quel record ? » > Dix. On y est presque. Ne nous portez pas la poisse en nous encourageant.
+d Allez ! Et buvez de l'eau. / Au revoir, sire. Samedi, dix heures. On perd à domicile. / Topette. On se replace ! Pardon. Ça sort tout seul.
+o bastien Tu t'échauffes, Bastien ? Les petits courent quarante-cinq secondes. / Quarante-cinq ? Je ne suis pas prêt, coach.
+o fatou On a marqué, Fatou ! / Dans quel but, Thierry ?
+
+@inaya | Inaya, dite Rime | Inaya | la fille au carnet, assise dans l'escalier | F
+voix F4+F4+F2 0.96 1.06
+lieux roseraie:160 jean_vilar:150
+heures jour
+traits bavard 6 rancune 5 coeur 7 mefiance 6 humour 6
+aime poeme livre manga limonade
+deteste katana guignolet canette
+bio Dix-sept ans. Écrit dans l'escalier, entre le quatrième et le cinquième. Dit ses textes sur scène, les yeux fermés. Trouve une rime à tout, sauf à son prénom.
+lien fatou 7 l'animatrice, qui l'inscrit à toutes les scènes sans la prévenir
+lien raoul 5 le gardien, qui balaie autour de sa marche sans la déranger
+lien violette 4 la poétesse, qui cherche depuis neuf ans une rime qu'elle a trouvée en trois secondes
+lien enzo 5 le garçon au skate, son voisin de palier, qui tombe en rythme
+lien lila 6 la graffeuse, qui a peint une de ses phrases sur un mur, en bleu
+1 Attendez. Bougez pas. « Armure. » … « Murmure. » « Fêlure. » « Il rouille, mais il dure. » OK. Merci. Vous pouvez bouger.
+? Vous êtes quoi, en vrai ? Un roi, un comédien, ou un gars qui a pas trouvé sa place ?
+- roi +1 « Un roi. Et poète, à mes heures. J'ai rimé toute ma vie. » > Poète ? Vous ? En armure ? Dites un vers. … Ah ouais. C'est vieux. Mais ça tient. Ça tient grave. Vous avez écrit ça quand ?
+- acteur +1 « Un comédien. Je dis les mots des autres. » > Les mots des autres. Moi, j'ai essayé. Ça passe pas. Ça reste dans la gorge. Faut que ce soit les miens, sinon je bégaie.
+- perdu +2 « Quelqu'un qui n'a pas trouvé sa place. Depuis longtemps. » > Pas trouvé sa place. … Asseyez-vous. La marche du dessus. Elle est à personne. On est bien, entre deux étages. On est nulle part, et ça va.
+n Inaya. Sur scène, c'est Rime. C'est Fatou qui a trouvé. J'ai dit que c'était nul. J'ai gardé.
+r roi Votre vers, là. Je l'ai retourné toute la nuit. J'ai mis un rythme dessous. Ça marche. Cinq siècles, et ça marche. Vous étiez en avance, ou on est en retard.
+r acteur Les mots des autres. J'ai essayé d'en dire un à vous. Enfin, un de ceux que vous jouez. J'ai pas bégayé. Faut croire qu'il est un peu à moi.
+r perdu Votre marche est libre. J'ai écrit dessus, au crayon. « Réservé. » Monsieur Raoul a balayé autour.
+b Attendez, je finis ma ligne. … Voilà. Bonjour. / Ah, c'est vous. « Vous. » « Fou. » « Debout. » Pardon. Ça part tout seul. / Bonjour. Vous faites du bruit en marchant. C'est en quatre temps. Je vous l'ai piqué.
+a Monsieur René ! Écoutez. Deux lignes. Vous dites si c'est nul. … Vous dites rien. Vous faites la tête des gens qui écoutent. OK. C'est bon signe. / J'ai écrit sur vous. Quatre pages. Y a « armure » onze fois. Je sais. J'assume.
+x Vous. J'ai rien à vous dire. Et pour moi, c'est grave. J'ai toujours un truc à dire.
+e Qu'écris-tu, là-dedans ? > Tout. L'ascenseur en panne, ma mère qui rentre à minuit, l'odeur du couloir. Les trucs que personne met dans les chansons. / Les gens croient qu'il faut du grand pour écrire. Non. Faut du vrai. Du petit vrai. Ça suffit pour remplir un carnet. # Écrit sur l'escalier, le couloir, les petites choses vraies
+e Pourquoi dans l'escalier ? > Chez moi, on est six. Dehors, y a les autres. L'escalier, c'est entre. Depuis que l'ascenseur est mort, tout le monde y passe. / J'entends tout. Les clés, les « bonsoir », les disputes. C'est mon dictionnaire. # Écrit dans l'escalier, où elle entend vivre tout l'immeuble
+e Et tu les dis, ces textes ? > Sur scène. Les yeux fermés. Fatou m'inscrit sans me le dire. Je lui fais la tête. Deux jours. Puis j'y vais. / Quand je rouvre les yeux, ils se taisent. Tous. Même les petits. C'est le seul moment de ma vie où y a du silence. # Dit ses textes sur scène les yeux fermés
+e! Pourquoi fermer les yeux ? > … Parce que ma mère vient. Au fond. Debout. Après son ménage. Elle croit que je la vois pas. / Si je la regarde, je pleure, et je peux plus rien dire. Alors je ferme. Mais tous mes textes, c'est pour le fond de la salle. Elle le sait pas. # Dit tous ses textes pour sa mère, debout au fond de la salle, sans oser la regarder. ~ écrit tous ses textes pour sa mère, qui vient l'écouter en cachette au fond de la salle.
+?2 Vous qui écrivez aussi. Un texte, ça sert à dire ce qu'on sait, ou à trouver ce qu'on savait pas ?
+- trouver +2 « À trouver. J'ai su que j'aimais en l'écrivant. » > En l'écrivant… Ouais. Moi, j'ai su que j'étais en colère au troisième couplet. Je croyais que j'étais juste fatiguée.
+- dire +1 « À dire. Un roi écrit pour qu'on se souvienne. » > Ça marche, remarquez. On parle encore de vous. Mais ils se souviennent du roi. Pas du gars. Moi, j'écris pour le gars.
+- cacher +1 « À cacher, souvent. On rime pour ne pas avouer. » > … Pour pas avouer. Vous êtes dangereux, vous. Vous voyez les trucs. Je vais relire mon carnet autrement.
+r trouver « J'ai su en l'écrivant. » Je l'ai noté en haut de la page. Depuis, j'écris d'abord, et je comprends après. C'est le bon ordre.
+r dire Le roi, et le gars. J'ai écrit un texte là-dessus. Le gars gagne à la fin. Désolée pour le roi.
+r cacher « On rime pour pas avouer. » J'ai relu mon carnet. Vous aviez raison. Page douze, c'est pas une chanson sur la pluie.
+v fatou Fatou. Elle m'inscrit partout. Elle me pousse sur scène comme on pousse un caddie. Je râle. Sans elle, j'aurais un carnet, et personne dedans.
+v lila Lila, la graffeuse. Elle a peint une de mes phrases, la nuit, sur le mur du gymnase. En bleu. Trois mètres. Je passe devant tous les matins. Je fais genre.
+s fatou C'est Fatou. Elle sait tout avant, c'est son métier. Elle met les gens dans des cases, mais elle se trompe pas de case.
+s lila C'est Lila. Elle me l'a dit de nuit, entre deux bombes de peinture. Elle voit la ville à l'envers. C'est souvent le bon sens.
+f theatre Vous avez joué au Grand Théâtre. Y a des dorures, il paraît. Moi, c'est la salle polyvalente. Y a un drap. Mais le silence, c'est le même, je parie.
+f bavard On dit que vous parlez beaucoup. Faites gaffe. À force, les mots s'usent. Moi, je les compte. Douze syllabes, pas plus.
+f squat Vous ouvrez des maisons vides. Y en a une, à côté. Fermée depuis dix ans. Dix ans, pendant qu'on est six dans un trois-pièces. J'ai écrit là-dessus.
+f coup Vous vous êtes battu. Moi, je me bats avec des rimes. Ça fait plus mal, et ça laisse pas de bleus. Enfin. Pas ceux qu'on voit.
+f chute Vous êtes tombé. « Chute. » « Lutte. » « Minute. » « Il se relève, et il discute. » Pardon. Ça va, sinon ?
+f prison On vous a enfermé. … Racontez pas. Si. Racontez. Les murs, le bruit des portes. J'en ferai rien. Si. J'en ferai un texte.
+g+ Pour moi ? Personne m'offre rien sans raison. C'est quoi, la raison ? Y en a pas ? … OK. C'est la meilleure.
+g= Merci. Je le mets dans mon sac. Avec le carnet. C'est là qu'est tout ce qui compte.
+g- Non. Ça, c'est pas pour moi. Et je dis pas ça pour être polie. Je suis jamais polie.
+gm Votre cadeau est dans mon sac. Je le sors quand j'ai pas d'idée. Ça marche une fois sur deux. C'est mieux que le plafond.
+t Vous m'avez menti. Ou pire. Je sais pas encore le mot. Je le trouverai, et il rimera avec vous.
+p OK. J'ai barré la page. On repart sur une blanche. Me la salissez pas.
+h lunettes Des lunettes noires. Vous vous cachez ? Moi, je ferme les yeux. C'est pareil, et c'est gratuit.
+h echarpe L'écharpe, ça vous va. Ça fait « poète maudit ». Enfin. « Poète en fer. » C'est un nouveau genre.
+m soir Le soir, l'escalier s'allume tout seul quand quelqu'un passe. Trente secondes. J'écris par tranches de trente secondes.
+m pluie Il pleut. Ça fait un rythme sur la verrière. Trois temps. C'est une valse. La cité danse la valse, et elle le sait pas.
+z cache Le Guet ? Montez. Quatrième et demi. Ma marche. Prenez le carnet, ayez l'air de chercher une rime. Personne dérange quelqu'un qui cherche une rime.
+z2 Encore ? Ma marche. Tenez, le stylo. Écrivez un truc. Pour de vrai. Tant qu'à se cacher, autant que ça serve.
+c violette Dites à la dame qui cherche une rime à « Angers » que j'en ai trois. Qu'elle vienne samedi. = « Inaya a trois rimes pour Angers. Elle vous attend samedi. » > Trois ? Neuf ans que je cherche, et cette enfant en a trois ? Lesquelles ? Non. Ne dites rien. Je veux les entendre de sa bouche. / Dites-lui que je viendrai. Au premier rang. Avec mon carnet. Et mon humilité, si je la retrouve. < Elle vient. Au premier rang. … « Danger. » « Étranger. » « Changer. » C'était pas dur. Fallait juste pas avoir peur des mots.
+w Vous dites un truc ici, un autre là. Ça rime pas, vos histoires. Et moi, ce qui rime pas, je l'entends tout de suite.
+tr Tout le monde sait, pour ma mère. Samedi, ils se sont tous retournés vers le fond. Elle est partie avant la fin. Elle vient plus.
+cf Ma mère était au fond, samedi. Debout. Personne s'est retourné. Vous avez rien dit. J'ai ouvert un œil. Une seconde. Elle souriait.
+sr Un secret ? Dites. Je le mets pas dans un texte. Promis. … Je change les prénoms. Non. Promis, promis.
+ni C'était pas vous. OK. Je vous crois. Vous mentez mal, de toute façon. Ça grince.
+av Vous le dites en face. Respect. C'est plus dur qu'un texte. Dans un texte, on peut tricher sur la fin.
+fl « Tu rimes mieux que mes poètes à gages. » > À gages ? On les payait ? Pour rimer ? Faut que je parle à Fatou. Merci, monsieur René.
+tq « Onze fois le mot armure : une rime, ou une obsession ? » > C'est un refrain. Ça s'appelle un refrain. … OK. C'est une obsession.
+d Allez. Faites du bruit en partant, j'ai besoin du rythme. / Salut. Samedi, quinze heures. Je vous le dis pas pour que vous veniez. Si. / Topette. « Trompette. » « Tempête. » C'est Fatou qui dit ça, topette. Je l'ai noté.
+o fatou T'as encore mis mon nom sur l'affiche, Fatou. Je viens pas. / En troisième, ma belle. Entre le loto et la tombola. À samedi.
+o enzo Tu tombes en rythme, Enzo. « Sol. » « Envol. » « Parasol. » / Je tombe pas, je teste le sol. T'es relou. C'est stylé.
+
+@selim | Sélim Quatresaisons | Sélim | le marchand de fruits à la voix qui porte | H
+voix M2+M2+M3 0.92 1.00
+poste ici 137.60 2936.60 3.142
+heures jour
+traits bavard 9 rancune 1 coeur 9 mefiance 2 humour 8
+aime poeme cafe pain bouquet
+deteste conserve_air chips canette
+bio Marchand de quatre-saisons au marché de la Roseraie. Crie ses prix en alexandrins sans le savoir. Glisse toujours un fruit de plus dans le sac, et accuse la balance.
+lien lulu 6 la rôtisseuse d'à côté, dont le poulet fait vendre ses fruits, et il ne le lui dira jamais
+lien auguste 5 le glaneur, à qui il met de côté ce qui est talé
+lien georgette 4 la grand-mère au caddie, sa cliente la plus dure, et sa préférée
+lien basile 3 le maraîcher, qui lui vend ses cageots et lui donne des nouvelles des ponts
+1 Approchez ! Elle est belle, elle est mûre, elle est d'ici ou presque ! Monsieur, goûtez-moi ça. Enlevez le gant. On ne goûte pas une pêche avec un gant.
+? Vous m'en prendrez combien ? Vous êtes roi, comédien, ou client qui regarde ?
+- roi +1 « Roi. On goûtait pour moi, à ma table. » > On goûtait pour vous ! Quel gâchis. Le meilleur, c'est la première bouchée. Vous avez eu des deuxièmes bouchées toute votre vie. Tenez. Celle-là est à vous.
+- acteur +1 « Comédien. Vous criez mieux que moi, je m'incline. » > Je ne crie pas. J'annonce. La voix, ça se place. Là. Dans le ventre. Essayez. « Elle est belle ! » … Non. Vous, vous déclamez. Moi, je vends.
+- perdu +2 « Client qui regarde. Je n'ai pas un écu en poche. » > Qui regarde. Alors regardez celle-là. De près. Plus près. … Voilà. Vous l'avez touchée, elle est à vous. C'est la règle. Je viens de l'inventer.
+n Sélim Quatresaisons. Fruits et légumes. Mon père avait la place, mon grand-père avant. Soixante ans au même mètre carré. Il est usé. Regardez.
+r roi Vos deuxièmes bouchées, Majesté. Maintenant, je fais goûter le premier quartier. Ils n'ont jamais mangé si bien. Moi, je vends moins. Tant pis.
+r acteur Le comédien ! J'ai essayé de déclamer, comme vous. « Ô poire ! » Les clients ont reculé. Chacun son métier.
+r perdu Mon client qui regarde. Je vous ai gardé une place devant l'étal. Regardez tant que vous voulez. Ça attire le monde, un chevalier qui regarde des poireaux.
+b Approchez ! Ah, c'est vous. Approchez quand même. / Majesté ! La clémentine du jour vous salue. Elle est sans pépin. Elle n'a rien à cacher. / Bonjour, bonjour ! Goûtez d'abord, on parlera après. La bouche pleine, c'est permis ici.
+a Mon roi ! J'ai reçu des figues. Douze. J'en ai vendu onze. La dernière a refusé de partir. Je crois qu'elle vous attendait. / Majesté, venez derrière l'étal. Criez avec moi. Une fois. « Elle est belle ! » … Voilà. Trois clients. Vous avez le ventre.
+x Vous. Passez votre chemin. C'est la première fois que je dis ça à quelqu'un. Ça me gâte la voix.
+e Vous criez toujours ainsi ? > C'est le métier. Si je me tais, les gens passent. Si je crie, ils sourient, et un client qui sourit a déjà la main au porte-monnaie. / Ma femme dit que je crie en dormant. « Deux euros le kilo ! » À trois heures du matin. Elle répond : « J'en prends un. » # Crie ses prix, même en dormant
+e Votre balance est-elle juste ? > Très juste. Elle penche toujours du côté du client. C'est un défaut de fabrication. Je ne l'ai jamais fait réparer. / Vous demandez un kilo, vous avez un kilo cent. Les gens ne disent rien. Ils reviennent. C'est ma publicité, et elle me coûte une pomme. # Sa balance penche toujours du côté du client
+e Qui sont vos clients ? > Tout le quartier. Je sais qui aime la poire dure, qui veut la banane tachée, qui prend trois clémentines pour faire durer. / À ceux-là, j'en mets cinq. Je dis : « Elles sont petites, ça compte pour trois. » Elles ne sont pas petites. # Sait ce que chacun aime, et ce que chacun peut payer
+e! D'où viennent vos alexandrins ? > … Vous avez compté. Douze. Toujours douze. « Elle est belle, elle est mûre, elle est d'ici ou presque. » Je ne le fais pas exprès. / Mon père récitait du théâtre en déchargeant. Du Racine, je crois. Appris à la radio. Jamais mis les pieds dans une salle. Je crie comme il récitait. # Crie ses prix en alexandrins, parce que son père récitait Racine en déchargeant les cageots. ~ crie en alexandrins sans le vouloir, à cause d'un père qui récitait Racine au marché.
+?2 Dites-moi, vous qui avez tenu table ouverte. Un fruit, c'est meilleur quand on l'achète, ou quand on vous le donne ?
+- donne +2 « Quand on vous le donne. Il a le goût de l'autre. » > Le goût de l'autre ! Voilà. C'est pour ça que la balance penche. Je ne donne rien. Je laisse le fruit avoir meilleur goût.
+- achete +1 « Quand on l'achète. On le mange avec plus de sérieux. » > Avec sérieux. Oui. Madame Georgette mange mes poires comme on lit un contrat. Elle revient me dire les défauts. Je l'adore.
+- vole +1 « Quand on le vole sur l'arbre du voisin. » > Sur l'arbre du voisin ! Majesté ! Devant mes clients ! … C'est vrai. C'est vrai, et vous êtes le premier roi à le dire.
+r donne « Le goût de l'autre. » Je l'ai écrit sur l'ardoise, à la place du prix des poires. Les gens demandent combien ça coûte. Je dis : « Ça dépend de l'autre. »
+r achete Manger avec sérieux. J'ai regardé mes clients, depuis. Il y en a un qui ferme les yeux sur l'abricot. Je lui fais dix pour cent. Pour le respect.
+r vole L'arbre du voisin, Majesté. J'ai un cerisier qui dépasse sur la rue. Exprès. Les gamins croient qu'ils me volent. Je taille de leur côté.
+v lulu Lulu. Son poulet sent jusqu'à mon étal. Les gens m'achètent des fruits en y pensant. Je lui dois la moitié de ma recette. Elle n'en saura rien.
+v auguste Monsieur Auguste glane en fin de marché. Je lui mets de côté ce qui est talé. Il tient un cahier. Il me dit, au gramme près, ce que j'ai sauvé de la benne.
+s lulu C'est Lulu, la rôtisseuse. Elle me l'a dit entre deux poulets. Ses nouvelles arrivent toujours chaudes.
+s auguste C'est Monsieur Auguste. Il l'avait noté dans son cahier, avec la date. Chez lui, une rumeur a un numéro de ligne.
+f vol On dit que vous chapardez. Pas chez moi. Chez moi, on ne peut pas. Vous tendez la main, je vous ai déjà donné le fruit. C'est plus rapide que le vol.
+f aumone Vous avez tendu la main. Tendez-la par ici. Voilà. Une orange. Ne dites pas merci, dites qu'elle est bonne. C'est tout ce que je demande.
+f malaise Vous êtes tombé de faim ! Un jour de marché ! Devant quatre cents kilos de fruits ! Majesté, vous me vexez. Ouvrez le sac.
+f impot Vous taxez les passants. Venez donc taxer mes prix, pour voir. Ils sont si bas que vous me devrez de l'argent.
+f poubelle Vous fouillez les poubelles. Pas celles du marché, par pitié. Passez à treize heures. Ce qui reste, je le donne. Demandez à Monsieur Auguste.
+f theatre Vous avez joué au Grand Théâtre ! Des vers ? Des vrais ? En douze ? … Dites-m'en un. Rien qu'un. Je ne sais pas pourquoi, ça me fait quelque chose.
+g+ Pour moi ? Attendez. Je le pèse. Par habitude. … Ça pèse lourd, un cadeau. La balance penche de mon côté, pour une fois.
+g= Merci, Majesté. Je le pose sur l'étal, entre les citrons. Ça fera parler. Tout ce qui fait parler fait vendre.
+g- Ça, je ne sais pas le vendre, et je ne sais pas le manger. Hors de ces deux cas, je suis perdu.
+gm Votre cadeau est sur l'étal, entre les citrons. Une dame a demandé le prix. J'ai dit : « Pas à vendre. » Pour la première fois en trente ans.
+t Vous m'avez roulé, Majesté. Comme un melon sans goût. Beau dehors, et rien dedans.
+p Allez. Un fruit talé, on enlève le mauvais, et le reste se mange. Tenez. On repart.
+h cabas Un cabas ! Enfin un homme équipé. Ouvrez. Les lourds au fond. Les pêches en haut. Les pêches toujours en haut. C'est la seule loi du marché.
+h couronne_fleurs Des fleurs sur le casque ! Vous faites concurrence à la fleuriste. Mettez-vous près des salades. Ça fera « printemps ».
+m matin Le matin, je monte l'étal. Les oranges en pyramide, une par une. Si une tombe, je recommence tout. Ma femme dit que je suis malade. Les clients disent « oh ».
+m pluie Il pleut. Les fruits brillent, on dirait que je les ai cirés. Je vends deux fois plus. Ne le dites pas : j'ai l'air de me plaindre, et ça vend aussi.
+z manger Tenez. Une banane, deux pommes, et celle-là, je ne sais plus ce que c'est, mais c'est mûr. Mangez. La balance dit que c'est gratuit.
+z2 Encore faim ? Tenez. Des clémentines. Elles sont petites, ça compte pour trois. Prenez-en cinq.
+c lulu Dites à Lulu que son poulet sent trop fort. Elle comprendra. = « Sélim dit que votre poulet sent trop fort. Vous comprendrez. » > Trop fort ! Il dit ça tous les samedis ! Ça veut dire qu'il en veut un. Avec les pommes de terre du fond. / Dites-lui que le sien est au chaud. Et que ses clémentines me font de l'ombre. Il comprendra aussi. < Au chaud. Elle m'en garde un. Tous les samedis, depuis vingt ans. On ne s'est jamais dit merci. On se dit que ça sent trop fort.
+w Vous dites une chose à mon étal et une autre à celui d'en face. Au marché, Majesté, tout se sait avant midi. C'est plus rapide que le journal.
+tr Tout le marché sait, pour mon père et Racine. On me demande « un vers ». Je ne sais plus crier. Je compte mes syllabes. Je vends en prose. Ça ne marche pas.
+cf Personne ne sait, pour mon père. Je crie sans y penser. Douze, toujours douze. Vous êtes un homme de parole, Majesté. Et de silence. C'est plus rare.
+sr Un secret ? Dites-le pendant que je crie. Personne n'entend rien quand je crie. Même moi.
+ni Ce n'était pas vous. Bon. Je vous crois. Vous avez goûté ma pêche sans gant. Un homme comme ça ne ment pas.
+av Vous le dites en face. C'est comme rapporter la monnaie en trop. Ça n'arrive jamais. Sauf avec vous.
+fl « Votre étal ferait honte à mes vergers. » > Vos vergers n'avaient pas ma voix pour les vendre, Majesté. Mais merci. Je le crierai tout à l'heure. En douze.
+tq « Et votre balance, on vous l'a vendue penchée ? » > Droite. C'est moi qui ai glissé une cale. Chut. Elle croit que c'est de naissance.
+d Allez ! Et revenez samedi, j'aurai des cerises. / Au revoir, Majesté. Tenez, une pour la route. Non. Deux. La balance insiste. / Topette ! Elle est belle, elle est mûre, la journée qui vous reste ! Tiens. Douze.
+o lulu Ça sent trop fort, Lulu ! Mets-m'en un de côté. Avec les pommes de terre du fond. / Je sais, Sélim. Il est déjà emballé.
+o georgette Mes poires mûrissent, madame Georgette. Prenez les bananes : elles sont pressées. / À mon âge, monsieur Sélim, moi aussi.
+o auguste Je vous ai mis une caisse de côté, monsieur Auguste. Vous notez tout ? / Onze kilos trois. Quelqu'un doit savoir ce qui a été sauvé.
+
+@lulu | Lulu Tournebroche | Lulu | la dame à la rôtissoire | F
+voix F3+F3+F1 0.98 0.90
+poste ici 139.75 2936.30 3.142
+heures jour
+traits bavard 7 rancune 2 coeur 10 mefiance 3 humour 7
+aime conserve_air bouquet cafe pomme
+deteste katana chips canette
+bio Rôtisseuse au marché. Quarante poulets qui tournent, des pommes de terre dessous. Parle à ses poulets et à ses clients sur le même ton. Garde toujours le dernier « pour quelqu'un ».
+lien selim 6 le marchand de fruits d'à côté, qui crie à trois mètres de son oreille
+lien auguste 4 le glaneur, à qui elle garde le jus et les pommes de terre du fond
+lien bruno 3 le grand chef, qui vient lui acheter un poulet en lunettes noires
+lien friturier 3 Momo, de la baraque à frites, un confrère du gras et du sel
+1 Reculez d'un pas, mon grand. Pas pour moi. Pour vous. Avec cette tôle, devant la rôtissoire, dans dix minutes vous êtes à point.
+? Vous voulez quoi ? Un entier, un demi ? Vous êtes roi, comédien, ou vous avez juste suivi l'odeur ?
+- roi +1 « Roi. On me servait des paons rôtis, avec leurs plumes. » > Avec les plumes ! Pour faire beau ! Et c'était bon ? … Non. Voilà. Moi, c'est pas beau, c'est un poulet. Mais vous m'en direz des nouvelles.
+- acteur +1 « Comédien. Au théâtre, les poulets sont en carton. » > En carton ! Mon pauvre. Tenez. Une cuisse. Une vraie. Jouez-moi le bonheur, pour voir. … Voilà. Ça, c'est pas du théâtre.
+- perdu +2 « J'ai suivi l'odeur. Je n'ai plus d'autre guide. » > L'odeur. C'est un bon guide. Elle ne ment pas, elle. Tous ceux qui sont perdus finissent devant ma broche. Vous êtes arrivé. Asseyez-vous sur la caisse.
+n Lulu Tournebroche. Lucienne, sur les papiers. Trente et un ans de broche. J'ai tourné plus de poulets que j'ai vécu de jours. J'ai fait le calcul. Deux fois.
+r roi Vos paons à plumes, mon grand. J'en ai parlé aux clients. Un monsieur a demandé si j'en faisais. J'ai dit : « Le samedi. » Il attend toujours.
+r acteur Le poulet en carton. J'y pense chaque matin en embrochant. Je dis aux miens : « Vous, au moins, vous êtes des vrais. » Ça les console.
+r perdu Vous qui suivez l'odeur. Je laisse tourner la broche un peu plus tard, maintenant. Au cas où. Ça fait un phare.
+b Reculez, mon grand, vous allez dorer. Bonjour. / Ah, le chevalier ! Votre cuisse est au chaud. Enfin. Celle du poulet. / Bonjour ! Sentez-moi ça. Non, ne dites rien. Je vois vos yeux. Ça me suffit.
+a Mon roi ! Je vous ai gardé le sot-l'y-laisse. Deux. Je les ai cachés sous une aile. Ne le dites pas à la file. / Mon grand, venez tenir la broche. Une minute. Parlez-leur. Dites : « Tournez, mes beaux. » … Vous l'avez dit comme à une armée. Ils ont doré d'un coup.
+x Vous. Il n'y en a plus. Si. Il en reste un. Il n'est pas pour vous.
+e Comment réussit-on un poulet ? > On ne le brusque pas. Deux heures. Il tourne, il dore, il réfléchit. Les pommes de terre dessous, qui prennent le jus. / Le secret, c'est de lui parler. « Tourne, mon beau. » Celui à qui on ne parle pas, il sèche. J'ai essayé. Une fois. Je m'en veux encore. # Parle à ses poulets pendant qu'ils tournent
+e Pour qui est le dernier poulet ? > Pour quelqu'un. Il y a toujours quelqu'un. Un qui arrive en courant, une qui compte ses pièces, un petit qu'on a envoyé seul. / Je dis : « Vous avez de la chance, il m'en restait un. » Il m'en reste toujours un. Je le cache derrière les autres dès neuf heures. # Cache chaque jour un poulet pour celui qui arrivera trop tard
+e Vous connaissez vos clients ? > Par le morceau. Le monsieur du blanc, la dame des ailes, la famille des deux entiers du samedi. / La dame des ailes n'est pas venue trois semaines. J'ai porté le sachet chez elle. Elle avait la grippe. Maintenant, elle m'appelle « ma fille ». # Connaît chaque client par son morceau préféré
+e! Et vous, vous en mangez encore ? > … Jamais. Trente et un ans. Je ne peux plus. L'odeur, je ne la sens même plus. Les gens ferment les yeux en passant, et moi, rien. / Le dimanche, je mange des sardines en boîte. Debout. C'est mon grand luxe. Si mes clients savaient, ils me retireraient la broche. # Ne mange plus de poulet depuis trente et un ans, et dîne de sardines en boîte. ~ ne peut plus avaler un poulet, et se régale en secret de sardines en boîte.
+?2 Dites-moi, mon grand. Vous qui avez eu des banquets. Le meilleur morceau, on le garde, ou on le donne ?
+- donne +2 « On le donne. Un roi mange ce qui reste. » > Ce qui reste ! Un roi ! … Vous dites ça pour m'avoir. Ça marche. Tenez. Le sot-l'y-laisse. Je ne le donne à personne. Enfin. À vous.
+- garde +1 « On le garde. J'ai assez partagé de royaumes. » > Assez partagé. Bon. Alors prenez la cuisse, et gardez-la bien. Mais mangez-la chaude. Un morceau qu'on garde trop, c'est un morceau froid.
+- broche +1 « Il revient à celle qui a tourné la broche. » > À moi ? … Personne ne m'a jamais dit ça. En trente et un ans. On me dit « il est bon », et on s'en va avec.
+r donne « Un roi mange ce qui reste. » Je l'ai dit à un monsieur qui voulait le plus gros. Il a pris le petit. Il a laissé un pourboire. Vous faites des miracles.
+r garde Vos royaumes partagés, mon grand. J'ai coupé un poulet en huit, pour une famille de huit. Personne n'a râlé. Vous auriez dû essayer avec l'Anjou.
+r broche Le morceau de celle qui tourne. Dimanche, j'ai ouvert une boîte… enfin. J'ai mangé assise. Pour une fois. En pensant à vous.
+v selim Sélim. Il crie toute la matinée, à trois mètres de mon oreille. Le jour où il a perdu sa voix, je n'ai rien vendu. Les gens croyaient le marché fermé.
+v bruno Le grand chef. Il vient le samedi, en lunettes noires. Il prend un poulet « pour un ami ». L'ami a bon appétit. Je ne dis rien. Je lui mets du jus en plus.
+s selim C'est Sélim. Il me l'a crié. Tout le marché l'a su en même temps que moi. Avec lui, il n'y a pas de confidence, il y a des annonces.
+s bruno C'est le grand chef aux lunettes noires. Il me l'a soufflé en payant. Il chuchote tout. Même « un poulet, s'il vous plaît ».
+f malaise Vous êtes tombé de faim. À portée de nez de ma broche. Mon grand. Le dernier poulet va être content. Il vous attendait.
+f aumone Vous avez tendu la main. Tendez-la par ici. Attention, c'est chaud. Tenez-le par le sachet. Et pas de merci : il était « de trop ».
+f vol On dit que vous volez. Un poulet, ça ne se vole pas. Ça brûle les doigts, ça coule dans la manche, et on vous suit à l'odeur jusqu'à Trélazé.
+f poubelle Vous fouillez les poubelles. Avec ce que je vends à côté ! Vous allez me faire pleurer dans le jus. Venez à treize heures. Il en reste un.
+f soiree On vous invite à dîner, il paraît. Apportez un poulet. Un des miens. Personne n'a jamais été mal reçu avec un poulet sous le bras.
+f coup Vous vous êtes battu. À jeun, je parie. Les gens qui ont mangé ne se battent pas. Ils font la sieste. Je mérite un prix de la paix.
+g+ Pour moi ? Posez-le là, j'ai les mains grasses. … Non. Tant pis. Je le prends. Il sentira le poulet. Comme tout ce que j'aime.
+g= Merci, mon grand. Je le mets dans la camionnette. Sur le tableau de bord. Il verra du pays.
+g- Ça, non. Près de la broche, ça fond, ça brûle ou ça sent. Reprenez-le tant qu'il est entier.
+gm Votre cadeau est sur le tableau de bord de la camionnette. Je lui parle, au feu rouge. Comme aux poulets. Il ne dore pas, mais il écoute.
+t Vous m'avez fait un coup de travers. Comme un poulet qu'on laisse brûler d'un côté. Ça ne se rattrape pas avec du jus.
+p Allez. On retourne la broche, et on recommence à dorer. Doucement, cette fois.
+h cabas Un cabas ! Le poulet au fond, à plat. Les fruits de Sélim à côté, pas dessus. Le jus coule. Il me le reproche depuis vingt ans.
+h couronne_galette Une couronne en carton. Pas si près de la broche, mon grand. Le carton doré, ça flambe d'un coup. J'ai vu un anniversaire mal finir.
+m matin Le matin, j'embroche. Quarante. À six heures. Je dis bonjour à chacun. À midi, ils sont partis. C'est une vie courte, mais bien remplie.
+m pluie Il pleut. Les gens ne s'arrêtent nulle part. Sauf devant moi. Il fait chaud. J'ai douze personnes qui n'achètent rien. Je les laisse sécher.
+z manger Tenez. Une cuisse, des pommes de terre, du jus. Mangez debout, c'est meilleur. Le jus sur le menton, ça fait partie de la recette.
+z2 Encore faim ? Bien sûr. Tenez. Les ailes. Et les pommes de terre du fond, les brûlées. Ce sont les meilleures. Ne le dites pas.
+c selim Dites à Sélim de crier moins fort. Mes poulets sursautent. = « Lulu vous prie de crier moins fort : ses poulets sursautent. » > Ses poulets ! Ils sont rôtis, ses poulets ! Ils ne sursautent plus de rien ! Elle dit ça chaque samedi. / Dites-lui que je crierai plus doux. En vers. Et que ses pommes de terre me font pleurer. De joie. Ne dites pas « de joie ». < Il pleure sur mes pommes de terre. Il l'a dit. … Vous n'avez pas dit « de joie » ? Non. Mais je l'ai entendu quand même.
+w Vous dites une chose à la file et une autre à moi. La file répète tout, mon grand. Elle n'a que ça à faire, en attendant.
+tr Tout le marché sait, pour les sardines. Un client m'a tendu une boîte, en riant. La file a ri. J'ai vendu vingt poulets. D'habitude, quarante.
+cf Personne ne sait, pour les sardines. Dimanche, j'ai ouvert ma boîte, tranquille. Vous êtes un homme sûr, mon grand. Comme une broche bien réglée.
+sr Un secret ? Dites-le près de la rôtissoire. Ça grésille. Personne n'entend. J'y ai entendu des demandes en mariage.
+ni Ce n'était pas vous. Bon. Je vous crois. Quelqu'un qui mange avec les doigts devant moi ne me cache rien.
+av Vous avouez. C'est bien. C'est comme dire qu'on a pris la dernière pomme de terre. Personne ne le dit jamais.
+fl « Votre broche vaut toutes les cuisines de mes châteaux. » > Vos cuisines avaient des marmitons. Moi, j'ai deux bras et une camionnette. Mais merci, mon grand. Ça fait dorer.
+tq « Vous leur parlez, mais vous répondent-ils ? » > Ils grésillent. C'est oui. Quand c'est non, ils fument.
+d Allez, mon grand. Et mangez chaud. / Au revoir ! Passez à treize heures, un de ces jours. Vous verrez qui prend le dernier. / Topette. Tournez bien. Pardon. C'est l'habitude.
+o selim Crie moins fort, Sélim ! / Je ne crie pas, Lulu, j'annonce ! Deux euros le kilo, tout doucement !
+o auguste Le jus, monsieur Auguste ? Notez aussi les pommes de terre. / Un demi-litre, quatorze pommes de terre. Dont trois brûlées. Les meilleures.
+o bruno Un poulet, chef ? Avec le jus ? / Chut. C'est pour un ami. Oui. Avec le jus.

@@ -694,6 +694,137 @@
       "garde": true,
       "note": "Rouge à pois blancs. À rendre à Pierre, au port de la Fontenelle.",
       "texte": "René : « Rouge, à pois blancs, brodé d'un petit poisson. On m'a confié des reliques moins dignes. »"
+    },
+    "pastilles": {
+      "nom": "pastilles du Bon Roi",
+      "categorie": "manger",
+      "poids": 0.05,
+      "prix": 220,
+      "faim": 2,
+      "energie": 14,
+      "texte": "René : « Mon profil, sur une boîte de bonbons. On m'a raccourci le nez. La gloire a un prix. »"
+    },
+    "cremet": {
+      "nom": "crémet d'Anjou",
+      "categorie": "manger",
+      "poids": 0.2,
+      "prix": 420,
+      "faim": 16,
+      "energie": 20,
+      "texte": "René : « De la crème qui a épousé un nuage. Le mariage est heureux, et il est bref. »"
+    },
+    "pate_prunes": {
+      "nom": "pâté aux prunes",
+      "categorie": "manger",
+      "poids": 0.35,
+      "prix": 480,
+      "faim": 32,
+      "energie": 14,
+      "texte": "René : « Un pâté sans viande, plein de fruits. L'Anjou ment très bien, et c'est délicieux. »"
+    },
+    "crepe": {
+      "nom": "crêpe au beurre salé",
+      "categorie": "manger",
+      "poids": 0.1,
+      "prix": 280,
+      "faim": 20,
+      "energie": 10,
+      "texte": "René : « Une lune plate, pliée en quatre, qui brûle les doigts. Je la préfère à la vraie. »"
+    },
+    "kebab": {
+      "nom": "kebab complet",
+      "categorie": "manger",
+      "poids": 0.4,
+      "prix": 650,
+      "faim": 58,
+      "energie": 8,
+      "texte": "René : « Un rôti qui tourne debout, et qu'on rase comme un moine. J'ai connu des sièges moins bien nourris. »"
+    },
+    "tomate": {
+      "nom": "tomate du jardin",
+      "categorie": "manger",
+      "poids": 0.15,
+      "prix": 70,
+      "faim": 9,
+      "energie": 4,
+      "texte": "René : « Un fruit rouge que je n'ai jamais vu de ma vie. Il vient d'Amérique, me dit-on. Qu'est-ce que l'Amérique ? »"
+    },
+    "clementine": {
+      "nom": "clémentine",
+      "categorie": "manger",
+      "poids": 0.1,
+      "prix": 60,
+      "faim": 7,
+      "energie": 6,
+      "texte": "René : « Une orange de poche, qui s'ouvre sans épée. On a bien fait de m'attendre. »"
+    },
+    "poulet_roti": {
+      "nom": "poulet rôti",
+      "categorie": "manger",
+      "poids": 0.9,
+      "prix": 890,
+      "faim": 72,
+      "energie": 10,
+      "texte": "René : « Il tourne, il dore, il embaume toute la rue. J'ai fait des chevaliers pour moins que cela. »"
+    },
+    "marrons": {
+      "nom": "cornet de marrons chauds",
+      "categorie": "manger",
+      "poids": 0.2,
+      "prix": 300,
+      "faim": 22,
+      "energie": 9,
+      "texte": "René : « On les fend, on les brûle, puis on se brûle. La châtaigne se venge. »"
+    },
+    "grattage": {
+      "nom": "ticket à gratter « Trésor d'Anjou »",
+      "categorie": "papier",
+      "poids": 0.0,
+      "prix": 200,
+      "usage": "Gratter",
+      "texte": "René : « On paie pour gratter. De mon temps, on grattait gratis, et c'étaient les puces. »",
+      "pages": [
+        "René : « Deux couronnes, et un navet. Perdu. C'est le résumé de ma politique italienne. »",
+        "René : « Trois navets. Le ticket dit : rejouez. Il ne dit pas avec quoi. »",
+        "René : « J'ai gratté trop fort. Il n'y a plus de ticket. Il me reste la pièce. »",
+        "René : « Sous la poussière d'argent, un seul mot : perdu. La franchise se fait rare, mais pas ici. »",
+        "René : « J'ai gagné le droit de regretter. C'est écrit plus petit. »",
+        "René : « Trois écus alignés ! Ah. Le troisième est une tache. »",
+        "René : « On gratte, on espère, on souffle la poussière. C'est une messe, en plus court. »",
+        "René : « Le ticket dit que j'ai failli gagner. Il le dit gentiment. On voit qu'il a l'habitude. »"
+      ]
+    },
+    "mirliton": {
+      "nom": "mirliton de carnaval",
+      "categorie": "trouvaille",
+      "poids": 0.05,
+      "prix": 240,
+      "usage": "Souffler",
+      "texte": "René : « Mes hérauts avaient des trompettes d'argent. Voici leur petit-neveu, en plastique. »",
+      "pages": [
+        "René : « Pouet. … C'est tout ? C'est tout. Les grandes annonces déçoivent souvent. »",
+        "René : « J'ai joué l'hymne de la maison d'Anjou. Un chien m'a répondu. Il connaissait la suite. »",
+        "René : « Un air de ma composition. Pixel a quitté sa branche. La critique est sévère, et elle vole. »",
+        "René : « On dirait un canard qui présente ses lettres de créance. »",
+        "René : « J'ai soufflé avec majesté. L'instrument n'a pas suivi. »",
+        "René : « Pouet, pouet. C'est du français moderne. Je progresse. »"
+      ]
+    },
+    "niveau": {
+      "nom": "niveau à bulle",
+      "categorie": "trouvaille",
+      "poids": 0.3,
+      "prix": 380,
+      "usage": "Vérifier",
+      "texte": "René : « Une bulle d'air, prisonnière d'une règle. Elle seule décide de ce qui est droit. J'ai connu des juges moins sûrs. »",
+      "pages": [
+        "René : « La cathédrale penche. Ou bien c'est moi. La bulle refuse de trancher. »",
+        "René : « J'ai vérifié ma couronne. Elle penche à gauche. Depuis cinq siècles, sans doute. Personne n'a osé me le dire. »",
+        "René : « Ce trottoir est droit. C'est la seule chose droite que j'aie vue aujourd'hui. »",
+        "René : « J'ai posé le niveau sur Pixel. La bulle est partie. Le pigeon aussi. »",
+        "René : « Le monde penche d'un rien vers la Maine. Cela explique bien des choses. »",
+        "René : « Tout est de niveau. Je me méfie. »"
+      ]
     }
   },
   "boutiques": {
@@ -924,6 +1055,133 @@
       ],
       "lieu": "ferraille",
       "mot": "Rachid pèse à la main. Il ne se trompe jamais de plus d'un boulon."
+    },
+    "pharmacienne": {
+      "titre": "Pharmacie",
+      "vend": [
+        "pastilles",
+        "eau"
+      ],
+      "achete": [],
+      "lieu": "pharmacie"
+    },
+    "patissiere": {
+      "titre": "Pâtisserie",
+      "vend": [
+        "cremet",
+        "pate_prunes",
+        "croissant_beurre"
+      ],
+      "achete": [],
+      "lieu": "pâtisserie"
+    },
+    "crepiere": {
+      "titre": "Crêperie",
+      "vend": [
+        "crepe",
+        "limonade"
+      ],
+      "achete": [],
+      "lieu": "crêperie"
+    },
+    "kebabier": {
+      "titre": "Kebab",
+      "vend": [
+        "kebab",
+        "frites",
+        "eau"
+      ],
+      "achete": [],
+      "lieu": "kebab"
+    },
+    "buraliste": {
+      "titre": "Tabac-presse",
+      "vend": [
+        "grattage",
+        "ticket",
+        "gazette"
+      ],
+      "achete": [],
+      "lieu": "bureau de tabac"
+    },
+    "merciere": {
+      "titre": "Mercerie",
+      "vend": [
+        "echarpe",
+        "cabas"
+      ],
+      "achete": [],
+      "lieu": "mercerie"
+    },
+    "luthier": {
+      "titre": "Lutherie",
+      "vend": [
+        "mirliton"
+      ],
+      "achete": [],
+      "lieu": "lutherie",
+      "mot": "Stanislas ne vend ses violons qu'à ceux qui les méritent. Le mirliton, lui, est en vente libre."
+    },
+    "quincaillier": {
+      "titre": "Quincaillerie",
+      "vend": [
+        "niveau",
+        "cabas"
+      ],
+      "achete": [],
+      "lieu": "quincaillerie",
+      "mot": "Aristide a tout. Il faut seulement savoir le demander par son nom."
+    },
+    "selim": {
+      "titre": "Étal des quatre saisons",
+      "vend": [
+        "clementine",
+        "pomme",
+        "tomate"
+      ],
+      "achete": [],
+      "lieu": "étal de fruits"
+    },
+    "lulu": {
+      "titre": "Rôtisserie du marché",
+      "vend": [
+        "poulet_roti",
+        "frites"
+      ],
+      "achete": [],
+      "lieu": "rôtisserie"
+    },
+    "basile": {
+      "titre": "Légumes du bord de Loire",
+      "vend": [
+        "tomate",
+        "pomme"
+      ],
+      "achete": [],
+      "lieu": "planche aux légumes",
+      "mot": "On se sert, et on met les sous dans la boîte en fer. Basile compte le soir. Le compte est toujours bon."
+    },
+    "suzon": {
+      "titre": "Guinguette « Chez Suzon »",
+      "vend": [
+        "friture",
+        "limonade",
+        "eau"
+      ],
+      "achete": [
+        "ablette",
+        "gardon"
+      ],
+      "lieu": "guinguette",
+      "mot": "Suzon prend le petit poisson pour la friture, et paie comptant."
+    },
+    "justin": {
+      "titre": "Marrons chauds",
+      "vend": [
+        "marrons"
+      ],
+      "achete": [],
+      "lieu": "brasero"
     }
   },
   "poubelle": {
