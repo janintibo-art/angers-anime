@@ -27,7 +27,9 @@ Sortie : roi_rene_gestes.glb, le squelette du roi avec un seul triangle et ces a
   petite_chaise   assis sur une chaise d'enfant, les genoux au menton (en boucle) ;
   gisant     raide, les mains jointes : il dort comme sur son tombeau (en boucle) ;
   barre      les deux mains sur la roue du bateau (en boucle) ;
-  triangle   le triangle d'une main, la baguette de l'autre (en boucle) ; ding : un coup.
+  triangle   le triangle d'une main, la baguette de l'autre (en boucle) ; ding : un coup ;
+  cavalier   en selle, les rênes en main, les jambes le long du cheval (en boucle) ;
+  cavalier_galop   penché sur l'encolure, les fesses décollées (en boucle).
 Le jeu ajoute ces animations aux deux versions du roi (scripts/personnage.gd) : on peut donc
 les refaire sans toucher aux gros fichiers. Le roi regarde vers -Y, sa droite est vers -X.
 
@@ -415,6 +417,31 @@ def en_visite(droit, gauche, repos, depart):
             ("triangle", 48, battre(attend, 48, ("Spine1", X, 0.012, 0.0), ("Head", Y, 0.05, 0.0)), 6), ("ding", 12, ding, 1)]
 
 
+def en_selle(droit, gauche, repos, depart):
+    """À cheval (scripts/ecurie.gd) : le jeu pose son bassin sur la selle, et lui fait suivre le dos du cheval."""
+    print("cavalier")
+
+    def assiette(cuisse, ecart, genou, pied):
+        p = {}
+        for cote, sg in (("Left", 1.0), ("Right", -1.0)):
+            p[cote + "UpLeg"] = [(X, -cuisse), (Z, sg * ecart)]
+            p[cote + "Leg"] = [(X, genou)]
+            p[cote + "Foot"] = [(X, pied)]
+        return p
+
+    c = corps_de(0.0, 0.05, 0.0)
+    d, vd = droit.chercher((-0.10, -0.34, 1.12), None, None, c)
+    g, vg = gauche.chercher((0.10, -0.34, 1.12), None, None, c)
+    selle = {**repos, **c, **d, **g, **assiette(0.92, 0.44, 1.18, -0.22)}
+    # Au galop, il se penche sur l'encolure et décolle les fesses : le bassin recule et monte un peu.
+    c2 = corps_de(0.0, 0.62, -0.42)
+    d2, _ = droit.chercher((-0.10, -0.52, 1.10), None, None, c2, vd)
+    g2, _ = gauche.chercher((0.10, -0.52, 1.10), None, None, c2, vg)
+    galop = {**repos, **c2, **d2, **g2, **assiette(0.78, 0.44, 1.30, -0.30), **bassin(0, 0.05, 0.05)}
+    return [("cavalier", 72, battre(selle, 72, ("Spine1", X, 0.016, 0.0), ("Head", Z, 0.06, 0.0)), 6),
+            ("cavalier_galop", 24, battre(galop, 24, ("Spine1", X, 0.03, 0.0), ("Head", X, 0.03, 0.8)), 3)]
+
+
 def escalade(arm, droit, repos, depart):
     """Grimper, se hisser, sauter, tomber. Le mur est devant, à 38 cm ; le jeu fait monter le personnage."""
     MUR, N = -0.36, 8
@@ -577,7 +604,7 @@ def fabriquer(dossier):
 
     actions = [enregistrer(arm, "degainer", 27, degainer, 1), enregistrer(arm, "frapper", 22, frapper, 1),
                enregistrer(arm, "fouiller", 28, fouiller, 2)]
-    for nom, duree, fonction, pas in combat(droit, gauche, repos, depart) + discretion(droit, gauche, repos, depart) + escalade(arm, droit, repos, depart) + en_visite(droit, gauche, repos, depart):
+    for nom, duree, fonction, pas in combat(droit, gauche, repos, depart) + discretion(droit, gauche, repos, depart) + escalade(arm, droit, repos, depart) + en_visite(droit, gauche, repos, depart) + en_selle(droit, gauche, repos, depart):
         actions.append(enregistrer_mobile(arm, nom, duree, fonction, pas))
     poser(arm, {})
     for action in actions:

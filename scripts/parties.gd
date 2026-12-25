@@ -20,7 +20,7 @@ const MOIS := ["janvier", "février", "mars", "avril", "mai", "juin", "juillet",
 ## Ce qu'une partie venue d'ailleurs a le droit de contenir : tout ce qu'histoire.gd enregistre, et rien d'autre.
 const RUBRIQUES := {"quetes": TYPE_DICTIONARY, "faits": TYPE_DICTIONARY, "drapeaux": TYPE_DICTIONARY, "objets": TYPE_DICTIONARY, "curiosites": TYPE_DICTIONARY,
 	"survie": TYPE_DICTIONARY, "chronique": TYPE_DICTIONARY, "guide": TYPE_DICTIONARY, "gens": TYPE_DICTIONARY, "logis": TYPE_DICTIONARY, "squats": TYPE_DICTIONARY,
-	"dessous": TYPE_DICTIONARY, "tresors": TYPE_DICTIONARY, "peche": TYPE_DICTIONARY, "repliques": TYPE_DICTIONARY, "entendus": TYPE_DICTIONARY, "pigeon": TYPE_DICTIONARY,
+	"dessous": TYPE_DICTIONARY, "tresors": TYPE_DICTIONARY, "peche": TYPE_DICTIONARY, "chevaux": TYPE_DICTIONARY, "repliques": TYPE_DICTIONARY, "entendus": TYPE_DICTIONARY, "pigeon": TYPE_DICTIONARY,
 	"fiche": TYPE_DICTIONARY, "position": TYPE_ARRAY, "lacet": TYPE_FLOAT, "reputation": TYPE_FLOAT}
 const EN_TETE := "RENE1:"
 
@@ -173,7 +173,7 @@ static func suite(avant: Dictionary, joue: bool) -> Dictionary:
 ## Ce que contient une partie, en seize lettres, sans le temps qui passe : ni les pas, ni la faim, ni les conseils déjà lus.
 ## Deux pages de même fond se valent ; si un appareil n'a fait que flâner, sa suite ne vaut pas d'être mise à part.
 const POIDS := ["quetes", "faits", "objets", "curiosites", "reputation", "survie", "chronique", "logis", "squats", "dessous", "tresors"]
-const PLUMES := {"survie": ["faim", "energie"], "chronique": ["duree", "metres", "assis", "chutes"], "logis": ["repas"], "tresors": ["metres", "petits"]}
+const PLUMES := {"survie": ["faim", "energie"], "chronique": ["duree", "metres", "a_cheval", "assis", "chutes"], "logis": ["repas"], "tresors": ["metres", "petits"]}
 
 
 static func fond(e: Dictionary) -> String:

@@ -439,7 +439,9 @@ MODELES = {
 
 if __name__ == "__main__":
     import placettes        # les coins de la v51 : ils se servent des couleurs et des outils d'ici
+    import manege           # la section équestre de la v52
     MODELES.update(placettes.MODELES)
+    MODELES.update(manege.MODELES)
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else sys.argv[1:]
     dossier_ = args[0] if args else "modeles"
     for nom, faire in MODELES.items():

@@ -3,7 +3,7 @@ extends RefCounted
 ## aux coordonnées des boutons. Jusqu'à la v31, les dialogues n'écoutaient que la souris et le
 ## clavier : sur un téléphone, on restait bloqué à la première réplique.
 ## Appelé par test_auto.gd avec --tactile-seul (à lancer avec « --headless --fixed-fps 60 »).
-## --parties=boutons,marcher,grimper,parler,panneaux,combat,menu,epreuve,bus,controle,taxi,peche,retour : seulement celles-là.
+## --parties=boutons,marcher,grimper,parler,panneaux,combat,menu,epreuve,bus,controle,taxi,peche,cheval,retour : seulement celles-là.
 
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Relief := preload("res://scripts/relief.gd")
@@ -28,7 +28,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	h.drapeaux["guet_explique"] = true
 	t.get_window().size = Vector2i(1560, 720)      # un téléphone, couché
 	var parties := {"boutons": _place_des_boutons, "marcher": _marcher, "grimper": _grimper, "parler": _parler, "panneaux": _panneaux, "combat": _combat,
-		"menu": _menu, "epreuve": _epreuve, "bus": _bus, "controle": _controle, "taxi": _taxi, "peche": _peche, "retour": _retour}
+		"menu": _menu, "epreuve": _epreuve, "bus": _bus, "controle": _controle, "taxi": _taxi, "peche": _peche, "cheval": _cheval, "retour": _retour}
 	var voulues := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--parties="):
@@ -642,6 +642,71 @@ func _peche() -> void:
 	t._verifier(_bouton("Sauter") != null, "téléphone : les boutons du jeu ne reviennent pas après la pêche")
 	pe.charger(avant)
 	s.sac = sac
+
+
+## À cheval au doigt (v52) : « Voler » met en selle, le joystick mène au trot, à fond il lance le galop, « Sauter » fait
+## sauter le cheval, et « Descendre » remet le roi à pied.
+func _cheval() -> void:
+	var ecurie: Node3D = h.ecurie
+	t._verifier(ecurie != null and ecurie.pret, "téléphone : pas d'écurie")
+	if ecurie == null or not ecurie.pret:
+		return
+	ecurie.charger({"vols": 2})          # au troisième vol, le planton ne se lève plus : il ne viendra pas s'en mêler
+	for x in ecurie.betes:
+		x.pause = 900.0
+	# Brouette : devant elle, le long de l'écurie, la piste est libre sur vingt-cinq mètres.
+	var b: Object = ecurie.betes.filter(func(x: Object) -> bool: return x.id == "brouette")[0]
+	var m: Node3D = b.modele
+	var flanc := m.global_position - Vector3(cos(m.rotation.y), 0.0, -sin(m.rotation.y)) * 1.4
+	if joueur.batir.is_valid():
+		joueur.batir.call(flanc)
+	await _attendre(0.1)
+	joueur.global_position = Relief.au_sol(flanc, 0.1)
+	joueur.velocity = Vector3.ZERO
+	t.principal.arriver()
+	await _attendre(0.7)
+	t._verifier(_bouton("Voler") != null, "téléphone : près d'un cheval, rien ne propose de le voler (« %s »)" % ecurie.action())
+	await _toucher_bouton("Voler")
+	await _attendre(0.6)
+	t._verifier(ecurie.en_selle() and joueur.cheval == m, "téléphone : « Voler » ne met pas en selle")
+	t._verifier(_bouton("Descendre") != null and _bouton("Sauter") != null, "téléphone : en selle, il manque « Descendre » ou « Sauter »")
+	t._verifier(ecurie.aide() == "", "téléphone : la consigne du clavier s'affiche au doigt (« %s »)" % ecurie.aide())
+	# Vers le sud, le long de l'écurie : le joystick poussé aux neuf dixièmes mène au trot.
+	var vers := Vector2(-1181.5, 1646.0) - Vector2(joueur.global_position.x, joueur.global_position.z)
+	joueur.lacet = atan2(-vers.x, -vers.y)
+	var ici := Vector2(200, 520)
+	_poser(0, ici)
+	await _glisser(0, ici, ici + Vector2(0, -100))
+	await _attendre(1.5)
+	var trot := float(b.fiche["trot"])
+	t._verifier(absf(float(joueur.train) - trot) < trot * 0.2, "téléphone : le joystick ne mène pas au trot (%.1f m/s, la fiche dit %.1f)" % [float(joueur.train), trot])
+	# Poussé à fond, c'est le galop : le même geste qu'à pied pour courir.
+	await _glisser(0, ici + Vector2(0, -100), ici + Vector2(0, -125), 3)
+	var vite := 0.0
+	for f in 70:
+		await t.get_tree().physics_frame
+		vite = maxf(vite, float(joueur.train))
+	t._verifier(vite > trot * 1.4, "téléphone : le joystick à fond ne lance pas le galop (%.1f m/s)" % vite)
+	# Un autre doigt saute pendant que le premier mène.
+	await _toucher_bouton("Sauter", 1)
+	var haut := 0.0
+	for f in 40:
+		await t.get_tree().physics_frame
+		haut = maxf(haut, joueur.global_position.y - Relief.hauteur(joueur.global_position.x, joueur.global_position.z))
+	t._verifier(haut > 0.8 and ecurie.en_selle(), "téléphone : « Sauter » ne fait pas sauter le cheval (%.2f m)" % haut)
+	_lever(0, ici + Vector2(0, -125))
+	for f in 180:
+		await t.get_tree().physics_frame
+		if float(joueur.train) < 0.2 and joueur.is_on_floor():
+			break
+	t._verifier(float(joueur.train) < 0.2, "téléphone : le cheval avance tout seul (%.1f m/s)" % float(joueur.train))
+	await _toucher_bouton("Descendre")
+	await _attendre(0.5)
+	t._verifier(not ecurie.en_selle() and joueur.cheval == null and joueur.is_on_floor(), "téléphone : « Descendre » ne remet pas le roi à pied")
+	t._verifier(_bouton("Voler") != null or _bouton("Monter") != null, "téléphone : à pied près du cheval, plus rien ne le propose (« %s »)" % ecurie.action())
+	ecurie.charger({})
+	h.reputation = 0
+	s.larcin.delits = 0
 
 
 ## Attend que la pêche en soit là.

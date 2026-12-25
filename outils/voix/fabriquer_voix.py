@@ -79,6 +79,9 @@ DISTRIBUTION = {
     "Bielle": (SUPERTONIC, "F2+F4", 0.88, 1.33),
     # Les trésors (v48). Une serrure parle du fond de sa boîte.
     "La Serrure": (SUPERTONIC, "F1+F5", 1.0, 0.98),
+    # La section équestre (v52). Le planton parle comme on bâille ; le haut-parleur, du haut de son poteau.
+    "Sapeur Roupillon": (SUPERTONIC, "M2+M4", 1.12, 0.86),
+    "Haut-parleur de la caserne": (SUPERTONIC, "M1+M5", 1.0, 1.02),
     "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
     "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
 }
@@ -92,7 +95,8 @@ FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|17
            "Edmond": "lowpass=f=3000,aecho=0.8:0.55:18|37:0.30|0.18,",
            "L'Écho": "aecho=0.85:0.85:210|450|760:0.42|0.26|0.15,",
            "Mémé Asaphe": "vibrato=f=5.4:d=0.16,",
-           "La Serrure": "highpass=f=240,aecho=0.85:0.55:7|13|19:0.40|0.28|0.18,"}
+           "La Serrure": "highpass=f=240,aecho=0.85:0.55:7|13|19:0.40|0.28|0.18,",
+           "Haut-parleur de la caserne": "highpass=f=420,lowpass=f=3400,aecho=0.8:0.6:95|190:0.25|0.13,"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
 TAUX = 22050
@@ -190,6 +194,8 @@ def repliques(projet):
     vues += [("La Serrure", t) for sorte in ("salut", "juste", "encore", "derniere", "derogation") for t in serrure[sorte]]
     for e in [e for c in tresors["chasses"] for e in c["etapes"]]:
         vues += [("Pixel", e["vrai"]), ("La Serrure", e["question"])] + [("La Serrure", r[1]) for r in e["reponses"][1:]]
+    # La section équestre (scripts/ecurie.gd) : ce que disent le roi, le planton et le haut-parleur de la caserne.
+    vues += list(annonces(json.load(open(os.path.join(projet, "donnees/chevaux.json"), encoding="utf-8"))["dits"]))
     # Les phrases écrites dans le code même : Sons.dire("Nom", "réplique").
     for chemin in sorted(glob.glob(os.path.join(projet, "scripts/*.gd"))):
         vues += re.findall(r'Sons\.dire\("([^"]+)", "([^"]+)"', open(chemin, encoding="utf-8").read())

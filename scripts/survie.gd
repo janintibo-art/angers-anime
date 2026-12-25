@@ -431,8 +431,8 @@ func _depenser(delta: float) -> void:
 	var allure := Vector2(joueur.velocity.x, joueur.velocity.z).length()
 	if joueur.get("assis"):
 		energie = minf(energie + REPOS_BANC * delta, 100.0)
-	elif joueur.get("passager"):
-		pass
+	elif joueur.get("passager") or joueur.get("cheval") != null:
+		pass                   # à cheval, ce n'est pas lui qui court
 	elif allure < 0.3:
 		energie = minf(energie + REPOS_DEBOUT * delta, 100.0) if faim > 0.0 else maxf(energie - FATIGUE_PAR_S * delta, 0.0)
 	else:

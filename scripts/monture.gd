@@ -412,7 +412,7 @@ func _pencher_l_ecran() -> float:
 
 func _placer_le_support(j: CharacterBody3D, delta: float) -> void:
 	var ici := _avant.lerp(_apres, Engine.get_physics_interpolation_fraction())
-	var pieds: float = ici.y + j.corps_visuel.position.y       # assis, il descend
+	var pieds: float = ici.y + (j.selle_haute if j.cheval != null else j.corps_visuel.position.y)       # assis, il descend ; en selle, il monte
 	_sol = pieds if is_nan(_sol) or absf(pieds - _sol) > 0.7 else lerpf(_sol, pieds, 1.0 - exp(-14.0 * delta))
 	var tour := Basis(Vector3.UP, _cap)
 	support.global_transform = Transform3D(tour, Vector3(ici.x, _sol + _hausse, ici.z) - tour * Vector3(_ancre.x, 0.0, _ancre.y))

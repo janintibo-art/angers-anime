@@ -158,6 +158,8 @@ func empechement() -> String:
 		return "Sortez d'abord : on ne se promène que dans la rue."
 	if histoire.a_bord != null:
 		return "Descendez d'abord."
+	if histoire.ecurie != null and histoire.ecurie.en_selle():
+		return "Mettez d'abord pied à terre : le cheval ne compte pas vos pas."
 	if histoire.survie.guet.niveau > 0:
 		return "Le guet vous cherche. Ce n'est pas le moment de flâner."
 	return ""

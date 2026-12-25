@@ -2260,6 +2260,32 @@ def niveau(p):
     eclat(p, 58, 62, 11)
 
 
+@dessin
+def cheval(p):
+    """Une tête de cheval bai, de profil, la bride bleue du Génie : la caserne sur la carte, et chaque cheval laissé en ville."""
+    p.forme("M66 238 C54 180 68 112 112 64 L116 28 L134 52 L150 24 L160 60 C188 86 214 130 230 164 C238 180 230 198 214 200 C202 202 194 192 186 182 "
+            "C176 180 166 174 158 166 C160 196 170 218 184 238 Z", 0xB0683A, 1.2, ombre=0.14)
+    # La crinière et le toupet.
+    p.forme("M66 238 C54 180 68 112 112 64 L128 72 C100 112 88 170 100 238 Z", NOIR, 0.9)
+    p.forme("M134 52 C148 60 154 74 148 90 C142 76 134 68 124 62 Z", NOIR, 0.8)
+    for d in ("M76 200 C72 170 78 140 92 116", "M84 222 C80 190 86 160 98 136"):
+        p.encre(d, 0.5, c=GRIS, a=170)
+    # Le bout du nez, plus clair, la bouche et le naseau.
+    p.lavis("M206 146 C220 152 232 168 232 182 C230 196 218 201 208 199 C200 196 194 188 190 180 C198 170 204 160 206 146 Z", 0xD9A77A, 220)
+    p.encre("M214 200 C206 192 200 188 192 186", 0.8)
+    p.forme(cercle(219, 178, 5, 4, -30), NOIR, 0.5)
+    # La bride : la têtière, la muserolle, la boucle dorée, et une rêne qui part vers la main du roi.
+    p.encre("M142 62 C162 94 180 118 196 136", 1.5, c=0x2F4E8A)
+    p.encre("M196 136 C204 152 206 170 200 192", 1.5, c=0x2F4E8A)
+    p.encre("M196 136 C184 150 174 160 164 168", 1.5, c=0x2F4E8A)
+    p.forme(cercle(196, 137, 7, 7), OR, 0.8)
+    p.encre("M200 192 C176 212 150 220 122 214", 1.0, c=BRUN)
+    # L'œil, qui en a vu d'autres.
+    p.forme(cercle(166, 98, 8, 9), NOIR, 0.6)
+    p.lavis(cercle(163, 95, 2.6, 2.6), BLANC, 240)
+    p.encre("M154 86 C162 80 172 82 178 90", 0.7)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

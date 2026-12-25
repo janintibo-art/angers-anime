@@ -256,13 +256,20 @@ func _arrestation() -> void:
 	s.larcin.delits = 2
 	s.ajouter("guignolet")
 	s.ajouter("guignolet")
+	# Il est en selle sur un cheval de la caserne (v52) : arrêté, il met pied à terre, et le guet ramène le cheval.
+	var ecurie: Node3D = h.ecurie
+	var ici := joueur.global_position
+	ecurie.charger({"vols": 1, "dehors": {"pioche": [ici.x, ici.y, ici.z, 0.0, 1]}, "monte": "pioche"})
+	t._verifier(await _jusqu_a(func() -> bool: return ecurie.en_selle(), 2.0), "le roi n'est pas en selle sur la place")
 	b.appeler_la_bande()
 	g.signaler(1, null, true)
 	_agent(PLACE + Vector3(3, 0, 0))
 	t._verifier(await _jusqu_a(func() -> bool: return g.arrestation, 15.0), "les agents n'arrêtent pas le roi")
+	t._verifier(not ecurie.en_selle() and joueur.cheval == null and is_equal_approx((joueur._forme.shape as CapsuleShape3D).height, 1.75), "arrêté, le roi reste en selle")
 	t._verifier(b.phase in ["", "depart"], "les Écorcheurs attendent un roi menotté")
 	t._verifier(await _jusqu_a(func() -> bool: return h.dialogue.ouvert, 20.0), "la Brigadière ne dit rien")
 	t._verifier(String(h.interieurs.dedans) == Guet.POSTE and g.agents.is_empty() and g.niveau == 0, "le roi n'est pas au poste")
+	t._verifier(ecurie.betes[0].chez_lui and not ecurie.betes[0].vole and ecurie.dans_le_manege(ecurie.betes[0].modele.global_position), "le guet ne ramène pas le cheval volé à la caserne")
 	t._verifier(not s.sac.has("guignolet") and int(s.larcin.dettes.get("griotte", 0)) == 1000, "les bouteilles ne sont pas confisquées")
 	await t._derouler(h, 0)   # « René. D'Anjou. Roi. », puis payer
 	await _attendre(0.3)
@@ -273,6 +280,7 @@ func _arrestation() -> void:
 	s.argent = 0
 	s.larcin.delits = 1
 	await _attendre(0.3)
+	t._verifier(String(h.bandeau.text).contains("Pioche") and String(h.bandeau.text).contains("Guet"), "en sortant du poste, nul ne dit au roi où est son cheval (« %s »)" % h.bandeau.text)
 	g.signaler(2, null, true)
 	h.interieurs.entrer_direct(Guet.POSTE)
 	t._verifier(await _jusqu_a(func() -> bool: return h.dialogue.ouvert, 5.0) and g.niveau == 0, "se livrer au poste ne marche pas")

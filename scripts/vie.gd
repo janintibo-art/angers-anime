@@ -1386,7 +1386,7 @@ func _bouger_passant(m: Mobile, delta: float) -> void:
 	var r: Array = m.chemin.a(m.d)
 	var dir: Vector3 = r[1] * m.sens
 	var droite := dir.cross(Vector3.UP)
-	m.ecart = move_toward(m.ecart, _laisser_passer(m, r[0], dir, droite), delta * 2.0)
+	m.ecart = move_toward(m.ecart, _laisser_passer(m, r[0], dir, droite), delta * (4.5 if _a_cheval() else 2.0))
 	var p: Vector3 = r[0] + droite * (m.decalage + m.ecart)
 	if m.chemin.suit:
 		p.y = Relief.hauteur(p.x, p.z)
@@ -1412,16 +1412,23 @@ func _se_tourner(m: Mobile, delta: float) -> void:
 	m.noeud.rotation.y = lerp_angle(m.noeud.rotation.y, atan2(-d.x, -d.z), 1.0 - exp(-delta * 7.0))
 
 
+func _a_cheval() -> bool:
+	return joueur != null and joueur.get("cheval") != null
+
+
 ## Le roi vient droit sur lui : il se range d'un pas, du côté où il est déjà, et reprend sa place ensuite.
+## Devant un cheval, on se range plus tôt, plus large, et même quand il arrive par-derrière : on l'entend venir.
 func _laisser_passer(m: Mobile, milieu: Vector3, dir: Vector3, droite: Vector3) -> float:
 	if joueur == null or (not m.tics.is_empty() and m.habitant == ""):
 		return 0.0
+	var monte := _a_cheval()
 	var v := joueur.global_position - milieu
 	var cote := v.dot(droite)
-	if v.dot(dir) < -1.0 or v.dot(dir) > 9.0 or absf(v.y) > 2.0 or absf(cote - m.decalage) > 0.9:
+	var large := 1.25 if monte else 0.9
+	if v.dot(dir) < (-12.0 if monte else -1.0) or v.dot(dir) > (15.0 if monte else 9.0) or absf(v.y) > 2.0 or absf(cote - m.decalage) > large:
 		return 0.0
-	var pas := 0.9 if m.decalage > cote else -0.9
-	return (cote + pas if absf(cote + pas) < 1.15 else cote - pas) - m.decalage
+	var pas := large if m.decalage > cote else -large
+	return (cote + pas if absf(cote + pas) < (1.6 if monte else 1.15) else cote - pas) - m.decalage
 
 
 # --- Pigeons ---------------------------------------------------------------

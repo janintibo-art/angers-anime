@@ -62,6 +62,31 @@ static func hauteur(x: float, z: float) -> float:
 	return d + (c - d) * (1.0 - u) + (b - d) * (1.0 - v)
 
 
+## Les demi-cases de la grille qui touchent ce rectangle du plan (x, z) : trois coins chacune. Le sol y est plan : ce
+## qu'on drape dessus, triangle par triangle, ne passe jamais dessous (le sable du manège, ecurie.gd).
+static func mailles(zone: Rect2) -> Array[PackedVector2Array]:
+	var res: Array[PackedVector2Array] = []
+	if _n == 0 and not charger():
+		return res
+	var i0 := maxi(int(floor((zone.position.x - _x0) / _pas)), 0)
+	var i1 := mini(int(floor((zone.end.x - _x0) / _pas)), int(_u_max))
+	var j0 := maxi(int(floor((zone.position.y - _z0) / _pas)), 0)
+	var j1 := mini(int(floor((zone.end.y - _z0) / _pas)), int(_v_max))
+	for j in range(j0, j1 + 1):
+		for i in range(i0, i1 + 1):
+			var a := Vector2(_x0 + i * _pas, _z0 + j * _pas)
+			var b := a + Vector2(_pas, 0.0)
+			var c := a + Vector2(0.0, _pas)
+			var d := a + Vector2(_pas, _pas)
+			if (i + j) & 1 == 0:
+				res.append(PackedVector2Array([a, b, d]))
+				res.append(PackedVector2Array([a, d, c]))
+			else:
+				res.append(PackedVector2Array([a, b, c]))
+				res.append(PackedVector2Array([b, d, c]))
+	return res
+
+
 ## Vrai si l'on est dans la ville, et pas dans une salle.
 static func dehors(p: Vector3) -> bool:
 	return p.y < PLAFOND

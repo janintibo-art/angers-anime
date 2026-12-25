@@ -748,6 +748,10 @@ PERSONNAGES = {
                         oeil=[0.26, 0.20, 0.10, 0.43], cils=0.8, levres=0xA02848, humeur="severe"),
     "chef_gare": dict(peau=0xF2D2B8, haut=0x26324E, bas=0x26324E, cheveux=0xE6E6EA, coupe="sage", frange="sans", chapeau="kepi", accent=0xB8282E, accent2=0x26324E, manteau=0x26324E, motif=[12, 1, 0, 1], boutons=0xF2C94C, bacchantes=True, guidon=True,
                       chaussure=0x1E1A22, semelle=0x1E1A22, iris=0x4A6A8A, ventre=0.8, carrure=0.8, oeil=[0.23, 0.20, -0.05, 0.42], teint=[0.7, 0.9, 0, 0]),
+    # La section équestre (fictive) de la v52 : le Sapeur Roupillon, planton du manège, qui dort sur sa chaise.
+    "planton": dict(peau=0xF2C4A4, haut=0x2F4E8A, bas=0x26324E, cheveux=0x6A5A4A, coupe="court", frange="sans", chapeau="calot", accent=0x2F4E8A, accent2=0xE8BC42, uniforme=0xE8BC42, moustache=True, sorte_col="sans",
+                    chaussure=0x1E1A22, semelle=0x1E1A22, bottes=0.34, iris=0x5A6A7A, ventre=1.0, carrure=0.6, motif=[0, 1, 4, 1], motif_a=0xE8BC42, oeil=[0.24, 0.17, -0.08, 0.42], teint=[0.5, 0.5, 0, 0.5],
+                    humeur="las"),
 }
 # Les habitants qui se souviennent du roi (gens.py) : un modèle chacun.
 PERSONNAGES.update({"gens_" + nom: p for nom, p in GENS.items()})

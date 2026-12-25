@@ -30,6 +30,7 @@ const SURNOMS := [
 	["ploufs", 3, "le Plongeur", "vérifie la profondeur du lac, souvent, et tout habillé"],
 	["coffres", 8, "le Déterreur", "avait bien rangé ses affaires, mais pas noté où"],
 	["a_pied", 4000, "le Pèlerin", "marche pour de bon, et le fait savoir"],
+	["chevaux", 2, "le Cavalier", "emprunte les chevaux du Génie, et les rend quand il y pense"],
 	["dettes", 0.34, "le Quitte", "a effacé cinq siècles d'ardoise, à l'éponge"],
 	["riche", 1, "le Riche", "a retrouvé le chemin du trésor"],
 	["fauche", 1, "sans Terre", "et sans monnaie"],
@@ -93,6 +94,10 @@ static func pages(etat: Dictionary) -> Array:
 		ville.append(["tresor", "Coffres déterrés", str(n.call("coffres")), "« exactement où je les avais laissés »"])
 	if n.call("a_pied") >= 100:
 		ville.append(["marche", "Marché pour de vrai", distance(float(tout["a_pied"])), "vos jambes, sa gloire"])
+	if n.call("chevaux") > 0:
+		ville.append(["couronne", "Chevaux pris au Génie", str(n.call("chevaux")), "« réquisitionnés », rectifie-t-il"])
+	if n.call("a_cheval") >= 100:
+		ville.append(["fleche", "Chevauchées", distance(float(tout["a_cheval"])), "sur un cheval qui n'était pas le sien"])
 	return ville + [
 		["couronne", "Durée du règne", duree(float(tout.get("duree", 0.0))), "sieste de cinq siècles non comprise"],
 		["fleche", "Chemin parcouru", distance(float(tout.get("metres", 0.0))), "en souliers pointus"],

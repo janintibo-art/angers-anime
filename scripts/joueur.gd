@@ -23,6 +23,14 @@ const Relief := preload("res://scripts/relief.gd")
 const Escalade := preload("res://scripts/escalade.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const Casque := preload("res://scripts/casque.gd")
+const Cheval := preload("res://scripts/cheval.gd")
+## À cheval : le temps de sauter en selle, de combien le bassin se tient au-dessus de la selle, et ce qu'il faut de
+## plus à la caméra pour voir le cheval entier.
+const ELAN_EN_SELLE := 0.34
+const ASSISE := 0.10
+const RECUL_A_CHEVAL := 1.3
+## Ce qu'un cheval contourne de lui-même quand il bute dessus : un réverbère, un banc, un arbre, une borne (chemin.gd).
+const PETITS_OBSTACLES := ["MobilierCollision", "ArbresCollision", "Bornes"]
 
 var gravite: float = ProjectSettings.get_setting("physics/3d/default_gravity", 9.8)
 var lacet := 0.0
@@ -64,6 +72,23 @@ var meneur: Node = null
 ## Vrai quand ce sont ces pas-là qui le portent : il passe devant les portes sans entrer.
 var mene := false
 var escalade: Escalade
+## Le cheval qu'il monte (scripts/ecurie.gd), ou null. Le roi reste le corps qui bouge : le cheval est porté sous lui.
+var cheval: Node3D = null
+## De combien la selle le hausse : la caméra monte d'autant, et le casque s'y fie pour la tête du joueur (monture.gd).
+var selle_haute := 0.0
+## Sa vitesse du moment, le long de son cap (m/s) : l'écurie y règle le bruit des sabots.
+var train := 0.0
+var _harnais := {}             # ce cheval-là : « pas », « trot », « galop » (m/s), « saut », « taille »
+var _cap := 0.0                # où regarde le cheval
+var _esquive := Vector3.ZERO   # le pas de côté qu'il fait devant un petit obstacle
+var _cote_d_esquive := 1.0
+var _en_selle := 0.0           # depuis quand il est monté : le temps de sauter en selle
+var _d_ou := Transform3D()     # d'où il a sauté
+var _hanches := Vector3.INF    # son bassin, dans son modèle : c'est lui qu'on pose sur la selle
+var _echelle := Vector3.ONE
+var _numero := 0.0             # le cheval se cabre ou hennit : on le laisse finir
+var _hausse := 0.0
+var _glisse := Vector3.ZERO    # la caméra rattrape en douceur un roi qui vient de changer de place
 ## Vrai quand il est accroché à un mur, ou en train de se hisser.
 var grimpe: bool:
 	get: return escalade != null and escalade.actif()
@@ -131,7 +156,7 @@ func regler_camera() -> void:
 	if passager:
 		return
 	var degagee := _recul >= bras.spring_length - 0.05
-	bras.spring_length = float(Qualite.camera["distance"])
+	bras.spring_length = float(Qualite.camera["distance"]) + (RECUL_A_CHEVAL if cheval != null else 0.0)
 	if degagee and get_tree().paused:     # dans le menu, on voit tout de suite ce que l'on choisit
 		_recul = bras.spring_length
 		camera.position.z = _recul
@@ -256,7 +281,7 @@ func forme_active(oui: bool) -> void:
 ## Assoit le roi à l'endroit donné, tourné selon `angle` (rotation du modèle autour de la verticale).
 ## `geste` : « assis », « lire » ou « accroupi » ; `baisse` : de combien le modèle descend.
 func asseoir(siege: Vector3, angle: float, debout: Vector3, geste_tenu := "assis", baisse := HAUTEUR_ASSISE) -> void:
-	if assis or passager or camera_libre:
+	if assis or passager or camera_libre or cheval != null:
 		return
 	escalade.lacher()
 	assis = true
@@ -290,6 +315,8 @@ func se_lever(replacer := true) -> void:
 ## Fait du roi un passager (caché, sans collision) ou le rend à la rue.
 func embarquer(oui: bool) -> void:
 	escalade.lacher()
+	if oui and cheval != null:
+		demonter(true)         # le cheval reste sur le trottoir : l'écurie le reprend
 	if assis:
 		se_lever(false)
 	passager = oui
@@ -412,6 +439,10 @@ func rendre_la_camera() -> void:
 
 
 func _process(delta: float) -> void:
+	if cheval != null:
+		_tenir_en_selle()
+	_hausse = lerpf(_hausse, selle_haute, 1.0 - exp(-6.0 * delta))
+	_glisse = _glisse.lerp(Vector3.ZERO, 1.0 - exp(-9.0 * delta))
 	if Casque.en_ville():
 		return             # c'est la tête du joueur qui regarde
 	var regard := Input.get_vector(&"regard_gauche", &"regard_droite", &"regard_haut", &"regard_bas")
@@ -421,7 +452,7 @@ func _process(delta: float) -> void:
 		var glisse: Vector2 = tactile.prendre_regard()
 		if not bloque:   # sinon, faire défiler le sac tournerait la caméra derrière lui
 			tourner(glisse * 0.005)
-	pivot.position.y = minf(HAUTEUR_DU_BRAS, plafond - SOUS_LES_POUTRES)
+	pivot.position = Vector3(_glisse.x, minf(HAUTEUR_DU_BRAS + _hausse, plafond - SOUS_LES_POUTRES) + _glisse.y, _glisse.z)
 	pivot.rotation = Vector3(maxf(tangage, _plongee()), lacet, 0)
 	if camera_libre:
 		cam_libre.rotation = Vector3(tangage, lacet, 0)
@@ -494,6 +525,9 @@ func _physics_process(delta: float) -> void:
 		if not veut_bouger:
 			return
 		se_lever()
+	if cheval != null:
+		_chevaucher(delta, casque)
+		return
 	if escalade.avancer(delta):
 		return
 	if not is_on_floor():
@@ -578,3 +612,237 @@ func _marcher_ou_voler(allure: float, delta: float) -> void:
 	else:
 		_moulinait = _moulinait or velocity.y < -9.0
 		Perso.tenir(corps_visuel, "moulinets" if velocity.y < -9.0 else "en_l_air", 0.15)
+
+
+# --- À cheval -----------------------------------------------------------------------------------------------------------
+
+## Saute en selle : le cheval (un modèle de cheval.gd) passe sous lui et le porte. `harnais` : « pas », « trot », « galop »
+## (m/s), « saut » et « taille ». Faux s'il ne peut pas : déjà monté, assis, passager.
+func monter(modele: Node3D, harnais: Dictionary) -> bool:
+	if cheval != null or modele == null or passager or assis or camera_libre:
+		return false
+	escalade.lacher()
+	lacher()
+	if _hanches == Vector3.INF:
+		_echelle = corps_visuel.scale
+		_hanches = Vector3(0.0, 0.97, 0.0)
+		for s: Skeleton3D in corps_visuel.find_children("*", "Skeleton3D", true, false):
+			for i in s.get_bone_count():
+				if s.get_bone_name(i).ends_with("Hips"):
+					_hanches = corps_visuel.global_transform.affine_inverse() * (s.global_transform * s.get_bone_global_rest(i).origin)
+					break
+			break
+	_d_ou = corps_visuel.global_transform
+	var place := modele.global_position
+	_cap = modele.global_rotation.y
+	var taille := modele.scale
+	if modele.get_parent():
+		modele.get_parent().remove_child(modele)
+	add_child(modele)
+	modele.transform = Transform3D(Basis(Vector3.UP, _cap) * Basis.from_scale(taille), Vector3.ZERO)
+	# L'animation du cheval se joue avant qu'on y pose le roi : il ne traîne pas d'une image derrière sa selle.
+	var anim := Cheval.lecteur(modele)
+	if anim:
+		anim.process_priority = process_priority - 10
+	_glisse = global_position - place
+	global_position = place
+	velocity = Vector3.ZERO
+	cheval = modele
+	_harnais = harnais
+	train = 0.0
+	_esquive = Vector3.ZERO
+	_en_selle = 0.0
+	_numero = 0.0
+	_geste = 0.0
+	_tenu = false
+	var k := float(harnais.get("taille", 1.0))
+	selle_haute = 1.5 * k + ASSISE - _hanches.y * _echelle.y
+	var forme := _forme.shape as CapsuleShape3D
+	forme.radius = clampf(0.58 * k, 0.42, 0.72)
+	forme.height = 1.5 * k + 0.95
+	_forme.position.y = forme.height * 0.5
+	if _ombre:
+		_ombre.visible = false
+	Perso.tenir(corps_visuel, "en_l_air", 0.1)
+	regler_camera()
+	return true
+
+
+## Met pied à terre : à gauche du cheval s'il y a la place, sinon à droite, sinon derrière. Le cheval reste où il est, rendu
+## à la rue (l'écurie le reprend). Faux s'il n'y a de place nulle part, ou en plein saut ; `force` : il descend quand même ;
+## `sur_place` : sans faire un pas, parce qu'on l'a déjà mis ailleurs (une porte, le poste du guet).
+func demonter(force := false, sur_place := false) -> bool:
+	if cheval == null or (not force and not is_on_floor()):
+		return false
+	var k := maxf(float(_harnais.get("taille", 1.0)), 0.85)
+	var tour := Basis(Vector3.UP, _cap)
+	var ou := global_position if sur_place else Vector3.INF
+	for cote in [] if sur_place else [Vector3(-1.2, 0, 0.1), Vector3(1.2, 0, 0.1), Vector3(-1.2, 0, 0.95), Vector3(1.2, 0, 0.95), Vector3(0, 0, 2.1), Vector3(-1.2, 0, -0.8), Vector3(1.2, 0, -0.8)]:
+		var p := _pied_a_terre(global_position + tour * (cote * k))
+		if p != Vector3.INF:
+			ou = p
+			break
+	if ou == Vector3.INF:
+		if not force:
+			return false
+		ou = global_position
+	var modele := cheval
+	var ici := modele.global_transform
+	cheval = null
+	var anim := Cheval.lecteur(modele)
+	if anim:
+		anim.process_priority = 0
+	remove_child(modele)
+	get_parent().add_child(modele)
+	modele.global_transform = ici
+	var forme := _forme.shape as CapsuleShape3D
+	forme.radius = 0.35
+	forme.height = 1.75
+	_forme.position.y = 0.875
+	selle_haute = 0.0
+	train = 0.0
+	_glisse = global_position - ou
+	global_position = ou
+	velocity = Vector3.ZERO
+	corps_visuel.transform = Transform3D(Basis(Vector3.UP, _cap) * Basis.from_scale(_echelle), Vector3.ZERO)
+	if _ombre:
+		_ombre.visible = true
+	_geste = 0.0
+	_tenu = false
+	_fige = maxf(_fige, 0.2)
+	Perso.animer(corps_visuel, 0.0)
+	regler_camera()
+	return true
+
+
+## Le sol où poser le pied près de `p`, s'il y en a un à sa hauteur et que rien n'y gêne ; sinon Vector3.INF.
+func _pied_a_terre(p: Vector3) -> Vector3:
+	var espace := get_world_3d().direct_space_state
+	var rayon := PhysicsRayQueryParameters3D.create(p + Vector3(0, 1.3, 0), p + Vector3(0, -1.6, 0), 1, [get_rid()])
+	var sol := espace.intersect_ray(rayon)
+	if sol.is_empty() or (sol["normal"] as Vector3).y < 0.7:
+		return Vector3.INF
+	var pied: Vector3 = sol["position"]
+	var q := PhysicsShapeQueryParameters3D.new()
+	var forme := CapsuleShape3D.new()
+	forme.radius = 0.40
+	forme.height = 1.8
+	q.shape = forme
+	q.transform = Transform3D(Basis(), pied + Vector3(0, 1.02, 0))
+	q.collision_mask = 1
+	q.exclude = [get_rid()]
+	return pied + Vector3(0, 0.05, 0) if espace.intersect_shape(q, 1).is_empty() else Vector3.INF
+
+
+## Le cheval joue un numéro (« cabre », « hennit ») : il ne bouge pas tant qu'il dure, et le roi tient bon.
+func faire_le_beau(nom: String) -> void:
+	if cheval == null:
+		return
+	_numero = Cheval.jouer(cheval, nom)
+	_fige = maxf(_fige, _numero)
+	train = 0.0
+
+
+## Tourne le cheval d'un coup (une sauvegarde reprise, un essai) : `cap` comme l'angle d'un personnage.
+func tourner_le_cheval(cap: float) -> void:
+	_cap = cap
+	if cheval != null:
+		cheval.rotation.y = cap
+
+
+## Pose le bassin du roi sur la selle, qui suit le dos du cheval : il se penche avec lui quand il se cabre ou qu'il saute.
+func _tenir_en_selle() -> void:
+	var s := Cheval.assise(cheval)
+	var t := Transform3D(s.basis * Basis.from_scale(_echelle), s.origin + s.basis * (Vector3(0.0, ASSISE, 0.0) - _hanches * _echelle))
+	if _en_selle < ELAN_EN_SELLE:
+		var k := smoothstep(0.0, 1.0, _en_selle / ELAN_EN_SELLE)
+		t = _d_ou.interpolate_with(t, k)
+		t.origin.y += 0.42 * sin(PI * k)
+	corps_visuel.global_transform = t
+
+
+## Le cheval bute de face contre un réverbère, un banc, un arbre : il fait de lui-même un pas de côté, du côté le plus court,
+## et repart. Un mur, une lice, une voiture : là, c'est au cavalier de tourner.
+func _contourner(devant: Vector3) -> void:
+	for k in get_slide_collision_count():
+		var c := get_slide_collision(k)
+		var n := c.get_normal()
+		if absf(n.y) > 0.5 or n.dot(devant) > -0.6 or not (c.get_collider() is Node) or not (String((c.get_collider() as Node).name) in PETITS_OBSTACLES):
+			continue
+		var droite := Vector3(-devant.z, 0.0, devant.x)
+		var cote := (c.get_position() - global_position).dot(droite)
+		if absf(cote) > 0.03:
+			_cote_d_esquive = -signf(cote)
+		_esquive = droite * _cote_d_esquive * 4.0
+		return
+
+
+## À cheval, il va où regarde le cheval, et le cheval tourne vers où on le mène : au pas si l'on pousse à peine, au trot
+## sinon, au galop en courant. « Sauter » le fait sauter : assez haut pour une lice, pas pour un mur.
+func _chevaucher(delta: float, casque: bool) -> void:
+	_en_selle += delta
+	if not is_on_floor():
+		velocity.y -= gravite * delta
+	_fige = maxf(_fige - delta, 0.0)
+	_numero = maxf(_numero - delta, 0.0)
+	var e := Vector2.ZERO if bloque or ancre or _fige > 0.0 or camera_libre else _entree()
+	var dir := Basis(Vector3.UP, lacet) * Vector3(e.x, 0, e.y)
+	var force := minf(dir.length(), 1.0)
+	voulu = dir
+	mene = false
+	var pas := float(_harnais.get("pas", 1.7))
+	var trot := float(_harnais.get("trot", 5.6))
+	var galop := float(_harnais.get("galop", 13.0))
+	var but := 0.0
+	if force > 0.12:
+		var presse: bool = Input.is_action_pressed(&"courir") or (tactile != null and tactile.has_method("direction") and tactile.direction().length() > 0.95)
+		but = galop if presse else (pas if force < 0.55 else trot)
+		# Il tourne court à l'arrêt et large au galop, et il ralentit de lui-même pour tourner serré.
+		var ecart := angle_difference(_cap, atan2(-dir.x, -dir.z))
+		var souple := lerpf(3.8, 1.8, clampf(train / galop, 0.0, 1.0))
+		_cap += clampf(ecart, -souple * delta, souple * delta)
+		but *= clampf(1.3 - absf(ecart) / 1.5, 0.3, 1.0)
+	if casque:
+		but *= Casque.ALLURE
+	train = move_toward(train, but, (7.5 if but > train else 12.0) * delta)
+	var devant := Vector3(-sin(_cap), 0.0, -cos(_cap))
+	velocity.x = devant.x * train
+	velocity.z = devant.z * train
+	if saut_demande() and is_on_floor():
+		velocity.y = float(_harnais.get("saut", 6.2))
+	if _elan == Vector3.ZERO and _esquive == Vector3.ZERO:
+		move_and_slide()
+	else:
+		var marche := velocity
+		velocity += _elan + _esquive
+		move_and_slide()
+		velocity = Vector3(marche.x, velocity.y, marche.z)
+		_elan = _elan.move_toward(Vector3.ZERO, 16.0 * delta)
+		_esquive = _esquive.move_toward(Vector3.ZERO, 14.0 * delta)
+	# Contre un mur, il piétine : il ne galope pas sur place.
+	var allure := Vector2(get_real_velocity().x, get_real_velocity().z).length()
+	train = minf(train, allure + 0.8)
+	if but > 1.0 and allure < but * 0.5:
+		_contourner(devant)
+	cheval.rotation.y = _cap
+	_vol = 0.0 if is_on_floor() else _vol + delta
+	var foulee := "repos"
+	if _numero > 0.0:
+		foulee = ""
+	elif _vol > 0.12:
+		foulee = "en_l_air"
+		Cheval.tenir(cheval, foulee, 1.0, 0.12)
+	elif allure < 0.3:
+		Cheval.tenir(cheval, foulee, 1.0, 0.3)
+	else:
+		foulee = Cheval.allure(allure)
+		Cheval.tenir(cheval, foulee, allure / (float(Cheval.VITESSES[foulee]) * float(_harnais.get("taille", 1.0))), 0.2)
+	# Un geste (boire, frapper) se joue jusqu'au bout ; sinon il se tient en selle, penché en avant au galop et en l'air.
+	if _geste > 0.0:
+		if not _tenu:
+			_geste -= delta
+	elif _en_selle >= ELAN_EN_SELLE:
+		Perso.tenir(corps_visuel, "cavalier_galop" if foulee in ["galop", "en_l_air"] else "cavalier", 0.25)
+	if global_position.y < Relief.hauteur(global_position.x, global_position.z) - 3.0:
+		global_position = Relief.au_sol(global_position, 0.5)
+		velocity = Vector3.ZERO

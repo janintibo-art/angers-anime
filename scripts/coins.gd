@@ -117,6 +117,36 @@ const SOLIDES := {
 	],
 	# La couverture : on ne marche pas sur la marchandise.
 	"couverture": [[Vector3(0, 0.15, 0), Vector3(1.9, 0.30, 1.3)], [Vector3(0.55, 0.28, -0.60), Vector3(0.86, 0.56, 0.16)]],
+	# La section équestre de la v52 (ecurie.gd, outils/blender/manege.py). L'écurie : le bâtiment, et les sept poteaux de l'auvent.
+	"ecurie": [
+		[Vector3(0, 1.45, 0), Vector3(24.3, 3.5, 5.2)],
+		[Vector3(-12, 1.6, 3.35), Vector3(0.14, 3.2, 0.14)], [Vector3(-8, 1.6, 3.35), Vector3(0.14, 3.2, 0.14)],
+		[Vector3(-4, 1.6, 3.35), Vector3(0.14, 3.2, 0.14)], [Vector3(0, 1.6, 3.35), Vector3(0.14, 3.2, 0.14)],
+		[Vector3(4, 1.6, 3.35), Vector3(0.14, 3.2, 0.14)], [Vector3(8, 1.6, 3.35), Vector3(0.14, 3.2, 0.14)],
+		[Vector3(12, 1.6, 3.35), Vector3(0.14, 3.2, 0.14)],
+	],
+	# La guérite : trois murs et le toit, on y entre par devant.
+	"guerite": [
+		[Vector3(0, 1.2, -0.55), Vector3(1.2, 2.4, 0.10)], [Vector3(-0.55, 1.2, 0), Vector3(0.10, 2.4, 1.2)],
+		[Vector3(0.55, 1.2, 0), Vector3(0.10, 2.4, 1.2)], [Vector3(0, 2.6, 0), Vector3(1.5, 0.5, 1.5)],
+	],
+	"barriere_panne": [[Vector3(0, 0.62, 0), Vector3(0.52, 1.24, 0.52)]],
+	"obstacle_barres": [
+		[Vector3(0, 0.45, 0), Vector3(3.3, 0.90, 0.12)],
+		[Vector3(-1.72, 0.78, 0), Vector3(0.16, 1.56, 0.95)], [Vector3(1.72, 0.78, 0), Vector3(0.16, 1.56, 0.95)],
+	],
+	"obstacle_haie": [
+		[Vector3(0, 0.45, 0), Vector3(3.2, 0.90, 0.52)],
+		[Vector3(-1.70, 0.63, 0), Vector3(0.16, 1.26, 0.94)], [Vector3(1.70, 0.63, 0), Vector3(0.16, 1.26, 0.94)],
+	],
+	"abreuvoir": [[Vector3(0, 0.35, 0), Vector3(2.0, 0.70, 0.62)], [Vector3(1.34, 0.15, 0.12), Vector3(0.30, 0.30, 0.30)]],
+	"foin": [[Vector3(0, 0.23, 0), Vector3(1.05, 0.46, 0.52)], [Vector3(0.08, 0.69, 0.02), Vector3(0.95, 0.46, 0.80)]],
+	"fumier": [[Vector3(0, 0.25, 0), Vector3(1.6, 0.50, 1.3)], [Vector3(-0.95, 0.6, 0.50), Vector3(0.10, 1.2, 0.10)]],
+	"panneau_caserne": [
+		[Vector3(-2.6, 1.75, 0), Vector3(0.20, 3.5, 0.20)], [Vector3(2.6, 1.75, 0), Vector3(0.20, 3.5, 0.20)],
+		[Vector3(3.55, 2.65, 0), Vector3(0.12, 5.3, 0.12)],
+	],
+	"lettre_manege": [[Vector3(0, 0.48, 0), Vector3(0.10, 0.96, 0.10)]],
 }
 
 ## Le port, pour la pêche (peche.gd) : « roi » où le roi lance, « eau » vers où, « mat » le haut du mât, « angle ».

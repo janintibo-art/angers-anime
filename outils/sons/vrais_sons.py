@@ -301,6 +301,33 @@ RACINE = {
 }
 
 
+# --- Dans sons/cheval : la section équestre de la v52 (ecurie.gd) -----------------------------------------------------------------
+
+FER = dict(haut=120, monte=0.002, tombe=0.05)
+CHEVAL = {
+    # Un fer sur le pavé : un vrai cheval ferré qui marche, coup par coup ; et trois noix de coco, parce que c'est la tradition.
+    "sabot": rang(345656, (2.11, 2.36, 2.99, 4.20, 4.43, 7.29, 11.32, 11.68), 0.20, **FER) + rang(362959, (3.15, 8.18, 11.72), 0.22, **FER),
+    # Sur le sable et sur l'herbe : un cheval qui s'arrête dans un pré, et les mêmes fers, étouffés et plus graves.
+    "terre": [P(C(343165, 0.985, 1.20, haut=60, tombe=0.06)), P(C(343165, 1.475, 1.605, haut=60, tombe=0.04)),
+              P(C(343165, 1.60, 1.86, haut=60, tombe=0.08)), P(C(343165, 0.555, 0.70, haut=60, tombe=0.05))]
+             + rang(345656, (2.11, 4.20, 7.29, 11.32), 0.22, haut=70, bas=650, demi=-5, monte=0.002, tombe=0.07),
+    "hennit": [P(C(347036, 1.28, 3.75, haut=200, tombe=0.15)), P(C(149024, 3.35, 5.35, haut=200, net=0.5, monte=0.03, tombe=0.2)),
+               P(C(184503, 0.25, 1.55, haut=200, tombe=0.1)), P(C(385947, 5.0, 6.9, haut=300, net=0.8, monte=0.03, tombe=0.2)),
+               P(C(149024, 2.22, 2.70, haut=200, net=0.5), C(149024, 5.46, 6.70, haut=200, net=0.5, ou=0.55, tombe=0.15))],
+    # Le poney ne hennit pas : il réclame.
+    "hennit_poney": [P(C(398091, 15.0, 16.1, haut=200, net=0.6, tombe=0.1)), P(C(398091, 18.3, 20.55, haut=200, net=0.6, tombe=0.15))],
+    "ebroue": [P(C(397236, 0.38, 0.95, haut=120, tombe=0.1)), P(C(397236, 1.87, 2.42, haut=120, tombe=0.1)),
+               P(C(400702, 6.12, 6.75, haut=150, net=0.8, monte=0.02, tombe=0.12)),
+               P(C(400702, 17.68, 18.28, haut=150, net=0.8, monte=0.02, tombe=0.12))],
+    # Celui qui broute, et celui qui a trouvé une carotte.
+    "mache": [P(C(365138, 12.7, 14.1, haut=300, net=0.6, monte=0.03, tombe=0.15)), P(C(365138, 14.85, 16.15, haut=300, net=0.6, monte=0.03, tombe=0.15)),
+              P(C(365138, 18.5, 20.1, haut=300, net=0.6, monte=0.03, tombe=0.15)), P(C(382290, 1.45, 2.75, haut=250, net=0.5, tombe=0.1)),
+              P(C(382290, 10.1, 11.4, haut=250, net=0.5, tombe=0.1))],
+}
+# Un coup de sabot est bref : à la force d'un pas du roi sur la pierre, il porterait trop peu ; on le pose un peu au-dessus.
+FORCES.update({"sabot": -21.0, "terre": -22.0})
+
+
 # --- Les fonds : deux extraits différents, un par oreille ------------------------------------------------------------------------------
 
 def nappe(morceaux, duree, fondu=2.5, **quoi):
@@ -430,6 +457,9 @@ def faire(quoi):
     elif nom in FAITS:
         s = egaliser(rogner(FAITS[nom][0](k)), -17.0)
         chemin = os.path.join("ville", nom if FAITS[nom][1] == 1 else "%s_%d" % (nom, k))
+    elif nom in CHEVAL:
+        s = egaliser(rogner(prise(CHEVAL[nom][k])), -17.0)
+        chemin = os.path.join("cheval", "%s_%d" % (nom, k))
     else:
         racine = nom in RACINE
         s = rogner(prise(CORNE if nom == "corne" else (RACINE if racine else VILLE)[nom][k]))
@@ -461,6 +491,8 @@ def commencer(clips):
 
 
 def combien(nom):
+    if nom in CHEVAL:
+        return len(CHEVAL[nom])
     return 1 if nom in FONDS or nom == "corne" else FAITS[nom][1] if nom in FAITS else len(RACINE[nom] if nom in RACINE else VILLE[nom])
 
 
@@ -469,11 +501,11 @@ def numeros():
     import inspect
     import re
     res = {}
-    for table in (VILLE, RACINE):
+    for table in (VILLE, RACINE, CHEVAL):
         for nom, prises in table.items():
             for p in prises or []:
                 for c in p["extraits"]:
-                    res.setdefault(int(c["numero"]), set()).add(nom)
+                    res.setdefault(int(c["numero"]), set()).add(("cheval/" + nom) if table is CHEVAL else nom)
     for nom, f in [(n, v[0]) for n, v in list(FONDS.items()) + list(FAITS.items())]:
         for m in re.findall(r"\((\d{4,6}),", inspect.getsource(f)):            # « C(156969, 3.0… », « (347557, 0.4… »
             res.setdefault(int(m), set()).add(nom)
@@ -483,7 +515,7 @@ def numeros():
 
 if __name__ == "__main__":
     clips, dossier = sys.argv[1], sys.argv[2]
-    noms = sys.argv[3:] or [n for n in list(VILLE) + list(FAITS) + ["corne"] + list(RACINE) + list(FONDS)]
+    noms = sys.argv[3:] or [n for n in list(VILLE) + list(FAITS) + ["corne"] + list(RACINE) + list(FONDS) + list(CHEVAL)]
     with ProcessPoolExecutor(3, initializer=commencer, initargs=(clips,)) as equipe:
         for ligne in equipe.map(faire, [(n, k, dossier) for n in dict.fromkeys(noms) for k in range(combien(n))]):
             print(ligne, flush=True)

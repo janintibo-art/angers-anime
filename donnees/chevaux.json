@@ -1,0 +1,128 @@
+{
+ "_": "La section équestre (scripts/ecurie.gd). Un lieu et une caserne inventés : seuls le rond-point et les rues sont vrais. Les phrases « Nom : « … » » ont une voix (outils/voix/fabriquer_voix.py) : après en avoir changé une, refaire les voix.",
+ "lieu": {
+  "nom": "Caserne du Génie Incompris",
+  "manege": [[-1194.5, 1612.0], [-1176.0, 1612.0], [-1176.0, 1664.0], [-1205.0, 1664.0], [-1222.0, 1652.0]],
+  "portail": {"cote": 4, "ou": 0.725, "large": 4.6},
+  "ecurie": {"x": -1173.4, "z": 1632.0, "angle": -1.5708, "long": 24.0, "profond": 5.2},
+  "planton": {"le_long": 4.6, "dehors": 0.85},
+  "panneau": {"x": -1185.2, "z": 1610.4, "angle": 3.1416},
+  "obstacles": [[-1189.0, 1629.0, 0.35, "barres"], [-1198.0, 1644.0, 1.25, "barres"], [-1187.5, 1655.0, 1.9, "haie"]],
+  "abreuvoir": [-1178.2, 1648.6, -1.5708],
+  "foin": [[-1178.6, 1616.4, 0.3], [-1180.9, 1615.0, 1.1], [-1179.3, 1653.2, 2.0]],
+  "fumier": [-1179.0, 1660.6, 0.6],
+  "lettres": [[4, 0.20, "G"], [4, 0.50, "É"], [0, 0.50, "N"], [1, 0.80, "I"], [2, 0.50, "E"], [3, 0.50, "?"]]
+ },
+ "portee": 2.3,
+ "vue": 240.0,
+ "chevaux": [
+  {"id": "pioche", "nom": "Pioche", "elle": true, "robe": ["8a4b2a", "1e1a1c", "1e1a1c", "8a4b2a", "2a2622", "3a2a26"], "taille": [1.0, 1.0, 1.0],
+   "pas": 1.7, "trot": 5.6, "galop": 13.0, "saut": 6.3, "place": [-1190.0, 1637.0, 0.6],
+   "portrait": "Pioche : régulière, sûre, ne discute jamais. Tout le contraire d'un ministre."},
+  {"id": "truelle", "nom": "Truelle", "elle": true, "robe": ["c6c7ce", "7f808c", "b9bac2", "eceef2", "4a4a52", "6a6068"], "taille": [0.95, 0.98, 0.98], "nerveuse": true,
+   "pas": 1.8, "trot": 6.3, "galop": 15.5, "saut": 6.0, "place": [-1200.0, 1630.0, 2.4],
+   "portrait": "Truelle : la plus rapide de la caserne. Elle le sait, et elle n'attend personne."},
+  {"id": "brouette", "nom": "Brouette", "elle": true, "robe": ["b5652a", "ecd29c", "f4f1e8", "f4f1e8", "c9b08a", "d9a48a"], "taille": [1.12, 1.02, 1.04], "gourmande": true,
+   "pas": 1.5, "trot": 4.5, "galop": 10.5, "saut": 5.6, "place": [-1181.0, 1620.0, 1.2],
+   "portrait": "Brouette : va où l'on veut, lentement, et en mangeant."},
+  {"id": "parpaing", "nom": "Parpaing", "robe": ["2a262e", "151318", "2a262e", "f4f1e8", "1a181c", "34303a"], "taille": [1.03, 1.05, 1.04],
+   "pas": 1.7, "trot": 5.6, "galop": 13.5, "saut": 7.6, "place": [-1196.0, 1654.0, -0.9],
+   "portrait": "Parpaing : saute tout ce qui dépasse, malgré son nom. Tenez votre couronne."},
+  {"id": "betonniere", "nom": "Bétonnière", "elle": true, "robe": ["d8b165", "f6f1e0", "f6f1e0", "d8b165", "6a5a4a", "8a6a5a"], "taille": [1.26, 1.17, 1.16], "lourde": true,
+   "pas": 1.6, "trot": 4.8, "galop": 11.0, "saut": 5.4, "place": [-1208.0, 1650.0, 0.2],
+   "portrait": "Bétonnière : large comme une table de banquet. Elle ne galope pas, elle déménage."},
+  {"id": "boulon", "nom": "Boulon", "robe": ["6e4a34", "ead9b0", "6e4a34", "f4f1e8", "3a3028", "4a3a34"], "taille": [0.72, 0.70, 0.72],
+   "pas": 1.4, "trot": 4.4, "galop": 9.5, "saut": 6.6, "place": [-1184.0, 1646.0, -2.2],
+   "portrait": "Boulon : un poney. Vos pieds traînent presque. Votre dignité aussi."}
+ ],
+ "planton": {"nom": "Sapeur Roupillon", "modele": "planton", "course": 5.2, "laisse": 70.0, "souffle": 15.0, "prise": 1.5, "blase": 3},
+ "ecriteaux": {
+  "panneau": ["CASERNE DU GÉNIE INCOMPRIS", "Section équestre", "Chevaux de fonction. Prière de ne pas les voler. Merci."],
+  "barriere": "BARRIÈRE EN PANNE\ndepuis 1987\nFaites comme si.",
+  "guerite": ["PLANTON", "Réveiller en cas d'urgence.\nDoucement."],
+  "fumier": "RÉSERVE\nSTRATÉGIQUE",
+  "abreuvoir": "EAU NON POTABLE\n(avis du cheval)"
+ },
+ "consignes": {
+  "clavier": "Maj : au galop.  Espace : sauter."
+ },
+ "dits": {
+  "decouverte": [
+   "Des chevaux, une barrière en panne, un planton qui dort. Vous êtes roi : vous savez ce qu'il vous reste à faire."
+  ],
+  "vol": [
+   "René : « Je ne vole pas ce cheval. Je le réquisitionne, avec cinq siècles de retard. »",
+   "René : « De mon temps, les chevaux, on me les offrait. C'était plus long. »",
+   "René : « Un roi sans cheval, c'est un piéton avec une couronne. »",
+   "René : « Je l'emprunte au nom du roi. C'est-à-dire au mien. »",
+   "René : « Rassurez-vous, mon ami : j'ai appris à monter en 1415. »",
+   "René : « Le Génie me comprendra. C'est bien le seul. »",
+   "René : « Il me fallait une monture. Le tram ne se laisse pas seller. »",
+   "René : « Ce cheval s'ennuyait. Je le sauve de la paperasse. »"
+  ],
+  "halte": [
+   "Sapeur Roupillon : « Hein ? Quoi ? Halte ! Ce cheval est au Génie ! »",
+   "Sapeur Roupillon : « Halte-là ! Je ne dormais pas, je surveillais de l'intérieur ! »",
+   "Sapeur Roupillon : « Au voleur ! Enfin… au roi ! Enfin… revenez ! »",
+   "Sapeur Roupillon : « Stop ! Il faut un bon de sortie pour ce cheval ! »",
+   "Sapeur Roupillon : « Hé ! Ce cheval n'a pas signé sa permission ! »",
+   "Sapeur Roupillon : « Arrêtez ! Je vais devoir courir, et j'ai horreur de ça ! »"
+  ],
+  "renonce": [
+   "Sapeur Roupillon : « Bon. Formulaire de cheval manquant. En trois exemplaires. »",
+   "Sapeur Roupillon : « Je note : parti au galop, avec une couronne. Personne ne va me croire. »",
+   "Sapeur Roupillon : « Tant pis. Je dirai qu'il s'est évadé tout seul. »",
+   "Sapeur Roupillon : « J'écris au Guet. Dès que j'ai retrouvé mon souffle. Et mon stylo. »",
+   "Sapeur Roupillon : « Rapport : le cheval courait plus vite que moi. Comme d'habitude. »",
+   "Sapeur Roupillon : « Qu'il le garde. Celui-là mordait le chef. »"
+  ],
+  "attrape": [
+   "Sapeur Roupillon : « Je vous tiens ! Rendez ce cheval. Et excusez-vous auprès de lui. »",
+   "Sapeur Roupillon : « Pied à terre ! Ce cheval rentre avec moi, il est de corvée d'avoine. »",
+   "Sapeur Roupillon : « Attrapé ! C'est la première fois. Laissez-moi savourer. »",
+   "Sapeur Roupillon : « On ne part pas avec le matériel. Même quand il a quatre pattes. »"
+  ],
+  "reprise": [
+   "Sapeur Roupillon : « Abandon de cheval sur la voie publique. Ça aussi, c'est un formulaire. »",
+   "Sapeur Roupillon : « Viens, toi. On rentre. Et pas un mot au chef. »",
+   "Sapeur Roupillon : « Cheval récupéré. Je mérite une sieste. »",
+   "Sapeur Roupillon : « Il l'a laissé là. Les rois, ça ne range jamais rien. »"
+  ],
+  "blase": [
+   "Sapeur Roupillon : « Encore vous ? Prenez un ticket, je vous poursuis dans l'après-midi. »",
+   "Sapeur Roupillon : « Allez-y. Je mets une croix dans la colonne des rois. »",
+   "Sapeur Roupillon : « Ramenez-le avant la soupe, c'est tout ce que je demande. »",
+   "Sapeur Roupillon : « Je ne cours plus. Le médecin a dit : pas après les chevaux. »",
+   "Sapeur Roupillon : « Tiens, le roi. Pour le cheval, signez là. Non ? Tant pis. »",
+   "Sapeur Roupillon : « Faites comme chez vous. C'est aussi ce que disent les chevaux. »"
+  ],
+  "avis": [
+   "Haut-parleur de la caserne : « Avis à la section équestre : il manque un cheval. Merci de recompter. »",
+   "Haut-parleur de la caserne : « Le cheval manquant est prié de se présenter à l'accueil. »",
+   "Haut-parleur de la caserne : « Rappel : un cheval volé reste un cheval de fonction. »",
+   "Haut-parleur de la caserne : « Il nous reste des chevaux. Ne le répétez pas au roi. »",
+   "Haut-parleur de la caserne : « Le Génie Incompris recherche un cheval. Et un peu de compréhension. »"
+  ],
+  "plus_un": [
+   "Haut-parleur de la caserne : « La section équestre n'a plus de chevaux. Elle devient la section pédestre. »"
+  ],
+  "rendu": [
+   "Haut-parleur de la caserne : « Un cheval vient de rentrer tout seul. Qu'on lui donne une médaille. »",
+   "Haut-parleur de la caserne : « Cheval retrouvé. Le formulaire de cheval manquant devient un formulaire de cheval en trop. »",
+   "Haut-parleur de la caserne : « Retour d'un cheval. Il sent la ville. Qu'on le brosse. »",
+   "Haut-parleur de la caserne : « Merci d'avoir rapporté le cheval. Le plein d'avoine n'était pas obligatoire. »"
+  ],
+  "saisi": [
+   "Le Guet a raccompagné {nom} à la caserne. À pied. Cela lui a pris la matinée.",
+   "Retour de {nom} à la caserne, au bras du Guet. Le Guet boitait, pas le cheval.",
+   "Le Guet a rendu {nom} au Génie, contre un reçu. Le reçu a été mangé en route."
+  ],
+  "coince": [
+   "Pas la place de mettre pied à terre ici.",
+   "Trop étroit pour descendre : avancez un peu."
+  ],
+  "en_l_air": [
+   "On ne descend pas d'un cheval qui vole."
+  ]
+ }
+}

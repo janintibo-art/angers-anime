@@ -17,22 +17,22 @@ const EPAULES := {-1: "Gauche", 0: "Au milieu", 1: "Droite"}
 ## Dans le casque, sa page remplace celle de la caméra : option de Qualite.casque -> [nom, valeurs].
 const CASQUE := {"tourner": ["Tourner au stick droit", ["Par crans de 30°", "Par crans de 45°", "En douceur"]], "oeilleres": ["Œillères en marchant", ["Aucune", "Légères", "Serrées"]],
 	"hauteur": ["Ma hauteur", ["Celle du roi", "La mienne"]], "gestes": ["Se battre avec les bras", ["Non", "Oui"]]}
-const MAINS := [[["Stick gauche"], "marcher ; enfoncé une fois, courir"], [["Stick droit"], "tourner, ou faire défiler une page ; enfoncé, se recentrer"], [["A"], "sauter, grimper, valider"], [["B"], "retour, descendre, lâcher prise"],
+const MAINS := [[["Stick gauche"], "marcher ; enfoncé une fois, courir, ou galoper à cheval"], [["Stick droit"], "tourner, ou faire défiler une page ; enfoncé, se recentrer"], [["A"], "sauter, grimper, valider"], [["B"], "retour, descendre, lâcher prise"],
 	[["X"], "parler, examiner, monter à bord"], [["Y"], "le livre du roi"], [["Bouton Menu"], "le règne : sauvegardes, réglages, quitter"], [["Gâchette droite"], "agir ; poings levés, frapper ; sur l'écran, cliquer"],
 	[["Gâchette gauche"], "parer ; sur l'écran, cliquer"], [["Poignée droite"], "se mettre en garde, ou dégainer"], [["Poignée gauche"], "acheter, tendre la main, lever l'impôt"], [["Les deux poignées"], "les pages du livre"],
 	[["Le bras"], "un grand geste frappe ; les deux mains devant le visage, on pare"]]
 ## Ce que fait chaque touche. Un nombre est une touche du clavier d'après sa place : la lettre affichée est celle du
 ## clavier branché (Z Q S D ou W A S D).
-const CLAVIER := [[[KEY_W, KEY_A, KEY_S, KEY_D], "marcher"], [["Souris"], "regarder"], [["Maj"], "courir"], [["Espace"], "sauter, ou grimper devant un mur"],
+const CLAVIER := [[[KEY_W, KEY_A, KEY_S, KEY_D], "marcher"], [["Souris"], "regarder"], [["Maj"], "courir ; à cheval, galoper"], [["Espace"], "sauter, ou grimper devant un mur"],
 	[[KEY_E], "parler, examiner, monter à bord, descendre"], [[KEY_I], "le sac"], [["M"], "la carte"], [[KEY_J], "les quêtes"], [["Échap"], "le règne : sauvegardes, réglages, quitter"],
 	[["Tab"], "le menu du roi, à la dernière page lue"], [[KEY_B], "acheter et vendre, chez un marchand"],
 	[[KEY_G], "tendre la main ; poings levés, lever l'impôt"], [[KEY_R], "se mettre en garde, ou dégainer"], [["Clic gauche"], "frapper"], [["Clic droit"], "parer"],
 	[[KEY_O], "ces réglages"], [[KEY_P], "le mode photo"], [["F3"], "changer l'heure et le temps"], [[KEY_F], "la caméra libre"],
 	[[KEY_N], "cacher les noms des lieux et les repères"], [["F4"], "couper le son"], [["F2"], "changer la qualité"], [["1", "…", "9"], "aller d'un lieu à l'autre"]]
-const MANETTE := [[["A"], "sauter, grimper"], [["X"], "parler, examiner, monter à bord"], [["Y"], "la caméra libre"], [["B"], "descendre"], [["Stick gauche"], "marcher ; appuyé, courir"],
+const MANETTE := [[["A"], "sauter, grimper"], [["X"], "parler, examiner, monter à bord"], [["Y"], "la caméra libre"], [["B"], "descendre"], [["Stick gauche"], "marcher ; appuyé, courir, ou galoper à cheval"],
 	[["Stick droit"], "regarder"], [["Croix haut"], "se mettre en garde"], [["Gâchettes"], "frapper, parer"], [["Select"], "le menu du roi"], [["Start"], "le règne : sauvegardes, réglages, quitter"],
 	[["LB", "RB"], "les pages du menu ; en ville, RB va au lieu suivant"]]
-const DOIGTS := [[["Pouce gauche"], "marcher : le joystick se pose sous le doigt"], [["Glisser"], "regarder, partout ailleurs"], [["Action"], "ce qui est écrit au-dessus : parler, monter, sentir…"],
+const DOIGTS := [[["Pouce gauche"], "marcher : le joystick se pose sous le doigt ; poussé à fond, courir ou galoper"], [["Glisser"], "regarder, partout ailleurs"], [["Action"], "ce qui est écrit au-dessus : parler, monter, sentir…"],
 	[["Sauter"], "sauter ; devant un mur, grimper"], [["Se battre"], "se mettre en garde : « Frapper » et « Parer » apparaissent"], [["Sac"], "manger, s'habiller, s'équiper"],
 	[["Carte"], "toute la ville, et la pelote qui guide"], [["Quêtes"], "où elles en sont, et un conseil de Pixel"], [["Menu"], "les sauvegardes, les réglages, l'appareil photo"],
 	[["Retour"], "fermer ce qui est ouvert"]]

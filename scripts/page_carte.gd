@@ -182,6 +182,10 @@ func _poser_les_reperes() -> void:
 		l.append(_repere_d_ami(maison))
 	for id in histoire.squats.decouvertes():
 		l.append(_repere_de_maison(id))
+	# La caserne, quand on l'a vue, et chaque cheval que le roi a laissé quelque part (ecurie.gd).
+	for c in histoire.ecurie.sur_la_carte():
+		l.append({"sorte": "cheval", "place": c["ou"], "nom": c["nom"], "texture": Apparence.objet("cheval"), "cote": 50.0 if c["caserne"] else 44.0, "toujours": true,
+			"ecrit": true, "ecrit_sous": 2600.0 if c["caserne"] else 5200.0, "dit": c["dit"], "details": c["details"]})
 	if _vues.is_empty():
 		for cle in FILTRES:
 			# Le plan du dessous se lit seul : la ville d'en haut attend qu'il se referme.
@@ -592,6 +596,7 @@ func _dessin(r: Dictionary) -> String:
 		"gens": return "gens"
 		"ami": return "maison_amie" if histoire.logis.faites.has(r["maison"]) else "invitation"
 		"squat": return "squat"
+		"cheval": return "cheval"
 		"dessous":
 			if r.get("but") == histoire.dessous.fonds or r["lieu"] in Fonds.LIEUX:
 				return "ardoise" if r.has("but") else "draisine"
@@ -614,6 +619,7 @@ func _sorte(r: Dictionary) -> String:
 		"banniere": return "Près de : %s" % _guide.nom_du_lieu(r["place"])
 		"ami": return "Cette porte vous est ouverte" if histoire.logis.faites.has(r["maison"]) else "On vous y attend"
 		"squat": return histoire.squats.etat_dit(r["maison"])
+		"cheval": return String(r["dit"])
 		"dessous": return _profondeur(r["lieu"])
 	return "Un endroit comme un autre, donc très bien"
 
@@ -636,6 +642,8 @@ func _details(r: Dictionary) -> PackedStringArray:
 				l.append("La feuille s'arrêtait avant : ce bout-là est recollé. En vrai, il est près de trois kilomètres plus loin.")
 			if Dessous.plan()["regards"].has(r["lieu"]):
 				l.append("La plaque s'ouvre d'en haut comme d'en bas." if histoire.dessous.ouvertes.has(r["lieu"]) else "La plaque est coincée : on la pousse d'en dessous, une fois, et elle s'ouvre.")
+		"cheval":
+			l.append_array(PackedStringArray(r["details"]))
 		"quete":
 			l.append(String(r["but"]["nom"]))
 		"marchand":

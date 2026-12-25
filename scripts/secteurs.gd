@@ -12,6 +12,7 @@ const Tas := preload("res://scripts/maillage.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Paquet := preload("res://scripts/paquet.gd")
 const Eau := preload("res://scripts/eau.gd")
+const Emprises := preload("res://scripts/emprises.gd")
 const FICHIER := "res://donnees/sud.bin"
 ## Un carré qu'on quitte reste en place sur cette distance : on ne le rebâtit pas à chaque demi-tour.
 const SURSIS := 150.0
@@ -46,6 +47,9 @@ var _commande: Carre = null
 var _entrants: Array[Carre] = []
 var _sortants: Array[Node] = []
 var _mat_loin: ShaderMaterial
+## Là où le jeu a bâti ce que la carte ne connaît pas (emprises.gd) : les contours, et le rectangle qui les contient tous.
+var _reserves: Array[PackedVector2Array] = []
+var _cadre_reserve := Rect2()
 
 
 class Carre:
@@ -70,6 +74,9 @@ func preparer(p_reglages: Dictionary, p_modele: Constructeur) -> bool:
 	modele.preparer_modeles()
 	_mat_loin = modele.mat_sol
 	_murs_du_bord()
+	_reserves = Emprises.lire()
+	for contour in _reserves:
+		_cadre_reserve = Emprises.cadre(contour) if _cadre_reserve.size == Vector2.ZERO else _cadre_reserve.merge(Emprises.cadre(contour))
 	return true
 
 
@@ -337,6 +344,11 @@ func autour(p: Vector3, rayon := 60.0) -> Array[Dictionary]:
 
 func _fabriquer(c: Carre) -> void:
 	c.donnees = _lire("carres", c.case)
+	# Ni buisson ni arbre de la carte dans une emprise réservée : presque aucun quartier n'en touche une.
+	if not _reserves.is_empty() and Rect2(coin + Vector2(c.case) * cote, Vector2(cote, cote)).grow(4.0).intersects(_cadre_reserve):
+		for cle in ["vegetation", "arbres"]:
+			if c.donnees.has(cle):
+				c.donnees[cle] = Emprises.degager(c.donnees[cle], _reserves)
 	var sols := _paquet.octets("sols", "%d_%d" % [c.case.x, c.case.y])
 	c.fabrique = Constructeur.new(reglages, modele).construire_carre(c.donnees, coin + Vector2(c.case) * cote, sols)
 	# Une fois les murs bâtis, il ne reste à retenir que ce avec quoi l'on joue.

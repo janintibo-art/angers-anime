@@ -118,6 +118,26 @@ connexion et sans service extérieur.
 - Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
   revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.
 
+## Les chevaux de la caserne
+
+Au rond-point de la Baumette, la « Caserne du Génie Incompris » (inventée, comme toutes les institutions du jeu) a une
+section équestre : un manège de sable entre ses lices, une écurie, six chevaux, une barrière en panne depuis 1987 et un
+planton qui dort (`scripts/ecurie.gd`, `donnees/chevaux.json`).
+
+- Le roi peut voler un cheval : il saute en selle, va au pas, au trot, au galop, saute les lices et met pied à terre où
+  il veut. Chaque cheval a sa robe, son caractère et ses allures : Truelle est la plus rapide, Parpaing saute le plus
+  haut, Bétonnière est large comme une table de banquet, Boulon est un poney.
+- Le planton se réveille, siffle, court soixante-dix mètres, puis remplit un formulaire. S'il rattrape le cheval, il le
+  ramène à la longe. Au troisième vol, il ne se lève même plus. Personne ne se fait mal.
+- Le cheval reste où on le laisse, voyage dans la sauvegarde et se retrouve sur la carte du livre. Ramené au manège, il
+  redevient un cheval du Génie. Le Guet, qui ne sort pas du centre, reçoit un rapport ; s'il arrête le roi en selle, il
+  raccompagne le cheval à la caserne.
+- En ville, les passants se rangent devant un cheval, et le cheval contourne de lui-même un réverbère, un banc, un arbre.
+- Les chevaux viennent d'un seul modèle et de six robes (`scripts/cheval.gd`, `outils/blender/chevaux.py`), les décors du
+  manège d'`outils/blender/manege.py`. Les hennissements et les sabots sont de vrais enregistrements du domaine public
+  (`sons/CREDITS.txt`). Là où le jeu bâtit ce que la carte ne connaît pas, il retire les arbres et les buissons de la
+  carte (`scripts/emprises.gd`).
+
 ## Chez les amis, et chez soi
 
 - Huit amis finissent par inviter le roi : une soirée jouée de bout en bout, un présent, un petit jeu, puis une maison
@@ -269,6 +289,10 @@ pour la focale, Entrée pour la photo (dossier Images, « Angers Anime »), Éch
 roi, l'inclinaison, l'heure et le temps, et sur PC le flou de l'arrière-plan. Au téléphone : un doigt regarde, deux
 doigts déplacent.
 
+À cheval : E près d'un cheval pour le voler (ou le remonter), E pour mettre pied à terre, Maj pour galoper, Espace
+pour sauter. À la manette et dans le casque, ce sont les boutons de la marche : X monte et descend, le stick enfoncé
+galope, A saute. Au téléphone : « Voler », « Descendre », « Sauter », et le joystick poussé à fond pour galoper.
+
 Tram, bus et taxis : E devant un poteau ou un distributeur ouvre la fiche de l'arrêt (prochains
 passages, tickets, « Attendre »), E à la porte monte, E à bord demande l'arrêt puis descend, B ferme
 les yeux jusqu'à l'arrêt suivant. Sans ticket, gare à la contrôleuse. Le taxi se prend en parlant à
@@ -381,6 +405,8 @@ scripts/cerveau.gd     la mémoire d'un habitant ; scripts/rumeur.gd : ce que la
 scripts/causerie.gd    une conversation, composée au fil des réponses ; scripts/habitants.gd : qui l'on croise, et où
 scripts/repliques.gd   tirer une phrase sans jamais redire la même ; textes des habitants dans donnees/gens.json
 scripts/coins.gd       le décor de ceux qui ont leur place : port, tente, baraque à frites, kiosque ; scripts/peche.gd : la pêche à la ligne
+scripts/ecurie.gd      la section équestre de la caserne : manège, chevaux à voler, planton ; scripts/cheval.gd : un cheval ; réglages dans donnees/chevaux.json
+scripts/emprises.gd    les terrains que le jeu bâtit lui-même : ni arbre ni buisson de la carte n'y pousse
 scripts/survie.gd      faim, énergie, bourse, sac, boutiques ; réglages dans donnees/survie.json
 scripts/larcin.gd      vols et fouille des voitures ; scripts/equipement.gd : épée et katana
 scripts/guet.gd        la police : rondes, poursuite, cachettes, arrestation
@@ -444,7 +470,7 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
                        règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), pêche et boutiques des rues
-                       (--peche-seule), soirées (--logis-seuls),
+                       (--peche-seule), chevaux de la caserne (--chevaux-seuls), soirées (--logis-seuls),
                        squats (--squats-seuls), dessous (--dessous-seul), ardoisières (--fonds-seuls), casque (--casque-seul ;
                        --casque ajouté à un autre essai le joue dans un faux casque), promenade et trésors
                        (--promenade-seule : un faux GPS et de fausses secousses), musique et bruits (--sons-seuls) ; outils/exporter.sh

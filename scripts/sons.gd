@@ -849,7 +849,7 @@ func _pas_du_roi(delta: float) -> void:
 	if not joueur is CharacterBody3D or not joueur.visible:
 		return
 	var j := joueur as CharacterBody3D
-	if j.get("passager") or j.get("assis") or j.get("camera_libre"):
+	if j.get("passager") or j.get("assis") or j.get("camera_libre") or j.get("cheval") != null:
 		_au_sol = true
 		return
 	var sol := j.is_on_floor()

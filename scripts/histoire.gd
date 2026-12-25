@@ -49,6 +49,7 @@ const Promenade := preload("res://scripts/promenade.gd")
 const Tresors := preload("res://scripts/tresors.gd")
 const Coins := preload("res://scripts/coins.gd")
 const Peche := preload("res://scripts/peche.gd")
+const Ecurie := preload("res://scripts/ecurie.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -95,6 +96,7 @@ var promenade: Promenade
 var tresors: Tresors
 var coins: Coins
 var peche: Peche
+var ecurie: Ecurie
 var pret := false
 
 # État sauvegardé.
@@ -250,6 +252,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	peche.name = "Peche"
 	add_child(peche)
 	peche.preparer(self)
+	ecurie = Ecurie.new()
+	ecurie.name = "Ecurie"
+	add_child(ecurie)
+	ecurie.preparer(self)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -281,6 +287,7 @@ func _demarrer() -> void:
 	guide.charger(s.get("guide", {}))
 	tresors.charger(s.get("tresors", {}))
 	peche.charger(s.get("peche", {}) if s.get("peche") is Dictionary else {})
+	ecurie.charger(s.get("chevaux", {}) if s.get("chevaux") is Dictionary else {})
 	survie.transports.installer()
 	_ranger_curiosites()
 	var cine := principal.get_node_or_null("Cinematique")
@@ -1474,6 +1481,8 @@ func agir() -> bool:
 		return false
 	if a_bord != null:
 		return survie.transports.agir()
+	if ecurie.action() != "":
+		return ecurie.agir()
 	if tresors.action() != "":
 		tresors.creuser()
 		return true
@@ -1709,7 +1718,8 @@ func _process(delta: float) -> void:
 	proche = ""
 	var mieux := PORTEE
 	var grimpe: bool = joueur.get("grimpe") == true      # les deux mains prises
-	if libre and a_bord == null and not grimpe and not logis.a_table:
+	var en_selle := ecurie.en_selle()                    # à cheval, E ne sert qu'à en descendre
+	if libre and a_bord == null and not grimpe and not logis.a_table and not en_selle:
 		for id in pnj:
 			if not (pnj[id] as Node3D).visible:
 				continue   # l'arme n'est plus sur son mur
@@ -1722,12 +1732,14 @@ func _process(delta: float) -> void:
 	if a_pied and proche != "" and _se_cacher_d_abord():
 		proche = ""
 	# À défaut de personnage : la chose du décor la plus proche (banc, fontaine, passant…).
-	vehicule_proche = survie.transports.a_quai() if a_pied and proche == "" and not joueur.get("assis") and not promenade.prive() else null
-	curiosite = _curiosite_proche() if a_pied and proche == "" and vehicule_proche == null else []
+	vehicule_proche = survie.transports.a_quai() if a_pied and proche == "" and not joueur.get("assis") and not promenade.prive() and not en_selle else null
+	curiosite = _curiosite_proche() if a_pied and proche == "" and vehicule_proche == null and not en_selle else []
 	var tactile := Tactile.actif()
 	var action := ""
 	if a_bord != null:
 		action = survie.transports.verbe()
+	elif ecurie.action() != "" and (libre or en_selle):
+		action = ecurie.action()
 	elif tresors.action() != "":
 		action = tresors.action()
 	elif peche.au_port():
@@ -1766,7 +1778,7 @@ func _process(delta: float) -> void:
 		action = "poser " + portage.le()
 	if occupe():
 		action = ""
-	invite.dire("E : %s" % action if action != "" and not tactile else "")
+	invite.dire("E : %s%s" % [action, ecurie.aide()] if action != "" and not tactile else "")
 	bouton_parler.visible = action != "" and tactile and not tresors.en_fete()
 	if action != "":
 		bouton_parler.text = action[0].to_upper() + action.substr(1)
@@ -2031,7 +2043,7 @@ func _tenir_la_chronique(delta: float) -> void:
 	if joueur.get("assis"):
 		Chronique.noter("assis", delta)
 	elif a_bord == null and pas > 0.001 and pas < 1.0 and not joueur.get("camera_libre"):     # plus d'un mètre en une image : il a été déplacé
-		Chronique.noter("metres", pas)
+		Chronique.noter("a_cheval" if ecurie.en_selle() else "metres", pas)
 	if dialogue.ouvert != _bavarde:
 		_bavarde = dialogue.ouvert
 		if _bavarde:
@@ -2090,7 +2102,8 @@ func a_joue(etat := {}) -> bool:
 
 func _etat() -> Dictionary:
 	return {"schema": Parties.SCHEMA, "fiche": fiche(), "quetes": quetes, "faits": faits, "drapeaux": drapeaux, "objets": objets, "curiosites": vus, "reputation": reputation,
-		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "tresors": tresors.etat(), "peche": peche.etat(), "repliques": Repliques.etat(), "entendus": entendus}
+		"survie": survie.etat(), "chronique": Chronique.compte, "guide": guide.etat(), "gens": rumeur.etat(), "logis": logis.etat(), "squats": squats.etat(), "dessous": dessous.etat(), "tresors": tresors.etat(), "peche": peche.etat(), "chevaux": ecurie.etat(),
+		"repliques": Repliques.etat(), "entendus": entendus}
 
 
 func sauvegarder() -> void:

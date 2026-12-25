@@ -54,6 +54,7 @@ Les enregistrements, un par un (numéro sur freesound.org, auteur, titre, usage 
 - 138111, snakebarney, « Small Crowd Applause 3 » : applaudissements
 - 138113, snakebarney, « Small Crowd Applause 1 » : applaudissements
 - 148317, timgormly, « Medium Splash 1 » : poisson
+- 149024, foxen10, « Horse_Whinny » : cheval/hennit
 - 156969, martats, « fountain » : fontaine
 - 159645, rightpurdy, « CHAIR,_WOODEN_SQUEAKS2 » : chaise
 - 166703, Snapper4298, « sea gulls » : mouette
@@ -62,6 +63,7 @@ Les enregistrements, un par un (numéro sur freesound.org, auteur, titre, usage 
 - 179858, toiletrolltube, « car horn 20.3.11 » : klaxon_loin
 - 182501, swiftoid, « Birds Chirping 03 » : mesange
 - 182503, swiftoid, « Birds Chirping 01 - Down small park lane » : moineau
+- 184503, madklown, « Horse » : cheval/hennit
 - 186746, rombart, « Splash-eau-goudron3 » : poisson
 - 186747, rombart, « Splash-eau-goudron2 » : poisson
 - 186748, rombart, « Splash-eau-goudron1 » : poisson
@@ -122,6 +124,9 @@ Les enregistrements, un par un (numéro sur freesound.org, auteur, titre, usage 
 - 334201, Sethroph, « Paper Crumple 1 » : papier
 - 336651, chrillz3r, « Traffic 3, bus passing » : lit_rue
 - 342542, sgrowe, « Outside Hammer » : marteau
+- 343165, theatertech455, « Clomping » : cheval/terre
+- 345656, saeho90, « Horse walk with shoes » : cheval/sabot, cheval/terre
+- 347036, Kubuzz, « horse's whinny » : cheval/hennit
 - 347557, Kinoton, « Rustling leaves » : lit_feuilles, rafale
 - 349275, Adam_N, « Coin on coins_03 » : pieces
 - 349276, Adam_N, « Coin on coins_02 » : pieces
@@ -131,8 +136,10 @@ Les enregistrements, un par un (numéro sur freesound.org, auteur, titre, usage 
 - 349280, Adam_N, « Coin on coins_06 » : pieces
 - 352439, Kinoton, « Wooden Door, Open, Soft Close, Hard Close » : porte, porte_boutique
 - 361414, toiletrolltube, « 160928_0049 wind » : lit_vent
+- 362959, gastonsaenz, « fly 4 horse steps_01 » : cheval/sabot
 - 364694, alegemaate, « Water Waves » : clapot, lit_eau
 - 364702, alegemaate, « Walk Gravel » : pas_gravier
+- 365138, gibarroule, « Horse Eating » : cheval/mache
 - 366205, Holly6674, « Spoon and Cup » : terrasse
 - 367808, edsward, « River 1 » : lit_eau
 - 367812, edsward, « River 2 » : lit_eau
@@ -147,7 +154,9 @@ Les enregistrements, un par un (numéro sur freesound.org, auteur, titre, usage 
 - 378904, 13gkopeckak, « bike pass by » : velo
 - 378908, 13gkopeckak, « bike ride  with bell » : velo
 - 381783, ghostlung, « Cat Meow » : chat
+- 382290, niwki, « Horse eating carrot » : cheval/mache
 - 383816, deleted_user_7146007, « Old Creaky Door 2 » : porte_squat
+- 385947, felix.blume, « Horse neigh » : cheval/hennit
 - 389805, krnash, « Tearing Cotton Cloth » : dechirer
 - 390287, pflanigan, « 060516 lake biwa » : clapot, lit_eau
 - 391313, cabled_mess, « Rooster Crowing_27112016 [Processed] » : coq
@@ -157,12 +166,15 @@ Les enregistrements, un par un (numéro sur freesound.org, auteur, titre, usage 
 - 395629, BeeProductive, « swifts » : martinet
 - 396490, macdaddyno1, « Frogs on a summer night 3 » : grenouille
 - 396491, macdaddyno1, « Frogs on a summer night 2 » : grenouille
+- 397236, black_trillium, « Horse Snort » : cheval/ebroue
 - 397621, laft2k, « Old Style Door Bell » : clochette
 - 397679, Kamix0, « Grasshoppers on meadow » : lit_champs
 - 397917, nozefian, « Close Wooden Door » : porte_lourde
+- 398091, gipsi, « ponies.wav » : cheval/hennit_poney
 - 398415, bone666138, « Ferry Horn » : corne
 - 398897, Anthousai, « paper - crumple 02 » : papier
 - 398898, Anthousai, « paper - crumple 01 » : papier
+- 400702, ohmypro, « HORSE BLOWS FARM AMBIANCE » : cheval/ebroue
 - 404472, Ethanred1, « walking on wet road » : pas_mouille
 - 405114, monte32, « WoodType_1_Footstep_Sneakers » : pas_bois
 - 405135, Mjeno, « Autumn forest - leaves falling close to pond III (loopable) » : lit_nuit

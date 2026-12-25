@@ -204,6 +204,18 @@ func _a_la_limite() -> void:
 	histoire.annoncer(_phrase("limite"), 6.0)
 
 
+## Un rapport écrit part pour le poste (le planton de la caserne, ecurie.gd) : personne ne téléphone, rien ne s'annonce.
+## Au centre, c'est un délit comme un autre.
+func prevenir(gravite: int) -> void:
+	if desactive or Promenade.treve or arrestation:
+		return
+	if hors_du_centre():
+		_courrier = maxi(_courrier, gravite)
+		_courrier_dans = COURRIER
+	else:
+		signaler(gravite)
+
+
 ## De retour au centre après des méfaits au sud : une carte postale est arrivée au poste avant lui.
 func _lire_le_courrier(delta: float) -> void:
 	if _courrier == 0 or niveau > 0 or histoire.a_bord != null or _dedans() != "":
@@ -631,6 +643,7 @@ func arreter_le_roi() -> void:
 	joueur.velocity = Vector3.ZERO
 	if joueur.get("assis"):
 		joueur.call("se_lever", false)
+	histoire.ecurie.pied_a_terre()
 	survie.equipement.call("_rengainer_vite")
 	survie.larcin.arreter()
 	survie.bagarre.disperser()
@@ -649,6 +662,7 @@ func arreter_le_roi() -> void:
 	vider()
 	survie.trafic.confisquer()
 	survie.larcin.confisquer()
+	histoire.ecurie.saisir()
 	survie.bagarre.dignite = maxf(survie.bagarre.dignite, 60.0)
 	joueur.call("lacher")
 	inter.call("entrer_direct", POSTE)
