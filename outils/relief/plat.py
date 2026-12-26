@@ -1,6 +1,6 @@
 """Lit et écrit les données de la ville telles que les autres outils les fabriquent, à plat (sol à 0).
 
-Le centre est un JSON (angers_centre.json), le sud un fichier de carrés compressés (sud.bin). Les outils
+Le centre est un JSON (angers_centre.json), le sud et l'ouest des fichiers de carrés compressés (sud.bin, ouest.bin). Les outils
 de relief partent de ces deux fichiers et n'y changent jamais rien : ils en écrivent d'autres.
 """
 import json
@@ -8,7 +8,7 @@ import struct
 
 import zstandard
 from shapely.geometry import Polygon, box
-from shapely.ops import linemerge
+from shapely.ops import linemerge, unary_union
 
 # Le centre et les quartiers du sud, dans le repère du jeu (x vers l'est, z vers le sud, en mètres).
 CENTRE = box(-790.11, -610.22, 790.11, 850.0)
@@ -53,19 +53,36 @@ def lire_centre(chemin):
 
 
 class Sud:
-    """sud.bin : une table, puis un paquet compressé par carré."""
+    """sud.bin ou ouest.bin : une table, puis un paquet compressé par carré.
 
-    def __init__(self, chemin):
-        with open(chemin, "rb") as f:
-            self.octets = f.read()
-        n = struct.unpack("<I", self.octets[:4])[0]
-        self.table = json.loads(self.octets[4:4 + n])
-        self.corps = 4 + n
+    « sud.bin,ouest.bin » lit les deux comme un seul : pour un carré connu de l'un et de l'autre, le dernier l'emporte,
+    comme dans le jeu (scripts/secteurs.gd).
+    """
+
+    def __init__(self, chemins):
+        self.fichiers, self.table = [], None
+        for chemin in chemins.split(","):
+            with open(chemin, "rb") as f:
+                octets = f.read()
+            n = struct.unpack("<I", octets[:4])[0]
+            table = json.loads(octets[4:4 + n])
+            if self.table is None:
+                self.table = {k: dict(v) if isinstance(v, dict) else v for k, v in table.items()}
+            for rubrique, places in table.items():
+                if isinstance(places, dict):
+                    self.table.setdefault(rubrique, {}).update({cle: [*place[:3], len(self.fichiers)] for cle, place in places.items()})
+            self.fichiers.append((octets, 4 + n))
         self.presse = zstandard.ZstdDecompressor()
 
     def lire(self, rubrique, cle):
-        a, n, brut = self.table[rubrique][cle]
-        return json.loads(self.presse.decompress(self.octets[self.corps + a:self.corps + a + n], max_output_size=brut))
+        a, n, brut, k = self.table[rubrique][cle]
+        octets, corps = self.fichiers[k]
+        return json.loads(self.presse.decompress(octets[corps + a:corps + a + n], max_output_size=brut))
+
+    def zone(self):
+        """La région bâtie : tous les carrés, et le centre."""
+        carres = [self.coin(cle) for cle in self.table["carres"]]
+        return unary_union([CENTRE] + [box(x, z, x + COTE, z + COTE) for x, z in carres])
 
     def coin(self, cle):
         i, j = (int(v) for v in cle.split("_"))

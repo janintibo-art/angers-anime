@@ -332,7 +332,7 @@ func _prendre_josiane(rang: int) -> bool:
 
 ## Une course payée, une course écourtée, une ardoise remboursée, une course volée.
 func _taxi() -> void:
-	t._verifier(tr_.stations.size() == 12, "%d stations de taxis" % tr_.stations.size())
+	t._verifier(tr_.stations.size() == 16, "%d stations de taxis" % tr_.stations.size())
 	t._verifier(await _prendre_josiane(0), "Josiane ne répond pas")
 	await _repondre(0)
 	t._verifier(await _jusqu_a(func(): return s.ouvert, 1.0), "la liste des destinations ne s'ouvre pas")
@@ -402,7 +402,7 @@ func _taxi() -> void:
 	s.fermer()
 
 
-## Les 132 courses d'une station à l'autre : le roi trouve toujours un trottoir à l'arrivée.
+## Les 240 courses d'une station à l'autre : le roi trouve toujours un trottoir à l'arrivée.
 func _courses() -> void:
 	for b in tr_.stations.size():
 		await _batir(tr_.stations[b]["ou"])

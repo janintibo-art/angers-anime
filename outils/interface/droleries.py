@@ -410,6 +410,52 @@ def vache(p):
         p.encre(f"M{x} 224 L{x - 4} 212 M{x + 4} 224 L{x + 5} 210 M{x + 8} 224 L{x + 13} 213", 0.7, c=VERT)
 
 
+def pedalo(p):
+    """Le pédalo du lac de Maine : un cygne en plastique, une couronne, et une très haute idée de lui-même."""
+    p.encre("M168 150 L168 72", 1.6, c=BRUN)
+    p.forme("M112 82 C118 44 150 28 168 28 C188 28 218 44 224 82 C214 74 206 74 196 82 C188 74 178 74 168 82 C158 74 148 74 140 82 C130 74 120 74 112 82 Z", ROUGE, ombre=0.10)
+    for d in ("M168 28 C152 44 142 62 140 82 C148 74 158 74 168 82 Z", "M168 28 C194 42 206 60 224 82 C214 74 206 74 196 82 C194 62 184 44 168 28 Z"):
+        p.lavis(d, CREME)
+        p.encre(d, 0.5)
+    p.encre("M168 28 L168 18", 1.4)
+    p.forme("M130 164 C130 128 148 126 150 164 Z", AZUR, 0.8)
+    p.forme(cercle(141, 120, 11), CHAIR, 0.8)
+    p.forme("M129 116 C130 102 152 102 153 116 Z", OCRE, 0.7)
+    p.encre("M137 125 Q141 129 146 125", 0.6)
+    p.forme("M60 150 C38 122 42 88 60 70 C74 56 98 62 99 82 C100 96 88 98 83 92 C77 86 70 94 71 106 C73 126 88 138 100 150 L206 148 C226 138 238 126 246 112 "
+            "C250 146 238 182 208 198 L74 200 C44 196 32 182 32 168 C32 156 44 150 60 150 Z", 0xFBF7EC, ombre=0.08)
+    p.forme("M104 170 C124 142 176 142 222 136 C212 164 178 184 140 186 C122 186 108 180 104 170 Z", CREME, 0.9, ombre=0.12)
+    for x in (140, 166, 190):
+        p.encre(f"M{x} 176 C{x + 10} 170 {x + 18} 160 {x + 22} 148", 0.5, a=150)
+    p.forme("M96 74 C112 76 122 84 126 94 C114 95 102 94 95 90 Z", 0xE48A3C, 0.9)
+    p.forme("M95 72 C101 74 102 86 95 92 C90 88 89 78 95 72 Z", NOIR, 0.6)
+    p.oeil(80, 78, 7, (0.3, 0.2), 0.5)
+    p.forme("M60 66 L54 40 L70 52 L78 34 L88 51 L102 42 L98 66 C86 58 72 58 60 66 Z", OR, 0.9)
+    for k, y in enumerate((206, 222)):
+        p.encre(f"M{8 + k * 22} {y} " + " ".join(f"Q{20 + k * 22 + 48 * n} {y - 10} {32 + k * 22 + 48 * n} {y} Q{44 + k * 22 + 48 * n} {y + 10} {56 + k * 22 + 48 * n} {y}" for n in range(4)), 0.9, c=0x4F8290)
+
+
+def heron(p):
+    """Le héron des prairies de la Baumette. Il pêche en bottes, et il a tout son temps."""
+    p.encre("M136 146 L132 204", 1.8, c=OCRE)
+    p.encre("M156 146 L172 172 L160 178", 1.8, c=OCRE)
+    p.forme("M120 176 L146 176 L145 222 L108 222 C106 208 118 206 121 200 Z", VERT, ombre=0.12)
+    p.encre("M120 184 L146 184", 0.6)
+    p.forme("M100 116 C98 96 118 84 146 88 C186 94 214 116 240 148 C212 146 196 158 160 156 C126 156 102 140 100 116 Z", 0x8FA0B8, ombre=0.12)
+    p.lavis("M130 112 C158 106 190 124 232 148 C200 144 168 152 146 142 C134 136 128 124 130 112 Z", 0x5F7089)
+    p.encre("M130 112 C158 106 190 124 232 148 C200 144 168 152 146 142 C134 136 128 124 130 112 Z", 0.7)
+    p.forme("M104 128 C76 118 70 96 84 78 C94 64 90 50 76 46 C64 44 56 52 56 62 L68 66 C70 62 74 62 74 66 C74 76 58 86 60 108 C62 132 84 146 112 144 Z", 0xE9E6DC, ombre=0.08)
+    p.forme("M56 50 C40 54 22 62 8 74 C26 74 44 70 60 64 Z", OCRE, 0.9)
+    p.forme("M52 52 C60 36 84 36 88 52 C78 50 66 50 58 56 Z", NOIR, 0.7)
+    p.encre("M84 48 C98 46 108 52 118 62", 1.0)
+    p.oeil(68, 54, 5, (-0.4, 0.2), 0.45)
+    p.forme("M6 82 C2 96 4 112 12 122 C20 112 24 96 18 82 L24 74 L2 74 Z", ACIER, 0.8)
+    p.point(11, 110, 1.6)
+    for x in (92, 104, 156, 172, 200):
+        p.encre(f"M{x} 230 L{x - 5} 206 M{x + 4} 230 L{x + 6} 202 M{x + 8} 230 L{x + 15} 210", 0.8, c=VERT)
+    p.encre("M64 230 Q84 222 104 230 Q124 238 144 230 Q164 222 184 230", 0.9, c=0x4F8290)
+
+
 def couronne(p):
     p.forme("M40 190 L26 84 L78 128 L128 60 L178 128 L230 84 L216 190 Z", OR, ombre=0.10)
     p.forme("M40 176 L216 176 L214 206 L42 206 Z", 0xD49A2C, ombre=0.1)
@@ -420,7 +466,7 @@ def couronne(p):
     p.lys(128, 144, 54)
 
 
-DESSINS = {f.__name__: f for f in (escargot, lapin, silure, gabare, dragon, tram, mouton, rose, pigeon, vache, couronne)}
+DESSINS = {f.__name__: f for f in (escargot, lapin, silure, gabare, dragon, tram, mouton, rose, pigeon, vache, couronne, pedalo, heron)}
 CASE, COLONNES = 256, 4
 
 

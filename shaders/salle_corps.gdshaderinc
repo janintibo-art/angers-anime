@@ -24,6 +24,11 @@ varying vec3 lampes_sommet;
 varying vec3 normale_salle;
 
 const float PLAFOND = 2.6;
+// Sur téléphone (rendu Compatibilité), les lumières s'ajoutent une à une sur une image déjà réglée pour l'écran : rendre
+// la part d'ombre telle quelle donnait un quart de clarté en trop, et brûlait les murs clairs.
+const vec2 RENDU_TELEPHONE = vec2(1.137, 2.4);
+// La même clarté sur téléphone que sur PC (1,9 au calcul, 2,2 à l'écran).
+const float ECRAN_TELEPHONE = 0.864;
 
 #include "salle.gdshaderinc"
 
@@ -60,9 +65,7 @@ void fragment() {
 	float haut = max(eclat.r, max(eclat.g, eclat.b));
 	eclat *= haut > 0.85 ? (0.85 + (haut - 0.85) * 0.5) / haut : 1.0;
 	c *= mix(eclat, vec3(1.0), seul);
-	if (!OUTPUT_IS_SRGB) {
-		c = pow(clamp(c, 0.0, 1.4), vec3(1.9));
-	}
+	c = pow(clamp(c, 0.0, 1.4), vec3(OUTPUT_IS_SRGB ? ECRAN_TELEPHONE : 1.9));
 	ALBEDO = c;
 	EMISSION = c * (1.0 - part_ombre * (1.0 - seul));
 	ROUGHNESS = 1.0;
@@ -71,7 +74,8 @@ void fragment() {
 void light() {
 	if (LIGHT_IS_DIRECTIONAL) {
 		// Il n'y a que les personnages pour faire de l'ombre : ailleurs, on rend tout ce qu'on avait retiré.
-		DIFFUSE_LIGHT += vec3(part_ombre * smoothstep(0.2, 0.8, ATTENUATION));
+		float part = OUTPUT_IS_SRGB ? pow(part_ombre * RENDU_TELEPHONE.x, RENDU_TELEPHONE.y) : part_ombre;
+		DIFFUSE_LIGHT += vec3(part * smoothstep(0.2, 0.8, ATTENUATION));
 	} else {
 		DIFFUSE_LIGHT += LIGHT_COLOR / PI * smoothstep(0.0, 0.35, ATTENUATION) * max(dot(NORMAL, LIGHT), 0.0);
 	}

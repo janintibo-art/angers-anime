@@ -19,6 +19,7 @@ var vie: Node3D
 var secteurs: Node3D
 var joueur: CharacterBody3D
 var aides: RefCounted   # les gestes des essais de transports
+var pays := "sud"        # test_ouest.gd reprend ces gestes
 
 
 func lancer(p_test: Node, p_histoire: Node) -> void:
@@ -33,8 +34,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	for cle in ["t", "h", "s", "tr_", "vie", "joueur"]:
 		aides.set(cle, get(cle))
 	h.drapeaux["guet_explique"] = true
-	var parties := {"quartiers": _quartiers, "murs": _murs, "bords": _bords, "roche": _roche, "vie": _vie, "bus": _bus, "tram": _tram, "taxi": _taxi,
-		"guet": _guet, "rixe": _rixe, "malaise": _malaise, "domaine": _domaine, "reprise": _reprise}
+	var parties := _parties()
 	var voulues := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--parties="):
@@ -43,7 +43,12 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 		if voulues.is_empty() or nom in voulues:
 			await aides._table_rase()
 			await (parties[nom] as Callable).call()
-			print("sud : %s teste" % nom)
+			print("%s : %s teste" % [pays, nom])
+
+
+func _parties() -> Dictionary:
+	return {"quartiers": _quartiers, "murs": _murs, "bords": _bords, "roche": _roche, "vie": _vie, "bus": _bus, "tram": _tram, "taxi": _taxi,
+		"guet": _guet, "rixe": _rixe, "malaise": _malaise, "domaine": _domaine, "reprise": _reprise}
 
 
 # --- Aides ----------------------------------------------------------------------------------
@@ -88,7 +93,7 @@ func _verifier_les_silhouettes(quoi: String) -> void:
 		t._verifier(not (secteurs.carres.has(case) and secteurs.carres[case].entier), "%s : la silhouette du quartier %s reste visible" % [quoi, case])
 
 
-## Chaque lieu du sud se bâtit à l'arrivée, et les quartiers laissés derrière soi s'en vont.
+## Chaque lieu du sud et de l'ouest se bâtit à l'arrivée, et les quartiers laissés derrière soi s'en vont.
 func _quartiers() -> void:
 	var lieux := 0
 	for i in joueur.reperes.size():
@@ -107,7 +112,7 @@ func _quartiers() -> void:
 		for case in secteurs.carres:
 			if secteurs.carres[case].entier:
 				t._verifier(h.quartiers.has(case) and vie._des_quartiers.has(case), "%s : le quartier %s n'est pas rangé" % [r[0], case])
-	t._verifier(lieux == 10, "%d lieux au sud" % lieux)
+	t._verifier(lieux == 16, "%d lieux au sud et à l'ouest" % lieux)
 	# Le fil qui bâtit finit par poser tout ce qui est à portée, puis il se repose.
 	var debut := Time.get_ticks_msec()
 	while (secteurs._tache >= 0 or not secteurs._entrants.is_empty() or secteurs._choisir(Vector2(joueur.global_position.x, joueur.global_position.z)) != null) and Time.get_ticks_msec() - debut < 40000:
@@ -179,14 +184,19 @@ func _roche() -> void:
 					t._verifier(pente > 40.0, "Roche : parti de %s vers %d, le roi s'arrête au bout de %.1f m en %s devant une pente de %.0f°" % [p, k, fait, joueur.global_position, pente])
 
 
+## Est-ce ici que cet essai travaille ? L'ouest a le sien (test_ouest.gd).
+func _du_pays(p: Vector3) -> bool:
+	return t.principal.dans_le_sud(p) and p.x >= -1440.0 and p.z >= 850.0
+
+
 ## Le roi fonce dans les murs du sud, dans huit directions, depuis des arrêts et des places de taxis.
 func _murs() -> void:
 	var depuis := {}
 	for a in tr_.arrets:
-		if t.principal.dans_le_sud(a["ou"]) and not String(a["nom"]).ends_with("retour"):
+		if _du_pays(a["ou"]) and not String(a["nom"]).ends_with("retour"):
 			depuis["arrêt " + a["nom"]] = a["ou"]
 	for st in tr_.stations:
-		if t.principal.dans_le_sud(st["ou"]):
+		if _du_pays(st["ou"]):
 			depuis["taxis, " + st["nom"]] = st["josiane"]
 	var part := _part()
 	var noms: Array = depuis.keys()
@@ -197,7 +207,7 @@ func _murs() -> void:
 		for k in 8:
 			await aides._poser_le_roi(place)
 			await t._foncer(noms[i], k)
-		print("sud, murs : %s" % noms[i])
+		print("%s, murs : %s" % [pays, noms[i]])
 
 
 ## On passe du centre au sud sans rien heurter, et l'on ne sort pas de la carte.
@@ -216,7 +226,7 @@ func _bords() -> void:
 		var fait: float = (joueur.global_position - trajet[1]).dot(dir)
 		t._verifier(fait > 80.0, "%s : le roi s'arrête au bout de %.0f m, en %s" % [trajet[0], fait, joueur.global_position])
 	# Le bout du monde : un mur invisible, tout autour.
-	var region: Rect2 = secteurs.region()
+	var region := Rect2(-1440.0, 850.0, 14 * 320.0, 24 * 320.0)
 	for b in [[Vector3(region.end.x - 6.0, 0, 5000.0), Vector3.RIGHT], [Vector3(region.position.x + 6.0, 0, 5000.0), Vector3.LEFT],
 			[Vector3(2200.0, 0, region.end.y - 6.0), Vector3.BACK], [Vector3(1900.0, 0, region.position.y + 6.0), Vector3.FORWARD]]:
 		await aides._batir(b[0])
@@ -454,14 +464,20 @@ func _gravir(dom: Node) -> void:
 	await _aller(Vector3(SENTIER[0].x, 0, SENTIER[0].y))
 	t._verifier(await aides._jusqu_a(func(): return h.bandeau.text == dom.fiche["en_bas"], 20.0), "au pied de la Roche, on lit « %s »" % h.bandeau.text)
 	t._verifier(not dom.vu("La Roche de Mûrs"), "la Roche se découvre d'en bas")
+	await _suivre(SENTIER, "sentier de la Roche")
+	t._verifier(joueur.global_position.y > 37.0, "le belvédère est à %.1f m" % joueur.global_position.y)
+
+
+## Le roi court d'un point à l'autre (x, z). Vrai s'il arrive au dernier.
+func _suivre(points: Array, quoi: String) -> bool:
 	Input.action_press(&"avant")
 	Input.action_press(&"courir")
 	var ecarte := 0
 	var cote := 1.0
-	for but in SENTIER:
-		var arrive := false
+	var arrive := true
+	for but: Vector2 in points:
 		var avant := Vector3.INF
-		for f in 900:
+		for f in 600 + int(but.distance_to(Vector2(joueur.global_position.x, joueur.global_position.z)) * 14.0):
 			var d: Vector2 = but - Vector2(joueur.global_position.x, joueur.global_position.z)
 			arrive = d.length() < 1.5
 			if arrive:
@@ -479,12 +495,12 @@ func _gravir(dom: Node) -> void:
 			ecarte -= 1
 			joueur.lacet = atan2(-d.x, -d.y) + (cote * 1.2 if ecarte > 0 else 0.0)
 			await t.get_tree().physics_frame
-		t._verifier(arrive, "sentier de la Roche : le roi reste en %s au lieu d'aller vers %s, devant %s" % [joueur.global_position, but, _devant(joueur)])
+		t._verifier(arrive, "%s : le roi reste en %s au lieu d'aller vers %s, devant %s" % [quoi, joueur.global_position, but, _devant(joueur)])
 		if not arrive:
 			break
 	Input.action_release(&"avant")
 	Input.action_release(&"courir")
-	t._verifier(joueur.global_position.y > 37.0, "le belvédère est à %.1f m" % joueur.global_position.y)
+	return arrive
 
 
 func _devant(roi: CharacterBody3D) -> String:

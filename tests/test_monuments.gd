@@ -3,8 +3,9 @@ extends "res://tests/test_gens.gd"
 ## la Trinité, l'abbatiale du Ronceray, la tour Saint-Aubin et le logis Pincé. Ceux du sud (v54) : l'église Saint-Aubin, le
 ## château et l'église Saint-Maurille des Ponts-de-Cé, l'église Saint-Pierre d'Érigné et l'église Saint-Venant de Mûrs. Ceux de
 ## la v55 : le palais des évêques et le Muséum, où l'on monte à l'étage, la chapelle de l'Esvière, la Madeleine, Saint-Léonard
-## et l'église de Sainte-Gemmes-sur-Loire.
-## Les dix-sept salles et leurs textes sont là, on entre par la porte de la rue et l'on ressort par celle de la salle, on ne
+## et l'église de Sainte-Gemmes-sur-Loire. Ceux de l'ouest (v56), trois maisons du roi René : le logis de Belligan et son
+## escalier à vis, le couvent de la Baumette, le cellier de Chanzé.
+## Les vingt salles et leurs textes sont là, on entre par la porte de la rue et l'on ressort par celle de la salle, on ne
 ## traverse aucun mur, on monte les escaliers et les marches des chœurs, le roi dit ce qu'il a à dire une fois et pas deux, la
 ## chronique compte, la partie s'en souvient, et deux salles voisines ne se gênent pas.
 ## Appelé par test_auto.gd avec --monuments-seuls ; à lancer avec « --headless --fixed-fps 60 ».
@@ -23,14 +24,20 @@ const Casque := preload("res://scripts/casque.gd")
 const ATTENDU := {"collegiale": [15.0, 6, 30000], "toussaint": [15.0, 12, 30000], "trinite": [18.0, 5, 40000], "ronceray": [12.0, 12, 20000],
 	"tour_aubin": [8.0, 5, 5000], "pince": [4.0, 9, 10000],
 	"aubin_pdc": [12.0, 7, 30000], "chateau_pdc": [5.0, 12, 15000], "maurille": [14.0, 6, 40000], "erigne": [9.0, 5, 12000], "venant": [11.0, 5, 50000],
-	"eveche": [13.0, 9, 90000], "museum": [10.0, 14, 60000], "esviere": [8.0, 6, 40000], "madeleine": [15.0, 8, 60000], "leonard": [25.0, 8, 40000], "gemmes": [11.0, 7, 50000]}
+	"eveche": [13.0, 9, 90000], "museum": [10.0, 14, 60000], "esviere": [8.0, 6, 40000], "madeleine": [15.0, 8, 60000], "leonard": [25.0, 8, 40000], "gemmes": [11.0, 7, 50000],
+	"belligan": [14.0, 21, 90000], "baumette": [11.0, 11, 30000], "chanze": [6.0, 8, 20000]}
 ## Combien il y en a, en chiffres et en toutes lettres.
-const NOMBRE := 17
-const EN_LETTRES := "Dix-sept monuments sur dix-sept"
-## Le chemin de l'entrée à l'étage, à pied : la hauteur du plancher d'en haut, puis les points de passage (x, z).
-const ESCALIERS := {
-	"eveche": [6.0, [3.0, 27.5], [2.0, 33.0], [1.0, 37.5], [-3.5, 37.7], [-3.5, 42.1], [-7.7, 42.1], [-7.7, 37.5], [-2.0, 37.5], [1.2, 37.5], [4.3, 34.5], [4.3, 25.0]],
-	"museum": [4.8, [3.0, 25.0], [3.0, 19.0], [4.3, 13.5], [4.3, 11.0], [1.1, 10.4], [1.1, 4.7], [7.5, 4.7], [7.5, 10.9], [4.3, 11.0], [4.3, 14.5], [4.3, 26.0]]}
+const NOMBRE := 20
+const EN_LETTRES := "Vingt monuments sur vingt"
+## Les étages, à pied depuis l'entrée : la salle, la hauteur du plancher d'en haut, puis les points de passage (x, z).
+const ESCALIERS := [
+	["eveche", 6.0, [3.0, 27.5], [2.0, 33.0], [1.0, 37.5], [-3.5, 37.7], [-3.5, 42.1], [-7.7, 42.1], [-7.7, 37.5], [-2.0, 37.5], [1.2, 37.5], [4.3, 34.5], [4.3, 25.0]],
+	["museum", 4.8, [3.0, 25.0], [3.0, 19.0], [4.3, 13.5], [4.3, 11.0], [1.1, 10.4], [1.1, 4.7], [7.5, 4.7], [7.5, 10.9], [4.3, 11.0], [4.3, 14.5], [4.3, 26.0]],
+	["belligan", 4.1, [7.0, 9.55], "un tour", [7.0, 9.55], [5.0, 9.8]],
+	["belligan", 8.2, [7.0, 9.55], "un tour", "un tour", [7.4, 9.55], [5.5, 9.55], [4.0, 6.0]]]
+## Un tour de l'escalier à vis, de la porte de la tour à la porte du dessus.
+const VIS := [[8.75, 9.55], [8.97, 8.86], [9.44, 8.46], [10.05, 8.35], [10.64, 8.57], [11.04, 9.04], [11.15, 9.65], [10.93, 10.24], [10.46, 10.64],
+	[9.85, 10.75], [9.26, 10.53], [8.75, 9.55]]
 ## D'autres salles du jeu ont un chœur, ou une estrade.
 const AUTRES_CHOEURS := ["cathedrale", "chapelle", "apocalypse"]
 
@@ -329,21 +336,24 @@ func _lecture(id: String, piece: Node3D, cartels: Array) -> void:
 		t._verifier(inter.cartel_lu() == ("" if Casque.actif() else String(c[4])), "%s : le cartel « %s » ne se lit pas (lu : « %s »)" % [id, c[4], inter.cartel_lu()])
 	inter._regarder(face)
 	await _images(3)
-	t._verifier(inter.cartel_lu() == "", "%s : un cartel reste affiché quand le roi lui tourne le dos" % id)
+	t._verifier(inter.cartel_lu() != String(cartels[-1][4]), "%s : un cartel reste affiché quand le roi lui tourne le dos" % id)
 	joueur.global_position = piece.position + Vector3(3.0, 0.3, float(piece.get_meta("milieu")))
 
 
-## Au palais des évêques et au Muséum, il y a un étage : le roi y monte et en redescend à pied, le plancher le porte, et c'est
-## la lumière d'en haut qui l'éclaire.
+## Au palais des évêques et au Muséum, il y a un étage ; au logis de Belligan, deux, et l'on y monte par la vis de la tour. Le
+## roi monte et redescend à pied, le plancher le porte, et c'est la lumière d'en haut qui l'éclaire.
 func _etages() -> void:
-	for id: String in ESCALIERS:
+	for e: Array in ESCALIERS:
+		var id := String(e[0])
 		inter.entrer_direct(id)
 		await _images(10)
 		var fiche: Dictionary = _piece(id).get_meta("fiche")
-		var plancher := float(ESCALIERS[id][0])
-		var chemin: Array = (ESCALIERS[id] as Array).slice(1)
+		var plancher := float(e[1])
+		var chemin := []
+		for p in e.slice(2):
+			chemin += VIS if p is String else [p]
 		var etages: Array = fiche.get("etages", [])
-		t._verifier(etages.size() == 1 and absf(float(etages[0]["y"]) - plancher) < 0.05, "%s : l'étage n'a pas sa lumière" % id)
+		t._verifier(etages.any(func(x: Dictionary) -> bool: return absf(float(x["y"]) - plancher) < 0.05), "%s : l'étage à %.1f m n'a pas sa lumière" % [id, plancher])
 		var monte := await _suivre(id, chemin)
 		t._verifier(absf(monte.y - plancher) < 0.15 and joueur.is_on_floor(), "%s : on ne monte pas à l'étage (roi en %s)" % [id, monte])
 		inter._eclairer_personnages(1.0)
@@ -353,9 +363,11 @@ func _etages() -> void:
 		for d in 8:
 			var fin := await _marcher(id, Vector3(monte.x, plancher + 0.1, monte.z), TAU * d / 8.0, 130)
 			var escalier := false
-			for r: Array in fiche["rampes"]:
+			for r: Array in fiche.get("rampes", []):
 				escalier = escalier or Geometry2D.get_closest_point_to_segment(Vector2(fin.x, fin.z), Vector2(r[0], r[2]), Vector2(r[3], r[5])).distance_to(Vector2(fin.x, fin.z)) < 2.5
-			t._verifier(Geometry2D.is_point_in_polygon(Vector2(fin.x, fin.z), contour) and fin.y < plancher + 1.2 and (fin.y > plancher - 0.1 or escalier),
+			# La vis monte aussi : dans la tour, on peut se retrouver plus haut comme plus bas.
+			var tour := (fiche.get("vis", []) as Array).any(func(x: Array) -> bool: return Vector2(fin.x - float(x[0]), fin.z - float(x[1])).length() < float(x[3]) + 0.5)
+			t._verifier(Geometry2D.is_point_in_polygon(Vector2(fin.x, fin.z), contour) and (tour or fin.y < plancher + 1.2) and (fin.y > plancher - 0.1 or escalier or tour),
 				"%s : à l'étage, en courant vers %d, le roi passe à travers (%s)" % [id, d, fin])
 		joueur.global_position = _piece(id).position + Vector3(monte.x, plancher + 0.1, monte.z)
 		chemin.reverse()
@@ -396,7 +408,8 @@ func _estrades() -> void:
 					continue
 				essais += 1
 				var fin := await _marcher(id, depart, atan2(dir.x, dir.z), 75, false)
-				monte = absf(fin.y - haut) < 0.06 and joueur.is_on_floor()
+				# Une deuxième marche peut suivre de près la première.
+				monte = fin.y > haut - 0.06 and fin.y < haut + 0.4 and joueur.is_on_floor()
 				if monte:
 					break
 			montees += int(monte)

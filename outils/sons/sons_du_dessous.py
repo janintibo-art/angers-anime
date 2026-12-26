@@ -591,10 +591,16 @@ def musique_descente():
     return voute(piste, 1.0, 0.20, 541, rond=True)
 
 
+def goutte_de_grotte(k):
+    """Une goutte dans un seau, sous une voûte de carton-pierre (la grotte de la Baumette, v56)."""
+    return voute(_goutte((880, 1010, 790, 940)[k], 60 + k), 0.9, 0.30, 90 + k)
+
+
 def liste():
     """[nom, fabrique, stéréo, filtres], comme dans fabriquer_sons.py."""
     return [("plaque", plaque, False, None), ("plaque_coincee", plaque_coincee, False, None), ("rats", rats, False, "volume=0.6"), ("vanne", vanne, False, None),
             ("eau_lointaine", eau_lointaine, False, None), ("crue", crue, False, None), ("gras", gras, False, None), ("glop", glop, False, None), ("canard", canard, False, "volume=0.6"),
             ("toc_vitre", toc_vitre, False, None), ("boule", boule, False, None), ("train_fantome", train_fantome, False, None), ("ambiance_dessous", ambiance_dessous, True, "volume=0.8"),
             ("musique_dessous", musique_dessous, True, "volume=0.62"), ("fanfare_des_rats", lambda: np.mean(fanfare_des_rats(), axis=1), False, None), ("musique_descente", musique_descente, True, "volume=0.9")] + [
-            ("pas_eau_%d" % k, lambda k=k: pas_dans_l_eau(k), False, None) for k in range(4)]
+            ("pas_eau_%d" % k, lambda k=k: pas_dans_l_eau(k), False, None) for k in range(4)] + [
+            ("goutte_%d" % k, lambda k=k: goutte_de_grotte(k), False, "volume=0.7") for k in range(4)]

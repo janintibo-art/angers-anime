@@ -283,6 +283,12 @@ ALLURES = [
 ]
 
 
+def jusqu_au_coeur(tige, coeur):
+    """Le tronc simplifié d'un arbre lointain : d'un seul jet, jusqu'au milieu de sa boule de feuilles. Le vrai s'arrête plus bas, où
+    partent les branches ; sans elles, on verrait le ciel entre le bois et le feuillage."""
+    return [tige[0], V([tige[-1][0], max(tige[-1][1], coeur), tige[-1][2]])]
+
+
 def feuillu(modele, espece, finesse, graine):
     tige, rayons, masses = modele
     ecorce, bois, case_, bouquets = ALLURES[espece]
@@ -291,7 +297,7 @@ def feuillu(modele, espece, finesse, graine):
     grandes = [Masse(c, r, graine * 17 + k, bosses=6 if espece == 2 else 9) for k, (c, r) in enumerate(masses)]
     tige = [V(p, float) for p in tige]
     if finesse == 0:
-        m.bois([tige[0], tige[-1]], [rayons[0] * 0.85, rayons[-1]], 3, ecorce, bois)
+        m.bois(jusqu_au_coeur(tige, grandes[0].c[1]), [rayons[0] * 0.85, rayons[-1]], 3, ecorce, bois)
         m.houppier(grandes[:3], 1, nombre, taille, case_, graine)
         return m
     m.bois(tige, rayons, 7 if finesse == 1 else 11, ecorce, bois, 0.16)
@@ -317,7 +323,7 @@ def silhouette(modele, espece, graine, finesse=1):
     tige = [V(p, float) for p in tige]
     bas = np.min([V(c) - V(r) for c, r in masses], 0)
     haut = np.max([V(c) + V(r) for c, r in masses], 0)
-    m.bois([tige[0], tige[-1]], [rayons[0] * 0.85, rayons[-1]], 3, ecorce, bois)
+    m.bois(jusqu_au_coeur(tige, (bas[1] + haut[1]) / 2), [rayons[0] * 0.85, rayons[-1]], 3, ecorce, bois)
     large = V([0.93, 0.98, 0.93]) * (1.0 if finesse else 1.10)          # vingt facettes rognent la boule : on l'élargit
     m.houppier([Masse((bas + haut) / 2 + V([0, 0.03 * (haut - bas)[1], 0]), (haut - bas) / 2 * large, graine, bosses=9, force=0.30, plat=0.72)], finesse, 0, 1.0,
                case_, graine)

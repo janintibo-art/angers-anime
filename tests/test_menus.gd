@@ -116,6 +116,8 @@ func _vecu() -> void:
 	var lieux: Dictionary = h.domaine.fiche["lieux"]
 	for nom in lieux.keys().slice(0, 4):
 		h.faits["domaine." + nom] = true
+	for nom in (h.couchant.fiche["lieux"] as Dictionary).keys().slice(0, 5):
+		h.faits["couchant." + nom] = true
 	for c in h.donnees["curiosites"].keys().slice(0, 9):
 		h.vus[c] = true
 	s.larcin.delits = 2
@@ -209,7 +211,7 @@ func _pages() -> void:
 								await _images(2)
 								_tenir(ou + ", " + id)
 					"quetes":
-						for cle in ["Q01", "sceaux", "domaine", "sommets", "curiosites"]:
+						for cle in ["Q01", "sceaux", "domaine", "couchant", "sommets", "curiosites"]:
 							p.montrer(cle)
 							await _images(2)
 							_tenir(ou + ", " + cle)
@@ -396,6 +398,11 @@ func _carte() -> void:
 		p.reculer()
 		await _images(2)
 	t._verifier(p._boutiques.size() > 2500, "la carte ne connaît que %d boutiques" % p._boutiques.size())
+	# À l'ouest comme au sud : à pied par les rues, ou avec Josiane.
+	p.montrer_un_lieu("domaine", "Lac de Maine")
+	await _images(3)
+	var moyens: Array = p._moyens.map(func(m: Dictionary) -> String: return String(m["moyen"]))
+	t._verifier("pied" in moyens and "taxi" in moyens and p._moyens[0]["metres"] > 2500.0 and p._moyens[0]["metres"] < 7000.0, "aller au lac de Maine : %s" % [p._moyens])
 	# Une fiche, un trajet, une bannière.
 	p.montrer_un_lieu("domaine", "La Roche de Mûrs")
 	await _images(3)

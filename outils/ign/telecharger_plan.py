@@ -16,10 +16,13 @@ from concurrent.futures import ThreadPoolExecutor
 
 from shapely.geometry import shape
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import etendue  # noqa: E402
+
 SERVICE = "https://data.geopf.fr/wfs/ows"
-# Ouest, est, sud, nord, en degrés : le centre, la gare et le sud jusqu'à Mûrs-Érigné, avec de la marge.
-ZONE = (-0.5870, -0.5040, 47.3845, 47.4815)
-HORIZON = (-0.5965, -0.4940, 47.3790, 47.4950)
+# Ouest, est, sud, nord, en degrés : le morceau de carte demandé (ANGERS_ZONE, voir etendue.py), avec de la marge.
+ZONE = etendue.ICI["ign"]
+HORIZON = etendue.ICI["horizon"]
 PAGE = 2000
 COUCHES = {n: "BDTOPO_V3:" + n for n in (
     "batiment", "troncon_de_route", "troncon_de_voie_ferree", "surface_hydrographique", "troncon_hydrographique", "plan_d_eau",

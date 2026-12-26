@@ -11,11 +11,14 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atelier  # noqa: E402
+import baumette  # noqa: E402
 import boutiques  # noqa: E402
+import chanze  # noqa: E402
 import demeures  # noqa: E402
 import grandes_salles  # noqa: E402
 import logis  # noqa: E402
 import logis_ville  # noqa: E402
+import maisons_du_roi  # noqa: E402
 import monuments  # noqa: E402
 import monuments_faubourgs  # noqa: E402
 import monuments_palais  # noqa: E402
@@ -77,6 +80,10 @@ SALLES = {
     "madeleine": (monuments_faubourgs.madeleine, 4.5, dict(cible=0.40, cible_lampes=0.34)),
     "leonard": (monuments_faubourgs.leonard, 4.5, dict(cible=0.40, cible_lampes=0.34)),
     "gemmes": (monuments_faubourgs.gemmes, 5.5, dict(cible=0.40, cible_lampes=0.34)),
+    # Les trois maisons du roi René à l'ouest (maisons_du_roi.py) : un manoir de trois étages, une église, un cellier.
+    "belligan": (maisons_du_roi.belligan, 6.5, dict(cible=0.42, cible_lampes=0.36)),
+    "baumette": (baumette.baumette, 5.5, dict(cible=0.38, cible_lampes=0.34)),
+    "chanze": (chanze.chanze, 8.0, dict(cible=0.34, cible_lampes=0.36)),
     "rideau_theatre": (grandes_salles.rideau_theatre, 14.0, {}),
     **squats.SALLES,                             # dix maisons abandonnées, vides : « squat_montee »…
     **trouvailles.SALLES,                        # ce que l'on ramasse dans la rue pour meubler un squat : « t_matelas », « t_canape »…

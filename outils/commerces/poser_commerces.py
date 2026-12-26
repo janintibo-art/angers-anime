@@ -30,6 +30,7 @@ ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [ICI, os.path.join(ICI, ".."), os.path.join(ICI, "..", "transports")]
 import construire_ville as cv  # noqa: E402
 import equiper_sud as es  # noqa: E402
+import etendue  # noqa: E402
 import metiers as mt  # noqa: E402
 from relever_commerces import norme  # noqa: E402
 
@@ -330,7 +331,9 @@ class Enseignes:
 # ---------------------------------------------------------------- Le chantier ----
 
 def sur_la_carte(x, z):
-    """Dans le centre, ou dans les quartiers du sud."""
+    """Dans le centre, ou dans les quartiers du sud ; pour un morceau ajouté plus tard, dans ses seuls carrés."""
+    if etendue.ZONE != "sud":
+        return ((x - etendue.X0) // etendue.COTE, (z - etendue.Z0) // etendue.COTE) in etendue.ICI["carres"]
     return -800 < x < 800 and -620 < z < 860 or -1445 < x < 3045 and 850 <= z < 8535
 
 
@@ -528,7 +531,7 @@ def main():
     print(len(murs), "pans de mur,", len(obstacles), "obstacles", flush=True)
     murs = degager(murs, obstacles)
     hauts = [g for g in hauts if not g.is_empty]
-    axes = lire_rues([brut_gare, brut_sud])
+    axes = lire_rues(sorted({brut_gare, brut_sud}))
     border(murs, axes, hauts)
     print(len(murs), "dégagés, dont", sum(1 for m in murs if m.rues), "sur une rue", flush=True)
     # Ce que l'IGN sait de chaque bâtiment : commerce, logement ou annexe.
@@ -546,10 +549,16 @@ def main():
     qui, quoi = index.query(shapely.points([m.milieu(None, -0.8) for m in murs]), predicate="intersects")
     for k, i in zip(qui, quoi):
         murs[k].usage = usages[i]
-    portes = [(e["x"], e["z"], e["nx"], e["nz"]) for e in ville["interieurs"] if e.get("type")] + PORTES_DU_JEU
-    reserver_portes(murs, portes)
+    connus = json.load(open(liste, encoding="utf-8"))
+    if etendue.ZONE == "sud":
+        portes = [(e["x"], e["z"], e["nx"], e["nz"]) for e in ville["interieurs"] if e.get("type")] + PORTES_DU_JEU
+        reserver_portes(murs, portes)
+    else:
+        # Un morceau ajouté plus tard (le centre donné est alors vide) : ses seuls commerces, les autres sont déjà posés.
+        ici = etendue.region(etendue.ICI["carres"])
+        connus = [c for c in connus if ici.contains(Point(c[0], c[1]))]
     adresses = Adresses(ign)
-    poser_vrais(murs, json.load(open(liste, encoding="utf-8")), adresses, alea, bilan)
+    poser_vrais(murs, connus, adresses, alea, bilan)
     print({k: v for k, v in bilan.items() if k != "perdus"}, flush=True)
     inventer(murs, alea, bilan)
     # Les immeubles sans boutique redeviennent de simples maisons.

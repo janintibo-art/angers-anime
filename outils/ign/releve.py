@@ -21,8 +21,9 @@ from shapely.strtree import STRtree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import construire_ville as cv  # noqa: E402
+import etendue  # noqa: E402
 
-X0, Z0, X1, Z1, PAS = -1500.0, -700.0, 3100.0, 8600.0, 0.5     # l'étendue des deux grands tableaux
+(X0, Z0, X1, Z1), PAS = etendue.ICI["tableaux"], 0.5             # l'étendue des deux grands tableaux
 MARCHE = 2.0             # deux volumes sont séparés par une marche d'au moins 2 m
 PLAT, PANS, MANSARDE = "plat", "pans", "mansarde"
 

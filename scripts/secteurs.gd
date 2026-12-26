@@ -1,6 +1,7 @@
 extends Node3D
-## Les quartiers au sud du centre, jusqu'à Mûrs-Érigné (donnees/sud.bin, fabriqué par
-## outils/fabriquer_sud.py) : 336 carrés de 320 m, bien trop pour tenir d'un coup dans un téléphone.
+## Les quartiers autour du centre : au sud jusqu'à Mûrs-Érigné (donnees/sud.bin), à l'ouest jusqu'à la Baumette
+## (donnees/ouest.bin), fabriqués par outils/fabriquer_sud.py : 423 carrés de 320 m, bien trop pour tenir d'un coup
+## dans un téléphone.
 ## Les carrés proches du joueur sont bâtis en détail, dans un fil à part, puis entrent dans la scène
 ## un morceau par image. Plus loin, chaque bâtiment n'est qu'une boîte et un toit : l'horizon n'est
 ## jamais vide. Ce qu'on laisse derrière soi est retiré.
@@ -13,7 +14,11 @@ const Relief := preload("res://scripts/relief.gd")
 const Paquet := preload("res://scripts/paquet.gd")
 const Eau := preload("res://scripts/eau.gd")
 const Emprises := preload("res://scripts/emprises.gd")
-const FICHIER := "res://donnees/sud.bin"
+## Tous sur la même grille. Quand deux fichiers connaissent un même carré, le dernier l'emporte : ouest.bin refait les
+## silhouettes de sud.bin là où l'horizon est devenu un quartier.
+const FICHIERS := ["res://donnees/sud.bin", "res://donnees/ouest.bin"]
+## Le centre, qui reste toujours en place : ses bords, en mètres (outils/etendue.py).
+const CENTRE := Rect2(-790.12, -610.22, 1580.24, 1460.22)
 ## Un carré qu'on quitte reste en place sur cette distance : on ne le rebâtit pas à chaque demi-tour.
 const SURSIS := 150.0
 ## Au-dessus de cette altitude, le joueur est dans une salle : la ville attend.
@@ -40,7 +45,7 @@ var _promis := Vector2.ZERO
 var _promesse := 0.0
 var _repos := 0.0
 
-var _paquet := Paquet.new()
+var _ou := {"carres": {}, "loin": {}}       # carré « i_j » -> le Paquet où il est rangé
 var _loin := {}           # case -> silhouette
 var _tache := -1
 var _commande: Carre = null
@@ -66,9 +71,18 @@ func preparer(p_reglages: Dictionary, p_modele: Constructeur) -> bool:
 	modele = p_modele
 	portee = float(reglages.get("distance_quartiers", 400.0))
 	portee_loin = float(reglages.get("distance_horizon", 2400.0))
-	if not _paquet.ouvrir(FICHIER):
-		return false
-	table = _paquet.table
+	table = {"carres": {}, "loin": {}}
+	for f in FICHIERS:
+		var p := Paquet.new()
+		if not p.ouvrir(f):
+			table = {}
+			return false
+		for cle in ["cote", "x0", "z0", "bords"]:
+			table[cle] = p.table[cle]
+		for rubrique in _ou:
+			for cle in (p.table[rubrique] as Dictionary):
+				_ou[rubrique][cle] = p
+				table[rubrique][cle] = true
 	cote = float(table["cote"])
 	coin = Vector2(table["x0"], table["z0"])
 	modele.preparer_modeles()
@@ -80,7 +94,7 @@ func preparer(p_reglages: Dictionary, p_modele: Constructeur) -> bool:
 	return true
 
 
-## Le bout du monde : des murs invisibles autour de la région.
+## Le bout du monde : des murs invisibles autour de la carte entière, tels que le dernier fichier les donne.
 func _murs_du_bord() -> void:
 	var corps := StaticBody3D.new()
 	corps.name = "Bords"
@@ -93,9 +107,10 @@ func _murs_du_bord() -> void:
 	add_child(corps)
 
 
-## La région couverte par les quartiers détaillés.
-func region() -> Rect2:
-	return Rect2(coin, Vector2(float(table.get("colonnes", 0)), float(table.get("rangs", 0))) * cote)
+## Y a-t-il un quartier détaillé en ce point ? Contre le bord du centre, trois carrés de l'ouest n'ont que dix mètres de large.
+func couvre(p: Vector3) -> bool:
+	var c := case_de(p)
+	return not table.is_empty() and not CENTRE.has_point(Vector2(p.x, p.z)) and (table["carres"] as Dictionary).has("%d_%d" % [c.x, c.y])
 
 
 func case_de(p: Vector3) -> Vector2i:
@@ -108,7 +123,13 @@ func _distance(case: Vector2i, ici: Vector2) -> float:
 
 
 func _lire(rubrique: String, case: Vector2i) -> Dictionary:
-	return _paquet.json(rubrique, "%d_%d" % [case.x, case.y])
+	var cle := "%d_%d" % [case.x, case.y]
+	return (_ou[rubrique][cle] as Paquet).json(rubrique, cle)
+
+
+func _octets(rubrique: String, sorte: String, case: Vector2i) -> PackedByteArray:
+	var cle := "%d_%d" % [case.x, case.y]
+	return (_ou[rubrique][cle] as Paquet).octets(sorte, cle)
 
 
 # --- Choisir ce qu'il faut bâtir ----------------------------------------------------
@@ -349,7 +370,7 @@ func _fabriquer(c: Carre) -> void:
 		for cle in ["vegetation", "arbres"]:
 			if c.donnees.has(cle):
 				c.donnees[cle] = Emprises.degager(c.donnees[cle], _reserves)
-	var sols := _paquet.octets("sols", "%d_%d" % [c.case.x, c.case.y])
+	var sols := _octets("carres", "sols", c.case)
 	c.fabrique = Constructeur.new(reglages, modele).construire_carre(c.donnees, coin + Vector2(c.case) * cote, sols)
 	# Une fois les murs bâtis, il ne reste à retenir que ce avec quoi l'on joue.
 	for cle in ["prismes", "toits", "toitures", "fleches", "cheminees"]:
@@ -406,7 +427,7 @@ func _fabriquer_silhouette(c: Carre) -> void:
 	# Le terrain, les bois et l'eau vus de loin arrivent déjà drapés.
 	var maillages: Array = [t.maillage(false)] if not t.vide() else []
 	var eau: Mesh = null
-	var sols := _paquet.octets("sols_loin", "%d_%d" % [c.case.x, c.case.y])
+	var sols := _octets("loin", "sols_loin", c.case)
 	if not sols.is_empty():
 		var nappe: Array = Paquet.nappe(sols, 0, false, Tas.couleur(Eau.REPERE))
 		maillages.append(nappe[0])

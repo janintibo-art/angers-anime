@@ -16,6 +16,7 @@ const Spectacle := preload("res://scripts/spectacle.gd")
 const Seuils := preload("res://scripts/seuils.gd")
 const Repliques := preload("res://scripts/repliques.gd")
 const Papeterie := preload("res://scripts/papeterie.gd")
+const Goutte := preload("res://scripts/goutte.gd")
 const Casque := preload("res://scripts/casque.gd")
 const ALTITUDE := 500.0
 const ESTRADE := 0.31              # une large marche jusqu'à cette hauteur se monte ; plus haut, c'est un meuble
@@ -575,6 +576,8 @@ func _construire(id: String) -> Node3D:
 		piece.add_child(_flammes(fiche["flammes"]))
 	for v in fiche.get("verres", []):
 		piece.add_child(_verre(v))
+	for g in fiche.get("gouttes", []):
+		piece.add_child(Goutte.new(Vector3(g[0], g[1], g[2]), float(g[3]), float(g[4])))
 	_ecrits(piece, fiche)
 	dessins(piece)
 	for o in fiche.get("modeles", []):
@@ -811,6 +814,8 @@ func _murs_solides(fiche: Dictionary) -> StaticBody3D:
 		var travers := Vector3.UP.cross(le_long).normalized()
 		var dessus := le_long.cross(travers)
 		_bloc(corps, (pied + tete) * 0.5 - dessus * 0.2, Vector3(r[6], 0.4, pied.distance_to(tete)), 0.0).basis = Basis(travers, dessus, le_long)
+	for v in fiche.get("vis", []):               # un escalier à vis : sa pente tourne autour du noyau
+		_vis(corps, v)
 	for c in fiche.get("colonnes", []):
 		var forme := CollisionShape3D.new()
 		var rond := CylinderShape3D.new()
@@ -820,6 +825,33 @@ func _murs_solides(fiche: Dictionary) -> StaticBody3D:
 		forme.position = Vector3(c[0], float(c[1]) + float(c[4]) * 0.5, c[2])
 		corps.add_child(forme)
 	return corps
+
+
+## Un escalier à vis : une rampe sans marches, une tranche tous les six degrés, solide dessus comme dessous.
+## `v` : l'axe (x, z), les deux rayons, les deux angles, les deux hauteurs (voir atelier.vis).
+## La rampe est aussi coupée en anneaux étroits : d'un seul tenant, la moitié de ses facettes serait trop raide pour le roi.
+func _vis(corps: StaticBody3D, v: Array) -> void:
+	var tranches := maxi(2, ceili(absf(float(v[5]) - float(v[4])) / deg_to_rad(6.0)))
+	var anneaux := maxi(1, ceili((float(v[3]) - float(v[2])) / 0.2))
+	var place := func(i: int, k: int) -> Vector3:
+		var t := float(i) / tranches
+		var a := lerpf(v[4], v[5], t)
+		var r := lerpf(v[2], v[3], float(k) / anneaux)
+		return Vector3(float(v[0]) + cos(a) * r, lerpf(v[6], v[7], t), float(v[1]) + sin(a) * r)
+	var faces := PackedVector3Array()
+	for i in tranches:
+		for k in anneaux:
+			var a: Vector3 = place.call(i, k)
+			var b: Vector3 = place.call(i, k + 1)
+			var c: Vector3 = place.call(i + 1, k + 1)
+			var d: Vector3 = place.call(i + 1, k)
+			faces.append_array([a, b, c, a, c, d])
+	var surface := ConcavePolygonShape3D.new()
+	surface.backface_collision = true
+	surface.set_faces(faces)
+	var forme := CollisionShape3D.new()
+	forme.shape = surface
+	corps.add_child(forme)
 
 
 ## L'estrade d'un chœur : ses bords descendent en pente douce, le roi y monte au lieu de buter sur la marche.

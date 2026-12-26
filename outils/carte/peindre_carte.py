@@ -1,9 +1,9 @@
 """La carte du royaume, peinte sur parchemin : les vrais toits, les vraies rues, les champs, l'eau et les arbres,
 lavés de couleurs et cernés d'encre comme sur une carte ancienne.
 
-    python3 peindre_carte.py centre.json sud.bin relief.bin segments.json[,…] dossier [--essai i_j,…]
+    python3 peindre_carte.py centre.json sud.bin,ouest.bin relief.bin segments.json[,…] dossier [--essai=i_j,…]
 
-  centre.json, sud.bin : la ville à plat, la même que celle qu'on pose sur le relief (outils/relief/poser_ville.py)
+  centre.json, sud.bin, ouest.bin : la ville à plat, la même que celle qu'on pose sur le relief (outils/relief/poser_ville.py)
   segments.json        : les rues d'Overture, pour que les grandes voies restent lisibles de loin
 
 Écrit dans le dossier : un carreau peint par carré de 800 m (à un mètre par point) et la vue d'ensemble, avec son cadre.
@@ -31,7 +31,7 @@ import droleries  # noqa: E402
 import plat  # noqa: E402
 
 # Ce que couvre la carte, en mètres, et le bord de papier autour de la vue d'ensemble.
-X0, Z0, LARGE, HAUT = -1600.0, -800.0, 4800.0, 9600.0
+X0, Z0, LARGE, HAUT = -4000.0, -800.0, 7200.0, 9600.0
 CARREAU = 800.0
 MARGE = 500.0
 FINESSE = 1.0            # points par mètre, de près
@@ -129,9 +129,7 @@ class Ville:
                 self.toits.append((t[0], np.array(t[4], float).reshape(-1, 3), np.array(t[5], int).reshape(-1, 3), t[2]))
             self.arbres += [(a[0], a[1], a[2], a[3] if len(a) > 3 else 0) for a in d.get("arbres", [])]
         # Le reste du monde, vu de loin : le même dessin, à demi effacé.
-        zone = shapely.union_all([plat.CENTRE, shapely.box(s.table["x0"], s.table["z0"], s.table["x0"] + s.table["colonnes"] * plat.COTE,
-                                                           s.table["z0"] + s.table["rangs"] * plat.COTE)])
-        self.zone = zone
+        self.zone = zone = s.zone()
         for k in s.table["loin"]:
             d = s.lire("loin", k)
             for q in d["s"]:
@@ -473,8 +471,8 @@ def voiler(img, x0, z0, e):
     pas = 10.0
     gx, gz = np.meshgrid(np.arange(x0, x0 + l / e + pas, pas), np.arange(z0, z0 + h / e + pas, pas))
     d = shapely.distance(V.zone, shapely.points(gx, gz))
-    v = np.clip(d / 650.0, 0, 1)
-    v = np.where(d > 0, 0.16 + 0.74 * v * v * (3 - 2 * v), 0.0)
+    v, w = np.clip(d / 650.0, 0, 1), np.clip((d - 700.0) / 900.0, 0, 1)
+    v = np.where(d > 0, 0.16 + 0.74 * v * v * (3 - 2 * v) + 0.10 * w * w * (3 - 2 * w), 0.0)
     if v.max() == 0:
         return img
     v = Image.fromarray((v * 255).astype(np.uint8)).transform((l, h), Image.EXTENT, (0.5, 0.5, 0.5 + l / e / pas, 0.5 + h / e / pas), Image.BILINEAR)
@@ -486,9 +484,10 @@ def voiler(img, x0, z0, e):
 
 # Les drôleries, là où il n'y a rien : nom, x, z, taille en mètres, retournée, penchée.
 SUR_LA_CARTE = [("silure", 130, 6150, 440, False, -8), ("gabare", 1840, 5600, 420, False, 0), ("silure", 2960, 5440, 340, True, 8), ("gabare", -1010, 330, 340, False, 0),
-                ("dragon", -1210, 7650, 700, False, 0), ("vache", -760, 5870, 400, True, 0), ("mouton", 1350, 6080, 400, False, 0), ("escargot", -1210, 3560, 640, False, 0),
-                ("lapin", 2790, 6900, 560, False, 0), ("tram", 2420, 420, 720, False, 0), ("vache", -760, 6700, 360, False, 0), ("rose", -1290, -120, 760, False, 0)]
-ECRITS = [("Ici dorment les dragons", -1210, 8060, 105, 0), ("vers Nantes", -1330, 5130, 88, -4), ("(déconseillé)", -1330, 5225, 66, -4),
+                ("dragon", -2640, 7060, 1500, False, 0), ("pedalo", -2290, 780, 430, True, 0), ("heron", -2960, 3480, 420, False, 0), ("vache", -760, 5870, 400, True, 0), ("mouton", 1350, 6080, 400, False, 0), ("escargot", -1210, 3560, 640, False, 0),
+                ("lapin", 2790, 6900, 560, False, 0), ("tram", 2420, 420, 720, False, 0), ("vache", -760, 6700, 360, False, 0), ("rose", -3420, -240, 860, False, 0)]
+ECRITS = [("Ici dorment les dragons", -2640, 7980, 200, 0), ("vers Nantes", -2700, 5240, 150, -4), ("(déconseillé)", -2690, 5400, 104, -4),
+          ("(profond de deux genoux)", -2290, 1060, 62, 0),
           ("vers Paris, à ce qu'on dit", 2700, 70, 92, 0), ("vers Cholet", 1080, 8690, 92, 0), ("(prévoir un mouchoir)", 1080, 8775, 66, 0),
           ("Tram Z", 2420, 840, 100, 0), ("quand il y en a", 2420, 930, 66, 0)]
 

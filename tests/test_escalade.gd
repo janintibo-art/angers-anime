@@ -17,6 +17,10 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	h = p_histoire
 	joueur = h.joueur
 	esc = joueur.escalade
+	# Les meubles abandonnés sur les trottoirs changent de place à chaque tournée : il s'en trouve un, parfois, juste au pied du mur.
+	h.trouvailles.set_process(false)
+	for case in h.trouvailles._cases.keys():
+		h.trouvailles._vider(case)
 	var parties := {"sol": _sol, "facades": _facades, "obstacles": _obstacles, "coins": _coins, "falaises": _falaises,
 		"chute": _chute, "souffle": _souffle, "interdits": _interdits, "sommets": _sommets}
 	var voulues := PackedStringArray()

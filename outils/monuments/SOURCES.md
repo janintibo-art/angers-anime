@@ -170,6 +170,50 @@ Dans le jeu : `outils/blender/monuments_palais.py` (eveche, museum) et ses bête
 est une suite de rampes (`rampe`, dans `outils/blender/atelier.py`), et chaque étage a sa carte de lumière (`etages`).
 Les façades de pierre du palais et du Muséum : `outils/ign/allures.py`.
 
+## Trois maisons du roi René, à l'ouest d'Angers (v56)
+
+La carte s'agrandit à l'ouest le 26 décembre 2026, du parc Balzac au lac de Maine et à la Baumette. Trois maisons y tiennent
+au vrai roi René. Toutes trois sont privées : on ne les visite pas en vrai, sauf ouverture exceptionnelle. Les dossiers
+viennent de la Ville d'Angers (https://www.angers.fr/ressources_opendata/merimee/ suivi du numéro et de « .html ») et de la
+base régionale (https://gertrude.paysdelaloire.fr/dossier/ suivi du numéro). Aucune image n'est copiée.
+
+| Maison | Ce que donnent le dossier et le relevé laser de l'IGN | Supposé, simplifié, non bâti |
+|---|---|---|
+| Manoir de Belligan | IA49003446. Plan et coupes : deux salles par niveau, une cheminée à chaque pignon, des fenêtres à bancs de pierre, un escalier à vis dans une tour ronde hors œuvre, un comble sous charpente. Murs et faîte d'après le relevé | L'ameublement, les carreaux, les couleurs. Les dépendances et la chapelle ne se visitent pas |
+| Église du couvent de la Baumette | IA49006166 pour l'histoire et l'allure. Relevé de l'IGN : le tour des murs, les cinq lancettes du nord, le cloître et ses galeries, le rocher | Aucun plan du dedans n'est publié : la voûte de bois, les stalles, la grotte. On entre par la galerie du cloître. Le logis des moines n'est pas ouvert |
+| Closerie de Chanzé | IA49010840 pour l'histoire et l'inventaire de 1471. Relevé de l'IGN : le contour du cellier, son toit | Tout le dedans du cellier, le pressoir compris. Le manoir voisin se voit de dehors seulement |
+
+Vrai, d'après ce qui est publié :
+- Belligan : une charpente dont les bois sont datés de 1440 à 1450 ; un commanditaire probable, Ferry de Vaudémont, gendre
+  de René ; Laurent Davy l'achète en 1597, il est maire d'Angers en 1606 et 1607, et ses armes sont au-dessus de l'escalier ;
+  des peintures murales trouvées pendant des travaux, celles de l'étage classées en 1948 ; le logis inscrit en 1988.
+- La famille : René perd la bataille de Bulgnéville le 2 juillet 1431 contre Antoine de Vaudémont, le père de Ferry ; Ferry
+  épouse Yolande, la fille de René, en 1445 ; leur fils, le futur René II, naît à Angers en 1451. L'opéra « Iolanta » de
+  Tchaïkovski, créé en décembre 1892, met en scène René (basse), Vaudémont (ténor) et Iolanta (soprano). L'enlèvement de
+  Yolande, que l'on raconte, n'est confirmé nulle part : le jeu n'en parle pas.
+- La Baumette : fondée par le roi René pour des Cordeliers, sur un rocher de schiste, en souvenir de la Sainte-Baume de
+  Provence ; première pierre en 1452 ; les Récollets de 1596 à la Révolution ; l'église allongée en 1616 ; les galeries du
+  cloître de 1757 environ, sous le père Didau des Mazières ; à la famille Cheux depuis 1841 ; la tour météorologique de René
+  Cheux, bâtie en 1870, détruite en 1944. Rabelais y aurait été novice : c'est une hypothèse, et la plaque le dit.
+- Chanzé : au duc depuis 1451, un logis achevé en 1453, une chapelle, une cuisine, des jardins ; l'inventaire de 1471 cite une
+  chambre, un petit retrait, deux études et des barriques ; le pressoir commandé par la reine Isabelle ; des rameaux rouges
+  peints sur les murs ; le vin envoyé jusqu'en Provence.
+
+Inventé, pour rire :
+- À Belligan : le « musée du Gendre idéal » (le dîner du dimanche, le bouquet de station-service, la vaisselle, les six
+  beaux-pères, les brouillons, l'armoire en kit, le lit d'appoint). Les portraits et la statue de plâtre n'ont pas de modèle.
+- À la Baumette : la grotte de carton qui fuit, la cuillère de trois mètres, le quatrième nœud, le tableau commencé par le ciel.
+- À Chanzé : la « Cuvée du Lendemain », le crachoir neuf, les traces de pieds.
+
+Le pont de fer de Pruniers, dit du Petit Anjou : un pont en treillis de 150 m sur la Maine, trois travées, deux piles de pierre,
+bâti en 1908 pour la petite ligne d'Angers à Candé, sans train depuis 1947, rendu aux piétons sur un tablier de bois
+(https://aroundus.com/p/7414989-pont-de-prunier). Le nombre de panneaux et le dessin exact du treillis sont supposés.
+
+Dans le jeu : murs et toits posés par `outils/monuments_ouest.py`, façades sculptées par `scripts/demeures.gd` ; salles dans
+`outils/blender/maisons_du_roi.py` (belligan), `baumette.py` et `chanze.py`. L'escalier à vis de Belligan est une rampe en
+colimaçon (`vis`, dans `outils/blender/atelier.py` et `scripts/interieurs.gd`), et l'eau qui goutte dans la grotte une `goutte`
+(`scripts/goutte.gd`).
+
 ## Dans le jeu
 
 - Les salles : `outils/blender/monuments.py`, cuites par `outils/blender/salles.py`, rangées par
@@ -179,7 +223,7 @@ Les façades de pierre du palais et du Muséum : `outils/ign/allures.py`.
 - Les marches des chœurs se montent à pied : tout solide large de 2 m et bas de 31 cm au plus devient une estrade aux bords
   en pente (`_estrade`, dans `scripts/interieurs.gd`).
 - La lumière cuite est débruitée (`_debruiter`, dans `outils/blender/atelier.py`) : plus de taches sur les murs blancs.
-- Pour ajouter un monument : sa salle dans l'un des fichiers `outils/blender/monuments*.py` et sa ligne dans `salles.py` ; sa porte dans `PORTES`
+- Pour ajouter un monument : sa salle dans l'un des fichiers de `outils/blender/` et sa ligne dans `salles.py` ; sa porte dans `PORTES`
   (`scripts/visites.gd`) ; ses phrases dans `donnees/monuments.json` puis `outils/voix/fabriquer_voix.py` ; son air dans
   `LIEUX` (`scripts/sons.gd`), son fond dans `CHATEAU` (`scripts/paysage.gd`), son dessin dans
   `outils/interface/dessiner_objets.py` et dans `SALLES` (`scripts/page_carte.gd`) ; sa ligne dans `ATTENDU`

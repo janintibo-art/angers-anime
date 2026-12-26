@@ -44,7 +44,8 @@ const LIEUX := {"logis": "cour", "ronde": "cour", "chapelle": "chapelle", "cathe
 	"commerce_jeux": "cabinet", "commerce_guet": "poste",
 	"collegiale": "chapelle", "trinite": "chapelle", "toussaint": "tenture", "ronceray": "tenture", "tour_aubin": "cour", "pince": "cabinet",
 	"aubin_pdc": "chapelle", "chateau_pdc": "cour", "maurille": "tenture", "erigne": "chapelle", "venant": "tenture",
-	"eveche": "cour", "museum": "cabinet", "esviere": "chapelle", "madeleine": "tenture", "leonard": "chapelle", "gemmes": "tenture"}
+	"eveche": "cour", "museum": "cabinet", "esviere": "chapelle", "madeleine": "tenture", "leonard": "chapelle", "gemmes": "tenture",
+	"belligan": "cabinet", "baumette": "chapelle", "chanze": "cour"}
 const AIR_DU_PROLOGUE := "airs/cinematique"
 ## Ceux-là doivent partir sans attendre : on ne fait pas patienter le guet.
 const TOUJOURS_PRETS := ["airs/poursuite", "airs/rixe"]

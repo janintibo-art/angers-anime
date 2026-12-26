@@ -1,6 +1,8 @@
-"""Fabrique les quartiers du sud, de la gare jusqu'à Mûrs-Érigné : donnees/sud.bin.
+"""Fabrique les quartiers autour du centre : le sud, de la gare jusqu'à Mûrs-Érigné (donnees/sud.bin), et l'ouest (ouest.bin).
 
 Utilisation : python3 outils/fabriquer_sud.py dossier_brut dossier_ign donnees/angers_centre.json donnees/sud.bin
+(ANGERS_ZONE=ouest pour l'ouest : les morceaux de la carte sont décrits dans etendue.py. Un morceau ne rebâtit rien de ce
+que les autres ont déjà fait.)
 Le dossier brut vient de `telecharger_overture.py dossier sud`, le dossier IGN de `ign/telecharger_plan.py`
 et `ign/telecharger_images.py` : les hauteurs, les toits et l'âge des maisons (voir ign/batir.py). Il contient
 aussi arbres.npz et clotures.npz, que `ign/relever_arbres.py` et `ign/relever_clotures.py` en tirent.
@@ -8,7 +10,7 @@ Pour ne refaire que quelques blocs de 640 m : `--garder=dossier` range chaque bl
 `--bloc=colonne,rang` (à répéter) ne recalcule que ceux-là, les autres étant relus.
 Dépendances : pip install shapely mapbox_earcut numpy compas_cgal zstandard
 
-La région (34 km²) est découpée en carrés de 320 m. Chaque carré est une petite ville au même format
+La région (34 km² au sud, 8 à l'ouest) est découpée en carrés de 320 m. Chaque carré est une petite ville au même format
 que donnees/angers_centre.json : le jeu (scripts/secteurs.gd) charge ceux qui entourent le joueur et
 retire les autres. Plus loin, il montre des silhouettes : une boîte et un toit par bâtiment.
 
@@ -37,23 +39,25 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "ign
 import batir  # noqa: E402
 import campagne  # noqa: E402
 import construire_ville as cv  # noqa: E402
+import etendue  # noqa: E402
+import monuments_ouest as demeures  # noqa: E402
 import monuments_sud as monuments  # noqa: E402
 import numpy as np  # noqa: E402
 import planter  # noqa: E402
 import releve  # noqa: E402
 import shapely  # noqa: E402
+from etendue import CENTRE, COTE, X0, Z0, boite_du_carre  # noqa: E402
 from planter import Obstacles  # noqa: E402
 
-COTE = 320.0
-X0, Z0 = -1440.0, 850.0
-COLONNES, RANGS = 14, 24
-REGION = box(X0, Z0, X0 + COLONNES * COTE, Z0 + RANGS * COTE)
-CENTRE = box(-790.12, -610.22, 790.12, 850.0)      # déjà construit : donnees/angers_centre.json
+CARRES = etendue.ICI["carres"]                     # ceux que l'on bâtit
+LOINTAINS = etendue.ICI["lointains"]               # ceux dont on fait la silhouette
+REGION = etendue.region(CARRES)
+FAITS = etendue.region(etendue.ICI["faits"]) if etendue.ICI["faits"] else Polygon()      # bâtis avant, comme le centre
+DEJA = unary_union([CENTRE, FAITS])
 MARGE = 70.0                                       # ce qu'un bloc regarde autour de lui
+PATAUGER = 6.0                                     # jusqu'où l'on entre dans l'eau devant une plage (relief/fabriquer_terrain.py)
 BLOC = 2                                           # un bloc de calcul fait 2 carrés sur 2
-LOIN = 5                                           # carrés de silhouettes au-delà de la région
-NORD = 11                                          # et au nord, autour du centre
-MONDE = box(X0 - LOIN * COTE, Z0 - NORD * COTE, X0 + (COLONNES + LOIN) * COTE, Z0 + (RANGS + LOIN) * COTE).difference(CENTRE)
+MONDE = etendue.region(LOINTAINS)                  # jusqu'où portent les silhouettes
 
 # --- Couleurs du sol ------------------------------------------------------------------------------
 JARDIN = 0x9CCB74
@@ -62,6 +66,7 @@ VILLE = 0xC8C3BA                                   # la même que dans le centre
 ACTIVITE = 0xBEBAB0
 BOIS = 0x6FA850
 SABLE = 0xEEDDA8
+PLAGE = 0xEADFC4       # les plages du lac de Maine : plus claires que les bancs de la Loire
 TERRE = 0xCDB78C
 EAU = 0x4FA6DC
 GRAVIER = 0xBDB1A2
@@ -70,6 +75,7 @@ GRAVIER = 0xBDB1A2
 COUVERTS = [
     ("land_use", {"playground"}, 0xE6CF9C, 0),
     ("land_use", {"flowerbed"}, 0x7FC25A, 0),
+    ("land", {"beach", "sand"}, PLAGE, 0),
     ("infra", {"parking"}, 0x7C8292, cv.STYLE_ROUTE),
     ("land_use", {"plaza", "pedestrian", "schoolyard"}, 0xE4D9C6, cv.STYLE_PAVES),
     ("land_use", {"cemetery"}, 0xC6CFAE, 0),
@@ -95,11 +101,20 @@ choix = cv.choix
 
 def carre_de(x, z):
     """Le carré (colonne, rang) qui contient ce point ; au bord, le plus proche."""
-    return (min(max(int((x - X0) // COTE), 0), COLONNES - 1), min(max(int((z - Z0) // COTE), 0), RANGS - 1))
+    c = (int((x - X0) // COTE), int((z - Z0) // COTE))
+    if c in CARRES:
+        return c
+
+    def ecart(q):
+        a, b = X0 + q[0] * COTE, Z0 + q[1] * COTE
+        return max(a - x, x - a - COTE, 0.0) ** 2 + max(b - z, z - b - COTE, 0.0) ** 2
+
+    return min(sorted(CARRES), key=ecart)
 
 
-def boite_du_carre(i, j):
-    return box(X0 + i * COTE, Z0 + j * COTE, X0 + (i + 1) * COTE, Z0 + (j + 1) * COTE)
+def forme_du_carre(i, j):
+    """Le carré, sans ce que le centre en occupe."""
+    return etendue.hors_du_centre(boite_du_carre(i, j))
 
 
 def au_propre(g, pas=0.05):
@@ -115,7 +130,7 @@ def charger(dossier):
     if os.path.exists(cache):
         with open(cache, "rb") as f:
             return completer_les_rails(pickle.load(f))
-    zone = REGION.buffer(LOIN * COTE)
+    zone = MONDE.envelope
     brut = {}
     for nom in ("buildings", "parts", "segments", "infra", "land", "land_use", "water"):
         liste = []
@@ -139,6 +154,8 @@ RAILS_DANS_LA_RUE = [((182.1, 1738.3), (132.5, 1347.1)), ((179.2, 1744.0), (56.0
 
 def completer_les_rails(brut):
     """Ajoute aux données les rails des rues que tram et voitures se partagent."""
+    if etendue.ZONE != "sud":
+        return brut
     voisins = {}
     for o in brut["segments"]:
         if o["subtype"] == "road" and o.get("class") in RUES | {"service"} and o["g"].intersects(box(20, 700, 260, 1800)):
@@ -306,8 +323,8 @@ def voisiner():
 
 class Bloc:
     def __init__(self, bi, bj):
-        self.carres = [(i, j) for i in range(bi * BLOC, min((bi + 1) * BLOC, COLONNES)) for j in range(bj * BLOC, min((bj + 1) * BLOC, RANGS))]
-        self.zone = unary_union([boite_du_carre(*c) for c in self.carres])
+        self.carres = [(i, j) for i in range(bi * BLOC, (bi + 1) * BLOC) for j in range(bj * BLOC, (bj + 1) * BLOC) if (i, j) in CARRES]
+        self.zone = unary_union([forme_du_carre(*c) for c in self.carres])
         self.large = self.zone.buffer(MARGE, join_style="mitre")
         self.alea = random.Random(bi * 1009 + bj * 9176)
         self.s = cv.Sortie()
@@ -317,7 +334,8 @@ class Bloc:
 
     # -- Outils
     def a_moi(self, x, z):
-        return carre_de(x, z) in self.carres and (REGION.contains(Point(x, z)) or not CENTRE.contains(Point(x, z)))
+        p = Point(x, z)
+        return carre_de(x, z) in self.carres and (REGION.contains(p) or not DEJA.contains(p))
 
     def sol(self, geom, couleur, y, style=0, type_="s", simplifier=0.3):
         """Un sol, coupé au bord des carrés : chacun se dessine seul."""
@@ -326,7 +344,7 @@ class Bloc:
         if simplifier:
             geom = geom.simplify(simplifier, preserve_topology=True).buffer(0)
         for c in self.carres:
-            morceau = geom.intersection(boite_du_carre(*c))
+            morceau = geom.intersection(forme_du_carre(*c))
             if not morceau.is_empty:
                 self.s.prisme(type_, couleur, y if type_ != "x" else -1, y, morceau, simplifier=0, style=style)
 
@@ -443,6 +461,8 @@ class Bloc:
         if not tablier.is_empty:
             self.sol(tablier, 0xD8CCB4, cv.Y_PONT, simplifier=0.2)
             for p in polygones(tablier):
+                if demeures.pont_de_fer(p):
+                    continue                                       # lui, c'est son treillis qui le borde
                 bord = p.exterior.intersection(self.eau.buffer(-0.8))
                 for seg in getattr(bord, "geoms", [bord]):
                     if seg.length > 1:
@@ -610,8 +630,8 @@ class Bloc:
         for m in self.batiments:
             c = m["g"].centroid
             carre = carre_de(c.x, c.y)
-            if carre not in self.carres or not m["g"].intersects(REGION):
-                continue
+            if carre not in self.carres or not m["g"].intersects(REGION) or m["g"].intersects(FAITS):
+                continue                                 # à cheval sur un morceau déjà bâti, il y est tout entier
             avant = [len(t) for t in tas]
             self.batiment(m)
             # À cheval sur deux carrés, un bâtiment reste entier : ses murs et son toit vont dans le même.
@@ -620,6 +640,9 @@ class Bloc:
 
     def batiment(self, m):
         poly, graine, fiche = m["g"], m["graine"], m["fiche"]
+        if "demeure" in m:
+            demeures.batir(self, m)
+            return
         if any(o["g"].buffer(1.0).contains(poly.centroid) for o in D["chateaux_eau"].dans(poly)):
             return                      # scripts/grands_reperes.gd le dessine : on le voit de trop loin pour le laisser aux quartiers
         if m["eglise"]:
@@ -653,7 +676,7 @@ class Bloc:
             existantes.append(i["g"])
             prof, h, couleur = fiche
             h = min(max(float(haut or h), 0.5), 6.0)
-            g = i["g"].intersection(REGION).difference(self.mouille).difference(monuments.ROCHE)
+            g = i["g"].intersection(REGION).difference(self.mouille).difference(monuments.ROCHE).difference(demeures.ECARTS)
             for l in getattr(g, "geoms", [g]):
                 if l.geom_type != "LineString" or l.length < 0.4:
                     continue
@@ -717,7 +740,7 @@ class Bloc:
         gene = [l.buffer(w / 2 + (0.35 if c not in cv.PIETONS and c not in CHEMINS else 0.4)) for l, w, c in self.rues]
         gene += [m["g"].buffer(0.08) for m in self.batiments] + polygones(self.eau) + polygones(self.barrieres.buffer(0.9))
         gene += [a.buffer(0.12) for a in self.allees] + [l.buffer(1.7) for l in self.trams] + [l.buffer(2.3) for l in self.rails]
-        gene = Obstacles(gene)
+        gene = Obstacles(gene + polygones(demeures.ECARTS))
         index = STRtree([m[0] for m in self.maisons] or [Point(1e9, 1e9)])
         lots, pris = {}, set()
         for c in sorted(pieces, key=lambda c: (-(c["sorte"] > 0), -c["g"].length)):
@@ -936,13 +959,17 @@ class Bloc:
 
     # -- Lignes des passants
     def lignes_a_pied(self):
-        """Où marchent les passants : les chemins, et le milieu de chaque trottoir."""
-        lignes = [l for l, w, c in self.rues if c in ("footway", "pedestrian", "path", "living_street", "cycleway")]
+        """Où marchent les passants : les chemins, et le milieu de chaque trottoir. À la campagne (depuis la v56, donc pas au
+        sud), les chemins de terre, et l'herbe au bord des petites routes."""
+        champs = etendue.ZONE != "sud"
+        lignes = [l for l, w, c in self.rues if c in ("footway", "pedestrian", "path", "living_street", "cycleway") or champs and c == "track"]
         villes = unary_union([o["g"] for o in D["ilots"].dans(self.large) if o["sorte"] != "campagne"] or [Polygon()]).buffer(4)
         for l, w, c in self.rues:
             if c in A_TROTTOIR:
                 for cote in (1, -1):
                     lignes.append(l.offset_curve(cote * (w / 2 + 1.25)).intersection(villes))
+                    if champs and c in ("residential", "unclassified"):
+                        lignes.append(l.offset_curve(cote * (w / 2 + 0.8)).difference(villes))
         return [g for l in lignes if not l.is_empty for g in getattr(l, "geoms", [l]) if g.geom_type == "LineString"]
 
     def tracer_les_passages(self):
@@ -952,7 +979,7 @@ class Bloc:
         simples = [g.difference(gene) for l in lignes if not l.is_empty for g in getattr(l, "geoms", [l]) if g.geom_type == "LineString"]
         fusion = MultiLineString(bout_a_bout(simples))
         for c in self.carres:
-            coupe = fusion.intersection(boite_du_carre(*c))
+            coupe = fusion.intersection(forme_du_carre(*c))
             for g in getattr(coupe, "geoms", [coupe]):
                 if g.geom_type == "LineString" and g.length > 30:
                     res.setdefault(c, []).append([r2(v) for p in g.simplify(0.35).coords for v in p])
@@ -974,8 +1001,9 @@ class Bloc:
         self.poser_le_mobilier()
         facettes = monuments.poser_la_roche(self, D["segments"].dans(monuments.ROCHE))
         passages = self.tracer_les_passages()
-        # L'eau arrête les pas, sauf sur les ponts.
-        self.sol(self.eau.buffer(-0.3).difference(self.ponts), 0, 3, type_="x")
+        # L'eau arrête les pas, sauf sur les ponts ; devant une plage, on y entre jusqu'aux genoux.
+        plage = self.par_sorte.get("beach", Polygon())
+        self.sol(self.eau.buffer(-0.3).difference(self.ponts).difference(plage.buffer(PATAUGER)), 0, 3, type_="x")
         res = {c: {"prismes": [], "toits": [], "toitures": [], "fleches": [], "arbres": [], "objets": {}, "cheminees": [], "vegetation": [],
                    "lignes": {"pieton": passages.get(c, [])}} for c in self.carres}
 
@@ -1040,7 +1068,7 @@ def silhouettes(bati, brut, ign):
     ville = []
     for f in BAT.r.fiches:
         g, c = f["g"], f["g"].centroid
-        if REGION.contains(c) or CENTRE.buffer(2).contains(c) or not monde.contains(c):
+        if REGION.contains(c) or CENTRE.buffer(2).contains(c) or not monde.contains(c) or (FAITS.contains(c) and g.intersects(REGION)):
             continue
         ville.append(g)
         rect = g.minimum_rotated_rectangle
@@ -1077,12 +1105,12 @@ def silhouettes(bati, brut, ign):
     # La ville au loin : là où les maisons se touchent presque.
     sols.append((0xBCC8A4, 0, ville, 24, 14))
     SOLS_LOIN = [(couleur, haut, formes, STRtree(formes), plus, moins) for couleur, haut, formes, plus, moins in sols if formes]
-    cases = [(i, j) for i in range(-LOIN, COLONNES + LOIN) for j in range(-NORD, RANGS + LOIN)]
+    cases = sorted(LOINTAINS)
     with Pool(4) as p:
         for case, morceaux in p.imap_unordered(sols_au_loin, cases, chunksize=8):
             if morceaux:
                 res.setdefault(case, {"b": [], "s": []})["s"] = morceaux
-    return res
+    return {c: d for c, d in res.items() if c in LOINTAINS}
 
 
 SOLS_LOIN = []
@@ -1155,14 +1183,6 @@ def raccorder(fichier, brut):
     print("bâtiments coupés par l'ancien bord :", len(coupes), "prismes retirés du centre :", retires)
 
 
-def murs_du_bord():
-    """Le bout du monde : quatre murs invisibles, ouverts sur le centre."""
-    x0, z0, x1, z1 = REGION.bounds
-    a, b = CENTRE.bounds[0], CENTRE.bounds[2]
-    return [box(x0 - 2, z0 - 2, x0, z1 + 2), box(x1, z0 - 2, x1 + 2, z1 + 2), box(x0 - 2, z1, x1 + 2, z1 + 2),
-            box(x0 - 2, z0 - 2, a, z0), box(b, z0 - 2, x1 + 2, z0)]
-
-
 def main():
     global BAT, MAISONS, PLANTEUR
     dossier, ign, centre, sortie = sys.argv[1:5]
@@ -1170,10 +1190,12 @@ def main():
     garder = next((a.split("=")[1] for a in sys.argv[5:] if a.startswith("--garder=")), None)
     brut = charger(dossier)
     campagne.completer(brut, ign, MONDE, REGION)
+    if etendue.ZONE == "ouest":
+        brut["segments"] = brut["segments"] + demeures.chemins()
     BAT = batir.Batisseur(ign)
     for nom, liste in brut.items():
         D[nom] = Couche(liste)
-    blocs = [(i, j) for i in range(math.ceil(COLONNES / BLOC)) for j in range(math.ceil(RANGS / BLOC))]
+    blocs = sorted({(i // BLOC, j // BLOC) for i, j in CARRES})
     resultats = {}
     if garder:
         os.makedirs(garder, exist_ok=True)
@@ -1198,6 +1220,8 @@ def main():
             if garder:
                 with open(mesures, "wb") as f:
                     pickle.dump(MAISONS, f)
+        if etendue.ZONE == "ouest":
+            MAISONS = demeures.corriger(MAISONS)
         voisiner()
         D["maisons"] = Couche(MAISONS)
         PLANTEUR = planter.Planteur(os.path.join(ign, "arbres.npz"), campagne.foret(ign, ("Forêt fermée de conifères",)), campagne.foret(ign, ("Peupleraie",)))
@@ -1219,14 +1243,15 @@ def main():
             carres.update(resultats[b][0])
             loin += resultats[b][1]
     ecrire(sortie, carres, silhouettes(loin, brut, ign))
-    if len(resultats) == len(blocs):
-        raccorder(centre, brut)
+    if len(resultats) == len(blocs) and etendue.ZONE == "sud":
+        raccorder(centre, brut)                          # à l'ouest, le centre est déjà posé sur le relief : relief/ouvrir_le_centre.py
 
 
 def ecrire(sortie, carres, loin):
     presse = zstandard.ZstdCompressor(level=19)
     table = {"version": 1, "source": "© contributeurs OpenStreetMap (ODbL), via Overture Maps ; IGN, BD TOPO, LiDAR HD et BD ORTHO (Licence Ouverte 2.0)", "cote": COTE, "x0": X0, "z0": Z0,
-             "colonnes": COLONNES, "rangs": RANGS, "bords": [[r2(v) for v in m.bounds] for m in murs_du_bord()], "carres": {}, "loin": {}}
+             "colonnes": max(i for i, _ in CARRES) + 1, "rangs": max(j for _, j in CARRES) + 1,
+             "bords": etendue.bords(CARRES | etendue.ICI["faits"]), "carres": {}, "loin": {}}
     corps = bytearray()
     for cle, liste in (("carres", carres), ("loin", loin)):
         for (i, j), d in sorted(liste.items()):

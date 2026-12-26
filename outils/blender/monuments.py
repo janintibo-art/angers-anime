@@ -58,8 +58,7 @@ def face(s, a, b, y0, y1, coul, style=PIERRE, trous=(), arcs=(), carte=True, pro
     `profil` : le haut du mur, s'il n'est pas droit (voir profil_ruine)."""
     a, b, long, d = _long(a, b)
     haut_du_mur = [(long, y1), (0.0, y1)] if profil is None else [(float(u), float(h)) for u, h in profil[::-1]]
-    if profil is not None:
-        y1 = min(h for _, h in profil)
+    sommet = (lambda u: y1) if profil is None else (lambda u: float(np.interp(u, [p[0] for p in profil], [p[1] for p in profil])))
     bord = [(0.0, y0)]
     for (m, l, h, c) in sorted(arcs):
         for p in _cintre(m, y0, h, l, c):
@@ -79,7 +78,8 @@ def face(s, a, b, y0, y1, coul, style=PIERRE, trous=(), arcs=(), carte=True, pro
                 del bord[k]
                 encore = True
                 break
-    perces = [baie_contour(m, bas, haut, l, c, 8) for (m, bas, haut, l, c) in trous if haut < y1 - 0.02 and bas > y0 + 0.02]
+    perces = [baie_contour(m, bas, haut, l, c, 8) for (m, bas, haut, l, c) in trous
+              if bas > y0 + 0.02 and haut < sommet(m) - 0.02 and haut - (l / 2 if c else 0) < min(sommet(m - l / 2), sommet(m + l / 2)) - 0.02]
     s.poly(bord, (a[0], 0, a[1]), (d[0], 0, d[1]), HAUT, coul, style, perces, carte)
 
 
@@ -1480,7 +1480,7 @@ def logis_pince(s):
     pierre, enduit, bois = 0xE9DFC8, 0xF2EBDC, 0x5E3E28
     with s.ici((0, 0, oz)):
         sol_et_tour(s, contour, h + 0.1, 0xD8CDB8, CABOCHON, (0.0, oz))
-        s.fiche.update(milieu=4.0 + oz, soleil=[0.25, -0.70, -0.66], toujours_allume=True)
+        s.fiche.update(milieu=4.0 + oz, soleil=[0.25, -0.70, -0.66])
         s.soleil((0.25, -0.70, -0.66), 7.0, 0xFFF0D4, angle=0.010)
         croisee = lambda m: (m, 1.0, 3.5, 1.5, 0)
         sud = [croisee(18.9 - 7.6), croisee(18.9 - 11.6), croisee(18.9 - 16.9)]

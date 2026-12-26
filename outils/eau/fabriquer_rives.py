@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Ce que l'eau reflète : une carte de la région, une case tous les dix mètres, que lit shaders/eau.gdshader.
 
-Utilisation :  python3 fabriquer_rives.py dossier_donnees sud_a_plat.bin   (lit angers_centre.json, sud.bin et relief.bin,
-et l'eau des lointains dans la ville à plat ; écrit rives.bin). À refaire après tout changement de l'eau, des bâtiments
-ou du relief.
+Utilisation :  python3 fabriquer_rives.py dossier_donnees sud_a_plat.bin,ouest_a_plat.bin   (lit angers_centre.json, sud.bin,
+ouest.bin et relief.bin, et l'eau des lointains dans la ville à plat ; écrit rives.bin). À refaire après tout changement
+de l'eau, des bâtiments ou du relief.
 
 Deux images de quatre octets par case, et la trame des ondes, une image de 256 points qui se répète :
   formes   : courant (x, z), distance à la rive (négative sur la terre), hauteur de ce qui se dresse là ;
@@ -14,6 +14,7 @@ Le courant est celui d'une eau qui descend de la Maine et de la Loire vers l'oue
 l'équation de Laplace entre l'amont et l'aval, et l'eau contourne d'elle-même les îles et les piles.
 """
 import json
+import os
 import struct
 import sys
 
@@ -24,7 +25,10 @@ from affine import Affine
 from rasterio.features import rasterize
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.sparse.linalg import spsolve
-from shapely.geometry import Polygon, box
+from shapely.geometry import Polygon
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "relief"))
+import plat  # noqa: E402
 
 PAS = 10.0
 RIVE = (-16.0, 80.0)          # distances que porte un octet, en mètres
@@ -69,7 +73,7 @@ def rgb(h):
 def main():
     dossier, a_plat = sys.argv[1:3]
     centre = json.load(open(dossier + "/angers_centre.json", encoding="utf-8"))
-    sud, o_sud = lire_paquet(dossier + "/sud.bin")
+    carres = plat.Sud(dossier + "/sud.bin," + dossier + "/ouest.bin")
     relief, o_relief = lire_paquet(dossier + "/relief.bin")
     g = np.frombuffer(o_relief("grille"), "<f4").reshape(relief["rangs"], relief["colonnes"])
     x0, z0 = relief["x0"], relief["z0"]
@@ -82,7 +86,7 @@ def main():
     fin = Affine(PAS / 4, 0, x0 - PAS / 2, 0, PAS / 4, z0 - PAS / 2)
 
     eaux, dresses, arbres = [], [], []
-    for d in [centre] + [json.loads(o_sud("carres", c)) for c in sud["carres"]]:
+    for d in [centre] + [carres.lire("carres", c) for c in carres.table["carres"]]:
         for p in d["prismes"]:
             if p[0] == "x":
                 continue
@@ -94,9 +98,9 @@ def main():
             elif p[3] - p[2] > 2.0 and forme.area > 12:
                 dresses.append((pose + p[3], forme, p[1], p[6] & 3 if len(p) > 6 else 0))
         arbres += [(a[0], a[1], a[2]) for a in d.get("arbres", [])]
-    loin, o_loin = lire_paquet(a_plat)
-    for c in loin["loin"]:
-        for couleur, _, anneaux, _ in json.loads(o_loin("loin", c))["s"]:
+    lointains = plat.Sud(a_plat)
+    for c in lointains.table["loin"]:
+        for couleur, _, anneaux, _ in lointains.lire("loin", c)["s"]:
             if couleur == EAU:
                 eaux.append(Polygon(list(zip(anneaux[0][0::2], anneaux[0][1::2])), [list(zip(a[0::2], a[1::2])) for a in anneaux[1:]]).buffer(0))
     print(len(eaux), "plans d'eau,", len(dresses), "murs et bâtiments,", len(arbres), "arbres")

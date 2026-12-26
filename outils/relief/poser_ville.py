@@ -7,6 +7,11 @@ Les données à plat ne sont jamais modifiées. Le dossier de sortie reçoit :
   angers_centre.json  le centre sans ses sols, chaque bâtiment avec le niveau de son rez-de-chaussée
   sud.bin             la même chose pour chaque carré du sud, avec ses sols et sa silhouette
 
+L'ouest (v56) :  ANGERS_ZONE=ouest python3 poser_ville.py terrain.npz horizon.npz angers_centre.json ouest.bin dossier_de_sortie \\
+                 --voisins=sud.bin
+  ne pose que ses carrés et refait les silhouettes d'alentour : le dossier reçoit ouest.bin et relief.bin, avec les sols du centre
+  (coudre_les_sols.py). Les voisins, à plat eux aussi, ne donnent que leurs eaux et leurs ponts.
+
 Un prisme reçoit une valeur de plus, en dixième place :
   un nombre : le niveau du rez-de-chaussée, le même pour tout le bâtiment ;
   une liste : le sol sous chacun de ses coins (un mur, une haie, une grille suivent la pente).
@@ -31,6 +36,8 @@ sys.path.insert(0, ICI)
 sys.path.insert(0, os.path.join(ICI, ".."))
 import construire_ville as cv  # noqa: E402
 import draper  # noqa: E402
+import etendue  # noqa: E402
+import monuments_ouest as demeures  # noqa: E402
 import monuments_sud as monuments  # noqa: E402
 import plat  # noqa: E402
 import rtin  # noqa: E402
@@ -44,15 +51,19 @@ NIVEAU_CHATEAU = 18.0         # pied des tours : le chemin de ronde est 30 m plu
 EAU_LOIN = 0x4FA6DC            # la couleur des nappes d'eau dans les données (scripts/eau.gd, REPERE)
 SCHISTE, ROCHE = 0x968B92, 40  # les falaises : leur teinte, et le style que toon.gdshader peint en blocs de schiste
 PIERRE, TERRE = 0xCDC2AE, 0xA39274
-NATURE = {0x86C95E, 0x9CCB74, 0xA6CB72, 0x98C763, 0xEEDDA8, 0xA9C08C, 0xB4C795, 0x6FA850, 0xA9C06C, 0xC3BE7E, 0xB9CF74, 0xA2CE6C, 0x98C864, 0xC6CFAE, 0x86B858}
+NATURE = {0x86C95E, 0x9CCB74, 0xA6CB72, 0x98C763, 0xEEDDA8, 0xEADFC4, 0xA9C08C, 0xB4C795, 0x6FA850, 0xA9C06C, 0xC3BE7E, 0xB9CF74, 0xA2CE6C, 0x98C864, 0xC6CFAE, 0x86B858}
 EN_PENTE = 256                # « famille » d'un pavage qui suit le relief : toon.gdshader dessine des marches là où il est raide
 MOELLON = 1 + 256 * (6 + 8)   # mur de moellons aveugle, le même code que pour un pignon
 # Les couches de sol se recouvrent, à deux centimètres près. Le terrain solide est au niveau des rues : on
 # marche sur ce qu'on voit (à plat, les couches allaient de 0 à 21 cm et les pieds s'y enfonçaient).
 BALLAST_GARE = 0xBDB1A2
+PLAGE = 0xEADFC4
 ROUTE = 64                    # le style des chaussées
 BORDURE, PIERRES = 0xF0ECE2, 48   # la bordure de trottoir et son caniveau : leur teinte, et le style qui les peint
+LECHE = 3.5                   # l'eau du lac continue d'autant sous le sable des plages : c'est la pente qui dessine le bord
 PASSAGE = 0xF4F1E8            # les bandes des passages piétons, qui s'arrêtent au caniveau
+PASSAGES = {0x707688, 0xD9CDB8, 0xCDB78C}    # chaussées, allées, chemins : ce qu'aucun parapet ne barre
+ACIER, DESSOUS_D_ACIER = 0x5E7276, 0x3F4C50  # les ponts de fer
 CANIVEAU = 0.34               # sa largeur, prise sur la chaussée
 FINESSE_BORD = 4.0            # la distance au bord est écrite quatre fois plus grande, pour tenir dans les mêmes arrondis
 DIRECTIONS = 128              # le demi-tour des bordures, en autant de directions
@@ -183,11 +194,13 @@ def caniveaux(couches, routes, zone):
     return res
 
 
-def nappes(T, couches, cases, bords=None):
+def nappes(T, couches, cases, bords=None, zone=None):
     """couches : [forme, couleur, hauteur au-dessus du sol, style]. Rend une nappe par case, où cases(x, z) nomme la case.
 
     bords : la chaussée et ses bords (bords_de_rue) ; les bordures de trottoir en reçoivent la distance, négative
-    du côté de la chaussée, et la direction : le shader y peint la pierre, sa face et le caniveau."""
+    du côté de la chaussée, et la direction : le shader y peint la pierre, sa face et le caniveau.
+    zone : le morceau de ville que l'on pose. Un triangle du terrain à cheval sur son bord y reste, où que soit son milieu ;
+    sinon il manque un bout de sol (jusqu'à la v55, des trous de dix mètres tout autour du centre)."""
     res = {}
     if not couches:
         return res
@@ -226,6 +239,9 @@ def nappes(T, couches, cases, bords=None):
     p = np.stack([x, y, z], -1)
     # Une nappe par case, d'après le triangle du terrain qui la porte.
     m = T.coins[k][:, :3].mean(1)
+    if zone is not None:
+        coin, bout = np.array(zone.bounds).reshape(2, 2)
+        m = np.clip(m, coin + 0.01, bout - 0.01)
     cle = cases(m[:, 0], m[:, 1])
     ordre = np.lexsort((k, f))
     uniques, no = np.unique(cle, axis=0, return_inverse=True)
@@ -305,9 +321,19 @@ def plier(T, pts, ecart=0.10):
     return np.array(res)
 
 
-def ouvrages(T, eau, cases):
-    """Les murs de quai et de berge, la maçonnerie des ponts. Rend des nappes et des prismes (margelles, parapets)."""
+def ouvrages(T, eau, cases, passages=(), plages=Polygon()):
+    """Les murs de quai et de berge, la maçonnerie des ponts. Rend des nappes et des prismes (margelles, parapets).
+
+    passages : les rues et les chemins ; ni margelle ni parapet ne les barre. plages : là, pas de talus au bord de l'eau."""
     res, prismes = {}, []
+    ouverts = [q for q in (g.buffer(-0.35) for g in passages) if not q.is_empty]
+    arbre_ouverts = STRtree(ouverts) if ouverts else None
+
+    def dresser(sorte, piece, haut, teinte):
+        k = arbre_ouverts.query(piece, predicate="intersects") if ouverts else []
+        for q in plat.morceaux(piece.difference(unary_union([ouverts[i] for i in k])) if len(k) else piece):
+            if q.area > (0.12 if len(k) else 0.0):
+                prismes.append((sorte, q, 0.0, haut, teinte))
 
     def vers(p, n, teinte, uv, long, graine=0, moellon=True):
         """Un lot de quadrilatères verticaux : p (m, 4, 3) dans l'ordre bas, bas, haut, haut."""
@@ -329,7 +355,7 @@ def ouvrages(T, eau, cases):
         ok = (long > 0.02) & shapely.contains_xy(eau.bords, milieu[:, 0], milieu[:, 1])
         ya, yb = T.y(a[:, 0], a[:, 1]) - 0.02, T.y(b[:, 0], b[:, 1]) - 0.02
         haut = (ya + yb) / 2 - n
-        ok &= haut > 0.12
+        ok &= haut > np.where(shapely.contains_xy(plages, milieu[:, 0], milieu[:, 1]), 0.8, 0.12)
         # L'anneau tourne dans le sens direct (x, z) : l'eau est à gauche, donc à (−dz, dx).
         nn = np.column_stack([-d[:, 1], np.zeros(len(d)), d[:, 0]]) / np.maximum(long, 1e-6)[:, None]
         u = np.concatenate([[0], np.cumsum(long)])
@@ -358,7 +384,7 @@ def ouvrages(T, eau, cases):
                 bande = bande.difference(eau.dessous.buffer(0.6)) if bande.intersects(eau.dessous) else bande
                 for q in plat.morceaux(bande):
                     if q.area > 0.4:
-                        prismes.append(("margelle", q, 0.0, 0.38, 0xDDD3C0))
+                        dresser("margelle", q, 0.38, 0xDDD3C0)
             i = j
 
     for no, pont in enumerate(eau.ponts):
@@ -378,6 +404,10 @@ def ouvrages(T, eau, cases):
             if s1 - s0 < 2:
                 continue
             pas = np.linspace(s0, s1, max(3, int(round((s1 - s0) / 1.6)) + 1))
+            fer = demeures.pont_de_fer(pont)
+            if fer:
+                fer = [(x - cx) * ux + (z - cz) * uz for x, z in fer[1]]
+                pas = np.sort(np.concatenate([pas] + [[q - 1.5, q - 1.45, q + 1.45, q + 1.5] for q in fer]))
             gauche, droite = [], []
             for q in pas:
                 px, pz = cx + ux * q, cz + uz * q
@@ -395,7 +425,10 @@ def ouvrages(T, eau, cases):
             v = (pas - s0) / portee * arches
             t = np.clip((np.abs(v - np.floor(v) - 0.5) * 2) / (1 - 2.0 * arches / portee * 1.1), 0, 1.0001)
             pile = t >= 1.0
-            if haut_libre > 2.6:
+            if fer:
+                pile = np.any([np.abs(pas - q) < 1.48 for q in fer], 0)
+                bas = np.where(pile, n - 1.0, y - 0.9)                 # une poutre droite, sur ses piles de pierre
+            elif haut_libre > 2.6:
                 naissance = n + 0.9
                 clef = y - 1.05
                 bas = np.where(pile, n - 1.0, naissance + (clef - naissance) * np.sqrt(np.maximum(1 - t * t, 0)))
@@ -406,19 +439,25 @@ def ouvrages(T, eau, cases):
                 p = np.stack([np.column_stack([cote[:-1, 0], bas[:-1], cote[:-1, 1]]), np.column_stack([cote[1:, 0], bas[1:], cote[1:, 1]]),
                               np.column_stack([cote[1:, 0], yy[1:], cote[1:, 1]]), np.column_stack([cote[:-1, 0], yy[:-1], cote[:-1, 1]])], 1)
                 uv = np.stack([np.column_stack([pas[:-1], yy[:-1]]), np.column_stack([pas[1:], yy[1:]]), np.column_stack([pas[1:], yy[1:]]), np.column_stack([pas[:-1], yy[:-1]])], 1)
-                vers(p, np.tile([sens * nx, 0, sens * nz], (m, 1)), 0xD8CCB4, uv, long, no * 37 + 11)
+                pierre = pile[:-1] & pile[1:] if fer else np.ones(m, bool)
+                for choix, teinte in ((pierre, 0xD8CCB4), (~pierre, ACIER)):
+                    if choix.any():
+                        vers(p[choix], np.tile([sens * nx, 0, sens * nz], (int(choix.sum()), 1)), teinte, uv[choix], long, no * 37 + 11, teinte != ACIER)
                 # Le parapet, un peu en retrait du vide.
                 bord = LineString(np.column_stack([cote[:, 0] - sens * nx * 0.2, cote[:, 1] - sens * nz * 0.2]))
                 for k in range(max(1, int(round(bord.length / 22)))):
                     c = max(1, int(round(bord.length / 22)))
                     morceau = shapely.ops.substring(bord, k / c, (k + 1) / c, normalized=True)
-                    prismes.append(("parapet", morceau.buffer(0.17, cap_style="flat"), 0.0, 0.95, 0xE2D8C4))
+                    if fer:
+                        dresser("garde-corps", morceau.buffer(0.08, cap_style="flat"), 1.15, None)     # il ne se voit pas : le treillis est devant
+                    else:
+                        dresser("parapet", morceau.buffer(0.17, cap_style="flat"), 0.95, 0xE2D8C4)
             p = np.stack([np.column_stack([gauche[:-1, 0], bas[:-1], gauche[:-1, 1]]), np.column_stack([gauche[1:, 0], bas[1:], gauche[1:, 1]]),
                           np.column_stack([droite[1:, 0], bas[1:], droite[1:, 1]]), np.column_stack([droite[:-1, 0], bas[:-1], droite[:-1, 1]])], 1)
             pente = np.gradient(bas, pas)
             nn = np.column_stack([ux * pente[:-1], np.full(len(pas) - 1, -1.0), uz * pente[:-1]])
             nn /= np.linalg.norm(nn, axis=1, keepdims=True)
-            vers(p, nn, 0xB9AE9A, np.zeros((len(p), 4, 2)), 1.0, 0, False)
+            vers(p, nn, DESSOUS_D_ACIER if fer else 0xB9AE9A, np.zeros((len(p), 4, 2)), 1.0, 0, False)
     return res, prismes
 
 
@@ -541,6 +580,10 @@ class Bati:
         if any(self.prismes[i][1] == MURAILLE for i in membres):
             return NIVEAU_CHATEAU
         base = [i for i in membres if self.prismes[i][2] < 0.5]
+        if etendue.ZONE == "ouest":
+            connu = demeures.niveau_de(max((self.formes[i] for i in membres), key=lambda g: g.area))
+            if connu is not None:
+                return round(connu * 32) / 32
         if not base:
             c = max((self.formes[i] for i in membres), key=lambda g: g.area).representative_point()
             return round(float(T.y([c.x], [c.y])[0]) * 32) / 32
@@ -701,12 +744,13 @@ def poser_les_toits(d, bati, T):
 
 
 def prisme_plat(couleur, y0, y1, g, base):
-    """Une pièce de maçonnerie fabriquée ici (margelle, parapet, ponton)."""
+    """Une pièce de maçonnerie fabriquée ici (margelle, parapet, ponton) ; sans couleur, on s'y cogne sans la voir."""
     g = shapely.geometry.polygon.orient(g, 1.0)   # le sens que le jeu attend, sinon les murs se voient de l'intérieur
     anneaux = [[r2(v) for q in list(a.coords)[:-1] for v in q] for a in [g.exterior, *g.interiors]]
     tout = np.array([v for a in anneaux for v in a]).reshape(-1, 2)
     tri = draper.mapbox_earcut.triangulate_float64(tout, np.cumsum([len(a) // 2 for a in anneaux]).astype(np.uint32))
-    return ["b", couleur, y0, y1, anneaux, [int(v) for v in tri], 0, 0, [], base]
+    return ["b", couleur, y0, y1, anneaux, [int(v) for v in tri], 0, 0, [], base] if couleur is not None else \
+        ["x", 0, y0, y1, anneaux, [int(v) for v in tri], 0, 0, [], base]
 
 
 # --- Le centre, un carré du sud ------------------------------------------------------------------------------
@@ -739,8 +783,12 @@ def convertir(T, eau, d, pontons, autres_ouvrages):
     eaux, debout = [], []
     for p in d["prismes"]:
         if p[0] == "e":
-            n = eau.niveau(plat.polygone(p[4]))
+            g = plat.polygone(p[4])
+            n = eau.niveau(g)
             eaux.append([p[0], p[1], r2(n + p[2]), r2(n + p[3]), p[4], p[5], p[6], 0, [], 0])
+            for q in plat.morceaux(g.buffer(LECHE).difference(g).intersection(SABLES)):
+                if q.area > 0.5:
+                    eaux.append(["e", *prisme_plat(p[1], r2(n + p[2]), r2(n + p[3]), q, 0)[1:]])
         elif p[0] != "s":
             debout.append(p)
     for p in debout:
@@ -758,8 +806,14 @@ def convertir(T, eau, d, pontons, autres_ouvrages):
     d.pop("facettes", None)
     poser_les_toits(d, bati, T)
     abris = d.get("objets", {}).get("abribus", [])
-    d["arbres"] = [a[:5] for a in d.get("arbres", []) if not any(sous_l_abri(a, b) for b in abris)]
+    d["arbres"] = [a[:5] for a in d.get("arbres", []) if not any(sous_l_abri(a, b) for b in abris) and (etendue.ZONE == "sud" or au_sec(a, eau))]
     return d
+
+
+def au_sec(arbre, eau):
+    """Ni les pieds dans l'eau, ni dans la charpente d'un pont de fer, que le relevé laser a prise pour du feuillage."""
+    ici = Point(arbre[0], arbre[1])
+    return not len(eau.arbre.query(ici, predicate="within")) and not demeures.pont_de_fer(ici, 7.5)
 
 
 def sous_l_abri(arbre, abri):
@@ -785,7 +839,8 @@ LARGE = 20.0                  # maille de l'horizon
 
 def terrain_lointain(T, chemin, eaux, region):
     """Toute la carte et ses lointains à gros traits : le terrain du jeu là où il existe, l'IGN de loin autour."""
-    x0, z0, x1, z1 = -3040.0, -2670.0, 4640.0, 10130.0
+    i, j = zip(*etendue.ICI["lointains"])
+    x0, z0, x1, z1 = etendue.X0 + min(i) * COTE, etendue.Z0 + min(j) * COTE, etendue.X0 + (max(i) + 1) * COTE, etendue.Z0 + (max(j) + 1) * COTE
     nx, nz = int((x1 - x0) / LARGE), int((z1 - z0) / LARGE)
     x, z = np.meshgrid(x0 + np.arange(nx + 1) * LARGE, z0 + np.arange(nz + 1) * LARGE)
     d = np.load(chemin)
@@ -798,6 +853,10 @@ def terrain_lointain(T, chemin, eaux, region):
     bx0, bz0 = T.x0 + 40, T.z0 + 40
     bx1, bz1 = T.x0 + (T.h.shape[1] - 1) * T.pas - 40, T.z0 + (T.h.shape[0] - 1) * T.pas - 40
     dedans = np.minimum(np.minimum(x - bx0, bx1 - x), np.minimum(z - bz0, bz1 - z))
+    if etendue.ZONE != "sud":
+        # La même marge autour d'une carte qui n'est plus un rectangle.
+        shapely.prepare(region)
+        dedans = 120 - shapely.distance(region, shapely.points(x, z))
     part = np.clip(dedans / 110, 0, 1)                                # tout au bord de la carte, c'est déjà celui du jeu
     h = np.where(part > 0, h + (T.y(x.ravel(), z.ravel()).reshape(x.shape) - h) * part, h)
     # Les rivières au même niveau de près et de loin : au moindre ressaut, on voit le ciel dessous. Hors de la carte, la
@@ -870,7 +929,8 @@ def cases_du_monde(x, z):
     x, z = np.asarray(x, float), np.asarray(z, float)
     centre = (np.abs(x) < 790.12) & (z < 850.0)
     i, j = np.floor((x - SUD.table["x0"]) / COTE), np.floor((z - SUD.table["z0"]) / COTE)
-    i, j = np.clip(i, 0, SUD.table["colonnes"] - 1), np.clip(j, 0, SUD.table["rangs"] - 1)
+    if etendue.ZONE == "sud":
+        i, j = np.clip(i, 0, SUD.table["colonnes"] - 1), np.clip(j, 0, SUD.table["rangs"] - 1)
     u = np.clip(np.floor((x - SUD.table["x0"] - i * COTE) / BLOC), 0, 1)
     v = np.clip(np.floor((z - SUD.table["z0"] - j * COTE) / BLOC), 0, 1)
     return np.where(centre[:, None], np.column_stack([np.zeros(len(x)), np.floor(x / BLOC), np.floor(z / BLOC), np.zeros(len(x)), np.zeros(len(x))]),
@@ -894,7 +954,7 @@ def travailler(tache):
             bords = bords_de_rue(CENTRE, plat.CENTRE)
             terre = caniveaux(terre, bords[0], plat.CENTRE)
             terre = [(q, *c[1:]) for c in terre if c[0].intersects(zone) for q in plat.morceaux(c[0] if zone.contains(c[0]) else c[0].intersection(zone)) if q.area > 0.003]
-            sols = nappes(T, terre, cases_du_monde, bords)
+            sols = nappes(T, terre, cases_du_monde, bords, plat.CENTRE)
             cx, cz = zone.centroid.x, zone.centroid.y
             dedans = lambda k: k[0] == 0 and zone.contains(Point((k[1] + 0.5) * BLOC, (k[2] + 0.5) * BLOC))
             cases = sorted(k for k in set(sols) | set(OUVRAGES) if dedans(k))
@@ -902,7 +962,7 @@ def travailler(tache):
         if sorte == "carre":
             i, j = (int(v) for v in cle.split("_"))
             x0, z0 = SUD.coin(cle)
-            zone = box(x0, z0, x0 + COTE, z0 + COTE)
+            zone = etendue.hors_du_centre(box(x0, z0, x0 + COTE, z0 + COTE))
             d = SUD.lire("carres", cle)
             terre, pontons = lire_couches(EAU, d, zone, False)
             bords = bords_de_rue(d, zone)
@@ -930,30 +990,43 @@ def centre_apres(d, T):
 
 
 def main():
-    global T, TL, SUD, EAU, CENTRE, AUTRES, OUVRAGES
+    global T, TL, SUD, EAU, CENTRE, AUTRES, OUVRAGES, SABLES
     terrain, horizon, centre, sud, dossier = sys.argv[1:6]
     seuls = next((a.split("=")[1].split(",") for a in sys.argv[6:] if a.startswith("--seuls=")), None)
+    voisins = next((a.split("=")[1] for a in sys.argv[6:] if a.startswith("--voisins=")), None)
     debut = time.time()
     dire = lambda *a: print("%5.1f s " % (time.time() - debut), *a, flush=True)
     T, CENTRE, SUD = draper.ouvrir(terrain), plat.lire_centre(centre), plat.Sud(sud)
     ouvrir_le_chateau(CENTRE["prismes"])
-    eaux, tabliers = [], []
-    for liste in [CENTRE["prismes"]] + [SUD.lire("carres", c)["prismes"] for c in SUD.table["carres"]]:
+    eaux, tabliers, passages, sables = [], [], [], []
+    autour = []
+    if voisins:
+        v = plat.Sud(voisins)
+        pres = etendue.region(etendue.ICI["carres"]).buffer(600)
+        autour = [v.lire("carres", c)["prismes"] for c in v.table["carres"] if pres.intersects(etendue.boite_du_carre(*(int(q) for q in c.split("_"))))]
+    for liste in [CENTRE["prismes"]] + autour + [SUD.lire("carres", c)["prismes"] for c in SUD.table["carres"]]:
         for p in liste:
             if p[0] == "e":
                 eaux.append(plat.polygone(p[4]))
             elif p[1] == plat.TABLIER and p[0] in "bs":
                 tabliers.append(plat.polygone(p[4]))
+            elif p[0] == "s" and p[1] in PASSAGES:
+                passages.append(plat.polygone(p[4]))
+            elif p[0] == "s" and p[1] == PLAGE and etendue.ZONE != "sud":
+                sables.append(plat.polygone(p[4]))
     lointaines = [plat.polygone(s[2]) for c in SUD.table["loin"] for s in SUD.lire("loin", c)["s"] if s[0] == EAU_LOIN]
     rivieres = [g for g in plat.morceaux(unary_union([g.buffer(0.5) for g in lointaines])) if g.area > 60000]
-    region = unary_union([plat.CENTRE, box(SUD.table["x0"], SUD.table["z0"], SUD.table["x0"] + SUD.table["colonnes"] * COTE, SUD.table["z0"] + SUD.table["rangs"] * COTE)])
+    region = unary_union([plat.CENTRE.buffer(0.02, join_style="mitre"), etendue.region(etendue.ICI["carres"] | etendue.ICI["faits"])])
     EAU = Eau(T, eaux, tabliers, region.buffer(-0.5))
     dire("eau :", len(EAU.plans), "plans,", len(EAU.ponts), "ponts,", len(rivieres), "rivières au loin")
-    OUVRAGES, AUTRES = ouvrages(T, EAU, cases_du_monde)
+    SABLES = unary_union(sables) if sables else Polygon()
+    OUVRAGES, AUTRES = ouvrages(T, EAU, cases_du_monde, passages, SABLES.buffer(4))
     dire("ouvrages :", sum(len(v) for s in OUVRAGES.values() for v in s.p) // 3, "triangles,", len(AUTRES), "margelles et parapets")
     TL = terrain_lointain(T, horizon, rivieres, region)
     dire("horizon :", len(TL.tri), "triangles")
-    taches = [("pave", c) for c in ("0_0", "0_1", "1_0", "1_1")] + [("centre", "")] + [("carre", c) for c in SUD.table["carres"]] + [("loin", c) for c in SUD.table["loin"]]
+    taches = [("pave", c) for c in ("0_0", "0_1", "1_0", "1_1")] + [("carre", c) for c in SUD.table["carres"]] + [("loin", c) for c in SUD.table["loin"]]
+    if etendue.ZONE == "sud":
+        taches.insert(4, ("centre", ""))
     if seuls:
         taches = [t for t in taches if t[0] in seuls or t[1] in seuls]
     parts = {"carres": {}, "loin": {}, "sols": {}, "sols_loin": {}}
@@ -977,18 +1050,21 @@ def main():
         return
     ordre = lambda c: tuple(int(v) for v in c.split("_"))
     tete = {k: v for k, v in SUD.table.items() if k not in ("carres", "loin")}
-    print(ecrire_paquet(os.path.join(dossier, "sud.bin"), tete, {r: dict(sorted(v.items(), key=lambda q: ordre(q[0]))) for r, v in parts.items()}))
+    print(ecrire_paquet(os.path.join(dossier, etendue.ZONE + ".bin"), tete, {r: dict(sorted(v.items(), key=lambda q: ordre(q[0]))) for r, v in parts.items()}))
     # Le sol solide : les triangles du terrain, par dalles de 960 m.
     f = np.empty((len(T.tri), 3, 3), np.float32)
     f[:, :, 0], f[:, :, 2] = T.coins[:, :3, 0], T.coins[:, :3, 1]
     f[:, :, 1] = T.h[T.tri[:, 1::2], T.tri[:, 0::2]]
+    if etendue.ZONE != "sud":
+        f = f[shapely.dwithin(region, T.formes, 160.0)]                # personne ne va plus loin
     dalle = np.floor((f[:, :, [0, 2]].mean(1) - (T.x0, T.z0)) / 960).astype(int)
     solide = {}
     for d in np.unique(dalle, axis=0):
         solide["%d_%d" % tuple(d)] = f[(dalle == d).all(1)].tobytes()
     tete = {"version": 1, "source": "Relief : IGN, RGE ALTI (Licence Ouverte 2.0), via Mapterhorn", "x0": T.x0, "z0": T.z0, "pas": T.pas,
             "colonnes": T.h.shape[1], "rangs": T.h.shape[0], "zero": 15.5}
-    print(ecrire_paquet(os.path.join(dossier, "relief.bin"), tete, {"grille": {"": T.h.astype(np.float32).tobytes()}, "solide": solide, "centre": {"": struct.pack("<I", sum(v[0] for v in paves.values())) + b"".join(v[1] for _, v in sorted(paves.items()))}}))
+    pave = struct.pack("<I", sum(v[0] for v in paves.values())) + b"".join(v[1] for _, v in sorted(paves.items()))
+    print(ecrire_paquet(os.path.join(dossier, "relief.bin"), tete, {"grille": {"": T.h.astype(np.float32).tobytes()}, "solide": solide, "centre": {"": pave}}))
     dire("fini", {f: round(os.path.getsize(os.path.join(dossier, f)) / 1e6, 2) for f in os.listdir(dossier)})
 
 

@@ -83,7 +83,8 @@ var donnees := {}
 var dialogue: Dialogue
 var epreuve: Epreuve
 var survie: Survie
-var domaine: Domaine
+var domaine: Domaine              # le tour du sud
+var couchant: Domaine             # le tour de l'ouest
 var sommets: Sommets
 var guide: Guide
 var rumeur: Rumeur
@@ -199,7 +200,11 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	domaine = Domaine.new()
 	domaine.name = "Domaine"
 	add_child(domaine)
-	domaine.preparer(self, joueur)
+	domaine.preparer(self, joueur, "domaine")
+	couchant = Domaine.new()
+	couchant.name = "Couchant"
+	add_child(couchant)
+	couchant.preparer(self, joueur, "couchant")
 	sommets = Sommets.new()
 	sommets.name = "Sommets"
 	add_child(sommets)
@@ -2058,7 +2063,7 @@ func _tenir_la_chronique(delta: float) -> void:
 
 ## Ce que la chronique ne compte pas elle-même.
 func etat_du_regne() -> Dictionary:
-	var e := {"delits": survie.larcin.delits, "sommets": sommets.combien(), "curiosites": vus.size(), "domaine": domaine.combien(), "sceaux": sceaux().size(),
+	var e := {"delits": survie.larcin.delits, "sommets": sommets.combien(), "curiosites": vus.size(), "domaine": domaine.combien() + couchant.combien(), "sceaux": sceaux().size(),
 		"riche": survie.argent / 10000.0, "fauche": 1.0 if survie.argent < 100 and Chronique.valeur("duree") > 900.0 else 0.0}
 	if tresors.metres > 0.0:
 		e["a_pied"] = tresors.metres

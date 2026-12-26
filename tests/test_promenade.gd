@@ -204,6 +204,7 @@ func _textes() -> void:
 			var ici := _au_sol(e["ou"][0], e["ou"][1])
 			var bord := Chemin.a_cote_d_une_rue(ici) - float(e["rayon"])
 			_verifier(bord < 12.0, "%s/%s commence à %.0f m d'une rue" % [id, e["id"], bord])
+			_verifier(_sur_la_carte(ici), "%s/%s est hors de la carte" % [id, e["id"]])
 			_verifier(e["reponses"].size() == 3 and e["reponses"][0].size() == 1 and e["indices"].size() == 2, "%s/%s est mal écrite" % [id, e["id"]])
 			if k > 0:
 				var avant := _au_sol(c["etapes"][k - 1]["ou"][0], c["etapes"][k - 1]["ou"][1])
@@ -214,8 +215,10 @@ func _textes() -> void:
 		_verifier(absf(metres - float(c["metres"])) < 60.0 + metres * 0.12, "%s : %.0f m à pied, %.0f annoncés" % [id, metres, c["metres"]])
 		_verifier(not Trouvailles.fiche(c["objet"]).is_empty() and int(Trouvailles.fiche(c["objet"])["rare"]) == 0, "%s : la récompense est à la rue" % id)
 	for e: Dictionary in tr.textes["petits"]:
-		var bord := Chemin.a_cote_d_une_rue(_au_sol(e["ou"][0], e["ou"][1])) - float(e["rayon"])
-		_verifier(bord < 90.0, "%s commence à %.0f m de toute rue" % [e["nom"], bord])
+		var ici := _au_sol(e["ou"][0], e["ou"][1])
+		var bord := Chemin.a_cote_d_une_rue(ici) - float(e["rayon"])
+		_verifier(bord < 12.0, "%s commence à %.0f m de toute rue" % [e["nom"], bord])
+		_verifier(_sur_la_carte(ici), "%s est hors de la carte" % e["nom"])
 	# Les petits trésors : trois par jour, différents, les mêmes pour tous, et pas toujours les mêmes.
 	var vus := {}
 	for j in 60:
@@ -225,6 +228,12 @@ func _textes() -> void:
 		for k: int in l:
 			vus[k] = true
 	_verifier(vus.size() == tr.textes["petits"].size(), "des petits trésors ne sortent jamais (%d sur %d)" % [vus.size(), tr.textes["petits"].size()])
+
+
+## Là où le roi peut aller : le centre, ou un quartier du sud ou de l'ouest.
+func _sur_la_carte(p: Vector3) -> bool:
+	var secteurs: Node = t.principal.secteurs
+	return secteurs.CENTRE.has_point(Vector2(p.x, p.z)) or secteurs.couvre(p)
 
 
 ## [qui, texte] de tout ce qui se dit.

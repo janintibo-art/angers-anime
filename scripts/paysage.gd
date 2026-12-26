@@ -7,6 +7,8 @@ extends Node
 const Paquet := preload("res://scripts/paquet.gd")
 const Relief := preload("res://scripts/relief.gd")
 const Reseau := preload("res://scripts/reseau.gd")
+const Barbotage := preload("res://scripts/barbotage.gd")
+const Demeures := preload("res://scripts/demeures.gd")
 const CARTE := "res://donnees/paysage.bin"
 enum {ROUTE, FEUILLES, EAU, MONDE, MURS, CHAMPS}
 const RIEN := -60.0
@@ -17,7 +19,8 @@ const FONDS := {"ambiance_ville": -8.0, "ville/lit_rue": 1.0, "ville/lit_feuille
 const SALLES := {"ville/salle_pierre": -5.0, "ville/salle_boutique": -6.0, "ville/salle_maison": -6.0, "ville/salle_squat": -3.0, "ambiance_salle": -8.0, "ambiance_dessous": -3.0, "ambiance_fonds": -3.0}
 const CHATEAU := ["logis", "chapelle", "apocalypse", "ronde", "cathedrale", "collegiale", "toussaint", "trinite", "ronceray", "tour_aubin", "pince",
 	"aubin_pdc", "chateau_pdc", "maurille", "erigne", "venant",
-	"eveche", "museum", "esviere", "madeleine", "leonard", "gemmes"]
+	"eveche", "museum", "esviere", "madeleine", "leonard", "gemmes",
+	"belligan", "baumette", "chanze"]
 ## Pendant un air, les fonds se font plus petits.
 const SOUS_LA_MUSIQUE := -3.0
 ## Combien de bruits isolés à la fois, et le temps qu'on laisse entre deux.
@@ -355,6 +358,10 @@ func sol(dedans: String, planchers: Array) -> String:
 		return "bois" if dedans == "theatre" or dedans.begins_with("commerce") or dedans.begins_with("chez_") or dedans in planchers else "pierre"
 	var p := joueur.global_position
 	var j := joueur as CharacterBody3D
+	if Barbotage.dans_l_eau(p):
+		return "eau"
+	if altitude < 0.6 and Demeures.sur_les_planches(p):
+		return "bois"
 	if altitude > 3.0:
 		# Un pan de toit, c'est de l'ardoise ; un pont, un quai, une terrasse, c'est du dur.
 		return "ardoise" if j and j.is_on_floor() and j.get_floor_normal().y < 0.985 else ("mouille" if bool(principal.get("pluie")) else "pierre")

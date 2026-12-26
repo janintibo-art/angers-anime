@@ -326,6 +326,39 @@ static func rues_autour(p: Vector2, r0: float, r1: float) -> PackedInt32Array:
 	return res
 
 
+## À la campagne, une route passe devant la porte et son milieu est à cinq cents mètres. Les points des rues qui se trouvent
+## entre r0 et r1 mètres d'ici, tous les trente mètres : [rue, mètres depuis son milieu, place]. La rue est numérotée dans le
+## sens où l'on s'éloigne de ce milieu.
+static func points_autour(p: Vector2, r0: float, r1: float) -> Array:
+	_ranger_les_rues()
+	var res := []
+	var vues := {}
+	var rues: Array = donnees()["rues"]
+	var a := _case(p.x - r1, p.y - r1)
+	var b := _case(p.x + r1, p.y + r1)
+	for x in range(a.x, b.x + 1):
+		for z in range(a.y, b.y + 1):
+			for k in _cases.get(Vector2i(x, z), PackedInt32Array()):
+				if vues.has(k) or float(rues[k][5]) > 8.0:
+					continue
+				vues[k] = true
+				var pts := points_de(k + 1)
+				var demi := longueur_de(k + 1) * 0.5
+				var fait := 0.0
+				for i in range(1, pts.size()):
+					var pas := pts[i - 1].distance_to(pts[i])
+					var parts := ceili(pas / 30.0)
+					for n in parts:
+						var u := (n + 0.5) / parts
+						var la := pts[i - 1].lerp(pts[i], u)
+						var sens := 1 if fait + pas * u >= demi else -1
+						var d := p.distance_squared_to(la)
+						if d > r0 * r0 and d < r1 * r1 and int(rues[k][2]) * sens >= 0:
+							res.append([(k + 1) * sens, absf(fait + pas * u - demi), la])
+					fait += pas
+	return res
+
+
 ## Balade au hasard des carrefours, à partir d'une rue : les grands axes attirent davantage.
 static func promenade(depart: int, metres: float, alea: RandomNumberGenerator) -> PackedInt32Array:
 	var g := graphe()

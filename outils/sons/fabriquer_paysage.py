@@ -15,8 +15,14 @@ import zstandard
 from scipy.ndimage import distance_transform_edt, gaussian_filter
 from scipy.signal import fftconvolve
 
+ICI = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.join(ICI, "..", "relief"), os.path.join(ICI, "..")]
+import etendue  # noqa: E402
+import plat  # noqa: E402
+
 PAS = 20.0
-X0, Z0, NX, NZ = -1600.0, -800.0, 241, 481
+X0, Z0 = etendue.TERRAIN_ENTIER[:2]                  # la même étendue que le relief et les rives
+NX, NZ = (int(n * 5.0 / PAS) + 1 for n in etendue.TERRAIN_ENTIER[2:])
 PISTES = ["route", "feuilles", "eau", "monde", "murs", "champs"]
 
 
@@ -51,8 +57,8 @@ def aire(anneau):
 
 def main(dossier):
     centre = json.load(open(os.path.join(dossier, "angers_centre.json")))
-    table, octets = paquet(os.path.join(dossier, "sud.bin"))
-    quartiers = [json.loads(octets("carres", c)) for c in table["carres"]]
+    carres = plat.Sud(os.path.join(dossier, "sud.bin") + "," + os.path.join(dossier, "ouest.bin"))
+    quartiers = [carres.lire("carres", c) for c in carres.table["carres"]]
     tout = [centre] + quartiers
 
     # La circulation : chaque bout de rue compte selon sa taille ; le bruit s'en va comme le carré de la distance.
@@ -128,7 +134,8 @@ def main(dossier):
         f_.write(struct.pack("<I", len(tete)) + tete + z)
     print("paysage.bin : %d Ko" % (len(z) // 1024))
     for nom, (x, z_) in {"Ralliement": (315, -75), "Chateau": (-280, 68), "Maine": (-400, -163), "Jardin du Mail": (560, -120), "Doutre": (-420, -540),
-                         "La Roseraie": (150, 2905), "Loire": (2438, 5474), "Erigne": (1633, 7808), "Roche de Murs": (781, 7413), "Boulevard Foch": (450, 218)}.items():
+                         "La Roseraie": (150, 2905), "Loire": (2438, 5474), "Erigne": (1633, 7808), "Roche de Murs": (781, 7413), "Boulevard Foch": (450, 218),
+                         "Baumette": (-2371, 2185), "Lac de Maine": (-2690, 1060), "Parc Balzac": (-1290, 215), "Belligan": (-2468, 3511)}.items():
         i, j = int(round((x - X0) / PAS)), int(round((z_ - Z0) / PAS))
         print("  %-15s" % nom, " ".join("%s %.2f" % (n, pistes[n][j, i]) for n in PISTES))
     return pistes

@@ -5,6 +5,7 @@ extends Node3D
 const DONNEES := "res://donnees/angers_centre.json"
 const Constructeur := preload("res://scripts/constructeur_ville.gd")
 const Joueur := preload("res://scripts/joueur.gd")
+const Barbotage := preload("res://scripts/barbotage.gd")
 const Casque := preload("res://scripts/casque.gd")
 const Tactile := preload("res://scripts/commandes_tactiles.gd")
 const Qualite := preload("res://scripts/qualite.gd")
@@ -206,6 +207,7 @@ func _ready() -> void:
 		lampes.joueur = get_node("Joueur")
 	averse.joueur = get_node("Joueur")
 	vie.joueur = get_node("Joueur")
+	get_node("Joueur").add_child(Barbotage.new(get_node("Joueur")))
 	acteurs = Acteurs.new()
 	acteurs.name = "Acteurs"
 	add_child(acteurs)
@@ -599,9 +601,9 @@ func _quartier_retire(case: Vector2i, _d: Dictionary) -> void:
 		histoire.oublier_quartier(case)
 
 
-## Vrai dans les quartiers du sud, bâtis à mesure (scripts/secteurs.gd).
+## Vrai dans les quartiers du sud et de l'ouest, bâtis à mesure (scripts/secteurs.gd).
 func dans_le_sud(p: Vector3) -> bool:
-	return Relief.dehors(p) and (secteurs.table["carres"] as Dictionary).has("%d_%d" % [secteurs.case_de(p).x, secteurs.case_de(p).y]) if secteurs and not secteurs.table.is_empty() else false
+	return secteurs != null and Relief.dehors(p) and secteurs.couvre(p)
 
 
 func _batir_un_lieu(p: Vector3) -> bool:

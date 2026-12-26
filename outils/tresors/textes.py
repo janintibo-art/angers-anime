@@ -371,10 +371,10 @@ CHASSES = [
 # Trois par jour, au hasard, à portée de jambes. Des lieux publics où l'on a une bonne raison d'aller de toute façon.
 PETITS = [
     ["La tour Saint-Aubin", 177, 174, 20], ["La statue Matin ou Mélancolie", 128, -97, 16], ["Les jeux d'eau du port Ligny", -117, -161, 22],
-    ["La Rose des sables", 373, -693, 16], ["Le parc du Haras", 262, 578, 30], ["Le square Jean-de-l'Estoile", -425, -477, 18],
+    ["Le parc Balzac", -1345, 170, 25], ["Le parc du Haras", 262, 578, 30], ["Le square Jean-de-l'Estoile", -425, -477, 18],
     ["Le square de la Petite-Fontaine", -529, -501, 18], ["La place des Justices", 2241, 1941, 25],
     ["Le jardin de la Roseraie", 177, 2264, 25], ["Le parc Claude-Debussy", 2481, 5648, 30], ["L'espace Saint-Maurille", 2249, 6131, 25],
-    ["L'église Saint-Maurille", 2365, 6073, 28], ["Le centre Jean-Carmet", 1131, 7596, 28],
+    ["L'église Saint-Maurille", 2365, 6073, 28], ["Le centre Jean-Carmet", 1131, 7596, 28], ["La plage du lac de Maine", -2835, 1298, 25],
 ]
 
 # --- La Serrure --------------------------------------------------------------------------------------------------------

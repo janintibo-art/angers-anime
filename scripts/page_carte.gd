@@ -25,7 +25,8 @@ const ENSEIGNES := {"boulangere": "croissant_beurre", "libraire": "livre", "cafe
 const SALLES := {"logis": "trone", "chapelle": "cathedrale", "apocalypse": "peste", "ronde": "chateau", "cathedrale": "cathedrale", "theatre": "theatre", "commerce_guet": "guet",
 	"collegiale": "collegiale", "toussaint": "toussaint", "trinite": "trinite", "ronceray": "ronceray", "tour_aubin": "tour_aubin", "pince": "pince",
 	"aubin_pdc": "aubin_pdc", "chateau_pdc": "chateau_pdc", "maurille": "maurille", "erigne": "erigne", "venant": "venant",
-	"eveche": "eveche", "museum": "museum", "esviere": "esviere", "madeleine": "madeleine", "leonard": "leonard", "gemmes": "gemmes"}
+	"eveche": "eveche", "museum": "museum", "esviere": "esviere", "madeleine": "madeleine", "leonard": "leonard", "gemmes": "gemmes",
+	"belligan": "belligan", "baumette": "baumette", "chanze": "chanze"}
 const MOYENS := {"pied": ["fleche", "À pied"], "tram": ["tram", "Tram"], "bus": ["bus", "Bus"], "taxi": ["taxi", "Taxi"], "dessous": ["echelle", "Par en dessous"]}
 const TROP := 14                 # au-delà, une liste ne se lit plus
 
@@ -235,11 +236,17 @@ func _visites() -> Array[Dictionary]:
 
 func _domaine() -> Array[Dictionary]:
 	var l: Array[Dictionary] = []
-	for nom in histoire.domaine.lieux:
-		var vu: bool = histoire.domaine.vu(nom)
-		l.append({"sorte": "domaine", "place": histoire.domaine.lieux[nom], "nom": nom, "texture": Apparence.objet("chateau" if String(nom).begins_with("Château") else "banniere"), "cote": 46.0, "ecrit": true, "ecrit_sous": 5200.0,
-			"teinte": Color.WHITE if vu else Color(0.62, 0.62, 0.70, 0.85), "fait": vu})
+	for tour: Node in [histoire.domaine, histoire.couchant]:
+		for nom in tour.lieux:
+			l.append(_lieu_du_tour(tour, nom))
 	return l
+
+
+## Un lieu du tour du domaine (au sud) ou du tour du couchant (à l'ouest).
+func _lieu_du_tour(tour: Node, nom: String) -> Dictionary:
+	var vu: bool = tour.vu(nom)
+	return {"sorte": "domaine", "tour": tour.rubrique, "place": tour.lieux[nom], "nom": nom, "texture": Apparence.objet("chateau" if nom.begins_with("Château") else "banniere"), "cote": 46.0, "ecrit": true, "ecrit_sous": 5200.0,
+			"teinte": Color.WHITE if vu else Color(0.62, 0.62, 0.70, 0.85), "fait": vu}
 
 
 func _sommets() -> Array[Dictionary]:
@@ -520,9 +527,9 @@ func _basculer(cle: String) -> void:
 		_descendre()
 		if filtres[cle] and cle == "dessous" and carte.champ > 2200.0:
 			carte.viser(Vector2(-110.0, 60.0), 1500.0)
-	# Le domaine s'étend loin au sud : autant le voir.
+	# Le domaine s'étend loin au sud et à l'ouest : autant le voir.
 	if filtres[cle] and cle == "domaine" and carte.champ < 5000.0:
-		carte.viser(Vector2(500, 4000), 9500.0)
+		carte.viser(Vector2(-200, 4000), 9500.0)
 
 
 func _montrer_les_filtres() -> void:
@@ -612,7 +619,7 @@ func _sorte(r: Dictionary) -> String:
 		"quete": return String(histoire._quete(histoire.quete_active()).get("titre", ""))
 		"marchand": return "%s, qui vend et qui achète" % String(histoire.donnees["pnj"][r["id"]]["nom"]).get_slice(",", 0)
 		"visite": return "On peut entrer"
-		"domaine": return "Le tour du domaine : %s" % ("déjà vu" if r["fait"] else "à découvrir")
+		"domaine": return "Le tour du %s : %s" % [r["tour"], "déjà vu" if r["fait"] else "à découvrir"]
 		"sommet": return "Les toits du royaume : %s" % ("déjà gravi" if r["fait"] else "à gravir")
 		"tram": return "Arrêt de tram"
 		"bus": return "Arrêt de bus"

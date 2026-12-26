@@ -43,7 +43,7 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud, escalade, livre, habitants, chevaux, monuments, soirées, squats, dessous, ardoisières, casque, promenade, sons =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, ouest, escalade, livre, habitants, chevaux, monuments, soirées, squats, dessous, ardoisières, casque, promenade, sons =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
 # raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
 # Il arrive aussi que Godot tombe tout seul (« signal 11 ») : son moteur sonore relit parfois un réglage déjà jeté, quand les
@@ -56,6 +56,8 @@ ESSAIS=(
   "murs_du_sud_1 --sud-seul --parties=murs --part=1/2 --qualite=basse"
   "arrets --transports-seuls --parties=arrets --qualite=moyenne"
   "sud --sud-seul --parties=quartiers,bords,bus,tram,domaine --qualite=moyenne"
+  "ouest --ouest-seul --parties=coutures,bords,murs,plages,pont --qualite=basse"
+  "couchant --ouest-seul --parties=couchant,taxi,vie --qualite=moyenne"
   "telephone --tactile-seul --qualite=moyenne"
   "escalade --escalade-seule --parties=sol,obstacles,coins,falaises,chute,souffle,interdits --qualite=basse"
   "toits_0 --escalade-seule --parties=facades,sommets --part=0/2 --nombre=60 --qualite=moyenne"

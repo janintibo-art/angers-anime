@@ -2,6 +2,9 @@
 
 Utilisation : python3 outils/transports/etendre_reseau.py dossier_brut reseau_du_centre.json donnees/reseau.json
 Le dossier brut vient de `telecharger_overture.py dossier sud` ; le premier reseau.json, de fabriquer_reseau.py.
+ANGERS_ZONE=ouest (v56) : part du réseau du sud et n'y ajoute que des rues et des stations de taxi. Le premier paramètre est
+alors une liste, dossier_brut_ouest,dossier_brut_du_centre : la voie des berges, qui ne menait nulle part tant que la carte
+s'arrêtait là, rejoint le réseau jusque sous le château.
 
 Les rues du centre gardent leur numéro et leur place : celles du sud s'ajoutent derrière, et se
 branchent sur les carrefours existants. Viennent ensuite outils/fabriquer_sud.py, exporter_trajets.gd,
@@ -13,18 +16,22 @@ import math
 import os
 import sys
 
+from shapely import wkt as swkt
 from shapely.geometry import LineString, Point, box
 from shapely.ops import substring, unary_union
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import construire_ville as cv  # noqa: E402
+import etendue  # noqa: E402
 import fabriquer_sud as fs  # noqa: E402
 import fabriquer_reseau as fr  # noqa: E402
 
 r2 = cv.r2
 MARGE = 6.0
-TERRAIN = unary_union([box(*fr.ZONE.bounds), fs.REGION.buffer(0.01)]).buffer(-MARGE, join_style="mitre")
-CENTRE = box(fr.ZONE.bounds[0] + MARGE, fr.ZONE.bounds[1] + MARGE, fr.ZONE.bounds[2] - MARGE, fr.ZONE.bounds[3] - MARGE)
+ENTRE = 0.02                 # le centre et ses voisins se touchent à un cheveu près
+TERRAIN = unary_union([box(*fr.ZONE.bounds).buffer(ENTRE, join_style="mitre"), fs.REGION.buffer(0.01), fs.FAITS.buffer(0.01)]).buffer(-MARGE, join_style="mitre")
+# Ce que le réseau connaît déjà : le centre, et le sud quand on ajoute l'ouest.
+CONNU = unary_union([box(*fr.ZONE.bounds), fs.FAITS.buffer(0.01)]).buffer(-MARGE, join_style="mitre")
 FAUBOURG = dict(fr.VITESSES, trunk=16.0, primary=14.0, secondary=13.5, tertiary=12.0)
 
 # La ligne 1480, de la gare à la Roche de Mûrs et retour : vrais arrêts, à quelques mètres près.
@@ -46,11 +53,17 @@ STATIONS = [
     ("roseraie", "La Roseraie", 130, 2935), ("madeleine", "la Madeleine", 1480, 1215), ("ponts_de_ce", "le château des Ponts-de-Cé", 2262, 4965),
     ("erigne", "Érigné", 1960, 7665), ("roche", "la Roche de Mûrs", 905, 7640),
 ]
+STATIONS_DE_L_OUEST = [
+    ("balzac", "le parc Balzac", -1010, 45), ("lac", "le lac de Maine", -2830, 1255), ("baumette", "la Baumette", -2330, 2215), ("belligan", "le manoir de Belligan", -2330, 3560),
+]
 
 
-def lire_rues(dossier, positions):
-    """Les rues que le centre n'a pas encore : [a, b, classe, sens, nom, ligne], et les nouveaux carrefours."""
+def lire_rues(anciennes, positions):
+    """Les rues que le réseau n'a pas encore : [a, b, classe, sens, nom, ligne], et les nouveaux carrefours."""
     connus = {(round(x, 1), round(z, 1)): i for i, (x, z) in enumerate(positions)}
+    deja = {}
+    for r in anciennes:
+        deja.setdefault((min(r["a"], r["b"]), max(r["a"], r["b"])), []).append(r["ligne"].length)
     noeuds, rues = {}, []
 
     def noeud(cle, xy):
@@ -84,11 +97,17 @@ def lire_rues(dossier, positions):
             if b - a < 1e-9:
                 continue
             bout = substring(ligne, a * ligne.length, b * ligne.length)
-            if bout.geom_type != "LineString" or bout.length < 0.05 or not TERRAIN.contains(bout) or CENTRE.contains(bout):
+            if bout.geom_type != "LineString" or bout.length < 0.05 or not TERRAIN.contains(bout):
+                continue
+            vieux = CONNU.contains(bout)
+            if vieux and (etendue.ZONE == "sud" or r["class"] != "trunk"):
                 continue
             bout = bout.simplify(0.15)
             sens = 0 if not interdits else (1 if "backward" in interdits else -1)
-            rues.append({"a": noeud(ia, bout.coords[0]), "b": noeud(ib, bout.coords[-1]), "classe": r["class"], "sens": sens,
+            na, nb = noeud(ia, bout.coords[0]), noeud(ib, bout.coords[-1])
+            if vieux and any(abs(l - bout.length) < 1.0 for l in deja.get((min(na, nb), max(na, nb)), [])):
+                continue
+            rues.append({"a": na, "b": nb, "classe": r["class"], "sens": sens,
                          "largeur": cv.LARGEURS[r["class"]], "nom": r["nom"], "ligne": bout})
     return rues
 
@@ -173,17 +192,24 @@ def degager(rues):
 
 
 def main():
-    dossier, avant, sortie = sys.argv[1:4]
-    fs.D = {k: fs.Couche(v) for k, v in fs.charger(dossier).items()}
+    dossiers, avant, sortie = sys.argv[1].split(","), sys.argv[2], sys.argv[3]
+    brut = fs.charger(dossiers[0])
+    lus = {o["id"] for o in brut["segments"]}
+    for autre in dossiers[1:]:
+        for o in cv.lire(autre, "segments"):
+            if o["id"] not in lus:
+                o["g"], o["nom"] = cv.vers_local(swkt.loads(o.pop("wkt"))), cv.nom_de(o)
+                brut["segments"].append(o)
+    fs.D = {k: fs.Couche(v) for k, v in brut.items()}
     with open(avant) as f:
         reseau = json.load(f)
     plat = reseau["noeuds"]
     positions = list(zip(plat[0::2], plat[1::2]))
     au_centre = len(positions)
-    nouvelles = lire_rues(dossier, positions)
     anciennes = [{"a": r[0], "b": r[1], "sens": r[2], "largeur": r[3], "ligne": LineString(list(zip(r[9::2], r[10::2]))), "fiche": r,
                   "classe": {13.0: "trunk", 12.5: "secondary", 11.0: "tertiary", 8.5: "residential"}.get(r[4], "living_street" if r[5] < 8 else "parvis")}
                  for r in reseau["rues"]]
+    nouvelles = lire_rues(anciennes, positions)
     toutes = anciennes + nouvelles
     utiles = fr.composante(fr.voisins(toutes), anciennes[0]["a"])
     if any(r["a"] not in utiles or r["b"] not in utiles for r in anciennes):
@@ -208,6 +234,15 @@ def main():
             noms.append(r["nom"])
         r["fiche"] = [r["a"], r["b"], r["sens"], r["largeur"], FAUBOURG[r["classe"]], r["cout"], connus[r["nom"]]] + r["libre"] \
             + [r2(c) for p in r["ligne"].coords for c in p]
+    if etendue.ZONE != "sud":
+        reseau["noeuds"], reseau["rues"] = [c for p in places for c in p], [r["fiche"] for r in rues]
+        fr.STATIONS = STATIONS_DE_L_OUEST
+        neuves = fr.stations(rues)
+        reseau["taxis"] = [t for t in reseau["taxis"] if t[0] not in {s[0] for s in neuves}] + neuves
+        with open(sortie, "w") as f:
+            json.dump(reseau, f, ensure_ascii=False, separators=(",", ":"))
+        print("rues", len(rues), "dont neuves", len(nouvelles), "; carrefours", len(places), "; taxis", neuves)
+        return
     boucle, places_arrets, poses = boucle_du_bus(rues, fr.voisins(rues))
     reseau["bus_sud"] = {"ligne": LIGNE, "terminus": [a[0] for a in ARRETS_BUS].index(TERMINUS), "bouts": ["Mûrs-Érigné", "Les Gares"], "boucle": [(k + 1) * s for k, s in boucle],
                          "arrets": [[a[0], poses[n][0], poses[n][1], places_arrets[n], poses[n][2]] for n, a in enumerate(ARRETS_BUS)]}

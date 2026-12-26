@@ -336,7 +336,7 @@ func _manege() -> void:
 	t._verifier(restes == 0, "%d buissons ou arbres de la carte sont restés dans le manège" % restes)
 	var paquet := Paquet.new()
 	var case: Vector2i = secteurs.case_de(_en_3d(e.centre))
-	var brut: Dictionary = paquet.json("carres", "%d_%d" % [case.x, case.y]) if paquet.ouvrir(secteurs.FICHIER) else {}
+	var brut: Dictionary = paquet.json("carres", "%d_%d" % [case.x, case.y]) if paquet.ouvrir(secteurs.FICHIERS[0]) else {}
 	var avant := 0
 	for cle in ["vegetation", "arbres"]:
 		avant += (brut.get(cle, []) as Array).size() - Emprises.degager(brut.get(cle, []), contours).size()

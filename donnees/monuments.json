@@ -1,5 +1,5 @@
 {
-  "_": "Les dix-sept monuments que l'on visite (scripts/visites.gd) : ce que dit le roi en y entrant. « premiere » : à sa première visite ; « retour » : ce qui lui revient ensuite, une fois sur deux, jamais deux fois la même. Les salles sont bâties par outils/blender/monuments.py, monuments_sud.py, monuments_palais.py et monuments_faubourgs.py, d'après les plans et les dossiers de l'Inventaire du patrimoine et le relevé de l'IGN (outils/monuments/SOURCES.md). Les faits sont vrais, les objets exposés sont inventés.",
+  "_": "Les vingt monuments que l'on visite (scripts/visites.gd) : ce que dit le roi en y entrant. « premiere » : à sa première visite ; « retour » : ce qui lui revient ensuite, une fois sur deux, jamais deux fois la même. Les salles sont bâties par outils/blender/monuments.py, monuments_sud.py, monuments_palais.py, monuments_faubourgs.py, maisons_du_roi.py, baumette.py et chanze.py, d'après les plans et les dossiers de l'Inventaire du patrimoine et le relevé de l'IGN (outils/monuments/SOURCES.md). Les faits sont vrais, les objets exposés sont inventés.",
   "dits": {
     "collegiale": {
       "premiere": "René : « Saint-Martin ! Le lambris du transept porte les armes de ma mère. Chez nous, même les plafonds sont de la famille. »",
@@ -137,6 +137,30 @@
         "René : « L'échelle des crues monte jusqu'aux vitraux. Les gens d'ici sont prudents. Ou marins. »"
       ]
     },
-    "tout_vu": "Dix-sept monuments sur dix-sept : vous connaissez le pays mieux que son office de tourisme.\nRené : « J'ai tout vu. Tout tient encore debout, ou presque. Je suis content de mes Angevins. »"
+    "belligan": {
+      "premiere": "René : « Belligan, chez mon gendre ! Son père m'a battu à la guerre. J'ai fini en prison, et lui, il a fini dans la famille. »",
+      "retour": [
+        "René : « Le trône en bout de table, parfait. Le tabouret du gendre, en revanche, je le trouve un peu haut. »",
+        "René : « Cher René, ça va ? Eh bien voilà. Ce n'était pas si difficile. »",
+        "René : « Mon petit-fils s'appelle René, lui aussi. Un enfant brillant. On voit tout de suite de quel côté ça vient. »"
+      ]
+    },
+    "baumette": {
+      "premiere": "René : « La Baumette ! La Provence me manquait. Alors j'ai fondé un couvent, sur un rocher, au bord de la Maine. Il y pleut davantage. »",
+      "retour": [
+        "René : « Les Cordeliers font vœu de pauvreté. C'est moi qui ai payé la vue. »",
+        "René : « On raconte que Rabelais fut novice ici. Personne ne l'a prouvé, mais la cuillère est à sa taille. »",
+        "René : « Madeleine pleurait dans une grotte. Ici, c'est la grotte qui pleure. Il faudrait revoir le joint. »"
+      ]
+    },
+    "chanze": {
+      "premiere": "René : « Chanzé ! Ma petite maison au bord de l'eau : une chambre, un cabinet, un pressoir. Quand on a le pressoir, on a l'essentiel. »",
+      "retour": [
+        "René : « Ce vin-là, je l'envoyais jusqu'en Provence. Il voyageait mieux que moi. »",
+        "René : « Le pressoir, c'est Isabelle qui l'a commandé. Moi, j'aurais pris un tableau. »",
+        "René : « Cuvée du Lendemain… Je ne me souviens pas de l'avoir goûtée. C'est bon signe. »"
+      ]
+    },
+    "tout_vu": "Vingt monuments sur vingt : vous connaissez le pays mieux que son office de tourisme.\nRené : « J'ai tout vu. Tout tient encore debout, ou presque. Je suis content de mes Angevins. »"
   }
 }

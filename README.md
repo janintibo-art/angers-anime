@@ -10,7 +10,8 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
   et les bois viennent de l'IGN : plan BD TOPO, relevé laser LiDAR HD et photo aérienne (`outils/ign/`).
 - Zone : environ 1,6 km sur 1,5 km autour du château et de la cathédrale, avec la Doutre de l'autre
   côté de la Maine et le quartier de la gare ; puis, au sud, La Roseraie, la Madeleine, Les Ponts-de-Cé
-  et Mûrs-Érigné, dont les quartiers se bâtissent autour du roi.
+  et Mûrs-Érigné ; et à l'ouest, le parc Balzac, le lac de Maine, la Baumette et Belligan. Ces quartiers-là se bâtissent
+  autour du roi. Au lac, deux plages : il y entre jusqu'aux genoux. En aval, le vieux pont de fer du Petit Anjou.
 - Château d'Angers avec ses tours rayées schiste et tuffeau, cathédrale Saint-Maurice
   avec ses deux flèches, place du Ralliement, Grand Théâtre, tour Saint-Aubin.
 - Street View sert seulement de référence visuelle : aucune image n'est copiée.
@@ -32,7 +33,7 @@ Le jeu : « René, ça déraille ! », le roi René lâché dans la ville d'aujo
 - Le livre du roi (`scripts/menu_roi.gd`) a cinq signets, et le jeu s'arrête pendant qu'on le lit :
   - le sac : le roi en pied, qu'on tourne du doigt et qu'on habille (dix habits), et tout ce qu'il transporte ;
   - la carte : la ville entière peinte sur parchemin, d'Angers à Mûrs-Érigné. On cherche un lieu, une rue ou l'une des
-    2 968 boutiques, et on choisit d'y aller à pied, en tram, en bus ou en taxi ;
+    3 053 boutiques, et on choisit d'y aller à pied, en tram, en bus ou en taxi ;
   - les quêtes : les chapitres, les étapes, les collections, et l'avis de Pixel (`donnees/guide.json`) ;
   - les gens : les portraits de tous ceux qu'on a rencontrés, reliés par des fils, et ce qui se raconte en ville ;
   - le règne : la chronique, le surnom, les marque-pages, les réglages, le mode photo, l'écran-titre.
@@ -183,7 +184,16 @@ bâties sur le relevé de l'IGN, leur dedans est supposé (`outils/blender/monum
 - L'église Saint-Léonard : la nef, le dôme à huit pans, les chaînes des prisonniers libérés.
 - L'église de Sainte-Gemmes-sur-Loire : trois vaisseaux, le vieux chœur Plantagenêt, l'échelle des crues.
 
-Une salle à étages a ses dalles, ses rampes d'escalier et une carte de lumière par plancher (`rampes` et `etages` dans sa
+Trois maisons du roi René, à l'ouest, depuis la v56. Toutes trois existent, et sont privées : leurs murs, leurs toits et
+leurs façades suivent le relevé de l'IGN et les dossiers d'inventaire (`outils/monuments_ouest.py`, `scripts/demeures.gd`).
+
+- Le manoir de Belligan : trois niveaux reliés par un escalier à vis où l'on monte à pied, devenus le « Musée du Gendre
+  Idéal », en souvenir de celui du roi (`outils/blender/maisons_du_roi.py`).
+- L'église de la Baumette, par la galerie de son cloître : la nef sous sa voûte de bois, les stalles, et une grotte de
+  carton qui fuit (`outils/blender/baumette.py`).
+- Le cellier de Chanzé : le pressoir de la reine Isabelle, les barriques, la « Cuvée du Lendemain » (`outils/blender/chanze.py`).
+
+Une salle à étages a ses dalles, ses rampes d'escalier et une carte de lumière par plancher (`rampes`, `vis` et `etages` dans sa
 fiche). Les marches des chœurs, dans toutes les églises, sont des estrades aux bords en pente que le roi monte à pied
 (`_estrade`, dans `scripts/interieurs.gd`).
 
@@ -421,6 +431,10 @@ Ces outils font une ville à plat. `outils/relief/` la pose ensuite sur le terra
 altitudes, `fabriquer_terrain.py` en fait un sol praticable, `poser_ville.py` écrit `donnees/relief.bin`,
 `angers_centre.json` et `sud.bin`. Les données livrées dans `donnees/` sont déjà posées.
 
+La carte est faite de morceaux, décrits dans `outils/etendue.py` : le centre, le sud, et l'ouest depuis la v56. Un morceau
+se fabrique avec les mêmes outils, en disant lequel (`ANGERS_ZONE=ouest python3 outils/fabriquer_sud.py …`), et s'ajoute
+sans rien changer aux autres : `outils/relief/ouvrir_le_centre.py` et `coudre_les_sols.py` font le raccord.
+
 Entre les deux, `outils/ign/` remet les bâtiments, les arbres et les jardins au plus près du réel, et
 `outils/commerces/` y pose les boutiques et les terrasses. L'ordre des étapes est écrit en tête de chaque outil.
 
@@ -436,7 +450,7 @@ scenes/principal.tscn  scène de départ
 scripts/principal.gd   ciel, soleil, choix casque ou écran, commandes
 scripts/constructeur_ville.gd  fabrique la ville et ses collisions
 scripts/relief.gd      la hauteur du sol partout, le terrain solide et l'horizon (donnees/relief.bin)
-scripts/secteurs.gd    les quartiers du sud, bâtis autour du roi (donnees/sud.bin)
+scripts/secteurs.gd    les quartiers du sud et de l'ouest, bâtis autour du roi (donnees/sud.bin, ouest.bin)
 scripts/maillage.gd    outils de fabrication des formes (boîtes, boules, cylindres)
 scripts/mobilier.gd    mobilier urbain, cheminées, buissons, fleurs
 scripts/vie.gd         tram, voitures, passants, pigeons
@@ -458,7 +472,7 @@ scripts/options.gd     le menu « Réglages » ; scripts/photo.gd : le mode phot
 scripts/apparence.gd   l'habit de l'interface (parchemin, plaques, icônes) ; interface/theme.tres et ses images
 scripts/joueur.gd      le roi : marcher, sauter, caméra libre (PC, Android)
 scripts/escalade.gd    grimper, se hisser, franchir, tourner un coin, tomber ; le souffle
-scripts/sommets.gd     les dix sommets (textes dans donnees/histoire.json) ; scripts/domaine.gd : les lieux du sud
+scripts/sommets.gd     les dix sommets (textes dans donnees/histoire.json) ; scripts/domaine.gd : les deux tours à pied
 scripts/histoire.gd    quêtes, dialogues, touche E ; textes dans donnees/histoire.json
 scripts/cerveau.gd     la mémoire d'un habitant ; scripts/rumeur.gd : ce que la ville se raconte (donnees/causeries.json)
 scripts/causerie.gd    une conversation, composée au fil des réponses ; scripts/habitants.gd : qui l'on croise, et où
@@ -480,7 +494,7 @@ scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/personnage.gd  crée un personnage : modèle, gestes, visage, allures
 scripts/acteurs.gd     ce que font les personnages quand ils parlent ou qu'ils attendent ; qui regarde le roi
 scripts/interieurs.gd  les quarante-huit salles (salles/) ; scripts/spectacle.gd : le public du théâtre
-scripts/visites.gd     les dix-sept monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
+scripts/visites.gd     les vingt monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
 scripts/logis.gd       les invitations ; scripts/soiree.gd : une soirée ; scripts/services.gd, petit_jeu.gd : ce qu'on y fait
 scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ; chambre.gd, amenager.gd, curio.gd : dedans
 scripts/trouvailles.gd les objets laissés dans les rues ; scripts/portage.gd : le roi qui les porte ; textes dans donnees/squats.json
@@ -508,7 +522,7 @@ shaders/               toon et ses variantes, personnages, salles, véhicules, c
 salles/                les quarante-deux salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
 dessous/               galeries, regards et salles du dessous, avec leur lumière peinte, et leurs objets (outils/dessous)
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap et l'IGN)
-donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
+donnees/*.bin          relief, quartiers du sud et de l'ouest, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
 outils/                téléchargement et conversion des données, export
 outils/plan/           plan des piétons : à refaire si des murs changent
 outils/blender/        personnages, gestes, véhicules, salles, meubles et décors de quête, tous fabriqués par programme
@@ -517,7 +531,7 @@ outils/carte/          la carte peinte et le réseau des rues à pied ; à refai
 outils/gens/           les habitants : leurs textes, leurs soirées, le compilateur, la toile des portraits
 outils/squats/         les dix maisons, les quarante et un objets et les récompenses des chasses : textes, réglages, vignettes
 outils/tresors/        les énigmes, les questions et les lieux des chasses au trésor, et leurs sources
-outils/monuments/      les dix-sept monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
+outils/monuments/      les vingt monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
 outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
 outils/musique/        les airs : partitions, instruments, mélange ; outils/sons/ : les bruits, et la carte de ce qu'on entend
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
@@ -528,7 +542,7 @@ outils/eau/, arbres/, plaques/, enseignes/, ciel/   ce qui fabrique rives, arbre
 outils/ajouter_secteur.py  ajoute un quartier à la ville ; outils/transports/ : lignes et arrêts
 tests/                 tests automatiques : collisions (--murs-seuls, --interieurs-seuls), histoire
                        (--histoire-seule), délits (--delits-seuls), transports (--transports-seuls),
-                       téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul),
+                       téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul) et de l'ouest (--ouest-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
                        règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), pêche et boutiques des rues
                        (--peche-seule), chevaux de la caserne (--chevaux-seuls), soirées (--logis-seuls),

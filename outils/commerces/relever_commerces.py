@@ -19,8 +19,9 @@ import unicodedata
 ICI = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [ICI, os.path.join(ICI, "..")]
 import construire_ville as cv  # noqa: E402
+import etendue  # noqa: E402
 
-ZONE = (-0.5860, -0.5030, 47.3870, 47.4860)      # ouest, est, sud, nord
+ZONE = (-0.5860, -0.5030, 47.3870, 47.4860) if etendue.ZONE == "sud" else etendue.ICI["ign"]      # ouest, est, sud, nord
 VERSION = "2026-12-16.0"
 
 # Du classement d'Overture à celui du jeu ; un point d'interrogation : pas toujours une vitrine.

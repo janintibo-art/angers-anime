@@ -17,6 +17,7 @@ const RECUEILS := {
 	"tresors": ["Les chasses au trésor", "tresor", "Déterré"],
 	"peche": ["Le carnet de pêche", "canne", "Pris"],
 	"domaine": ["Le tour du domaine", "chateau", "Déjà vu"],
+	"couchant": ["Le tour du couchant", "baumette", "Déjà vu"],
 	"sommets": ["Les toits du royaume", "sommet", "Déjà gravi"],
 	"curiosites": ["Le bonjour aux choses", "curiosite", "Salué"],
 	"affaires": ["Les affaires de Griotte", "cerises", ""],
@@ -126,6 +127,7 @@ func _compte(cle: String) -> Array:
 		"tresors": return [histoire.tresors.coffres(), histoire.tresors.chasses.size()]
 		"peche": return [histoire.peche.especes(), (histoire.peche.textes["prises"] as Dictionary).size()]
 		"domaine": return [histoire.domaine.combien(), histoire.domaine.lieux.size()]
+		"couchant": return [histoire.couchant.combien(), histoire.couchant.lieux.size()]
 		"sommets": return [histoire.sommets.combien(), histoire.sommets.liste().size()]
 		"curiosites": return [_guide.donnees["devinettes"].keys().filter(func(k: String) -> bool: return histoire.vus.has(k)).size(), _guide.donnees["devinettes"].size()]
 	return [histoire.survie.trafic.livrees if histoire.survie.trafic.etat == "livraison" else 0, histoire.survie.trafic.BOUTEILLES]
@@ -299,8 +301,16 @@ func _ecrire_sceaux(dedans: VBoxContainer) -> void:
 
 
 func _ecrire_domaine(dedans: VBoxContainer) -> void:
-	var d: Dictionary = histoire.domaine.fiche
-	_lieux(dedans, "domaine", histoire.domaine.lieux, histoire.domaine.vu, String(d.get("indice", "")), int(d.get("prime", 0)))
+	_ecrire_un_tour(dedans, histoire.domaine)
+
+
+func _ecrire_couchant(dedans: VBoxContainer) -> void:
+	_ecrire_un_tour(dedans, histoire.couchant)
+
+
+func _ecrire_un_tour(dedans: VBoxContainer, tour: Node) -> void:
+	var d: Dictionary = tour.fiche
+	_lieux(dedans, "domaine", tour.lieux, tour.vu, String(d.get("indice", "")), int(d.get("prime", 0)))
 
 
 func _ecrire_sommets(dedans: VBoxContainer) -> void:

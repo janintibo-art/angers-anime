@@ -2,7 +2,8 @@
 
 Utilisation : python3 outils/ign/telecharger_images.py dossier_sortie [--zone=x0,z0,x1,z1]
 Écrit mnh.npy (hauteur au-dessus du sol, en centimètres) et ortho.npy (couleurs), un point tous les 50 cm, dans le
-repère du jeu : colonne = (x + 1500) / 0,5 et ligne = (z + 700) / 0,5. Compter 800 Mo et une dizaine de minutes.
+repère du jeu : pour le sud, colonne = (x + 1500) / 0,5 et ligne = (z + 700) / 0,5. Compter 800 Mo et une dizaine de minutes.
+`ANGERS_ZONE=ouest` : le même travail pour un autre morceau de la carte (voir etendue.py).
 `--zone` : seulement ce rectangle, en mètres du jeu, dans des tableaux déjà faits (pour en rafraîchir un coin).
 Dépendances : pip install numpy pillow shapely mapbox_earcut
 """
@@ -19,12 +20,13 @@ from PIL import Image
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import construire_ville as cv  # noqa: E402
+import etendue  # noqa: E402
 
 SERVICE = "https://data.geopf.fr/wms-r/wms"
 HAUTEURS = "IGNF_LIDAR-HD_MNH_ELEVATION.ELEVATIONGRIDCOVERAGE.WGS84G"
 PHOTO = "ORTHOIMAGERY.ORTHOPHOTOS"
 # La zone et la maille des tableaux, celles que lit outils/ign/releve.py.
-X0, Z0, X1, Z1, PAS = -1500.0, -700.0, 3100.0, 8600.0, 0.5
+(X0, Z0, X1, Z1), PAS = etendue.ICI["tableaux"], 0.5
 DALLE = 1000                                             # points de côté d'une image demandée
 
 
@@ -64,7 +66,7 @@ def telecharger(dossier, zone=None):
         x1, z1 = x0 + DALLE * PAS, z0 + DALLE * PAS
         if zone:
             return x1 > zone[0] and x0 < zone[2] and z1 > zone[1] and z0 < zone[3]
-        return z1 > 780 or (x1 > -860 and x0 < 860)      # au nord, la carte n'a que la largeur du centre
+        return etendue.ZONE != "sud" or z1 > 780 or (x1 > -860 and x0 < 860)      # au nord, la carte n'a que la largeur du centre
 
     dalles = [(i, j, s) for j in range(0, haut, DALLE) for i in range(0, large, DALLE) if utile(i, j) for s in (0, 1)]
 

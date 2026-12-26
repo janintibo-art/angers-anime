@@ -4,6 +4,10 @@ Utilisation : python3 outils/transports/equiper_sud.py trajets.json sud.bin cent
 Les trois données sortent de fabriquer_sud.py et de etendre_reseau.py, trajets.json de exporter_trajets.gd.
 Le dossier de sortie (donnees/) reçoit sud.bin, angers_centre.json et reseau.json. Rien n'est ajouté deux
 fois : l'outil part toujours de données neuves.
+
+L'ouest (v56) :  ANGERS_ZONE=ouest python3 outils/transports/equiper_sud.py trajets.json ouest.bin centre.json reseau.json sortie sud.bin
+n'équipe que ses carrés : la route des taxis dégagée, leurs stations. Le centre et le sud ne changent pas ; ce qui y gênerait
+un nouveau trajet est seulement signalé. La sortie reçoit ouest.bin et reseau.json.
 """
 import json
 import math
@@ -17,6 +21,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import etendue  # noqa: E402
 import fabriquer_reseau as fr  # noqa: E402
 import fabriquer_sud as fs  # noqa: E402
 import placer_stations as ps  # noqa: E402
@@ -75,7 +80,7 @@ class Paquet:
         tete = json.dumps(table, ensure_ascii=False, separators=(",", ":")).encode()
         with open(fichier, "wb") as f:
             f.write(struct.pack("<I", len(tete)) + tete + corps)
-        print("sud.bin :", len(self.changes), "carrés équipés,", round(os.path.getsize(fichier) / 1e6, 2), "Mo")
+        print(os.path.basename(fichier), ":", len(self.changes), "carrés équipés,", round(os.path.getsize(fichier) / 1e6, 2), "Mo")
 
 
 def balayages(trajets, rails):
@@ -201,6 +206,65 @@ def place_de_josiane(terrain, taxi, borne):
     sys.exit("Nulle part où poser Josiane près de " + str(taxi))
 
 
+def poser_les_stations(reseau, terrain, ranger):
+    """Les taxis garés, leur borne et leur chauffeuse, là où le réseau n'a encore que le nom d'une rue."""
+    for t in reseau["taxis"]:
+        if len(t) >= 6:
+            continue
+        r, ligne = ps.rue(reseau, t[2])
+        ici = ligne.interpolate(t[3])
+        gares, borne, ou = ps.poser_une_station(terrain(ici.x, ici.y), ligne, r[3] / 2, t[3], t[1])
+        ranger("borne_taxi", borne)
+        t[3:] = [ou, gares, borne, place_de_josiane(terrain(*borne[:2]), gares[0], borne)]
+
+
+def equiper_ouest():
+    fichier_trajets, fichier_ouest, fichier_centre, fichier_reseau, sortie, fichier_sud = sys.argv[1:7]
+    trajets, ville, reseau = (json.load(open(f)) for f in (fichier_trajets, fichier_centre, fichier_reseau))
+    paquet, sud = Paquet(fichier_ouest), Paquet(fichier_sud)
+    connues = {t[0] for t in reseau["taxis"] if len(t) >= 6}
+    trajets = {"bus": [], "bus_sud": [], "courses": [c for c in trajets["courses"] if not (c[0] in connues and c[1] in connues)]}
+    passages = balayages(trajets, [])
+    index = STRtree(passages)
+    print("nouveaux trajets :", len(trajets["courses"]), "; passages :", len(passages))
+    retires, murs = {}, []
+    dedans = fs.REGION.buffer(3.0)
+    for i, j in sorted({fs.carre_de(g.centroid.x, g.centroid.y) for g in passages if dedans.contains(g.centroid)}):
+        if degager(paquet.carre(i, j), "%d_%d" % (i, j), passages, index, retires, murs):
+            paquet.change(i, j)
+    print("retirés de la route :", retires, "; murs accrochés :", len(murs))
+    for m in murs:
+        print("  ", m)
+    # Le centre et le sud restent tels quels : on dit seulement ce qui y gênerait.
+    gene, accroches = {}, []
+    degager(ville, "centre", passages, index, gene, accroches)
+    print("dans le centre :", gene, accroches)
+    for cle in sud.table["carres"]:
+        i, j = (int(v) for v in cle.split("_"))
+        if len(index.query(etendue.boite_du_carre(i, j), predicate="intersects")):
+            gene, accroches = {}, []
+            degager(sud.carre(i, j), cle, passages, index, gene, accroches)
+            if gene or accroches:
+                print("dans le sud, carré", cle, ":", gene, accroches)
+    chaussees = [LineString(list(zip(r[9::2], r[10::2]))).buffer(r[3] / 2 + 0.25, cap_style="flat") for r in reseau["rues"]]
+    index_chaussees = STRtree(chaussees)
+
+    def terrain(x, z):
+        i, j = fs.carre_de(x, z)
+        voisins = [paquet.carre(a, b) or sud.carre(a, b) for a in range(i - 1, i + 2) for b in range(j - 1, j + 2) if fs.boite_du_carre(a, b).distance(Point(x, z)) < PORTEE]
+        return Terrain(x, z, [d for d in voisins if d] + ([ville] if fs.CENTRE.distance(Point(x, z)) < PORTEE else []), chaussees, index_chaussees, passages, index)
+
+    def ranger(sorte, o):
+        i, j = fs.carre_de(o[0], o[1])
+        paquet.carre(i, j)["objets"].setdefault(sorte, []).append(o)
+        paquet.change(i, j)
+
+    poser_les_stations(reseau, terrain, ranger)
+    paquet.ecrire(os.path.join(sortie, "ouest.bin"))
+    with open(os.path.join(sortie, "reseau.json"), "w") as f:
+        json.dump(reseau, f, ensure_ascii=False, separators=(",", ":"))
+
+
 def main():
     fichier_trajets, fichier_sud, fichier_centre, fichier_reseau, sortie = sys.argv[1:6]
     trajets, ville, reseau = (json.load(open(f)) for f in (fichier_trajets, fichier_centre, fichier_reseau))
@@ -267,14 +331,7 @@ def main():
             o = ps.poser_un_distributeur(terrain(quai.x, quai.y), ligne, d, nom)
             reseau["poteaux"].append(["tram", nom] + o)
             ranger("distributeur", o)
-    for t in reseau["taxis"]:
-        if len(t) >= 6:
-            continue
-        r, ligne = ps.rue(reseau, t[2])
-        ici = ligne.interpolate(t[3])
-        gares, borne, ou = ps.poser_une_station(terrain(ici.x, ici.y), ligne, r[3] / 2, t[3], t[1])
-        ranger("borne_taxi", borne)
-        t[3:] = [ou, gares, borne, place_de_josiane(terrain(*borne[:2]), gares[0], borne)]
+    poser_les_stations(reseau, terrain, ranger)
 
     ville["reperes"] += REPERES
 
@@ -304,4 +361,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main() if etendue.ZONE == "sud" else equiper_ouest()

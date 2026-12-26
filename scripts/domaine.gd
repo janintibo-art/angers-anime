@@ -1,8 +1,9 @@
 extends Node
-## Le tour du domaine : dix lieux à découvrir à pied, de La Roseraie à la Roche de Mûrs. René dit un mot
-## dans chacun, la page des quêtes les compte, et un promeneur paie la visite quand tout est vu.
-## Les répliques sont dans donnees/histoire.json (rubrique « domaine »), les places dans les repères de la
-## carte. Un lieu vu est un fait de l'histoire (« domaine.La Roseraie ») : il se sauvegarde avec elle.
+## Un tour à faire à pied. Le tour du domaine : dix lieux au sud, de La Roseraie à la Roche de Mûrs. Le tour du couchant :
+## huit lieux à l'ouest, du parc Balzac aux prairies de la Baumette. René dit un mot dans chacun, la page des quêtes les
+## compte, et quelqu'un paie la visite quand tout est vu.
+## Les répliques sont dans donnees/histoire.json (rubriques « domaine » et « couchant »), les places dans la rubrique, ou
+## dans les repères de la carte. Un lieu vu est un fait de l'histoire (« domaine.La Roseraie ») : il se sauvegarde avec elle.
 
 const Sons := preload("res://scripts/sons.gd")
 const Relief := preload("res://scripts/relief.gd")
@@ -13,23 +14,28 @@ const PRES_COLLINE := 140.0
 
 var histoire: Node3D
 var joueur: CharacterBody3D
+var rubrique := ""       # « domaine » ou « couchant »
 var fiche := {}
 var lieux := {}          # nom -> place
 var _dans := 1.0
 var _prevenu := false
 
 
-func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D) -> void:
+func preparer(p_histoire: Node3D, p_joueur: CharacterBody3D, p_rubrique: String) -> void:
 	histoire = p_histoire
 	joueur = p_joueur
-	fiche = (histoire.donnees as Dictionary).get("domaine", {})
+	rubrique = p_rubrique
+	fiche = (histoire.donnees as Dictionary).get(rubrique, {})
+	var places: Dictionary = fiche.get("places", {})
+	for nom in places:
+		lieux[nom] = Relief.au_sol(Vector3(places[nom][0], 0, places[nom][1]))
 	for r in ((histoire.principal.get("ville") as Node3D).get_meta("reperes", []) as Array):
-		if (fiche.get("lieux", {}) as Dictionary).has(r[0]):
+		if (fiche.get("lieux", {}) as Dictionary).has(r[0]) and not lieux.has(r[0]):
 			lieux[r[0]] = Relief.au_sol(Vector3(r[1], 0, r[2]))
 
 
 func vu(nom: String) -> bool:
-	return (histoire.faits as Dictionary).has("domaine." + nom)
+	return (histoire.faits as Dictionary).has("%s.%s" % [rubrique, nom])
 
 
 func combien() -> int:
@@ -57,8 +63,8 @@ func _process(delta: float) -> void:
 			_prevenu = true
 			histoire.annoncer(String(fiche.get("en_bas", "")), 6.0)
 			return
-	if combien() == lieux.size() and not lieux.is_empty() and not (histoire.drapeaux as Dictionary).has("domaine_vu"):
-		histoire.drapeaux["domaine_vu"] = true
+	if combien() == lieux.size() and not lieux.is_empty() and not (histoire.drapeaux as Dictionary).has(rubrique + "_vu"):
+		histoire.drapeaux[rubrique + "_vu"] = true
 		histoire.survie.argent += int(fiche.get("prime", 0))
 		Sons.jouer("pieces")
 		histoire.annoncer(String(fiche.get("fin", "%s")) % histoire.survie.euros(int(fiche.get("prime", 0))), 9.0)
@@ -72,7 +78,7 @@ func _au_calme() -> bool:
 
 
 func _decouvrir(nom: String) -> void:
-	histoire.faits["domaine." + nom] = true
+	histoire.faits["%s.%s" % [rubrique, nom]] = true
 	Sons.jouer("jingle_objet", -6.0)
 	histoire.annoncer("%s, %d sur %d\n%s" % [nom, combien(), lieux.size(), String(fiche["lieux"][nom])], 8.0)
 	histoire.call("_rafraichir")

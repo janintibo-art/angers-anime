@@ -35,6 +35,8 @@ const CASE := 80.0
 ## Le modèle de l'enfant, et ceux qui ne marchent pas au pas des autres : la mamie, l'enfant.
 const ENFANT := "passant_10"
 const PAS := {"passant_9": 0.60, "passant_10": 0.78}
+## Moins de rues que cela autour du roi : c'est la campagne, et les voitures y partent de n'importe où.
+const PEU_DE_RUES := 8
 ## Ce que fait un passant arrêté au bout de son chemin, une fois sur deux.
 const FLANERIES := ["regarder_autour", "telephone", "bras_croises", "mains_hanches", "regarder_autour"]
 
@@ -130,6 +132,7 @@ class Mobile:
 	var voie_unique := Vector2.ZERO
 	var tient_voie := false
 	var arrive := false          # taxi : course terminée
+	var avance := 0.0            # voiture : de combien elle part après le milieu de sa rue
 	var halte := INF             # taxi : là où le passager demande à descendre ; voiture : là où elle prend le trajet suivant
 	var repos := Vector2(1.0, 5.0)     # passant : durée de ses pauses au bout de son chemin
 	var tics: PackedStringArray = []   # passant : gestes qu'il fait en attendant
@@ -160,6 +163,7 @@ class Route:
 	var arrivee := 0
 	var graine := 0
 	var enchaine := false        # elle s'y engagera au bout de son trajet ; sinon elle y est posée aussitôt
+	var avance := 0.0            # et plus loin que le milieu de la rue, d'autant de mètres
 	var chemin: Reseau.Trajet
 
 	func calculer() -> void:
@@ -902,27 +906,41 @@ func _voiture(chemin: Chemin) -> void:
 		_nouvelle_route(m, _rue_au_hasard(m))
 
 
-## Une rue de départ pour une voiture : autour du joueur s'il y en a un, hors de sa vue.
-func _rue_au_hasard(_m: Mobile) -> int:
+## Une rue de départ pour une voiture : autour du joueur s'il y en a un, hors de sa vue. Où peu de rues ont leur milieu
+## (la campagne), la voiture part de n'importe quel point d'une route : `m.avance`.
+func _rue_au_hasard(m: Mobile) -> int:
+	m.avance = 0.0
 	var centre := Vector2(centre_vie.x, centre_vie.z)
 	var portee := _portee()
 	var liste := Reseau.rues_autour(centre, 0.0 if joueur == null else portee * 0.62, portee * 1.05)
+	var points := [] if joueur == null or liste.size() >= PEU_DE_RUES else Reseau.points_autour(centre, portee * 0.62, portee * 1.05)
 	var camera := get_viewport().get_camera_3d() if joueur else null
 	for essai in 12:
-		if liste.is_empty():
+		if liste.is_empty() and points.is_empty():
 			break
-		var k := liste[alea.randi() % liste.size()]
-		var sens := int(Reseau.donnees()["rues"][k - 1][2])
-		if sens == 0:
-			sens = 1 if alea.randf() < 0.5 else -1
-		var pts := Reseau.points_de(k * sens)
-		var p := pts[pts.size() / 2]
+		var rue := 0
+		var p := Vector2.ZERO
+		var avance := 0.0
+		if not points.is_empty():
+			var choix: Array = points[alea.randi() % points.size()]
+			rue = choix[0]
+			avance = choix[1]
+			p = choix[2]
+		else:
+			var k := liste[alea.randi() % liste.size()]
+			var sens := int(Reseau.donnees()["rues"][k - 1][2])
+			if sens == 0:
+				sens = 1 if alea.randf() < 0.5 else -1
+			rue = k * sens
+			var pts := Reseau.points_de(rue)
+			p = pts[pts.size() / 2]
 		var ou := Vector3(p.x, Relief.hauteur(p.x, p.y) + 1.0, p.y)
 		if camera and camera.is_position_in_frustum(ou) and camera.global_position.distance_to(ou) < portee * 0.9:
 			continue
 		if mobiles.any(func(x): return x.sorte != "passant" and x.noeud != null and x.noeud.global_position.distance_squared_to(ou) < 200.0):
 			continue
-		return k * sens
+		m.avance = avance
+		return rue
 	return 0
 
 
@@ -942,6 +960,7 @@ func _route_depuis(m: Mobile, rue: int) -> Route:
 ## Un nouveau trajet, qui commence au milieu de `rue`, calculé sur-le-champ.
 func _nouvelle_route(m: Mobile, rue: int) -> void:
 	var r := _route_depuis(m, rue)
+	r.avance = m.avance
 	r.calculer()
 	_prendre(r)
 
@@ -951,8 +970,8 @@ func _prendre(r: Route) -> void:
 	m.rue = r.arrivee
 	m.chemin = r.chemin
 	m.suite = null
-	m.d = Route.raccord(r.depart)
 	m.halte = m.chemin.longueur - Route.raccord(r.arrivee)
+	m.d = minf(Route.raccord(r.depart) + r.avance, m.halte)
 	m.sens = 1.0
 	m.noeud.global_transform = _sur_essieux(m, 2.6)
 
@@ -964,6 +983,7 @@ func _demander_route(m: Mobile, rue: int, enchaine: bool) -> bool:
 	Reseau.graphe()              # bâti ici s'il manquait : le fil ne fait que lire
 	_route = _route_depuis(m, rue)
 	_route.enchaine = enchaine
+	_route.avance = 0.0 if enchaine else m.avance
 	_tache = WorkerThreadPool.add_task(_route.calculer, false, "Route")
 	return true
 

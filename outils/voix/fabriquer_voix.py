@@ -172,7 +172,8 @@ def repliques(projet):
     guide = json.load(open(os.path.join(projet, "donnees/guide.json"), encoding="utf-8"))
     accueil = json.load(open(os.path.join(projet, "donnees/accueil.json"), encoding="utf-8"))
     squats = json.load(open(os.path.join(projet, "donnees/squats.json"), encoding="utf-8"))
-    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), d.get("sommets", {}), d.get("escalade", {}), survie, transports, guide["fil"], squats]))
+    vues += list(annonces([d.get("curiosites", {}), d.get("reperes", {}), d.get("domaine", {}), d.get("couchant", {}),
+                           d.get("sommets", {}), d.get("escalade", {}), survie, transports, guide["fil"], squats]))
     # Le dessous (outils/dessous/textes.py) : les scènes, les causeries, et tout ce qui se dit en passant.
     dessous = json.load(open(os.path.join(projet, "donnees/dessous.json"), encoding="utf-8"))
     for dial in list(dessous["scenes"].values()) + [c for liste in dessous["causeries"].values() for c in liste]:
@@ -196,7 +197,7 @@ def repliques(projet):
         vues += [("Pixel", e["vrai"]), ("La Serrure", e["question"])] + [("La Serrure", r[1]) for r in e["reponses"][1:]]
     # La section équestre (scripts/ecurie.gd) : ce que disent le roi, le planton et le haut-parleur de la caserne.
     vues += list(annonces(json.load(open(os.path.join(projet, "donnees/chevaux.json"), encoding="utf-8"))["dits"]))
-    # Les six monuments (scripts/visites.gd) : ce que dit le roi en y entrant.
+    # Les vingt monuments (scripts/visites.gd) : ce que dit le roi en y entrant.
     vues += list(annonces(json.load(open(os.path.join(projet, "donnees/monuments.json"), encoding="utf-8"))["dits"]))
     # Les phrases écrites dans le code même : Sons.dire("Nom", "réplique").
     for chemin in sorted(glob.glob(os.path.join(projet, "scripts/*.gd"))):

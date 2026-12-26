@@ -511,6 +511,16 @@ class Atelier:
         b, o = self.repere
         self.rampes.append([round(float(k), 3) for k in (*(b @ np.asarray(bas, float) + o), *(b @ np.asarray(haut, float) + o), large)])
 
+    def vis(self, x, z, r0, r1, a0, a1, y0, y1):
+        """Un escalier à vis que l'on monte à pied : dans le jeu, une rampe qui tourne autour de (x, z), entre les rayons `r0` et `r1`,
+        de l'angle `a0` à la hauteur `y0` jusqu'à l'angle `a1` à la hauteur `y1`. L'angle nul regarde vers +x, un quart de tour plus
+        loin on regarde vers +z. `r0` se tient assez loin du noyau pour que la pente reste douce (moins de 46°)."""
+        if self.fantome:
+            return
+        b, o = self.repere
+        c, tourne = b @ np.array([x, 0.0, z], float) + o, math.atan2(b[2, 0], b[0, 0])
+        self.fiche.setdefault("vis", []).append([round(float(k), 4) for k in (c[0], c[2], r0, r1, a0 + tourne, a1 + tourne, y0 + o[1], y1 + o[1])])
+
     def flamme(self, ou, taille=0.06):
         """Une flamme dessinée par le jeu (shaders/flamme.gdshader), stable, à peine vivante."""
         if self.fantome:

@@ -6,6 +6,7 @@ extends SceneTree
 ##   godot --headless --path . --script outils/carte/verifier_rues.gd -- --sans-intro --qualite=haute --rues=rues.json --sortie=trace.json --bande=0/3
 ##
 ## La carte se partage en bandes du nord au sud, pour en lancer plusieurs à la fois ; ranger_rues.py les réunit.
+## Le centre est toujours en place ; les quartiers d'à côté (scripts/secteurs.gd) se posent carré par carré.
 
 const Relief := preload("res://scripts/relief.gd")
 const RAYON := 0.34
@@ -13,6 +14,10 @@ const PAS := 0.8
 ## La capsule passe au-dessus de ce qu'on enjambe en marchant.
 const SEUIL := 0.46
 const ECART := 3.6
+## Les colonnes de carrés de 320 m, de l'ouest à l'est (outils/etendue.py), et le centre, à part.
+const OUEST := -6
+const COLONNES := 20
+const CENTRE := Vector2i(OUEST - 1, 0)
 const DETOURS := [0.0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8, 2.6, -2.6, 3.4, -3.4]
 
 var principal: Node3D
@@ -89,9 +94,10 @@ func _verifier() -> void:
 		var p: Array = aretes[k][5]
 		var m := Vector2((float(p[0]) + float(p[p.size() - 2])) * 0.5, (float(p[1]) + float(p[p.size() - 1])) * 0.5)
 		var case := Vector2i(floori((m.x + 1440.0) / 320.0), floori((m.y - 850.0) / 320.0))
-		if case.y < 0:
-			case = Vector2i(-1, -1)      # le centre, toujours en place
-		var bande := 0 if case.x < 0 else mini(case.x * int(b[1]) / 14, int(b[1]) - 1)
+		if m.y < 850.0 and absf(m.x) < 790.1:
+			case = CENTRE
+		@warning_ignore("integer_division")
+		var bande := maxi(case.x - OUEST, 0) * int(b[1]) / COLONNES
 		if bande == int(b[0]):
 			if not lots.has(case):
 				lots[case] = []
@@ -100,7 +106,7 @@ func _verifier() -> void:
 	cases.sort_custom(func(u: Vector2i, v: Vector2i) -> bool: return u.x < v.x or (u.x == v.x and (u.y < v.y if u.x % 2 == 0 else u.y > v.y)))
 	var n := 0
 	for case in cases:
-		if case.x >= 0:
+		if case != CENTRE:
 			var c := Vector3(-1440.0 + (case.x + 0.5) * 320.0, 0.0, 850.0 + (case.y + 0.5) * 320.0)
 			secteurs.batir(c, 300.0)
 			for f in 3:

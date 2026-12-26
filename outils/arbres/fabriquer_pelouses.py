@@ -1,10 +1,10 @@
 """Dit où pousse l'herbe : un bit par mètre carré, pour les touffes que scripts/herbe.gd plante autour du roi.
 
-Utilisation :  python3 outils/arbres/fabriquer_pelouses.py <centre à plat> <sud à plat> donnees/pelouses.bin
+Utilisation :  python3 outils/arbres/fabriquer_pelouses.py <centre à plat> <sud à plat>,<ouest à plat> donnees/pelouses.bin
 
-Les deux premiers fichiers sont la ville à plat (angers_centre.json et sud.bin, voir outils/relief/plat.py). On y
+Les premiers fichiers sont la ville à plat (angers_centre.json, sud.bin et ouest.bin, voir outils/relief/plat.py). On y
 peint les sols dans leur ordre, du plus bas au plus haut, puis les bâtiments : reste l'herbe qu'on voit vraiment.
-Rangé par carrés de 320 m, « i_j » depuis (-1440, 850) : 320 lignes de 40 octets.
+Rangé par carrés de 320 m, « i_j » depuis (-1440, 850), négatifs à l'ouest et au nord : 320 lignes de 40 octets.
 """
 import json
 import os
@@ -19,7 +19,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import plat  # noqa: E402
 
 X0, Z0, COTE = -1440.0, 850.0, 320
-COLONNES, NORD, SUD = 14, 5, 24                # carrés : 14 de large, 5 au nord de la limite du centre, 24 au sud
+OUEST, EST, NORD, SUD = 6, 14, 5, 24           # carrés de part et d'autre de ce point
+COLONNES = OUEST + EST
 FIN = 2                                        # points par mètre, avant de réduire
 
 
@@ -31,7 +32,7 @@ def verte(c):
 def main(centre, sud, sortie):
     image = Image.new("L", (COLONNES * COTE * FIN, (NORD + SUD) * COTE * FIN), 0)
     d = ImageDraw.Draw(image)
-    haut = Z0 - NORD * COTE
+    gauche, haut = X0 - OUEST * COTE, Z0 - NORD * COTE
     prismes = list(plat.lire_centre(centre)["prismes"])
     s = plat.Sud(sud)
     for cle in s.table["carres"]:
@@ -39,7 +40,7 @@ def main(centre, sud, sortie):
     sols = sorted((p for p in prismes if p[0] in "se"), key=lambda p: p[3])
     murs = [p for p in prismes if p[0] not in "se" and p[2] < 2.0]
     for p in sols + murs:
-        points = [((q - X0) * FIN, (r - haut) * FIN) for a in p[4] for q, r in zip(a[0::2], a[1::2])]
+        points = [((q - gauche) * FIN, (r - haut) * FIN) for a in p[4] for q, r in zip(a[0::2], a[1::2])]
         teinte = 255 if p[0] == "s" and verte(p[1]) else 0
         t = p[5]
         for k in range(0, len(t), 3):
@@ -55,7 +56,7 @@ def main(centre, sud, sortie):
                 continue
             brut = np.packbits(m, axis=1, bitorder="little").tobytes()
             petit = presse.compress(brut)
-            table["carres"][f"{i}_{j - NORD}"] = [len(corps), len(petit), len(brut)]
+            table["carres"][f"{i - OUEST}_{j - NORD}"] = [len(corps), len(petit), len(brut)]
             corps += petit
     t = json.dumps(table, separators=(",", ":")).encode()
     with open(sortie, "wb") as f:

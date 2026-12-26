@@ -3,6 +3,9 @@
 Utilisation :  python3 fabriquer_terrain.py mnt.npz angers_centre.json sud.bin reseau.json dossier_brut_sud terrain.npz
   mnt.npz        : les altitudes relevées par l'IGN (lire_ign.py)
   dossier_brut   : les données d'origine du sud, pour les voies ferrées et les ponts
+L'ouest (v56) :  ANGERS_ZONE=ouest python3 fabriquer_terrain.py mnt_ouest.npz,mnt.npz,horizon.npz centre.json ouest.bin,sud.bin
+                 reseau.json dossier_brut_ouest terrain.npz ancien_terrain.npz
+  refait une fenêtre et l'ajoute à l'ancienne grille, qui reste au millimètre près la même partout où la ville était bâtie.
 
 Le relevé donne le vrai sol, au mètre près. Il faut encore :
   - boucher ce que cachent les bâtiments, la rivière et les ponts ;
@@ -19,6 +22,7 @@ import sys
 import time
 
 import numpy as np
+import shapely
 from rasterio.features import rasterize
 from rasterio.transform import Affine
 from scipy.ndimage import distance_transform_edt, gaussian_filter, label, map_coordinates, zoom
@@ -30,6 +34,9 @@ from shapely.ops import substring, unary_union
 from skimage.morphology import reconstruction
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import etendue  # noqa: E402
+import monuments_ouest as demeures  # noqa: E402
 import plat  # noqa: E402
 import rtin  # noqa: E402
 
@@ -41,17 +48,31 @@ ZERO = 15.5                   # niveau de l'eau, en mètres au-dessus de la mer
 GARE = 40.2                   # la gare, ses quais et ses voies
 FIN = 2.5                     # on travaille tous les 2,5 m…
 PAS = 5.0                     # … et on rend une grille tous les 5 m
-X0, Z0, NX, NZ = -1600.0, -800.0, 960, 1920
+X0, Z0, NX, NZ = etendue.ICI["terrain"]
+FONDU = 60.0                  # sur cette largeur, un nouveau terrain rejoint l'ancien
 MAXI = {"rue": 0.09, "tram": 0.06, "rail": 0.012, "pieton": 0.45}      # pente permise
+PLAGE = 0xEADFC4
 TOLERANCE = (0.30, 0.40, 0.70)      # écart permis au relevé : dans les rues, près des maisons, ailleurs
 RAIDEUR = {"rue": 8.0, "tram": 12.0, "rail": 60.0, "pieton": 2.0}      # goût pour les pentes régulières
 # Une pente régulière de l'un à l'autre, sur cette demi-largeur. La porte de la Ville du château : le relevé ne voit
 # pas le sol sous la muraille, et le passait d'un coup du niveau de la rue à celui de la cour, trop raide à pied.
-RAMPES = [((-229.3, 1.6), (-239.3, 10.9), 5.5)]
+# (d'ici, son niveau, à là, son niveau, demi-largeur) ; sans niveau, celui du relevé.
+RAMPES = [((-229.3, 1.6), None, (-239.3, 10.9), None, 5.5)]
 
 
-def releve(chemin):
-    """Le relevé de l'IGN (tuiles Mercator) ramené sur la grille fine, moyenné sur chaque case."""
+def releve(chemins):
+    """Le relevé de l'IGN (tuiles Mercator) ramené sur la grille fine : le premier fichier qui connaît l'endroit."""
+    res = None
+    for chemin in chemins.split(","):
+        h = un_releve(chemin)
+        res = h if res is None else np.where(np.isnan(res), h, res)
+        if not np.isnan(res).any():
+            break
+    return res
+
+
+def un_releve(chemin):
+    """Un fichier, moyenné sur chaque case ; NaN là où il ne sait rien."""
     d = np.load(chemin)
     g, tx0, ty0, n = d["g"], int(d["tx0"]), int(d["ty0"]), 2 ** int(d["z"])
     xs = X0 + (np.arange(NX * 2) + 0.5) * FIN
@@ -63,6 +84,7 @@ def releve(chemin):
             z = (1 - np.arcsinh(np.tan(np.radians(LAT0 - (zs + b) / MZ))) / math.pi) / 2 * n
             u, v = np.meshgrid((x - tx0) * 512 - 0.5, (z - ty0) * 512 - 0.5)
             res += map_coordinates(g, [v, u], order=1, mode="nearest") / 9
+            res[(u < -0.5) | (v < -0.5) | (u > g.shape[1] - 0.5) | (v > g.shape[0] - 0.5)] = np.nan
     return res
 
 
@@ -232,17 +254,49 @@ def ponts_du_brut(dossier):
     return rails, passages
 
 
+def raccorder(G, tol, ancien):
+    """La fenêtre G posée dans la grille entière, autour de l'ancien terrain : (grille, tolérances).
+
+    Là où la ville était bâtie, l'ancienne grille est déjà ramenée sur ses triangles : la garder telle quelle, sans tolérance,
+    rend le même sol au millimètre près. Tout près, le nouveau terrain rattrape l'écart qui les sépare."""
+    x0, z0, nx, nz = etendue.TERRAIN_ENTIER
+    vieux = ancien["h"].astype(np.float64)
+    a, b = int(round((float(ancien["x0"]) - x0) / PAS)), int(round((float(ancien["z0"]) - z0) / PAS))
+    i, j = int(round((X0 - x0) / PAS)), int(round((Z0 - z0) / PAS))
+    tout, seuils = np.full((nz + 1, nx + 1), np.nan), np.full((nz + 1, nx + 1), 1e9)
+    x, z = np.meshgrid(x0 + np.arange(nx + 1) * PAS, z0 + np.arange(nz + 1) * PAS)
+    # Le sud commence sur une ligne de la grille ; le bord du centre tombe entre deux, que l'on garde toutes les deux.
+    bati = ((x >= etendue.X0) & (z >= etendue.Z0)) | ((x >= etendue.CENTRE.bounds[0] - PAS) & (z <= etendue.Z0))
+    tout[b:b + vieux.shape[0], a:a + vieux.shape[1]] = vieux
+    ici = (slice(j, j + G.shape[0]), slice(i, i + G.shape[1]))
+    gele = bati[ici]
+    dist, (v, u) = distance_transform_edt(~gele, return_indices=True)
+    ecart = (tout[ici] - G)[v, u]
+    print("  écart au raccord :", " ".join("%.2f" % q for q in np.percentile(np.abs(ecart[(dist == 1)]), (50, 90, 99, 100))), "m (médiane, 90e, 99e, maxi)")
+    tout[ici] = np.where(gele, tout[ici], G + ecart * (1 - doux(0.0, FONDU, dist * PAS)))
+    seuils[ici] = tol
+    seuils[bati] = 1e-3
+    # Hors de tout, personne ne va : le sol y prolonge le plus proche.
+    trou = np.isnan(tout)
+    v, u = distance_transform_edt(trou, return_distances=False, return_indices=True)
+    return tout[v, u], seuils
+
+
 def main():
     mnt, centre, sud, reseau, brut, sortie = sys.argv[1:7]
     t0 = time.time()
     dire = lambda *a: print("%5.1f s " % (time.time() - t0), *a, flush=True)
-    ville, quartiers = plat.lire_centre(centre), plat.Sud(sud)
+    ville = plat.lire_centre(centre)
     prismes = [(p[0], p[1], p[2], p[3], plat.polygone(p[4])) for p in ville["prismes"]]
     pietons = [l for l in ville["lignes"]["pieton"]]
-    for cle in quartiers.table["carres"]:
-        q = quartiers.lire("carres", cle)
-        prismes += [(p[0], p[1], p[2], p[3], plat.polygone(p[4])) for p in q["prismes"]]
-        pietons += q.get("lignes", {}).get("pieton", [])
+    vu = box(X0, Z0, X0 + NX * PAS, Z0 + NZ * PAS)
+    for quartiers in (plat.Sud(f) for f in sud.split(",")):
+        for cle in quartiers.table["carres"]:
+            if not etendue.boite_du_carre(*(int(v) for v in cle.split("_"))).intersects(vu):
+                continue
+            q = quartiers.lire("carres", cle)
+            prismes += [(p[0], p[1], p[2], p[3], plat.polygone(p[4])) for p in q["prismes"]]
+            pietons += q.get("lignes", {}).get("pieton", [])
     dire("formes", len(prismes))
     sols = [p for p in prismes if p[0] == "s"]
     bati = masque([p[4].buffer(0.8) for p in prismes if p[0] == "b" and p[2] <= 0.3 and p[3] > 2.4 and p[4].area > 14 and p[4].area / max(p[4].length, 1) > 0.8])
@@ -252,6 +306,9 @@ def main():
     m_pied = masque([p[4] for p in sols if p[1] in plat.PIETON | plat.PAVE])
     m_tram = masque([p[4] for p in sols if p[1] == 0x8A8F9C])
     m_rail = masque([p[4] for p in sols if p[1] in plat.BALLAST])
+    # Une plage descend doucement dans l'eau (à l'ouest ; les grèves de la Loire, au sud, gardent leur sol).
+    m_sable = masque([p[4] for p in sols if p[1] == PLAGE] if etendue.ZONE != "sud" else [])
+    d_sable = distance_transform_edt(~m_sable) * FIN if m_sable.any() else np.full(eau.shape, 1e9)
     tabliers = [p[4] for p in prismes if p[1] == plat.TABLIER]
     m_pont = masque([g.buffer(4) for g in tabliers], True)
     D = releve(mnt)
@@ -333,6 +390,8 @@ def main():
         x0, z0, x1, z1 = g_.bounds
         i0, i1 = max(int((x0 - X0 - 90) / FIN), 0), min(int((x1 - X0 + 90) / FIN) + 1, NX * 2)
         j0, j1 = max(int((z0 - Z0 - 90) / FIN), 0), min(int((z1 - Z0 + 90) / FIN) + 1, NZ * 2)
+        if i1 - i0 < 2 or j1 - j0 < 2 or not g_.intersects(vu):
+            continue                                     # hors de la fenêtre
         dedans = rasterize([(g_, 1)], out_shape=(j1 - j0, i1 - i0), transform=Affine(FIN, 0, X0 + i0 * FIN, 0, FIN, Z0 + j0 * FIN), all_touched=True, dtype="uint8") > 0
         d_eau = distance_transform_edt(~dedans) * FIN
         ici = H[j0:j1, i0:i1]
@@ -342,6 +401,15 @@ def main():
         eaux.append([round(float(v), 2) for v in g_.representative_point().coords[0]] + [round(g_.area), round(n_eau, 2)])
         libre = doux(3.0, 11.0, tenu[j0:j1, i0:i1])
         H[j0:j1, i0:i1] = ici + np.minimum(n_eau + 0.35 + 0.22 * d_eau + 0.05 * np.maximum(d_eau - 12, 0) ** 2 - ici, 0.0) * libre
+        loin = d_sable[j0:j1, i0:i1]
+        plage = np.where(dedans, 1 - doux(18.0, 30.0, loin), 1 - doux(2.0, 12.0, loin))
+        if n_eau == 0.0 and (loin[dedans] < 3).any():
+            ici = H[j0:j1, i0:i1]
+            fond = -0.09 * np.minimum(distance_transform_edt(dedans) * FIN, 7.0)
+            H[j0:j1, i0:i1] = ici + (np.where(dedans, fond, np.minimum(ici, 0.02 + 0.075 * d_eau)) - ici) * plage
+    if etendue.ZONE != "sud":
+        # Les prairies de la Baumette sont plus basses que la rivière : l'hiver, elle y passe.
+        H = np.where(eau, H, np.maximum(H, 0.3 * doux(2.0, 12.0, d_sable)))
     dire("eaux", len(eaux), [e for e in eaux if e[2] > 3000])
     # --- La grille de cinq mètres, puis ses triangles ---------------------------------------
     G = aux_sommets(H, np.mean)
@@ -354,18 +422,34 @@ def main():
         G = G + (doux_ - G) * (1 - doux(0.4, 1.1, np.abs(G - doux_))) * doux(2, 9, d_rue)
     tol = np.where(d_rue < 8, TOLERANCE[0], np.where(d_bati < 10, TOLERANCE[1], TOLERANCE[2]))
     tol = np.where(d_terre > 8, 20.0, tol)
+    tol = np.where(aux_sommets(d_sable, np.min) < 16, 0.05, tol)
     gx, gz = np.meshgrid(X0 + np.arange(G.shape[1]) * PAS, Z0 + np.arange(G.shape[0]) * PAS)
-    for a, b, large in RAMPES:
-        ha, hb = map_coordinates(G, [[(q[1] - Z0) / PAS for q in (a, b)], [(q[0] - X0) / PAS for q in (a, b)]], order=1)
+    # Les terrasses des trois maisons du roi, relevées au laser : trop étroites pour survivre aux lissages.
+    fixe = np.zeros(G.shape, bool)
+    for contour, niveau in demeures.TERRASSES if etendue.ZONE == "ouest" else []:
+        dessus = shapely.contains_xy(Polygon(contour).buffer(0.6), gx, gz)
+        G, fixe = np.where(dessus, niveau, G), fixe | dessus
+    if fixe.any():
+        tol = np.where(distance_transform_edt(~fixe) * PAS < 12, 0.05, tol)
+    for a, ha, b, hb, large in RAMPES + (demeures.PENTES if etendue.ZONE == "ouest" else []):
+        if ha is None:
+            ha, hb = map_coordinates(G, [[(q[1] - Z0) / PAS for q in (a, b)], [(q[0] - X0) / PAS for q in (a, b)]], order=1)
         long = math.dist(a, b)
         vx, vz = (b[0] - a[0]) / long, (b[1] - a[1]) / long
         u, v = (gx - a[0]) * vx + (gz - a[1]) * vz, np.abs((gz - a[1]) * vx - (gx - a[0]) * vz)
         G = G + (ha + (hb - ha) * np.clip(u / long, 0, 1) - G) * np.where((u >= 0) & (u <= long), 1 - doux(large, large + 4.0, v), 0.0)
         tol = np.where((v < large + 4) & (u > -6) & (u < long + 6), 0.05, tol)
         dire("rampe", round(float(ha), 1), "à", round(float(hb), 1), "sur", round(long, 1), "m")
-    G, tri = rtin.simplifier(np.round(G * 64) / 64, tol)
+    x0, z0 = X0, Z0
+    if etendue.ZONE == "sud":
+        G, tri = rtin.simplifier(np.round(G * 64) / 64, tol)
+    else:
+        ancien = np.load(sys.argv[7])
+        G, tri = rtin.simplifier(*raccorder(np.round(G * 64) / 64, tol, ancien))
+        x0, z0 = etendue.TERRAIN_ENTIER[:2]
+        eaux += ancien["eaux"].tolist()
     dire("grille", G.shape, round(float(G.min()), 2), round(float(G.max()), 2), "triangles", len(tri))
-    np.savez(sortie, h=G.astype(np.float32), tri=tri.astype(np.int16), fin=H.astype(np.float32), eaux=np.array(eaux), x0=X0, z0=Z0, pas=PAS, zero=ZERO)
+    np.savez(sortie, h=G.astype(np.float32), tri=tri.astype(np.int16), fin=H.astype(np.float32), eaux=np.array(eaux), x0=x0, z0=z0, pas=PAS, zero=ZERO)
 
 
 if __name__ == "__main__":

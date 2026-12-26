@@ -2592,6 +2592,63 @@ def gemmes(p):
     eclat(p, 190, 140, 10)
 
 
+@dessin
+def belligan(p):
+    """Belligan : le grand toit entre ses pignons, la tour de l'escalier, et la cravate du gendre."""
+    p.forme("M70 228 L70 122 L236 122 L236 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M62 126 L92 40 L214 40 L244 126 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M202 44 L202 14 L224 14 L224 60 Z", TUFFEAU_CLAIR, 0.8)
+    p.forme("M112 112 L112 78 L128 58 L144 78 L144 112 Z", TUFFEAU_CLAIR, 0.8)
+    p.lavis("M120 108 L120 82 L136 82 L136 108 Z", NOIR)
+    for x, y in ((112, 142), (112, 186), (184, 142), (184, 186)):
+        p.forme(f"M{x} {y + 30} L{x} {y} L{x + 26} {y} L{x + 26} {y + 30} Z", AZUR, 0.7)
+        p.encre(f"M{x + 13} {y} L{x + 13} {y + 30} M{x} {y + 11} L{x + 26} {y + 11}", 0.9, c=CREME)
+    p.forme("M20 228 L20 104 L84 104 L84 228 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.forme("M12 106 L52 14 L92 106 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M38 126 L66 126 L60 142 L72 196 L52 222 L32 196 L44 142 Z", ROUGE, 1.0, ombre=0.12)
+    p.encre("M44 142 L60 142", 0.9)
+    p.encre("M40 176 L64 160 M36 198 L68 178", 1.6, c=OR)
+
+
+@dessin
+def baumette(p):
+    """La Baumette : le couvent sur son rocher, au bord de l'eau, et la cuillère du novice."""
+    p.forme("M6 232 L22 176 L62 150 L120 158 L176 146 L230 170 L250 232 Z", 0x6E6A70, 1.0, ombre=0.16)
+    p.encre("M40 176 L58 214 M92 164 L98 206 M150 158 L142 202 M196 166 L210 212", 0.8)
+    p.lavis("M0 226 C40 214 70 238 110 226 C150 214 190 238 256 224 L256 256 L0 256 Z", AZUR)
+    p.encre("M18 238 C40 230 56 246 78 238 M120 242 C142 234 158 248 184 240", 0.9, c=CREME)
+    p.forme("M26 170 L26 112 L166 112 L166 152 L120 160 L62 152 Z", TUFFEAU, ombre=0.1)
+    p.forme("M16 116 L42 68 L150 68 L178 116 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M84 70 L84 44 L106 44 L106 70 Z", TUFFEAU_CLAIR, 0.8)
+    p.forme("M76 46 L95 6 L114 46 Z", ARDOISE, 0.9)
+    for x in (44, 76, 108, 140):
+        p.lavis(f"M{x} 148 L{x} 132 L{x + 7} 122 L{x + 14} 132 L{x + 14} 148 Z", NOIR)
+    tourne(p, 16, 212, 120)
+    p.forme("M206 92 L218 92 L221 206 L203 206 Z", 0xB98A52, 0.9)
+    p.forme(cercle(212, 60, 25, 38), 0xC99A60, 1.0, ombre=0.1)
+    p.encre("M200 40 C194 58 196 74 204 84", 0.9)
+    p.c.restore()
+
+
+@dessin
+def chanze(p):
+    """Chanzé : le cellier et sa barrique, une grappe, et le verre du roi."""
+    p.forme("M16 170 L16 104 L176 104 L176 170 Z", TUFFEAU, ombre=0.1)
+    p.forme("M4 108 L40 42 L152 42 L190 108 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M78 170 L78 138 C78 122 116 122 116 138 L116 170 Z", CHENE, 0.9)
+    for x, c in ((34, ROUGE), (138, OR)):
+        p.forme(f"M{x} 144 L{x} 122 L{x + 22} 122 L{x + 22} 144 Z", c, 0.7)
+    p.forme("M26 176 C18 196 18 214 26 236 L126 236 C134 214 134 196 126 176 Z", 0x9A6A3E, 1.0, ombre=0.14)
+    p.encre("M44 176 C38 196 38 216 44 236 M108 176 C114 196 114 216 108 236", 2.4, c=NOIR)
+    p.forme(cercle(76, 206, 8), CHENE, 0.7)
+    for x, y in ((180, 128), (200, 124), (220, 130), (190, 146), (211, 146), (200, 164)):
+        p.forme(cercle(x, y, 13), 0x6A2A56, 0.8, ombre=0.08)
+    p.encre("M200 112 C200 100 208 92 220 90", 1.6, c=VERT)
+    p.forme("M200 104 C180 98 172 84 178 72 C194 76 204 88 200 104 Z", VERT, 0.8)
+    p.forme("M168 178 L222 178 C222 204 210 214 200 216 L200 232 L214 240 L176 240 L190 232 L190 216 C178 212 168 202 168 178 Z", OR, 1.0, ombre=0.1)
+    p.lavis("M175 184 L215 184 C214 192 212 196 208 200 L181 200 C177 196 175 190 175 184 Z", 0x7A1F34)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

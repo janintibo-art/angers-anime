@@ -1,8 +1,8 @@
 """Télécharge les données Overture Maps (issues d'OpenStreetMap, licence ODbL)
 dans un dossier de fichiers JSON bruts.
 
-Utilisation : python3 outils/telecharger_overture.py dossier_sortie [centre|sud] [couches...]
-« centre » : le centre-ville et la gare. « sud » : de la gare jusqu'à Mûrs-Érigné.
+Utilisation : python3 outils/telecharger_overture.py dossier_sortie [centre|sud|ouest] [couches...]
+« centre » : le centre-ville et la gare. « sud » : de la gare jusqu'à Mûrs-Érigné. « ouest » : la Baumette et le lac de Maine.
 Une couche par processus va bien plus vite (voir COUCHES).
 Dépendances : pip install pyarrow shapely
 """
@@ -21,6 +21,7 @@ VERSION = "2026-12-16.0"
 ZONES = {
     "centre": (-0.5700, -0.5420, 47.4600, 47.4780),
     "sud": (-0.5850, -0.5080, 47.3880, 47.4680),
+    "ouest": (-0.6225, -0.5630, 47.4100, 47.4955),
 }
 
 COUCHES = {

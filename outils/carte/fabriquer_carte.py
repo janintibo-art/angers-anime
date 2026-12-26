@@ -1,7 +1,8 @@
 """Range la carte du royaume pour le jeu : la peinture, les maisons en volume, les noms et les boutiques.
 
-    python3 fabriquer_carte.py centre.json sud.bin relief.bin dossier_ign segments.json[,…] dossier_peint donnees/carte.bin
+    python3 fabriquer_carte.py centre.json sud.bin,ouest.bin relief.bin dossier_ign[,…] segments.json[,…] dossier_peint donnees/carte.bin
 
+  dossier_ign   : les couches de la carte de l'IGN (ign/telecharger_plan.py), un dossier par morceau de carte
   dossier_peint : ce qu'a écrit peindre_carte.py
 
 Un seul fichier (scripts/paquet.gd le lit morceau par morceau) :
@@ -268,11 +269,12 @@ def noms_des_rues(fichiers, zone):
     return sorted((r for l in garde.values() for r in l), key=lambda r: (r[4], -r[5]))
 
 
-def lire_ign(dossier, nom):
-    with open(os.path.join(dossier, "brut", nom + ".json"), encoding="utf-8") as f:
-        for o in json.load(f):
-            g = shapely.force_2d(shapely.from_wkt(o["wkt"]))
-            yield o, shapely.transform(g, lambda p: np.stack([(p[:, 0] + 0.556) * MX, -(p[:, 1] - 47.4705) * MZ], -1))
+def lire_ign(dossiers, nom):
+    for dossier in dossiers.split(","):
+        with open(os.path.join(dossier, nom + ".json"), encoding="utf-8") as f:
+            for o in json.load(f):
+                g = shapely.force_2d(shapely.from_wkt(o["wkt"]))
+                yield o, shapely.transform(g, lambda p: np.stack([(p[:, 0] + 0.556) * MX, -(p[:, 1] - 47.4705) * MZ], -1))
 
 
 def bien_ecrit(nom):
@@ -292,7 +294,7 @@ def noms_des_lieux(ign, zone):
         res.append([nom, round(x, 1), round(z, 1), sorte, rang])
 
     res.append(["Angers", 150, 480, "c", 1])
-    for nom, x, z in (("La Loire", 1240, 5720), ("La Loire", -1100, 6230), ("La Maine", -640, 40), ("Le Louet", 700, 7270), ("Le Louet", 2390, 6640), ("L'Authion", 900, 4900)):
+    for nom, x, z in (("La Loire", 1240, 5720), ("La Loire", -1100, 6230), ("La Maine", -640, 40), ("La Maine", -2010, 1870), ("La Maine", -3130, 3130), ("Le Louet", 700, 7270), ("Le Louet", 2390, 6640), ("L'Authion", 900, 4900)):
         res.append([nom, x, z, "e", 1])
     for o, g in lire_ign(ign, "zone_d_habitation"):
         n, rang = o.get("toponyme"), int(o.get("importance") or 6)
@@ -350,7 +352,7 @@ def main():
     murs(V, pres)
     toits(V, pres)
     vol = V.octets()
-    zone = shapely.union_all([plat.CENTRE, shapely.box(s.table["x0"], s.table["z0"], s.table["x0"] + s.table["colonnes"] * plat.COTE, s.table["z0"] + s.table["rangs"] * plat.COTE)])
+    zone = s.zone()
     k = int(PAS_RELIEF / r.pas)
     grille = np.maximum(r.h[::k, ::k], 0.0).astype("<f2")
     segments = segments.split(",")

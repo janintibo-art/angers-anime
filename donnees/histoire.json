@@ -192,6 +192,59 @@
       "La Roche de Mûrs": "René : « De cette roche, on voit tout mon domaine. Ils ont construit partout, et personne ne m'a demandé la permission. »"
     }
   },
+  "couchant": {
+    "indice": "C'est à l'ouest, au bord de la Maine : à pied depuis le château par la promenade, ou avec Josiane, qui va au parc Balzac, au lac de Maine, à la Baumette et à Belligan.",
+    "hauteurs": {
+      "Rocher de Pruniers": 22
+    },
+    "en_bas": "René : « Un rocher, cela se regarde d'en haut. D'en bas, c'est lui qui vous regarde. »",
+    "prime": 2000,
+    "fin": "René : « Huit lieux, un lac, une montagne et un pont sans train. Le soleil se couche de ce côté-ci. Je le comprends : on y est bien. »\nUn pêcheur, qui n'a rien pris de la journée, lui offre %s pour lui avoir changé les idées.",
+    "places": {
+      "Promenade Yolande d'Aragon": [
+        -1085,
+        166
+      ],
+      "Parc Balzac": [
+        -1345,
+        170
+      ],
+      "Pont de l'Atlantique": [
+        -1430,
+        599
+      ],
+      "Lac de Maine": [
+        -2719,
+        1211
+      ],
+      "Rocher de Pruniers": [
+        -3256,
+        1787
+      ],
+      "Pont du Petit Anjou": [
+        -3030,
+        2911
+      ],
+      "Le Fresne": [
+        -2303,
+        3227
+      ],
+      "Prairies de la Baumette": [
+        -3270,
+        3540
+      ]
+    },
+    "lieux": {
+      "Promenade Yolande d'Aragon": "René : « Yolande d'Aragon ! Ma mère a sa promenade, au bord de l'eau. Tenez-vous droit : elle voit tout. »",
+      "Parc Balzac": "René : « Un parc au bord de la Maine. L'hiver, l'eau vient le visiter. Elle entre sans frapper, et elle reste des semaines. »",
+      "Pont de l'Atlantique": "René : « Le pont de l'Atlantique ! J'ai cherché la mer, des deux côtés. On m'a montré un rond-point. »",
+      "Lac de Maine": "René : « Un lac, du sable, des canards : c'est la Provence, en plus frais. Qu'on m'apporte un parasol, et l'accent. »",
+      "Rocher de Pruniers": "René : « Enfin une montagne ! Elle est petite, mais elle y croit. D'ici, je vois le lac, la rivière, et personne qui me réclame de l'argent. »",
+      "Pont du Petit Anjou": "René : « Un pont de fer, pour un petit train qui ne passe plus depuis 1947. Celui-là, au moins, personne ne l'attend. »",
+      "Le Fresne": "René : « Au Fresne, on apprend aux jeunes gens à faire pousser des fleurs. De mon temps, on leur apprenait à prendre une ville. Les fleurs, cela tient plus longtemps. »",
+      "Prairies de la Baumette": "René : « De l'herbe jusqu'au bout du monde. L'hiver, l'eau s'y couche de tout son long. Et c'est moi qu'on accuse de faire la sieste ! »"
+    }
+  },
   "sommets": {
     "indice": "À la force des bras. Chaque sommet lui donne un peu plus de souffle pour le suivant.",
     "prime": 4000,

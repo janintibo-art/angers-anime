@@ -1,8 +1,8 @@
 """Place les plaques de rue : aux carrefours, sur le mur d'angle quand il y en a un, sinon sur un poteau.
 
-Utilisation :  python3 outils/plaques/fabriquer_plaques.py <centre à plat> <sud à plat> <segments.json> [<segments.json> …] donnees/plaques.bin
+Utilisation :  python3 outils/plaques/fabriquer_plaques.py <centre à plat> <sud à plat>,<ouest à plat> <segments.json> [<segments.json> …] donnees/plaques.bin
 
-La ville à plat : angers_centre.json et sud.bin (voir outils/relief/plat.py). Les segments : les rues d'Overture Maps
+La ville à plat : angers_centre.json, sud.bin et ouest.bin (voir outils/relief/plat.py). Les segments : les rues d'Overture Maps
 (outils/telecharger_overture.py), dont les noms viennent d'OpenStreetMap (ODbL).
 Rangé par carrés de 320 m, « i_j » depuis (-1440, 850) : [[numéro du nom, x, z, nx, nz, hauteur, poteau], …].
 """
@@ -21,13 +21,14 @@ from PIL import Image, ImageDraw
 from shapely.geometry import LineString, Point, Polygon
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(ICI, "..", "relief"))
+sys.path[:0] = [os.path.join(ICI, "..", "relief"), os.path.join(ICI, "..")]
+import etendue  # noqa: E402
 import plat  # noqa: E402
 
 LON0, LAT0 = -0.5560, 47.4705
 MX, MZ = 111320 * math.cos(math.radians(LAT0)), 110950
 X0, Z0, COTE = -1440.0, 850.0, 320
-OUEST, EST, NORD, SUD = -1440.0, 3040.0, -610.0, 8530.0
+OUEST, NORD, EST, SUD = etendue.MONDE
 RUES = {"residential", "tertiary", "secondary", "primary", "unclassified", "living_street", "pedestrian", "steps", "service", "footway"}
 LARGEUR = {"primary": 11, "secondary": 9, "tertiary": 7.5, "residential": 6, "unclassified": 6, "living_street": 5, "pedestrian": 6}
 FIN = 2                                                       # points par mètre du plan des sols

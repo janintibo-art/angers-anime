@@ -1,6 +1,7 @@
 """Relève ce qui se voit de loin : châteaux d'eau, antennes, cheminées d'usine, pylônes et lignes électriques, croix de chemin.
 
-Utilisation : python3 outils/ign/relever_reperes.py dossier_ign terrain.npz donnees/reseau.json donnees/grands_reperes.json
+Utilisation : python3 outils/ign/relever_reperes.py dossier_ign terrain.npz donnees/reseau.json donnees/grands_reperes.json [--ajouter]
+              (--ajouter, avec ANGERS_ZONE=ouest : ce que ce morceau de carte apporte de neuf rejoint le fichier, le reste ne bouge pas)
 Les places viennent de la BD TOPO, les hauteurs du relevé laser quand il les voit (il manque souvent un mât trop fin),
 sinon de l'altitude que donne la BD TOPO. scripts/grands_reperes.gd les dessine. Tout est en mètres au-dessus du sol.
 """
@@ -154,12 +155,35 @@ class Relevage:
         return res
 
 
+def ajouter(d, neuf):
+    """Joint aux repères déjà relevés ceux qui n'y sont pas : deux morceaux de carte voient parfois le même."""
+    def connu(liste, p):
+        return next((k for k, q in enumerate(liste) if math.dist(p[:2], q[:2]) < 12), None)
+
+    for nom in ("chateaux_eau", "antennes", "cheminees", "croix"):
+        d[nom] += [p for p in neuf[nom] if connu(d[nom], p) is None]
+    rang = []
+    for p in neuf["pylones"]:
+        k = connu(d["pylones"], p)
+        if k is None:
+            k = len(d["pylones"])
+            d["pylones"].append(p)
+        rang.append(k)
+    for i, j in ((rang[a], rang[b]) for a, b in neuf["portees"]):
+        if i != j and [i, j] not in d["portees"] and [j, i] not in d["portees"]:
+            d["portees"].append([i, j])
+    return d
+
+
 def main():
     dossier, terrain, reseau, sortie = sys.argv[1:5]
     r = Relevage(dossier, terrain)
     pylones, portees = r.lignes()
     d = {"version": 1, "source": "IGN, BD TOPO et LiDAR HD (Licence Ouverte 2.0)", "chateaux_eau": r.chateaux_eau(), "antennes": r.antennes(), "cheminees": r.cheminees(),
          "pylones": pylones, "portees": portees, "croix": r.croix(reseau)}
+    if "--ajouter" in sys.argv:
+        with open(sortie, encoding="utf-8") as f:
+            d = ajouter(json.load(f), d)
     with open(sortie, "w", encoding="utf-8") as f:
         json.dump(d, f, ensure_ascii=False, separators=(",", ":"))
     print({k: len(v) for k, v in d.items() if isinstance(v, list)})

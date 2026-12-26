@@ -6,6 +6,8 @@ extends Node
 ## Deux grandes maisons où l'on monte à l'étage (outils/blender/monuments_palais.py) : le palais des évêques et le Muséum.
 ## Et quatre églises (outils/blender/monuments_faubourgs.py) : la chapelle de l'Esvière, bâtie par la mère du roi, puis, sur la
 ## route du sud, la Madeleine, Saint-Léonard et l'église de Sainte-Gemmes-sur-Loire.
+## À l'ouest, les trois maisons du roi René (outils/blender/maisons_du_roi.py) : le manoir de Belligan et son escalier à vis,
+## le couvent de la Baumette, le cellier de Chanzé.
 ## Les sources, les cotes, ce qui est vrai, supposé ou inventé : outils/monuments/SOURCES.md.
 ##
 ## Le roi les a presque tous connus : à sa première visite il le dit, de sa voix ; aux suivantes il lui revient parfois autre
@@ -38,6 +40,10 @@ const PORTES := [
 	{"id": "madeleine", "nom": "Église de la Madeleine", "x": 1453.77, "z": 1213.56, "nx": 0.643, "nz": -0.766, "pierre": 1},
 	{"id": "leonard", "nom": "Église Saint-Léonard", "x": 2598.12, "z": 1197.32, "nx": -0.261, "nz": 0.965, "pierre": 1},
 	{"id": "gemmes", "nom": "Église de Sainte-Gemmes", "x": -248.38, "z": 5538.14, "nx": -0.285, "nz": -0.958, "pierre": 1},
+	# Les trois maisons du roi René, à l'ouest (v56).
+	{"id": "belligan", "nom": "Manoir de Belligan", "x": -2464.02, "z": 3511.45, "nx": 0.997, "nz": 0.081, "pierre": 1},
+	{"id": "baumette", "nom": "Couvent de la Baumette", "x": -2369.97, "z": 2184.23, "nx": -0.408, "nz": 0.913, "pierre": 1},
+	{"id": "chanze", "nom": "Cellier de Chanzé", "x": -2426.8, "z": 2238.7, "nx": -0.53, "nz": 0.848, "pierre": 1},
 ]
 ## Une fois sur deux, le roi garde ses réflexions pour lui : on n'aime pas entendre parler à chaque porte.
 const BAVARD := 0.5

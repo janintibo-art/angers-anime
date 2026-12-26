@@ -9,14 +9,19 @@ Une rue d'Overture traverse plusieurs carrefours (« connectors ») : on la coup
 """
 import json
 import math
+import os
 import sys
 
 import numpy as np
 import shapely
 from shapely.ops import substring
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import etendue  # noqa: E402
+
 MX, MZ = 111320 * math.cos(math.radians(47.4705)), 110950.0
-ZONE = shapely.union_all([shapely.box(-788, -608, 788, 852), shapely.box(-1436, 850, 3036, 8526)])
+# Toute la carte, à quatre mètres du bord.
+ZONE = shapely.union_all([etendue.CENTRE.buffer(0.02, join_style="mitre")] + [etendue.boite_du_carre(*c) for c in etendue.SUD | etendue.OUEST]).buffer(-4.0, join_style="mitre")
 # Combien coûte un mètre : on préfère les rues calmes et les passages à pied.
 CLASSES = {"footway": 1.0, "pedestrian": 0.9, "living_street": 0.95, "path": 1.05, "residential": 1.0, "service": 1.1, "unclassified": 1.05, "tertiary": 1.05,
            "secondary": 1.12, "primary": 1.25, "steps": 1.15, "cycleway": 1.05, "track": 1.1, "bridleway": 1.1, "unknown": 1.15}
