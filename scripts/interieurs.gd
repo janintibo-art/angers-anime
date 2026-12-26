@@ -18,6 +18,7 @@ const Repliques := preload("res://scripts/repliques.gd")
 const Papeterie := preload("res://scripts/papeterie.gd")
 const Casque := preload("res://scripts/casque.gd")
 const ALTITUDE := 500.0
+const ESTRADE := 0.31              # une large marche jusqu'à cette hauteur se monte ; plus haut, c'est un meuble
 # Ce qui se lit dans le noir quand on ressort : tiré sans remise.
 const DEHORS := ["Retour dans la ville…", "Et revoilà la rue…", "Dehors, rien n'a bougé. Ou presque…", "La porte se referme. La ville, non…", "Un peu d'air, et beaucoup de pavés…",
 	"On vous rend à la foule…", "Angers vous attendait…", "Le ciel est toujours là. C'est vérifié…", "La ville reprend son bruit…", "Une marche, un trottoir, et l'aventure…"]
@@ -491,6 +492,8 @@ func _lire(delta: float) -> void:
 		var mieux := INF
 		for i in cartels.size():
 			var c: Array = cartels[i]
+			if absf(float(c[1]) - 0.95 - ici.y) > 1.6:          # il est à un autre étage
+				continue
 			var vers := Vector2(float(c[0]) - ici.x, float(c[2]) - ici.z)
 			var d := vers.length()
 			var tenu := i == _lu
@@ -774,23 +777,40 @@ func _murs_solides(fiche: Dictionary) -> StaticBody3D:
 	var h := float(fiche["hauteur"])
 	var bas := Vector2(INF, INF)
 	var haut := Vector2(-INF, -INF)
-	for i in contour.size():
-		var a := Vector2(contour[i][0], contour[i][1])
-		var b := Vector2(contour[(i + 1) % contour.size()][0], contour[(i + 1) % contour.size()][1])
+	var coins := PackedVector2Array()
+	for p in contour:
+		coins.append(Vector2(p[0], p[1]))
+	for i in coins.size():
+		var a := coins[i]
+		var b := coins[(i + 1) % coins.size()]
 		bas = bas.min(a)
 		haut = haut.max(a)
 		var d := (b - a).normalized()
 		var dehors := Vector2(d.y, -d.x)          # le contour tourne de +x vers +z
-		var c := (a + b) * 0.5 + dehors * 0.25
-		_bloc(corps, Vector3(c.x, h * 0.5, c.y), Vector3(a.distance_to(b) + 1.0, h + 1.0, 0.5), atan2(-d.y, d.x))
+		# Dans un angle rentrant, un mur dépasse de 50 cm pour bien fermer le coin ; à un angle saillant (le bord d'un passage),
+		# il s'arrête net, sinon il barrerait la salle d'un bout de mur qu'on ne voit pas.
+		var avant := 0.5 if (a - coins[i - 1]).cross(b - a) > 0.0 else 0.0
+		var apres := 0.5 if (b - a).cross(coins[(i + 2) % coins.size()] - b) > 0.0 else 0.0
+		var c := (a + b) * 0.5 + dehors * 0.25 + d * (apres - avant) * 0.5
+		_bloc(corps, Vector3(c.x, h * 0.5, c.y), Vector3(a.distance_to(b) + avant + apres, h + 1.0, 0.5), atan2(-d.y, d.x))
 	var milieu := (bas + haut) * 0.5
 	var taille := haut - bas
 	_bloc(corps, Vector3(milieu.x, -0.25, milieu.y), Vector3(taille.x + 1.0, 0.5, taille.y + 1.0), 0.0)
 	_bloc(corps, Vector3(milieu.x, h + 0.25, milieu.y), Vector3(taille.x + 1.0, 0.5, taille.y + 1.0), 0.0)
 	for s in fiche.get("solides", []):
+		if float(s[1]) + float(s[4]) * 0.5 <= ESTRADE and minf(s[3], s[5]) >= 2.0:
+			_estrade(corps, Vector3(s[0], s[1], s[2]), Vector3(s[3], s[4], s[5]), float(s[6]))
+			continue
 		_bloc(corps, Vector3(s[0], s[1], s[2]), Vector3(s[3], s[4], s[5]), float(s[6]))
 	for r in fiche.get("rampants", []):          # sous un toit en pente, la caméra ne passe pas entre les ardoises
 		_bloc(corps, Vector3(r[0], r[1], r[2]), Vector3(r[3], r[4], r[5]), 0.0).rotation.x = float(r[6])
+	for r in fiche.get("rampes", []):            # un escalier : une planche en pente, on le monte à pied
+		var pied := Vector3(r[0], r[1], r[2])
+		var tete := Vector3(r[3], r[4], r[5])
+		var le_long := (tete - pied).normalized()
+		var travers := Vector3.UP.cross(le_long).normalized()
+		var dessus := le_long.cross(travers)
+		_bloc(corps, (pied + tete) * 0.5 - dessus * 0.2, Vector3(r[6], 0.4, pied.distance_to(tete)), 0.0).basis = Basis(travers, dessus, le_long)
 	for c in fiche.get("colonnes", []):
 		var forme := CollisionShape3D.new()
 		var rond := CylinderShape3D.new()
@@ -800,6 +820,23 @@ func _murs_solides(fiche: Dictionary) -> StaticBody3D:
 		forme.position = Vector3(c[0], float(c[1]) + float(c[4]) * 0.5, c[2])
 		corps.add_child(forme)
 	return corps
+
+
+## L'estrade d'un chœur : ses bords descendent en pente douce, le roi y monte au lieu de buter sur la marche.
+func _estrade(corps: StaticBody3D, centre: Vector3, taille: Vector3, angle: float) -> void:
+	var dessus := centre.y + taille.y * 0.5
+	var coins := PackedVector3Array()
+	for sx in [-0.5, 0.5]:
+		for sz in [-0.5, 0.5]:
+			coins.append(Vector3(sx * taille.x, dessus, sz * taille.z))
+			coins.append(Vector3(sx * (taille.x + dessus * 4.0), -0.02, sz * (taille.z + dessus * 4.0)))
+	var forme := CollisionShape3D.new()
+	var socle := ConvexPolygonShape3D.new()
+	socle.points = coins
+	forme.shape = socle
+	forme.position = Vector3(centre.x, 0.0, centre.z)
+	forme.rotation.y = angle
+	corps.add_child(forme)
 
 
 func _bloc(corps: StaticBody3D, centre: Vector3, taille: Vector3, angle: float) -> CollisionShape3D:
@@ -970,6 +1007,9 @@ func _eclairer_personnages(vite: float) -> void:
 	var j: Vector3 = piece.get_meta("force_jour", Vector3.ONE)
 	var l: Vector3 = piece.get_meta("force_lampes", Vector3.ONE)
 	var oeil: Vector3 = joueur.global_position - piece.global_position
+	for etage: Dictionary in (piece.get_meta("fiche") as Dictionary).get("etages", []):
+		if oeil.y > float(etage["y"]) - 0.8:
+			g = etage["clarte"]
 	var lum := Vector3.ZERO
 	var nx := int(g["nx"])
 	var nz := int(g["nz"])

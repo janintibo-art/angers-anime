@@ -72,6 +72,7 @@ class Atelier:
         self.lumieres = []          # (groupe, genre, réglages)
         self.solides = []           # boîtes [x, y, z, large, haut, profond, angle]
         self.colonnes = []          # cylindres [x, y, z, rayon, hauteur]
+        self.rampes = []            # planches en pente [x, y, z du bas, x, y, z du haut, large] : les escaliers que l'on monte
         self.sol = []               # triangles solides quelconques (contour de la salle, escaliers)
         self.fiche = {}             # ce que le jeu doit savoir d'autre
         self.repere = (np.eye(3), np.zeros(3))
@@ -502,6 +503,14 @@ class Atelier:
         c = b @ np.array([x, y, z], float) + o
         self.colonnes.append([round(float(k), 3) for k in (*c, rayon, haut)])
 
+    def rampe(self, bas, haut, large):
+        """Un escalier que l'on monte à pied : dans le jeu, une planche en pente dont le dessus va de `bas` à `haut` (le milieu
+        de la première et de la dernière arête)."""
+        if self.fantome:
+            return
+        b, o = self.repere
+        self.rampes.append([round(float(k), 3) for k in (*(b @ np.asarray(bas, float) + o), *(b @ np.asarray(haut, float) + o), large)])
+
     def flamme(self, ou, taille=0.06):
         """Une flamme dessinée par le jeu (shaders/flamme.gdshader), stable, à peine vivante."""
         if self.fantome:
@@ -581,12 +590,14 @@ class Atelier:
         P, N, C, UV, S, T, K = (np.concatenate(k) for k in (P, N, C, UV, S, T, K))
         vitres = np.concatenate(vitres)
         en_carte = K[T[:, 0], 0] >= 0.0
-        lum_img, lum_som = {}, {}
+        lum_img, lum_som, grain = {}, {}, {}
         garde = os.path.join(dossier, self.nom + ".npz")
         if self.reprendre and os.path.exists(garde):         # seuls les réglages ont changé : la cuisson resservira
             d = np.load(garde)
             for g in (JOUR, LAMPES, "ao"):
                 lum_img[g], lum_som[g] = d["img_" + g].astype(float), d["som_" + g].astype(float)
+                if "grain_" + g in d:
+                    grain[g] = d["grain_" + g].astype(float)
             assert lum_img["ao"].shape[:2] == (haut, large) and len(lum_som["ao"]) == len(P), "la salle a changé : il faut la recuire"
         else:
             _scene_vide(echantillons, rebonds)
@@ -612,11 +623,18 @@ class Atelier:
                     continue
                 genre = "AO" if g == "ao" else "DIFFUSE"
                 bpy.context.scene.world.light_settings.distance = ao_portee
-                bpy.context.scene.cycles.samples = max(32, echantillons // 2) if g == "ao" else echantillons
-                lum_img[g] = _cuire_image(A, im, genre, large, haut) if A is not None else np.zeros((haut, large, 3))
+                nb = max(32, echantillons // 2) if g == "ao" else echantillons
+                if A is not None:
+                    lum_img[g], grain[g] = _cuire_en_deux(A, im, genre, large, haut, nb)
+                else:
+                    lum_img[g] = np.zeros((haut, large, 3))
+                bpy.context.scene.cycles.samples = nb
                 lum_som[g] = _cuire_sommets(B, genre, len(P))
             os.makedirs(dossier, exist_ok=True)
-            np.savez_compressed(garde, **{"img_" + g: v.astype("f2") for g, v in lum_img.items()}, **{"som_" + g: v.astype("f2") for g, v in lum_som.items()})
+            np.savez_compressed(garde, **{"img_" + g: v.astype("f2") for g, v in lum_img.items()}, **{"som_" + g: v.astype("f2") for g, v in lum_som.items()},
+                                **{"grain_" + g: v.astype("f2") for g, v in grain.items()})
+        for g in grain:
+            lum_img[g] = _debruiter(lum_img[g], grain[g], coins)
         # L'ombre des coins, et une lumière de fond un peu bleue pour que rien ne soit noir.
         voile_i = 1.0 - ao * (1.0 - np.clip(lum_img["ao"], 0, 1))
         voile_s = 1.0 - ao * (1.0 - np.clip(lum_som["ao"], 0, 1))
@@ -666,36 +684,59 @@ class Atelier:
             s2.tofile(f)
             ordre.tofile(f)
         self.fiche.update(solides=self.solides, colonnes=self.colonnes, sol=[round(float(k), 3) for t in self.sol for k in t])
-        self.fiche["clarte"] = self._clarte(coins, sorties[0], sorties[2])
+        if self.rampes:
+            self.fiche["rampes"] = self.rampes
+        # La lumière au sol, au rez-de-chaussée puis à chaque étage : tout ce qui est marqué `est_sol`, rangé par hauteur.
+        sols = [i for i in coins if self.lots[i].get("est_sol") and self.lots[i]["n"][0][1] > 0.9]
+        niveaux = sorted({round(float(self.lots[i]["p"][:, 1].mean()), 1) for i in sols})
+        for n, y in enumerate(niveaux):
+            if n > 0 and y - niveaux[n - 1] < 1.0:
+                niveaux[n] = niveaux[n - 1]                  # une marche, une estrade : le même étage
+        par_etage = {}
+        for i in sols:
+            y = max(k for k in niveaux if k <= float(self.lots[i]["p"][:, 1].mean()) + 0.06)
+            par_etage.setdefault(y, []).append(i)
+        etages = [(y, self._clarte(par_etage[y], coins, sorties[0], sorties[2])) for y in sorted(par_etage)]
+        self.fiche["clarte"] = etages[0][1] if etages else {}
+        if len(etages) > 1:
+            self.fiche["etages"] = [{"y": y, "clarte": c} for y, c in etages[1:]]
         with open(os.path.join(dossier, self.nom + ".json"), "w") as f:
             json.dump(self.fiche, f)
         moy = [float(np.median(s[s > 0.02])) if (s > 0.02).any() else 0.0 for s in sorties]
         print("%-12s %6d triangles, %6d sommets, image %d x %d, médianes %s" % (self.nom, len(T), len(P), large * 2, haut, " ".join("%.2f" % m for m in moy)))
 
-    def _clarte(self, coins, jour, lampes):
-        """La lumière au sol, mètre par mètre : elle éclaire les personnages là où ils sont."""
-        sols = [i for i in coins if self.lots[i].get("est_sol") and self.lots[i]["n"][0][1] > 0.9]
-        if not sols:
-            return {}
-        i = max(sols, key=lambda k: coins[k][2] * coins[k][3])
-        x, y, w, h = coins[i]
-        l = self.lots[i]
-        p0, p1 = l["p"].min(0), l["p"].max(0)
-        tu, tv, place = l["carte"]
-        # Où tombe un point du sol dans son image (le sens du dallage change d'une salle à l'autre).
-        vers = np.linalg.lstsq(np.stack([l["p"][:, 0], l["p"][:, 2], np.ones(len(l["p"]))], 1), place / [tu, tv], rcond=None)[0]
+    def _clarte(self, sols, coins, jour, lampes):
+        """La lumière au sol d'un étage, mètre par mètre : elle éclaire les personnages là où ils sont. Quand l'étage a plusieurs
+        sols (deux salles, un palier), chaque case prend celui qui passe sous elle."""
+        tous = np.concatenate([self.lots[i]["p"] for i in sols])
+        p0, p1 = tous.min(0), tous.max(0)
         nx, nz = (max(1, int(round(k))) for k in (p1[0] - p0[0], p1[2] - p0[2]))
         res = {"x": round(float(p0[0]), 2), "z": round(float(p0[2]), 2), "nx": nx, "nz": nz, "jour": [], "lampes": []}
+        # Où tombe un point du sol dans son image (le sens du dallage change d'une salle à l'autre).
+        places = []
+        for i in sols:
+            l = self.lots[i]
+            tu, tv, place = l["carte"]
+            places.append((coins[i], np.linalg.lstsq(np.stack([l["p"][:, 0], l["p"][:, 2], np.ones(len(l["p"]))], 1), place / [tu, tv], rcond=None)[0]))
         grain = (np.arange(7) + 0.5) / 7
         for nom, src in (("jour", jour), ("lampes", lampes)):
-            m = src[y:y + h, x:x + w] ** 2 * PLAFOND_LUMIERE
             for a in range(nz):
                 for b in range(nx):
                     gx, gz = np.meshgrid(p0[0] + (p1[0] - p0[0]) * (b + grain) / nx, p0[2] + (p1[2] - p0[2]) * (a + grain) / nz)
-                    q = np.stack([gx.ravel(), gz.ravel(), np.ones(gx.size)], 1) @ vers
-                    bloc = m[np.clip((q[:, 1] * (h - 1)).round().astype(int), 0, h - 1), np.clip((q[:, 0] * (w - 1)).round().astype(int), 0, w - 1)]
-                    # Sous un meuble il fait noir, mais personne ne s'y tient : on garde la partie claire.
-                    res[nom] += [round(float(k), 2) for k in np.percentile(bloc, 70, 0)]
+                    ici = np.stack([gx.ravel(), gz.ravel(), np.ones(gx.size)], 1)
+                    mieux = None
+                    for (x, y, w, h), vers in places:
+                        q = ici @ vers
+                        dedans = ((q > -0.01) & (q < 1.01)).all(1)
+                        if len(places) > 1 and dedans.sum() < 5:
+                            continue
+                        q = q[dedans] if len(places) > 1 else q
+                        bloc = src[y + np.clip((q[:, 1] * (h - 1)).round().astype(int), 0, h - 1), x + np.clip((q[:, 0] * (w - 1)).round().astype(int), 0, w - 1)] ** 2 * PLAFOND_LUMIERE
+                        # Sous un meuble il fait noir, mais personne ne s'y tient : on garde la partie claire.
+                        v = np.percentile(bloc, 70, 0)
+                        if mieux is None or v.sum() > mieux.sum():
+                            mieux = v
+                    res[nom] += [round(float(k), 2) for k in (np.zeros(3) if mieux is None else mieux)]
         return res
 
 
@@ -875,6 +916,58 @@ def _cuire_image(o, im, genre, large, haut):
     tab = np.empty(large * haut * 4, "f4")
     im.pixels.foreach_get(tab)
     return tab.reshape(haut, large, 4)[..., :3].astype(float)
+
+
+def _cuire_en_deux(o, im, genre, large, haut, nb):
+    """La même cuisson en deux moitiés qui ne tirent pas les mêmes rayons : leur moyenne, et ce qui les sépare, qui dit
+    combien chaque point a de grain (l'écart type de la moyenne)."""
+    c = bpy.context.scene.cycles
+    c.samples = max(4, nb // 2)
+    moities = []
+    for c.seed in (0, 1):
+        moities.append(_cuire_image(o, im, genre, large, haut))
+    c.seed = 0
+    return (moities[0] + moities[1]) / 2, np.abs((moities[0] - moities[1]) @ [0.3, 0.6, 0.1]) / 2
+
+
+def _debruiter(img, grain, coins, tolere=2.0):
+    """Efface le grain du calcul, morceau par morceau. Chaque point prend la moyenne de ses voisins, de plus en plus loin, tant
+    qu'ils ne s'écartent pas de lui de plus que le grain mesuré : les murs nus deviennent lisses, et un bord d'ombre, qui
+    dépasse le grain, reste net."""
+    noyau = np.array([1.0, 4.0, 6.0, 4.0, 1.0]) / 16.0
+    img = img.copy()
+
+    def autour(t, dx, dy):
+        """Les vingt-cinq voisins de chaque point, à dx et dy d'écart, et leur poids."""
+        h, w = t.shape[:2]
+        q = np.pad(t, ((2 * dy, 2 * dy), (2 * dx, 2 * dx), (0, 0)), "edge")
+        for j in (range(5) if dy else (2,)):
+            for i in (range(5) if dx else (2,)):
+                yield (noyau[j] if dy else 1.0) * (noyau[i] if dx else 1.0), q[j * dy:j * dy + h, i * dx:i * dx + w]
+
+    for x, y, w, h in coins.values():
+        if max(w, h) < 4:
+            continue
+        m, v = img[y:y + h, x:x + w], (grain[y:y + h, x:x + w] ** 2)[..., None]
+        for pas in (1, 2):                                       # une seule mesure par point : on la lisse d'abord
+            dx, dy = (pas if w > 2 * pas else 0), (pas if h > 2 * pas else 0)
+            if dx or dy:
+                v = sum(k * q for k, q in autour(v, dx, dy))
+        for pas in (1, 2, 4, 8):
+            dx, dy = (pas if w > 3 * pas else 0), (pas if h > 3 * pas else 0)
+            if not dx and not dy:
+                break
+            t = np.concatenate([m, v], 2)
+            clarte = m @ [0.3, 0.6, 0.1]
+            somme, poids, reste = np.zeros_like(m), np.zeros((h, w)), np.zeros((h, w))
+            for k, q in autour(t, dx, dy):
+                g = k * np.exp(-((q[..., :3] @ [0.3, 0.6, 0.1] - clarte) ** 2) / (2 * tolere * tolere * (v[..., 0] + q[..., 3]) + 1e-12))
+                somme += q[..., :3] * g[..., None]
+                poids += g
+                reste += q[..., 3] * g * g
+            m, v = somme / poids[..., None], (reste / poids ** 2)[..., None]
+        img[y - 1:y + h + 1, x - 1:x + w + 1] = np.pad(m, ((1, 1), (1, 1), (0, 0)), "edge")
+    return img
 
 
 def _cuire_sommets(o, genre, nb):

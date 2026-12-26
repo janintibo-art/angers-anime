@@ -497,7 +497,7 @@ def rang_de_stalles(s, x, z, long, vers=1.0, nb=6, bois=0x5E3A26, releves=()):
             else:
                 s.boite((xc, 0.62, -0.10), (large - 0.14, 0.07, 0.56), clair(bois, 0.05), style=BOIS)
             arc = baie_contour(xc, 1.55, 3.05, (large - 0.14) * 0.84, 1, 5)
-            s.poly(arc, (0, 0, -0.415), (1, 0, 0), (0, 1, 0), fonce(bois, 0.35), BOIS, carte=False)
+            s.poly(arc, (0, 0, -0.412), (1, 0, 0), (0, 1, 0), fonce(bois, 0.22), BOIS, carte=True)
             s.tube([(p, q, -0.40) for p, q in arc[1:] + arc[:1]], 0.035, clair(bois, 0.2), 6, BOIS)
         s.extruder([(-0.5, 0.0), (0.10, 0.0), (0.34, 0.12), (0.34, 0.24), (-0.5, 0.24)], (-long / 2 - 0.1, 3.22, 0), (0, 0, 1), (0, 1, 0), -(long + 0.2),
                    clair(bois, 0.08), BOIS, dos=True, carte=False)

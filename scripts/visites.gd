@@ -3,6 +3,9 @@ extends Node
 ## Saint-Martin, l'abbatiale Toussaint, l'église de la Trinité, l'abbatiale du Ronceray, la tour Saint-Aubin et le logis Pincé.
 ## Cinq au sud, bâtis d'après le relevé de l'IGN, faute de plan publié (outils/blender/monuments_sud.py) : l'église Saint-Aubin,
 ## le château et l'église Saint-Maurille des Ponts-de-Cé, l'église Saint-Pierre d'Érigné et l'église Saint-Venant de Mûrs.
+## Deux grandes maisons où l'on monte à l'étage (outils/blender/monuments_palais.py) : le palais des évêques et le Muséum.
+## Et quatre églises (outils/blender/monuments_faubourgs.py) : la chapelle de l'Esvière, bâtie par la mère du roi, puis, sur la
+## route du sud, la Madeleine, Saint-Léonard et l'église de Sainte-Gemmes-sur-Loire.
 ## Les sources, les cotes, ce qui est vrai, supposé ou inventé : outils/monuments/SOURCES.md.
 ##
 ## Le roi les a presque tous connus : à sa première visite il le dit, de sa voix ; aux suivantes il lui revient parfois autre
@@ -28,6 +31,13 @@ const PORTES := [
 	{"id": "maurille", "nom": "Église Saint-Maurille", "x": 2395.95, "z": 6065.31, "nx": 0.972, "nz": -0.236, "pierre": 1},
 	{"id": "erigne", "nom": "Église Saint-Pierre d'Érigné", "x": 1627.51, "z": 7813.34, "nx": -0.071, "nz": 0.997, "pierre": 1},
 	{"id": "venant", "nom": "Église Saint-Venant de Mûrs", "x": 162.5, "z": 8294.61, "nx": 0.289, "nz": 0.957, "pierre": 1},
+	# Deux grandes maisons à étages, une chapelle du centre et trois églises de la route du sud (v55).
+	{"id": "eveche", "nom": "Palais des évêques", "x": 105.99, "z": -36.7, "nx": -0.81, "nz": -0.587, "pierre": 1},
+	{"id": "museum", "nom": "Muséum des Bêtes approximatives", "x": 690.26, "z": -368.52, "nx": -0.931, "nz": -0.365, "pierre": 1},
+	{"id": "esviere", "nom": "Chapelle de l'Esvière", "x": -494.56, "z": 267.75, "nx": -0.84, "nz": -0.543, "pierre": 1},
+	{"id": "madeleine", "nom": "Église de la Madeleine", "x": 1453.77, "z": 1213.56, "nx": 0.643, "nz": -0.766, "pierre": 1},
+	{"id": "leonard", "nom": "Église Saint-Léonard", "x": 2598.12, "z": 1197.32, "nx": -0.261, "nz": 0.965, "pierre": 1},
+	{"id": "gemmes", "nom": "Église de Sainte-Gemmes", "x": -248.38, "z": 5538.14, "nx": -0.285, "nz": -0.958, "pierre": 1},
 ]
 ## Une fois sur deux, le roi garde ses réflexions pour lui : on n'aime pas entendre parler à chaque porte.
 const BAVARD := 0.5

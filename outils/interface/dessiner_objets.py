@@ -2481,6 +2481,117 @@ def venant(p):
     p.forme("M110 228 L110 206 L128 184 L146 206 L146 228 Z", CHENE, 0.9)
 
 
+# --- Deux grandes maisons, une chapelle et trois églises (v55) -----------------------------------------------------------------
+
+@dessin
+def eveche(p):
+    """Le palais des évêques : le haut pignon, ses trois arcades, et une mitre en guise de girouette."""
+    p.forme("M44 228 L44 122 L128 62 L212 122 L212 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M28 128 L128 52 L228 128 L216 136 L128 72 L40 136 Z", ARDOISE, 1.0, ombre=0.14)
+    for x in (62, 110, 158):
+        p.forme(f"M{x} 172 L{x} 142 C{x} 122 {x + 36} 122 {x + 36} 142 L{x + 36} 172 Z", AZUR, 0.8)
+        p.encre(f"M{x + 18} 128 L{x + 18} 172", 0.6, c=CREME)
+    p.forme("M40 180 L216 180 L216 190 L40 190 Z", TUFFEAU_CLAIR, 0.7)
+    p.forme("M106 228 L106 212 C106 194 150 194 150 212 L150 228 Z", CHENE, 0.9)
+    p.forme("M100 58 C90 34 108 14 128 2 C148 14 166 34 156 58 Z", BLANC, 0.9, ombre=0.08)
+    p.forme("M122 8 L134 8 L134 58 L122 58 Z", OR, 0.5)
+    p.forme("M98 50 L158 50 L156 62 L100 62 Z", OR, 0.6)
+
+
+@dessin
+def museum(p):
+    """Le Muséum : le long toit de l'ancien hôtel de ville, et son mammouth, qui a mis une écharpe."""
+    p.forme("M20 150 L20 96 L236 96 L236 150 Z", TUFFEAU, ombre=0.1)
+    p.forme("M10 98 L44 30 L212 30 L246 98 Z", ARDOISE, 1.0, ombre=0.14)
+    for x in (70, 160):
+        p.forme(f"M{x} 86 L{x} 62 L{x + 13} 46 L{x + 26} 62 L{x + 26} 86 Z", TUFFEAU_CLAIR, 0.7)
+        p.lavis(f"M{x + 7} 84 L{x + 7} 66 L{x + 19} 66 L{x + 19} 84 Z", NOIR)
+    p.forme("M58 230 L54 168 C50 122 104 104 140 112 C172 92 218 106 222 146 C226 178 214 196 208 230 L186 230 L184 204 L172 200 L166 230 L142 230 L138 206 C122 212 108 212 96 206 L88 230 Z", 0x8A5A3A, 1.0, ombre=0.16)
+    p.encre("M84 146 C80 160 82 172 88 182 M112 142 C108 158 110 172 116 184 M138 146 C136 158 138 168 142 178", 0.8)
+    p.encre("M214 158 C224 184 232 200 224 226 C220 238 206 236 208 226", 5.0, c=0x7A4E32)
+    p.encre("M200 172 C196 206 228 222 246 196", 3.4, c=CREME)
+    p.lavis(cercle(204, 136, 5), NOIR)
+    p.forme("M162 112 C156 138 160 164 172 186 L190 180 C178 160 174 138 180 108 Z", ROUGE, 0.8)
+    p.forme("M168 184 L160 218 L178 220 L186 182 Z", ROUGE, 0.8)
+    p.encre("M166 200 L182 202", 0.8, c=CREME)
+
+
+@dessin
+def esviere(p):
+    """La chapelle de l'Esvière : un petit pignon, son clocheton, et le lapin qui l'a fait bâtir."""
+    p.forme("M34 228 L34 128 L108 60 L182 128 L182 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M20 132 L108 48 L196 132 L184 140 L108 68 L32 140 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M96 54 L96 32 L120 32 L120 54 Z", TUFFEAU_CLAIR, 0.8)
+    p.forme("M88 32 L108 2 L128 32 Z", ARDOISE, 0.9)
+    p.forme("M88 156 L88 118 L108 94 L128 118 L128 156 Z", AZUR, 0.8)
+    p.encre("M108 98 L108 156 M88 128 L128 128", 0.6, c=CREME)
+    p.forme("M58 228 L58 196 L78 174 L98 196 L98 228 Z", CHENE, 0.9)
+    lapin = 0xE9DCC6
+    p.forme("M160 172 C146 144 146 112 158 106 C170 108 174 140 174 168 Z", lapin, 0.9)
+    p.forme("M186 168 C186 138 196 108 208 110 C218 120 212 148 200 174 Z", lapin, 0.9)
+    p.lavis("M162 164 C154 144 154 124 160 118 C166 126 168 146 168 162 Z", ROSE)
+    p.forme("M142 230 C132 206 146 180 168 178 C146 168 160 150 182 152 C206 154 216 168 202 180 C226 186 234 210 222 230 Z", lapin, 1.0, ombre=0.1)
+    p.lavis(cercle(174, 165, 4), NOIR)
+    p.lavis(cercle(194, 165, 4), NOIR)
+    p.forme("M180 172 L190 172 L185 178 Z", ROSE, 0.5)
+    p.forme(cercle(228, 214, 11), BLANC, 0.7)
+
+
+@dessin
+def madeleine(p):
+    """La Madeleine : le porche, le très haut clocher, et le grand cœur d'or."""
+    p.forme("M40 228 L40 160 L92 130 L164 130 L216 160 L216 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M30 166 L96 118 L96 136 L40 176 Z", ARDOISE, 0.9)
+    p.forme("M226 166 L160 118 L160 136 L216 176 Z", ARDOISE, 0.9)
+    p.forme("M94 228 L94 86 L162 86 L162 228 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.forme("M86 88 L128 0 L170 88 Z", ARDOISE, 1.0, ombre=0.14)
+    for x in (90, 166):
+        p.forme(f"M{x - 7} 88 L{x} 58 L{x + 7} 88 Z", TUFFEAU_CLAIR, 0.7)
+    for x in (106, 132):
+        p.lavis(f"M{x} 128 L{x} 108 L{x + 9} 96 L{x + 18} 108 L{x + 18} 128 Z", NOIR)
+    p.forme("M128 194 C98 172 96 142 114 140 C122 139 127 146 128 152 C129 146 134 139 142 140 C160 142 158 172 128 194 Z", OR, 0.9, ombre=0.08)
+    p.forme("M108 228 L108 212 L128 196 L148 212 L148 228 Z", CHENE, 0.9)
+    for x in (54, 184):
+        p.forme(f"M{x} 214 L{x} 190 L{x + 9} 178 L{x + 18} 190 L{x + 18} 214 Z", ROSE, 0.7)
+
+
+@dessin
+def leonard(p):
+    """Saint-Léonard : la coupole sur ses huit pans, la lanterne, et une chaîne brisée."""
+    p.forme("M28 228 L28 158 L228 158 L228 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M18 160 L44 138 L212 138 L238 160 Z", ARDOISE, 0.9)
+    p.forme("M64 138 L64 100 L192 100 L192 138 Z", TUFFEAU_CLAIR, 0.9)
+    for x in (76, 105, 134, 163):
+        p.lavis(f"M{x} 132 L{x} 116 C{x} 106 {x + 17} 106 {x + 17} 116 L{x + 17} 132 Z", NOIR)
+    p.forme("M56 102 C58 56 92 34 128 32 C164 34 198 56 200 102 Z", ARDOISE, 1.0, ombre=0.14)
+    p.encre("M104 36 C92 56 88 78 88 102 M152 36 C164 56 168 78 168 102", 0.8)
+    p.forme("M114 34 L114 16 L142 16 L142 34 Z", TUFFEAU_CLAIR, 0.8)
+    p.forme("M108 16 L128 0 L148 16 Z", ARDOISE, 0.8)
+    p.forme("M104 228 L104 200 C104 176 152 176 152 200 L152 228 Z", CHENE, 0.9)
+    for x, y, a in ((44, 178, 20), (68, 188, -14), (172, 190, 16), (198, 180, -22)):
+        tourne(p, a, x + 12, y + 8)
+        p.encre(f"M{x} {y + 8} C{x} {y - 2} {x + 28} {y - 2} {x + 28} {y + 8} C{x + 28} {y + 18} {x} {y + 18} {x} {y + 8} Z", 2.6, c=NOIR)
+        p.encre(f"M{x} {y + 8} C{x} {y - 2} {x + 28} {y - 2} {x + 28} {y + 8} C{x + 28} {y + 18} {x} {y + 18} {x} {y + 8} Z", 1.3, c=ACIER)
+        p.c.restore()
+
+
+@dessin
+def gemmes(p):
+    """Sainte-Gemmes : le clocher carré sur son rocher de schiste, et une émeraude grosse comme le poing."""
+    p.forme("M8 230 L30 196 L74 188 L120 194 L176 184 L226 196 L250 230 Z", 0x5E6674, 1.0, ombre=0.16)
+    p.forme("M28 198 L28 132 L134 132 L134 194 L74 190 Z", TUFFEAU, ombre=0.1)
+    p.forme("M18 134 L44 92 L122 92 L142 134 Z", ARDOISE, 1.0, ombre=0.14)
+    for x in (46, 84):
+        p.forme(f"M{x} 182 L{x} 158 C{x} 146 {x + 18} 146 {x + 18} 158 L{x + 18} 182 Z", AZUR, 0.7)
+    p.forme("M134 192 L134 62 L194 62 L194 188 L176 184 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.forme("M126 64 L164 6 L202 64 Z", ARDOISE, 1.0, ombre=0.14)
+    for x in (144, 168):
+        p.lavis(f"M{x} 106 L{x} 88 C{x} 78 {x + 16} 78 {x + 16} 88 L{x + 16} 106 Z", NOIR)
+    p.forme("M168 150 L186 130 L222 130 L240 150 L204 196 Z", VERT, 1.0, ombre=0.1)
+    p.encre("M168 150 L240 150 M186 130 L194 150 L204 196 L214 150 L222 130", 0.7, c=CREME)
+    eclat(p, 190, 140, 10)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

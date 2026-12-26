@@ -38,7 +38,7 @@ const SURNOMS := [
 ]
 
 ## Combien de monuments se visitent : autant que de portes dans visites.gd (l'essai des monuments le vérifie).
-const MONUMENTS := 11
+const MONUMENTS := 17
 
 static var compte := {}
 

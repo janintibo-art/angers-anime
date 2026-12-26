@@ -379,7 +379,7 @@ def rayonnage(s, x, z, longueur, le_long_x, vers, h=2.3, prof=0.40, niveaux=5, c
         s.boite((0, 0.05, prof / 2 - 0.02), (l, 0.10, 0.03), fonce(coul, 0.15), style=style)
         if corniche_:
             s.moulure([(-l / 2, h, -prof / 2), (-l / 2, h, prof / 2), (l / 2, h, prof / 2), (l / 2, h, -prof / 2)],
-                      [(0.0, -0.05), (0.02, -0.03), (0.05, 0.02), (0.06, 0.05), (-0.05, 0.05)], clair(coul, 0.08), style, 1.0)
+                      [(0.0, -0.05), (0.02, -0.03), (0.05, 0.02), (0.06, 0.05), (-0.05, 0.05)], clair(coul, 0.08), style, -1.0)
             s.rect((-l / 2, h + 0.045, prof / 2), (l, 0, 0), (0, 0, -prof), clair(coul, 0.05), style)
         if solide:
             s.solide((0, h / 2, 0), (l, h, prof))

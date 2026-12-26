@@ -155,7 +155,8 @@ Les dates et les noms des cartels viennent des dossiers ; ce qui est exposé est
 œuvres d'art pour rire, armure de casseroles). Le roi a connu presque tous ces murs : à sa première visite il le dit,
 de sa voix ; ensuite il lui revient parfois une réflexion, et quand il a tout dit il se tait (`scripts/visites.gd`,
 `donnees/monuments.json`). Tous sont sur la carte du livre, chacun avec son dessin, et la page du règne compte les
-visites. Les étages, les cryptes et les tribunes ne sont pas bâtis. Les salles sortent d'`outils/blender/monuments.py`.
+visites. De ces six-là, les étages, les cryptes et les tribunes ne sont pas bâtis. Les salles sortent
+d'`outils/blender/monuments.py`.
 
 Cinq bâtiments du sud s'ouvrent aussi, des Ponts-de-Cé à Mûrs-Érigné. Pour eux, pas de plan d'architecte publié : le
 tour des murs et les hauteurs viennent du relevé de l'IGN (celui de la carte du jeu), la disposition du dedans est
@@ -168,6 +169,23 @@ supposée (`outils/monuments/SOURCES.md` dit quoi). Les salles sortent d'`outils
 - L'église Saint-Maurille : la nef, le transept, et le chœur tourné vers l'ouest avec ses stalles et son lutrin.
 - L'église Saint-Pierre d'Érigné : la nef sous son berceau de bois, la chapelle sous le clocher, une barque pendue.
 - L'église Saint-Venant de Mûrs : le clocher-porche, la nef entre ses deux bas-côtés, le chœur.
+
+Six autres depuis la v55, au centre et sur la route du sud. Les deux premiers ont un plan complet, publié par la Ville
+d'Angers, et l'on y monte à l'étage à pied (`outils/blender/monuments_palais.py`, `betes.py`). Les quatre églises sont
+bâties sur le relevé de l'IGN, leur dedans est supposé (`outils/blender/monuments_faubourgs.py`).
+
+- Le palais des évêques : la salle du commun sous ses dix voûtes, les écuries, le cachot, l'escalier de Rohan ; là-haut
+  la salle synodale, ses trois arcades rouvertes, et la course aux mitres.
+- L'ancien hôtel de ville, devenu le « Muséum des Bêtes approximatives » (inventé, rien ne vient du vrai Muséum) : le
+  dahu, la licorne de Loire, l'escargot de course, le mammouth frileux ; à l'étage, la salle aux poutres peintes.
+- La chapelle de l'Esvière, bâtie par la mère du roi : la reine au lapin, la petite Vierge, le chœur des religieuses.
+- L'église de la Madeleine : le porche sous le clocher, la nef, le transept aux colonnes fines, le grand cœur.
+- L'église Saint-Léonard : la nef, le dôme à huit pans, les chaînes des prisonniers libérés.
+- L'église de Sainte-Gemmes-sur-Loire : trois vaisseaux, le vieux chœur Plantagenêt, l'échelle des crues.
+
+Une salle à étages a ses dalles, ses rampes d'escalier et une carte de lumière par plancher (`rampes` et `etages` dans sa
+fiche). Les marches des chœurs, dans toutes les églises, sont des estrades aux bords en pente que le roi monte à pied
+(`_estrade`, dans `scripts/interieurs.gd`).
 
 Les cartels. Sur sa plaque, un cartel est mis en page par le jeu (`page_de_cartel`, dans `scripts/interieurs.gd`) : le
 titre tient sur une ligne, en plus petit s'il est long, ou se plie en deux ; le texte garde ses retours à la ligne s'ils
@@ -461,8 +479,8 @@ scripts/portrait.gd    décor derrière les personnages qui parlent à bord
 scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/personnage.gd  crée un personnage : modèle, gestes, visage, allures
 scripts/acteurs.gd     ce que font les personnages quand ils parlent ou qu'ils attendent ; qui regarde le roi
-scripts/interieurs.gd  les quarante-deux salles (salles/) ; scripts/spectacle.gd : le public du théâtre
-scripts/visites.gd     les onze monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
+scripts/interieurs.gd  les quarante-huit salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/visites.gd     les dix-sept monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
 scripts/logis.gd       les invitations ; scripts/soiree.gd : une soirée ; scripts/services.gd, petit_jeu.gd : ce qu'on y fait
 scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ; chambre.gd, amenager.gd, curio.gd : dedans
 scripts/trouvailles.gd les objets laissés dans les rues ; scripts/portage.gd : le roi qui les porte ; textes dans donnees/squats.json
@@ -499,7 +517,7 @@ outils/carte/          la carte peinte et le réseau des rues à pied ; à refai
 outils/gens/           les habitants : leurs textes, leurs soirées, le compilateur, la toile des portraits
 outils/squats/         les dix maisons, les quarante et un objets et les récompenses des chasses : textes, réglages, vignettes
 outils/tresors/        les énigmes, les questions et les lieux des chasses au trésor, et leurs sources
-outils/monuments/      les onze monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
+outils/monuments/      les dix-sept monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
 outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
 outils/musique/        les airs : partitions, instruments, mélange ; outils/sons/ : les bruits, et la carte de ce qu'on entend
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend

@@ -17,6 +17,8 @@ import grandes_salles  # noqa: E402
 import logis  # noqa: E402
 import logis_ville  # noqa: E402
 import monuments  # noqa: E402
+import monuments_faubourgs  # noqa: E402
+import monuments_palais  # noqa: E402
 import monuments_sud  # noqa: E402
 import squats  # noqa: E402
 import tresors  # noqa: E402
@@ -67,6 +69,14 @@ SALLES = {
     "maurille": (monuments_sud.maurille, 4.0, dict(cible=0.38, cible_lampes=0.32)),
     "erigne": (monuments_sud.erigne, 7.0, dict(cible=0.40, cible_lampes=0.32)),
     "venant": (monuments_sud.venant, 5.0, dict(cible=0.38, cible_lampes=0.32)),
+    # Deux grandes maisons sur deux étages (monuments_palais.py), d'après leurs plans publiés.
+    "eveche": (monuments_palais.eveche, 6.0, dict(cible=0.38, cible_lampes=0.34)),
+    "museum": (monuments_palais.museum, 6.5, dict(cible=0.42, cible_lampes=0.36)),
+    # Une chapelle du centre et trois églises de la route du sud (monuments_faubourgs.py), d'après le relevé de l'IGN.
+    "esviere": (monuments_faubourgs.esviere, 8.0, dict(cible=0.38, cible_lampes=0.32)),
+    "madeleine": (monuments_faubourgs.madeleine, 4.5, dict(cible=0.40, cible_lampes=0.34)),
+    "leonard": (monuments_faubourgs.leonard, 4.5, dict(cible=0.40, cible_lampes=0.34)),
+    "gemmes": (monuments_faubourgs.gemmes, 5.5, dict(cible=0.40, cible_lampes=0.34)),
     "rideau_theatre": (grandes_salles.rideau_theatre, 14.0, {}),
     **squats.SALLES,                             # dix maisons abandonnées, vides : « squat_montee »…
     **trouvailles.SALLES,                        # ce que l'on ramasse dans la rue pour meubler un squat : « t_matelas », « t_canape »…

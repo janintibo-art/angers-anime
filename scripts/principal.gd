@@ -227,7 +227,7 @@ func _ready() -> void:
 	portes_interieurs.append(PORTE_GUET)
 	portes_interieurs.append_array(Logis.PORTES)
 	portes_interieurs.append_array(Squats.portes())
-	portes_interieurs.append_array(Visites.PORTES)                  # les monuments que l'on visite (v53, v54)
+	portes_interieurs.append_array(Visites.PORTES)                  # les monuments que l'on visite (v53 à v55)
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# Musique, ambiances et bruitages (libres de droits : sons/CREDITS.txt).
 	var sons := Sons.new()

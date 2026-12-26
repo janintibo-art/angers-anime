@@ -1,5 +1,5 @@
 {
-  "_": "Les onze monuments que l'on visite (scripts/visites.gd) : ce que dit le roi en y entrant. « premiere » : à sa première visite ; « retour » : ce qui lui revient ensuite, une fois sur deux, jamais deux fois la même. Six salles sont bâties par outils/blender/monuments.py d'après les plans de l'Inventaire du patrimoine, cinq par outils/blender/monuments_sud.py d'après le relevé de l'IGN (outils/monuments/SOURCES.md). Les faits sont vrais, les objets exposés sont inventés.",
+  "_": "Les dix-sept monuments que l'on visite (scripts/visites.gd) : ce que dit le roi en y entrant. « premiere » : à sa première visite ; « retour » : ce qui lui revient ensuite, une fois sur deux, jamais deux fois la même. Les salles sont bâties par outils/blender/monuments.py, monuments_sud.py, monuments_palais.py et monuments_faubourgs.py, d'après les plans et les dossiers de l'Inventaire du patrimoine et le relevé de l'IGN (outils/monuments/SOURCES.md). Les faits sont vrais, les objets exposés sont inventés.",
   "dits": {
     "collegiale": {
       "premiere": "René : « Saint-Martin ! Le lambris du transept porte les armes de ma mère. Chez nous, même les plafonds sont de la famille. »",
@@ -89,6 +89,54 @@
         "René : « Bâtie en 1863. Elle a quatre siècles de moins que moi, et elle se tient mieux. »"
       ]
     },
-    "tout_vu": "Onze monuments sur onze : vous connaissez le pays mieux que son office de tourisme.\nRené : « J'ai tout vu. Tout tient encore debout, ou presque. Je suis content de mes Angevins. »"
+    "eveche": {
+      "premiere": "René : « Le palais de l'évêque ! J'y venais dîner. On m'y servait trois plats, et quatre reproches. »",
+      "retour": [
+        "René : « Un fromage au cachot. Il sent le crime depuis l'escalier. »",
+        "René : « Les clercs et les chevaliers ici, tous les autres en bas. Et les rois sans royaume ? On ne l'a pas gravé. »",
+        "René : « Des mitres de plus en plus hautes. Ma couronne, elle, tient dans un sac à dos. »"
+      ]
+    },
+    "museum": {
+      "premiere": "René : « Un muséum ! J'avais ma ménagerie, dans les fossés du château. Celle-ci me coûterait moins cher en viande. »",
+      "retour": [
+        "René : « Un dahu. J'en ai chassé un, en Provence. Il m'a semé en tournant autour de la montagne. »",
+        "René : « Le mammouth porte une écharpe. Enfin quelqu'un qui trouve, comme moi, que les siècles se rafraîchissent. »",
+        "René : « La mouche commune s'est envolée. C'est la seule, ici, qui ait trouvé la sortie. »"
+      ]
+    },
+    "esviere": {
+      "premiere": "René : « La chapelle de ma mère Yolande ! Un lapin lui saute sur les genoux, et elle bâtit une église. Moi, j'aurais fait un civet. »",
+      "retour": [
+        "René : « Le lapin en chocolat a perdu une oreille. Ce n'est pas moi. J'aurais commencé par les pattes. »",
+        "René : « Une guerre l'a couchée, elle s'est relevée. Cette chapelle a tout le caractère de ma mère. »",
+        "René : « La petite Vierge a flotté jusqu'au Port-Ligny, la tête en bas. J'ai eu des amiraux moins doués. »"
+      ]
+    },
+    "madeleine": {
+      "premiere": "René : « La Madeleine. On m'en avait dit grand bien, à l'heure du goûter. Je m'attendais à plus petit, et au beurre. »",
+      "retour": [
+        "René : « Trois péchés au maximum, à la caisse rapide. Il va me falloir la caisse normale, et un chariot. »",
+        "René : « Un merci gravé dans le marbre, pour un bus à l'heure. Les miracles coûtaient plus cher, autrefois. »",
+        "René : « Des colonnes fines comme des cannes à pêche. Je retiens mon souffle, et mes coudes. »"
+      ]
+    },
+    "leonard": {
+      "premiere": "René : « Saint Léonard, patron des prisonniers ! J'ai goûté deux fois aux prisons de Bourgogne. Il aurait pu passer me voir. »",
+      "retour": [
+        "René : « Un pain garni d'une lime. En Bourgogne, on ne m'a servi que des escargots. »",
+        "René : « Un seau, une échelle, et pas un ouvrier. Je me sens chez moi : tous mes châteaux étaient en travaux. »",
+        "René : « Ce dôme donne le vertige vu d'en bas. C'est commode : on s'épargne l'escalier. »"
+      ]
+    },
+    "gemmes": {
+      "premiere": "René : « Sainte-Gemmes, au-dessus de la Loire. Tout pousse bien, ici : les fleurs, les choux, et même les églises. »",
+      "retour": [
+        "René : « Des gemmes grosses comme le poing. Celle-ci sent encore le petit blanc d'Anjou. »",
+        "René : « Un potiron décoré. J'ai fait chevaliers des gens qui avaient moins de tenue. »",
+        "René : « L'échelle des crues monte jusqu'aux vitraux. Les gens d'ici sont prudents. Ou marins. »"
+      ]
+    },
+    "tout_vu": "Dix-sept monuments sur dix-sept : vous connaissez le pays mieux que son office de tourisme.\nRené : « J'ai tout vu. Tout tient encore debout, ou presque. Je suis content de mes Angevins. »"
   }
 }

@@ -338,7 +338,9 @@ def statue(s, x, z, angle=0.0, k=1.0, y=0.0, coul=PLATRE, geste="droit", tient=N
         elif coiffe == "chapeau":
             s.tour((0, 1.72 * k, 0), [(0.20 * k, 0.0), (0.20 * k, 0.02 * k), (0.105 * k, 0.03 * k), (0.10 * k, 0.16 * k), (0.0, 0.17 * k)], coul, 12, style)
         elif coiffe == "voile":
-            s.tour((0, 1.50 * k, 0), [(0.20 * k, 0.0), (0.15 * k, 0.16 * k), (0.125 * k, 0.26 * k), (0.0, 0.29 * k)], coul, 10, style, de=math.pi * 1.05, a=math.pi * 1.95)
+            voile = [(0.24 * k, -0.10 * k), (0.165 * k, 0.10 * k), (0.138 * k, 0.22 * k), (0.090 * k, 0.285 * k), (0.0, 0.31 * k)]
+            s.tour((0, 1.50 * k, 0), voile, coul, 12, style, de=math.pi * 0.93, a=math.pi * 2.07)
+            s.tour((0, 1.50 * k, 0), [(r * 0.95, h - 0.004 * k) for r, h in voile[::-1]], fonce(coul, 0.08), 12, style, de=math.pi * 0.93, a=math.pi * 2.07)      # on le voit de face aussi
         elif coiffe == "bicorne":
             s.extruder([(-0.24, 0.0), (0.24, 0.0), (0.16, 0.10), (0.0, 0.16), (-0.16, 0.10)], (0, 1.72 * k, -0.07 * k), (k, 0, 0), HAUT * k, 0.14 * k, coul, style, dos=True, carte=False)
         elif coiffe == "bonnet":

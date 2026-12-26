@@ -111,13 +111,75 @@ d'Érigné se bâtit vers son époque (il dit « je crois ») ; celle de Mûrs a
 Dans le jeu : `outils/blender/monuments_sud.py` (aubin_pdc, chateau_pdc, maurille, erigne, venant), tout le reste comme
 pour les six premiers.
 
+## Deux grandes maisons et quatre églises, d'Angers à Sainte-Gemmes-sur-Loire (v55)
+
+Choix du 26 décembre 2026 : d'autres bâtiments à visiter, dans le centre et sur la route du sud. Deux ont un plan complet
+publié, avec son échelle, dans les dossiers d'inventaire que la Ville d'Angers met en ligne
+(https://www.angers.fr/ressources_opendata/merimee/ suivi du numéro et de « .html ») : leurs deux niveaux sont bâtis, et l'on
+monte à l'étage à pied. Les quatre églises n'ont pas de plan publié : le tour des murs et les hauteurs viennent du relevé de
+l'IGN, comme pour le sud, et le dedans est supposé. Aucune image n'est copiée.
+
+| Bâtiment | Ce que donnent le dossier ou le relevé | Supposé, simplifié, non bâti |
+|---|---|---|
+| Palais des évêques, ancien évêché | IA49000939. Plans de 1952, coupe de 1693. Deux ailes en T : en bas la salle du commun (25 m sur 8,6, quatre colonnes, dix travées voûtées d'arêtes) et les écuries en travers (21,1 m sur 6,2) ; au-dessus la salle synodale (26,8 m sur 11,4) et son bras (23,4 m sur 9,4), reliés par trois arcades ; l'escalier au coin | Les trois arcades sont rouvertes, comme au Moyen Âge ; le bras du nord est en vrai coupé en appartements. On monte par une porte au bout de la salle du commun (en vrai, depuis la cour). La place du cachot, sous l'escalier. Les cuisines, la bibliothèque, l'aile du XIXe siècle ne sont pas bâties |
+| Ancien hôtel de ville, devenu Muséum | IA49000845. Plans du rez-de-chaussée et du premier étage de Louis François, 1823. La grande salle de 24,6 m sur 8,6, l'escalier à un bout, la chambre du conseil à l'autre | Les plafonds, la cheminée, les lambris. Les poutres peintes sont en vrai cachées dans la charpente : ici elles se voient. Les autres ailes ne sont pas bâties |
+| Chapelle de l'Esvière | IA49006208 pour l'histoire. Relevé de l'IGN : une petite croix (nef et chœur de 17 m, bras de 11,8 m), et à droite le chœur des religieuses (19,8 m sur 6,1) | Les berceaux de bois peints, le retable, la grille, les stalles, les deux arcades vers le chœur des religieuses |
+| Église de la Madeleine | Relevé de l'IGN : 63 m sur 28, murs de 15,6 m, faîte à 24 m, clocher-porche de 54 m. Publié : la façade gothique à porche, le transept et le chœur imités de l'abbatiale Saint-Serge | Les voûtes, les colonnes fines du transept (d'après Saint-Serge), la tribune, la chaire, les stalles, les autels |
+| Église Saint-Léonard | IA49006173 : une coupole en voûte d'ogives sur un plan à huit pans. Relevé de l'IGN : 59 m sur 26, faîte à 15,7 m, dôme de 32 m, lanterne à 36,7 m | La nef en berceau, les arcs rayés de brique et de pierre, les vingt fenêtres du dôme, les niches et leurs statues, l'étoile du sol |
+| Église de Sainte-Gemmes-sur-Loire | IA49003414 pour l'histoire. Relevé de l'IGN : 33 m sur 23, trois vaisseaux, contreforts tous les 3,9 m, clocher carré de 19,5 m, abside ronde | Les colonnes, les voûtes, la place des autels, de l'orgue et des fonts. On entre par le mur du nord |
+
+Vrai, d'après ce qui est publié :
+- Le palais : attesté depuis le milieu du IXe siècle, appuyé sur l'enceinte du IIIe siècle, dont il réutilise une tour ; les
+  deux ailes en T sont de la première moitié du XIIe, sous l'évêque Ulger, et seul Reims a eu un palais de cette forme ;
+  l'escalier de l'évêque François de Rohan, commencé en 1506, est achevé de 1872 à 1874 ; les trois arcades sont murées au
+  deuxième quart du XVIIe siècle et retrouvées en 1894 ; un lavabo de granit porte une inscription latine du XIIIe
+  siècle : les clercs et les chevaliers ici, les autres ailleurs ; il y avait des écuries et un cachot.
+- L'ancien hôtel de ville : bâti de 1527 à 1531 par Pierre Boismery à la place de la grande maison des Halles, dont il garde
+  des murs et une charpente peinte d'un décor de blasons du milieu du XIIIe siècle, redécouverte en 2007 ; la mairie part
+  en 1823 ; le Muséum des sciences naturelles y est aujourd'hui.
+- L'Esvière : fondée vers 1400 par Yolande d'Aragon, mère du roi René, dite Notre-Dame-de-Sous-Terre, rebâtie en 1450 ;
+  ruinée en 1944, relevée en 1947 et 1948. La légende du lapin et l'histoire de la petite Vierge volée en 1849 puis
+  retrouvée dans la Maine : La Porte latine (bulletin du prieuré de Gastines), base Palissy (PM49001233).
+- La Madeleine : bâtie de 1873 à 1878 par Charles Roques (Archives d'Angers, dictionnaire des rues ; Observatoire du
+  patrimoine religieux) pour un quartier né dans les années 1870 ; aussi nommée église du Sacré-Cœur.
+- Saint-Léonard : commencée en 1895 par Auguste Beignet, jamais finie ; repère de l'est de la ville. Saint Léonard est le
+  patron des prisonniers : leurs chaînes tombaient, et les libérés les lui offraient (Aleteia).
+- Sainte-Gemmes : un chapitre de chanoines créé par Foulques Nerra au XIe siècle ; le chœur, voûté à la mode
+  Plantagenêt, et le clocher sont du XIIe ; le reste est de 1860 (Charles Roques) ; elle est sur un éperon de schiste,
+  au-dessus d'un jardin en terrasses. Les crues de 1856, 1910 et 1982 sont celles que l'État prend pour référence sur
+  cette partie de la Loire.
+
+Inventé, pour rire :
+- Au palais : la soupe, le fromage au cachot, la mule à bascule, la course aux mitres.
+- Au Muséum : le « Muséum des Bêtes approximatives » et toutes ses bêtes. Rien ne reproduit les collections du vrai Muséum.
+- À l'Esvière : les lapins en ex-voto, leur sortie de secours. À la Madeleine : les gâteaux, les mercis gravés, la caisse
+  rapide du confessionnal, le grand cœur ; ses vrais vitraux ne sont pas reproduits.
+- À Saint-Léonard : le boulet, la chaîne de vélo, le pain à la lime, le geôlier, la maquette. À Sainte-Gemmes : le trésor
+  de bouchons, l'échelle des crues, le potiron décoré.
+- Partout : les statues, les autels et les vitraux sont des figures simples, sans modèle.
+
+Ce que dit le roi : la chapelle de l'Esvière est bien celle de sa mère ; il a eu une ménagerie dans les fossés du château
+(Centre des monuments nationaux) ; pris à la bataille de Bulgnéville en 1431, il est libéré sur parole en 1432, repris au
+début de 1435 et délivré deux ans plus tard : il a donc « goûté deux fois aux prisons de Bourgogne ».
+
+Cherché sans succès : une description publiée du dedans de la Madeleine et de Saint-Léonard. Si quelqu'un les connaît, il
+faut le croire plutôt que cette page.
+
+Dans le jeu : `outils/blender/monuments_palais.py` (eveche, museum) et ses bêtes (`outils/blender/betes.py`),
+`outils/blender/monuments_faubourgs.py` (esviere, madeleine, leonard, gemmes). Un étage est une dalle solide ; un escalier
+est une suite de rampes (`rampe`, dans `outils/blender/atelier.py`), et chaque étage a sa carte de lumière (`etages`).
+Les façades de pierre du palais et du Muséum : `outils/ign/allures.py`.
+
 ## Dans le jeu
 
 - Les salles : `outils/blender/monuments.py`, cuites par `outils/blender/salles.py`, rangées par
   `outils/salles/ranger_salles.gd` (collegiale, toussaint, trinite, ronceray, tour_aubin, pince).
 - Les portes, sur de vraies façades de la carte de l'IGN, et ce que le roi dit : `scripts/visites.gd`.
 - Les essais : `tests/test_monuments.gd` (`--monuments-seuls`).
-- Pour ajouter un monument : sa salle dans `monuments.py` (ou `monuments_sud.py`) et sa ligne dans `salles.py` ; sa porte dans `PORTES`
+- Les marches des chœurs se montent à pied : tout solide large de 2 m et bas de 31 cm au plus devient une estrade aux bords
+  en pente (`_estrade`, dans `scripts/interieurs.gd`).
+- La lumière cuite est débruitée (`_debruiter`, dans `outils/blender/atelier.py`) : plus de taches sur les murs blancs.
+- Pour ajouter un monument : sa salle dans l'un des fichiers `outils/blender/monuments*.py` et sa ligne dans `salles.py` ; sa porte dans `PORTES`
   (`scripts/visites.gd`) ; ses phrases dans `donnees/monuments.json` puis `outils/voix/fabriquer_voix.py` ; son air dans
   `LIEUX` (`scripts/sons.gd`), son fond dans `CHATEAU` (`scripts/paysage.gd`), son dessin dans
   `outils/interface/dessiner_objets.py` et dans `SALLES` (`scripts/page_carte.gd`) ; sa ligne dans `ATTENDU`

@@ -24,7 +24,8 @@ const ENSEIGNES := {"boulangere": "croissant_beurre", "libraire": "livre", "cafe
 	"justin": "marrons"}
 const SALLES := {"logis": "trone", "chapelle": "cathedrale", "apocalypse": "peste", "ronde": "chateau", "cathedrale": "cathedrale", "theatre": "theatre", "commerce_guet": "guet",
 	"collegiale": "collegiale", "toussaint": "toussaint", "trinite": "trinite", "ronceray": "ronceray", "tour_aubin": "tour_aubin", "pince": "pince",
-	"aubin_pdc": "aubin_pdc", "chateau_pdc": "chateau_pdc", "maurille": "maurille", "erigne": "erigne", "venant": "venant"}
+	"aubin_pdc": "aubin_pdc", "chateau_pdc": "chateau_pdc", "maurille": "maurille", "erigne": "erigne", "venant": "venant",
+	"eveche": "eveche", "museum": "museum", "esviere": "esviere", "madeleine": "madeleine", "leonard": "leonard", "gemmes": "gemmes"}
 const MOYENS := {"pied": ["fleche", "À pied"], "tram": ["tram", "Tram"], "bus": ["bus", "Bus"], "taxi": ["taxi", "Taxi"], "dessous": ["echelle", "Par en dessous"]}
 const TROP := 14                 # au-delà, une liste ne se lit plus
 
