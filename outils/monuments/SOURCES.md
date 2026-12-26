@@ -54,15 +54,72 @@ René naît en 1409 et meurt en 1480. Il a connu Saint-Martin, Toussaint et ses 
 Saint-Aubin (il a dix-sept ans quand sa mère y fait poser la guérite). Le logis Pincé est bâti cinquante ans après lui :
 il le dit. Ses phrases sont dans `donnees/monuments.json`.
 
+## Le sud, des Ponts-de-Cé à Mûrs-Érigné (v54)
+
+Demande du 25 décembre 2026 : d'autres bâtiments à visiter, jusqu'à Mûrs-Érigné. Pour ceux-là, pas de plan d'architecte
+publié : ni la base de l'Inventaire, ni la base Mérimée, ni les sites des deux villes n'en montrent. Les cinq salles sont
+donc bâties d'après le relevé de l'IGN (la BD TOPO pour le tour des murs, le relevé laser pour les hauteurs), le même que
+celui de la carte du jeu : le contour, les longueurs, les largeurs et les hauteurs sont vrais à un mètre près. La
+disposition du dedans est supposée d'après ce contour et d'après ce qui est publié. Aucune image n'est copiée.
+
+Deux lieux du roi René sont juste hors de la carte du jeu, à l'ouest : le couvent de la Baumette, qu'il a fondé, et le
+manoir de Chanzé. Ils ne sont pas bâtis.
+
+| Bâtiment | Ce que donne le relevé de l'IGN | Supposé, simplifié, non bâti |
+|---|---|---|
+| Église Saint-Aubin, Les Ponts-de-Cé | 41 m sur 23 hors tout, murs de 12 m, clocher de 36 m au milieu de l'église ; une nef de 20 m sur 8,6 doublée au nord d'un collatéral à trois pignons ; un chœur de 10 m à chevet à pans ; deux chapelles basses au sud | Les arcades, les voûtes du collatéral et du chœur, la charpente apparente de la nef, la place de l'orgue, des retables et des peintures. La sacristie n'est pas bâtie |
+| Château des Ponts-de-Cé | 350 m² au sol : le donjon, haut de 23 m, à éperon tourné vers l'amont, et le logis en retour | Le rez-de-chaussée seulement : une galerie, une salle à cheminée, la salle basse du donjon et ses archères. Le donjon est redressé (en vrai il est tourné de 16° par rapport au logis). Les étages et l'escalier ne sont pas bâtis |
+| Église Saint-Maurille, Les Ponts-de-Cé | 54 m sur 32, en croix ; murs de 15 à 18 m, faîte à 22 m ; le chœur et son abside en demi-cercle sont à l'ouest | Une nef unique de quatre travées, un transept, des voûtes d'ogives toutes à la même hauteur ; la place des stalles, du lutrin, de la chaire et de la Vierge |
+| Église Saint-Pierre d'Érigné | 27 m sur 21 hors tout ; une nef large de 11 m ; le clocher, haut de 36 m, planté contre le flanc nord ; un chevet à trois pans | Une nef unique sous un berceau de bois, une chapelle sous le clocher, l'arc du chœur. On entre par le mur du sud. La sacristie n'est pas bâtie |
+| Église Saint-Venant de Mûrs | 40 m sur 19 ; une nef haute de 16 m au faîte entre deux bas-côtés de 8 m ; des contreforts tous les 4,4 m ; un clocher-porche de 37 m au milieu de la façade ; un chevet à pans | Six travées sur piles, des voûtes d'ogives, des fenêtres hautes ; la place des autels, des fonts et du confessionnal |
+
+Vrai, d'après ce qui est publié :
+- Saint-Aubin : la partie la plus ancienne est du XIe siècle, l'église est agrandie à la fin du XVe et au début du XVIe ;
+  classée monument historique. Un incendie, pendant des travaux sur la charpente, n'a laissé que les murs (1973 pour la
+  Ville, 1972 pour la base Palissy : le cartel dit « les années 1970 ») ; restauration à partir de 1975, charpente neuve
+  préparée en atelier et remontée en trois jours, fin des travaux en 1984 ; des peintures murales et des retables ; un
+  orgue inauguré en 1993. Source : la Ville des Ponts-de-Cé (parcours du patrimoine), la base Palissy (PM49000884).
+- Le château : une forteresse vers 850 ; le donjon est du XVe siècle ; le roi René l'agrandit et en fait, vers 1440, sa
+  résidence des champs préférée, avec jardins et vergers ; il y lance la « Baillée des Filles », encore fêtée à
+  l'Ascension ; Henri IV y prépare en 1598 l'édit signé à Nantes ; la « Drôlerie des Ponts-de-Cé », le 7 août 1620, oppose
+  Marie de Médicis à son fils Louis XIII ; des graffitis de prisonniers du XVIIe siècle ; la gendarmerie y loge de 1851 à
+  1959, avec une chambre de sûreté sous le toit ; musée des Coiffes et des Traditions depuis 1973, plus de 500 coiffes ;
+  l'éperon du donjon fend les eaux en période de crue. Source : la Ville des Ponts-de-Cé (plaquette du château).
+- Saint-Maurille : une église existe avant 1030 ; l'actuelle, néogothique, est commencée en 1841 après l'orage de 1837 ;
+  le clocher, achevé en 1861, est détruit en août 1944 ; le chœur regarde l'ouest ; les stalles (fin du XVe ou début du
+  XVIe siècle) et le lutrin viennent du prieuré de la Haie aux Bons Hommes, acquis en 1802 ; douze miséricordes (des
+  rats, un éléphant de guerre, une commère à la bouche verrouillée) ; une copie d'une Vierge à l'Enfant de l'atelier de
+  Michel Colombe, posée en 1962. Source : la Ville des Ponts-de-Cé, Wikipédia (liste des miséricordes de France).
+- Érigné : l'église Saint-Pierre est des XVe et XVIe siècles ; la commune d'Érigné est supprimée dès 1793 ; Mûrs prend le
+  nom de Mûrs-Érigné en 1953. Source : Geneawiki, Wikipédia.
+- Mûrs : l'église Saint-Venant est de 1863 (base Mérimée, IA49003186), néogothique ; deux tableaux du XVIIIe siècle
+  (base Palissy, PM49004030 et PM49004031) sont aujourd'hui déposés à la mairie ; trois miséricordes du XIXe siècle, à
+  motifs de fleurs, sont remisées au fond de la nef sous deux chaises curiales et une stalle.
+
+Inventé, pour rire :
+- Au château : le « Musée des Coiffes et des Bigoudis » et tout ce qu'il montre (le bigoudi du roi, le hennin de deux
+  mètres, la coiffe à grand vent, le bonnet de nuit, le bicorne oublié, la plume d'Henri IV), le texte des graffitis.
+  Rien ne reproduit les collections du vrai musée.
+- À Saint-Aubin : la corde de la cloche, le slow de l'orgue ; les peintures et les saints sont des figures simples, sans
+  modèle.
+- À Érigné : la barque pendue en ex-voto, le sonneur parti déjeuner. À Mûrs : le clocher qui écoute.
+- Partout : les statues, les autels et les vitraux sont des figures simples, sans modèle.
+
+Ce que dit le roi : il a connu son château, Saint-Aubin avant son agrandissement et l'ancienne Saint-Maurille ; l'église
+d'Érigné se bâtit vers son époque (il dit « je crois ») ; celle de Mûrs a quatre siècles de moins que lui.
+
+Dans le jeu : `outils/blender/monuments_sud.py` (aubin_pdc, chateau_pdc, maurille, erigne, venant), tout le reste comme
+pour les six premiers.
+
 ## Dans le jeu
 
 - Les salles : `outils/blender/monuments.py`, cuites par `outils/blender/salles.py`, rangées par
   `outils/salles/ranger_salles.gd` (collegiale, toussaint, trinite, ronceray, tour_aubin, pince).
 - Les portes, sur de vraies façades de la carte de l'IGN, et ce que le roi dit : `scripts/visites.gd`.
 - Les essais : `tests/test_monuments.gd` (`--monuments-seuls`).
-- Pour ajouter un monument : sa salle dans `monuments.py` et sa ligne dans `salles.py` ; sa porte dans `PORTES`
+- Pour ajouter un monument : sa salle dans `monuments.py` (ou `monuments_sud.py`) et sa ligne dans `salles.py` ; sa porte dans `PORTES`
   (`scripts/visites.gd`) ; ses phrases dans `donnees/monuments.json` puis `outils/voix/fabriquer_voix.py` ; son air dans
   `LIEUX` (`scripts/sons.gd`), son fond dans `CHATEAU` (`scripts/paysage.gd`), son dessin dans
   `outils/interface/dessiner_objets.py` et dans `SALLES` (`scripts/page_carte.gd`) ; sa ligne dans `ATTENDU`
-  (`tests/test_monuments.gd`). Deux portes voisines peuvent avoir des salles qui se recouvrent : une seule salle est
+  (`tests/test_monuments.gd`) ; et le nombre `MONUMENTS` de `scripts/chronique.gd`. Deux portes voisines peuvent avoir des salles qui se recouvrent : une seule salle est
   éveillée à la fois (`ne_garder_que`, dans `scripts/interieurs.gd`).

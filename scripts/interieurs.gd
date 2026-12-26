@@ -15,6 +15,8 @@ const Equipement := preload("res://scripts/equipement.gd")
 const Spectacle := preload("res://scripts/spectacle.gd")
 const Seuils := preload("res://scripts/seuils.gd")
 const Repliques := preload("res://scripts/repliques.gd")
+const Papeterie := preload("res://scripts/papeterie.gd")
+const Casque := preload("res://scripts/casque.gd")
 const ALTITUDE := 500.0
 # Ce qui se lit dans le noir quand on ressort : tiré sans remise.
 const DEHORS := ["Retour dans la ville…", "Et revoilà la rue…", "Dehors, rien n'a bougé. Ou presque…", "La porte se referme. La ville, non…", "Un peu d'air, et beaucoup de pavés…",
@@ -50,6 +52,7 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, liste: Array) -> v
 	principal = p_principal
 	joueur = p_joueur
 	_creer_voile()
+	_creer_lecture()
 	for d in liste:
 		portes[d["id"]] = d
 		_porte_exterieure(d)
@@ -114,18 +117,21 @@ func _porte_exterieure(d: Dictionary) -> void:
 		principal.ville.add_child(mi)
 	var panneau := Label3D.new()
 	# Le nom d'une boutique est déjà sur sa devanture.
-	panneau.text = "Entrer" if boutique or type == "guet" else "Entrer\n%s" % d["nom"]
+	var ecriteau := ecriteau_de_porte("" if boutique or type == "guet" else String(d["nom"]))
+	panneau.text = ecriteau[0]
 	panneau.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	panneau.font_size = 40
+	panneau.font_size = TAILLE_ECRITEAU
 	panneau.outline_size = 10
-	panneau.pixel_size = 0.006
+	panneau.pixel_size = POINT_ECRITEAU
 	panneau.modulate.a = 0.85
 	panneau.visibility_range_end = 45.0
 	panneau.visibility_range_end_margin = 10.0
 	panneau.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	panneau.modulate = Color(1.0, 0.95, 0.8, 0.85)
 	panneau.outline_modulate = Color(0.15, 0.1, 0.25)
-	panneau.position = base + Vector3(0, 4.1, 0) + n * (1.4 if d.has("grand") else 0.5)
+	# Tourné vers la caméra, un écriteau large s'enfonce dans la façade dès qu'on arrive de biais, et son début disparaît :
+	# il se tient donc devant le mur à plus de sa demi-largeur. Une ligne de plus le remonte, pour que son bas ne descende pas.
+	panneau.position = base + Vector3(0, 4.1 + 0.12 * maxi(int(ecriteau[2]) - 2, 0), 0) + n * maxf(1.4 if d.has("grand") else 0.5, float(ecriteau[1]) + 0.1)
 	principal.ville.add_child(panneau)
 	if type == "guet":
 		_facade_du_guet(base, n, angle)
@@ -183,6 +189,43 @@ func _facade_du_guet(base: Vector3, n: Vector3, angle: float) -> void:
 
 
 ## En haut de la muraille : l'édicule de l'escalier et sa zone « Descendre ».
+## L'écriteau d'une porte : la taille de ses lettres, celle d'un point (en mètres), la largeur au-delà de laquelle un nom se plie,
+## et les petits mots sur lesquels une ligne ne finit pas.
+const TAILLE_ECRITEAU := 40
+const POINT_ECRITEAU := 0.006
+const PLI_ECRITEAU := 1.7
+const PETITS_MOTS := ["de", "des", "du", "la", "le", "les", "à", "au", "aux", "et", "en", "sur", "sous"]
+
+
+## L'écriteau d'une porte : « Entrer », puis le nom du lieu s'il en porte un. Rend [le texte, sa demi-largeur en mètres, ses lignes].
+## Un nom large se plie en deux lignes, les plus égales possible, sans finir la première sur un petit mot
+## (« Château / des Ponts-de-Cé », pas « Château des / Ponts-de-Cé »).
+static func ecriteau_de_porte(nom: String) -> Array:
+	var police := ThemeDB.get_project_theme().default_font if ThemeDB.get_project_theme() != null else ThemeDB.fallback_font
+	var lignes := PackedStringArray(["Entrer"])
+	if nom != "":
+		var mots := nom.split(" ", false)
+		var mieux := nom
+		if _large_d_ecriteau(police, nom) > PLI_ECRITEAU and mots.size() > 1:
+			var cout := INF
+			for k in range(1, mots.size()):
+				var haut := " ".join(mots.slice(0, k))
+				var bas := " ".join(mots.slice(k))
+				var c := maxf(_large_d_ecriteau(police, haut), _large_d_ecriteau(police, bas)) + (0.8 if PETITS_MOTS.has(mots[k - 1].to_lower()) else 0.0)
+				if c < cout:
+					cout = c
+					mieux = haut + "\n" + bas
+		lignes.append_array(mieux.split("\n"))
+	var demi := 0.0
+	for ligne in lignes:
+		demi = maxf(demi, _large_d_ecriteau(police, ligne) * 0.5)
+	return ["\n".join(lignes), demi, lignes.size()]
+
+
+static func _large_d_ecriteau(police: Font, ecrit: String) -> float:
+	return police.get_string_size(ecrit, HORIZONTAL_ALIGNMENT_LEFT, -1, TAILLE_ECRITEAU).x * POINT_ECRITEAU
+
+
 func _porte_du_haut(d: Dictionary) -> void:
 	var haut: Array = d["haut"]
 	var p := Vector3(d["descente"][0], haut[1], d["descente"][1])
@@ -391,6 +434,79 @@ func _fondu(cible: float, message: String) -> void:
 	await tw.finished
 
 
+# --- Lire un cartel --------------------------------------------------------------
+
+## Sur sa plaque, un cartel se lit de tout près. Dans le casque, on se penche ; à l'écran, la caméra reste derrière le roi
+## et les lettres sont trop petites. Quand le roi s'arrête devant un cartel, tourné vers lui, le texte s'affiche donc
+## en grand, en haut de l'image. Il s'efface dès que le roi se détourne ou s'en va.
+const LIRE_DE := 1.75        # du roi à la plaque, en mètres, pour que le texte vienne
+const LACHER_A := 2.2        # et pour qu'il s'en aille
+
+var _lecture: PanelContainer
+var _lu := -1                # le rang, dans la fiche de la salle, du cartel affiché ; -1 : aucun
+
+
+func _creer_lecture() -> void:
+	var couche := CanvasLayer.new()
+	couche.layer = 2             # par-dessus les jauges, sous les dialogues et les menus
+	add_child(couche)
+	_lecture = PanelContainer.new()
+	_lecture.add_theme_stylebox_override("panel", Apparence.parchemin(Vector2(40, 24)))
+	_lecture.anchor_left = 0.5
+	_lecture.anchor_right = 0.5
+	_lecture.offset_top = 104.0
+	_lecture.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_lecture.custom_minimum_size.x = 380.0
+	_lecture.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lecture.modulate.a = 0.0
+	_lecture.visible = false
+	couche.add_child(_lecture)
+	var colonne := Papeterie.colonne(4)
+	_lecture.add_child(colonne)
+	for k in 2:
+		var l := Papeterie.titre("", 32, Apparence.BORDEAUX, false) if k == 0 else Papeterie.texte("", 25, Apparence.ENCRE, false)
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		colonne.add_child(l)
+		if k == 0:
+			colonne.add_child(Apparence.filet())
+
+
+## Le titre du cartel que le roi a sous les yeux, ou rien.
+func cartel_lu() -> String:
+	var piece := pieces.get(dedans) as Node3D
+	return String(piece.get_meta("fiche")["cartels"][_lu][4]) if _lu >= 0 and piece != null else ""
+
+
+## Choisit le cartel à lire : le plus proche de ceux dont le roi est du bon côté, à portée et tourné vers la plaque.
+## Celui qu'il lit déjà se garde un peu plus longtemps, pour que le texte ne clignote pas à la limite.
+func _lire(delta: float) -> void:
+	var rang := -1
+	var piece := pieces.get(dedans) as Node3D
+	var cartels: Array = (piece.get_meta("fiche") as Dictionary).get("cartels", []) if piece != null and piece.has_meta("fiche") else []
+	if not cartels.is_empty() and not occupe and not Casque.actif() and not (principal.get("histoire") != null and principal.histoire.occupe()):
+		var corps := joueur.get("corps_visuel") as Node3D
+		var cap := corps.rotation.y if corps else float(joueur.get("lacet"))
+		var devant := Vector2(-sin(cap), -cos(cap))
+		var ici := joueur.global_position - piece.position
+		var mieux := INF
+		for i in cartels.size():
+			var c: Array = cartels[i]
+			var vers := Vector2(float(c[0]) - ici.x, float(c[2]) - ici.z)
+			var d := vers.length()
+			var tenu := i == _lu
+			if d < mieux and d < (LACHER_A if tenu else LIRE_DE) and vers.dot(Vector2(sin(float(c[3])), cos(float(c[3])))) < -0.25 * d \
+					and devant.dot(vers) > (0.1 if tenu else 0.5) * d:
+				mieux = d
+				rang = i
+	if rang >= 0 and rang != _lu:
+		var colonne := _lecture.get_child(0)
+		(colonne.get_child(0) as Label).text = String(cartels[rang][4])
+		(colonne.get_child(2) as Label).text = String(cartels[rang][5])
+	_lu = rang
+	_lecture.modulate.a = move_toward(_lecture.modulate.a, 1.0 if _lu >= 0 else 0.0, delta * 5.0)
+	_lecture.visible = _lecture.modulate.a > 0.01
+
+
 # --- Construction des pièces ---------------------------------------------------
 
 ## Les salles sortent de l'atelier (outils/blender/salles.py) : un maillage, une image de lumière et une fiche chacune.
@@ -477,14 +593,138 @@ func _ecrits(piece: Node3D, fiche: Dictionary) -> void:
 		_teinter(Echoppes.ecriteau(piece, String(e[7]), Vector3(e[0], e[1], e[2]), float(e[3]), int(e[4]), Color(String(e[5])), int(e[6])))
 	for c in fiche.get("cartels", []):
 		var base := Basis(Vector3.UP, float(c[3])) * Basis(Vector3.RIGHT, -0.85)
+		var page := page_de_cartel(String(c[4]), String(c[5]))
+		var bas_du_titre: float = HAUT_CARTEL - maxf(80.0, page["titre"][0] * page["titre"][1]) * POINT_CARTEL
 		for k in 2:
-			var l := Echoppes.ecriteau(piece, String(c[4 + k]), Vector3.ZERO, 0.0, [40, 25][k], [Color(0.42, 0.12, 0.16), Color(0.20, 0.17, 0.26)][k])
-			l.pixel_size = 0.00105
-			l.width = 520.0
-			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			var bloc: Array = page[["titre", "corps"][k]]
+			var l := Echoppes.ecriteau(piece, String(bloc[2]), Vector3.ZERO, 0.0, 40, [Color(0.42, 0.12, 0.16), Color(0.20, 0.17, 0.26)][k])
+			l.font = ThemeDB.get_project_theme().default_font       # la police même qui a servi à mesurer la page
+			l.font_size = bloc[0]
+			l.pixel_size = POINT_CARTEL
 			l.vertical_alignment = VERTICAL_ALIGNMENT_TOP if k == 1 else VERTICAL_ALIGNMENT_BOTTOM
-			l.transform = Transform3D(base, Vector3(c[0], c[1], c[2]) + base * Vector3(0, [0.092, 0.072][k], 0.003))
+			l.transform = Transform3D(base, Vector3(c[0], c[1], c[2]) + base * Vector3(0, bas_du_titre - (0.02 if k == 1 else 0.0), 0.003))
 			_teinter(l)
+
+
+## La plaque d'un cartel fait 60 cm sur 38. On y écrit en points de 1,05 mm, sur 520 points de large au plus ;
+## le haut du titre est à 17,6 cm au-dessus du milieu de la plaque, le bas du texte à 17,6 cm au-dessous.
+const POINT_CARTEL := 0.00105
+const LARGE_CARTEL := 520.0
+const HAUT_CARTEL := 0.176
+const TITRES_CARTEL := [80, 72, 64, 58]
+## Les essais pour le texte, du plus beau au moins beau : [taille, coulé ou non]. Non coulé : avec ses retours à la ligne.
+const CORPS_CARTEL := [[50, false], [46, false], [50, true], [46, true], [42, false], [42, true]]
+
+
+## Met un cartel en page. Renvoie { "titre": bloc, "corps": bloc, "tient": oui ou non },
+## où un bloc est [taille des lettres, nombre de lignes, texte à écrire, coupé en lignes].
+## Le titre tient sur une ligne, en plus petit s'il est long ; trop long, il se plie en lignes égales.
+## Le texte garde ses retours à la ligne si chaque ligne tient ; sinon il coule en un pavé (`_pave_de_cartel`).
+## Les lettres rapetissent jusqu'à ce que tout tienne sur la plaque.
+static func page_de_cartel(titre: String, texte: String) -> Dictionary:
+	var police: Font = ThemeDB.get_project_theme().default_font
+	var page := {"titre": _pave_de_cartel(police, titre, TITRES_CARTEL[-1]), "tient": false}
+	for t: int in TITRES_CARTEL:
+		if police.get_string_size(titre, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x <= LARGE_CARTEL:
+			page["titre"] = [t, 1, titre]
+			break
+	var place: float = 2.0 * HAUT_CARTEL / POINT_CARTEL - maxf(80.0, page["titre"][0] * page["titre"][1]) - 19.0   # ce qui reste au texte
+	var lignes := texte.split("\n")
+	var coule := " ".join(lignes)
+	for essai: Array in CORPS_CARTEL:
+		var t: int = essai[0]
+		var bloc := [t, lignes.size(), texte]
+		if essai[1]:
+			bloc = _pave_de_cartel(police, coule, t)
+		elif Array(lignes).any(func(l: String) -> bool: return police.get_string_size(l, HORIZONTAL_ALIGNMENT_LEFT, -1, t).x > LARGE_CARTEL):
+			continue                                                     # une ligne est trop longue pour être gardée telle quelle
+		if bloc[0] * bloc[1] <= place:
+			page["corps"] = bloc
+			page["tient"] = page["titre"][1] <= 2
+			return page
+	page["corps"] = _pave_de_cartel(police, coule, CORPS_CARTEL[-1][0])
+	return page
+
+
+## Un texte coulé en pavé : aussi peu de lignes que la plaque le permet, puis les coupes les plus heureuses pour ce nombre
+## de lignes (`_cout_de_ligne`). On ne coupe qu'aux espaces : jamais à un trait d'union, ni devant un deux-points, un point
+## d'interrogation ou un guillemet fermant, ni après un guillemet ouvrant. Renvoie un bloc.
+static func _pave_de_cartel(police: Font, ecrit: String, taille: int) -> Array:
+	var mots := PackedStringArray()
+	var colle := false
+	for mot: String in ecrit.split(" ", false):
+		if mots.size() > 0 and (colle or mot in [":", ";", "?", "!", "»"]):
+			mots[-1] += " " + mot
+		else:
+			mots.append(mot)
+		colle = mot == "«"
+	var m := mots.size()
+	if m == 0:
+		return [taille, 1, ""]
+	var larges: Array[float] = []
+	for mot: String in mots:
+		larges.append(police.get_string_size(mot, HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x)
+	var blanc := police.get_string_size(" ", HORIZONTAL_ALIGNMENT_LEFT, -1, taille).x
+	# Le plus petit nombre de lignes : on remplit chacune tant que le mot suivant tient.
+	var n := 1
+	var large := 0.0
+	for i in m:
+		if large > 0.0 and large + blanc + larges[i] > LARGE_CARTEL:
+			n += 1
+			large = larges[i]
+		else:
+			large += (blanc if large > 0.0 else 0.0) + larges[i]
+	# Puis les meilleures coupes pour ce nombre de lignes.
+	# cout[k][j] : le mieux qu'on sache faire des j premiers mots en k lignes ; coupe[k][j] : où commence alors la dernière.
+	var cout := []
+	var coupe := []
+	for k in n + 1:
+		var c := []
+		c.resize(m + 1)
+		c.fill(INF)
+		cout.append(c)
+		coupe.append(c.duplicate())
+	cout[0][0] = 0.0
+	for k in range(1, n + 1):
+		for j in range(k, m + 1):
+			large = -blanc
+			for i in range(j - 1, k - 2, -1):
+				large += blanc + larges[i]
+				if large > LARGE_CARTEL and i < j - 1:
+					break
+				var c: float = cout[k - 1][i] + _cout_de_ligne(mots, i, j, large)
+				if c < cout[k][j]:
+					cout[k][j] = c
+					coupe[k][j] = i
+	var lignes := PackedStringArray()
+	var fin := m
+	for k in range(n, 0, -1):
+		var debut := int(coupe[k][fin])
+		lignes.append(" ".join(mots.slice(debut, fin)))
+		fin = debut
+	lignes.reverse()
+	return [taille, n, "\n".join(lignes)]
+
+
+## Ce que coûte une ligne faite des mots i à j - 1, large de `large` points : le vide qu'elle laisse (au carré : des lignes
+## égales valent mieux qu'une pleine et une creuse), moins un rien si elle finit sur une ponctuation, plus cher si elle
+## finit sur un petit mot (« de », « Xe »), bien plus cher si elle laisse un début de phrase seul au bout,
+## ou une fin de phrase seule au début.
+static func _cout_de_ligne(mots: PackedStringArray, i: int, j: int, large: float) -> float:
+	var c := 4.0                                                     # un mot plus large que la plaque : faute de mieux
+	if large <= LARGE_CARTEL:
+		c = (1.0 - large / LARGE_CARTEL) * (1.0 - large / LARGE_CARTEL)
+	if j < mots.size():
+		var dernier := mots[j - 1]
+		if dernier.right(1) in [".", ",", ":", ";", "!", "?", "»"]:
+			c -= 0.02
+		elif dernier.length() <= 2:
+			c += 0.04
+		if j - 2 >= i and mots[j - 2].right(1) in [".", "!", "?"]:
+			c += 0.15
+	if i > 0 and j - i > 1 and mots[i].right(1) in [".", "!", "?"]:
+		c += 0.10
+	return c
 
 
 ## Ce qui est dessiné à la main et accroché aux murs chez les amis du roi : cartes, poèmes, portraits, partitions
@@ -763,3 +1003,4 @@ func _eclairer_personnages(vite: float) -> void:
 func _process(delta: float) -> void:
 	if dedans != "":
 		_eclairer_personnages(clampf(delta * 5.0, 0.0, 1.0))
+	_lire(delta)

@@ -37,6 +37,9 @@ const SURNOMS := [
 	["fauche", 1, "sans Terre", "et sans monnaie"],
 ]
 
+## Combien de monuments se visitent : autant que de portes dans visites.gd (l'essai des monuments le vérifie).
+const MONUMENTS := 11
+
 static var compte := {}
 
 
@@ -98,7 +101,7 @@ static func pages(etat: Dictionary) -> Array:
 	if n.call("chevaux") > 0:
 		ville.append(["couronne", "Chevaux pris au Génie", str(n.call("chevaux")), "« réquisitionnés », rectifie-t-il"])
 	if n.call("monuments") > 0:
-		ville.append(["cathedrale", "Monuments visités", "%d sur 6" % n.call("monuments"), "il a tout reconnu, sauf les cartels"])
+		ville.append(["cathedrale", "Monuments visités", "%d sur %d" % [n.call("monuments"), MONUMENTS], "il a tout reconnu, sauf les cartels"])
 	if n.call("a_cheval") >= 100:
 		ville.append(["fleche", "Chevauchées", distance(float(tout["a_cheval"])), "sur un cheval qui n'était pas le sien"])
 	return ville + [

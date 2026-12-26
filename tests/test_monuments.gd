@@ -1,8 +1,10 @@
 extends "res://tests/test_gens.gd"
-## Tests des monuments que l'on visite (v53) : la collégiale Saint-Martin, l'abbatiale Toussaint, l'église de la Trinité,
-## l'abbatiale du Ronceray, la tour Saint-Aubin et le logis Pincé. Les six salles et leurs textes sont là, on entre par la
-## porte de la rue et l'on ressort par celle de la salle, on ne traverse aucun mur, le roi dit ce qu'il a à dire une fois et
-## pas deux, la chronique compte, la partie s'en souvient, et deux salles voisines ne se gênent pas.
+## Tests des monuments que l'on visite. Ceux d'Angers (v53) : la collégiale Saint-Martin, l'abbatiale Toussaint, l'église de
+## la Trinité, l'abbatiale du Ronceray, la tour Saint-Aubin et le logis Pincé. Ceux du sud (v54) : l'église Saint-Aubin, le
+## château et l'église Saint-Maurille des Ponts-de-Cé, l'église Saint-Pierre d'Érigné et l'église Saint-Venant de Mûrs.
+## Les onze salles et leurs textes sont là, on entre par la porte de la rue et l'on ressort par celle de la salle, on ne
+## traverse aucun mur, le roi dit ce qu'il a à dire une fois et pas deux, la chronique compte, la partie s'en souvient, et
+## deux salles voisines ne se gênent pas.
 ## Appelé par test_auto.gd avec --monuments-seuls ; à lancer avec « --headless --fixed-fps 60 ».
 ## --parties=donnees,portes,salles,visites,voisines,reprise,carte : seulement celles-là.
 
@@ -12,10 +14,15 @@ const Apparence := preload("res://scripts/apparence.gd")
 const Paysage := preload("res://scripts/paysage.gd")
 const PageCarte := preload("res://scripts/page_carte.gd")
 const Parties := preload("res://scripts/parties.gd")
+const Casque := preload("res://scripts/casque.gd")
 
 ## Ce que chaque salle doit au moins avoir : sa hauteur sous voûte (m), ses cartels, ses triangles.
 const ATTENDU := {"collegiale": [15.0, 6, 30000], "toussaint": [15.0, 12, 30000], "trinite": [18.0, 5, 40000], "ronceray": [12.0, 12, 20000],
-	"tour_aubin": [8.0, 5, 5000], "pince": [4.0, 9, 10000]}
+	"tour_aubin": [8.0, 5, 5000], "pince": [4.0, 9, 10000],
+	"aubin_pdc": [12.0, 7, 30000], "chateau_pdc": [5.0, 12, 15000], "maurille": [14.0, 6, 40000], "erigne": [9.0, 5, 12000], "venant": [11.0, 5, 50000]}
+## Combien il y en a, en chiffres et en toutes lettres.
+const NOMBRE := 11
+const EN_LETTRES := "Onze monuments sur onze"
 
 var v: Visites
 var inter: Node3D
@@ -107,7 +114,7 @@ func _marcher(id: String, depart: Vector3, lacet: float, images: int, courir := 
 func _donnees() -> void:
 	var fiches: Dictionary = Interieurs.fiches()
 	var textes: Dictionary = v.textes
-	t._verifier(Visites.PORTES.size() == 6 and ATTENDU.size() == 6, "il n'y a pas six monuments (%d)" % Visites.PORTES.size())
+	t._verifier(Visites.PORTES.size() == NOMBRE and ATTENDU.size() == NOMBRE and Chronique.MONUMENTS == NOMBRE, "il n'y a pas %d monuments (%d)" % [NOMBRE, Visites.PORTES.size()])
 	var dits := {}
 	for p: Dictionary in Visites.PORTES:
 		var id := String(p["id"])
@@ -133,7 +140,7 @@ func _donnees() -> void:
 			var titre := String(c[4])
 			var texte := String(c[5])
 			t._verifier(titre.length() >= 4 and titre.length() <= 36 and texte.length() >= 12 and texte.split("\n").size() <= 3, "%s : cartel mal écrit (%s)" % [id, titre])
-			t._verifier(not (titre + texte).contains("\\") and Array(texte.split("\n")).all(func(l: String) -> bool: return l.length() <= 40), "%s : cartel qui déborde (%s)" % [id, titre])
+			t._verifier(not (titre + texte).contains("\\") and Array(texte.split("\n")).all(func(l: String) -> bool: return l.length() <= 40), "%s : cartel trop long (%s)" % [id, titre])
 		# Les textes : une première phrase, trois réflexions, toutes différentes, toutes dites par le roi avec sa voix.
 		var d: Dictionary = textes.get(id, {})
 		var lignes: Array = [d.get("premiere", "")] + (d.get("retour", []) as Array)
@@ -148,8 +155,17 @@ func _donnees() -> void:
 		t._verifier(PageCarte.SALLES.has(id) and Apparence.objet(String(PageCarte.SALLES.get(id, "inconnu"))).region.position != Apparence.objet("inconnu").region.position,
 			"%s : pas de dessin pour la carte" % id)
 	var fin := String(textes.get("tout_vu", ""))
-	t._verifier(fin.contains("René : « ") and fin.contains("Six monuments sur six") and _voix_de(fin), "la phrase de la sixième visite est mal écrite, ou sans voix")
+	t._verifier(fin.contains("René : « ") and fin.contains(EN_LETTRES) and _voix_de(fin), "la phrase de la dernière visite est mal écrite, ou sans voix")
 	t._verifier(v.mot("logis", true) == "" and v.mot("tout_vu", true) == "" and not v.en_est("tout_vu"), "le roi parle de monuments qui n'en sont pas")
+	# Tous les cartels du jeu tiennent sur leur plaque, ceux de la galerie du château compris : titre sur une ligne ou deux,
+	# texte sans mot coupé (c'est le jeu qui met en page : interieurs.gd).
+	var plaques := 0
+	for nom: String in fiches:
+		for c: Array in (fiches[nom] as Dictionary).get("cartels", []):
+			var page: Dictionary = Interieurs.page_de_cartel(String(c[4]), String(c[5]))
+			plaques += 1
+			t._verifier(page["tient"] and int(page["corps"][0]) >= 42, "%s : le cartel « %s » déborde de sa plaque" % [nom, c[4]])
+	t._verifier(plaques >= 90, "il manque des cartels (%d)" % plaques)
 
 
 ## On entre par la rue en marchant, on ressort par la porte de la salle en marchant.
@@ -161,6 +177,18 @@ func _portes() -> void:
 		t._verifier(inter.portes.has(id) and h.lieux.has("porte_" + id), "%s : la porte n'est pas dans la ville" % id)
 		if not inter.portes.has(id):
 			continue
+		# L'écriteau : le nom en entier, et plus loin du mur que sa demi-largeur. Tourné vers la caméra, il s'enfonçait
+		# dans la façade dès qu'on arrivait de biais, et son début disparaissait (« eau des Ponts-de-Cé »).
+		var ecriteau: Label3D = null
+		for enfant in t.principal.ville.get_children():
+			if enfant is Label3D and String(enfant.text).begins_with("Entrer") and Vector2(enfant.position.x - seuil.x, enfant.position.z - seuil.z).length() < 2.5:
+				ecriteau = enfant
+		var prevu: Array = Interieurs.ecriteau_de_porte(String(p["nom"]))
+		t._verifier(ecriteau != null and ecriteau.text.replace("\n", " ") == "Entrer " + String(p["nom"]), "%s : l'écriteau de la porte ne dit pas le nom du lieu" % id)
+		if ecriteau != null:
+			var ecart := Vector2(ecriteau.position.x - seuil.x, ecriteau.position.z - seuil.z).dot(Vector2(n.x, n.z))
+			t._verifier(ecriteau.text == String(prevu[0]) and ecart >= float(prevu[1]) and float(prevu[1]) < 1.0,
+				"%s : l'écriteau s'enfonce dans la façade vu de biais (large de %.2f m, à %.2f m du mur)" % [id, float(prevu[1]) * 2.0, ecart])
 		await _poser(seuil + n * 3.2, -n, 30)
 		var devant: Vector3 = joueur.global_position
 		t._verifier(Vector2(devant.x - seuil.x - n.x * 3.2, devant.z - seuil.z - n.z * 3.2).length() < 0.6 and joueur.is_on_floor(),
@@ -212,6 +240,7 @@ func _salles() -> void:
 		t._verifier(triangles >= int(ATTENDU[id][2]), "%s : salle vide ou trop pauvre (%d triangles)" % [id, triangles])
 		var ecrits := piece.find_children("*", "Label3D", true, false).size()
 		t._verifier(ecrits >= 2 * (fiche["cartels"] as Array).size() + 1, "%s : il manque des cartels (%d écrits)" % [id, ecrits])
+		await _lecture(id, piece, fiche["cartels"])
 		# Il tient debout où il arrive, sans rien sous les pieds ni dans le ventre.
 		for f in 40:
 			await t.get_tree().physics_frame
@@ -232,6 +261,26 @@ func _salles() -> void:
 		inter.sortir_direct(true)
 		await _images(4)
 		t._verifier(t.principal.ville.visible and not piece.visible and piece.process_mode == Node.PROCESS_MODE_DISABLED, "%s : la salle ne se referme pas derrière le roi" % id)
+
+
+## Devant chaque cartel, tourné vers lui, le roi en lit le texte en grand, en haut de l'image ; le dos tourné, plus rien.
+## Dans le casque, on se penche sur la plaque : rien ne s'affiche.
+func _lecture(id: String, piece: Node3D, cartels: Array) -> void:
+	var contour := _contour(id)
+	var face := Vector3.ZERO
+	for c: Array in cartels:
+		face = Vector3(sin(float(c[3])), 0, cos(float(c[3])))
+		var place: Vector3 = Vector3(c[0], 0.05, c[2]) + face * 0.85
+		t._verifier(Geometry2D.is_point_in_polygon(Vector2(place.x, place.z), contour), "%s : pas de place pour lire le cartel « %s »" % [id, c[4]])
+		joueur.velocity = Vector3.ZERO
+		joueur.global_position = piece.position + place
+		inter._regarder(-face)
+		await _images(3)
+		t._verifier(inter.cartel_lu() == ("" if Casque.actif() else String(c[4])), "%s : le cartel « %s » ne se lit pas (lu : « %s »)" % [id, c[4], inter.cartel_lu()])
+	inter._regarder(face)
+	await _images(3)
+	t._verifier(inter.cartel_lu() == "", "%s : un cartel reste affiché quand le roi lui tourne le dos" % id)
+	joueur.global_position = piece.position + Vector3(3.0, 0.3, float(piece.get_meta("milieu")))
 
 
 ## Ce que dit le roi : une première fois, puis trois réflexions, puis plus rien ; et la chronique compte.
@@ -269,8 +318,8 @@ func _visites() -> void:
 	for k in 6:
 		restent += int(v.mot("collegiale", false) != "")
 	t._verifier(entendues.size() + restent == 3 and v.mot("collegiale", false) == "" and v.mot("collegiale", false, false) == "", "le roi a plus de trois réflexions, ou ne sait pas se taire")
-	# Les cinq autres ; à la sixième, il fait le compte.
-	var ordre := ["toussaint", "trinite", "ronceray", "tour_aubin", "pince"]
+	# Tous les autres ; à la dernière, il fait le compte.
+	var ordre: Array = Visites.PORTES.map(func(p: Dictionary) -> String: return String(p["id"])).filter(func(id: String) -> bool: return id != "collegiale")
 	for k in ordre.size():
 		var id: String = ordre[k]
 		h.bandeau.text = ""
@@ -279,14 +328,14 @@ func _visites() -> void:
 		t._verifier(h.bandeau.text == String(textes[id]["premiere"]) and v.vus() == k + 2, "%s : première visite sans phrase, ou mal comptée (%d)" % [id, v.vus()])
 		if k == ordre.size() - 1:
 			await _images(int(Visites.SUITE * 60.0) + 30)
-			t._verifier(h.bandeau.text == String(textes["tout_vu"]), "sixième visite : le roi ne fait pas le compte (« %s »)" % h.bandeau.text)
+			t._verifier(h.bandeau.text == String(textes["tout_vu"]), "dernière visite : le roi ne fait pas le compte (« %s »)" % h.bandeau.text)
 		inter.sortir_direct(true)
-	t._verifier(v.vus() == 6 and Chronique.valeur("monuments") == 6.0, "six visites, et le compte n'y est pas (%d)" % v.vus())
+	t._verifier(v.vus() == NOMBRE and Chronique.valeur("monuments") == float(NOMBRE), "toutes les visites sont faites, et le compte n'y est pas (%d)" % v.vus())
 	# La chronique : sa ligne, et le surnom.
 	var ligne: Array = Chronique.pages({}).filter(func(l: Array) -> bool: return String(l[1]) == "Monuments visités")
-	t._verifier(ligne.size() == 1 and String(ligne[0][2]) == "6 sur 6" and Apparence.objet(String(ligne[0][0])).region.position != Apparence.objet("inconnu").region.position,
+	t._verifier(ligne.size() == 1 and String(ligne[0][2]) == "%d sur %d" % [NOMBRE, NOMBRE] and Apparence.objet(String(ligne[0][0])).region.position != Apparence.objet("inconnu").region.position,
 		"la chronique ne compte pas les monuments")
-	t._verifier(String(Chronique.surnom({"duree": 1000.0})[0]) == "le Touriste", "six monuments, et pas de surnom (%s)" % Chronique.surnom({"duree": 1000.0})[0])
+	t._verifier(String(Chronique.surnom({"duree": 1000.0})[0]) == "le Touriste", "tous les monuments, et pas de surnom (%s)" % Chronique.surnom({"duree": 1000.0})[0])
 	# Tout vu : il ne refait pas le compte à chaque porte.
 	h.bandeau.text = ""
 	inter.entrer_direct("pince")
@@ -371,7 +420,7 @@ func _reprise() -> void:
 	_remettre()
 
 
-## Les six monuments sont sur la carte du livre, chacun avec son dessin.
+## Tous les monuments sont sur la carte du livre, chacun avec son dessin.
 func _carte() -> void:
 	var livre: CanvasLayer = t.principal.menu
 	livre.ouvrir("carte")
@@ -390,7 +439,7 @@ func _carte() -> void:
 			var ou: Vector3 = trouve[0]["place"]
 			t._verifier(Vector2(ou.x - float(p["x"]), ou.z - float(p["z"])).length() < 6.0, "carte : « %s » n'est pas à sa porte" % p["nom"])
 			dessins[(trouve[0]["texture"] as AtlasTexture).region.position] = true
-	t._verifier(dessins.size() == 6, "carte : deux monuments ont le même dessin (%d dessins)" % dessins.size())
+	t._verifier(dessins.size() == NOMBRE, "carte : deux monuments ont le même dessin (%d dessins)" % dessins.size())
 	livre.fermer()
 	await _images(18)
 	t._verifier(not livre.visible and not t.get_tree().paused, "carte : le livre ne se referme pas")

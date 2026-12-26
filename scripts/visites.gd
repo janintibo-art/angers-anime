@@ -1,7 +1,9 @@
 extends Node
-## Les monuments que l'on visite : six intérieurs bâtis d'après leurs plans publiés (outils/blender/monuments.py, et
-## outils/monuments/SOURCES.md pour les sources et les cotes). La collégiale Saint-Martin, l'abbatiale Toussaint, l'église de
-## la Trinité, l'abbatiale du Ronceray, la tour Saint-Aubin et le logis Pincé.
+## Les monuments que l'on visite. Six à Angers, bâtis d'après leurs plans publiés (outils/blender/monuments.py) : la collégiale
+## Saint-Martin, l'abbatiale Toussaint, l'église de la Trinité, l'abbatiale du Ronceray, la tour Saint-Aubin et le logis Pincé.
+## Cinq au sud, bâtis d'après le relevé de l'IGN, faute de plan publié (outils/blender/monuments_sud.py) : l'église Saint-Aubin,
+## le château et l'église Saint-Maurille des Ponts-de-Cé, l'église Saint-Pierre d'Érigné et l'église Saint-Venant de Mûrs.
+## Les sources, les cotes, ce qui est vrai, supposé ou inventé : outils/monuments/SOURCES.md.
 ##
 ## Le roi les a presque tous connus : à sa première visite il le dit, de sa voix ; aux suivantes il lui revient parfois autre
 ## chose, et quand il a tout dit il se tait : on n'entend jamais deux fois la même phrase. La chronique compte ce qu'il a vu.
@@ -20,6 +22,12 @@ const PORTES := [
 	{"id": "ronceray", "nom": "Abbatiale du Ronceray", "x": -414.38, "z": -524.88, "nx": -0.756, "nz": -0.655, "pierre": 1},
 	{"id": "tour_aubin", "nom": "Tour Saint-Aubin", "x": 184.85, "z": 173.36, "nx": 0.677, "nz": 0.736, "pierre": 1},
 	{"id": "pince", "nom": "Logis Pincé", "x": 303.66, "z": -167.92, "nx": 0.762, "nz": -0.648, "pierre": 1},
+	# Le sud, des Ponts-de-Cé à Mûrs-Érigné (v54).
+	{"id": "aubin_pdc", "nom": "Église Saint-Aubin des Ponts-de-Cé", "x": 2129.34, "z": 4541.25, "nx": -0.988, "nz": 0.157, "pierre": 1},
+	{"id": "chateau_pdc", "nom": "Château des Ponts-de-Cé", "x": 2272.86, "z": 5034.7, "nx": -0.962, "nz": 0.272, "pierre": 1},
+	{"id": "maurille", "nom": "Église Saint-Maurille", "x": 2395.95, "z": 6065.31, "nx": 0.972, "nz": -0.236, "pierre": 1},
+	{"id": "erigne", "nom": "Église Saint-Pierre d'Érigné", "x": 1627.51, "z": 7813.34, "nx": -0.071, "nz": 0.997, "pierre": 1},
+	{"id": "venant", "nom": "Église Saint-Venant de Mûrs", "x": 162.5, "z": 8294.61, "nx": 0.289, "nz": 0.957, "pierre": 1},
 ]
 ## Une fois sur deux, le roi garde ses réflexions pour lui : on n'aime pas entendre parler à chaque porte.
 const BAVARD := 0.5
@@ -55,7 +63,7 @@ func vus() -> int:
 	return n
 
 
-## Vrai pour l'une des six salles.
+## Vrai pour l'une de ces salles.
 func en_est(id: String) -> bool:
 	return PORTES.any(func(p: Dictionary) -> bool: return String(p["id"]) == id)
 

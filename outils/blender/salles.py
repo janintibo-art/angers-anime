@@ -17,6 +17,7 @@ import grandes_salles  # noqa: E402
 import logis  # noqa: E402
 import logis_ville  # noqa: E402
 import monuments  # noqa: E402
+import monuments_sud  # noqa: E402
 import squats  # noqa: E402
 import tresors  # noqa: E402
 import trouvailles  # noqa: E402
@@ -60,6 +61,12 @@ SALLES = {
     "ronceray": (monuments.ronceray, 4.0, dict(cible=0.40, cible_lampes=0.30)),
     "tour_aubin": (monuments.tour_aubin, 8.0, dict(cible=0.30, cible_lampes=0.36)),
     "pince": (monuments.pince_musee, 9.0, dict(cible=0.44, cible_lampes=0.34)),
+    # Le sud, des Ponts-de-Cé à Mûrs-Érigné (monuments_sud.py) : le tour des murs vient du relevé de l'IGN.
+    "aubin_pdc": (monuments_sud.aubin_pdc, 5.0, dict(cible=0.38, cible_lampes=0.32)),
+    "chateau_pdc": (monuments_sud.chateau_pdc, 9.0, dict(cible=0.40, cible_lampes=0.36)),
+    "maurille": (monuments_sud.maurille, 4.0, dict(cible=0.38, cible_lampes=0.32)),
+    "erigne": (monuments_sud.erigne, 7.0, dict(cible=0.40, cible_lampes=0.32)),
+    "venant": (monuments_sud.venant, 5.0, dict(cible=0.38, cible_lampes=0.32)),
     "rideau_theatre": (grandes_salles.rideau_theatre, 14.0, {}),
     **squats.SALLES,                             # dix maisons abandonnées, vides : « squat_montee »…
     **trouvailles.SALLES,                        # ce que l'on ramasse dans la rue pour meubler un squat : « t_matelas », « t_canape »…

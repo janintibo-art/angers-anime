@@ -2402,6 +2402,85 @@ def pince(p):
     p.encre("M178 16 L178 3", 0.8)
 
 
+# --- Les bâtiments du sud que l'on visite (v54) -------------------------------------------------------------------------------
+
+@dessin
+def aubin_pdc(p):
+    """Saint-Aubin des Ponts-de-Cé : le pignon, et la charpente neuve qu'on voit encore à nu."""
+    p.forme("M48 228 L48 128 L208 128 L208 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M30 130 L128 36 L226 130 L206 130 L128 58 L50 130 Z", CHENE, 0.9)
+    p.encre("M128 58 L128 124 M128 100 L92 126 M128 100 L164 126", 2.4, c=CHENE)
+    p.forme("M40 122 L216 122 L216 134 L40 134 Z", CHENE, 0.8)
+    for x in (64, 170):
+        p.forme(f"M{x} 208 L{x} 172 C{x} 156 {x + 22} 156 {x + 22} 172 L{x + 22} 208 Z", AZUR, 0.8)
+    p.forme("M108 228 L108 192 C108 166 148 166 148 192 L148 228 Z", CHENE, 0.9)
+    p.encre("M128 174 L128 228", 0.5, c=CREME)
+
+
+@dessin
+def chateau_pdc(p):
+    """Le château des Ponts-de-Cé : le donjon à mâchicoulis, sa tourelle, et un fanion."""
+    p.forme("M56 228 L56 98 L164 98 L164 228 Z", TUFFEAU, ombre=0.12)
+    p.forme("M48 98 L48 74 L172 74 L172 98 Z", TUFFEAU_CLAIR, 0.9)
+    for x in range(58, 160, 22):
+        p.lavis(f"M{x} 98 L{x} 88 C{x} 80 {x + 12} 80 {x + 12} 88 L{x + 12} 98 Z", NOIR)
+    p.forme("M52 74 L110 24 L168 74 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M164 228 L164 66 L208 66 L208 228 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.forme("M156 66 L186 8 L216 66 Z", ARDOISE, 1.0, ombre=0.14)
+    p.lavis("M180 112 L192 112 L192 144 L180 144 Z", NOIR)
+    for y in (118, 160):
+        p.lavis(f"M100 {y + 24} L100 {y + 9} C100 {y} 120 {y} 120 {y + 9} L120 {y + 24} Z", NOIR)
+    p.forme("M90 228 L90 208 C90 194 130 194 130 208 L130 228 Z", CHENE, 0.9)
+    p.encre("M110 24 L110 4", 0.8)
+    p.forme("M110 4 L132 10 L110 16 Z", ROUGE, 0.5)
+
+
+@dessin
+def maurille(p):
+    """Saint-Maurille : une façade néogothique, sa rose, ses contreforts, et plus de clocher."""
+    p.forme("M48 228 L48 116 L128 40 L208 116 L208 228 Z", TUFFEAU, ombre=0.1)
+    for x in (36, 208):
+        p.forme(f"M{x} 228 L{x} 132 L{x + 12} 118 L{x + 12} 228 Z", TUFFEAU_CLAIR, 0.8)
+    p.forme(cercle(128, 122, 30), ROSE, 0.9)
+    for k in range(6):
+        a = math.pi * k / 6
+        p.encre(f"M{128 - 30 * math.cos(a):.1f} {122 - 30 * math.sin(a):.1f} L{128 + 30 * math.cos(a):.1f} {122 + 30 * math.sin(a):.1f}", 0.5, c=CREME)
+    p.forme(cercle(128, 122, 8), OR, 0.6)
+    for x in (62, 174):
+        p.forme(f"M{x} 214 L{x} 180 L{x + 10} 164 L{x + 20} 180 L{x + 20} 214 Z", AZUR, 0.8)
+    p.forme("M106 228 L106 198 L128 170 L150 198 L150 228 Z", CHENE, 0.9)
+    p.encre("M128 40 L128 16 M119 26 L137 26", 1.0)
+
+
+@dessin
+def erigne(p):
+    """Saint-Pierre d'Érigné : la nef, le clocher planté sur le côté, et la clef du patron."""
+    p.forme("M26 228 L26 160 L150 160 L150 228 Z", TUFFEAU, ombre=0.1)
+    p.forme("M18 160 L40 120 L138 120 L158 160 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M150 228 L150 96 L208 96 L208 228 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.lavis("M168 150 L168 126 C168 112 190 112 190 126 L190 150 Z", NOIR)
+    p.forme("M142 96 L179 10 L216 96 Z", ARDOISE, 1.0, ombre=0.14)
+    p.encre("M179 10 L179 0", 0.8)
+    p.forme(cercle(52, 196, 14), OR, 0.8)
+    p.lavis(cercle(52, 196, 6), TUFFEAU)
+    p.forme("M65 192 L132 192 L132 214 L122 214 L122 202 L112 202 L112 212 L102 212 L102 200 L65 200 Z", OR, 0.7)
+
+
+@dessin
+def venant(p):
+    """Saint-Venant de Mûrs : le clocher-porche au milieu, sa flèche, un bas-côté de chaque main."""
+    for x0, x1 in ((30, 100), (156, 226)):
+        p.forme(f"M{x0} 228 L{x0} 172 L{x1} 172 L{x1} 228 Z", TUFFEAU, ombre=0.1)
+        p.forme(f"M{x0 + 22} 216 L{x0 + 22} 196 L{x0 + 32} 182 L{x0 + 42} 196 L{x0 + 42} 216 Z", AZUR, 0.8)
+    p.forme("M22 172 L100 138 L100 172 Z", ARDOISE, 0.9, ombre=0.14)
+    p.forme("M234 172 L156 138 L156 172 Z", ARDOISE, 0.9, ombre=0.14)
+    p.forme("M100 228 L100 92 L156 92 L156 228 Z", TUFFEAU_CLAIR, 0.95, ombre=0.1)
+    p.forme("M92 92 L128 6 L164 92 Z", ARDOISE, 1.0, ombre=0.14)
+    p.lavis("M118 142 L118 120 L128 106 L138 120 L138 142 Z", NOIR)
+    p.forme(cercle(128, 166, 9), AZUR, 0.7)
+    p.forme("M110 228 L110 206 L128 184 L146 206 L146 228 Z", CHENE, 0.9)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

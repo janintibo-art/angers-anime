@@ -154,8 +154,30 @@ cotes, ce qui est vrai et ce qui est inventé). Un plan sert de référence, il 
 Les dates et les noms des cartels viennent des dossiers ; ce qui est exposé est inventé (grands hommes de plâtre,
 œuvres d'art pour rire, armure de casseroles). Le roi a connu presque tous ces murs : à sa première visite il le dit,
 de sa voix ; ensuite il lui revient parfois une réflexion, et quand il a tout dit il se tait (`scripts/visites.gd`,
-`donnees/monuments.json`). Les six sont sur la carte du livre, chacun avec son dessin, et la page du règne compte les
+`donnees/monuments.json`). Tous sont sur la carte du livre, chacun avec son dessin, et la page du règne compte les
 visites. Les étages, les cryptes et les tribunes ne sont pas bâtis. Les salles sortent d'`outils/blender/monuments.py`.
+
+Cinq bâtiments du sud s'ouvrent aussi, des Ponts-de-Cé à Mûrs-Érigné. Pour eux, pas de plan d'architecte publié : le
+tour des murs et les hauteurs viennent du relevé de l'IGN (celui de la carte du jeu), la disposition du dedans est
+supposée (`outils/monuments/SOURCES.md` dit quoi). Les salles sortent d'`outils/blender/monuments_sud.py`.
+
+- L'église Saint-Aubin des Ponts-de-Cé : la nef sous sa charpente neuve, le collatéral voûté, le chœur, les chapelles
+  du sud.
+- Le château des Ponts-de-Cé : la galerie, la salle à cheminée (le « Musée des Coiffes et des Bigoudis », inventé : le
+  vrai musée montre de vraies coiffes) et la salle basse du donjon, avec ses graffitis de prisonniers.
+- L'église Saint-Maurille : la nef, le transept, et le chœur tourné vers l'ouest avec ses stalles et son lutrin.
+- L'église Saint-Pierre d'Érigné : la nef sous son berceau de bois, la chapelle sous le clocher, une barque pendue.
+- L'église Saint-Venant de Mûrs : le clocher-porche, la nef entre ses deux bas-côtés, le chœur.
+
+Les cartels. Sur sa plaque, un cartel est mis en page par le jeu (`page_de_cartel`, dans `scripts/interieurs.gd`) : le
+titre tient sur une ligne, en plus petit s'il est long, ou se plie en deux ; le texte garde ses retours à la ligne s'ils
+tiennent, sinon il coule en lignes égales, coupées aux espaces. À l'écran, la caméra reste derrière le roi et ces
+lettres sont trop petites : quand le roi s'arrête devant un cartel, tourné vers lui, le texte s'affiche donc en grand
+en haut de l'image, et s'efface dès qu'il s'en va (`_lire`). Dans le casque, on se penche sur la plaque.
+
+Les écriteaux. Au-dessus d'une porte, « Entrer » et le nom du lieu regardent toujours la caméra. Un nom large se plie
+en deux lignes, et l'écriteau se tient devant le mur à plus de sa demi-largeur (`ecriteau_de_porte`) : quand on arrive
+de biais, il ne s'enfonce plus dans la façade et son début ne disparaît plus.
 
 ## Chez les amis, et chez soi
 
@@ -209,7 +231,7 @@ visites. Les étages, les cryptes et les tribunes ne sont pas bâtis. Les salles
 - `shaders/toon_perso.gdshader` : les personnages, ombre au trait net, visage dessiné (yeux, paupières, sourcils,
   bouche qui suit la voix, larmes, veine de colère) d'après `donnees/visages.json`. Le roi René est le seul
   personnage réaliste, exprès.
-- `shaders/salle.gdshader` : les trente-sept salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
+- `shaders/salle.gdshader` : les quarante-deux salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
   dans une image ; le jour baisse aux fenêtres, les lampes prennent le relais.
 - Pluie, flaques et reflets, cases de manga, signes au-dessus des têtes, fils d'or, et un tram qui n'est sur aucun
   plan, la nuit.
@@ -439,8 +461,8 @@ scripts/portrait.gd    décor derrière les personnages qui parlent à bord
 scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/personnage.gd  crée un personnage : modèle, gestes, visage, allures
 scripts/acteurs.gd     ce que font les personnages quand ils parlent ou qu'ils attendent ; qui regarde le roi
-scripts/interieurs.gd  les trente-sept salles (salles/) ; scripts/spectacle.gd : le public du théâtre
-scripts/visites.gd     les six monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
+scripts/interieurs.gd  les quarante-deux salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/visites.gd     les onze monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
 scripts/logis.gd       les invitations ; scripts/soiree.gd : une soirée ; scripts/services.gd, petit_jeu.gd : ce qu'on y fait
 scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ; chambre.gd, amenager.gd, curio.gd : dedans
 scripts/trouvailles.gd les objets laissés dans les rues ; scripts/portage.gd : le roi qui les porte ; textes dans donnees/squats.json
@@ -465,7 +487,7 @@ scripts/vitrines.gd    les devantures des boutiques, une par vrai commerce (plan
 scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles ; scripts/plaques.gd : noms des rues
 scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
 shaders/               toon et ses variantes, personnages, salles, véhicules, contours, eau, ciel, pluie, halos, fils
-salles/                les trente-sept salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
+salles/                les quarante-deux salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
 dessous/               galeries, regards et salles du dessous, avec leur lumière peinte, et leurs objets (outils/dessous)
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap et l'IGN)
 donnees/*.bin          relief, quartiers du sud, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
@@ -477,7 +499,7 @@ outils/carte/          la carte peinte et le réseau des rues à pied ; à refai
 outils/gens/           les habitants : leurs textes, leurs soirées, le compilateur, la toile des portraits
 outils/squats/         les dix maisons, les quarante et un objets et les récompenses des chasses : textes, réglages, vignettes
 outils/tresors/        les énigmes, les questions et les lieux des chasses au trésor, et leurs sources
-outils/monuments/      les six monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
+outils/monuments/      les onze monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
 outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
 outils/musique/        les airs : partitions, instruments, mélange ; outils/sons/ : les bruits, et la carte de ce qu'on entend
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend

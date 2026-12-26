@@ -4,6 +4,7 @@ l'abbatiale Toussaint, l'église de la Trinité, l'abbatiale du Ronceray, la tou
 Les plans viennent des dossiers de l'Inventaire du patrimoine (voir outils/monuments/SOURCES.md) : ils donnent la disposition
 et les cotes, rien n'en est copié. Ce qu'on y expose est inventé. Chaque monument est d'abord dessiné dans son propre repère
 (X du portail vers le chevet, Z en travers, l'axe à Z = 0), puis glissé pour que sa porte tombe sur le mur x = 0 de la salle.
+Les bâtiments du sud, des Ponts-de-Cé à Mûrs-Érigné, sont dans monuments_sud.py.
 """
 import math
 
