@@ -43,6 +43,7 @@ f evasion Le Guet vous a poursuivi ? À pied ? Dans le présent ? Pauvres gens. 
 f papiers Ils vous ont fait des papiers ! Avec une date de naissance ? Laquelle ? Ils ont osé en mettre une ? Moi, j'ai mis « à venir ». Ils ont refusé le dossier.
 f theatre Vous avez joué au théâtre. Votre propre rôle. C'est un paradoxe, ça, collègue. Si vous jouez mal, vous cessez d'exister. Faites attention.
 f sommet Vous êtes monté en haut du château. On voit loin ? On voit jeudi ? Non. Pardon. Je demandais comme ça.
+f conteur Vous racontez le quinzième siècle. Moi, le vingt-deuxième. À nous deux, collègue, on couvre tout. Il manque juste mardi dernier.
 g+ Pour moi ? Un objet d'époque ! Authentique ! Vous vous rendez compte de ce que ça vaudra chez moi ? Rien, d'ailleurs. Mais je le garderai. Merci, collègue.
 g= Merci. Je le mets dans la machine. À côté du grille-pain. S'il saute avec moi, tant mieux.
 g- Non. Je ne peux pas emporter ça. Ça créerait un paradoxe. Ou une odeur.

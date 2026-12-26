@@ -15,7 +15,7 @@ const Repliques := preload("res://scripts/repliques.gd")
 const Clavier := preload("res://scripts/clavier_casque.gd")
 ## Ce qu'on peut montrer sur la carte : le nom, le dessin.
 const FILTRES := {"marchands": ["Marchands", "ecu"], "visites": ["À visiter", "chateau"], "domaine": ["Le domaine", "banniere"], "sommets": ["Les toits", "sommet"],
-	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"], "gens": ["Les gens", "gens"], "dessous": ["Le dessous", "plaque"]}
+	"arrets": ["Trams et bus", "tram"], "taxis": ["Taxis", "taxi"], "gens": ["Les gens", "gens"], "dessous": ["Le dessous", "plaque"], "souvenirs": ["Souvenirs", "souvenir"]}
 const ENSEIGNES := {"boulangere": "croissant_beurre", "libraire": "livre", "cafetier": "cafe", "fleuriste": "bouquet", "epicier": "pomme", "vendeuse": "casquette",
 	"dede": "de20", "maud": "manga", "griotte": "guignolet", "fromagere": "fromage", "boucher": "rillettes", "poissonniere": "friture", "barbier": "barbe",
 	"opticienne": "lunettes", "cordonnier": "semelles", "fripiere": "bob", "caviste": "rose", "glacier": "glace", "friturier": "frites", "kiosquiere": "gazette",
@@ -30,7 +30,7 @@ const SALLES := {"logis": "trone", "chapelle": "cathedrale", "apocalypse": "pest
 const MOYENS := {"pied": ["fleche", "À pied"], "tram": ["tram", "Tram"], "bus": ["bus", "Bus"], "taxi": ["taxi", "Taxi"], "dessous": ["echelle", "Par en dessous"]}
 const TROP := 14                 # au-delà, une liste ne se lit plus
 
-static var filtres := {"marchands": true, "visites": true, "domaine": false, "sommets": false, "arrets": false, "taxis": false, "gens": false, "dessous": false}
+static var filtres := {"marchands": true, "visites": true, "domaine": false, "sommets": false, "arrets": false, "taxis": false, "gens": false, "dessous": false, "souvenirs": false}
 
 var carte: Carte
 var _jamais_vue := true
@@ -289,6 +289,28 @@ func _repere_de_maison(id: String) -> Dictionary:
 		"teinte": Color.WHITE if ouverte else Color(0.62, 0.62, 0.70, 0.85)}
 
 
+## Un souvenir du roi : grisé tant que l'aiguille attend.
+func _repere_de_souvenir(id: String) -> Dictionary:
+	var f: Dictionary = histoire.souvenirs.fiches[id]
+	var eu: bool = histoire.souvenirs.trouve(id)
+	return {"sorte": "souvenir", "id": id, "place": histoire.souvenirs.place(id), "nom": String(f["titre"] if eu else f["ou"]), "texture": Apparence.objet("souvenir"), "cote": 44.0, "ecrit": true, "ecrit_sous": 1500.0,
+		"teinte": Color.WHITE if eu else Color(0.62, 0.62, 0.70, 0.85), "fait": eu}
+
+
+func montrer_un_souvenir(id: String) -> void:
+	filtres["souvenirs"] = true
+	montrer(_repere_de_souvenir(id))
+
+
+func _souvenirs() -> Array[Dictionary]:
+	var l: Array[Dictionary] = []
+	if histoire.souvenirs.ouverts():
+		for id: String in histoire.souvenirs.ordre:
+			if histoire.souvenirs.trouve(id) or id in histoire.souvenirs.a_trouver():
+				l.append(_repere_de_souvenir(id))
+	return l
+
+
 ## Depuis la page des quêtes : même une maison que le roi n'a pas encore vue.
 func montrer_une_maison(id: String) -> void:
 	montrer(_repere_de_maison(id))
@@ -508,9 +530,8 @@ func _accueil() -> void:
 		b.add_theme_constant_override("icon_max_width", 36)
 		b.set_meta("filtre", cle)
 		g.add_child(Papeterie.large(b))
-	_panneau.add_child(g)
+	_panneau.add_child(Papeterie.defile(Papeterie.large(g)))      # sur un téléphone, quand la pelote et une invitation prennent leur place
 	_montrer_les_filtres()
-	_panneau.add_child(Papeterie.plein(Control.new()))
 	_panneau.add_child(Papeterie.bouton("Chercher une boutique…", _aller.bind(_recherche), "loupe", "Reponse"))
 
 
@@ -607,6 +628,7 @@ func _dessin(r: Dictionary) -> String:
 		"ami": return "maison_amie" if histoire.logis.faites.has(r["maison"]) else "invitation"
 		"squat": return "squat"
 		"cheval": return "cheval"
+		"souvenir": return "souvenir"
 		"dessous":
 			if r.get("but") == histoire.dessous.fonds or r["lieu"] in Fonds.LIEUX:
 				return "ardoise" if r.has("but") else "draisine"
@@ -630,6 +652,7 @@ func _sorte(r: Dictionary) -> String:
 		"ami": return "Cette porte vous est ouverte" if histoire.logis.faites.has(r["maison"]) else "On vous y attend"
 		"squat": return histoire.squats.etat_dit(r["maison"])
 		"cheval": return String(r["dit"])
+		"souvenir": return "Un souvenir du roi, retrouvé" if r["fait"] else "Une aiguille d'or y attend le roi"
 		"dessous": return _profondeur(r["lieu"])
 	return "Un endroit comme un autre, donc très bien"
 
@@ -654,6 +677,10 @@ func _details(r: Dictionary) -> PackedStringArray:
 				l.append("La plaque s'ouvre d'en haut comme d'en bas." if histoire.dessous.ouvertes.has(r["lieu"]) else "La plaque est coincée : on la pousse d'en dessous, une fois, et elle s'ouvre.")
 		"cheval":
 			l.append_array(PackedStringArray(r["details"]))
+		"souvenir":
+			if r["fait"]:
+				var f: Dictionary = histoire.souvenirs.fiches[r["id"]]
+				l.append("%s. %s" % [f["quand"], f["note"]])
 		"quete":
 			l.append(String(r["but"]["nom"]))
 		"marchand":
@@ -723,6 +750,8 @@ func _guider() -> void:
 	elif r["sorte"] == "squat":
 		but = histoire.squats.but(r["maison"])
 		but["nom"] = r["nom"]
+	elif r["sorte"] == "souvenir" and not r["fait"]:
+		but = histoire.souvenirs.but(r["id"])
 	elif r["sorte"] == "dessous":
 		var recit: Node3D = r.get("but")
 		but = recit.but() if recit and recit.etape != "vannes" else {"cle": "sous", "lieu": r["lieu"], "nom": r["nom"], "ou": r["place"], "icone": "fleche", "porte": false}

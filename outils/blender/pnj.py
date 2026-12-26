@@ -80,7 +80,7 @@ def plume(m, a, b, large, epais, couleur, penche=0.0, segs=8):
     m.boule((a + b) / 2, (large, (b - a).length * 0.5, epais), couleur, "racine", segs, 6, rot=rot)
 
 
-def corps():
+def corps(badge=True):
     m = Modele()
     o = "racine"
 
@@ -111,6 +111,8 @@ def corps():
             m.tube((sx * 0.054, 0.006, 0.013), bout, 0.0105, 0.0075, PATTE, o, 6)
             m.tube(bout, (bout[0] + 0.014 * math.sin(a), bout[1] + 0.014 * math.cos(a), 0.003), 0.0062, 0.0008, ENCRE, o, 5)
         m.tube((sx * 0.054, 0.006, 0.013), (sx * 0.054, -0.032, 0.008), 0.0095, 0.005, PATTE, o, 6)
+    if not badge:
+        return m
     # Son badge de stagiaire, jamais rendu : le cordon bleu autour du cou, la carte sur le jabot.
     tour = []
     for k in range(21):
@@ -153,7 +155,18 @@ OEIL_R = face_a(OEIL_N)
 OEIL = (0.043, 0.050)          # demi-largeur, demi-hauteur
 
 
-def tete():
+def yeux(m, cote):
+    """Un grand œil : blanc, iris orange cerné, pupille, deux reflets."""
+    ici, n = sur_la_tete(44 * cote, 6, 0.985)
+    r = face_a(n)
+    for avance, l, h, dx, dz, teinte in ((0.0, 1.0, 1.0, 0, 0, BLANC), (0.0045, 0.74, 0.78, 0.06, -0.02, 0x9C3E12), (0.0062, 0.65, 0.69, 0.06, -0.02, 0xF08A2E),
+                                          (0.0080, 0.36, 0.46, 0.06, 0.0, ENCRE), (0.0098, 0.17, 0.17, 0.26, 0.30, 0xFFFFFF), (0.0098, 0.09, 0.09, -0.12, -0.30, 0xFFFFFF)):
+        p = ici + r.to_3x3() @ Vector((dx * OEIL[0] * cote, avance, dz * OEIL[1]))
+        m.boule(p, (OEIL[0] * l, 0.0125, OEIL[1] * h), teinte, "racine", 20, 10, rot=r)
+    m.boule(ici - n * 0.0035, (OEIL[0] * 1.13, 0.0125, OEIL[1] * 1.12), ENCRE, "racine", 20, 8, rot=r)
+
+
+def tete(bandeau=True):
     m = Modele()
     o = "racine"
     m.boule(CENTRE_TETE, RAYONS_TETE, GRIS, o, 22, 15)
@@ -165,16 +178,14 @@ def tete():
         m.boule((sx * 0.012, 0.214, 0.428), (0.015, 0.018, 0.011), BLANC, o, 10, 7)
         m.boule((sx * 0.015, 0.228, 0.427), (0.0045, 0.005, 0.0035), ENCRE, o, 6, 4)
     m.boule((0, 0.205, 0.402), (0.025, 0.022, 0.012), ROSE, o, 10, 6)       # le fond du bec
-    # Le grand œil : blanc, iris orange cerné, pupille, deux reflets.
-    for avance, l, h, dx, dz, teinte in ((0.0, 1.0, 1.0, 0, 0, BLANC), (0.0045, 0.74, 0.78, 0.06, -0.02, 0x9C3E12), (0.0062, 0.65, 0.69, 0.06, -0.02, 0xF08A2E),
-                                          (0.0080, 0.36, 0.46, 0.06, 0.0, ENCRE), (0.0098, 0.17, 0.17, 0.26, 0.30, 0xFFFFFF), (0.0098, 0.09, 0.09, -0.12, -0.30, 0xFFFFFF)):
-        p = OEIL_P + OEIL_R.to_3x3() @ Vector((dx * OEIL[0], avance, dz * OEIL[1]))
-        m.boule(p, (OEIL[0] * l, 0.0125, OEIL[1] * h), teinte, o, 20, 10, rot=OEIL_R)
-    m.boule(OEIL_P - OEIL_N * 0.0035, (OEIL[0] * 1.13, 0.0125, OEIL[1] * 1.12), ENCRE, o, 20, 8, rot=OEIL_R)
-    # Le bandeau de pirate sur l'autre œil, et sa sangle en biais.
-    p, n = sur_la_tete(-44, 6, 0.99)
-    m.boule(p, (0.041, 0.014, 0.043), ENCRE, o, 16, 8, rot=face_a(n))
-    m.boule(CENTRE_TETE, (0.0965, 0.1005, 0.011), ENCRE, o, 24, 6, rot=Matrix.Rotation(math.radians(20), 4, "Y") @ Matrix.Translation(Vector((0, 0, 0.0))))
+    yeux(m, 1)
+    if bandeau:
+        # Le bandeau de pirate sur l'autre œil, et sa sangle en biais.
+        p, n = sur_la_tete(-44, 6, 0.99)
+        m.boule(p, (0.041, 0.014, 0.043), ENCRE, o, 16, 8, rot=face_a(n))
+        m.boule(CENTRE_TETE, (0.0965, 0.1005, 0.011), ENCRE, o, 24, 6, rot=Matrix.Rotation(math.radians(20), 4, "Y") @ Matrix.Translation(Vector((0, 0, 0.0))))
+    else:
+        yeux(m, -1)
     # La crête ébouriffée.
     for k, (dx, long) in enumerate(((-0.030, 0.050), (0.0, 0.070), (0.028, 0.054))):
         racine = CENTRE_TETE + Vector((dx * 0.6, -0.018, 0.078))
@@ -189,10 +200,10 @@ def bec():
     return m
 
 
-def paupiere():
+def paupiere(couleur=0x7F8BA8):
     """Une lame couleur de plumes, accrochée en haut de l'œil : le jeu la déroule vers le bas."""
     m = Modele()
-    m.boule(OEIL_P + OEIL_N * 0.0070, (OEIL[0] * 1.06, 0.0170, OEIL[1] * 1.05), 0x7F8BA8, "racine", 20, 12, rot=OEIL_R)
+    m.boule(OEIL_P + OEIL_N * 0.0070, (OEIL[0] * 1.06, 0.0170, OEIL[1] * 1.05), couleur, "racine", 20, 12, rot=OEIL_R)
     return m
 
 
@@ -232,13 +243,12 @@ def queue():
     return m
 
 
-def exporter(dossier):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    articulations = dict(ARTICULATIONS)
+def assembler(morceaux, articulations):
+    """Pose chaque morceau sur son articulation, dans la scène. Rend le nombre de triangles."""
+    articulations = dict(articulations)
     haut = OEIL_P + OEIL_R.to_3x3() @ Vector((0, 0.0045, OEIL[1] * 1.05))
     articulations["paupiere"] = ("tete", tuple(haut))
     articulations["sourcil"] = ("tete", tuple(OEIL_P + OEIL_R.to_3x3() @ Vector((0, 0.004, OEIL[1] * 1.14))))
-    morceaux = {"corps": corps(), "tete": tete(), "bec": bec(), "paupiere": paupiere(), "sourcil": sourcil(), "aile_G": aile(1), "aile_D": aile(-1), "queue": queue()}
     objets, total = {}, 0
     for nom, (parent, point) in articulations.items():
         m = morceaux[nom]
@@ -257,6 +267,13 @@ def exporter(dossier):
             objet.parent = objets[parent][0]
             objet.matrix_local = objets[parent][1].inverted() @ repere
         total += len(maillage.polygons)
+    return total
+
+
+def exporter(dossier):
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    morceaux = {"corps": corps(), "tete": tete(), "bec": bec(), "paupiere": paupiere(), "sourcil": sourcil(), "aile_G": aile(1), "aile_D": aile(-1), "queue": queue()}
+    total = assembler(morceaux, ARTICULATIONS)
     bpy.context.view_layer.update()
     bpy.ops.export_scene.gltf(filepath=f"{dossier}/pixel.glb", export_format="GLB", export_yup=True, export_animations=False, export_vertex_color="ACTIVE",
                               export_active_vertex_color_when_no_material=True, export_materials="NONE", export_normals=True, export_texcoords=False)

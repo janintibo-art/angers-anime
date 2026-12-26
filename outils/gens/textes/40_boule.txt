@@ -389,6 +389,7 @@ f grimpe Vous escaladez. Pas ma roche, j'espère. Pas entre dix heures et midi. 
 f deguisement Vous vous déguisez, paraît-il. Changez de couleur tant que vous voulez. Mais pas devant mon chevalet. J'ai déjà le ciel qui fait ça.
 f peche Vous pêchez en bas, dans mon premier plan. Soit. Mais tenez-vous droit. Un pêcheur penché, ça me déséquilibre la rive.
 f theatre Vous avez joué, au théâtre. Un décor peint, des lumières qu'on règle. Qu'on règle ! Avec un bouton ! Je n'en dors plus.
+f conteur Vos souvenirs se brodent, m'a-t-on dit. Et après, ils ne bougent plus ? Rien ? Pas un nuage ? … Quelle chance.
 g+ Pour moi ? Posez-le là. Non. Là. À l'ombre. … Il est d'une couleur qui ne bouge pas. Vous ne savez pas ce que ça me fait.
 g= Merci. Je le mettrai dans la grange. Il y fait mille quatre cents temps. Il trouvera le sien.
 g- Ça brille, ça parle, ou ça s'ouvre par temps sec. Non merci. J'ai assez de traîtres dans le ciel.

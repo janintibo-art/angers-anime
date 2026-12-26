@@ -5,12 +5,14 @@ extends "res://scripts/page.gd"
 const Guide := preload("res://scripts/guide.gd")
 const Chronique := preload("res://scripts/chronique.gd")
 const Album := preload("res://scripts/album.gd")
+const Tapisserie := preload("res://scripts/tapisserie.gd")
 const ROMAINS := ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 ## Le dessin de chaque chapitre ; un chapitre pas encore atteint n'en a pas.
-const DESSINS := {"Q01": "chateau", "Q02": "carte_identite", "Q03": "micro", "Q04": "theatre", "Q05": "sceau_vide"}
+const DESSINS := {"Q01": "chateau", "Q02": "carte_identite", "Q03": "micro", "Q04": "theatre", "Q05": "maison_adam", "Q06": "sceau_vide"}
 ## Les collections : leur nom, leur dessin, comment on dit « fait ».
 const RECUEILS := {
 	"sceaux": ["Les sceaux du retour", "sceau_identite", "Gagné"],
+	"souvenirs": ["Les souvenirs du roi", "souvenir", "Retrouvé"],
 	"dessous": ["Le dessous", "plaque", "Trouvé"],
 	"fonds": ["L'ardoise du roi", "ardoise", "Rendu"],
 	"squats": ["Les maisons du roi", "squat", "Ouverte"],
@@ -28,6 +30,8 @@ var _guide: Guide
 var _liste: VBoxContainer
 var _fiche: VBoxContainer
 var _dessous: Label
+var _souvenir := ""               # le souvenir ouvert en grand
+var _ecoute := false              # le roi le raconte, dans le livre
 
 
 func batir() -> void:
@@ -52,12 +56,22 @@ func batir() -> void:
 func entrer() -> void:
 	var id: String = histoire.quete_active()
 	choisi = id if id != "" else "sceaux"
+	_souvenir = ""
 	rafraichir()
 
 
 func ranger() -> void:
+	_se_taire()
 	Papeterie.vider(_fiche)
 	Album.ranger()
+
+
+## D'un souvenir ouvert, on revient d'abord à la tapisserie.
+func reculer() -> bool:
+	if _souvenir == "":
+		return false
+	_ouvrir_le_souvenir("")
+	return true
 
 
 func rafraichir() -> void:
@@ -72,13 +86,15 @@ func rafraichir() -> void:
 			break          # un seul chapitre à venir : on ne compte pas ceux qui restent
 	_liste.add_child(Papeterie.titre("Et entre deux chapitres", 23, Apparence.BORDEAUX, false))
 	for cle in RECUEILS:
-		if cle != "affaires" or _griotte_connue():
+		if (cle != "affaires" or _griotte_connue()) and (cle != "souvenirs" or histoire.souvenirs.ouverts()):
 			_liste.add_child(_recueil(cle))
 	_ecrire_la_fiche()
 
 
 func montrer(cle: String) -> void:
 	choisi = cle
+	_souvenir = ""
+	_se_taire()
 	rafraichir()
 
 
@@ -121,6 +137,7 @@ func _chapitre(id: String, n: int) -> Button:
 func _compte(cle: String) -> Array:
 	match cle:
 		"sceaux": return [histoire.sceaux().size(), histoire.donnees["sceaux"].size()]
+		"souvenirs": return [histoire.souvenirs.combien() + int(histoire.souvenirs.trouve(histoire.souvenirs.dernier)), histoire.souvenirs.total() + int(histoire.souvenirs.combien() == histoire.souvenirs.total())]
 		"dessous": return [Album.LIEUX.filter(func(l: String) -> bool: return histoire.dessous.vus.has(l)).size(), Album.LIEUX.size()]
 		"fonds": return [histoire.dessous.fonds.rang(), histoire.dessous.fonds.ETAPES.size() - 1]
 		"squats": return [histoire.squats.ouvertes().size(), histoire.squats.maisons.size()]
@@ -162,6 +179,8 @@ func _ecrire_la_fiche() -> void:
 	var dedans := Papeterie.colonne(9)
 	if (histoire.donnees["quetes"] as Dictionary).has(choisi):
 		_ecrire_un_chapitre(dedans)
+	elif _souvenir != "":
+		_ecrire_un_souvenir(dedans)
 	else:
 		_titrer(RECUEILS[choisi][1], RECUEILS[choisi][0], {"affaires": "On n'en parle pas trop fort", "fonds": "Au bout de la Ligne du Fond"}.get(choisi, "%d sur %d" % _compte(choisi)))
 		_fiche.add_child(Papeterie.defile(dedans))
@@ -298,6 +317,66 @@ func _ecrire_sceaux(dedans: VBoxContainer) -> void:
 		c.add_child(l)
 		h.add_child(c)
 	dedans.add_child(Papeterie.texte("Réunis, ils ouvrent un passage vers 1480. Séparés, ils font de très beaux dessous de verre.", 20))
+
+
+## La tapisserie de sa vie : une bande par souvenir, dans l'ordre des années. Une bande nue dit où l'aiguille attend.
+func _ecrire_souvenirs(dedans: VBoxContainer) -> void:
+	var s: Node3D = histoire.souvenirs
+	dedans.add_child(Papeterie.texte("Des aiguilles d'or, piquées là où c'est arrivé, ou au plus près. Le roi s'y arrête, et il raconte sa vraie vie. Le tampon dit si c'est vrai, si c'est une légende, ou si l'on en discute encore.", 20))
+	var ici := _guide.depart()
+	var loin := func(id: String) -> float: return Vector2(s.place(id).x - ici.x, s.place(id).z - ici.z).length()
+	var reste: Array = s.a_trouver()
+	if not reste.is_empty():
+		var pres: String = reste.reduce(func(a: String, b: String) -> String: return b if loin.call(b) < loin.call(a) else a)
+		var h := Papeterie.rangee(10)
+		h.add_child(Apparence.vignette("lys", 28))
+		h.add_child(Papeterie.large(Papeterie.texte("%s : %s, à %s." % ["Le dernier" if pres == s.dernier else "Le plus proche", s.ou_dit(pres), Chronique.distance(loin.call(pres))], 21, Apparence.BORDEAUX)))
+		h.add_child(Papeterie.bouton("Me guider", func() -> void:
+			_guide.suivre(s.but(pres))
+			menu.fermer(), "pelote"))
+		dedans.add_child(h)
+	var g := _grille()
+	dedans.add_child(g)
+	for id: String in s.ordre:
+		var eu: bool = s.trouve(id)
+		if eu or id != s.dernier or id in reste:
+			g.add_child(Tapisserie.carte(s.fiches[id], id, eu, "à " + Chronique.distance(loin.call(id)), _ouvrir_le_souvenir.bind(id) if eu else _sur_la_carte.bind(id)))
+
+
+func _ouvrir_le_souvenir(id: String) -> void:
+	_se_taire()
+	_souvenir = id
+	_ecrire_la_fiche()
+	Sons.jouer("papier", -8.0)
+
+
+func _sur_la_carte(id: String) -> void:
+	_se_taire()
+	menu.montrer("carte")
+	menu._pages["carte"].montrer_un_souvenir(id)
+
+
+func _ecrire_un_souvenir(dedans: VBoxContainer) -> void:
+	var s: Node3D = histoire.souvenirs
+	var f: Dictionary = s.fiches[_souvenir]
+	var id := _souvenir
+	_titrer("souvenir", f["titre"], "%s  ·  %s" % [f["quand"], f["ou"]])
+	_fiche.add_child(Papeterie.defile(dedans))
+	Tapisserie.ouvrir(dedans, f, id)
+	var h := Papeterie.rangee(10)
+	_fiche.add_child(h)
+	h.add_child(Papeterie.bouton("Retour", _ouvrir_le_souvenir.bind(""), "", "Reponse"))
+	h.add_child(Papeterie.large(Control.new()))
+	h.add_child(Papeterie.bouton("Voir sur la carte", _sur_la_carte.bind(id), "carte", "Reponse"))
+	h.add_child(Papeterie.bouton("Écouter le roi", func() -> void:
+		_ecoute = true
+		Sons.dire_a_la_suite((f["recit"] as Array).map(func(p: String) -> Array: return ["René", p])), "parler"))
+
+
+func _se_taire() -> void:
+	if _ecoute:
+		_ecoute = false
+		Sons.taire()
 
 
 func _ecrire_domaine(dedans: VBoxContainer) -> void:

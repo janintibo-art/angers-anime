@@ -49,6 +49,8 @@ f prison Ils vous ont arrêté ! Nous aussi, une fois. Pour « usurpation ». No
 f theatre Vous avez joué notre rôle, au Grand Théâtre. Sans nous consulter. Nous aurions donné des conseils. Le « nous », surtout. L'avez-vous bien dit, le « nous » ?
 f deguisement Vous vous déguisez par-dessus le déguisement. C'est trop. Nous, nous avons une couronne et une conviction. Cela suffit.
 f sommet Vous êtes monté sur notre château. Tout en haut. Nous n'y sommes jamais allé. Le billet est cher, et nous avons le vertige. Racontez. C'est beau, chez nous ?
+f grelot Vous avez rendu justice au Tricouillard. Sans nous. Nous aurions signé un édit. Nous avons un feutre doré.
+f conteur Quelqu'un raconte nos souvenirs, dans la rue. Nos souvenirs à nous. Nous avons écouté, de loin. Il y a des passages que nous avions oubliés.
 g+ Pour nous ? Un présent ? D'un sujet ? … On ne m'a… on ne nous a rien offert depuis le pot de départ. C'était un stylo. Merci, mon ami. Infiniment.
 g= Nous acceptons. Ce sera versé au trésor royal. C'est-à-dire dans ce sac.
 g- Nous déclinons. Un roi doit savoir refuser. C'est ce que nous faisons le mieux, c'est un reste de métier.
@@ -313,6 +315,7 @@ f malaise Vous êtes tombé dans la rue. J'ai reculé sur vous. Pardon. C'est co
 f grimpe Vous grimpez aux murs. En regardant vers le haut, je suppose. Essayez en regardant en bas. Non. N'essayez pas. Mauvaise idée.
 f deguisement Vous vous déguisez. De dos, je vous ai reconnu quand même. Enfin, de face. Je ne sais plus. Vous étiez reconnaissable d'un côté.
 f sommet Vous êtes monté tout en haut. Et vous avez regardé derrière vous ? C'est de là-haut qu'on voit le mieux d'où l'on vient.
+f conteur Vous racontez votre passé. Vous regardez en arrière, enfin ! Bienvenue, sire. Au début, ça fait un peu mal au cou.
 g+ Pour moi ? Oh. Tendez-le par-dessus mon épaule. Non. Attendez. Je me retourne. … Voilà. Je me suis retourné. Pour vous. Merci.
 g= Merci. Je le mets dans ma poche de derrière. Celle de devant, donc.
 g- C'est gentil. Mais non. Ça ne va pas dans mon sens.
@@ -379,6 +382,8 @@ f aumone Vous faites la manche. Assis par terre, je parie. Sur la pierre. Je vou
 f grimpe Vous grimpez aux façades ? Alors c'est vous qui avez accroché mon écharpe à la gouttière. Elle pend de trois étages. C'est… c'est joli, en fait.
 f sommet Vous êtes monté tout en haut. Il y a du vent, là-haut ? La flèche de la cathédrale, vous croyez qu'elle a froid ? Je me le demande depuis des années.
 f deguisement Vous vous déguisez. Vous voulez un bonnet ? Avec un bonnet, personne ne reconnaît personne. C'est le meilleur déguisement, et le plus chaud.
+f grelot Les petits bonshommes de la Maison d'Adam. Dehors, depuis cinq cents ans. Sans écharpe. Vous leur avez parlé. Ils ont froid ? Ils vous l'ont dit ?
+f conteur Une aiguille d'or et du fil rouge, qui flottent dans la rue. C'est à vous ? On dit que vos souvenirs se brodent. Sur du lin. C'est joli. C'est froid.
 g+ Pour moi ? Oh, mais c'est moi qui donne, d'habitude. Je ne sais pas recevoir. Je vais… je vais lui tricoter une housse. Pour qu'il n'ait pas froid.
 g= Merci. Je le mets dans mon panier, entre les pelotes. Il sera au chaud.
 g- Oh. Ça pique. Ça coupe. Non. Je ne veux pas de ça près de ma laine.
@@ -445,6 +450,7 @@ f evasion Le Guet vous a couru après ! Moi, je ne peux pas fuir. On m'entend. J
 f chute Vous êtes tombé d'un toit ! Ça a dû faire un bruit. Un beau bruit. Vous vous souvenez de la note ? C'était grave ? Aigu ? Je cherche des sons.
 f malaise Vous êtes tombé dans la rue. Je vous ai joué quelque chose, pour vous réveiller. Tout doucement. Enfin, vous avez sursauté. Ça a marché.
 f deguisement Vous vous déguisez. Mais vous cliquetez. On vous reconnaît à l'oreille, sire. Moi, c'est pareil. On n'a pas droit au secret, nous autres.
+f grelot Vous avez rendu son grelot au Tricouillard ! Moi, j'en ai huit au chapeau. On ne m'en a jamais volé un seul. Vous croyez que je dois m'inquiéter ?
 g+ Pour moi ? Attendez. Je pose les baguettes. Je coince l'harmonica. … Voilà. J'ai une main. Merci ! Je vais l'accrocher au chapeau. S'il sonne, je le garde là.
 g= Merci ! Est-ce que ça fait du bruit ? Un peu ? Parfait. Ça entre dans l'orchestre.
 g- Ça ne sonne pas. J'ai tapé dessus. Rien. Je n'ai pas de place pour ce qui ne sonne pas.

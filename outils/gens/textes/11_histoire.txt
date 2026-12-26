@@ -35,6 +35,7 @@ f prison Le Guet t'a mis en cage ? Moi, c'était une cagette. Mille fois pire. Y
 f grimpe Tu t'accroches aux gouttières. C'est notre rayon, ça. Regarde pas dessous, y a des trucs personnels.
 f soiree T'as dîné chez des gens, et t'as rien rapporté ? Regarde dans la visière. Dans les coudes. Un roi, ça garde toujours une croûte quelque part.
 f squat Des toits troués, des vitres cassées, personne pour crier « ouste ». Mon roi, tu viens d'inventer le pigeonnier.
+f grelot Narcisse. Un pigeon qui fait la roue. On m'a demandé si on était cousins. J'ai rompu avec toute la place.
 g+ C'est… pour MOI ? Tout ? Sans que je le vole ? Attends. Tu me mets mal à l'aise. Donne.
 g= Ça se mange ? Non ? Bon. Je vais le poser sur quelqu'un.
 g- Tu m'as pris pour une poule ? Reprends ça.
@@ -91,6 +92,8 @@ f grimpe On me signale un homme en armure sur les remparts. Par l'EXTÉRIEUR. Il
 f prison Vous avez été mis en cellule. Ici, elles sont à la troisième salle. C'est compris dans les quinze euros.
 f impot Vous prélevez vous-même votre dû dans la poche des gens. Moi, je leur donne un dépliant, en échange. C'est ça, le service public.
 f soiree On vous a ouvert une porte, un soir, sans rien vous demander. Même pas votre nom. J'ai relu mon règlement. Je l'ai relu assis.
+f grelot Un vol, place Sainte-Croix, et vous l'avez résolu. Ici, monsieur, on m'a pris un dépliant, en mars. Si vous aviez un moment.
+f conteur Vous racontez l'histoire du château à l'extérieur, et pour rien. Ici, elle est comprise dans les quinze euros. Monsieur, c'est de la concurrence.
 g+ C'est pour moi ? À titre personnel ? Je vais enlever ma casquette. Voilà. Merci. Je la remets.
 g= Je vous remercie. Je dois le passer au détecteur. … Il ne détecte rien. Il est comme moi, il est ému.
 g- Objet interdit dans l'enceinte. C'est la première ligne du règlement. Je l'ai écrite pour vous.
@@ -147,6 +150,7 @@ f impot Vous percevez un impôt sans timbre fiscal. Je ne parle pas de la violen
 f fraude Sans ticket, dans le tram. Un ticket, sire, c'est un formulaire qui a réussi. Respectez-le.
 f soiree Vous avez dîné chez un particulier. Vous avez l'attestation de dessert ? Non ? Alors pour l'administration, monsieur, vous avez encore faim.
 f squat Occupation d'un immeuble vacant : formulaire quarante-neuf B. Il faut une adresse pour l'obtenir. Et le formulaire, pour avoir l'adresse.
+f grelot Un bouton de la mairie, retrouvé dans un nid. Nous n'avions rien remarqué. Le pigeon a-t-il signé le reçu ? Non. Évidemment.
 g+ C'est… Je n'ai pas de case pour ça. Attendez. Je vais en dessiner une.
 g= J'accuse réception. Poc.
 g- Refusé. Motif : ça.
@@ -270,6 +274,8 @@ f deguisement Vous portez un accessoire par-dessus la couronne. On ne cumule pas
 f papiers Une carte d'identité, comme tout le monde ! Vous aviez une légende, et vous l'avez échangée contre un numéro.
 f theatre J'étais au théâtre. Au deuxième rang. J'ai failli applaudir. J'ai transformé cela en geste pour chasser une mouche.
 f soiree On vous reçoit, me dit-on. Chez des particuliers. Avec des serviettes en papier, je suppose. Ne me dites rien. … De quelle couleur ?
+f grelot Vous fréquentez le Tricouillard. Une façade charmante, un sujet… bas. J'y passe tous les jours. Par pur hasard.
+f conteur Vous racontez votre vie dans la rue, à n'importe qui. J'ai écouté, adossé à un mur. Par accident. Trois fois.
 g+ Ah. C'est… Vous l'avez choisi ? Vous-même ? En pensant à moi ? Il faut que je m'éloigne un peu.
 g= C'est charmant. J'emploie « charmant » quand je cherche une sortie.
 g- Qu'est-ce que cette chose, et pourquoi me regarde-t-elle ?
@@ -332,6 +338,8 @@ f clovis T'as cassé Clovis. Bon, il l'avait cherché. Mais depuis, il dit bonjo
 f grimpe Tu fais du parkour en ARMURE. T'es genre l'inverse de la légèreté. J'adore.
 f evasion T'as semé le Guet ? Y a une vidéo où on voit que la Brigadière qui court. T'es trop rapide, t'es pas dans ton propre film.
 f soiree On t'a invité à dîner ? En vrai ? Avec des gens qui se parlent entre eux ? … Et personne a sorti son téléphone ? C'est presque flippant. Raconte.
+f grelot T'as retrouvé le grelot du Tricouillard ? Genre, t'as interrogé des poutres ? … Et elles ont répondu ? J'ai trop besoin de la vidéo.
+f conteur T'as une vie de ouf, en vrai. T'as tout vécu, et t'as zéro photo. Heureusement qu'y a la broderie.
 g+ Oh. Attends. C'est pas pour une vidéo ? C'est juste… pour moi ? Bon. J'ai un truc dans l'œil. Les deux.
 g= Merci ! Aucune idée de ce que c'est, mais ça a une énergie.
 g- Euh. Ça vient d'un musée ou d'un évier ?
@@ -389,6 +397,7 @@ f theatre Mon neveu avait mis un projecteur doux. Rien que pour vous. J'ai dit �
 f sommet Vous êtes monté là-haut ? Sans barrière ? J'ai crié « on ne touche pas ! » à ma fenêtre. L'habitude.
 f soiree Un roi qui dîne chez l'habitant ! J'ai épousseté de la vaisselle de roi toute ma vie. Personne n'a jamais rien mangé dedans. Ça me console.
 f squat Vous rouvrez de vieilles maisons ? Alors on époussette de haut en bas. Jamais l'inverse. Je ne plaisante pas avec ça.
+f conteur On me dit que vous racontez le temps d'avant. J'en ai un peu, moi aussi. Du moins vieux. Un jour, on mettra les deux ensemble.
 g+ Oh, Majesté… Je vais le mettre sous verre. Et le mardi, je le sortirai.
 g= C'est délicat. Il y a un numéro d'inventaire ? Je vais lui en donner un.
 g- Ce n'est pas du tout ma salle, ça. Voyez avec le moderne, au fond du couloir.

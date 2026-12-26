@@ -278,6 +278,7 @@ f impot Un impôt « à la main » ? Le trésorier de la mairie a demandé si vo
 f grimpe Descendez des toits, un peu. Mes agents ont le torticolis. J'ai trois minerves en circulation.
 f soiree On me signale un roi qui dîne chez l'habitant. J'ai cherché l'article. Il n'y en a pas. J'ai cherché deux fois. … Il y avait du dessert ?
 f squat Des planches arrachées, une couronne sur la porte. J'ai cherché le coupable toute la semaine. Il me manque un indice.
+f grelot Vol de grelot, élucidé. L'auteur : un pigeon. La victime : un monsieur accroupi. J'ai relu mon rapport. Je l'ai classé à « vent ».
 g+ C'est… Officiellement, je ne peux pas accepter. Officieusement, je tourne le dos. Posez-le là. Merci.
 g= Je le mets aux objets trouvés. À côté de Bernard-Henri. Il sera content d'avoir de la visite.
 g- Je vais faire semblant de ne pas savoir ce que c'est. Parce que si je sais, j'ai trois formulaires.

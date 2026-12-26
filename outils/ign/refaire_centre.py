@@ -2,7 +2,7 @@
 
 Utilisation : python3 outils/ign/refaire_centre.py centre_a_plat.json dossier_brut_gare dossier_ign sortie.json
 Chaque emprise garde sa place : seuls changent les hauteurs, les toits, les murs, les cheminées. Les monuments
-(château, églises, théâtre, gare, maison d'Adam) et les murs où s'ouvre une porte gardent ce que le jeu attend d'eux.
+(château, églises, théâtre, gare) et les murs où s'ouvre une porte gardent ce que le jeu attend d'eux.
 """
 import collections
 import json
@@ -21,7 +21,7 @@ import construire_ville as cv  # noqa: E402
 import batir  # noqa: E402
 
 # Ce qui est sculpté par-dessus ses murs (scripts/monuments.gd, scripts/gare.gd) : un point dans chacun.
-MONUMENTS = [(267.0, -34.5), (170.0, -42.0), (-33.0, 652.0), (-70.0, 660.0), (10.0, 650.0), (82.0, -6.0), (48.0, -14.0), (46.0, -43.0)]
+MONUMENTS = [(267.0, -34.5), (-33.0, 652.0), (-70.0, 660.0), (10.0, 650.0), (82.0, -6.0), (48.0, -14.0), (46.0, -43.0)]
 # Les rues où subsistent des maisons à pans de bois.
 PANS_DE_BOIS = ("Rue de l'Oisellerie", "Place Sainte-Croix", "Rue des Poëliers", "Place de la Laiterie", "Rue Beaurepaire", "Rue Saint-Laud",
                 "Rue Saint-Aignan", "Rue Donadieu de Puycharic", "Montée Saint-Maurice")

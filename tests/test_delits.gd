@@ -168,9 +168,15 @@ func _police() -> void:
 	g._prochaine_ronde = 0.0
 	t._verifier(await _jusqu_a(func() -> bool: return not g.agents.is_empty(), 25.0), "aucune ronde ne passe")
 	if not g.agents.is_empty():
-		joueur.global_position = g.agents[0].c.global_position + Vector3(1.2, 0.1, 0)
-		await _attendre(0.2)
-		t._verifier(h._curiosite_proche().size() > 0 and h._curiosite_proche()[0] == "agent_guet", "on ne peut pas saluer la ronde")
+		# Un habitant qui passe au même instant se propose avant l'agent : on se remet à côté de lui, comme le ferait un joueur.
+		var vu := []
+		for essai in 6:
+			joueur.global_position = g.agents[0].c.global_position + Vector3(1.2 if essai % 2 == 0 else -1.2, 0.1, 0)
+			await _attendre(0.2 + 0.8 * essai)
+			vu = h._curiosite_proche()
+			if vu.size() > 0 and vu[0] == "agent_guet":
+				break
+		t._verifier(vu.size() > 0 and vu[0] == "agent_guet", "on ne peut pas saluer la ronde (à la place : %s)" % [vu.slice(0, 2)])
 	g.vider()
 	joueur.global_position = PLACE
 	await _attendre(0.3)

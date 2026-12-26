@@ -22,8 +22,10 @@ static func existe(nom: String) -> bool:
 ## Son AnimationPlayer est rangé dans la méta « anim ».
 ## Modèles réalistes (matières d'origine gardées) ; tous les autres passent au shader toon.
 const REALISTES := ["roi_rene"]
-## Celui-là n'a pas de squelette : scripts/pigeon.gd le fait bouger.
-const PIGEON := "pixel"
+## Ceux-là n'ont pas de squelette : leurs morceaux bougent un par un. Les oiseaux avec scripts/pigeon.gd, les sculptures de la
+## Maison d'Adam avec scripts/bois_vivant.gd.
+const PIGEONS := ["pixel", "narcisse"]
+const DE_BOIS := ["adam_tricouillard", "adam_flute", "adam_cornemuse", "adam_belle", "adam_galant"]
 const EMISSION_JOUR := 0.5
 const EMISSION_NUIT := 0.18
 static var _matieres_realistes: Array = []
@@ -129,6 +131,8 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 	var mat := ShaderMaterial.new()
 	mat.shader = preload("res://shaders/toon_objet.gdshader") if fiche.is_empty() else preload("res://shaders/toon_perso.gdshader")
 	mat.set_shader_parameter("couleurs_de_blender", true)
+	if nom in DE_BOIS or nom == "narcisse":        # au pied des lanternes de la Maison d'Adam : leur quête se joue le soir
+		mat.set_shader_parameter("sous_la_lampe", 0.8)
 	mat.next_pass = contour
 	_dessiner(mat, fiche)
 	modele.scale *= float(fiche.get("taille", 1.0))
@@ -170,11 +174,12 @@ static func creer(nom: String, avec_contour := true) -> Node3D:
 		racine.name = nom
 		racine.add_child(modele)
 	racine.set_meta("fiche", nom)
-	preload("res://scripts/ombres.gd").sous(racine, Vector2(0.95, 0.80))
-	if nom == PIGEON:
-		var pigeon: Node = preload("res://scripts/pigeon.gd").new()
-		modele.add_child(pigeon)
-		modele.set_meta("pigeon", pigeon)
+	if not nom in DE_BOIS:
+		preload("res://scripts/ombres.gd").sous(racine, Vector2(0.95, 0.80))
+	if nom in PIGEONS or nom in DE_BOIS:
+		var bete: Node = (preload("res://scripts/pigeon.gd") if nom in PIGEONS else preload("res://scripts/bois_vivant.gd")).new()
+		modele.add_child(bete)
+		modele.set_meta("pigeon", bete)
 	var anims := modele.find_children("*", "AnimationPlayer", true, false)
 	if not anims.is_empty():
 		var anim := anims[0] as AnimationPlayer

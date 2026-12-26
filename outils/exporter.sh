@@ -43,7 +43,7 @@ echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
 tail -3 /tmp/import.log
 
-echo "== Essais : murs, intérieurs, téléphone, transports, sud, ouest, escalade, livre, habitants, chevaux, monuments, soirées, squats, dessous, ardoisières, casque, promenade, sons =="
+echo "== Essais : murs, intérieurs, téléphone, transports, sud, ouest, escalade, livre, habitants, chevaux, monuments, maison d'Adam, souvenirs, soirées, squats, dessous, ardoisières, casque, promenade, sons =="
 # Quatre à la fois, chacun avec son dossier de sauvegardes. La ville vit au hasard (passants, voitures) : un essai
 # raté se refait une fois, et ses échecs restent écrits plus bas. Raté deux fois, il arrête l'export.
 # Il arrive aussi que Godot tombe tout seul (« signal 11 ») : son moteur sonore relit parfois un réglage déjà jeté, quand les
@@ -75,6 +75,8 @@ ESSAIS=(
   "planton --chevaux-seuls --parties=planton,reprise,garde_fous,portes,flanerie,carte --qualite=moyenne"
   "monuments --monuments-seuls --parties=donnees,etages,estrades,visites,voisines,reprise,carte --qualite=moyenne"
   "monuments_portes --monuments-seuls --parties=portes,salles --qualite=moyenne"
+  "maison_adam --adam-seul --qualite=moyenne"
+  "souvenirs --souvenirs-seuls --qualite=moyenne"
   "soirees_0 --logis-seuls --parties=soirees --maisons=raymonde,hector,dede --qualite=moyenne"
   "soirees_1 --logis-seuls --parties=soirees --maisons=lucien,violette,achille --qualite=moyenne"
   "soirees_2 --logis-seuls --parties=soirees --maisons=doublure,barnabe --qualite=moyenne"

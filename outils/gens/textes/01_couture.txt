@@ -49,6 +49,7 @@ f prison Le Guet vous a passé les menottes. Avec ces manches-là, ça n'a pas d
 f papiers Vous avez vos papiers, maintenant ! Faites-les plastifier. Un roi, ça se tache.
 f soiree Vous dînez chez les gens avec cet ourlet-là ? Ils ont dû vous regarder les chevilles toute la soirée. Passez me voir avant la prochaine.
 f squat Une maison abandonnée, et vous dedans ! Avez-vous au moins des rideaux ? Un roi sans rideaux, c'est une vitrine.
+f conteur On m'a parlé de votre broderie, celle qui se fait toute seule. J'ai regardé les points. Rien à redire. Vous n'imaginez pas ce que ça me coûte.
 g+ Oh. Il ne fallait pas. Enfin si. Il fallait.
 g= C'est gentil. Je trouverai bien quelqu'un qui en a l'usage.
 g- Qu'est-ce que c'est que ça ? Vous avez vidé vos poches, ou vous m'en voulez ?
@@ -202,6 +203,7 @@ f voiture Un véhicule visité sans le consentement écrit de son propriétaire.
 f facteur Vous portez des messages de l'un à l'autre, sans timbre. C'est illégal, romantique, et très mal assuré.
 f soiree Vous avez dîné chez des particuliers. Article un : on ne m'y a pas vu. Article deux : je ne suis pas vexé. Article trois : un peu.
 f squat Occupation sans titre, alinéa premier. Toutefois, alinéa deux : un titre, vous en avez douze. Me voilà bien embêté.
+f conteur Vous témoignez de votre propre vie. Article un : c'est recevable. Article deux : il me faut deux témoins de l'époque. Vivants, de préférence.
 g+ Un don manuel ! Je l'accepte, je l'enregistre, et je vous en remercie en trois exemplaires.
 g= J'en prends bonne note. Au sens propre : regardez, je note.
 g- Je me vois contraint de refuser cette succession.
@@ -294,6 +296,8 @@ f soiree Vous dînez en ville ! Ne me dites pas chez qui, je le sais. Ni ce qu'i
 f+ soiree On m'a dit que vous aviez dîné dans douze maisons le même soir. J'ai répété « treize ». Douze, ça faisait inventé.
 f squat Il y a de la lumière dans la maison aux planches. La nuit ! On dit que c'est vous. Enfin, c'est moi qui le dis.
 f+ squat On me dit que vous avez pris dix maisons, la gare et la moitié de la Loire, et que la mairie vous verse un loyer. Je n'ai rien ajouté.
+f grelot Un grelot volé, et c'était un pigeon ! J'avais déjà accusé trois personnes. Il va falloir que je les laisse tranquilles. C'est pénible.
+f conteur Vous racontez votre vie vous-même ? Sans intermédiaire ? Monsieur, une vie, ça se raconte dans le dos. Sinon, ça n'a aucun goût.
 g+ Un cadeau ! Devant témoins ! Attendez, je me tourne vers la rue.
 g= Je ne sais pas encore ce que j'en dirai, mais j'en dirai quelque chose.
 g- C'est tout ? Même pour en dire du mal, c'est un peu court.

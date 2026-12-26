@@ -32,7 +32,8 @@ func _ready() -> void:
 			or OS.get_cmdline_user_args().has("--pigeons-seuls") or OS.get_cmdline_user_args().has("--casque-seul")
 			or OS.get_cmdline_user_args().has("--promenade-seule") or OS.get_cmdline_user_args().has("--sons-seuls")
 			or OS.get_cmdline_user_args().has("--peche-seule") or OS.get_cmdline_user_args().has("--chevaux-seuls")
-			or OS.get_cmdline_user_args().has("--monuments-seuls") or OS.get_cmdline_user_args().has("--ouest-seul"))
+			or OS.get_cmdline_user_args().has("--monuments-seuls") or OS.get_cmdline_user_args().has("--ouest-seul")
+			or OS.get_cmdline_user_args().has("--souvenirs-seuls") or OS.get_cmdline_user_args().has("--adam-seul"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
 	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
@@ -173,6 +174,18 @@ func _ready() -> void:
 		return
 	if args.has("--monuments-seuls"):
 		await load("res://tests/test_monuments.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--souvenirs-seuls"):
+		await load("res://tests/test_souvenirs.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--adam-seul"):
+		await load("res://tests/test_adam.gd").new().lancer(self, await _attendre_histoire())
 		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)
@@ -791,7 +804,7 @@ func _test_histoire() -> void:
 			if n.has("suite"):
 				_verifier(noeuds.has(n["suite"]), "%s.%s : suite inconnue" % [id, cle])
 			for c in n.get("choix", []):
-				_verifier(noeuds.has(c["vers"]), "%s.%s : réponse sans suite" % [id, cle])
+				_verifier(c["vers"] == "" or noeuds.has(c["vers"]), "%s.%s : réponse sans suite" % [id, cle])
 	var h: Node = await _attendre_histoire()
 	_verifier(h != null and h.pret, "l'histoire ne démarre pas")
 	if h == null or not h.pret:
@@ -1302,7 +1315,8 @@ func _test_donnees(h: Node) -> void:
 			if n.has("suite"):
 				pile.append(String(n["suite"]))
 			for c in n.get("choix", []):
-				pile.append(String(c["vers"]))
+				if c["vers"] != "":                    # rien : ce choix-là ferme la conversation
+					pile.append(String(c["vers"]))
 		_verifier(vus.size() == noeuds.size(), "dialogue %s : %d réplique(s) jamais dite(s)" % [nom, noeuds.size() - vus.size()])
 	for id in h.donnees["pnj"]:
 		for d in h.donnees["pnj"][id].get("dialogues", []):

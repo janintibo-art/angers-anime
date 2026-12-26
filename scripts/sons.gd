@@ -628,7 +628,7 @@ func _piste_imposee(histoire: Node) -> String:
 	var cine := principal.get_node_or_null("Cinematique")
 	if cine and not cine.get("fini"):
 		_boucle = false
-		return AIR_DU_PROLOGUE
+		return cine.get("air") if cine.get("air") else AIR_DU_PROLOGUE
 	if _queue_du_prologue:
 		if not _fini and _dedans == "":
 			_boucle = false

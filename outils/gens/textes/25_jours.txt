@@ -110,6 +110,8 @@ f impot Vous levez l'impôt vous-même ? Sans titre ? C'est de l'extorsion, sire
 f squat Vous occupez un logement vide. Bon. Il y a des délais, des recours. Vous êtes là pour deux ans, au moins. Surtout, ne signez rien.
 f evasion Vous avez fui devant le Guet. Ce n'est pas un délit, vous savez, tant qu'on ne vous a rien notifié. Vous couriez, voilà tout. C'est du sport.
 f papiers Vous avez enfin vos papiers ? Montrez ! Ils sont magnifiques. Il y a une faute à « Anjou ». Ne dites rien. Un vice de forme, ça peut servir.
+f grelot Recel de grelot, par un pigeon. Majeur ? Mineur ? Il fallait demander son âge ! Et vous l'avez fait avouer sans avocat. Sire. Sire.
+f conteur Vous racontez vos dettes, en public, avec les dates ? Sire ! Bon. Après cinq siècles, il y a prescription. Je crois. Je vérifie. Ne payez rien.
 g+ Pour moi ? C'est une libéralité. Entre vifs. Sans contrepartie. J'accepte. C'est le plus bel acte que j'aie jamais reçu.
 g= Merci. Je le range avec mes codes. Entre le civil et le pénal. Il fera tampon.
 g- Je refuse la donation. J'en ai le droit. Je ne sais plus quel article. Mais j'en ai le droit.

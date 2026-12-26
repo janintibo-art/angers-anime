@@ -82,6 +82,15 @@ DISTRIBUTION = {
     # La section équestre (v52). Le planton parle comme on bâille ; le haut-parleur, du haut de son poteau.
     "Sapeur Roupillon": (SUPERTONIC, "M2+M4", 1.12, 0.86),
     "Haut-parleur de la caserne": (SUPERTONIC, "M1+M5", 1.0, 1.02),
+    # La Maison d'Adam (v57) : du bois qui parle, chacun dans son poteau (FILTRES). Un timbre cité deux fois compte double.
+    "Tricouillard": (SUPERTONIC, "M3+M3+M5", 0.92, 0.88),
+    "Flûtiau": (SUPERTONIC, "M1+M2", 1.02, 1.15),
+    "Bourdon": (SUPERTONIC, "M4+M5+M5", 1.12, 0.82),
+    "Aubépine": (SUPERTONIC, "F1+F4", 1.06, 1.05),
+    "Copeau": (SUPERTONIC, "M2+M2+M4", 1.05, 1.06),
+    "La Maison": (SUPERTONIC, "F3+F5+F5", 1.18, 0.80),
+    # Un pigeon qui se prend pour un paon.
+    "Narcisse": (SUPERTONIC, "M1+M5+M5", 0.96, 1.30),
     "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
     "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
 }
@@ -96,6 +105,9 @@ FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|17
            "L'Écho": "aecho=0.85:0.85:210|450|760:0.42|0.26|0.15,",
            "Mémé Asaphe": "vibrato=f=5.4:d=0.16,",
            "La Serrure": "highpass=f=240,aecho=0.85:0.55:7|13|19:0.40|0.28|0.18,",
+           **{nom: "highpass=f=110,equalizer=f=430:t=q:w=1.3:g=4,aecho=0.9:0.55:4|9|16:0.34|0.24|0.15,"
+              for nom in ("Tricouillard", "Flûtiau", "Bourdon", "Aubépine", "Copeau")},
+           "La Maison": "equalizer=f=210:t=q:w=1.1:g=4,lowpass=f=5200,aecho=0.85:0.7:23|51|97|180:0.32|0.25|0.18|0.12,",
            "Haut-parleur de la caserne": "highpass=f=420,lowpass=f=3400,aecho=0.8:0.6:95|190:0.25|0.13,"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
@@ -106,9 +118,15 @@ def empreinte(qui, texte):
     return hashlib.md5((qui + "|" + texte).encode("utf-8")).hexdigest()[:16]
 
 
+# Les noms que les voix écorchent, écrits comme ils s'entendent (« Guillaume » devenait « Dionne »).
+PRONONCE = {"Guillaume": "Guihome", "Sebille": "Sébille"}
+
+
 def a_dire(texte):
     """Ce que la voix prononce : sans guillemets ni astérisques, avec les symboles écrits en mots."""
     t = texte.replace("«", "").replace("»", "").replace("*", "").replace("#", "")
+    for ecrit, entendu in PRONONCE.items():
+        t = re.sub(r"\b%s\b" % ecrit, entendu, t)
     t = re.sub(r"(\d+),(\d+) €", r"\1 euros \2", t)
     t = t.replace(" €", " euros").replace(" %", " pour cent").replace("MDR", "mort de rire")
     t = t.replace("…", "...").replace("\n", " ")
@@ -199,6 +217,14 @@ def repliques(projet):
     vues += list(annonces(json.load(open(os.path.join(projet, "donnees/chevaux.json"), encoding="utf-8"))["dits"]))
     # Les vingt monuments (scripts/visites.gd) : ce que dit le roi en y entrant.
     vues += list(annonces(json.load(open(os.path.join(projet, "donnees/monuments.json"), encoding="utf-8"))["dits"]))
+    # Les sculptures de la Maison d'Adam, le soir, une fois leur affaire finie (scripts/maison_bavarde.gd), et ce que la
+    # maison raconte pendant qu'elle se rebâtit (RECIT, scripts/souvenir_maison.gd).
+    vues += [(ligne[0], ligne[1]) for reserve in d["bavardages"].values() for b in reserve if isinstance(b, dict) for ligne in b["lignes"]]
+    vues += re.findall(r'"([^"«:]+) : « ([^"]+) »"', open(os.path.join(projet, "scripts/souvenir_maison.gd"), encoding="utf-8").read())
+    # Les vrais souvenirs du roi (scripts/souvenirs.gd) : il raconte, Pixel vérifie.
+    memoire = json.load(open(os.path.join(projet, "donnees/souvenirs.json"), encoding="utf-8"))
+    vues += [("René", t) for f in memoire["souvenirs"].values() for t in f["recit"]]
+    vues += [(qui, t) for qui, t in memoire["dits"].values()]
     # Les phrases écrites dans le code même : Sons.dire("Nom", "réplique").
     for chemin in sorted(glob.glob(os.path.join(projet, "scripts/*.gd"))):
         vues += re.findall(r'Sons\.dire\("([^"]+)", "([^"]+)"', open(chemin, encoding="utf-8").read())

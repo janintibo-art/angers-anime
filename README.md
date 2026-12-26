@@ -114,10 +114,30 @@ connexion et sans service extérieur.
 - Au port de la Fontenelle, à Mûrs-Érigné, Franky et Pierre pêchent. Pierre a perdu son slip de rechange : le roi le
   repêche, d'un seul bouton, et gagne une canne. Ensuite, on pêche partout où l'eau est à portée de lancer
   (`scripts/peche.gd`, `donnees/peche.json`). Le livre du roi tient le carnet de pêche, page « Quêtes ».
-- Les 11 978 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
+- Les 12 027 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
   vérifie qu'aucune n'est écrite deux fois. Le mode d'emploi est dans `outils/gens/LISEZ_MOI.txt`.
 - Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
   revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.
+
+## Le roi raconte sa vie
+
+Le vrai René d'Anjou (1409-1480) a eu une vie à peine croyable, et le roi du jeu la raconte là où elle s'est passée : vingt-cinq
+aiguilles d'or sont piquées dans la ville, du château à la Baumette et aux Ponts-de-Cé. Elles apparaissent une fois la première
+quête finie.
+
+- On s'approche, et il parle : ses lions et leur boucher, l'armure qui rouillait, sa prison de Dijon, le tournoi, le roman, le
+  cœur qu'on enterre à part, le retour en tonneau. On peut marcher en l'écoutant ; s'il est interrompu, il reprend où il en était
+  (`scripts/souvenirs.gd`, 122 phrases dans `donnees/souvenirs.json`).
+- Pendant ce temps, la scène se brode en haut de l'image, point après point, sur une bande de lin (`scripts/broderie.gd`,
+  `shaders/broderie.gdshader`). À la fin, un tampon dit ce que ça vaut : « C'est vrai » (vingt et une fois), « C'est une légende »
+  (deux fois) ou « On en discute » (deux fois).
+- Le livre du roi garde tout, page « Quêtes », rubrique « Les souvenirs du roi » (`scripts/tapisserie.gd`) : la bande en grand, ce que le
+  roi en a dit, ce qu'on en sait, et d'où on le tient. La carte montre les aiguilles qui attendent.
+- Le dernier souvenir ne vient que lorsque les vingt-quatre autres sont retrouvés : la tapisserie se déroule alors en entier.
+- Au cinquième, la ville commence à en parler.
+- Les dates, les noms et les sommes viennent de documents d'époque ou d'historiens ; les réflexions du roi sont inventées.
+  `outils/souvenirs/SOURCES.md` donne le document de chaque épisode. Les broderies ne reprennent aucune image existante :
+  `outils/souvenirs/broder.py` les dessine fil par fil (`fil.py`, `figures.py`).
 
 ## Les chevaux de la caserne
 
@@ -207,6 +227,20 @@ Les écriteaux. Au-dessus d'une porte, « Entrer » et le nom du lieu regardent 
 en deux lignes, et l'écriteau se tient devant le mur à plus de sa demi-largeur (`ecriteau_de_porte`) : quand on arrive
 de biais, il ne s'enfonce plus dans la façade et son début ne disparaît plus.
 
+## La Maison d'Adam, et la quête 5
+
+La plus célèbre des maisons à pans de bois d'Angers est au coin de la place Sainte-Croix et de la rue Montault, à sa vraie place,
+avec ses trois étages de losanges qui avancent l'un sur l'autre, ses pignons, sa tourelle et son arbre de vie
+(`scripts/maison_adam.gd`, `outils/ign/maison_adam.py`). Les mesures viennent du dossier de l'Inventaire
+(`outils/monuments/SOURCES.md`) ; les figures de bois sont dessinées pour le jeu (`outils/blender/maison_adam.py`).
+
+- « Le Tricouillard fait des siennes » : le jour, les sculptures dorment ; le soir, elles se réveillent et parlent
+  (`scripts/bois_vivant.gd`). On a volé un grelot. Cinq bavards de chêne, un pigeon qui se prend pour un paon, et deux façons
+  de rendre la justice (`scripts/maison_bavarde.gd`).
+- À la fin, la maison se souvient : elle se défait et se rebâtit poutre après poutre, de 1491 à nos jours
+  (`scripts/souvenir_maison.gd`, `shaders/souvenir.gdshader`). On peut passer la scène.
+- Une fois l'affaire finie, les sculptures ont encore à dire, chaque soir, et jamais deux fois la même chose.
+
 ## Chez les amis, et chez soi
 
 - Huit amis finissent par inviter le roi : une soirée jouée de bout en bout, un présent, un petit jeu, puis une maison
@@ -238,7 +272,7 @@ de biais, il ne s'enfonce plus dans la façade et son début ne disparaît plus.
 
 ## La musique et les bruits
 
-- Vingt-cinq airs dans l'esprit de celui du prologue : même gamme, mêmes instruments de cour. Ils changent avec le lieu,
+- Vingt-six airs dans l'esprit de celui du prologue : même gamme, mêmes instruments de cour. Ils changent avec le lieu,
   l'heure et le temps qu'il fait (`scripts/maestro.gd`). Chacun passe une fois, puis la ville reprend la parole ; il ne
   revient que lorsque tous les autres ont servi. On en change dans les réglages, page « Son », et Barnabé les a en disque.
 - Entre deux airs, on entend où l'on est : merles et moineaux, terrasses, clapot de la Maine, grenouilles la nuit, choucas au
@@ -259,7 +293,7 @@ de biais, il ne s'enfonce plus dans la façade et son début ne disparaît plus.
 - `shaders/toon_perso.gdshader` : les personnages, ombre au trait net, visage dessiné (yeux, paupières, sourcils,
   bouche qui suit la voix, larmes, veine de colère) d'après `donnees/visages.json`. Le roi René est le seul
   personnage réaliste, exprès.
-- `shaders/salle.gdshader` : les quarante-deux salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
+- `shaders/salle.gdshader` : les cinquante et une salles, modelées sous Blender (`outils/blender/`), avec leur lumière cuite
   dans une image ; le jour baisse aux fenêtres, les lampes prennent le relais.
 - Pluie, flaques et reflets, cases de manga, signes au-dessus des têtes, fils d'or, et un tram qui n'est sur aucun
   plan, la nuit.
@@ -292,7 +326,7 @@ Pour tester un niveau : `godot -- --qualite=basse` (basse, moyenne, haute, ultra
   (`scripts/devantures.gd`).
 - Des terrasses devant les vrais cafés et restaurants, parasols ou guéridons selon la place ; les passants contournent
   les tables.
-- Monuments sculptés (`scripts/monuments.gd`) : cathédrale, Grand Théâtre, château, Maison d'Adam.
+- Monuments sculptés : cathédrale, Grand Théâtre, château (`scripts/monuments.gd`), Maison d'Adam (`scripts/maison_adam.gd`).
 - 4 137 plaques de rue lisibles, avec les vrais noms d'OpenStreetMap (`scripts/plaques.gd`).
 - Tilleuls, platanes, chênes, peupliers, sapins, cèdres et quelques cerisiers (`scripts/arbres.gd`) ; herbe, pâquerettes et feuilles
   qui tombent autour du roi (`scripts/herbe.gd`).
@@ -493,7 +527,7 @@ scripts/portrait.gd    décor derrière les personnages qui parlent à bord
 scripts/combattant.gd  un agent ou un loubard : marcher, frapper, encaisser
 scripts/personnage.gd  crée un personnage : modèle, gestes, visage, allures
 scripts/acteurs.gd     ce que font les personnages quand ils parlent ou qu'ils attendent ; qui regarde le roi
-scripts/interieurs.gd  les quarante-huit salles (salles/) ; scripts/spectacle.gd : le public du théâtre
+scripts/interieurs.gd  les cinquante et une salles (salles/) ; scripts/spectacle.gd : le public du théâtre
 scripts/visites.gd     les vingt monuments que l'on visite, et ce que le roi y dit ; textes dans donnees/monuments.json
 scripts/logis.gd       les invitations ; scripts/soiree.gd : une soirée ; scripts/services.gd, petit_jeu.gd : ce qu'on y fait
 scripts/squats.gd      les dix maisons à ouvrir ; masures.gd : leurs façades ; chambre.gd, amenager.gd, curio.gd : dedans
@@ -503,6 +537,8 @@ scripts/royaume.gd     l'histoire d'en dessous ; cour.gd : ses habitants ; nacel
 scripts/fonds.gd       les ardoisières : l'histoire ; mineurs.gd : les gens ; draisine.gd, bassicot.gd, barque.gd : s'y déplacer
 scripts/jeu_ardoise.gd fendre ; jeu_fil.gd : la soupe sur le fil ; finale.gd : l'éponge et le soleil ; lac.gd : l'eau
 scripts/sentiers.gd    les trajets sous terre ; periscope.gd, silure.gd, train_fantome.gd, jeu_boule.gd : ce qu'on y trouve
+scripts/souvenirs.gd   les vrais souvenirs du roi, et leurs aiguilles d'or ; broderie.gd : la bande qui se brode ; tapisserie.gd : dans le livre
+scripts/maison_adam.gd la Maison d'Adam ; bois_vivant.gd : une sculpture qui parle ; maison_bavarde.gd : la quête 5 ; souvenir_maison.gd : sa fin
 scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail et ce qui y tient encore, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
 scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis
@@ -514,12 +550,13 @@ scripts/casque.gd      le casque vu du reste du jeu ; scripts/monture.gd : ce qu
 scripts/ecran_flottant.gd  la vitre et la toile où s'affiche le jeu ; scripts/boutons_casque.gd : les deux manettes ; gantelet.gd : les mains
 scripts/petite_salle.gd    le Petit Théâtre du Roi ; scripts/joueur_vr.gd ne sert plus et peut être supprimé
 scripts/commandes_tactiles.gd  joystick et boutons du téléphone
-scripts/monuments.gd   cathédrale, théâtre, château, Maison d'Adam ; scripts/devantures.gd : les portes où l'on entre
+scripts/monuments.gd   cathédrale, théâtre, château ; scripts/devantures.gd : les portes où l'on entre
 scripts/vitrines.gd    les devantures des boutiques, une par vrai commerce (planches textures/enseignes.png, etalages.png)
 scripts/arbres.gd      arbres et buissons ; scripts/herbe.gd : herbe et feuilles ; scripts/plaques.gd : noms des rues
 scripts/lampes.gd      la nuit, les réverbères proches éclairent vraiment (PC) ; scripts/ombres.gd : ombres peintes (Quest)
 shaders/               toon et ses variantes, personnages, salles, véhicules, contours, eau, ciel, pluie, halos, fils
-salles/                les quarante-deux salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
+salles/                les cinquante et une salles, et les objets des squats : forme, lumière peinte et fiche (outils/blender puis outils/salles)
+souvenirs/             les vingt-cinq broderies et la toile de lin (outils/souvenirs) ; textes, places et sources dans donnees/souvenirs.json
 dessous/               galeries, regards et salles du dessous, avec leur lumière peinte, et leurs objets (outils/dessous)
 donnees/angers_centre.json     la ville (générée depuis OpenStreetMap et l'IGN)
 donnees/*.bin          relief, quartiers du sud et de l'ouest, rives, arbres, pelouses, plaques (lus par scripts/paquet.gd)
@@ -532,6 +569,7 @@ outils/gens/           les habitants : leurs textes, leurs soirées, le compilat
 outils/squats/         les dix maisons, les quarante et un objets et les récompenses des chasses : textes, réglages, vignettes
 outils/tresors/        les énigmes, les questions et les lieux des chasses au trésor, et leurs sources
 outils/monuments/      les vingt monuments visités : d'où viennent leurs plans, leurs cotes, ce qui est vrai et ce qui est inventé
+outils/souvenirs/      les broderies des souvenirs du roi, et la source de chaque épisode
 outils/dessous/        le dessous : réseau, textes, plan, photos, et ses sources
 outils/musique/        les airs : partitions, instruments, mélange ; outils/sons/ : les bruits, et la carte de ce qu'on entend
 outils/voix/           fabrication des voix, puis écoute automatique pour vérifier qu'on les comprend
@@ -545,7 +583,8 @@ tests/                 tests automatiques : collisions (--murs-seuls, --interieu
                        téléphone (--tactile-seul : tout le jeu au doigt), quartiers du sud (--sud-seul) et de l'ouest (--ouest-seul),
                        escalade (--escalade-seule), réglages, photo, pluie et effets (--image-seule), livre du roi,
                        règnes et pelote (--menus-seuls), pigeonnier (--pigeons-seuls), habitants et mémoire (--gens-seuls), pêche et boutiques des rues
-                       (--peche-seule), chevaux de la caserne (--chevaux-seuls), soirées (--logis-seuls),
+                       (--peche-seule), chevaux de la caserne (--chevaux-seuls), monuments (--monuments-seuls), Maison d'Adam et quête 5
+                       (--adam-seul), souvenirs du roi (--souvenirs-seuls), soirées (--logis-seuls),
                        squats (--squats-seuls), dessous (--dessous-seul), ardoisières (--fonds-seuls), casque (--casque-seul ;
                        --casque ajouté à un autre essai le joue dans un faux casque), promenade et trésors
                        (--promenade-seule : un faux GPS et de fausses secousses), musique et bruits (--sons-seuls) ; outils/exporter.sh

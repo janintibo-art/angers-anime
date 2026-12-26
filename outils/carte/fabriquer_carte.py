@@ -28,8 +28,9 @@ from shapely.ops import linemerge
 from shapely.strtree import STRtree
 
 ICI = os.path.dirname(os.path.abspath(__file__))
-for d in ("", "../relief", "../commerces"):
+for d in ("", "../relief", "../commerces", "../ign"):
     sys.path.insert(0, os.path.join(ICI, d))
+import maison_adam  # noqa: E402
 import metiers  # noqa: E402
 import peindre_carte as pc  # noqa: E402
 import plat  # noqa: E402
@@ -189,7 +190,7 @@ def murs(V, pres):
 
 def toits(V, pres):
     for d in pres:
-        for t in d.get("toitures", []):
+        for t in d.get("toitures", []) + maison_adam.pour_la_carte(d):
             pts = np.array(t[4], float).reshape(-1, 3)
             som = np.stack([pts[:, 0], t[2] + pts[:, 2], pts[:, 1]], -1)
             pied = V.sol(pts[:, 0].mean(), pts[:, 1].mean())

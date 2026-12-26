@@ -1,7 +1,7 @@
 extends RefCounted
 ## Les grands monuments du centre, sculptés par-dessus leurs murs : la cathédrale Saint-Maurice et ses tours, le
-## Grand Théâtre (salle inventée), les dix-sept tours du château et la maison à pans de bois de la place
-## Sainte-Croix. Tout est fait de formes simples ; ce qui ne se voit que de près disparaît au loin.
+## Grand Théâtre (salle inventée), les dix-sept tours du château. Tout est fait de formes simples ; ce qui ne se voit
+## que de près disparaît au loin. La Maison d'Adam a son fichier (maison_adam.gd), les maisons de l'ouest aussi.
 
 const Tas := preload("res://scripts/maillage.gd")
 const Relief := preload("res://scripts/relief.gd")
@@ -13,7 +13,6 @@ const ARDOISE := Color(0.10, 0.13, 0.21)
 const BRONZE := Color(0.24, 0.40, 0.35)
 const DORE := Color(0.80, 0.60, 0.24)
 const BOIS := Color(0.17, 0.085, 0.05)
-const TORCHIS := Color(0.86, 0.72, 0.48)
 const LUEUR := Color(1.0, 0.80, 0.46, 0.60)       # une opacité de 0,60 brille la nuit (toon.gdshader)
 const VITRAIL := Vector2(44, 0)                   # les codes de toon.gdshader : vitraux, vitres à petits carreaux
 const VITRE := Vector2(36, 0)
@@ -40,7 +39,7 @@ var angle := 0.0
 
 
 static func poser(racine: Node3D, donnees: Dictionary, matiere: ShaderMaterial, reglages: Dictionary) -> void:
-	for quoi in ["cathedrale", "theatre", "chateau", "adam"]:
+	for quoi in ["cathedrale", "theatre", "chateau"]:
 		var m := new()
 		m.prismes = donnees.get("prismes", [])
 		m.t = Tas.new()
@@ -846,122 +845,3 @@ func banniere(x: float, y: float, large: float, haut: float, z: float) -> void:
 		poutre(t, x + cote * d * 0.86, y - haut * 0.90, x + cote * d * 0.86, y - 0.05, 0.10, z, z + 0.02, DORE)
 	for k in 3:
 		lis(x, y - haut * (0.18 + 0.23 * k), z + 0.05, large * 0.34)
-
-
-# --- La Maison d'Adam : étages en encorbellement, pans de bois en losanges, deux pignons -----------------------
-
-const ETAGES_ADAM := [[3.5, 6.5, 0.38], [6.5, 9.4, 0.62], [9.4, 12.3, 0.86]]
-
-
-func adam() -> void:
-	const BASE := 21.40625
-	for mur in [[Vector2(164.2, -49.0), Vector2(180.8, -41.7), 14, 2], [Vector2(161.0, -47.7), Vector2(164.2, -49.0), 2, 0],
-			[Vector2(180.8, -41.7), Vector2(178.3, -35.8), 5, 1]]:
-		var a: Vector2 = mur[0]
-		var b: Vector2 = mur[1]
-		var d := Vector2(b.y - a.y, a.x - b.x).normalized()
-		repere(Vector3((a.x + b.x) * 0.5, BASE, (a.y + b.y) * 0.5), d)
-		_pan_de_bois(a.distance_to(b), mur[2], mur[3])
-	# L'arbre de vie, au coin de la maison : Adam et Ève ont disparu à la Révolution, l'arbre est resté.
-	var coin := Vector2(180.8, -41.7)
-	repere(Vector3(coin.x, BASE, coin.y), Vector2(0.95, -0.55))
-	t.barre(p(0, 0.3, 0.45), p(0, 3.6, 0.5), 0.16, BOIS, 7)
-	for k in 9:
-		var a := TAU * k / 9.0
-		t.boule(p(cos(a) * 0.42, 3.55 + 0.5 * sin(k * 2.4), 0.55 + sin(a) * 0.35), Vector3(0.34, 0.30, 0.34), Color(0.12, 0.20, 0.06).lerp(DORE, 0.12 * (k % 3)), 7, 5)
-	statue(t, p(0.62, 3.75, 0.95), 1.2, BOIS.lightened(0.25))
-	statue(t, p(-0.62, 3.75, 0.95), 1.2, BOIS.lightened(0.25))
-
-
-## Une façade à pans de bois, longue de `long` : `travees` panneaux, `pignons` pignons pointus par-dessus.
-func _pan_de_bois(long: float, travees: int, pignons: int) -> void:
-	var d := long * 0.5
-	var pas := long / travees
-	# Le rez-de-chaussée : piliers de chêne, vitrines à petits carreaux, une porte cloutée.
-	bloc(t, 0.0, -1.6, long, 2.4, 0.0, 0.26, PIERRE.darkened(0.30), true)
-	plaque(t, -d, d, 0.8, 3.5, 0.08, PIERRE, PETITS_CARREAUX)
-	for i in travees + 1:
-		var x := -d + pas * i
-		if i % 2 == 0 or travees < 6:
-			bloc(t, x, 0.0, 0.34, 3.5, 0.0, 0.34, BOIS)
-			relief_plat(t, x, 2.9, PackedVector2Array([Vector2(-0.17, 0), Vector2(0.17, 0), Vector2(0.5, 0.6), Vector2(-0.5, 0.6)]), 0.0, 0.40, BOIS)
-		else:
-			bloc(t, x, 0.8, 0.12, 2.7, 0.0, 0.20, BOIS)
-	for y in [1.7, 2.6]:
-		bloc(t, 0.0, y, long, 0.08, 0.0, 0.18, BOIS)
-	if travees > 6:
-		bloc(t, -d + pas * 7.0, -0.2, pas * 1.6, 2.9, 0.0, 0.30, Color(0.24, 0.10, 0.05))
-		for k in 12:
-			fin.boule(p(-d + pas * 7.0 + (k % 3 - 1) * 0.5, 0.5 + 0.55 * (k / 3), 0.31), Vector3(0.05, 0.05, 0.05), Color(0.05, 0.05, 0.06), 5, 3)
-	for e in ETAGES_ADAM.size():
-		var y0: float = ETAGES_ADAM[e][0]
-		var y1: float = ETAGES_ADAM[e][1]
-		var z: float = ETAGES_ADAM[e][2]
-		var l := long + z * 1.2
-		bloc(t, 0.0, y0, l, y1 - y0, 0.0, z, TORCHIS, true)
-		# Sablières, abouts de solives et consoles sculptées sous l'étage qui avance.
-		poutre(t, -l * 0.5, y0 + 0.15, l * 0.5, y0 + 0.15, 0.34, z - 0.1, z + 0.16, BOIS)
-		poutre(t, -l * 0.5, y1 - 0.12, l * 0.5, y1 - 0.12, 0.24, z - 0.1, z + 0.10, BOIS)
-		for i in travees + 1:
-			var x := (-d + pas * i) * l / long
-			poutre(t, x, y0 + 0.3, x, y1 - 0.2, 0.24, z - 0.1, z + 0.12, BOIS)
-			bloc(fin, x, y0 - 0.30, 0.22, 0.32, 0.0, z + 0.10, BOIS)
-		for i in travees:
-			var x := (-d + pas * (i + 0.5)) * l / long
-			var milieu := (y0 + y1) * 0.5 + 0.02
-			var h := (y1 - y0) * 0.5 - 0.28
-			var demi := pas * 0.5 - 0.10
-			if i % 3 == 1 and travees > 2 or travees <= 2 and i == 0:
-				fenetre_a_carreaux(x, milieu + 0.12, demi * 1.45, h * 1.42, z)
-				poutre(t, x - demi, y0 + 0.62, x + demi, y0 + 0.62, 0.14, z - 0.1, z + 0.10, BOIS)
-			else:
-				# Le losange qui fait la célébrité de la maison, et sa croix au milieu.
-				poutre(t, x, milieu - h, x + demi, milieu, 0.15, z - 0.05, z + 0.08, BOIS)
-				poutre(t, x + demi, milieu, x, milieu + h, 0.15, z - 0.05, z + 0.08, BOIS)
-				poutre(t, x, milieu + h, x - demi, milieu, 0.15, z - 0.05, z + 0.08, BOIS)
-				poutre(t, x - demi, milieu, x, milieu - h, 0.15, z - 0.05, z + 0.08, BOIS)
-				poutre(fin, x - demi, milieu, x + demi, milieu, 0.11, z - 0.05, z + 0.06, BOIS)
-		for i in range(2, travees, 4):                # de petits personnages de bois montent la garde
-			statue(fin, p((-d + pas * i) * l / long, y0 + 0.32, z + 0.22), 1.0, Color(0.36, 0.20, 0.10))
-	if pignons == 0:
-		return
-	var z: float = 1.06
-	var l := long + 1.2
-	var large := l / pignons
-	for k in pignons:
-		var x := -l * 0.5 + large * (k + 0.5)
-		var demi := large * 0.5
-		var haut := minf(large * 0.92, 7.4)
-		relief_plat(t, x, 12.3, PackedVector2Array([Vector2(-demi, 0), Vector2(demi, 0), Vector2(0, haut)]), -0.4, z, TORCHIS, true)
-		poutre(t, x - demi, 12.45, x + demi, 12.45, 0.34, z - 0.1, z + 0.16, BOIS)
-		poutre(t, x, 12.4, x, 12.3 + haut * 0.94, 0.24, z - 0.1, z + 0.12, BOIS)
-		var nb := int(large / 1.35)
-		for i in range(1, nb):
-			var q := -demi + large * i / nb
-			var cime := haut * (1.0 - absf(q) / demi)
-			poutre(t, x + q, 12.4, x + q, 12.3 + cime - 0.2, 0.18, z - 0.1, z + 0.10, BOIS)
-		for f in [0.34, 0.62]:
-			poutre(t, x - demi * (1.0 - f), 12.3 + haut * f, x + demi * (1.0 - f), 12.3 + haut * f, 0.20, z - 0.1, z + 0.11, BOIS)
-		for cote in [-1.0, 1.0]:
-			fenetre_a_carreaux(x + cote * large * 0.14, 12.3 + haut * 0.18, large * 0.15, haut * 0.24, z)
-			# La rive du toit et son versant d'ardoise, jusqu'au comble derrière.
-			var bas := Vector2(x + float(cote) * (demi + 0.35), 12.3 - 0.35 * haut / demi)
-			var sommet := Vector2(x, 12.3 + haut + 0.12)
-			poutre(t, bas.x, bas.y, sommet.x, sommet.y, 0.34, z - 0.2, z + 0.42, BOIS)
-			var q := [p(bas.x, bas.y + 0.18, z + 0.46), p(sommet.x, sommet.y + 0.18, z + 0.46), p(sommet.x, sommet.y + 0.18, -5.0), p(bas.x, bas.y + 0.18, -5.0)]
-			var vers: Vector3 = (r * cote * haut + Vector3.UP * demi).normalized()
-			var u := Vector2.ZERO
-			t.triangle(q[0], q[1], q[2], vers, ARDOISE, n + r * cote, n + Vector3.UP, Vector3.UP, u, u, u, Vector2(32, 0))
-			t.triangle(q[0], q[2], q[3], vers, ARDOISE, n + r * cote, Vector3.UP, r * cote, u, u, u, Vector2(32, 0))
-			solides.append_array([q[0], q[1], q[2], q[0], q[2], q[3]])
-		t.barre(p(x, 12.3 + haut, z + 0.3), p(x, 13.6 + haut, z + 0.3), 0.07, BOIS, 5)
-		t.boule(p(x, 13.7 + haut, z + 0.3), Vector3(0.16, 0.2, 0.16), DORE, 6, 4)
-
-
-## Une fenêtre ancienne : le cadre et la croisée ; les petits carreaux sont peints par toon.gdshader.
-func fenetre_a_carreaux(x: float, y: float, large: float, haut: float, z: float) -> void:
-	plaque(t, x - large * 0.5, x + large * 0.5, y - haut * 0.5, y + haut * 0.5, z + 0.02, PIERRE, PETITS_CARREAUX)
-	for q in [[x, y - haut * 0.5 - 0.06, large + 0.24, 0.12], [x, y + haut * 0.5 - 0.06, large + 0.24, 0.12], [x, y + haut * 0.12, large, 0.08]]:
-		bloc(t, q[0], q[1], q[2], q[3], z - 0.05, z + 0.14, BOIS)
-	for c in [-0.5, 0.0, 0.5]:
-		bloc(t, x + large * c, y - haut * 0.5, 0.10, haut, z - 0.05, z + 0.12, BOIS)

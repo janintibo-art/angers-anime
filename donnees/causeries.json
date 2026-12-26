@@ -581,6 +581,18 @@
    "tous": 1,
    "amis": 1,
    "gene": false
+  },
+  "grelot": {
+   "dit": "Le roi a retrouvé le grelot du Tricouillard, sur la Maison d'Adam. Il a interrogé trois sculptures.",
+   "tous": 3,
+   "amis": 2,
+   "gene": false
+  },
+  "conteur": {
+   "dit": "Le roi raconte sa vie au coin des rues. On a vérifié les dates : elles sont bonnes.",
+   "tous": 3,
+   "amis": 2,
+   "gene": false
   }
  },
  "gouts": {
@@ -702,7 +714,20 @@
    "soiree": 4
   },
   "libraire": {
-   "soiree": 4
+   "soiree": 4,
+   "conteur": 5
+  },
+  "achille": {
+   "conteur": 7
+  },
+  "agnes": {
+   "conteur": 7
+  },
+  "felix": {
+   "grelot": 5
+  },
+  "jeanrene": {
+   "conteur": -2
   },
   "domitille": {
    "cadeau": 3

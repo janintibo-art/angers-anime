@@ -186,6 +186,7 @@ func _ready() -> void:
 	add_child(averse)
 	averse.preparer(int(Qualite.actuel()))
 	_halos(donnees.get("objets", {}).get("lampadaire", []))
+	_allumer(preload("res://scripts/maison_adam.gd").flammes(), "MaisonAdam")
 	statues = donnees.get("objets", {}).get("statue", [])
 	voitures_garees = donnees.get("objets", {}).get("voiture_garee", [])
 	objets_ville = donnees.get("objets", {})
@@ -625,7 +626,16 @@ func arriver() -> void:
 ## Halos des lampadaires : une flaque de lumière au sol, une lueur autour de chaque lanterne et, sous la pluie, son
 ## reflet étiré dans la rue mouillée.
 func _halos(lampadaires: Array, nom := "Centre") -> void:
-	if lampadaires.is_empty():
+	var tetes := PackedVector3Array()
+	for l in lampadaires:
+		var tete := Basis(Vector3.UP, float(l[2])) * Vector3(0.7, 0.0, 0.0)
+		tetes.append(Vector3(l[0], Relief.hauteur(l[0], l[1]) + 3.5, l[1]) + tete)
+	_allumer(tetes, nom)
+
+
+## Des lumières à ces endroits : le halo, la flaque, le reflet, et une vraie lampe quand le roi passe tout près.
+func _allumer(tetes: PackedVector3Array, nom: String) -> void:
+	if tetes.is_empty():
 		return
 	if halos == null:
 		halos = Node3D.new()
@@ -656,11 +666,7 @@ func _halos(lampadaires: Array, nom := "Centre") -> void:
 	halos.add_child(groupe)
 	# Un lot par carré de 240 m : seuls ceux qu'on regarde sont dessinés.
 	var carres := {}
-	var tetes := PackedVector3Array()
-	for l in lampadaires:
-		var tete := Basis(Vector3.UP, float(l[2])) * Vector3(0.7, 0.0, 0.0)
-		var p := Vector3(l[0], Relief.hauteur(l[0], l[1]) + 3.5, l[1]) + tete
-		tetes.append(p)
+	for p in tetes:
 		var cle := Vector2i(floori(p.x / 240.0), floori(p.z / 240.0))
 		if not carres.has(cle):
 			carres[cle] = [[] as Array[Transform3D], [] as Array[Transform3D]]

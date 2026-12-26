@@ -2649,6 +2649,128 @@ def chanze(p):
     p.lavis("M175 184 L215 184 C214 192 212 196 208 200 L181 200 C177 196 175 190 175 184 Z", 0x7A1F34)
 
 
+# --- La Maison d'Adam et les souvenirs du roi ----------------------------------------------------------------
+
+@dessin
+def maison_adam(p):
+    """La Maison d'Adam : son pignon pointu, ses losanges, sa tourelle et l'arbre qui la porte."""
+    p.forme("M66 232 L66 176 L222 176 L222 232 Z", 0xB9824A, 1.0, ombre=0.12)
+    p.forme("M58 178 L58 100 L230 100 L230 178 Z", 0xF6E6BE, 1.0)
+    p.forme("M50 104 L144 8 L238 104 Z", 0xF6E6BE, 1.0)
+    tourne(p, 0)
+    chemin = trace("M58 178 L58 100 L144 14 L230 100 L230 178 Z")
+    p.c.clipPath(chemin, skia.ClipOp.kIntersect, True)
+    for k in range(-6, 14):
+        x = 20 + 26 * k
+        p.encre(f"M{x} 190 L{x + 110} 0 M{x + 110} 190 L{x} 0", 1.0, c=CHENE)
+    p.c.restore()
+    p.encre("M50 104 L144 8 L238 104", 2.2, c=CHENE)
+    p.encre("M50 102 L238 102 M50 178 L238 178", 2.6, c=CHENE)
+    for x, y, l in ((132, 46, 24), (100, 118, 30), (172, 118, 30)):
+        p.forme(f"M{x} {y + 34} L{x} {y} L{x + l} {y} L{x + l} {y + 34} Z", AZUR, 0.8)
+        p.encre(f"M{x + l / 2} {y} L{x + l / 2} {y + 34} M{x} {y + 14} L{x + l} {y + 14}", 0.9, c=CREME)
+    p.forme("M96 232 L96 196 L142 196 L142 232 Z M158 232 L158 196 L204 196 L204 232 Z", OR, 0.8)
+    p.encre("M119 196 L119 232 M181 196 L181 232", 0.9)
+    p.forme("M22 172 L22 92 L84 92 L84 172 L70 188 L36 188 Z", 0xF6E6BE, 1.0, ombre=0.08)
+    p.encre("M22 132 L84 132 M42 92 L42 172 M64 92 L64 172 M22 172 L84 172", 1.5, c=CHENE)
+    p.forme("M14 94 C28 78 44 58 53 34 C62 58 78 78 92 94 Z", ARDOISE, 1.0, ombre=0.14)
+    p.forme("M46 244 C52 226 50 212 34 198 L74 198 C58 212 56 226 64 244 Z", 0x8A5A32, 0.9)
+    for x, y in ((28, 196), (52, 188), (78, 196), (40, 206), (66, 206)):
+        p.forme(cercle(x, y, 13, 10), VERT, 0.7)
+    for x, y in ((36, 192), (62, 200), (76, 190)):
+        p.forme(cercle(x, y, 4.5), ROUGE, 0.5)
+
+
+@dessin
+def grelot(p):
+    """Un grelot de laiton sur son ruban rouge, fendu d'un grand sourire."""
+    p.forme("M96 62 C60 20 22 36 34 62 C44 82 76 78 104 68 Z", ROUGE, 1.0, ombre=0.1)
+    p.forme("M160 62 C196 20 234 36 222 62 C212 82 180 78 152 68 Z", ROUGE, 1.0, ombre=0.1)
+    p.forme("M106 72 C74 104 60 118 50 138 L78 136 L82 158 C98 128 112 104 126 80 Z", 0x9C2A36, 0.9)
+    p.forme(cercle(128, 60, 17, 15), 0x9C2A36, 0.9)
+    p.encre(cercle(128, 84, 15, 13), 2.0, c=0x9A6A20)
+    p.forme(cercle(132, 164, 76, 74), OR, 1.2, ombre=0.16)
+    p.forme("M60 150 C96 164 168 164 206 150 L207 168 C168 182 96 182 57 168 Z", 0xD99A2C, 0.8)
+    p.encre("M132 188 L132 232", 3.2, c=NOIR)
+    for x, y in ((132, 184), (108, 224), (156, 224)):
+        p.lavis(cercle(x, y, 9), NOIR)
+    p.encre("M108 224 C118 234 146 234 156 224", 2.6, c=NOIR)
+    eclat(p, 92, 122, 17)
+    p.encre("M226 118 C234 128 238 140 238 152 M236 100 C250 114 254 134 254 150", 1.2)
+
+
+@dessin
+def plume_paon(p):
+    """Une plume de paon, coincée longtemps dans une flûte : l'oeil est bleu, et très content de lui."""
+    tourne(p, 32)
+    p.encre("M128 250 C126 200 128 150 128 96", 2.2, c=0x8C7A3C)
+    for k in range(13):
+        y = 232 - 11 * k
+        l = 26 + 3.4 * k
+        for s in (-1, 1):
+            p.encre(f"M128 {y} C{128 + s * l * 0.5} {y - 8} {128 + s * l * 0.9} {y - 22} {128 + s * l} {y - 40}", 1.5, c=(VERT, 0x3F8F86, 0x86A544)[k % 3])
+    p.forme("M128 160 C74 150 66 84 92 46 C104 26 118 12 128 4 C138 12 152 26 164 46 C190 84 182 150 128 160 Z", 0x5FA06A, 1.0, ombre=0.1)
+    p.forme(cercle(128, 90, 38, 46), 0xC79A3C, 0.8)
+    p.forme(cercle(128, 96, 28, 34), 0x2F8FA8, 0.7)
+    p.forme("M128 126 C104 118 104 90 118 80 L128 90 L138 80 C152 90 152 118 128 126 Z", 0x243A86, 0.7)
+    eclat(p, 116, 92, 9)
+    p.c.restore()
+
+
+@dessin
+def grains_mais(p):
+    """Trois grains de maïs, dont un déjà goûté."""
+    for x, y, r, t in ((84, 96, -18, 1.0), (170, 108, 22, 1.0), (124, 182, 4, 1.05)):
+        p.c.save()
+        p.c.translate(x, y)
+        p.c.rotate(r)
+        p.c.scale(t, t)
+        p.forme("M0 52 C-20 46 -46 10 -44 -18 C-42 -46 -18 -52 0 -46 C18 -52 42 -46 44 -18 C46 10 20 46 0 52 Z", 0xF2B92E, 1.1, ombre=0.12)
+        p.forme("M0 50 C-10 46 -18 26 -16 12 C-10 4 10 4 16 12 C18 26 10 46 0 50 Z", CREME, 0.8)
+        p.encre("M-24 -30 C-14 -38 -6 -38 0 -32 C6 -38 14 -38 24 -30", 1.0, c=0xC98A1E)
+        eclat(p, -24, -14, 9)
+        p.c.restore()
+    p.encre("M40 224 L52 214 M206 206 L218 216 M214 192 L228 192 M36 196 L22 198", 1.2)
+
+
+@dessin
+def paillette(p):
+    """Une paillette bleue, grande comme un ongle, qui se prend pour un trésor."""
+    p.encre("M128 128 L128 18 M128 128 L128 238 M128 128 L18 128 M128 128 L238 128 M128 128 L52 52 M128 128 L204 52 M128 128 L52 204 M128 128 L204 204", 1.4, c=0x8FC4E8)
+    p.forme(cercle(128, 128, 66), 0x3D78C8, 1.2, ombre=0.1)
+    p.forme(cercle(128, 128, 50), 0x7FB6EC, 0.8)
+    p.forme(cercle(128, 98, 9), CREME, 0.9)
+    p.encre("M96 144 C108 164 148 164 160 144", 1.4, c=0x24508E)
+    eclat(p, 100, 116, 20)
+    eclat(p, 166, 158, 13)
+    for x, y, r in ((46, 86, 9), (214, 98, 7), (74, 218, 8), (196, 226, 10), (184, 28, 7)):
+        eclat(p, x, y, r + 6)
+        p.encre(f"M{x - r} {y} L{x + r} {y} M{x} {y - r} L{x} {y + r}", 0.8, c=0x3D78C8)
+
+
+@dessin
+def souvenir(p):
+    """Un souvenir du roi : un tambour à broder, une couronne au point de croix, et l'aiguille qui n'a pas fini."""
+    p.forme(cercle(116, 138, 98), 0xB9824A, 1.2, ombre=0.14)
+    p.forme(cercle(116, 138, 82), 0xF7EBCB, 0.9)
+    p.forme("M100 34 L104 20 L128 20 L132 34 Z", OR, 0.9)
+    for y in range(74, 206, 12):
+        l = math.sqrt(max(80 ** 2 - (y - 138) ** 2, 0)) - 5
+        p.encre(f"M{116 - l} {y} L{116 + l} {y}", 0.35, c=0xCDB88A)
+    p.forme("M66 164 L58 104 L88 132 L116 90 L144 132 L174 104 L166 164 Z", OR, 1.0, ombre=0.08)
+    p.encre("M68 152 L164 152", 1.2, c=0xA8741E, pointille=(7, 5))
+    for x, y in ((58, 102), (116, 88), (174, 102)):
+        p.forme(cercle(x, y, 7), ROUGE, 0.7)
+    for x in (92, 116, 140):
+        p.encre(f"M{x - 5} 134 L{x + 5} 144 M{x + 5} 134 L{x - 5} 144", 1.1, c=ROUGE)
+    p.encre("M70 180 C92 172 104 190 124 180 C140 172 152 184 162 178 C186 166 196 150 206 128", 1.6, c=0x33589E)
+    p.c.save()
+    p.c.rotate(24, 214, 100)
+    p.forme("M210 176 L206 40 C206 28 222 28 222 40 L218 176 L214 196 Z", ACIER, 0.9)
+    p.encre("M214 38 L214 58", 1.8, c=NOIR)
+    p.c.restore()
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

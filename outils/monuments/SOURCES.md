@@ -214,6 +214,41 @@ Dans le jeu : murs et toits posés par `outils/monuments_ouest.py`, façades scu
 colimaçon (`vis`, dans `outils/blender/atelier.py` et `scripts/interieurs.gd`), et l'eau qui goutte dans la grotte une `goutte`
 (`scripts/goutte.gd`).
 
+## La Maison d'Adam, place Sainte-Croix (v57)
+
+Dossier IA49001041 de l'Inventaire, « maison d'apothicaire, dite maison d'Adam et Ève ou maison de l'Arbre-de-Vie », par Dominique
+Letellier-d'Espinose et Olivier Biguet : https://www.angers.fr/ressources_opendata/merimee/IA49001041.html (et
+https://pop.culture.gouv.fr/notice/merimee/IA49001041). Il donne un plan du rez-de-chaussée et des étages et une élévation de la rue
+Montault : ils ont servi de référence, rien n'en est copié.
+
+De la v37 à la v56, la maison sculptée du jeu habillait par erreur un immeuble de la rue de l'Aiguillerie, à soixante mètres de là. Le
+plan de l'IGN, à la vraie place, ne connaissait qu'un immeuble à volets. Elle est maintenant au 1 place Sainte-Croix, sur sa
+parcelle (`outils/ign/maison_adam.py`, à relancer après `outils/ign/refaire_centre.py`).
+
+Vrai, d'après le dossier :
+- Bâtie peu après 1491, année où les bois de la charpente ont été abattus (mesure de 2001), pour un apothicaire, Jean Lefèvre ou Jean
+  Lebreton. Une « grande maison » était là avant elle : la famille Lefèvre y habite déjà en 1415.
+- Une parcelle d'angle d'environ 8 m sur 10 ; trois étages en surplomb et deux niveaux de comble ; des losanges de bois ; un grand
+  pignon sur la place, deux lucarnes à pignon sur la rue Montault ; une tourelle à pans au coin, sur les deux premiers étages ; un
+  petit avant-corps au milieu de la rue Montault, à chaque étage ; la maison plus basse du 17 rue Montault, liée à elle depuis le
+  seizième siècle.
+- Le poteau du coin : Adam et Ève, avec le serpent, sont détruits à la Révolution ; le pommier reste. Vers 1814, le grand pignon
+  est remplacé par une croupe ; il est rétabli entre 1951 et 1954, soit cent quarante ans plus tard. La maison le dit elle-même.
+- Les sujets des sculptures : le couple galant, le joueur de flûte et le joueur de cornemuse sur la place ; saint Georges et son
+  dragon, des centaures, des chauves-souris, un buveur, un vigneron ; rue Montault, l'Annonciation, Samson et le lion, un pélican et
+  ses petits, un sphinx, un singe, un griffon, un guerrier, un moine, un homme qui grimpe.
+
+Simplifié ou supposé : la hauteur de chaque étage, lue sur les photos et le relevé laser ; le nombre des losanges ; la place exacte de
+chaque figure (quelques-unes manquent, et les bavardes sont descendues à hauteur de conversation) ; les deux lanternes. La cour, la vis
+de pierre, les caves et les étages ne sont pas bâtis : on n'entre pas.
+
+Inventé, pour rire : tout ce que disent les sculptures, les noms Flûtiau, Bourdon, Aubépine et Copeau, le vol, les pièces à conviction, le
+pigeon Narcisse et son musée. « Tricouillard » est le surnom que les Angevins donnent à une figure de la rue Montault, réputée pour son
+manque de tenue ; celui du jeu porte culotte, avec trois crochets à la ceinture et un grelot de moins.
+
+Dans le jeu : `scripts/maison_adam.gd` (murs, pans de bois, toits, tourelle), `outils/blender/maison_adam.py` (les figures),
+`scripts/maison_bavarde.gd` (la quête 5) ; essai `tests/test_adam.gd` (`--adam-seul`).
+
 ## Dans le jeu
 
 - Les salles : `outils/blender/monuments.py`, cuites par `outils/blender/salles.py`, rangées par

@@ -38,6 +38,8 @@ uniform bool couleurs_de_blender = false;
 global uniform float nuit;
 // Sous la ville, il fait toujours nuit : 1 pour ce qui y brille (objets_dessous.gd).
 uniform float toujours_allume = 0.0;
+// Une figure au pied d'une lanterne : la nuit, elle garde ses couleurs, même là où le jeu n'allume pas de vraie lampe.
+uniform float sous_la_lampe = 0.0;
 // La couleur des ombres : bleue le jour, mauve au couchant, profonde la nuit.
 global uniform vec3 teinte_ombre : source_color;
 // 1 quand il pleut : les murs et les toits foncent, la rue luit et se couvre de flaques (« mouiller »).
@@ -839,6 +841,9 @@ void fragment() {
 		c *= mix(vec3(1.0), vec3(1.0, 0.90, 0.74), allume);
 		eclat = allume * 0.8;
 	}
+	float lampe_ici = nuit * sous_la_lampe;
+	c *= mix(vec3(1.0), vec3(1.0, 0.90, 0.74), lampe_ici);
+	eclat = max(eclat, lampe_ici);
 	if (COLOR.a > 0.55 && COLOR.a < 0.72) {
 		eclat = allume;
 		if (COLOR.a > 0.64) {

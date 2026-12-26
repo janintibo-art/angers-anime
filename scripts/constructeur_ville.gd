@@ -29,6 +29,7 @@ const Arbres := preload("res://scripts/arbres.gd")
 const Phares := preload("res://scripts/phares.gd")
 const Monuments := preload("res://scripts/monuments.gd")
 const Demeures := preload("res://scripts/demeures.gd")
+const MaisonAdam := preload("res://scripts/maison_adam.gd")
 const Vitrines := preload("res://scripts/vitrines.gd")
 const Masures := preload("res://scripts/masures.gd")
 const SHADER_VERRIERE := preload("res://shaders/verriere.gdshader")
@@ -166,6 +167,7 @@ func construire(donnees: Dictionary) -> Node3D:
 	await _pause(0.90)
 	_auvents(racine, donnees.get("auvents", []))
 	Monuments.poser(racine, donnees, mat_bati, reglages)
+	MaisonAdam.dresser(racine, mat_bati)
 	if "ouest" in donnees.get("secteurs", []):
 		Demeures.dresser(racine, mat_bati)
 	await _pause(1.0)
@@ -285,6 +287,8 @@ func _prisme(p: Array) -> void:
 	var haut_pos := {}
 	var masure := Masures.de(premier) if style & 1 != 0 else ""
 	var bati: Tas = m.bati if masure == "" else m.masure(masure)
+	if MaisonAdam.est_son_mur(premier):
+		bati = m.masure("adam")
 	bati.pentes = true
 	bati.niveau = base
 	var debut := 0
@@ -620,7 +624,7 @@ func _toiture(t: Array) -> void:
 	var m := _morceau(centre.x, centre.z)
 	var bati := m.bati
 	for nom in m.masures:
-		if Masures.couvre(nom, Vector2(centre.x, centre.z)):
+		if nom != "adam" and Masures.couvre(nom, Vector2(centre.x, centre.z)):
 			bati = m.masures[nom]
 	var z := Vector2.ZERO
 	var u2 := Vector2(float(STYLE_ARDOISE + 256 * (int(t[8]) if t.size() > 8 else 0) + 8192 * int(t[7])), 0)
@@ -725,7 +729,7 @@ func _poser_morceaux(racine: Node3D) -> void:
 		if not m.bati.vide():
 			_instance(noeud, "Batiments", m.bati.maillage(true), mat_bati, true)
 		for nom in m.masures:
-			_instance(noeud, "Masure_" + nom, m.masures[nom].maillage(true), Masures.matieres[nom], true)
+			_instance(noeud, "Masure_" + nom, m.masures[nom].maillage(true), Masures.matieres.get(nom, mat_bati), true)
 		if not m.eau.vide():
 			_instance(noeud, "Eau", m.eau.maillage(false), mat_eau, false)
 		if m.devantures and not m.devantures.halos.is_empty():

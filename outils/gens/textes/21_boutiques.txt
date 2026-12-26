@@ -377,6 +377,7 @@ f chute Tombé d'un toit. Je le savais. Votre pas a changé. Vous posez le pied 
 f voiture On dit que vous ouvrez des voitures. Sans clé. Si c'est vrai, vous abîmez les serrures. Et ça, voyez-vous, ça me fait mal.
 f squat Vous avez rouvert une vieille maison. J'ai entendu la porte, de mon établi. Elle grinçait de bonheur. J'ai la clé, si vous la perdez.
 f peche Vous pêchez, maintenant ? Rapportez-moi les bottes. Toutes. Les gens rient, mais une botte perdue, c'est quelqu'un qui boite quelque part.
+f grelot Vous avez vu de près les souliers du flûtiste, sur la Maison d'Adam ? Les pointus. Cinq siècles sans ressemeler. Du beau travail.
 g+ Oh. Monsieur. Je vais le poser sur l'établi, là où je mets ce qui n'est pas à réparer.
 g= Merci. Ça ira sur l'étagère des pièces seules. Il y a du monde. Il ne sera pas dépaysé.
 g- Non. Ça, même ressemelé, ça ne marchera jamais.

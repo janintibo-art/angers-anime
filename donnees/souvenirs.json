@@ -1,0 +1,681 @@
+{
+ "_": "Les vrais souvenirs du roi : ce qu'il raconte, où il le raconte, et d'où on le tient (outils/souvenirs/SOURCES.md). `verite` : vrai, legende ou discute. Le dernier n'apparaît que lorsque tous les autres sont retrouvés.",
+ "dernier": "bon_roi",
+ "ordre": [
+  "saint_rene",
+  "dijon",
+  "naples",
+  "croissant",
+  "lions",
+  "baumette",
+  "fontaines",
+  "treilles",
+  "jeanne",
+  "mystere",
+  "coeur_epris",
+  "armure",
+  "tournoi",
+  "sebille",
+  "gardons",
+  "louis_xi",
+  "duchesse",
+  "tapisserie",
+  "triboulet",
+  "roi_mort",
+  "tonneau",
+  "coeur",
+  "iolanta",
+  "croix",
+  "bon_roi"
+ ],
+ "souvenirs": {
+  "saint_rene": {
+   "an": 430,
+   "quand": "Il y a très longtemps",
+   "titre": "Né deux fois",
+   "verite": "legende",
+   "ou": "Place du Ralliement",
+   "place": [
+    340.0,
+    -90.0
+   ],
+   "regard": [
+    300,
+    -76
+   ],
+   "broderie": "ICI L'ENFANT SE LÈVE",
+   "recit": [
+    "René, cela veut dire : né une seconde fois. À Angers, on raconte pourquoi.",
+    "Un enfant se mourait. L'évêque Maurille arriva trop tard pour le baptiser. Honteux, il jeta les clés de la cathédrale à la mer et partit jardiner en Angleterre.",
+    "On retrouva les clés dans un poisson, et l'évêque dans ses salades. Il revint, il pria sur la tombe, et l'enfant se leva.",
+    "C'est une légende, et le poisson aussi. Mais une église se dressait bien ici, sur cette place.",
+    "Moi aussi, je suis né deux fois. La seconde, c'était au pied de ma propre statue, avec un mal de tête."
+   ],
+   "note": "L'histoire de saint René n'apparaît qu'en 905, près de cinq siècles après les faits. L'église Saint-Pierre, elle, a bien existé : la place du Ralliement a pris sa place.",
+   "source": "Archives patrimoniales d'Angers ; « Saint Renatus », Wikipédia"
+  },
+  "dijon": {
+   "an": 1431,
+   "quand": "2 juillet 1431",
+   "titre": "Ma parole",
+   "verite": "vrai",
+   "ou": "Tour Saint-Aubin",
+   "place": [
+    201.72,
+    195.84
+   ],
+   "regard": [
+    177,
+    170
+   ],
+   "broderie": "ICI RENÉ TIENT PAROLE",
+   "recit": [
+    "Une tour toute seule, cela me rappelle Dijon.",
+    "Le 2 juillet 1431, à Bulgnéville, j'ai perdu une bataille. Le duc de Bourgogne m'a offert le logis : une tour, et la clé de l'autre côté.",
+    "L'année d'après, il m'a laissé sortir sur parole. Mes deux fils ont pris ma place, en otages.",
+    "Puis il m'a rappelé. J'étais dehors, il me suffisait de ne pas entendre. J'y suis retourné.",
+    "On m'a libéré en 1437, contre une fortune. Depuis, je ne reprends jamais de moutarde."
+   ],
+   "note": "René reste prisonnier du duc Philippe le Bon jusqu'en 1437, avec une sortie sur parole à partir de 1432. La tour de Dijon où il logeait est toujours debout : c'est la tour de Bar.",
+   "source": "Ville d'Angers, « Laissez-vous conter le roi René »"
+  },
+  "naples": {
+   "an": 1442,
+   "quand": "Nuit du 1er au 2 juin 1442",
+   "titre": "Par le puits",
+   "verite": "vrai",
+   "ou": "Rue de la Poissonnerie",
+   "place": [
+    -82.0,
+    -214.0
+   ],
+   "regard": [
+    -70,
+    -200
+   ],
+   "broderie": "ICI ILS SORTENT DU PUITS",
+   "recit": [
+    "Je me méfie des plaques rondes, sur le trottoir. Je vais vous dire pourquoi.",
+    "En 1442, j'étais roi de Naples, et l'on m'assiégeait. Les murailles tenaient bon. J'en étais assez fier.",
+    "Dans la nuit du 1er au 2 juin, deux cents soldats sont entrés par l'aqueduc, et ils sont sortis par un puits, au milieu de la ville.",
+    "On surveille les portes, on surveille les tours. Personne ne surveille le puits.",
+    "J'ai perdu un royaume par la plomberie."
+   ],
+   "note": "Alphonse d'Aragon a pris Naples de cette façon, après des mois de siège. René a gardé le titre de roi, et rien d'autre.",
+   "source": "Il Regno, « Alfonso V of Aragon » ; StrategyPage, CIC 314"
+  },
+  "croissant": {
+   "an": 1448,
+   "quand": "11 août 1448",
+   "titre": "Cinquante chevaliers et une lune",
+   "verite": "vrai",
+   "ou": "Rue des Filles-Dieu",
+   "place": [
+    -97.93,
+    -13.49
+   ],
+   "regard": [
+    -150,
+    -47
+   ],
+   "broderie": "ICI CINQUANTE CHEVALIERS",
+   "recit": [
+    "Le 11 août 1448, à Angers, j'ai fondé un ordre de chevalerie : le Croissant. Cinquante chevaliers, pas un de plus.",
+    "On portait un croissant d'or avec ces mots : Los en croissant. Cela veut dire que l'honneur grandit, comme la lune.",
+    "Il fallait être noble, loyal, et secourir ses compagnons. J'ajouterais : arriver à l'heure aux réunions.",
+    "Dans cette rue, une vieille maison garde encore notre nom.",
+    "Aujourd'hui, quand je parle de mon Croissant, on me demande si je le veux au beurre."
+   ],
+   "note": "L'ordre n'a guère survécu à son fondateur. La maison dite du Croissant, au 7 de la rue des Filles-Dieu, date de 1459 et 1460.",
+   "source": "Hargrett Library, « René d'Anjou and the Order of the Crescent » ; Inventaire du patrimoine"
+  },
+  "lions": {
+   "an": 1450,
+   "quand": "20 novembre 1450",
+   "titre": "Martin, Dauphin et Marsault",
+   "verite": "vrai",
+   "ou": "Promenade du Bout du Monde",
+   "place": [
+    -217.1,
+    -10.9
+   ],
+   "regard": [
+    -280,
+    68
+   ],
+   "broderie": "ICI MARTIN DAUPHIN ET MARSAULT",
+   "recit": [
+    "J'avais des lions, au château. En novembre 1450, ils étaient trois : deux lions et une lionne.",
+    "Le boucher Colas Babin leur fournissait un mouton par jour. Je n'ai jamais eu de courtisans plus ponctuels.",
+    "Quand le lion Dauphin est tombé malade, je lui ai envoyé des barbiers, des chirurgiens et un médecin. Personne ne s'est bousculé pour regarder sa gorge.",
+    "Il est mort tout de même, en juillet 1454. Et Marsault, en 1461. On l'a enterré dans la cour des lions.",
+    "Depuis, quand je croise un chat, je le salue. On ne sait jamais ce qu'il a perdu."
+   ],
+   "note": "Tout est dans les comptes du roi : le nom des bêtes, celui du boucher, et le prix du mouton.",
+   "source": "A. Lecoy de la Marche, Extraits des comptes et mémoriaux du roi René, 1873"
+  },
+  "baumette": {
+   "an": 1452,
+   "quand": "25 octobre 1452",
+   "titre": "Un rocher de Provence",
+   "verite": "vrai",
+   "ou": "Cloître de la Baumette",
+   "place": [
+    -2374.0,
+    2195.0
+   ],
+   "regard": [
+    -2370,
+    2184
+   ],
+   "broderie": "ICI ON POSE LA PIERRE",
+   "recit": [
+    "En Provence, il y a une grotte sacrée, dans la montagne : la Sainte-Baume. J'y pensais tout le temps.",
+    "Ici, il n'y avait qu'un rocher au bord de l'eau. Le 25 octobre 1452, on a posé la première pierre, et l'on a dit : la Baumette. La petite Baume.",
+    "J'ai fait cela toute ma vie. En Anjou, je voulais la Provence. En Provence, je regrettais l'Anjou.",
+    "Un royaume, c'est toujours l'endroit où l'on n'est pas.",
+    "Écoutez le puits. Il est d'accord."
+   ],
+   "note": "Le couvent est fondé à l'image de la Sainte-Baume. Dans le jeu, le dehors suit les relevés ; le dedans est supposé.",
+   "source": "Archives patrimoniales d'Angers, almanach de la ville"
+  },
+  "fontaines": {
+   "an": 1453,
+   "quand": "De 1451 à 1453",
+   "titre": "Trois sources, pas une goutte",
+   "verite": "vrai",
+   "ou": "Château des Ponts-de-Cé",
+   "place": [
+    2270.0,
+    5040.0
+   ],
+   "regard": [
+    2280,
+    5031
+   ],
+   "broderie": "ICI L'EAU REFUSE DE MONTER",
+   "recit": [
+    "J'ai voulu donner des fontaines à Angers. J'ai engagé les frères Nicolas, pour douze cents écus.",
+    "La première source a tari. La deuxième coulait trop peu. La troisième était plus basse que la ville.",
+    "L'eau a beaucoup de qualités, mais elle ne monte pas. Personne n'a osé me le dire avant de creuser.",
+    "Il restait des tuyaux. On les a cédés, contre cent livres pour réparer les ponts d'ici.",
+    "Alors, quand vous passerez la Loire, ayez une pensée. Vous marchez sur ma fontaine."
+   ],
+   "note": "Les comptes suivent l'affaire pendant deux ans, écu après écu. L'eau de la Loire a fini par couler aux fontaines d'Angers en mars 1856, quatre siècles plus tard.",
+   "source": "A. Lecoy de la Marche, Extraits des comptes et mémoriaux du roi René, 1873 ; Archives patrimoniales d'Angers"
+  },
+  "treilles": {
+   "an": 1454,
+   "quand": "14 janvier 1454",
+   "titre": "Une lettre de la guerre",
+   "verite": "vrai",
+   "ou": "Manoir de Chanzé",
+   "place": [
+    -2424.0,
+    2244.0
+   ],
+   "regard": [
+    -2448,
+    2237
+   ],
+   "broderie": "ICI IL ÉCRIT AUX JARDINIERS",
+   "recit": [
+    "Le 14 janvier 1454, j'étais en Italie, à Albe, avec une armée. J'ai pris la plume, et j'ai écrit à mes gens d'Angers.",
+    "Une lettre de la plus haute importance. J'y demandais de bien soigner mes treilles et mes jardins, au château, au Pont-de-Cé, et ici, à Chanzé.",
+    "Un messager a traversé tout cela en plein hiver, pour parler à des jardiniers.",
+    "Une guerre, on en gagne, on en perd, on en retrouve. Une vigne mal taillée, cela se voit pendant des années."
+   ],
+   "note": "La lettre existe toujours. René y réclame aussi des nouvelles, comme tous les gens qui sont loin.",
+   "source": "Actes princiers, lettre du roi René, Albe, 14 janvier 1454"
+  },
+  "jeanne": {
+   "an": 1454,
+   "quand": "10 septembre 1454",
+   "titre": "Les petits gâteaux du mariage",
+   "verite": "legende",
+   "ou": "Rue Saint-Nicolas",
+   "place": [
+    -595.12,
+    -444.88
+   ],
+   "regard": [
+    -640,
+    -440
+   ],
+   "broderie": "ICI JEANNE SOURIT PEUT-ÊTRE",
+   "recit": [
+    "Au bout de cette rue, il y avait une abbaye. J'y ai épousé Jeanne de Laval, le 10 septembre 1454. Cela, c'est vrai.",
+    "On raconte que la mariée ne souriait pas, et que mon cuisinier, pour la dérider, inventa un petit gâteau aux amandes : le calisson.",
+    "Elle aurait souri. Toutes les confiseries de Provence vous le jureront, boîte à l'appui.",
+    "C'est une légende. On mangeait des gâteaux de ce nom à Venise bien avant mes noces.",
+    "Mais Jeanne et moi, cela a duré vingt-six ans. Et cela, aucun gâteau n'y est arrivé."
+   ],
+   "note": "Le mariage a bien eu lieu à l'abbaye Saint-Nicolas d'Angers. Le mot « calisson » se lit dès le treizième siècle en Italie.",
+   "source": "« Jeanne de Laval » et « Calisson », Wikipédia"
+  },
+  "mystere": {
+   "an": 1456,
+   "quand": "29, 30 et 31 mai 1456",
+   "titre": "Trois jours assis",
+   "verite": "vrai",
+   "ou": "Place Molière",
+   "place": [
+    49.69,
+    -365.44
+   ],
+   "regard": [
+    80,
+    -330
+   ],
+   "broderie": "ICI ON JOUE TROIS JOURS",
+   "recit": [
+    "Monsieur Molière a sa place, et c'est justice. Mais on montait sur les planches, à Angers, près de deux siècles avant lui.",
+    "Les 29, 30 et 31 mai 1456, on a donné la Résurrection. Un mystère, avec des anges, des diables et beaucoup de texte.",
+    "J'ai fait compter dix écus d'or à Pierre de Hurion, pour habiller les personnages.",
+    "Trois jours. Le soir du troisième, c'est le public qu'il a fallu ressusciter."
+   ],
+   "note": "Le texte du Mystère de la Résurrection joué à Angers en 1456 est conservé. On ne sait pas exactement où l'estrade était dressée.",
+   "source": "H. Haug, « Le Mystère de la Résurrection », Romania, 2013"
+  },
+  "coeur_epris": {
+   "an": 1457,
+   "quand": "1457",
+   "titre": "Mon roman",
+   "verite": "vrai",
+   "ou": "Rue Toussaint",
+   "place": [
+    99.96,
+    57.96
+   ],
+   "regard": [
+    110,
+    90
+   ],
+   "broderie": "ICI CŒUR PART À CHEVAL",
+   "recit": [
+    "En 1457, j'ai écrit un roman. Le héros s'appelle Cœur. C'est le mien : Amour me l'a pris une nuit, pendant que je dormais.",
+    "Il part à cheval avec son ami Désir, pour conquérir une dame nommée Douce Merci.",
+    "En chemin, il traverse la forêt de Longue Attente. Je la connais : c'est au guichet numéro trois.",
+    "À la fin, il n'épouse personne, et il se retire du monde pour prier. On m'a demandé une fin plus gaie.",
+    "J'ai répondu que c'était un livre, pas une réclamation."
+   ],
+   "note": "Le Livre du Cœur d'Amour épris est l'un des plus beaux manuscrits du quinzième siècle. Le plus célèbre, peint par Barthélemy d'Eyck, est à Vienne, en Autriche.",
+   "source": "Encyclopædia Universalis, « Barthélemy d'Eyck » ; Utpictura18"
+  },
+  "armure": {
+   "an": 1459,
+   "quand": "21 novembre 1459",
+   "titre": "L'armure enrhumée",
+   "verite": "vrai",
+   "ou": "Jardin du château",
+   "place": [
+    -262.0,
+    100.0
+   ],
+   "regard": [
+    -300,
+    80
+   ],
+   "broderie": "ICI L'ARMURE S'ENRHUME",
+   "recit": [
+    "Au château, j'avais une belle galerie, avec seize fenêtres. Et du vent pour trente-deux.",
+    "Mon armure y était rangée. Elle a rouillé.",
+    "Le 21 novembre 1459, on a donc tendu de la toile cirée sur les seize fenêtres. C'est écrit dans mes comptes.",
+    "Les poètes disent qu'un chevalier ne craint que le déshonneur. Un chevalier craint l'humidité.",
+    "Celle que je porte grince un peu au genou. Je dis que c'est le genou."
+   ],
+   "note": "La galerie de René se voit encore dans la cour du château, contre le logis royal.",
+   "source": "A. Lecoy de la Marche, Extraits des comptes et mémoriaux du roi René, 1873"
+  },
+  "tournoi": {
+   "an": 1460,
+   "quand": "Vers 1460",
+   "titre": "Le règlement du tournoi",
+   "verite": "vrai",
+   "ou": "Rue des Lices",
+   "place": [
+    42.3,
+    291.98
+   ],
+   "regard": [
+    80,
+    270
+   ],
+   "broderie": "ICI LE MENTEUR ATTEND",
+   "recit": [
+    "Les lices, c'est l'endroit où l'on se tapait dessus avec politesse. J'en ai écrit le règlement, vers 1460.",
+    "On pesait les masses, et on les marquait au fer chaud, pour que personne ne triche.",
+    "Le menteur et l'usurier, on les posait avec leur selle sur la barrière, à cheval sur rien, et ils y restaient jusqu'à la fin.",
+    "Si les coups tombaient trop fort, un chevalier d'honneur baissait sur le malheureux un voile : la Merci des dames. Plus personne n'avait le droit d'y toucher.",
+    "J'en ai demandé un au guichet, hier. Ils n'en font plus."
+   ],
+   "note": "Le Livre des tournois décrit tout, du choix des juges à la remise du prix. Rien ne prouve que ce tournoi-là ait été joué un jour.",
+   "source": "Le Livre des tournois, traduit par E. Bennett, université de Princeton"
+  },
+  "sebille": {
+   "an": 1463,
+   "quand": "3 avril 1463",
+   "titre": "Le gardien des lions",
+   "verite": "vrai",
+   "ou": "Rue Saint-Aignan",
+   "place": [
+    -80.27,
+    -74.35
+   ],
+   "regard": [
+    -150,
+    -45
+   ],
+   "broderie": "ICI GUILLAUME SEBILLE",
+   "recit": [
+    "Ici, je baisse la voix. C'est Guillaume Sebille qui gardait mes lions et mes léopards.",
+    "Le 3 avril 1463, au soir des Rameaux, l'un des léopards l'a étranglé.",
+    "On l'a enterré à Saint-Aignan. La rue a gardé le nom de l'église, et pas le sien.",
+    "Un roi a des fauves pour qu'on admire le roi. Et c'est un autre qui entre dans la cage.",
+    "Alors, quand je passe, je le dis tout haut. Guillaume Sebille."
+   ],
+   "note": "Son nom tient en quelques lignes, dans un registre de comptes. Dès le lendemain, un autre gardien était nommé.",
+   "source": "A. Lecoy de la Marche, Extraits des comptes et mémoriaux du roi René, 1873"
+  },
+  "gardons": {
+   "an": 1466,
+   "quand": "16 décembre 1466",
+   "titre": "Le roi des gardons",
+   "verite": "vrai",
+   "ou": "Quai de la Maine",
+   "place": [
+    -63.07,
+    -342.13
+   ],
+   "regard": [
+    -110,
+    -420
+   ],
+   "broderie": "ICI LE ROI DES GARDONS",
+   "recit": [
+    "En remontant la rivière, on arrive à Reculée. J'y avais un petit manoir, des filets, et la paix.",
+    "Les pêcheurs m'appelaient le roi des gardons.",
+    "Naples, la Sicile, Jérusalem : tous mes royaumes, on me les a disputés. Celui des gardons, jamais.",
+    "J'y étais si bien que j'en perdais l'heure. Le 16 décembre 1466, j'ai fait réclamer l'horloge de la Chambre des comptes.",
+    "Elle est partie le jour même. Les comptes, eux, sont restés en retard."
+   ],
+   "note": "On raconte aussi que les pêcheurs lui servaient une platée d'ablettes chaque premier mai. Cela, c'est une légende.",
+   "source": "Ville d'Angers, carnet « Reculée » ; comptes du roi René"
+  },
+  "louis_xi": {
+   "an": 1474,
+   "quand": "De 1474 à 1476",
+   "titre": "Mon neveu",
+   "verite": "vrai",
+   "ou": "Boulevard de la Résistance",
+   "place": [
+    613.0,
+    -7.8
+   ],
+   "regard": [
+    640,
+    -11
+   ],
+   "broderie": "ICI SON NEVEU PREND L'ANJOU",
+   "recit": [
+    "L'hôtel de ville ! Si Angers a un maire, c'est à cause de mon neveu Louis, le onzième du nom.",
+    "En 1474, il m'a pris l'Anjou. Comme on prend une chaise : en disant que c'était pour me la garder.",
+    "Il me l'a rendu en 1476, à une condition : ne pas toucher à sa mairie.",
+    "J'étais parti pour la Provence en 1471. Je ne suis jamais revenu. Enfin, si : mort, et aujourd'hui.",
+    "Chez nous, les repas de famille étaient courts."
+   ],
+   "note": "Louis XI a confisqué le duché après avoir appris ce que contenait le testament de son oncle. À la mort de René, l'Anjou est devenu français pour de bon.",
+   "source": "Ville d'Angers, « Laissez-vous conter le roi René »"
+  },
+  "duchesse": {
+   "an": 1474,
+   "quand": "3 juin 1474",
+   "titre": "La duchesse",
+   "verite": "vrai",
+   "ou": "Promenade du Bout du Monde",
+   "place": [
+    -153.7,
+    84.0
+   ],
+   "regard": [
+    -240,
+    60
+   ],
+   "broderie": "ICI LA DUCHESSE DÎNE",
+   "recit": [
+    "J'ai aussi logé une duchesse. Elle vivait dans une cage, et elle mangeait un demi-quartier de mouton par jour.",
+    "C'était un oiseau. Je le précise : à ce moment du récit, on me regarde toujours de travers.",
+    "Quelle sorte d'oiseau ? Un gros, si j'en crois le boucher.",
+    "Elle est morte le 3 juin 1474. On l'a inscrit dans le registre, à sa date, comme pour une vraie.",
+    "Il y avait aussi des autruches, des paons, un couple de singes et un porc-épic. C'était la cour la plus sincère du royaume."
+   ],
+   "note": "Les comptes ne disent pas l'espèce de cet oiseau. Ils ne parlent que du mouton.",
+   "source": "A. Lecoy de la Marche, Extraits des comptes et mémoriaux du roi René, 1873"
+  },
+  "tapisserie": {
+   "an": 1474,
+   "quand": "22 juillet 1474",
+   "titre": "Cent mètres de fin du monde",
+   "verite": "vrai",
+   "ou": "Cour du château",
+   "place": [
+    -301.0,
+    70.0
+   ],
+   "regard": [
+    -310,
+    62.7
+   ],
+   "broderie": "ICI ON EN FAIT UN PAILLASSON",
+   "recit": [
+    "Mon grand-père avait commandé la fin du monde, en tapisserie. Plus de cent trente mètres.",
+    "En 1474, je l'ai léguée à la cathédrale. La fin du monde, cela sert toujours à des chanoines.",
+    "En 1782, ils l'ont mise en vente. Personne n'en a voulu.",
+    "On en a fait des paillassons, des couvertures d'orangers, des rideaux pour les chevaux. Puis un évêque a racheté les morceaux, pour trois cents francs.",
+    "Aujourd'hui, elle a un château pour elle toute seule. Le mien."
+   ],
+   "note": "La tenture de l'Apocalypse, tissée vers 1380, est la plus grande que le Moyen Âge nous ait laissée. Il en reste une centaine de mètres.",
+   "source": "Département de Maine-et-Loire, « Les tapisseries de la cathédrale » ; « Apocalypse Tapestry », Wikipédia"
+  },
+  "triboulet": {
+   "an": 1479,
+   "quand": "De 1448 à 1479",
+   "titre": "Mon fou",
+   "verite": "discute",
+   "ou": "Place de la Laiterie",
+   "place": [
+    -465.0,
+    -526.5
+   ],
+   "regard": [
+    -480,
+    -540
+   ],
+   "broderie": "ICI LE FOU DIT VRAI",
+   "recit": [
+    "J'avais un fou : Triboulet. On le suit dans mes comptes de 1448 à 1479, habillé comme un prince.",
+    "Un fou, c'est quelqu'un que l'on paie pour vous dire la vérité. Les autres la disent gratuitement, mais dans votre dos.",
+    "Des savants pensent qu'il a écrit la Farce de maître Pathelin, la plus drôle de mon siècle. D'autres savants lèvent les yeux au ciel.",
+    "Moi, je connais la réponse. Je ne la dirai pas. Ils ont l'air si heureux de se disputer."
+   ],
+   "note": "Triboulet a bien existé. La Farce de maître Pathelin, elle, n'est pas signée, et l'on en discute depuis plus d'un siècle.",
+   "source": "H. Haug, « Le Mystère de la Résurrection », Romania, 2013"
+  },
+  "roi_mort": {
+   "an": 1480,
+   "quand": "10 juillet 1480",
+   "titre": "Mon portrait en squelette",
+   "verite": "vrai",
+   "ou": "Place Freppel",
+   "place": [
+    35.72,
+    -8.16
+   ],
+   "regard": [
+    82,
+    -6
+   ],
+   "broderie": "ICI RENÉ SE FAIT PEINDRE",
+   "recit": [
+    "Mon tombeau était dans cette cathédrale. J'y travaillais depuis 1444. J'ai toujours aimé préparer mes voyages.",
+    "Au-dessus, il y avait un tableau : le Roi mort. C'était moi, en squelette.",
+    "Les peintres vous flattent toujours. Là, au moins, j'étais mince.",
+    "La Révolution a tout cassé. Mais quand on a rouvert le caveau, au dix-neuvième siècle, personne n'y avait touché.",
+    "J'y étais. Et je suis ici. Ne me demandez pas de vous expliquer, cela me fait mal au crâne."
+   ],
+   "note": "Du tombeau, il ne reste que des dessins et quelques morceaux de marbre. Le tableau est perdu.",
+   "source": "Archives de Maine-et-Loire, fiche « Le roi René » ; livret de l'exposition de 2009, collégiale Saint-Martin"
+  },
+  "tonneau": {
+   "an": 1481,
+   "quand": "18 août 1481",
+   "titre": "Le retour en tonneau",
+   "verite": "vrai",
+   "ou": "Montée Saint-Maurice",
+   "place": [
+    -23.04,
+    -100.06
+   ],
+   "regard": [
+    60,
+    -20
+   ],
+   "broderie": "ICI RENÉ RENTRE EN TONNEAU",
+   "recit": [
+    "Je suis mort à Aix, le 10 juillet 1480. Les Provençaux m'aimaient bien : ils ont voulu me garder.",
+    "J'avais demandé Angers. Un an plus tard, Jeanne, ma femme, m'a fait sortir de nuit, caché dans un tonneau.",
+    "On m'a mis sur un bateau, et j'ai remonté le Rhône comme un petit vin de pays.",
+    "Je suis arrivé en Anjou le 18 août 1481. On m'a porté à la cathédrale le 1er octobre, avec tous les honneurs.",
+    "On dit que le tonneau améliore. Je vous laisse juge."
+   ],
+   "note": "L'affaire est racontée par la Ville d'Angers elle-même. Les entrailles du roi, elles, sont restées à Aix.",
+   "source": "Ville d'Angers ; M. Gaude-Ferragu, 2011"
+  },
+  "coeur": {
+   "an": 1481,
+   "quand": "1481",
+   "titre": "Mon cœur, à part",
+   "verite": "vrai",
+   "ou": "Cour des Cordeliers",
+   "place": [
+    445.7,
+    -255.6
+   ],
+   "regard": [
+    430,
+    -270
+   ],
+   "broderie": "ICI LES DEUX CŒURS",
+   "recit": [
+    "Mon corps est à la cathédrale. Mon cœur, lui, je l'avais promis aux Cordeliers. C'était ici.",
+    "On l'a porté dans une chapelle que j'avais fait bâtir. Plus tard, on a posé à côté le cœur de Jeanne.",
+    "Du couvent, il reste un bout de mur. Vous marchez sur l'endroit le plus tendre du royaume.",
+    "J'avais d'abord mis mon cœur dans un livre. Il faut toujours essayer les choses avant."
+   ],
+   "note": "La chapelle Saint-Bernardin datait de 1453. Un morceau du chevet des Cordeliers se voit encore dans le quartier.",
+   "source": "Inventaire du patrimoine, couvent des Cordeliers ; Ville d'Angers"
+  },
+  "iolanta": {
+   "an": 1892,
+   "quand": "18 décembre 1892",
+   "titre": "Ma fille y voyait très bien",
+   "verite": "vrai",
+   "ou": "Devant le Grand Théâtre",
+   "place": [
+    284.0,
+    -78.0
+   ],
+   "regard": [
+    267,
+    -35
+   ],
+   "broderie": "ICI YOLANDE VOIT TRÈS BIEN",
+   "recit": [
+    "Au théâtre, on joue parfois Iolanta, un opéra de monsieur Tchaïkovski. C'est l'histoire de ma fille Yolande, la pauvre petite aveugle.",
+    "Ma fille Yolande n'était pas aveugle.",
+    "Elle y voyait même fort clair. En 1473, elle a hérité de la Lorraine, et elle l'a donnée à son fils le jour où il fallait.",
+    "J'ai voulu protester. Mais dans cet opéra, j'ai une voix de basse, une grande scène de larmes, et l'on m'applaudit.",
+    "Alors je n'ai rien dit. Un roi doit savoir se sacrifier."
+   ],
+   "note": "L'aveugle vient d'une pièce danoise de 1845. Aucun document du temps de Yolande ne parle d'une maladie des yeux.",
+   "source": "« Yolande, Duchess of Lorraine » et « Iolanta », Wikipédia"
+  },
+  "croix": {
+   "an": 1940,
+   "quand": "De 1477 à 1940",
+   "titre": "La croix à deux étages",
+   "verite": "vrai",
+   "ou": "Boulevard du Général-de-Gaulle",
+   "place": [
+    -210.71,
+    213.27
+   ],
+   "regard": [
+    -280,
+    68
+   ],
+   "broderie": "ICI LA CROIX S'EN VA",
+   "recit": [
+    "Vous connaissez la croix de Lorraine, celle qui a deux branches. Eh bien, c'est la mienne.",
+    "On l'appelait la croix d'Anjou. Mon petit-fils, le duc de Lorraine, l'a mise sur son drapeau en 1477, avant la bataille de Nancy.",
+    "En 1940, un officier de marine l'a proposée au général dont ce boulevard porte le nom. On l'a vue sur des avions, des chars, des bateaux.",
+    "Elle a fait le tour du monde, et elle a gagné sa guerre. Moi qui les perdais toutes.",
+    "Je ne l'ai jamais réclamée. On ne redemande pas une chose qui a si bien servi."
+   ],
+   "note": "Les ducs d'Anjou portaient cette croix depuis le quatorzième siècle, en souvenir d'une relique conservée à Baugé.",
+   "source": "« Cross of Lorraine », Wikipédia"
+  },
+  "bon_roi": {
+   "an": 2000,
+   "quand": "1409, 1529, et maintenant",
+   "titre": "Le bon roi René",
+   "verite": "discute",
+   "ou": "Devant la statue du roi",
+   "place": [
+    -173.5,
+    158.0
+   ],
+   "regard": [
+    -173.5,
+    146.6
+   ],
+   "broderie": "ICI RENÉ SE SOUVIENT",
+   "recit": [
+    "On m'appelle le bon roi René. C'est écrit partout, et sur des boîtes de gâteaux.",
+    "Savez-vous quand cela commence ? En 1529, sous la plume d'un certain Bourdigné. J'étais mort depuis quarante-neuf ans.",
+    "Je suis né dans ce château, le 16 janvier 1409. En tout, je n'ai passé qu'une quinzaine d'années en Anjou. J'ai perdu Naples, et beaucoup d'argent.",
+    "Un Anglais, monsieur Shakespeare, m'a mis dans une pièce pour rire de ma pauvreté.",
+    "Étais-je bon ? Les livres en discutent. J'ai essayé : des jardins, des chansons, des fontaines sans eau.",
+    "Mais vous venez de faire tout ce chemin pour ramasser mes souvenirs. Alors, aujourd'hui, je veux bien le croire."
+   ],
+   "note": "Jean de Bourdigné a dressé en 1529 le portrait du « bon roi René ». Les historiens d'aujourd'hui voient aussi un prince très dépensier, et un homme de lettres.",
+   "source": "Ville d'Angers, « Laissez-vous conter le roi René »"
+  }
+ },
+ "dits": {
+  "premier": [
+   "Pixel",
+   "Attends. C'est vrai, tout ça ? Vrai de vrai ? Parce que moi, au collège, on m'a surtout parlé des gâteaux."
+  ],
+  "premier_roi": [
+   "René",
+   "Regardez le tampon. Quand c'est vrai, c'est écrit. Quand c'est une légende aussi. Un roi peut radoter, il ne doit pas mentir."
+  ],
+  "8": [
+   "Pixel",
+   "Huit souvenirs. J'ai vérifié les dates en cachette. Tu m'énerves, elles sont bonnes."
+  ],
+  "16": [
+   "Pixel",
+   "Seize. Continue comme ça, et c'est toi qui feras cours."
+  ],
+  "24": [
+   "Pixel",
+   "Vingt-quatre. Mais il en manque un, non ? Celui d'où tout est parti. Retourne voir ta statue."
+  ],
+  "fin": [
+   "Pixel",
+   "Voilà. Elle est entière, ta tapisserie. Moi, je te trouve plutôt bon. Dans le genre pénible."
+  ]
+ }
+}

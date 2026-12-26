@@ -41,6 +41,7 @@ f cadeau Il paraît que vous offrez des cadeaux. J'ai regardé mon rebord de fen
 f theatre Au Grand Théâtre, sans micro, sans rien ! J'ai vendu quarante brioches à l'entracte. Continuez, je vous en prie.
 f soiree Alors la grosse miche, c'était pour votre dîner ! On m'a dit « c'est pour recevoir », avec un clin d'œil. J'en ai mis une deuxième.
 f squat La maison du coin a rallumé sa fenêtre. Dix ans que je passe devant avec ma fournée. Ça m'a fait quelque chose.
+f conteur On s'arrête pour vous écouter, devant chez moi. Ça fait une file. Je n'ose pas leur dire que ce n'est pas la bonne.
 g+ Oh, sire… Avec toute cette farine, je ne peux même pas pleurer, je vais faire de la pâte.
 g= Ah, c'est gentil. Je le mets à côté de la caisse. Les gens demanderont ce que c'est, ça fera la conversation.
 g- Du vieux. Chez moi. Dans une boulangerie. Vous avez de l'humour, vous.
@@ -103,6 +104,7 @@ f vol Une épée ! Vous volez une épée ! Alors que personne ne vole jamais un 
 f papiers Une carte d'identité, enfin. J'ai changé votre fiche d'auteur. J'avais mis : « né, mort, contacter la famille ».
 f clovis Votre ami aux vidéos est tombé, m'a-t-on dit. Il avait présenté mon livre du mois, une fois. À l'envers.
 f soiree On vous invite, vous. Moi, c'est moi qui invite. Tous les jeudis, un auteur, des petits gâteaux. Dites : qu'y avait-il d'écrit, sur le carton ?
+f conteur Vos souvenirs, racontés dehors, debout, gratis ! Et moi qui ai une chaise, une lampe et des petits gâteaux. Un jeudi, sire. N'importe quel jeudi.
 g+ Oh ! Sire… Je vais le mettre en rayon, tourné vers moi. Pas vers les clients.
 g= C'est aimable. Je cherche sous quelle lettre le ranger. « B », comme « bon ».
 g- Sur les livres ? Vous voulez poser ça SUR les livres ? Avec les miettes ?

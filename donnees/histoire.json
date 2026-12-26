@@ -144,7 +144,60 @@
     },
     "Q05": {
       "titre": "Le Tricouillard fait des siennes",
-      "resume": "« Ce qu'on ne peut pas dire, on le brode. » La phrase mène à la Maison d'Adam, place Sainte-Croix, et à sa sculpture bavarde.",
+      "resume": "Place Sainte-Croix, le soir, les sculptures de la Maison d'Adam se réveillent. L'une d'elles s'est fait voler, et toute la façade est au courant.",
+      "objectifs": [
+        {
+          "id": "adam",
+          "texte": "Aller à la Maison d'Adam, place Sainte-Croix",
+          "cible": "maison_adam"
+        },
+        {
+          "id": "soir",
+          "texte": "Attendre le soir, ou voir ce que Pixel peut faire",
+          "cible": "pixel_adam"
+        },
+        {
+          "id": "ecouter",
+          "texte": "Écouter la sculpture du coin, côté rue Montault",
+          "cible": "tricouillard"
+        },
+        {
+          "id": "temoins",
+          "texte": "Interroger les trois sculptures témoins, sur la place",
+          "compte": 3,
+          "cibles": [
+            "adam_couple",
+            "adam_flute",
+            "adam_cornemuse"
+          ]
+        },
+        {
+          "id": "coupable",
+          "texte": "Dire au Tricouillard qui est le voleur",
+          "cible": "tricouillard"
+        },
+        {
+          "id": "nid",
+          "texte": "Visiter le musée de Narcisse, au pied de l'arbre",
+          "cible": "narcisse"
+        },
+        {
+          "id": "rendre",
+          "texte": "Retourner voir le Tricouillard",
+          "cible": "tricouillard"
+        },
+        {
+          "id": "memoire",
+          "texte": "Poser la main sur la porte de la Maison d'Adam",
+          "cible": "maison_main"
+        }
+      ],
+      "objets": [],
+      "suite": "Q06"
+    },
+    "Q06": {
+      "titre": "L'orgue du dernier avertissement",
+      "resume": "Il manque un fil à la grande tapisserie. La nuit, il chante dans l'orgue de la cathédrale.",
       "objectifs": [],
       "a_suivre": true
     }
@@ -169,6 +222,10 @@
     "porte_theatre": {
       "nom": "Le Grand Théâtre",
       "texte": "René : « Un palais à colonnes pour les comédiens. De mon temps, ils jouaient sur une charrette, et on leur lançait des navets. »"
+    },
+    "maison_adam": {
+      "nom": "La Maison d'Adam",
+      "texte": "René : « Tout en bois, tout en losanges, et l'on ne m'avait rien dit ! Qui a bâti cela sans me demander ? »"
     }
   },
   "domaine": {
@@ -418,8 +475,12 @@
           "dialogue": "pixel_q04"
         },
         {
-          "si": "",
+          "si": "quete_active:Q05",
           "dialogue": "pixel_q05"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_q06"
         }
       ]
     },
@@ -1365,6 +1426,220 @@
         {
           "si": "",
           "dialogue": "chef_accueil"
+        }
+      ]
+    },
+    "tricouillard": {
+      "nom": "Tricouillard",
+      "modele": "adam_tricouillard",
+      "hauteur": 0.86,
+      "portee": 3.6,
+      "verbe": "regarder",
+      "dialogues": [
+        {
+          "si": [
+            "heure:jour",
+            "quete_active:Q05",
+            "fait:Q05.soir"
+          ],
+          "dialogue": "trico_dort"
+        },
+        {
+          "si": "heure:jour",
+          "dialogue": "trico_jour"
+        },
+        {
+          "si": "objectif:Q05.ecouter",
+          "dialogue": "trico_rencontre"
+        },
+        {
+          "si": "objectif:Q05.temoins",
+          "dialogue": "trico_temoins"
+        },
+        {
+          "si": "objectif:Q05.coupable",
+          "dialogue": "trico_enquete"
+        },
+        {
+          "si": "objectif:Q05.nid",
+          "dialogue": "trico_nid"
+        },
+        {
+          "si": "objectif:Q05.rendre",
+          "dialogue": "trico_rendre"
+        },
+        {
+          "si": "objectif:Q05.memoire",
+          "dialogue": "trico_memoire"
+        },
+        {
+          "si": "",
+          "dialogue": "trico_jour"
+        }
+      ]
+    },
+    "adam_flute": {
+      "nom": "Flûtiau",
+      "modele": "adam_flute",
+      "hauteur": 0.98,
+      "portee": 3.4,
+      "verbe": "regarder",
+      "dialogues": [
+        {
+          "si": "heure:jour",
+          "dialogue": "flutiau_jour"
+        },
+        {
+          "si": [
+            "objectif:Q05.temoins",
+            "pas_fait:Q05.temoins.adam_flute"
+          ],
+          "dialogue": "flutiau_temoin"
+        },
+        {
+          "si": "objectif:Q05.ecouter",
+          "dialogue": "flutiau_avant"
+        },
+        {
+          "si": "",
+          "dialogue": "flutiau_jour"
+        }
+      ]
+    },
+    "adam_cornemuse": {
+      "nom": "Bourdon",
+      "modele": "adam_cornemuse",
+      "hauteur": 0.98,
+      "portee": 3.4,
+      "verbe": "regarder",
+      "dialogues": [
+        {
+          "si": "heure:jour",
+          "dialogue": "bourdon_jour"
+        },
+        {
+          "si": [
+            "objectif:Q05.temoins",
+            "pas_fait:Q05.temoins.adam_cornemuse"
+          ],
+          "dialogue": "bourdon_temoin"
+        },
+        {
+          "si": "objectif:Q05.ecouter",
+          "dialogue": "bourdon_avant"
+        },
+        {
+          "si": "",
+          "dialogue": "bourdon_jour"
+        }
+      ]
+    },
+    "adam_couple": {
+      "nom": "Aubépine et Copeau",
+      "modele": "adam_belle",
+      "hauteur": 1.0,
+      "portee": 3.4,
+      "verbe": "regarder",
+      "dialogues": [
+        {
+          "si": "heure:jour",
+          "dialogue": "couple_jour"
+        },
+        {
+          "si": [
+            "objectif:Q05.temoins",
+            "pas_fait:Q05.temoins.adam_couple"
+          ],
+          "dialogue": "couple_temoin"
+        },
+        {
+          "si": "objectif:Q05.ecouter",
+          "dialogue": "couple_avant"
+        },
+        {
+          "si": "",
+          "dialogue": "couple_jour"
+        }
+      ]
+    },
+    "pixel_adam": {
+      "nom": "Pixel",
+      "modele": "pixel",
+      "hauteur": 0.75,
+      "echelle": 1.7,
+      "dialogues": [
+        {
+          "si": "objectif:Q05.soir",
+          "dialogue": "pixel_adam_soir"
+        },
+        {
+          "si": "heure:jour",
+          "dialogue": "pixel_adam_jour"
+        },
+        {
+          "si": "objectif:Q05.ecouter",
+          "dialogue": "pixel_adam_ecouter"
+        },
+        {
+          "si": "objectif:Q05.temoins",
+          "dialogue": "pixel_adam_temoins"
+        },
+        {
+          "si": "objectif:Q05.coupable",
+          "dialogue": "pixel_adam_coupable"
+        },
+        {
+          "si": "objectif:Q05.nid",
+          "dialogue": "pixel_adam_nid"
+        },
+        {
+          "si": "objectif:Q05.rendre",
+          "dialogue": "pixel_adam_rendre"
+        },
+        {
+          "si": "objectif:Q05.memoire",
+          "dialogue": "pixel_adam_memoire"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_adam_jour"
+        }
+      ]
+    },
+    "narcisse": {
+      "nom": "Narcisse",
+      "modele": "narcisse",
+      "hauteur": 0.8,
+      "echelle": 1.45,
+      "dialogues": [
+        {
+          "si": "objectif:Q05.nid",
+          "dialogue": "narcisse_aveu"
+        },
+        {
+          "si": "",
+          "dialogue": "narcisse_avant"
+        }
+      ]
+    },
+    "maison_main": {
+      "nom": "la porte de la Maison d'Adam",
+      "modele": "",
+      "hauteur": 1.2,
+      "verbe": "toucher",
+      "objet": true,
+      "portee": 2.4,
+      "dialogues": [
+        {
+          "si": [
+            "objectif:Q05.memoire",
+            "heure:soir"
+          ],
+          "dialogue": "maison_souvenir"
+        },
+        {
+          "si": "objectif:Q05.memoire",
+          "dialogue": "maison_froide"
         }
       ]
     }
@@ -5634,6 +5909,1286 @@
           ]
         }
       }
+    },
+    "pixel_q06": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Alors, elle t'a montré ? Elle fait ça à tous ceux qui écoutent. Ça fait trois personnes depuis Louis XIV.",
+          "suite": "b",
+          "humeur": "gaie"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Elle m'a appris que je n'étais pas chez moi. Et c'est bien la première fois que cela me fait plaisir.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Tu te bonifies. Comme le fromage. Ta prochaine étape chante dans la cathédrale, mais son concert n'est pas encore prêt.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "pixel_adam_soir": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Voilà la bête. Tout en chêne, cinq siècles, et pas une ride. Que des fentes.",
+          "suite": "b",
+          "humeur": "malice"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Et votre bavard ? Ils ont tous les yeux fermés, là-haut.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Normal. Le jour, c'est du bois. Le soir, c'est du bois qui cause.",
+          "suite": "d",
+          "humeur": "gaie"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "J'attendrai donc le soir. Un roi sait attendre.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Pixel",
+          "texte": "Ou alors… je connais le type qui tient l'interrupteur.",
+          "suite": "f",
+          "humeur": "malice"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Qu'il fasse tomber le soir, et vite !",
+              "vers": "g"
+            },
+            {
+              "texte": "Non. J'attendrai, comme tout le monde.",
+              "vers": "h"
+            }
+          ]
+        },
+        "g": {
+          "qui": "Pixel",
+          "texte": "Regarde bien le ciel. Attention à la marche.",
+          "effets": [
+            "heure:soir",
+            "objectif:Q05.soir"
+          ],
+          "suite": "i",
+          "humeur": "malice",
+          "case": "CLIC !"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "Vous… vous avez éteint le soleil ?",
+          "suite": "j"
+        },
+        "j": {
+          "qui": "Pixel",
+          "texte": "Baissé. Éteint, c'est réservé aux jours fériés.",
+          "humeur": "gaie"
+        },
+        "h": {
+          "qui": "Pixel",
+          "texte": "Comme tu veux. Je reste là. Si tu changes d'avis, tu tapes dans tes mains. Enfin, tu me parles.",
+          "humeur": "las"
+        }
+      }
+    },
+    "pixel_adam_jour": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Il fait jour : là-haut, ils roupillent. Je rappelle le type de l'interrupteur ?",
+          "suite": "b",
+          "humeur": "malice"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Faites tomber le soir.",
+              "vers": "c"
+            },
+            {
+              "texte": "Laissons-les dormir encore un peu.",
+              "vers": "d"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Et un crépuscule, un ! Ne le renverse pas.",
+          "effets": [
+            "heure:soir"
+          ],
+          "humeur": "gaie",
+          "case": "CLIC !"
+        },
+        "d": {
+          "qui": "Pixel",
+          "texte": "Du bois qui dort, ça se respecte. Ça craque si on le réveille.",
+          "humeur": "las"
+        }
+      }
+    },
+    "pixel_adam_ecouter": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Le petit bonhomme du coin, côté rue Montault. Celui qui a l'air vexé. Oui, ils ont tous l'air vexé, mais lui, c'est un métier.",
+          "suite": "b",
+          "humeur": "gaie"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "J'y vais.",
+              "vers": ""
+            },
+            {
+              "texte": "Rendez-moi d'abord le grand jour.",
+              "vers": "c"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Lumière ! Mais alors ils se rendorment, là-haut. Tu me rediras.",
+          "effets": [
+            "heure:jour"
+          ],
+          "humeur": "malice",
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_adam_temoins": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Trois témoins : la flûte, la cornemuse et les amoureux. Tous sur la place, tous collés au mur. Cherche ce qui n'est pas en bois.",
+          "suite": "b",
+          "humeur": "gaie"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "J'y vais.",
+              "vers": ""
+            },
+            {
+              "texte": "Rendez-moi d'abord le grand jour.",
+              "vers": "c"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Lumière ! Mais alors ils se rendorment, là-haut. Tu me rediras.",
+          "effets": [
+            "heure:jour"
+          ],
+          "humeur": "malice",
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_adam_coupable": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Une plume, du maïs, une paillette. Moi, j'ai un alibi : je mangeais. Va dire ça au Tricouillard.",
+          "suite": "b",
+          "humeur": "las"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "J'y vais.",
+              "vers": ""
+            },
+            {
+              "texte": "Rendez-moi d'abord le grand jour.",
+              "vers": "c"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Lumière ! Mais alors ils se rendorment, là-haut. Tu me rediras.",
+          "effets": [
+            "heure:jour"
+          ],
+          "humeur": "malice",
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_adam_nid": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Au pied de l'arbre, sur la place. Un petit gros qui se prend pour un grand beau. J'ai honte pour les plumes.",
+          "suite": "b",
+          "humeur": "gaie"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "J'y vais.",
+              "vers": ""
+            },
+            {
+              "texte": "Rendez-moi d'abord le grand jour.",
+              "vers": "c"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Lumière ! Mais alors ils se rendorment, là-haut. Tu me rediras.",
+          "effets": [
+            "heure:jour"
+          ],
+          "humeur": "malice",
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_adam_rendre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Rapporte-lui son grelot, ou la vérité. L'un des deux fait ding.",
+          "suite": "b",
+          "humeur": "gaie"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "J'y vais.",
+              "vers": ""
+            },
+            {
+              "texte": "Rendez-moi d'abord le grand jour.",
+              "vers": "c"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Lumière ! Mais alors ils se rendorment, là-haut. Tu me rediras.",
+          "effets": [
+            "heure:jour"
+          ],
+          "humeur": "malice",
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_adam_memoire": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "La maison veut te montrer quelque chose. Pose ta main dessus. Essuie-la avant.",
+          "suite": "b",
+          "humeur": "gaie"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "J'y vais.",
+              "vers": ""
+            },
+            {
+              "texte": "Rendez-moi d'abord le grand jour.",
+              "vers": "c"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Lumière ! Mais alors ils se rendorment, là-haut. Tu me rediras.",
+          "effets": [
+            "heure:jour"
+          ],
+          "humeur": "malice",
+          "case": "CLIC !"
+        }
+      }
+    },
+    "trico_jour": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un petit homme de bois, accroupi, la culotte rapiécée et la langue bien pendue. Il dort, ou il fait très bien semblant."
+        }
+      }
+    },
+    "trico_dort": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Il dort. Le jour, ce n'est que du chêne. Pixel saura bien rappeler le soir."
+        }
+      }
+    },
+    "flutiau_jour": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un joueur de flûte. Ses joues sont gonflées depuis si longtemps que je n'ose pas lui dire de souffler."
+        }
+      }
+    },
+    "bourdon_jour": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Un joueur de cornemuse, en chêne. C'est la seule cornemuse que j'aie jamais trouvée reposante."
+        }
+      }
+    },
+    "couple_jour": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Une dame, un galant. Leurs mains se cherchent, et le bois s'arrête juste avant. Quelle cruauté, un ciseau."
+        }
+      }
+    },
+    "trico_rencontre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tricouillard",
+          "texte": "On me photographie le cul depuis cinq siècles et personne n'a encore payé de droits d'auteur !",
+          "suite": "b",
+          "humeur": "colere",
+          "case": "HÉ ! TOI !"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Une sculpture qui râle. Pas de doute : je suis en Anjou.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Tricouillard",
+          "texte": "Tricouillard. Maître râleur, logé au coin, sans ascenseur, trois grelots. C'est dans tous les guides.",
+          "suite": "d",
+          "humeur": "severe"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "J'en compte deux.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Tricouillard",
+          "texte": "AH ! VOUS VOYEZ ! On m'a volé le troisième ! Avec deux, je ne suis plus qu'un type ordinaire !",
+          "suite": "f",
+          "humeur": "colere",
+          "case": "AU VOLEUR !"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Racontez-moi la nuit du vol.",
+              "vers": "h"
+            },
+            {
+              "texte": "Deux, vous savez, c'est déjà très bien.",
+              "vers": "g"
+            }
+          ]
+        },
+        "g": {
+          "qui": "Tricouillard",
+          "texte": "Facile à dire, avec dix-sept tours ! Qu'on vous en vole une seule, et tout le royaume l'entendra.",
+          "suite": "g2",
+          "humeur": "severe"
+        },
+        "g2": {
+          "qui": "René",
+          "texte": "… Touché.",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Tricouillard",
+          "texte": "Je dormais debout, c'est mon métier. J'entends des ailes, un petit gloussement, et ding. Plus rien. Le vide.",
+          "suite": "i",
+          "humeur": "tristesse"
+        },
+        "i": {
+          "qui": "Tricouillard",
+          "texte": "Mais le voleur s'est cogné partout ! Il a laissé quelque chose chez la flûte, chez la cornemuse et chez les amoureux.",
+          "suite": "j",
+          "humeur": "malice"
+        },
+        "j": {
+          "qui": "Tricouillard",
+          "texte": "Allez les voir. Moi, je ne peux pas descendre : j'ai les pieds cloués.",
+          "suite": "k",
+          "humeur": "las"
+        },
+        "k": {
+          "qui": "René",
+          "texte": "Mon aïeul Saint Louis rendait la justice sous un chêne. Moi, je la rends à un chêne.",
+          "effets": [
+            "objectif:Q05.ecouter"
+          ]
+        }
+      }
+    },
+    "trico_temoins": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tricouillard",
+          "texte": "Trois témoins, Sire ! La flûte, la cornemuse, les amoureux. Trouvez ce qui n'est pas en bois. Et vite, je me sens nu.",
+          "humeur": "inquiet"
+        }
+      }
+    },
+    "trico_enquete": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tricouillard",
+          "texte": "Alors ? Vous avez fait parler le bois ?",
+          "suite": "b",
+          "humeur": "inquiet"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Une plume bleu-vert, des grains de maïs, une paillette.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Tricouillard",
+          "texte": "Un voleur à plumes, qui mange par terre et qui brille. Qui donc, Sire ? Qui ?",
+          "suite": "d",
+          "humeur": "curieux"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Pixel. Il mange de tout.",
+              "vers": "x1"
+            },
+            {
+              "texte": "Clovis Click. Il brille beaucoup.",
+              "vers": "x2"
+            },
+            {
+              "texte": "Madame Tampon. Elle garde tout.",
+              "vers": "x3"
+            },
+            {
+              "texte": "Un pigeon qui se prend pour un paon.",
+              "vers": "e"
+            }
+          ]
+        },
+        "x1": {
+          "qui": "Tricouillard",
+          "texte": "Pixel ? Il est gris de partout, même du caractère. La plume est bleue, Sire.",
+          "suite": "x1b",
+          "humeur": "las"
+        },
+        "x1b": {
+          "qui": "Pixel",
+          "texte": "Je t'entends, tu sais !",
+          "suite": "d",
+          "humeur": "colere"
+        },
+        "x2": {
+          "qui": "Tricouillard",
+          "texte": "Il brille, d'accord. Mais il ne mange pas par terre : il se fait livrer.",
+          "suite": "d",
+          "humeur": "malice"
+        },
+        "x3": {
+          "qui": "Tricouillard",
+          "texte": "Elle m'aurait laissé un reçu. En trois exemplaires. Et du maïs ? Jamais pendant le service.",
+          "suite": "d",
+          "humeur": "las"
+        },
+        "e": {
+          "qui": "Tricouillard",
+          "texte": "NARCISSE ! Le petit gros de la place ! Il fait la roue sous l'arbre depuis le printemps !",
+          "suite": "f",
+          "humeur": "colere",
+          "case": "NARCISSE !"
+        },
+        "f": {
+          "qui": "Tricouillard",
+          "texte": "Il a ouvert un musée au pied du tronc. Tout ce qui brille y entre. Rien n'en sort.",
+          "suite": "g",
+          "humeur": "severe"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "Un musée rempli de choses prises aux autres. Allons bon. Cela existe encore ?",
+          "effets": [
+            "objectif:Q05.coupable"
+          ]
+        }
+      }
+    },
+    "trico_nid": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tricouillard",
+          "texte": "Sous l'arbre de la place, Sire ! Son musée ! Prenez mon grelot, laissez le reste. Non, prenez tout. Non, mon grelot.",
+          "humeur": "inquiet"
+        }
+      }
+    },
+    "trico_rendre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tricouillard",
+          "texte": "Vous l'avez ? Dites-moi que vous l'avez !",
+          "suite": "b",
+          "humeur": "inquiet"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Le voici. Et me taire.",
+              "vers": "c"
+            },
+            {
+              "texte": "Dire la vérité : c'est du plastique.",
+              "vers": "v"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Tricouillard",
+          "texte": "DING ! Vous entendez ? Le prestige ! Je suis au complet !",
+          "effets": [
+            "maison:grelot"
+          ],
+          "suite": "c2",
+          "humeur": "joie",
+          "case": "DING !"
+        },
+        "c2": {
+          "qui": "Tricouillard",
+          "texte": "Il est plus léger qu'avant. C'est l'âge : on s'allège.",
+          "suite": "c3",
+          "humeur": "gaie"
+        },
+        "c3": {
+          "qui": "René",
+          "texte": "… Voilà. C'est l'âge.",
+          "suite": "fin"
+        },
+        "v": {
+          "qui": "René",
+          "texte": "C'est une réclame, mon ami. Clovis Click l'a collée au printemps. Vous n'en avez jamais eu que deux.",
+          "suite": "v2"
+        },
+        "v2": {
+          "qui": "Tricouillard",
+          "texte": "Deux ? Mais alors… mon nom ? Je m'appelle TRIcouillard !",
+          "suite": "v3",
+          "humeur": "tristesse"
+        },
+        "v3": {
+          "qui": "René",
+          "texte": "Et moi, roi de Jérusalem. Je n'y ai jamais mis les pieds. Un beau nom n'a pas besoin de preuves.",
+          "suite": "v4"
+        },
+        "v4": {
+          "qui": "Tricouillard",
+          "texte": "Roi de Jérusalem… et jamais ? Pas même un week-end ?",
+          "suite": "v5",
+          "humeur": "surprise"
+        },
+        "v5": {
+          "qui": "René",
+          "texte": "C'était loin, et c'était toujours pris.",
+          "suite": "v6"
+        },
+        "v6": {
+          "qui": "Tricouillard",
+          "texte": "Alors je suis Tricouillard par la grâce du mot. Rendez ce bidule au volatile. Il l'aimait, lui.",
+          "effets": [
+            "reputation:2",
+            "drapeau:grelot_vrai",
+            "retirer:grelot"
+          ],
+          "suite": "fin",
+          "humeur": "joie"
+        },
+        "fin": {
+          "qui": "Tricouillard",
+          "texte": "Vous m'avez rendu service, je vous rends un secret. La maison se souvient de tout. Elle ne parle pas : elle montre.",
+          "suite": "fin2",
+          "humeur": "malice"
+        },
+        "fin2": {
+          "qui": "Tricouillard",
+          "texte": "Posez la main sur la porte, côté place. Et si vous pleurez, dites que c'est la sciure.",
+          "effets": [
+            "objectif:Q05.rendre"
+          ],
+          "humeur": "gaie"
+        }
+      }
+    },
+    "trico_memoire": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tricouillard",
+          "texte": "La main sur la porte, Sire, côté place. Je ne regarde pas. Enfin si, mais discrètement.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "flutiau_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Flûtiau",
+          "texte": "Chut ! Voyez d'abord le petit vexé du coin. Moi, j'accorde mon silence.",
+          "humeur": "severe"
+        }
+      }
+    },
+    "flutiau_temoin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Flûtiau",
+          "texte": "Taisez-vous ! … Non, parlez. Je cherchais le silence, et le vôtre était faux.",
+          "suite": "b",
+          "humeur": "severe"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Je suis René, et j'enquête.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Flûtiau",
+          "texte": "Ré… né. Vous commencez juste, et vous finissez à côté.",
+          "suite": "d",
+          "humeur": "las"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Qu'avez-vous entendu, la nuit du vol ?",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Flûtiau",
+          "texte": "Un battement d'ailes. Une fausse note. Et depuis, mon sol fait coin-coin. Un artiste, monsieur, qui fait coin-coin !",
+          "suite": "f",
+          "humeur": "tristesse"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Regarder ses souliers pointus.",
+              "vers": "x1"
+            },
+            {
+              "texte": "Regarder dans sa flûte.",
+              "vers": "g"
+            },
+            {
+              "texte": "Regarder ses joues gonflées.",
+              "vers": "x2"
+            }
+          ]
+        },
+        "x1": {
+          "qui": "Flûtiau",
+          "texte": "Mes souliers ? C'est la mode, monsieur. On marchait peu, on pointait beaucoup.",
+          "suite": "f",
+          "humeur": "severe"
+        },
+        "x2": {
+          "qui": "Flûtiau",
+          "texte": "Mes joues ? Cinq siècles sans reprendre mon souffle. Essayez, pour voir.",
+          "suite": "f",
+          "humeur": "las"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "Une plume, coincée dans le tuyau. Bleue, un peu verte, et très contente d'elle.",
+          "effets": [
+            "maison:indice.adam_flute"
+          ],
+          "suite": "h",
+          "case": "PLOP !"
+        },
+        "h": {
+          "qui": "Flûtiau",
+          "texte": "Mon sol ! Mon sol est revenu ! Oh, qu'il a maigri !",
+          "effets": [
+            "objet:plume_paon",
+            "objectif:Q05.temoins.adam_flute"
+          ],
+          "humeur": "joie"
+        }
+      }
+    },
+    "bourdon_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Bourdon",
+          "texte": "Mmmmh… Le petit du coin d'abord. Il souffre plus fort que moi.",
+          "humeur": "las"
+        }
+      }
+    },
+    "bourdon_temoin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Bourdon",
+          "texte": "Mmmmmmmmh… Pardon. C'est ma note. Je n'en ai qu'une, mais je la tiens.",
+          "suite": "b",
+          "humeur": "las"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Elle est tenace. Avez-vous vu le voleur ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Bourdon",
+          "texte": "Vu, non : je souffle les yeux fermés. Mais je l'ai senti. Toc, toc, toc, sur mon sac.",
+          "suite": "d",
+          "humeur": "inquiet"
+        },
+        "d": {
+          "qui": "Bourdon",
+          "texte": "J'ai cru à un admirateur. Ça m'a fait un bien fou.",
+          "suite": "e",
+          "humeur": "tristesse"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Regarder le trou de sa manche.",
+              "vers": "x1"
+            },
+            {
+              "texte": "Regarder son tuyau de travers.",
+              "vers": "x2"
+            },
+            {
+              "texte": "Regarder sur le sac.",
+              "vers": "f"
+            }
+          ]
+        },
+        "x1": {
+          "qui": "Bourdon",
+          "texte": "Le trou ? Un ver. Très poli. Il a frappé avant d'entrer.",
+          "suite": "e",
+          "humeur": "gaie"
+        },
+        "x2": {
+          "qui": "Bourdon",
+          "texte": "De travers ? C'est le style, monsieur. Droit, ça ferait trompette.",
+          "suite": "e",
+          "humeur": "severe"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "Des grains de maïs. Quelqu'un a pique-niqué sur votre cornemuse.",
+          "effets": [
+            "maison:indice.adam_cornemuse"
+          ],
+          "suite": "g",
+          "case": "TOC TOC"
+        },
+        "g": {
+          "qui": "Bourdon",
+          "texte": "Un pique-nique ? Pendant mon solo ?",
+          "suite": "h",
+          "humeur": "colere"
+        },
+        "h": {
+          "qui": "René",
+          "texte": "Consolez-vous : il est resté jusqu'au dessert.",
+          "effets": [
+            "objet:grains_mais",
+            "objectif:Q05.temoins.adam_cornemuse"
+          ]
+        }
+      }
+    },
+    "couple_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Aubépine",
+          "texte": "Bonsoir, Sire. Passez d'abord au coin. Nous, on ne bouge pas. C'est même tout le problème.",
+          "humeur": "las"
+        }
+      }
+    },
+    "couple_temoin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Copeau",
+          "texte": "Bonsoir, Sire. Pardon de ne pas nous lever. On est au milieu de quelque chose.",
+          "suite": "b",
+          "humeur": "inquiet"
+        },
+        "b": {
+          "qui": "Aubépine",
+          "texte": "On allait se donner la main. Depuis cinq cents ans.",
+          "suite": "c",
+          "humeur": "las"
+        },
+        "c": {
+          "qui": "Copeau",
+          "texte": "Le sculpteur est parti déjeuner. Il manque deux centimètres.",
+          "suite": "d",
+          "humeur": "tristesse"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "J'ai signé des traités de paix moins longs que ce déjeuner. Et la nuit du vol ?",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Aubépine",
+          "texte": "Un grand seigneur est passé. Tout petit. Il m'a marché sur la robe sans s'excuser.",
+          "suite": "f",
+          "humeur": "severe"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Regarder l'ourlet de la robe.",
+              "vers": "g"
+            },
+            {
+              "texte": "Regarder le grand chapeau de la dame.",
+              "vers": "x1"
+            },
+            {
+              "texte": "Regarder les bas du galant.",
+              "vers": "x2"
+            }
+          ]
+        },
+        "x1": {
+          "qui": "Aubépine",
+          "texte": "Mon hennin ? Il est droit, Sire. C'est la rue qui penche.",
+          "suite": "f",
+          "humeur": "severe"
+        },
+        "x2": {
+          "qui": "Copeau",
+          "texte": "Mes bas ? Je n'en ai qu'une paire. En chêne. Ça ne file pas, ça se fend.",
+          "suite": "f",
+          "humeur": "inquiet"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "Une paillette bleue, accrochée dans l'ourlet. Mon voleur s'habille le soir.",
+          "effets": [
+            "maison:indice.adam_belle",
+            "objet:paillette"
+          ],
+          "suite": "h",
+          "case": "CLING !"
+        },
+        "h": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Pousser le galant de deux centimètres.",
+              "vers": "i"
+            },
+            {
+              "texte": "Les laisser tels que l'histoire les a faits.",
+              "vers": "k"
+            }
+          ]
+        },
+        "i": {
+          "qui": "Copeau",
+          "texte": "Oh.",
+          "effets": [
+            "maison:mains"
+          ],
+          "suite": "i2",
+          "humeur": "surprise"
+        },
+        "i2": {
+          "qui": "Aubépine",
+          "texte": "Oh. Tu as les mains froides.",
+          "suite": "i3",
+          "humeur": "tendresse"
+        },
+        "i3": {
+          "qui": "Copeau",
+          "texte": "C'est du chêne.",
+          "suite": "i4",
+          "humeur": "tendresse"
+        },
+        "i4": {
+          "qui": "Aubépine",
+          "texte": "Alors ne bouge plus. Pendant cinq cents ans, au moins.",
+          "effets": [
+            "reputation:2",
+            "objectif:Q05.temoins.adam_couple"
+          ],
+          "humeur": "joie"
+        },
+        "k": {
+          "qui": "Aubépine",
+          "texte": "Vous avez raison. Il faut garder des projets.",
+          "effets": [
+            "objectif:Q05.temoins.adam_couple"
+          ],
+          "humeur": "gaie"
+        }
+      }
+    },
+    "narcisse_avant": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Narcisse",
+          "texte": "On n'approche pas. On n'applaudit pas non plus, ça me décoiffe.",
+          "suite": "b",
+          "humeur": "severe"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Vous gardez quelque chose, sous cet arbre ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Narcisse",
+          "texte": "Mon éclat. Circulez.",
+          "humeur": "severe"
+        }
+      }
+    },
+    "narcisse_aveu": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Narcisse",
+          "texte": "Reculez, petit monsieur. On admire de loin. C'est une œuvre, et l'œuvre, c'est moi.",
+          "suite": "b",
+          "humeur": "severe"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Vous êtes un pigeon.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Narcisse",
+          "texte": "Paon ! Paon de ville ! J'ai fait des études !",
+          "suite": "d",
+          "humeur": "colere",
+          "case": "PAON !"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "« Musée privé. Entrée interdite, sortie payante. » Et que vois-je, sur ce velours ? Un grelot.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Narcisse",
+          "texte": "Je ne vole pas. Je recueille de belles choses malheureuses. Nuance.",
+          "suite": "f",
+          "humeur": "inquiet"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Flatter : à côté de vous, ce grelot fait pauvre.",
+              "vers": "g1"
+            },
+            {
+              "texte": "Marchander : contre un autographe royal.",
+              "vers": "g2"
+            },
+            {
+              "texte": "Être sincère : vous êtes un très beau pigeon.",
+              "vers": "g3"
+            }
+          ]
+        },
+        "g1": {
+          "qui": "Narcisse",
+          "texte": "C'est vrai qu'il me fait de l'ombre. Prenez-le. Il jure avec mon plumage.",
+          "suite": "h",
+          "humeur": "gaie"
+        },
+        "g2": {
+          "qui": "Narcisse",
+          "texte": "Un autographe ? Bon. Mais vous mettez « à mon maître ».",
+          "suite": "g2b",
+          "humeur": "malice"
+        },
+        "g2b": {
+          "qui": "René",
+          "texte": "« À un confrère ». C'est mon dernier mot.",
+          "suite": "g2c"
+        },
+        "g2c": {
+          "qui": "Narcisse",
+          "texte": "Un confrère ! Il l'a écrit ! Prenez le grelot, prenez la vitrine !",
+          "suite": "h",
+          "humeur": "joie"
+        },
+        "g3": {
+          "qui": "Narcisse",
+          "texte": "Un beau pigeon ? On ne me l'avait jamais dit. D'habitude, on me dit pchhht.",
+          "suite": "g3b",
+          "humeur": "tristesse"
+        },
+        "g3b": {
+          "qui": "Narcisse",
+          "texte": "Tenez. Votre grelot. J'ai quelque chose dans l'œil. Un diamant, sûrement.",
+          "effets": [
+            "reputation:1"
+          ],
+          "suite": "h",
+          "humeur": "tendresse"
+        },
+        "h": {
+          "qui": "René",
+          "texte": "Il est bien léger, ce grelot. Et là, derrière… « Réalité Premium » ?",
+          "effets": [
+            "maison:pris",
+            "objet:grelot"
+          ],
+          "suite": "i"
+        },
+        "i": {
+          "qui": "Narcisse",
+          "texte": "Ah, ça ! Un homme à lunettes en a collé partout, au printemps. De la réclame. Moi, je l'aimais quand même.",
+          "suite": "j",
+          "humeur": "las"
+        },
+        "j": {
+          "qui": "René",
+          "texte": "Clovis ! Il a vendu un troisième grelot à ce pauvre bonhomme !",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Rendez aussi l'anneau et le bouton.",
+              "vers": "l"
+            },
+            {
+              "texte": "Gardez le reste. Et votre roue.",
+              "vers": "m"
+            }
+          ]
+        },
+        "l": {
+          "qui": "Narcisse",
+          "texte": "L'anneau est à une mariée. Le bouton est à la mairie. La mariée a pleuré. La mairie n'a rien remarqué.",
+          "suite": "l2",
+          "humeur": "inquiet"
+        },
+        "l2": {
+          "qui": "Narcisse",
+          "texte": "Je rends tout. Mais je garde la petite cuillère : elle me ressemble.",
+          "effets": [
+            "maison:rendu",
+            "reputation:1",
+            "objectif:Q05.nid"
+          ],
+          "humeur": "las"
+        },
+        "m": {
+          "qui": "Narcisse",
+          "texte": "Vous avez l'œil, petit monsieur. Pour un homme sans plumes.",
+          "effets": [
+            "objectif:Q05.nid"
+          ],
+          "humeur": "gaie"
+        }
+      }
+    },
+    "maison_souvenir": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "(Le bois est tiède. Dedans, quelque chose bat, très lentement.)",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "La Maison",
+          "texte": "Enfin une main qui ne tient pas un téléphone.",
+          "suite": "c",
+          "humeur": "gaie"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "Pardonnez-moi, madame. On ne m'avait pas dit que vous étiez si vieille.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "La Maison",
+          "texte": "Vieille ? J'ai quatre-vingt-deux ans de moins que vous, Sire.",
+          "suite": "e",
+          "humeur": "malice"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "… Ah.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "La Maison",
+          "texte": "Fermez les yeux. Je vais vous montrer le jour où je suis née.",
+          "effets": [
+            "maison:souvenir"
+          ],
+          "humeur": "tendresse"
+        }
+      }
+    },
+    "maison_fin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Onze ans. J'étais mort depuis onze ans quand on a coupé vos chênes.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "La Maison",
+          "texte": "Oui.",
+          "suite": "c",
+          "humeur": "tendresse"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "Et tout cela s'est fait sans moi. Les poutres, les pommes, les pigeons. Sans même me demander.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "La Maison",
+          "texte": "Cela vous vexe ?",
+          "suite": "e",
+          "humeur": "malice"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "Énormément. Et puis… cela me repose. Ce monde n'est donc pas à moi.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "La Maison",
+          "texte": "Non. Mais vous y êtes invité.",
+          "suite": "g",
+          "humeur": "tendresse"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "Invité ? Dans ma propre ville ? … J'aurais dû apporter un dessert.",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "La Maison",
+          "texte": "Gardez ceci. Pour ne pas oublier que tout le monde oublie, et qu'on se souvient quand même.",
+          "effets": [
+            "objet:sceau_memoire"
+          ],
+          "suite": "i",
+          "humeur": "joie"
+        },
+        "i": {
+          "qui": "La Maison",
+          "texte": "Il manque un fil à la grande tapisserie. Une sixième trame. La nuit, il chante dans l'orgue de la cathédrale.",
+          "effets": [
+            "maison:fil",
+            "objectif:Q05.memoire"
+          ],
+          "humeur": "severe"
+        }
+      }
+    },
+    "maison_froide": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "Le bois est froid. Une maison aussi a ses heures. Il faudra revenir le soir."
+        }
+      }
     }
   },
   "objets": {
@@ -5648,7 +7203,12 @@
     "invitation_theatre": "une invitation pour le Grand Théâtre",
     "tastevin": "un tastevin d'argent : insigne de la Confrérie du Goulot sec. On peut y boire de l'eau, mais personne n'a essayé.",
     "semelles": "des semelles de corde, tressées par Séraphin en riant : un peu de travers, mais on grimpe un quart plus vite avec",
-    "sceau_parole": "le sceau de PAROLE"
+    "sceau_parole": "le sceau de PAROLE",
+    "plume_paon": "une plume bleu-vert, très contente d'elle",
+    "grains_mais": "trois grains de maïs, restes d'un pique-nique sur une cornemuse",
+    "paillette": "une paillette bleue, trouvée dans l'ourlet d'une dame de chêne",
+    "grelot": "un grelot doré, léger, léger… Au dos : « © Réalité Premium »",
+    "sceau_memoire": "le sceau de MÉMOIRE"
   },
   "sceaux": [
     "sceau_identite",
@@ -6261,6 +7821,11 @@
           "Passant : « C'est vous, la lumière dans la maison aux planches ? Ma fille croit que c'est un fantôme. »\nRené : « Rassurez-la, monsieur. C'est seulement un roi. »",
           "Passante : « Mon vieux canapé ! C'est vous qui l'avez pris ? Il est bien, chez vous ? »\nRené : « Il a déjà ses habitudes, madame. Il prend toute la place. »",
           "Passant : « Alors, on squatte, Majesté ? »\nRené : « On restaure la monarchie, monsieur. On commence par le salon. »"
+        ],
+        "grelot": [
+          "Passant : « C'est vous qui parlez aux sculptures, le soir ? Elles répondent ? »\nRené : « Elles commencent, monsieur. Je n'en place pas une. »",
+          "Passante : « Le bonhomme de bois a retrouvé son compte, paraît-il. Toute la rue est soulagée. Surtout le trottoir d'en face. »",
+          "Passant : « Vous avez fait une enquête pour un grelot ? Moi, on ne m'a jamais rendu mon vélo. »\nRené : « Aviez-vous interrogé le mur, monsieur ? »"
         ]
       }
     },
@@ -6414,5 +7979,319 @@
     "taxi": {
       "nom": "le taxi"
     }
+  },
+  "bavardages": {
+    "tricouillard": [
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "Ma date de naissance ? En 2001, on a compté mes cernes. À mon âge, on a des cernes. Résultat : des chênes coupés en 1491.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "En 1526, la patronne de cette maison s'appelait Renée. Avec un E.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Une personne de goût."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "En 1714, un monsieur Adam habitait ici. La maison s'appelait déjà la maison d'Adam. Par hasard ! Il a dû l'entendre toute sa vie.",
+            "joie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "Il y avait un chien de bois, par là. En 1840, la propriétaire l'a donné au musée. Il ne mordait que les invités.",
+            "tristesse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "Avant, on était peints, sur la façade. J'avais les joues roses. Maintenant, j'ai le teint naturel : brun, tendance vermoulu.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "Il y a un vieux puits, sous la maison. Quand je lui raconte une bonne blague, il fait glou.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "Un touriste m'a demandé où étaient les toilettes. À MOI. Je suis accroupi, monsieur, je ne suis pas de service !",
+            "colere"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "La pluie, le gel, les pigeons. De tous, c'est le pigeon qui vise le mieux.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Tricouillard",
+            "On m'a mis dans un guide, page douze, entre une crêperie et un parking. J'ai connu des rois moins bien placés.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Moi, je suis page neuf."
+          ]
+        ]
+      }
+    ],
+    "adam_flute": [
+      {
+        "lignes": [
+          [
+            "Flûtiau",
+            "Mon sol va beaucoup mieux. C'est le plafond qui m'inquiète.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Flûtiau",
+            "Un enfant m'a demandé « Au clair de la lune ». J'ai fait semblant d'être en bois.",
+            "severe"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Flûtiau",
+            "Le tram sonne en si bémol. Tous les jours, à l'heure. C'est mon seul collègue.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Flûtiau",
+            "Je joue le même air depuis 1491. Personne ne m'a encore demandé d'arrêter. J'appelle cela un succès.",
+            "malice"
+          ]
+        ]
+      }
+    ],
+    "adam_cornemuse": [
+      {
+        "lignes": [
+          [
+            "Bourdon",
+            "Mmmmmmh… Vous l'avez reconnue ? C'est ma note. La même qu'hier.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Bourdon",
+            "On m'applaudit toujours quand je m'arrête. C'est bon signe, non ?",
+            "inquiet"
+          ],
+          [
+            "René",
+            "C'est… un signe."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Bourdon",
+            "Une petite fille a dit : maman, le monsieur se bat avec un poulpe. J'ai perdu trois centimètres de moustache.",
+            "tristesse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Bourdon",
+            "J'ai rêvé que j'avais deux notes. Je me suis réveillé en sève.",
+            "surprise"
+          ]
+        ]
+      }
+    ],
+    "adam_couple": [
+      {
+        "si": "drapeau:mains_jointes",
+        "lignes": [
+          [
+            "Aubépine",
+            "Il a bougé le petit doigt, tout à l'heure.",
+            "tendresse"
+          ],
+          [
+            "Copeau",
+            "C'était le vent."
+          ],
+          [
+            "Aubépine",
+            "Alors merci au vent.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Aubépine",
+            "Tu m'aimes encore ?",
+            "curieux"
+          ],
+          [
+            "Copeau",
+            "Je suis cloué.",
+            "inquiet"
+          ],
+          [
+            "Aubépine",
+            "Ce n'est pas une réponse.",
+            "severe"
+          ],
+          [
+            "Copeau",
+            "C'est la plus belle que j'aie.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Copeau",
+            "Au-dessus, on a un dragon et un buveur. On n'ose pas monter se plaindre du bruit.",
+            "inquiet"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Aubépine",
+            "Une dame nous a pris en photo. Elle a dit : ils sont mignons, ils n'ont pas de téléphone.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "si": "pas_drapeau:mains_jointes",
+        "lignes": [
+          [
+            "Copeau",
+            "Plus que deux centimètres, Aubépine.",
+            "gaie"
+          ],
+          [
+            "Aubépine",
+            "Ne me presse pas.",
+            "las"
+          ]
+        ]
+      }
+    ],
+    "narcisse": [
+      {
+        "lignes": [
+          [
+            "Narcisse",
+            "Le musée a changé. Tout est faux, donc tout est à moi. Il paraît que c'est de l'art contemporain.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Narcisse",
+            "J'ai reçu ma première critique : « roucoulant ». Je l'ai encadrée.",
+            "joie"
+          ]
+        ]
+      },
+      {
+        "si": "drapeau:grelot_vrai",
+        "lignes": [
+          [
+            "Narcisse",
+            "Le petit bonhomme du coin m'a offert son grelot. OFFERT. Je ne sais plus où me mettre. D'habitude, je me mets devant.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Narcisse",
+            "J'ai trouvé une capsule. J'ai cherché à qui elle était. J'ai demandé deux fois. C'est épuisant, l'honnêteté.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Narcisse",
+            "On m'a encore traité de pigeon. J'ai répondu : un beau.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "si": "drapeau:narcisse_rendu",
+        "lignes": [
+          [
+            "Narcisse",
+            "La mariée a retrouvé son anneau. Elle m'a embrassé sur le bec. Je ne me suis pas lavé depuis.",
+            "tendresse"
+          ]
+        ]
+      }
+    ],
+    "plus_rien": [
+      "{nom} n'ajoute rien. Le bois aussi a besoin de se taire.",
+      "{nom} vous salue d'un petit craquement.",
+      "{nom} regarde passer les gens. Ils le lui rendent bien."
+    ]
   }
 }

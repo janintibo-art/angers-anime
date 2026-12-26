@@ -32,6 +32,7 @@ const SURNOMS := [
 	["a_pied", 4000, "le Pèlerin", "marche pour de bon, et le fait savoir"],
 	["chevaux", 2, "le Cavalier", "emprunte les chevaux du Génie, et les rend quand il y pense"],
 	["monuments", 6, "le Touriste", "a visité sa propre ville, et trouvé qu'on l'avait bien tenue"],
+	["souvenirs", 10, "le Mémorable", "se souvient de tout, sauf de l'endroit où il a posé ses gants"],
 	["dettes", 0.34, "le Quitte", "a effacé cinq siècles d'ardoise, à l'éponge"],
 	["riche", 1, "le Riche", "a retrouvé le chemin du trésor"],
 	["fauche", 1, "sans Terre", "et sans monnaie"],
@@ -39,6 +40,8 @@ const SURNOMS := [
 
 ## Combien de monuments se visitent : autant que de portes dans visites.gd (l'essai des monuments le vérifie).
 const MONUMENTS := 20
+## Combien de souvenirs le roi peut retrouver, sans le dernier (donnees/souvenirs.json ; l'essai des souvenirs le vérifie).
+const SOUVENIRS := 24
 
 static var compte := {}
 
@@ -102,6 +105,8 @@ static func pages(etat: Dictionary) -> Array:
 		ville.append(["couronne", "Chevaux pris au Génie", str(n.call("chevaux")), "« réquisitionnés », rectifie-t-il"])
 	if n.call("monuments") > 0:
 		ville.append(["cathedrale", "Monuments visités", "%d sur %d" % [n.call("monuments"), MONUMENTS], "il a tout reconnu, sauf les cartels"])
+	if n.call("souvenirs") > 0:
+		ville.append(["souvenir", "Souvenirs retrouvés", "%d sur %d" % [n.call("souvenirs"), SOUVENIRS], "vérifiés un par un, au grand regret du roi"])
 	if n.call("a_cheval") >= 100:
 		ville.append(["fleche", "Chevauchées", distance(float(tout["a_cheval"])), "sur un cheval qui n'était pas le sien"])
 	return ville + [

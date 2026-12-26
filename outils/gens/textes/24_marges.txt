@@ -179,6 +179,7 @@ f grimpe Vous montez sur les toits. Brigitte vous a croisé là-haut. Elle dit q
 f chute Vous êtes tombé d'un toit. Vous n'êtes pas retombé sur vos pattes. Les chats en ont parlé toute la nuit. Ils sont désolés pour vous. Sincèrement.
 f cadeau Vous faites des cadeaux. Les chats aussi. Ce matin, j'avais une souris sur le paillasson. Avec un ruban. Le ruban, c'était Brigitte.
 f squat Vous avez rouvert une maison. Caramel y est passé. Il dit qu'il y a un bon rebord, côté sud. Il reviendra. Vous n'avez pas votre mot à dire.
+f grelot Le voleur de grelot, c'était un pigeon. Caramel l'avait à l'œil depuis lundi. Il voulait ouvrir une enquête. Enfin, ouvrir la bouche.
 g+ Pour moi ? Oh. Les chats sont tous venus voir. Regardez. Quarante. Ils approuvent. Monsieur le Préfet a levé la queue. C'est une signature.
 g= Merci. Je le pose sur le rebord. Brigitte va s'asseoir dessus. C'est sa façon de l'accepter.
 g- Trottoir l'a reniflé, et il est parti. Trottoir ne part jamais. C'est vous dire.

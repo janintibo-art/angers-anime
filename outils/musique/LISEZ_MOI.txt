@@ -12,7 +12,7 @@ Qui fait quoi
   outils/musique/solfege.py    lit une partition écrite en lettres (« d'2 e4 f | b,4. a8 a2 »)
   outils/musique/lutherie.py   les instruments, vrais ou calculés : luth, harpe, psaltérion, flûtes, vielle, orgue, tambours…
   outils/musique/studio.py     joue, mélange, met l'écho du lieu, égalise la force, écrit le .ogg
-  outils/musique/airs.py       les vingt-cinq airs et les petites phrases (réussite, trouvaille, quête, raté)
+  outils/musique/airs.py       les vingt-six airs et les petites phrases (réussite, trouvaille, quête, raté)
   outils/sons/vrais_sons.py        les vrais bruits : quel enregistrement, de quelle seconde à quelle seconde, pour quoi
   outils/sons/sons_de_la_ville.py  les bruits calculés, quand aucun enregistrement libre ne convient
   outils/sons/credits.py           écrit dans sons/CREDITS.txt les auteurs des vrais bruits

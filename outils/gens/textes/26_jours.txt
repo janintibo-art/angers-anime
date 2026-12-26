@@ -109,6 +109,7 @@ f impot Vous levez l'impôt. Dans la rue. À la main. C'est la taille. Vous refa
 f sommet Vous êtes monté en haut d'une tour. Vous avez reconnu la ville ? Qu'est-ce qui reste ? Dites-moi ce qui reste. S'il vous plaît.
 f deguisement Vous vous déguisez. Vous. En homme d'aujourd'hui. C'est le monde à l'envers, et le meilleur sujet de dissertation que j'aie jamais eu.
 f prison On vous a enfermé. Encore. Des années à Dijon, autrefois, et une nuit au poste d'Angers. Vous avez une constance, sire, il faut le reconnaître.
+f conteur Vous racontez vos souvenirs, avec les dates, et vous dites quand c'est une légende. Voulez-vous ma classe de cinquième ? Je vous la prête.
 g+ Pour moi ? De votre main ? Je le range avec mes documents. Dans une pochette. Sans étiquette. Personne ne comprendrait l'étiquette.
 g= Merci. Je le mets dans mon cartable. Entre les copies. Ça les relèvera.
 g- Non, merci. C'est un anachronisme. J'en corrige assez toute la journée.
@@ -175,6 +176,8 @@ f chute Vous êtes tombé d'un toit. Fallait pas y monter. Je l'aurais dit avant
 f theatre Vous avez joué au théâtre. Je n'y suis pas allé. C'était bien ? Non, ne dites rien. Je sais comment c'était. J'ai un avis.
 f aumone Vous faites la manche. Un roi. Ah, il est beau, le pays. Je l'avais dit. Tenez, voilà une pièce. Ne le dites à personne, j'ai une réputation.
 f ecorcheurs Vous avez chassé les voyous. Enfin quelqu'un ! Depuis le temps que je le dis ! Moi, j'y serais allé. J'avais mal au genou. Mais j'y serais allé.
+f grelot Le voleur du grelot, c'était un pigeon. Je l'avais dit. J'avais dit : « C'est la mairie, ou c'est un pigeon. » J'avais raison à moitié.
+f conteur Vous racontez l'histoire de la ville. Je la connaissais. Je la disais autrement, voilà tout. La vôtre a des dates. Bon. Je vous l'accorde.
 g+ Pour moi ? Ah ben ça. Ça, je ne l'avais pas dit. Je ne l'avais pas vu venir. Merci. Ça me fait quelque chose, de ne pas l'avoir vu venir.
 g= Merci. Je savais que vous m'apporteriez quelque chose. Pas ça. Mais quelque chose.
 g- Ça ? Non. Je l'avais dit, que je n'en voulais pas. Je le dis maintenant, mais c'est pareil.
@@ -241,6 +244,7 @@ f chute Vous êtes tombé d'un toit. Vous avez abîmé quelque chose ? Je parle 
 f squat Vous avez rouvert une vieille maison. Montrez-moi les murs. S'ils sonnent creux, je vous arrange ça. Le dimanche. Je ne dirai rien à personne.
 f ecorcheurs Vous avez fait fuir les voyous. Ils taguent mes murs frais, ceux-là. Un enduit de trois jours ! Merci, sire. Au nom de la chaux.
 f theatre Vous avez joué au Grand Théâtre. Belle façade. Mais c'est du tuffeau, ça boit l'eau. Faudrait leur dire. Vous leur direz ?
+f grelot Vous avez posé la main sur la Maison d'Adam. Alors, le bois ? Il est tiède, hein ? Moi, c'est la pierre. Mais ce bois-là, je le salue aussi.
 g+ Pour moi ? Oh. Je sais faire un mur, pas une phrase. Merci, sire. Je le pose sur l'appui de fenêtre, chez moi. Côté soleil.
 g= Merci. Je le mets dans la caisse à outils. À côté du fil à plomb. C'est ce que j'ai de plus droit.
 g- Non, merci. Ça ne tient pas debout, ce truc. Et moi, ce qui ne tient pas debout, ça me rend malade.
@@ -377,6 +381,8 @@ f coup Tu t'es battu. Montre tes mains. Hm. La prochaine fois, tu viens me voir 
 f chute Tu es tombé d'un toit. Comme le petit de sa planche. Vous êtes tous les mêmes. Il te faudrait des genouillères. Je prends tes mesures.
 f cadeau Il paraît que tu fais des cadeaux à tout le monde. C'est bien. Mais garde-toi quelque chose. Les gentils finissent toujours avec le trognon.
 f vol Tu as pris quelque chose dans un magasin. Sans payer. Regarde-moi. Non, regarde-moi. Voilà. Tu sais ce qu'il te reste à faire.
+f grelot Tu as rendu son grelot au petit monsieur en bois. C'est bien. Et le pigeon ? Tu ne l'as pas grondé trop fort, au moins ?
+f conteur Tu racontes ta vie aux gens. Les bons jours, et les autres. Ça fait du bien, hein ? Tu te couvres, au moins ? Les souvenirs, ça donne froid.
 g+ Pour moi ? Oh, mon grand. Il ne fallait pas. Si, il fallait. Ça fait plaisir. Viens là. Baisse-toi. Voilà. Un bisou sur la ferraille.
 g= Merci, mon grand. Je le mets dans le caddie. Dessus. Pas dessous. Dessous, c'est… c'est les poireaux.
 g- Qu'est-ce que tu veux que je fasse de ça, à mon âge ? Reprends-le. Donne-le à quelqu'un qui a encore toutes ses dents.

@@ -210,6 +210,8 @@ f papiers Des papiers neufs ! Malheureux, vous venez de perdre six cents ans de 
 f guignolet On me parle d'un guignolet sans étiquette. Une bouteille sans étiquette, ça me fait froid dans le dos.
 f soiree On vous reçoit dans les bonnes maisons, à présent. La prochaine fois, retournez votre assiette. S'il y a une marque dessous, toussez deux fois.
 f squat Vous meublez votre maison dans la rue, sans passer me voir ! La rue est une concurrente déloyale. Elle ne ferme jamais.
+f grelot Un grelot de la Maison d'Adam ! Dans vos mains ! Et vous l'avez rendu ? Comme ça ? Sans une facture ? Tenez-moi le bras.
+f conteur Vous racontez d'où vous venez, avec les dates. La provenance, sire ! La provenance, c'est la moitié du prix. Continuez, je prends des notes.
 g+ Oh, la belle pièce ! Attendez, je pose une étiquette. « Pas à vendre. » C'est la première que j'écris.
 g= Merci. Je le mets en vitrine, avec « époque inconnue ». Les gens adorent quand on ne sait pas.
 g- C'est… du jour même ? Reprenez-le, et rapportez-le-moi dans quarante ans.

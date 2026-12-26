@@ -19,10 +19,19 @@
     "Q04.applaudissements": "Des applaudissements sans mains ? Louche. Cherche dans la salle un fauteuil qui a trop d'enthousiasme.",
     "Q04.demasquer": "Clovis est tout au fond, à la régie. Il a un bouton pour les bravos. Il lui manque celui des excuses.",
     "Q04.salut": "Va saluer avec Monsieur Rideau. Penche-toi bien, mais tiens ta couronne.",
-    "Q05": "La suite se brode encore. En attendant : mange, grimpe, et va voir du pays."
+    "Q05.adam": "La Maison d'Adam, place Sainte-Croix : tout en bois, tout en losanges, impossible à rater. Sauf si tu regardes tes pieds.",
+    "Q05.soir": "Le jour, les sculptures dorment. Je suis perché devant la maison : viens, je connais quelqu'un qui connaît le soleil.",
+    "Q05.ecouter": "Le bonhomme du coin, côté rue Montault. Il va crier. C'est sa façon de dire bonjour.",
+    "Q05.temoins": "La flûte, la cornemuse, les amoureux : trois témoins cloués au mur. Au moins, ils ne quitteront pas la ville.",
+    "Q05.coupable": "Une plume, du maïs, une paillette. Va dire au Tricouillard qui a fait le coup. Et réfléchis avant de me regarder.",
+    "Q05.nid": "Le voleur a ouvert un musée au pied de l'arbre, sur la place. Entrée interdite : tu connais la musique.",
+    "Q05.rendre": "Le Tricouillard attend son grelot. Ou la vérité. À toi de voir ce qui fait le moins mal.",
+    "Q05.memoire": "Pose la main sur la porte de la vieille maison. De nuit, sinon elle fait semblant de dormir.",
+    "Q06": "L'orgue de la cathédrale s'échauffe encore. En attendant : tes souvenirs traînent dans toute la ville. Ramasse-les, on marche dessus."
   },
   "recueils": {
     "sceaux": "Il te faut cinq sceaux pour rentrer chez toi. S'il en manque un, tu restes ici, et tu paies un loyer.",
+    "souvenirs": "Une aiguille d'or qui flotte au bord d'une rue : c'est un souvenir du roi. Va voir, il raconte. Et regarde le tampon : c'est vrai, c'est une légende, ou on en discute.",
     "domaine": "Dix coins du domaine à revoir, au sud, jusqu'à Mûrs-Érigné. À pied, prévois un goûter. Et le goûter d'après.",
     "couchant": "Huit coins à voir, du côté où le soleil se couche : un lac, un rocher, un pont sans train. N'emporte pas de pain pour les canards, c'est mauvais pour eux. Donne-le-moi.",
     "sommets": "Dix sommets à gravir à la force des bras. Moi, j'y vais en battant des ailes, mais chacun son style.",

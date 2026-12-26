@@ -51,6 +51,8 @@ const Coins := preload("res://scripts/coins.gd")
 const Peche := preload("res://scripts/peche.gd")
 const Ecurie := preload("res://scripts/ecurie.gd")
 const Visites := preload("res://scripts/visites.gd")
+const MaisonBavarde := preload("res://scripts/maison_bavarde.gd")
+const Souvenirs := preload("res://scripts/souvenirs.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -67,7 +69,7 @@ const CERVEAU_DE := {"clovis_theatre": "clovis"}
 ## Ces scènes se jouent aussitôt, même déjà vues : une arrestation, une dette, une prime n'attendent pas la causette.
 const SANS_DETOUR := ["sifflet_arrestation", "sifflet_recidive", "griotte_prime", "griotte_dette", "josiane_dette"]
 ## Ces étapes de l'histoire font parler toute la ville (donnees/causeries.json, « nouvelles »).
-const NOUVELLES := {"Q02.recevoir_carte": "papiers", "Q04.demasquer": "clovis", "Q04.salut": "theatre"}
+const NOUVELLES := {"Q02.recevoir_carte": "papiers", "Q04.demasquer": "clovis", "Q04.salut": "theatre", "Q05.rendre": "grelot"}
 ## Ce que dit le roi (donnees/causeries.json) à ceux chez qui il revient pour affaires ; aux autres, « quete ».
 const AFFAIRES := {"griotte": "affaires", "josiane": "taxi", "sifflet": "dossier"}
 
@@ -100,6 +102,8 @@ var coins: Coins
 var peche: Peche
 var ecurie: Ecurie
 var visites: Visites
+var maison: MaisonBavarde         # la Maison d'Adam, le soir
+var souvenirs: Souvenirs          # ce que le roi raconte de sa vraie vie
 var pret := false
 
 # État sauvegardé.
@@ -267,6 +271,14 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	visites.name = "Visites"
 	add_child(visites)
 	visites.preparer(self)
+	maison = MaisonBavarde.new()
+	maison.name = "Maison"
+	add_child(maison)
+	maison.preparer(self, joueur)
+	souvenirs = Souvenirs.new()
+	souvenirs.name = "Souvenirs"
+	add_child(souvenirs)
+	souvenirs.preparer(self, joueur)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -280,6 +292,7 @@ func _demarrer() -> void:
 	if not is_inside_tree():
 		return
 	_placer_lieux()
+	maison.placer()
 	var s := _lire_sauvegarde()
 	quetes = s.get("quetes", {})
 	faits = s.get("faits", {})
@@ -321,6 +334,7 @@ func _demarrer() -> void:
 	if quetes.is_empty():
 		quetes["Q01"] = "active"
 	_creer_pnj()
+	maison.installer()
 	pret = true
 	print("Histoire prête : quête en cours %s" % quete_active())
 	_alleger(false)
@@ -893,7 +907,6 @@ func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 		camera_dialogue = Camera3D.new()
 		camera_dialogue.near = 0.1
 		camera_dialogue.far = 2500.0
-		camera_dialogue.fov = 52.0
 		add_child(camera_dialogue)
 	var ici := joueur.global_position
 	var dir := n.global_position - ici
@@ -914,7 +927,12 @@ func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 			choix = p
 			break
 	camera_dialogue.global_position = choix
-	camera_dialogue.look_at(tete.lerp(ici + Vector3(0, 1.0, 0), 0.35) - Vector3(0, 0.75, 0))
+	# « champ » : quelqu'un de tout petit, perché sur sa façade, se filme de plus près.
+	camera_dialogue.fov = n.get_meta("champ", 52.0)
+	if n.has_meta("champ"):
+		camera_dialogue.look_at(tete - Vector3(0, hauteur_tete * 0.5 + 0.38, 0))
+	else:
+		camera_dialogue.look_at(tete.lerp(ici + Vector3(0, 1.0, 0), 0.35) - Vector3(0, 0.75, 0))
 	camera_dialogue.current = true
 
 
@@ -1004,7 +1022,7 @@ func _finir_quete(id: String) -> void:
 
 
 ## Effets permis dans les dialogues : objectif:Q01.nom[.cle], drapeau:nom, objet:nom, retirer:nom,
-## epreuve:nom, reputation:+N, guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer,
+## epreuve:nom, reputation:+N, heure:soir ou heure:jour, maison:… (maison_bavarde.gd), guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer,
 ## transport:… (voir transports.gd).
 ## Rien d'autre : le fichier de textes ne peut pas lancer de code.
 func _effet(e: String) -> void:
@@ -1041,6 +1059,10 @@ func _effet(e: String) -> void:
 			tresors.effet(morceaux[1])
 		"peche":
 			peche.effet(morceaux[1])
+		"maison":
+			maison.effet(morceaux[1])
+		"heure":
+			maison.heure(morceaux[1])
 		"epreuve":
 			if (donnees.get("epreuves", {}) as Dictionary).has(morceaux[1]):
 				_epreuve_voulue = morceaux[1]
@@ -1077,6 +1099,7 @@ func _fin_dialogue() -> void:
 	tresors.apres_dialogue()
 	peche.apres_dialogue()
 	sauvegarder()
+	maison.apres_dialogue()
 	if _epreuve_voulue != "":
 		var nom := _epreuve_voulue
 		_epreuve_voulue = ""
@@ -1112,6 +1135,8 @@ func occupe() -> bool:
 ## L'heure ou le temps ont changé : ce qui attend sur les trottoirs et ce que porte le roi changent de lumière.
 func heure_changee() -> void:
 	trouvailles.heure_changee()
+	if pret:
+		maison.regler()
 	if String(interieurs.get("dedans")) == "":
 		portage.eclairer()
 
@@ -1155,6 +1180,8 @@ func _condition(si: Variant) -> bool:
 			return survie.condition(m[1])
 		"pas_survie":
 			return not survie.condition(m[1])
+		"heure":
+			return maison.soir() == (m[1] == "soir")
 	return false
 
 
@@ -1167,7 +1194,7 @@ func parler(id := "") -> bool:
 		id = proche
 	if not pnj.has(id):
 		return false
-	if logis.agir(id):
+	if logis.agir(id) or maison.bavarder(id):
 		return true
 	var fiche: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(id, {})
 	var scenes: Array = (fiche.get("dialogues", []) as Array).filter(func(d: Dictionary) -> bool: return _condition(d.get("si", "")))
@@ -1382,6 +1409,8 @@ func objets_pres(sorte: String, centre: Vector3, rayon: float) -> Array:
 
 ## La curiosité à portée la plus proche : [sorte, position, passant ou null, angle], ou un tableau vide.
 func _curiosite_proche() -> Array:
+	if souvenirs.raconte():
+		return []             # il raconte : ni sonnette, ni lampadaire, ni passant à saluer ne lui coupe la parole
 	var sortes: Dictionary = donnees.get("curiosites", {})
 	var ici := joueur.global_position
 	var choix := []
@@ -1401,6 +1430,10 @@ func _curiosite_proche() -> Array:
 	if not seuil.is_empty() and not charge:
 		mieux = 0.25
 		choix = ["plaque", seuil[0], null, 0.0, seuil[1]]
+	seuil = souvenirs.proche(ici)        # se souvenir se fait partout, même les bras pris, même dans la vraie rue
+	if not seuil.is_empty():
+		mieux = 0.2
+		choix = ["souvenir", seuil[0], null, 0.0, seuil[1]]
 	if not charge:
 		var t := trouvailles.proche(ici)
 		if not t.is_empty() and 0.12 + 0.6 * float(t["pres"]) / Trouvailles.PORTEE < mieux:
@@ -1513,6 +1546,8 @@ func agir() -> bool:
 		return squats.servir()
 	if dessous.dedans():
 		return dessous.servir()
+	if curiosite.is_empty() and souvenirs.raconte():
+		return souvenirs.suite()
 	if curiosite.is_empty() and peche.au_bord() and not portage.porte() and not promenade.prive():
 		return peche.commencer()
 	if curiosite.is_empty():
@@ -1525,6 +1560,8 @@ func agir() -> bool:
 		return squats.agir(curiosite[4])
 	if sorte == "plaque":
 		return dessous.soulever(curiosite[4])
+	if sorte == "souvenir":
+		return souvenirs.commencer(curiosite[4])
 	if sorte == "trouvaille":
 		portage.ramasser(curiosite[4])
 		return true
@@ -1727,7 +1764,7 @@ func _process(delta: float) -> void:
 		_maj_compteurs()
 	# Personnage le plus proche, à portée de voix.
 	proche = ""
-	var mieux := PORTEE
+	var mieux := INF
 	var grimpe: bool = joueur.get("grimpe") == true      # les deux mains prises
 	var en_selle := ecurie.en_selle()                    # à cheval, E ne sert qu'à en descendre
 	if libre and a_bord == null and not grimpe and not logis.a_table and not en_selle:
@@ -1774,6 +1811,8 @@ func _process(delta: float) -> void:
 		action = squats.verbe(curiosite[4])
 	elif not curiosite.is_empty() and curiosite[0] == "plaque":
 		action = dessous.verbe(curiosite[4])
+	elif not curiosite.is_empty() and curiosite[0] == "souvenir":
+		action = "se souvenir"
 	elif not curiosite.is_empty() and curiosite[0] == "trouvaille":
 		action = "ramasser " + String(Trouvailles.fiche(curiosite[4]["nom"])["nom"])
 	elif _cachette_proche():
@@ -1783,6 +1822,8 @@ func _process(delta: float) -> void:
 		action = "%s %s" % [String(fiche_c.get("verbe", "examiner")), String(fiche_c.get("nom", curiosite[0]))]
 		if curiosite[0] == "habitant":
 			action = "parler " + habitants.a_qui(curiosite[2].habitant)
+	elif souvenirs.raconte() and a_pied:
+		action = "écouter la suite"
 	elif peche.au_bord() and a_pied and not portage.porte() and not promenade.prive():
 		action = "pêcher"
 	elif portage.porte() and a_pied and not promenade.prive():
@@ -1999,7 +2040,7 @@ func _rafraichir() -> void:
 	panneau_objectif.text = ""
 	if titre != "" or not lignes.is_empty():
 		panneau_objectif.text = "[right]%s %s\n%s[/right]" % [Apparence.dessin("lys", 26), _en_titre(titre, 25, Apparence.OR_CLAIR), "\n".join(lignes)]
-	panneau_objectif.visible = panneau_objectif.text != "" and not occupe() and not (tresors and tresors.en_tete())
+	panneau_objectif.visible = panneau_objectif.text != "" and not occupe() and not (tresors and tresors.en_tete()) and not (souvenirs and souvenirs.raconte())
 	_maj_studio()
 
 
@@ -2039,6 +2080,15 @@ func annoncer(phrase: String, duree := 4.0, voix: Array = []) -> void:
 	tw.tween_property(bandeau, "modulate:a", 0.0, 0.6)
 
 
+## Efface cette phrase-là avant son heure ; si une autre l'a remplacée, on n'y touche pas.
+func effacer(phrase: String) -> void:
+	if bandeau.text != phrase or _tween_bandeau == null:
+		return
+	_tween_bandeau.kill()
+	_tween_bandeau = create_tween()
+	_tween_bandeau.tween_property(bandeau, "modulate:a", 0.0, 0.4)
+
+
 # --- Chronique et sauvegarde ----------------------------------------------------------
 
 var _ici := Vector3.INF
@@ -2063,7 +2113,7 @@ func _tenir_la_chronique(delta: float) -> void:
 
 ## Ce que la chronique ne compte pas elle-même.
 func etat_du_regne() -> Dictionary:
-	var e := {"delits": survie.larcin.delits, "sommets": sommets.combien(), "curiosites": vus.size(), "domaine": domaine.combien() + couchant.combien(), "sceaux": sceaux().size(),
+	var e := {"delits": survie.larcin.delits, "sommets": sommets.combien(), "curiosites": vus.size(), "domaine": domaine.combien() + couchant.combien(), "souvenirs": souvenirs.combien(), "sceaux": sceaux().size(),
 		"riche": survie.argent / 10000.0, "fauche": 1.0 if survie.argent < 100 and Chronique.valeur("duree") > 900.0 else 0.0}
 	if tresors.metres > 0.0:
 		e["a_pied"] = tresors.metres

@@ -756,6 +756,81 @@ def cinematique(a):
     return finir(m.rendre(3.5, pile=True), -17.5)
 
 
+# Les rendez-vous de la scène où la Maison d'Adam se souvient (scripts/souvenir_maison.gd) : le carton de 1491 ; la première
+# poutre s'envole ; le faîte est posé ; Adam et Ève s'en vont ; le pignon tombe ; il revient ; elle parle au roi ; l'éclat ; fin.
+REPERES_MAISON = [(0, 0.0), (8, 6.4), (32, 22.0), (40, 28.4), (46, 33.4), (50, 37.2), (56, 41.4), (62, 46.0), (66, 49.4)]
+MAISON = "d4. e8 f4 a | c'2 a4 f | g4. a8 g4 e | d4 g b2 | a4 d' c' a | b4 c'8 d' e'2 |"
+MAISON_G = "Dm | F | C | G | Dm F | G A |"
+
+
+def souvenir(a):
+    """La maison se souvient : un chantier qui prend un instrument de plus à chaque étage, une chanson à deux flûtes sous le
+    pommier, un trou dans la mélodie là où il y avait un pignon, et le thème du roi, tout bas."""
+    m = Morceau(a, 80, 4, "nef", 57).caler(*REPERES_MAISON)
+    # Le carton : une cloche, une corde qui s'étire, le bois qui craque.
+    m.jouer("cloches", [Note(0, 7, 50, 0.5), Note(5.5, 4, 57, 0.28)], 0.28, 0.2, 0.7)
+    m.jouer("contrebasse", gonfler([Note(0, 8.1, 38, 0.36), Note(0, 8.1, 45, 0.26)], 0.7, 1.2), 0.42, 0.0, 0.4, 1.0)
+    m.jouer("viole", gonfler(lire("r2 r4 a, | d2 e4 c |", 5, force=0.36), 0.8, 1.2), 0.50, -0.15, 0.5, 1.0)
+    m.jouer("bois", [Note(6.0, 0.2, 60, 0.4, "d"), Note(7.0, 0.2, 60, 0.5, "d"), Note(7.5, 0.2, 60, 0.4, "t")], 0.13, 0.25, 0.5)
+    # Le chantier : à chaque étage, un compagnon de plus.
+    chant, g = lire(MAISON, 5, force=0.46), [(t + 8, d, x) for t, d, x in grille(MAISON_G)]
+    controler("souvenir", chant, grille(MAISON_G))
+    m.jouer("violoncelles", gonfler(decaler(lire(MAISON, 4, force=0.50), 8), 0.85, 1.35), 0.62, 0.0, 0.4, 1.0)
+    m.jouer("psalterion", gonfler(broder(g, "0 2 3 4 3 2 4 3", 50, 0.5, 0.40, 2.0), 0.8, 1.3), 0.52, 0.32, 0.42)
+    m.jouer("contrebasse_pizz", [Note(t + p, 0.9, x.grave(36), 0.5) for t, d, x in g for p in range(0, int(d), 2)], 0.62, 0.0, 0.16)
+    m.jouer("viole", gonfler(decaler(garder(chant, 8, 24), 8), 0.8, 1.3), 0.50, -0.2, 0.42, 1.0)
+    m.jouer("harpe", gonfler([n for n in broder(g, "0 3 2 4 3 5 4 2", 45, 0.5, 0.42, 3.0) if n.t >= 16], 0.8, 1.3), 0.56, -0.32, 0.42)
+    m.jouer("clavecin", gonfler([n for n in broder(g, "3 4 5 6", 57, 0.25, 0.36, 1.0) if n.t >= 24], 0.7, 1.4), 0.34, -0.4, 0.35)
+    m.jouer("flute_soprano", gonfler(decaler(garder(chant, 16, 24), 8), 0.8, 1.2), 0.58, 0.3, 0.45, haut=12)
+    m.jouer("violons", gonfler(plaquer([x for x in g if x[0] >= 24], 62, 3, 0.36, 1.0), 0.7, 1.6), 0.40, 0.05, 0.42, 1.0)
+    # Les charpentiers : maillets et ciseaux, de plus en plus nombreux.
+    m.jouer("bois", decaler(frapper("d...t...|d...t.t.", 1, 0.5, 0.42), 8), 0.13, -0.3, 0.4)
+    m.jouer("bois", decaler(frapper("d.t.d.t.|d.tkd.t.", 1, 0.5, 0.46), 16), 0.14, 0.3, 0.4)
+    m.jouer("bois", decaler(frapper("d.t.dtk.d.t.dtkt|d.tkd.tkdtktdtkt", 1, 0.25, 0.50), 24), 0.14, 0.0, 0.4)
+    m.jouer("tambour", decaler(frapper("D...d...|D...d.t.", 1, 0.5, 0.42), 16), 0.32, 0.0, 0.25)
+    m.jouer("tambour", decaler(frapper("D.t.d.t.|D.t.D.D.", 1, 0.5, 0.52), 24), 0.36, 0.0, 0.25)
+    blanches = [50, 52, 53, 55, 57, 59, 60, 62, 64, 65, 67, 69, 71, 72, 74, 76, 77, 79, 81, 83, 84, 86]
+    m.jouer("harpe", [Note(30.3 + 0.075 * i, 2.5, h, 0.26 + 0.014 * i) for i, h in enumerate(blanches)], 0.56, 0.15, 0.5)
+    # Le faîte est posé : un accord, et l'on respire.
+    m.jouer("violons", [Note(32, 3.6, h, 0.40) for h in (62, 65, 69, 74)], 0.40, 0.0, 0.45, 1.0)
+    m.jouer("violoncelles", [Note(32, 4.0, h, 0.42) for h in (38, 45, 50)], 0.50, 0.0, 0.45, 1.0)
+    m.jouer("cloches", [Note(32, 6, 62, 0.42)], 0.26, 0.2, 0.7)
+    m.jouer("tambour", [Note(32, 1, 60, 0.6, "d")], 0.42, 0.0, 0.35)
+    # Sous le pommier : deux flûtes, elle en retard d'un temps sur lui. Elles s'arrêtent au milieu d'un mot.
+    m.jouer("flute_tenor", decaler(lire("r2 d'4. e'8 | f'4 e'8 d' c'4 a |", 5, force=0.46), 32), 0.82, -0.25, 0.48)
+    m.jouer("flute_soprano", decaler(lire("r2 r4 a' | g'8 f' e'4 f'8 e' d'4 |", 5, force=0.42), 32), 0.62, 0.28, 0.5)
+    m.jouer("harpe", broder([(t + 32, d, x) for t, d, x in grille("Dm | C F |")], "0 r 2 3 r 4 3 2", 45, 0.5, 0.36, 3.0), 0.46, -0.3, 0.45)
+    # Ils s'en vont : une pomme roule, une corde cherche sa chanson, la reprend au début…
+    m.jouer("glock", [Note(40.0, 2, 93, 0.34), Note(40.5, 2, 88, 0.28), Note(41.5, 2, 81, 0.22)], 0.28, 0.35, 0.7)
+    m.jouer("contrebasse", [Note(40, 6.0, 38, 0.32)], 0.40, 0.0, 0.4, 1.0)
+    m.jouer("viole", decaler(garder(chant, 0, 4), 42), 0.56, -0.1, 0.5, 1.0)
+    # … et voilà le trou : cent quarante ans, comptés par une horloge pressée.
+    m.jouer("timbales", [Note(46, 1.5, 60, 0.7, "d")], 0.42, 0.0, 0.4)
+    m.jouer("tremolo_grave", gonfler([Note(46, 4.0, 38, 0.30), Note(46, 4.0, 45, 0.24)], 1.2, 0.5), 0.34, 0.0, 0.45, 1.0)
+    tic, k = 46.6, 0
+    while tic < 49.8:
+        m.jouer("bois", [Note(tic, 0.2, 60, 0.34, "kt"[k % 2])], 0.12, -0.3 + 0.6 * (k % 2), 0.5)
+        tic, k = tic + max(0.42 * 0.88 ** k, 0.10), k + 1
+    # Le pignon revient, et la mélodie reprend à la note même où on l'avait coupée.
+    retour_ = [(t + 50, d, x) for t, d, x in grille("F | C |")]
+    m.jouer("harpe", [Note(50 + 0.07 * i, 3, h, 0.44) for i, h in enumerate((41, 48, 53, 57, 60, 65, 69, 72, 77, 81))], 0.56, -0.2, 0.45)
+    m.jouer("viole", decaler(garder(chant, 4, 10), 46), 0.58, -0.1, 0.45, 1.0)
+    m.jouer("violoncelles", garder(plaquer(retour_, 45, 3, 0.36, 1.0), 50, 54), 0.42, 0.0, 0.42, 1.0)
+    m.jouer("violons", garder(plaquer(retour_, 62, 3, 0.30, 1.0), 50, 54), 0.32, 0.1, 0.45, 1.0)
+    m.jouer("violoncelles", [Note(54, 2.0, h, 0.32) for h in (43, 48, 52)], 0.40, 0.0, 0.42, 1.0)
+    # Elle parle au roi : son thème à lui, sur un luth, sans personne autour.
+    m.jouer("flute_alto", decaler(garder(lire(ROI, force=0.50), 0, 8), 56), 0.84, 0.15, 0.48)
+    m.jouer("luth", decaler(garder(lire(LUTH, 3, force=0.48), 0, 8), 56), 0.66, -0.3, 0.32)
+    m.jouer("violoncelles", [Note(56, 4.0, h, 0.30) for h in (38, 45, 53)] + [Note(60, 2.0, h, 0.32) for h in (43, 50, 59)], 0.38, 0.0, 0.42, 1.0)
+    # L'éclat, puis la nuit d'aujourd'hui.
+    m.jouer("violons", gonfler([Note(62, 4.4, h, 0.36) for h in (62, 69, 74, 77)], 1.2, 0.7), 0.38, 0.0, 0.5, 1.0)
+    m.jouer("violoncelles", [Note(62, 4.4, h, 0.36) for h in (38, 45, 50)], 0.46, 0.0, 0.45, 1.0)
+    m.jouer("harpe", [Note(62 + 0.07 * i, 4, h, 0.44) for i, h in enumerate((38, 45, 50, 57, 62, 65, 69, 74, 77, 81, 86))], 0.56, 0.1, 0.5)
+    m.jouer("cloches", [Note(62, 6, 62, 0.42), Note(64, 5, 57, 0.34), Note(65.6, 5, 50, 0.34)], 0.28, 0.2, 0.75)
+    m.jouer("glock", [Note(63.0, 2, 86, 0.30), Note(63.5, 2, 93, 0.26)], 0.24, 0.4, 0.7)
+    return finir(m.rendre(4.0, pile=True), -18.5)
+
+
 # --- L'action : ces deux-là tournent en rond tant que dure l'affaire ------------------------------------
 
 def rixe(a):
@@ -1044,7 +1119,8 @@ AIRS = {
     "promenade": promenade, "estampie": estampie, "marche": marche, "toits": toits, "tram": tram,
     "doree": doree, "retour": retour, "nuit": nuit, "guet": guet, "pluie": pluie, "loire": loire, "levee": levee,
     "hauteurs": hauteurs, "cour": cour, "chapelle": chapelle, "tenture": tenture, "comptoir": comptoir, "cabinet": cabinet,
-    "piste": piste, "rixe": rixe, "poursuite": poursuite, "branle": branle, "veillee": veillee, "cinematique": cinematique, "titre": titre,
+    "piste": piste, "rixe": rixe, "poursuite": poursuite, "branle": branle, "veillee": veillee, "cinematique": cinematique,
+    "souvenir": souvenir, "titre": titre,
 }
 for _nom in PHRASES:
     for _k in range(len(PHRASES[_nom])):
