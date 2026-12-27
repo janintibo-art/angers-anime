@@ -2821,6 +2821,24 @@ def ticket_vierge(p):
     p.c.restore()
 
 
+@dessin
+def ticket_composte(p):
+    """Le même, passé sous la dent du vieux composteur : 1456, un tampon violet et une bouchée en moins."""
+    tourne(p, -8)
+    pts = [(22, 72), (150, 72), (156, 88), (166, 80), (174, 92), (184, 84), (190, 72), (234, 72)] + [(234 - (7 if k % 2 else 0), 72 + 112 * k / 8) for k in range(1, 8)]
+    pts += [(234, 184), (22, 184)] + [(22 + (7 if k % 2 else 0), 184 - 112 * k / 8) for k in range(1, 8)]
+    p.forme(polygone(pts), 0xFFF1CE, 1.1, ombre=0.05)
+    p.lavis("M32 82 L98 82 L98 174 L32 174 Z", 0x2E3B78)
+    p.encre("M46 96 L84 96 L46 158 L84 158", 3.6, c=OR)
+    p.encre("M104 78 L104 178", 0.8, c=0x9A8150, pointille=(5, 5))
+    ecrit(p, "1456", 162, 130, 34, 0xC23B3B)
+    p.encre("M116 146 L212 146 M116 160 L176 160", 0.6, a=150)
+    p.encre(cercle(200, 156, 20), 1.6, c=0x7A3FA0, a=210)
+    p.encre(cercle(200, 156, 14), 0.8, c=0x7A3FA0, a=180)
+    p.encre("M192 156 L198 163 L209 149", 1.6, c=0x7A3FA0, a=210)
+    p.c.restore()
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

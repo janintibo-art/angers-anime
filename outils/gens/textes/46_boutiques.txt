@@ -538,6 +538,7 @@ f chute Vous êtes tombé. Quelque chose s'est arrêté ? Non ? Écoutez-vous. �
 f sommet Vous êtes monté tout en haut. Près de l'horloge ? Vous avez vu ? Deux minutes d'avance. Ne dites rien. C'est entre le clocher et moi.
 f theatre Vous avez joué au Grand Théâtre. Deux heures dix. Le programme disait deux heures. Vous avez donné dix minutes. C'est rare, de nos jours.
 f orgue Trois siècles à l'heure, la même nuit ! Moi, j'ai quarante pendules, monsieur. Quarante. Passez avec votre orgue quand vous voudrez.
+f tram_z Cinq siècles en une minute, et vous êtes revenu à l'heure. J'ai vérifié ma vitrine. Quarante pendules. Elles ont toutes rougi.
 g+ Pour moi ? Maintenant ? … Pardon. Je regarde l'heure quand on me fait plaisir. Pour m'en souvenir. Je n'ai pas de montre. Je me souviendrai sans.
 g= Merci. Je le pose entre deux pendules. Elles vont le regarder. Elles n'ont que ça à faire, entre deux secondes.
 g- Ça ? Non. Ça ferait du bruit. Ici, le seul bruit permis fait tic, ou tac.

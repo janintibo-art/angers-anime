@@ -2,6 +2,9 @@ extends Node3D
 ## Le Tram Z : la nuit, une rame qui n'est sur aucun plan se tisse au loin sur les rails, ralentit devant le roi, puis se
 ## défait. Sa girouette annonce des années. Lui seul la voit : elle ne dessert rien, ne heurte personne, et ne prend
 ## jamais la caméra. Dessin : shaders/tram_z.gdshader.
+## Pendant la quête 7 (ligne_z.gd), elle vient s'arrêter à la station et y reste ; les vraies rames patientent.
+
+signal arrivee
 
 const Vie := preload("res://scripts/vie.gd")
 const Modeles := preload("res://scripts/modeles.gd")
@@ -31,6 +34,9 @@ var _d := 0.0
 var _bout := 0.0
 var _temps := 0.0
 var _adieu := -1.0           # secondes depuis qu'elle se défait
+var a_quai := false
+var reservee := false        # la quête l'attend : elle ne passe plus au hasard
+var _but := NAN              # où elle s'arrête, le long de ses rails
 var _alea := RandomNumberGenerator.new()
 
 
@@ -45,12 +51,14 @@ func _process(delta: float) -> void:
 	if joueur == null:
 		return
 	var voulue := _nuit() and _dehors()
-	if en_route:
+	if a_quai or not is_nan(_but) and en_route:
+		_tenir_la_station(delta)
+	elif en_route:
 		if voulue:
 			_rouler(delta)
 		else:
 			effacer()
-	elif voulue:
+	elif voulue and not reservee:
 		_attente -= delta
 		if _attente <= 0.0:
 			_attente = _alea.randf_range(180.0, 300.0) if partir() else 8.0
@@ -116,9 +124,105 @@ func partir() -> bool:
 
 func effacer() -> void:
 	en_route = false
+	a_quai = false
+	_but = NAN
 	visible = false
 	if _voix:
 		_voix.stop()
+
+
+# --- À la station (quête 7) ----------------------------------------------------------------------------------------------------------------
+
+## Trouve les rails qui passent à ce point et le sens où l'on y roule. Rend [le point sur les rails, la direction], ou rien.
+func voie(la: Vector3) -> Array:
+	var mieux := 6.0
+	_chemin = null
+	for m: Vie.Mobile in vie.mobiles:
+		if m.sorte == "tram" and m.chemin is Vie.Chemin:
+			var c := m.chemin as Vie.Chemin
+			for i in c.points.size() - 1:
+				var p := Geometry3D.get_closest_point_to_segment(Vector3(la.x, c.points[i].y, la.z), c.points[i], c.points[i + 1])
+				var loin := Vector2(p.x - la.x, p.z - la.z).length()
+				if loin < mieux - 0.01:
+					mieux = loin
+					_chemin = c
+					_d = c.cumul[i] + p.distance_to(c.points[i])
+	return _chemin.a(_d) if _chemin else []
+
+
+## Elle se tisse au loin et vient s'arrêter là. Faux si une vraie rame occupe les rails : on réessaie plus tard.
+func venir(la: Vector3) -> bool:
+	if voie(la).is_empty():
+		return false
+	_sens = 1.0 if _d > AVANT + 18.0 else -1.0
+	var arret := _d
+	if _occupe(arret - _sens * AVANT, arret):
+		return false
+	if _voitures.is_empty():
+		_batir()
+	_but = arret
+	_d = arret - _sens * AVANT
+	_bout = arret + _sens * APRES
+	_temps = 0.0
+	_adieu = -1.0
+	a_quai = false
+	en_route = true
+	visible = true
+	_poser()
+	_regler()
+	Sons.jouer_ici("tissage", _voitures[0].global_position, 4.0, 30.0)
+	if _voix:
+		_voix.play()
+	return true
+
+
+## Elle est là, comme si elle n'avait jamais bougé (une partie reprise, une sortie de la cabine).
+func attendre_ici(la: Vector3) -> void:
+	if a_quai or voie(la).is_empty():
+		return
+	if _voitures.is_empty():
+		_batir()
+	_sens = 1.0 if _d > AVANT + 18.0 else -1.0
+	_but = _d
+	_bout = _d + _sens * APRES
+	_temps = TISSAGE
+	_adieu = -1.0
+	en_route = true
+	a_quai = true
+	visible = true
+	_poser()
+	_regler()
+	if _voix and not _voix.playing:
+		_voix.play()
+
+
+## Elle s'en va se défaire plus loin.
+func repartir() -> void:
+	if a_quai:
+		a_quai = false
+		_but = NAN
+
+
+func _tenir_la_station(delta: float) -> void:
+	if not _nuit():
+		effacer()
+		return
+	visible = String((principal.get_node("Interieurs") as Node3D).get("dedans")) == ""
+	_temps += delta
+	if not a_quai:
+		var reste := (_but - _d) * _sens
+		_d += _sens * minf(minf(11.0, sqrt(2.0 * 0.85 * maxf(reste, 0.0)) + 0.05) * minf(1.0, 0.25 + _temps * 0.3) * delta, maxf(reste, 0.0))
+		_poser()
+		if reste < 0.02:
+			a_quai = true
+			arrivee.emit()
+	# Les vraies rames attendent leur tour, un peu plus loin ; personne à bord ne saura jamais pourquoi.
+	for m: Vie.Mobile in vie.mobiles:
+		if m.sorte == "tram" and m.chemin == _chemin and absf(m.d - _but) < 95.0 and m != vie.a_bord:
+			m.pause = maxf(m.pause, 0.5)
+	_regler()
+	for g in _girouettes:
+		g.text = "1456" if not a_quai or fmod(_temps, 6.0) > 2.4 else "EN GRÈVE" if reservee else "1456"
 
 
 ## Une vraie rame roule-t-elle sur ce bout de rails ?

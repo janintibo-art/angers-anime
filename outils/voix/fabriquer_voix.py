@@ -94,6 +94,9 @@ DISTRIBUTION = {
     # L'orgue du dernier avertissement (v58) : celle qui compte les temps, et celle qui brode, dont la voix a des fils qui dépassent (FILTRES).
     "Sœur Octave": (SUPERTONIC, "F4+F4+F1", 0.98, 0.95),
     "La Brodeuse": (SUPERTONIC, "F5+F1", 1.10, 1.04),
+    # Le tram qui refuse de travailler (v59) : la mécanicienne, et la rame, qui parle par un cornet de cuivre (FILTRES).
+    "Mina Moteur": (SUPERTONIC, "F2+F2+F3", 0.96, 1.08),
+    "Tram Z": (SUPERTONIC, "M5+M4", 1.08, 0.90),
     "Passant": [(SUPERTONIC, t, 0.94, h) for t, h in (("M1", 0.97), ("M2", 1.04), ("M3", 1.0), ("M1+M5", 1.05))],
     "Passante": [(SUPERTONIC, t, 0.94, h) for t, h in (("F1", 1.04), ("F2", 0.95), ("F3", 1.06), ("F4+F5", 1.0))],
 }
@@ -112,6 +115,7 @@ FILTRES = {"Voix de la gare": "highpass=f=320,lowpass=f=4200,aecho=0.8:0.6:85|17
               for nom in ("Tricouillard", "Flûtiau", "Bourdon", "Aubépine", "Copeau")},
            "La Maison": "equalizer=f=210:t=q:w=1.1:g=4,lowpass=f=5200,aecho=0.85:0.7:23|51|97|180:0.32|0.25|0.18|0.12,",
            "La Brodeuse": "highpass=f=130,equalizer=f=3400:t=q:w=1.2:g=3,aecho=0.88:0.72:29|61|127|241|397:0.30|0.24|0.18|0.13|0.08,",
+           "Tram Z": "highpass=f=260,lowpass=f=3900,equalizer=f=900:t=q:w=1.2:g=4,aecho=0.85:0.6:11|23|41:0.34|0.22|0.14,",
            "Haut-parleur de la caserne": "highpass=f=420,lowpass=f=3400,aecho=0.8:0.6:95|190:0.25|0.13,"}
 # Une annonce en bas de l'écran : « Nom : « réplique » », ligne par ligne (scripts/sons.gd, _replique).
 ANNONCE = re.compile(r"^([^«»:]+) : « (.+) »")
@@ -225,7 +229,7 @@ def repliques(projet):
     # maison raconte pendant qu'elle se rebâtit (RECIT, scripts/souvenir_maison.gd).
     vues += [(ligne[0], ligne[1]) for reserve in d["bavardages"].values() for b in reserve if isinstance(b, dict) for ligne in b["lignes"]]
     # De même pour la nuit de la cathédrale (scripts/orgue.gd) et la grande scène de la Brodeuse.
-    for script in ("souvenir_maison", "orgue", "scene_brodeuse"):
+    for script in ("souvenir_maison", "orgue", "scene_brodeuse", "ligne_z"):
         vues += re.findall(r'"([^"«:]+) : « ([^"]+) »"', open(os.path.join(projet, "scripts/%s.gd" % script), encoding="utf-8").read())
     # Les vrais souvenirs du roi (scripts/souvenirs.gd) : il raconte, Pixel vérifie.
     memoire = json.load(open(os.path.join(projet, "donnees/souvenirs.json"), encoding="utf-8"))

@@ -599,6 +599,12 @@
    "tous": 3,
    "amis": 2,
    "gene": false
+  },
+  "tram_z": {
+   "dit": "Le roi a remis en marche le Tram Z, en grève depuis 1949. Ils sont allés voir 1456, par la vitre.",
+   "tous": 3,
+   "amis": 2,
+   "gene": false
   }
  },
  "gouts": {
@@ -615,7 +621,8 @@
   "josiane": {
    "fraude": 5,
    "evasion": 3,
-   "voiture": -6
+   "voiture": -6,
+   "tram_z": -4
   },
   "karim": {
    "evasion": 3
@@ -652,13 +659,15 @@
    "ecorcheurs": 6,
    "evasion": 3,
    "voiture": 2,
-   "squat": 6
+   "squat": 6,
+   "tram_z": 5
   },
   "yuki": {
    "ecorcheurs": 5,
    "theatre": 5,
    "sommet": 4,
-   "squat": 5
+   "squat": 5,
+   "tram_z": 6
   },
   "sifflet": {
    "evasion": -6,
@@ -705,10 +714,12 @@
    "squat": -3
   },
   "rosalie": {
-   "fraude": -6
+   "fraude": -6,
+   "tram_z": 9
   },
   "chef_gare": {
-   "fraude": -1
+   "fraude": -1,
+   "tram_z": 8
   },
   "aminata": {
    "malaise": 5,
@@ -717,7 +728,8 @@
    "soiree": 4
   },
   "norbert": {
-   "soiree": 4
+   "soiree": 4,
+   "tram_z": 7
   },
   "libraire": {
    "soiree": 4,
@@ -725,7 +737,8 @@
   },
   "achille": {
    "conteur": 7,
-   "orgue": 6
+   "orgue": 6,
+   "tram_z": 6
   },
   "agnes": {
    "conteur": 7
@@ -779,13 +792,15 @@
   },
   "souffleur": {
    "theatre": 7,
-   "bavard": -7
+   "bavard": -7,
+   "tram_z": 5
   },
   "leontine": {
    "squat": 3
   },
   "jeanne": {
-   "squat": 4
+   "squat": 4,
+   "tram_z": 6
   },
   "boulangere": {
    "squat": 5
@@ -819,7 +834,8 @@
    "orgue": 6
   },
   "zoran": {
-   "orgue": 6
+   "orgue": 6,
+   "tram_z": 5
   },
   "luthier": {
    "orgue": 7
@@ -837,7 +853,8 @@
    "orgue": 5
   },
   "horloger": {
-   "orgue": 6
+   "orgue": 6,
+   "tram_z": 6
   },
   "inaya": {
    "orgue": 5
@@ -846,10 +863,35 @@
    "orgue": 6
   },
   "perrine": {
-   "orgue": 5
+   "orgue": 5,
+   "tram_z": 5
   },
   "octave": {
    "orgue": 5
+  },
+  "nadine": {
+   "tram_z": 6
+  },
+  "ulysse": {
+   "tram_z": 6
+  },
+  "patricia": {
+   "tram_z": 7
+  },
+  "civisme": {
+   "tram_z": 7
+  },
+  "raymonde": {
+   "tram_z": 6
+  },
+  "gauvain": {
+   "tram_z": 6
+  },
+  "placide": {
+   "tram_z": 5
+  },
+  "morphee": {
+   "tram_z": -6
   }
  },
  "ravis_d_etre_trahis": [

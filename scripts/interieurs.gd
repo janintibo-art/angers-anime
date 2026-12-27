@@ -93,6 +93,8 @@ func _porte_exterieure(d: Dictionary) -> void:
 		# Chez quelqu'un, on n'entre pas en passant devant : on sonne (logis.gd).
 		Seuils.dresser(principal.ville, d, base, Vector2(n.x, n.z))
 		return
+	if d.has("sans_porte"):
+		return          # une rame qui n'est là que la nuit (ligne_z.gd)
 	if d.has("squat"):
 		return          # des planches, qu'il faut arracher (masures.gd, squats.gd)
 	var type := String(d.get("type", ""))
@@ -354,7 +356,9 @@ func sortir_direct(teleporter: bool) -> void:
 	if teleporter:
 		joueur.velocity = Vector3.ZERO
 		joueur.global_position = retour
-		_regarder(Vector3(portes[ou]["nx"], 0, portes[ou]["nz"]))
+		# Une porte sans mur derrière (celle d'un tram) dit elle-même où regarder : la caméra se logerait dans la voiture.
+		var vers: Array = portes[ou].get("regard", [portes[ou]["nx"], portes[ou]["nz"]])
+		_regarder(Vector3(vers[0], 0, vers[1]))
 	sorti.emit(ou)
 
 

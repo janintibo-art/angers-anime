@@ -288,6 +288,27 @@ func _ouvrir() -> void:
 
 
 ## Tout ce qui se ramasse trouve sa place dans une pièce, sans mordre sur le reste, et le confort monte.
+## Une caisse près de la porte, et dessus un objet qui dépasse un peu dans le passage : ce qui se pose doit pouvoir y rester.
+func _deborder(id: String) -> void:
+	var vus := 0
+	for pas in 12:
+		var ou := Vector3(2.0 + 0.1 * pas, 0, float(c.fiche["milieu"]))
+		if not c.tient("caisse", ou, 0.0):
+			continue
+		var caisse: Dictionary = c.ajouter("caisse", ou, 0.0)
+		var dessus: Array = Trouvailles.fiche("caisse")["dessus"]
+		for nom: String in Trouvailles.fiches():
+			var la := ou + Vector3(-float(dessus[1]), float(dessus[0]), 0)
+			if Trouvailles.fiche(nom)["pose"] != "table" or not c.tient(nom, la, 0.0, caisse) or c._tient_seul(nom, la, 0.0, null, {}):
+				continue
+			var m: Dictionary = c.ajouter(nom, la, 0.0, caisse)
+			vus += 1
+			_verifier(c.tient("caisse", caisse["ou"], caisse["angle"], null, caisse), "%s : la caisse ne tient plus avec %s dessus" % [id, nom])
+			c.oter(m)
+		c.oter(caisse)
+	print("squats : %s, %d objets qui dépassent" % [id, vus])
+
+
 func _meubler() -> void:
 	for id: String in maisons:
 		await _table_rase()
@@ -295,6 +316,7 @@ func _meubler() -> void:
 		var vu := 0
 		var refus := []
 		h.interieurs.occupe = true          # les meubles le poussent : qu'il ne passe pas la porte
+		_deborder(id)
 		for nom in Trouvailles.fiches():
 			joueur.global_position = c.piece.global_position + c.arrivee() + Vector3(0, 0.05, 0)
 			(joueur.get("corps_visuel") as Node3D).rotation.y = randf() * TAU

@@ -280,6 +280,59 @@
     "Q07": {
       "titre": "Le tram qui refuse de travailler",
       "resume": "Place du Ralliement, la nuit, on entend passer une ligne qui n'existe pas. Elle joue en mi bémol, et elle fait grève.",
+      "objectifs": [
+        {
+          "id": "mina",
+          "texte": "Trouver la mécanicienne, à la station du Ralliement",
+          "cible": "mina"
+        },
+        {
+          "id": "attendre",
+          "texte": "Attendre le Tram Z, de nuit, avec Mina",
+          "cible": "mina"
+        },
+        {
+          "id": "composter",
+          "texte": "Valider le billet au vieux composteur",
+          "cible": "composteur_z"
+        },
+        {
+          "id": "monter",
+          "texte": "Monter dans le Tram Z",
+          "cible": "porte_tram_z"
+        },
+        {
+          "id": "negocier",
+          "texte": "Parler au tram, et entendre ses revendications",
+          "cible": "voix_tram_z"
+        },
+        {
+          "id": "console_validee",
+          "texte": "Régler le pupitre : la ritournelle, le départ, l'année",
+          "cible": "pupitre_z"
+        },
+        {
+          "id": "voyage",
+          "texte": "Regarder passer les siècles",
+          "cible": "mina_bord"
+        },
+        {
+          "id": "terminus",
+          "texte": "Demander à Mina pourquoi l'on s'arrête là",
+          "cible": "mina_bord"
+        },
+        {
+          "id": "descendre",
+          "texte": "Redescendre place du Ralliement",
+          "dans": "tram_z"
+        }
+      ],
+      "objets": [],
+      "suite": "Q08"
+    },
+    "Q08": {
+      "titre": "La traversée des pigeons syndiqués",
+      "resume": "Le dernier sceau danse de l'autre côté de la Maine. Entre lui et le roi : un pont, et beaucoup de pigeons très organisés.",
       "objectifs": [],
       "a_suivre": true
     }
@@ -565,8 +618,12 @@
           "dialogue": "pixel_q06"
         },
         {
-          "si": "",
+          "si": "quete_active:Q07",
           "dialogue": "pixel_q07"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_q08"
         }
       ]
     },
@@ -2092,6 +2149,140 @@
           "dialogue": "brodeuse_parole"
         }
       ]
+    },
+    "mina": {
+      "nom": "Mina Moteur",
+      "modele": "mina",
+      "hauteur": 1.6,
+      "portee": 3.6,
+      "dialogues": [
+        {
+          "si": "objectif:Q07.mina",
+          "dialogue": "mina_rencontre"
+        },
+        {
+          "si": [
+            "objectif:Q07.attendre",
+            "heure:nuit"
+          ],
+          "dialogue": "mina_guette"
+        },
+        {
+          "si": "objectif:Q07.attendre",
+          "dialogue": "mina_attendre"
+        },
+        {
+          "si": "objectif:Q07.composter",
+          "dialogue": "mina_composter"
+        },
+        {
+          "si": "objectif:Q07.monter",
+          "dialogue": "mina_monter"
+        },
+        {
+          "si": "quete_finie:Q07",
+          "dialogue": "mina_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "mina_occupee"
+        }
+      ]
+    },
+    "composteur_z": {
+      "nom": "le vieux composteur",
+      "modele": "",
+      "hauteur": 1.4,
+      "verbe": "composter avec",
+      "objet": true,
+      "portee": 2.4,
+      "dialogues": []
+    },
+    "porte_tram_z": {
+      "nom": "le Tram Z",
+      "modele": "",
+      "hauteur": 1.8,
+      "verbe": "monter dans",
+      "objet": true,
+      "portee": 3.4,
+      "dialogues": []
+    },
+    "mina_bord": {
+      "nom": "Mina Moteur",
+      "modele": "mina",
+      "hauteur": 1.6,
+      "piece": "tram_z",
+      "place": [
+        10.35,
+        0.72
+      ],
+      "angle": -0.9,
+      "portee": 2.6,
+      "dialogues": [
+        {
+          "si": "objectif:Q07.negocier",
+          "dialogue": "mina_bord_negocier"
+        },
+        {
+          "si": "objectif:Q07.console_validee",
+          "dialogue": "mina_bord_pupitre"
+        },
+        {
+          "si": "objectif:Q07.voyage",
+          "dialogue": "mina_bord_voyage"
+        },
+        {
+          "si": "objectif:Q07.terminus",
+          "dialogue": "mina_terminus"
+        },
+        {
+          "si": "objectif:Q07.descendre",
+          "dialogue": "mina_bord_descendre"
+        },
+        {
+          "si": "",
+          "dialogue": "mina_bord_fin"
+        }
+      ]
+    },
+    "voix_tram_z": {
+      "nom": "au tram",
+      "modele": "",
+      "hauteur": 1.75,
+      "verbe": "parler",
+      "objet": true,
+      "piece": "tram_z",
+      "place": [
+        11.3,
+        2.35
+      ],
+      "angle": 0.0,
+      "portee": 2.3,
+      "dialogues": [
+        {
+          "si": "objectif:Q07.negocier",
+          "dialogue": "tram_negocie"
+        },
+        {
+          "si": "",
+          "dialogue": "tram_dort"
+        }
+      ]
+    },
+    "pupitre_z": {
+      "nom": "le pupitre",
+      "modele": "",
+      "hauteur": 1.3,
+      "verbe": "régler",
+      "objet": true,
+      "piece": "tram_z",
+      "place": [
+        12.1,
+        1.5
+      ],
+      "angle": 0.0,
+      "portee": 2.0,
+      "dialogues": []
     }
   },
   "dialogues": {
@@ -8562,6 +8753,540 @@
           ]
         }
       }
+    },
+    "mina_rencontre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Pousse ta ferraille, tu me fais de l'ombre.",
+          "humeur": "severe",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Cette ferraille, madame, est l'armure du duc d'Anjou.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Mina Moteur",
+          "texte": "Elle grince au genou gauche. Un coup de graisse, et tu repars pour cinq cents ans.",
+          "humeur": "malice",
+          "geste": "pointer",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "À qui ai-je l'honneur ?",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Mina Moteur",
+          "texte": "Mina Moteur. Mécanicienne, conductrice, et seule employée de la ligne Z. Je suis aussi la déléguée du personnel.",
+          "humeur": "gaie",
+          "geste": "mains",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Montrer le billet vierge",
+              "vers": "g1",
+              "si": "objet:ticket_vierge"
+            },
+            {
+              "texte": "« On m'a dit qu'un tram chantait ici, en mi bémol. »",
+              "vers": "g2"
+            },
+            {
+              "texte": "« Il n'y a pas de ligne Z. »",
+              "vers": "g3"
+            }
+          ]
+        },
+        "g1": {
+          "qui": "Mina Moteur",
+          "texte": "Un billet ! Un vrai ! Le dernier que j'ai vu, il servait de marque-page.",
+          "humeur": "surprise",
+          "geste": "surpris",
+          "suite": "h"
+        },
+        "g2": {
+          "qui": "Mina Moteur",
+          "texte": "Il ne chante pas, il râle. Mais comme il a de l'oreille, il râle juste.",
+          "humeur": "malice",
+          "suite": "h"
+        },
+        "g3": {
+          "qui": "Mina Moteur",
+          "texte": "Sur le plan, non. Sur le plan, tu n'es pas là non plus, et pourtant tu me gênes.",
+          "humeur": "malice",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Mina Moteur",
+          "texte": "Le Tram Z ne dessert pas des arrêts. Il dessert des années.",
+          "humeur": "severe",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "Alors il va me ramener chez moi !",
+          "suite": "j"
+        },
+        "j": {
+          "qui": "Mina Moteur",
+          "texte": "Il ne va ramener personne. Il est en grève.",
+          "humeur": "las",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "René",
+          "texte": "Depuis longtemps ?",
+          "suite": "l"
+        },
+        "l": {
+          "qui": "Mina Moteur",
+          "texte": "Depuis le premier mai 1949. Le jour où le dernier vieux tram d'Angers a été remplacé par un autobus.",
+          "humeur": "tristesse",
+          "suite": "m"
+        },
+        "m": {
+          "qui": "René",
+          "texte": "Un premier mai ? C'est la fête du Travail.",
+          "suite": "n"
+        },
+        "n": {
+          "qui": "Mina Moteur",
+          "texte": "Justement. Il l'a très mal pris.",
+          "humeur": "las",
+          "geste": "mains",
+          "suite": "o"
+        },
+        "o": {
+          "qui": "Mina Moteur",
+          "texte": "Il passe encore, la nuit, pour bouder devant tout le monde. À nous deux, on peut le faire s'arrêter.",
+          "humeur": "malice",
+          "effets": [
+            "objectif:Q07.mina"
+          ]
+        }
+      }
+    },
+    "mina_attendre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "De jour, il ne sort pas. Il dit que la lumière lui jaunit les vitres.",
+          "humeur": "las",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Attendons la nuit ensemble. »",
+              "vers": "c"
+            },
+            {
+              "texte": "« Je reviendrai. »",
+              "vers": ""
+            }
+          ]
+        },
+        "c": {
+          "qui": "Mina Moteur",
+          "texte": "Assieds-toi. Pas sur la clé de douze.",
+          "humeur": "gaie",
+          "effets": [
+            "heure:nuit"
+          ],
+          "case": "CLIC !"
+        }
+      }
+    },
+    "mina_guette": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Chut. Écoute les rails. Quand ça picote sous les bottes, c'est lui.",
+          "humeur": "curieux"
+        }
+      }
+    },
+    "mina_composter": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Tu veux traverser les siècles, mais t'as même pas validé ton billet.",
+          "humeur": "malice",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Mina Moteur",
+          "texte": "Le composteur est là. Il est de 1896, alors parle-lui gentiment.",
+          "humeur": "gaie",
+          "geste": "pointer"
+        }
+      }
+    },
+    "mina_monter": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Allez, monte ! Et tiens-toi aux poignées. Elles ne tiennent à rien, mais ça rassure.",
+          "humeur": "gaie",
+          "geste": "pointer"
+        }
+      }
+    },
+    "mina_occupee": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Je règle un frein. Repasse quand il freinera.",
+          "humeur": "neutre"
+        }
+      }
+    },
+    "mina_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Il roule, il râle, il prend sa pause en 1896. Tout est redevenu normal.",
+          "humeur": "gaie"
+        }
+      }
+    },
+    "mina_bord_negocier": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "C'est lui, le cornet de cuivre. Parle dedans. Et ne dis surtout pas « autobus ».",
+          "humeur": "inquiet",
+          "geste": "pointer"
+        }
+      }
+    },
+    "tram_negocie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tram Z",
+          "texte": "En raison d'un mouvement social, le trafic est interrompu sur l'ensemble de la ligne et du calendrier.",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Tram Z, je suis René, duc d'Anjou.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Tram Z",
+          "texte": "Les ducs voyagent en deuxième classe. Il n'y a pas de première. C'est une vieille victoire.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Que demandez-vous ?",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Tram Z",
+          "texte": "J'ai roulé cinquante-trois ans. On m'a remplacé par un autobus, un premier mai, sans même un discours.",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "C'est une façon de faire que j'ai connue. Avec Naples.",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Tram Z",
+          "texte": "La veille, une femme conduisait la dernière voiture. On y avait accroché une couronne mortuaire. Moi, j'avais demandé des fleurs.",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je vous dois des excuses, au nom de la ville. »",
+              "vers": "i1"
+            },
+            {
+              "texte": "« Je vous offre une pause, chaque nuit, en 1896. »",
+              "vers": "i2"
+            },
+            {
+              "texte": "« Je déclare le premier mai jour férié pour les trams. »",
+              "vers": "i3"
+            }
+          ]
+        },
+        "i1": {
+          "qui": "Tram Z",
+          "texte": "Des excuses. Officielles. Avec une couronne sur la tête. … Veuillez patienter. Je m'essuie les phares.",
+          "effets": [
+            "drapeau:tram_excuses"
+          ],
+          "suite": "j"
+        },
+        "i2": {
+          "qui": "Tram Z",
+          "texte": "Une pause en 1896 ? L'année où tout le monde m'applaudissait ? … Voyage à voyage, je n'avais jamais osé.",
+          "effets": [
+            "drapeau:tram_pause"
+          ],
+          "suite": "j"
+        },
+        "i3": {
+          "qui": "Tram Z",
+          "texte": "C'était déjà un jour férié. Mais personne ne me l'avait accordé à moi.",
+          "effets": [
+            "drapeau:tram_ferie"
+          ],
+          "suite": "j"
+        },
+        "j": {
+          "qui": "Tram Z",
+          "texte": "L'assemblée générale est réunie. Elle vote. Elle est d'accord avec elle-même. La grève est suspendue.",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "René",
+          "texte": "Alors, en route pour 1456 !",
+          "suite": "l"
+        },
+        "l": {
+          "qui": "Tram Z",
+          "texte": "Impossible. J'ai oublié ma ritournelle. Soixante-dix-sept ans de grève, cela rouille la mémoire.",
+          "suite": "m"
+        },
+        "m": {
+          "qui": "René",
+          "texte": "Une ritournelle ?",
+          "suite": "n"
+        },
+        "n": {
+          "qui": "Tram Z",
+          "texte": "Quatre morceaux. Sans elle, je ne sais plus dans quel sens va le temps. Le pupitre est devant vous. Attention à la marche. Du siècle.",
+          "effets": [
+            "objectif:Q07.negocier"
+          ]
+        }
+      }
+    },
+    "tram_dort": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Tram Z",
+          "texte": "Pour votre confort, merci de ne pas réveiller le véhicule."
+        }
+      }
+    },
+    "mina_bord_pupitre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Chaque morceau s'emboîte dans le suivant. Regarde les bords si tu n'as pas d'oreille. Moi, je n'ai que ça, des bords.",
+          "humeur": "curieux",
+          "geste": "pointer",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Et l'année ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Mina Moteur",
+          "texte": "Celle où tu as bu une bêtise. Tu t'en souviens, quand même ?",
+          "humeur": "malice"
+        }
+      }
+    },
+    "mina_bord_voyage": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Regarde par la fenêtre, au lieu de me regarder moi. Ça défile une seule fois.",
+          "humeur": "gaie",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je regarde. »",
+              "vers": ""
+            },
+            {
+              "texte": "« Peut-on aller plus vite ? »",
+              "vers": "c"
+            }
+          ]
+        },
+        "c": {
+          "qui": "Mina Moteur",
+          "texte": "Cinq siècles en une minute, et monsieur est pressé. Accroche-toi.",
+          "humeur": "malice",
+          "effets": [
+            "tram:presser"
+          ]
+        }
+      }
+    },
+    "mina_terminus": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "1456 ! Je vois mes tours ! Je vois mon banquet ! Pourquoi n'ouvre-t-on pas ?",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Mina Moteur",
+          "texte": "Parce que les rails s'arrêtent là. En 1456, personne n'a encore inventé le tram.",
+          "humeur": "las",
+          "geste": "mains",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "C'est absurde.",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Tram Z",
+          "texte": "C'est technique.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Mina Moteur",
+          "texte": "On peut regarder l'année par la vitre, on ne peut pas y descendre. Pour ça, il faut une porte. Et ta porte à toi veut cinq sceaux.",
+          "humeur": "severe",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "J'en ai trois.",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Mina Moteur",
+          "texte": "Quatre. Tu as remis en marche un tram qui boudait depuis soixante-dix-sept ans. Tends ton billet.",
+          "humeur": "tendresse",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Tram Z",
+          "texte": "Billet composté. Destination approchée. La ville d'Angers vous reconnaît du RYTHME.",
+          "effets": [
+            "retirer:ticket_vierge",
+            "objet:ticket_composte",
+            "objet:sceau_rythme"
+          ],
+          "suite": "i"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "Et le cinquième ?",
+          "suite": "j"
+        },
+        "j": {
+          "qui": "Mina Moteur",
+          "texte": "Le libre arbitre. C'est DJ Guigno qui l'a. Il passe des disques dans la Doutre, de l'autre côté de la Maine.",
+          "humeur": "inquiet",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "René",
+          "texte": "Guigno ? Mon bouffon Gaspard fait un guignolet.",
+          "suite": "l"
+        },
+        "l": {
+          "qui": "Mina Moteur",
+          "texte": "Lui aussi, il paraît. Il a une cape, une cruche, et il rêve d'un banquet où il n'est jamais allé.",
+          "humeur": "inquiet",
+          "suite": "m"
+        },
+        "m": {
+          "qui": "René",
+          "texte": "… Regardez. Là, derrière la vitre. Celui qui tient la cruche.",
+          "suite": "n"
+        },
+        "n": {
+          "qui": "Mina Moteur",
+          "texte": "On dirait lui. Avec un chapeau à grelots.",
+          "humeur": "surprise",
+          "suite": "o"
+        },
+        "o": {
+          "qui": "Tram Z",
+          "texte": "Mesdames, messieurs, les coïncidences sont assurées par nos équipes. Retour au Ralliement, voie unique.",
+          "effets": [
+            "objectif:Q07.terminus",
+            "tram:retour"
+          ]
+        }
+      }
+    },
+    "mina_bord_descendre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Terminus, Majesté. Tout le monde descend. Tout le monde, c'est toi.",
+          "humeur": "gaie",
+          "geste": "pointer"
+        }
+      }
+    },
+    "mina_bord_fin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Mina Moteur",
+          "texte": "Touche pas à ça. Ni à ça. Surtout pas à ça.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "pixel_q08": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "La Doutre ? De l'autre côté du pont ? Ah. … Il fait beau, non ?",
+          "humeur": "inquiet",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Pixel. Que se passe-t-il sur ce pont ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Rien ! Quelques collègues. Une petite dette. Trois fois rien de croûtons. On en reparle plus tard, tu veux ?",
+          "humeur": "inquiet"
+        }
+      }
     }
   },
   "objets": {
@@ -8583,7 +9308,9 @@
     "grelot": "un grelot doré, léger, léger… Au dos : « © Réalité Premium »",
     "sceau_memoire": "le sceau de MÉMOIRE",
     "diagramme_portail": "le patron du portail (un patron de couture, pas un chef)",
-    "ticket_vierge": "un billet vierge du Tram Z, « non remboursable, surtout dans le passé »"
+    "ticket_vierge": "un billet vierge du Tram Z, « non remboursable, surtout dans le passé »",
+    "sceau_rythme": "le sceau de RYTHME",
+    "ticket_composte": "un billet du Tram Z, composté en 1456 et des poussières"
   },
   "sceaux": [
     "sceau_identite",
@@ -10085,6 +10812,297 @@
             "On me fait souvent ce reproche."
           ]
         ]
+      }
+    ],
+    "mina": [
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Le vieux tram d'Angers a ouvert en mai 1896. En juillet, on faisait déjà la fête au bout de la ligne, à Érigné.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Une fête pour un chariot ?"
+          ],
+          [
+            "Mina Moteur",
+            "Un chariot sans cheval. Ça se fête.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "En 1930, il transportait quatre millions et demi de voyageurs. Quatre ans après, un journal le disait « d'un autre âge ».",
+            "las"
+          ],
+          [
+            "René",
+            "On me l'a dit aussi. Avec plus de déférence."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Les voitures ordinaires avaient douze places assises, et vingt-quatre debout.",
+            "curieux"
+          ],
+          [
+            "René",
+            "C'est l'inverse de ma cour."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Les grandes voitures prenaient quarante personnes. On les appelait les Buffalo.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Elles chargeaient ?"
+          ],
+          [
+            "Mina Moteur",
+            "Seulement le dimanche.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Trente avril 1949, dernière voiture pour Trélazé. C'est madame Royer qui conduisait.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Une dame ?"
+          ],
+          [
+            "Mina Moteur",
+            "Une collègue.",
+            "severe"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "On avait pendu une couronne mortuaire à la dernière voiture.",
+            "tristesse"
+          ],
+          [
+            "René",
+            "J'aurais prêté la mienne."
+          ],
+          [
+            "Mina Moteur",
+            "T'es gentil. Des fois.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "L'électricité venait d'une usine à vapeur, aux Ponts-de-Cé.",
+            "curieux"
+          ],
+          [
+            "René",
+            "Du feu, pour faire de l'eau, pour faire de la foudre, pour avancer."
+          ],
+          [
+            "Mina Moteur",
+            "Dit comme ça, c'est moins cher à cheval.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Le tram est revenu en juin 2011. Soixante-deux ans d'absence.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Et on lui a dit quelque chose ?"
+          ],
+          [
+            "Mina Moteur",
+            "« Attention à la fermeture des portes. »",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "En 1871, on avait déjà proposé un tram à chevaux. En 1872, le conseil a dit oui, à une voix près. Et puis, rien.",
+            "las"
+          ],
+          [
+            "René",
+            "Dire oui et ne rien faire. J'ai eu des conseillers comme cela."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "La compagnie a gardé le mot « tramways » dans son nom jusqu'en 1965. Elle n'avait plus que des bus.",
+            "malice"
+          ],
+          [
+            "René",
+            "Je suis bien resté roi de Jérusalem."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Ton genou gauche, je l'entends d'ici.",
+            "malice"
+          ],
+          [
+            "René",
+            "C'est de l'acier de Milan."
+          ],
+          [
+            "Mina Moteur",
+            "C'est du manque de graisse. De partout.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Tu sais ce qui m'énerve ? Un horaire à la minute, avec une horloge qui retarde.",
+            "colere"
+          ],
+          [
+            "René",
+            "Mon horloger tirait au sort."
+          ],
+          [
+            "Mina Moteur",
+            "Au moins, il était honnête.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Il m'a encore demandé pourquoi on ne passe plus par la place Ney.",
+            "las"
+          ],
+          [
+            "René",
+            "Que lui répondez-vous ?"
+          ],
+          [
+            "Mina Moteur",
+            "« Travaux. » Il comprend. Tout le monde comprend.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Mes lunettes ? C'est pour voir le monde en orange. Ça lui va mieux.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Et de quelle couleur suis-je ?"
+          ],
+          [
+            "Mina Moteur",
+            "Marmite.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Il a pris sa pause en 1896, cette nuit. Il est revenu avec un canotier.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Où l'a-t-il mis ?"
+          ],
+          [
+            "Mina Moteur",
+            "Sur le phare gauche.",
+            "gaie"
+          ]
+        ],
+        "si": "drapeau:tram_pause"
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Il a encadré tes excuses. Dans la cabine, à côté de l'extincteur.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "C'est une belle place."
+          ],
+          [
+            "Mina Moteur",
+            "C'est la seule qui ferme.",
+            "malice"
+          ]
+        ],
+        "si": "drapeau:tram_excuses"
+      },
+      {
+        "lignes": [
+          [
+            "Mina Moteur",
+            "Il compte les jours jusqu'au premier mai. À voix haute. Dans les haut-parleurs.",
+            "las"
+          ],
+          [
+            "René",
+            "Et combien en reste-t-il ?"
+          ],
+          [
+            "Mina Moteur",
+            "Assez pour devenir folle.",
+            "las"
+          ]
+        ],
+        "si": "drapeau:tram_ferie"
       }
     ]
   }

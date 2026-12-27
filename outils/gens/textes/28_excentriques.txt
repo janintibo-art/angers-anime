@@ -45,6 +45,7 @@ f theatre Vous avez joué au théâtre. Votre propre rôle. C'est un paradoxe, �
 f sommet Vous êtes monté en haut du château. On voit loin ? On voit jeudi ? Non. Pardon. Je demandais comme ça.
 f conteur Vous racontez le quinzième siècle. Moi, le vingt-deuxième. À nous deux, collègue, on couvre tout. Il manque juste mardi dernier.
 f orgue L'orgue a tenu ! Je ne devrais pas être soulagé, je connais la fin. Mais je l'avais lue vite. Et il y avait une tache de café.
+f tram_z Vous êtes parti dans l'autre sens ! Tout le monde me demande l'avenir, et vous, vous prenez la rame d'en face. Il restait des places ?
 g+ Pour moi ? Un objet d'époque ! Authentique ! Vous vous rendez compte de ce que ça vaudra chez moi ? Rien, d'ailleurs. Mais je le garderai. Merci, collègue.
 g= Merci. Je le mets dans la machine. À côté du grille-pain. S'il saute avec moi, tant mieux.
 g- Non. Je ne peux pas emporter ça. Ça créerait un paradoxe. Ou une odeur.
@@ -243,6 +244,7 @@ f impot Vous levez l'impôt dans la rue ? Faites-leur faire la queue. Je vous as
 f prison Ils vous ont gardé une nuit. Il y avait de l'attente ? Un banc ? Un numéro ? Non ? C'est mal organisé. On devrait toujours avoir un numéro.
 f aumone Vous faites la manche. Vous attendez, donc. Sans bouger. Toute la journée. Sire, vous êtes des nôtres. Il vous manque juste une file derrière.
 f malaise Vous êtes tombé dans la rue. Les gens ont fait cercle. Un cercle ! Pas une file ! On ne voit rien, dans un cercle. J'ai remis de l'ordre.
+f tram_z Vous avez composté. De vous-même. Devant une machine d'époque. Sire. J'en ai parlé à tout le monde. On a fait une minute de file.
 g+ Pour moi ? Je n'ai même pas attendu ! C'est la première fois qu'une chose m'arrive sans file. Je suis toute retournée. Merci, sire.
 g= Merci. Je le mets dans mon sac, avec le thermos. Il patientera avec moi.
 g- Oh. Non. Il faudrait que je le porte. Et dans une file, on a déjà les jambes qui portent.
@@ -317,6 +319,7 @@ f ecorcheurs Vous avez mis en fuite les voyous de la nuit ! Sire ! Sans cape ! S
 f impot Vous percevez l'impôt à la main ? Avez-vous un reçu ? Un carnet à souches ? Je vous prête le mien. Il faut une trace, sire. Toujours.
 f grimpe Vous escaladez les façades. Il n'y a pas de passage piéton vertical, sire. C'est un vide dans le règlement. Je vais écrire à la mairie.
 f orgue Orage en lieu clos, feuilles volantes, sœur casquée. J'ai relevé onze infractions, et une belle action. J'ai mangé le carnet.
+f tram_z Un usager valide son billet au composteur, de nuit, sans témoin. Vingt ans que j'attends ça. Et je n'étais pas là. Recommencez.
 g+ Pour moi ? Un citoyen qui donne ? Sans y être obligé ? Sire. C'est… c'est pour ça que je fais ce métier. Ce n'est pas un métier. Mais c'est pour ça.
 g= Merci, citoyen. Je le consigne. Objet reçu, tel jour, telle heure. Tamponné.
 g- Je ne peux pas accepter. Cela ressemblerait à de la corruption. Je suis incorruptible. Bénévole, mais incorruptible.

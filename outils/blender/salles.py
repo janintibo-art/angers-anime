@@ -24,6 +24,7 @@ import monuments  # noqa: E402
 import monuments_faubourgs  # noqa: E402
 import monuments_palais  # noqa: E402
 import monuments_sud  # noqa: E402
+import salle_tram_z  # noqa: E402
 import squats  # noqa: E402
 import tresors  # noqa: E402
 import trouvailles  # noqa: E402
@@ -85,6 +86,8 @@ SALLES = {
     "belligan": (maisons_du_roi.belligan, 6.5, dict(cible=0.42, cible_lampes=0.36)),
     "baumette": (baumette.baumette, 5.5, dict(cible=0.38, cible_lampes=0.34)),
     "chanze": (chanze.chanze, 8.0, dict(cible=0.34, cible_lampes=0.36)),
+    # Quête 7 (v59) : l'intérieur du Tram Z, entièrement inventé.
+    "tram_z": (salle_tram_z.tram_z, 11.0, dict(cible=0.40, cible_lampes=0.36)),
     "rideau_theatre": (grandes_salles.rideau_theatre, 14.0, {}),
     **squats.SALLES,                             # dix maisons abandonnées, vides : « squat_montee »…
     **trouvailles.SALLES,                        # ce que l'on ramasse dans la rue pour meubler un squat : « t_matelas », « t_canape »…

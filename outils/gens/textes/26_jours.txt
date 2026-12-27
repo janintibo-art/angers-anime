@@ -178,6 +178,7 @@ f aumone Vous faites la manche. Un roi. Ah, il est beau, le pays. Je l'avais dit
 f ecorcheurs Vous avez chassé les voyous. Enfin quelqu'un ! Depuis le temps que je le dis ! Moi, j'y serais allé. J'avais mal au genou. Mais j'y serais allé.
 f grelot Le voleur du grelot, c'était un pigeon. Je l'avais dit. J'avais dit : « C'est la mairie, ou c'est un pigeon. » J'avais raison à moitié.
 f conteur Vous racontez l'histoire de la ville. Je la connaissais. Je la disais autrement, voilà tout. La vôtre a des dates. Bon. Je vous l'accorde.
+f tram_z Je l'avais dit, qu'il redémarrerait, ce tram ! En quarante-neuf ! Bon. Je n'étais pas né. Mais je l'aurais dit.
 g+ Pour moi ? Ah ben ça. Ça, je ne l'avais pas dit. Je ne l'avais pas vu venir. Merci. Ça me fait quelque chose, de ne pas l'avoir vu venir.
 g= Merci. Je savais que vous m'apporteriez quelque chose. Pas ça. Mais quelque chose.
 g- Ça ? Non. Je l'avais dit, que je n'en voulais pas. Je le dis maintenant, mais c'est pareil.

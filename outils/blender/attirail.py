@@ -186,6 +186,16 @@ def attirail(m, p, devant, bandouliere, cercle):
     foule.compagnon(m, p)
     voisins.attirail(m, p, devant, bandouliere)
     voisins.compagnon(m, p)
+    if p.get("hublots"):
+        # Des lunettes de soudeuse remontées sur le front : deux verres dans leur bague de laiton, et leur sangle.
+        m.volume([Anneau((0, -0.004, z), r * 0.90, r * 0.99, "tete", ax=X, ay=Y) for z, r in ((1.632, 0.186), (1.640, 0.193), (1.660, 0.192), (1.668, 0.184))], 0x4A3328, UNI, 24)
+        for sx in (1, -1):
+            c = Vector((sx * 0.058, 0.176, 1.656))
+            d = Vector((sx * 0.10, 0.95, 0.30)).normalized()
+            m.tube(c, c + d * 0.030, 0.050, 0.047, 0xD9B45A, "tete", 14)
+            m.tube(c + d * 0.027, c + d * 0.034, 0.038, 0.037, p["hublots"], "tete", 14)
+            m.boule(c + d * 0.034 + Vector((-0.012, 0, 0.014)), (0.008, 0.004, 0.008), 0xFFF4DC, "tete", 6, 4)
+        m.tube((-0.014, 0.196, 1.660), (0.014, 0.196, 1.660), 0.010, 0.010, 0xD9B45A, "tete", 8)
     if p.get("casque_dj"):
         # Un gros casque de DJ par-dessus le voile : deux coques, leur mousse, l'arceau.
         teinte, mousse = p["casque_dj"], 0x26262E

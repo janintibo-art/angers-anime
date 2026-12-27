@@ -47,6 +47,7 @@ const Cinematique := preload("res://scripts/cinematique.gd")
 const Histoire := preload("res://scripts/histoire.gd")
 const Squats := preload("res://scripts/squats.gd")
 const Visites := preload("res://scripts/visites.gd")
+const LigneZ := preload("res://scripts/ligne_z.gd")
 const Sons := preload("res://scripts/sons.gd")
 ## Les heures et le temps qu'il fait, dans l'ordre de F3 et du menu : [nom, heure (0 jour, 1 heure dorée, 2 nuit), pluie].
 ## Pour partir de l'une d'elles, lancer avec `-- --ambiance=doree` (les clés de CIELS).
@@ -231,6 +232,7 @@ func _ready() -> void:
 	portes_interieurs.append_array(Logis.PORTES)
 	portes_interieurs.append_array(Squats.portes())
 	portes_interieurs.append_array(Visites.PORTES)                  # les monuments que l'on visite (v53 à v55)
+	portes_interieurs.append_array(LigneZ.PORTES)                   # le Tram Z (quête 7) : une porte sans façade
 	interieurs.preparer(self, get_node("Joueur"), portes_interieurs)
 	# Musique, ambiances et bruitages (libres de droits : sons/CREDITS.txt).
 	var sons := Sons.new()

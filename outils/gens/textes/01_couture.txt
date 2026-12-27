@@ -204,6 +204,7 @@ f facteur Vous portez des messages de l'un à l'autre, sans timbre. C'est illég
 f soiree Vous avez dîné chez des particuliers. Article un : on ne m'y a pas vu. Article deux : je ne suis pas vexé. Article trois : un peu.
 f squat Occupation sans titre, alinéa premier. Toutefois, alinéa deux : un titre, vous en avez douze. Me voilà bien embêté.
 f conteur Vous témoignez de votre propre vie. Article un : c'est recevable. Article deux : il me faut deux témoins de l'époque. Vivants, de préférence.
+f tram_z Une grève levée sans préavis de reprise. C'est irrégulier. Le tram peut encore gagner. Donnez-lui ma carte. S'il a une main.
 g+ Un don manuel ! Je l'accepte, je l'enregistre, et je vous en remercie en trois exemplaires.
 g= J'en prends bonne note. Au sens propre : regardez, je note.
 g- Je me vois contraint de refuser cette succession.

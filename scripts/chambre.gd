@@ -243,7 +243,7 @@ func tient(nom: String, ou: Vector3, angle: float, sur = null, sauf := {}) -> bo
 	if not sauf.is_empty():
 		for x in poses_sur(sauf):
 			var t: Transform3D = Transform3D(Basis(Vector3.UP, angle), ou) * (x["lien"] as Transform3D)
-			if not _tient_seul(x["nom"], t.origin, t.basis.get_euler().y, null, sauf):
+			if not _tient_seul(x["nom"], t.origin, t.basis.get_euler().y, null, sauf, false):
 				return false
 	return true
 
@@ -252,7 +252,8 @@ static func net(p: Vector3) -> Vector3:
 	return Vector3(snappedf(p.x, FIN), snappedf(p.y, FIN), snappedf(p.z, FIN))
 
 
-func _tient_seul(nom: String, ou: Vector3, angle: float, sur, sauf: Dictionary) -> bool:
+## `au_sol` : faux pour ce qui voyage sur un autre meuble. Il peut dépasser un peu dans le passage de la porte, comme quand on l'y a posé.
+func _tient_seul(nom: String, ou: Vector3, angle: float, sur, sauf: Dictionary, au_sol := true) -> bool:
 	ou = net(ou)
 	angle = snappedf(angle, FIN)
 	var f := Trouvailles.fiche(nom)
@@ -266,7 +267,7 @@ func _tient_seul(nom: String, ou: Vector3, angle: float, sur, sauf: Dictionary) 
 		for c in q:
 			if not Geometry2D.is_point_in_polygon(c, murs):
 				return false
-	if f["pose"] in ["sol", "table"] and sur == null:
+	if au_sol and f["pose"] in ["sol", "table"] and sur == null:
 		var porte := Vector2(0, float(fiche["milieu"]))
 		if se_mordent(q, PackedVector2Array([porte + Vector2(0, -PASSAGE.y), porte + Vector2(PASSAGE.x, -PASSAGE.y), porte + PASSAGE, porte + Vector2(0, PASSAGE.y)])):
 			return false

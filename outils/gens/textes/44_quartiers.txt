@@ -45,6 +45,7 @@ f papiers Vous cherchez vos papiers. Moi, mon bus. Cherchons ensemble. Si vous v
 f chute Vous êtes tombé. Dans mon bus, j'aurais freiné en douceur. On me le disait : « Il freine bien, Gérard. » Ça me manque.
 f evasion Vous vous êtes évadé. Moi aussi, d'une certaine façon. Ne le répétez pas. Officiellement, je cherche.
 f malaise Vous êtes tombé de faim. À un arrêt ? J'espère qu'on vous a cédé une place. Enfin. Un bout de banc.
+f tram_z Vous êtes allé au terminus du temps. Et vous avez retrouvé le chemin du retour ? Alors c'est vous qui guidez, jeudi. Moi, je ferme la marche.
 g+ Pour moi ? Les voyageurs ne donnent rien au chauffeur. C'est écrit. Mais je n'ai plus de bus, donc plus de règlement. Merci !
 g= Merci. Je le mets dans la sacoche. Avec les tickets et la monnaie. C'est ma boîte à gants.
 g- Non, sire. Ça ne passe pas les portes. Je n'ai pas de portes, mais c'est le principe.

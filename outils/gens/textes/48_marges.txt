@@ -186,6 +186,7 @@ f evasion Vous vous êtes évadé. De nuit ? Il y avait la Lune ? Elle a tout vu
 f squat Vous habitez une maison aux planches. Il y a un trou dans le toit ? Sire. Ne le bouchez pas. C'est un observatoire. Les gens paient pour ça.
 f bavard On dit que vous parlez beaucoup. La nuit aussi ? Venez parler ici. Le ciel écoute. Il ne coupe jamais la parole. C'est reposant.
 f orgue Une étoile qui chante, dans un vitrail ! Les miennes ne font aucun bruit. J'en suis un peu vexée. Elle est de quelle magnitude, la vôtre ?
+f tram_z Vous avez vu passer cinq siècles d'une fenêtre. Moi aussi, tous les soirs. La lumière de mon étoile est partie sous votre règne.
 g+ Pour moi ? … Je n'ai pas l'habitude de regarder ce que j'ai dans les mains. Je regarde toujours plus loin. C'est beau, de près. Merci, sire.
 g= Merci. Je le range dans l'étui de la lunette. Avec le chiffon et le thermos. Il sera au chaud.
 g- Ça ? Sire. Ça cache le ciel. Ou ça me dit où je suis. Je sais où je suis. Sous la Grande Ourse, à gauche. Reprenez-le.

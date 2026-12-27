@@ -40,6 +40,7 @@ f prison Emprisonné ! Au premier acte ou au dernier ? Ça change tout, Majesté
 f deguisement On me dit que vous passez d'un costume à l'autre en pleine rue ! Il me faut quatre habilleuses et une prière, pour ça !
 f soiree On vous a invité à dîner, chez… chez quelqu'un. … Pardon. C'est le mot « quelqu'un ». Dit simplement, comme ça, il me fait toujours pleurer.
 f orgue Trois vitraux qui chantent ensemble ! Et juste ! Moi, j'ai deux ténors. Ils ne se parlent plus depuis le réveillon.
+f tram_z Les siècles qui défilent par la fenêtre ! Sans un machiniste ! Moi, pour changer un salon en forêt, j'ai deux dos bloqués et un arbre à l'envers.
 g+ Majesté ! Un cadeau, en coulisses ! C'est comme les fleurs, mais sans la carte du concurrent !
 g= Oh. C'est… un accessoire. Parfait. Il manque toujours un accessoire.
 g- Ah. Je crois que le public n'est pas prêt pour ça. Moi non plus.
@@ -94,6 +95,7 @@ f bavard Vous avez soufflé un secret à voix haute. C'est mon métier, mais à 
 f evasion Vous vous êtes échappé, m'a-t-on dit. « Il s'enfuit, côté cour. » J'aurais soufflé : « à gauche, il y a une poubelle ».
 f soiree On vous a reçu à dîner. Et vous avez trouvé quoi dire ? Tout seul ? Même au fromage ? … Bien. C'est au fromage que les gens se taisent.
 f orgue Un souffle à décorner les bancs, dans la cathédrale. Trente ans que je souffle, moi. Je n'ai jamais fait bouger une feuille. Bravo.
+f tram_z Il avait oublié sa ritournelle, ce pauvre tram. Quatre morceaux. Il fallait m'appeler. Je l'aurais soufflée depuis le marchepied.
 g+ Pour le trou ? Il y a si peu de place, dans le trou… Je vais pousser le parapluie. Merci, Majesté.
 g= « Oh, comme c'est aimable. » C'est la réplique. Je la dis souvent. Là, je l'ai dite un peu mieux.
 g- Je ne trouve pas mes mots. C'est la première fois. Bravo.
@@ -151,6 +153,7 @@ f prison Au cachot ! Il y avait un squelette dans le coin ? Il y a toujours un s
 f soiree Un dîner en ville, sans fiche de personnage ! Vous avez fait combien, à votre jet de politesse ? Moi, chez ma tante, je fais toujours un.
 f squat Une base à toi, meublée avec le butin ! C'est la règle numéro un, et tout le monde l'oublie pour courir après un dragon.
 f orgue Un marchand d'indulgences, vaincu à l'orgue. J'aurais demandé un jet de volonté. Vous avez tiré une manette. Ce n'est pas dans les règles. C'est mieux.
+f tram_z Un tram bloqué au tour un, et vous relancez la partie soixante-dix-sept ans après. Voilà un joueur patient. Il prend des volontaires, jeudi ?
 g+ Butin ! BUTIN ! Je lance pour savoir si je suis content. … Je m'en fiche, je suis content !
 g= Objet mystérieux. Il faudrait un sage pour l'identifier. En attendant, il cale la table.
 g- C'est maudit. Je le sens. Ça a une aura de tiroir du bas.
@@ -406,6 +409,7 @@ f chute J'ai entendu un bruit de tôle, j'ai crié « c'est pas moi ! ». C'éta
 f soiree Alors, on dîne en ville, et on rentre à PIED ? Mais appelez-moi ! Je vous attends en double file, moteur tournant, jusqu'au digestif !
 f+ soiree On m'a dit que vous aviez cassé neuf chaises, à ce dîner ! J'en ai pris deux en course ce matin. Elles ne parlaient que de vous.
 f squat Vous avez une adresse, maintenant ? Enfin ! Sur mes fiches, j'écrivais « roi, à déposer n'importe où ».
+f tram_z Vous avez pris le tram pour aller en quatorze cent cinquante-six ? Je vous faisais un prix ! Avec le retour à vide, d'accord. Mais un prix.
 g+ Oh, sire ! Un pourboire, je sais faire. Un CADEAU, je sais pas. On met les mains où ?
 g= C'est mignon ! Je l'accroche au rétro. Je vois déjà plus rien, alors.
 g- Vous savez que je peux vous laisser au bord de la rocade ? Avec ce truc ?
@@ -464,6 +468,7 @@ f malaise Une perte de connaissance sur la voie publique. Au nom de toutes les v
 f aumone Vous faites la manche, Monsieur ? J'ai fait un petit écriteau, au guichet : « Une pièce pour le roi, il est en correspondance. »
 f papiers Vos papiers sont arrivés ! Avec cinq siècles et demi de retard. On fait mieux, mais c'est honorable.
 f soiree On vous attendait pour dîner, un soir. J'espère que vous étiez à l'heure. Sinon, dites-leur que c'est de ma faute. Je m'excuse déjà.
+f tram_z Une grève de soixante-dix-sept ans, levée en une nuit. Au nom du retard, Monsieur, je m'incline. Même moi, je n'ai jamais tenu si longtemps.
 g+ Oh, Monsieur… On m'offre surtout des réclamations. Je… Pardon. Je vais m'asseoir sur un banc de deuxième classe.
 g= Je vous remercie. Je l'enregistre en bagage accompagné.
 g- Monsieur, « tout colis suspect sera détruit ». Je ne veux pas en arriver là. Reprenez-le.

@@ -114,7 +114,7 @@ connexion et sans service extérieur.
 - Au port de la Fontenelle, à Mûrs-Érigné, Franky et Pierre pêchent. Pierre a perdu son slip de rechange : le roi le
   repêche, d'un seul bouton, et gagne une canne. Ensuite, on pêche partout où l'eau est à portée de lancer
   (`scripts/peche.gd`, `donnees/peche.json`). Le livre du roi tient le carnet de pêche, page « Quêtes ».
-- Les 12 069 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
+- Les 12 110 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
   vérifie qu'aucune n'est écrite deux fois. Le mode d'emploi est dans `outils/gens/LISEZ_MOI.txt`.
 - Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
   revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.
@@ -259,6 +259,20 @@ inventé. La salle sort d'`outils/blender/cathedrale.py` et `cathedrale_meubles.
 - Puis tout s'accorde : les vitraux s'allument, la rose du nord aussi, pétale par pétale, et quelqu'un en descend, fil après fil
   (`scripts/scene_brodeuse.gd`, `brodeuse.gd`). On peut passer la scène ; dans le casque, elle se regarde au petit théâtre.
 - L'affaire finie, la cathédrale garde son air, « Trois siècles d'accord », et Sœur Octave a encore à dire.
+
+## Le Tram Z, et la quête 7
+
+La nuit, un tram qui n'est sur aucun plan traverse le Ralliement. Il est en grève depuis le premier mai 1949, le jour où un autobus a
+pris sa place.
+
+- « Le tram qui refuse de travailler » : une mécanicienne sur le quai, un composteur de 1896, et une rame qui se négocie
+  (`scripts/ligne_z.gd`, `tram_z.gd`). Pendant qu'elle est à quai, les vraies rames attendent leur tour.
+- Le pupitre (`scripts/pupitre_z.gd`) : quatre morceaux de ritournelle qui s'emboîtent, un départ à donner en rythme ou, sans se presser,
+  en reliant des formes, puis une année à régler. Tout se fait aussi sans le son.
+- Le voyage (`scripts/voyage_z.gd`, `shaders/siecles.gdshader`) : 2026, 1949, 1896, 1789, 1472 et 1456 défilent aux fenêtres, une minute en
+  tout, et la musique change de siècle avec eux. La cabine ne bouge pas : rien ne tourne ni ne clignote. On peut presser le mouvement.
+- L'affaire finie, il repasse chaque nuit, et l'on choisit son siècle. Ce qui est vrai du vieux tramway d'Angers, et d'où cela vient :
+  `outils/monuments/SOURCES.md`.
 
 ## Chez les amis, et chez soi
 
@@ -559,6 +573,7 @@ scripts/sentiers.gd    les trajets sous terre ; periscope.gd, silure.gd, train_f
 scripts/souvenirs.gd   les vrais souvenirs du roi, et leurs aiguilles d'or ; broderie.gd : la bande qui se brode ; tapisserie.gd : dans le livre
 scripts/maison_adam.gd la Maison d'Adam ; bois_vivant.gd : une sculpture qui parle ; maison_bavarde.gd : la quête 5 ; souvenir_maison.gd : sa fin
 scripts/orgue.gd       la quête 6 à la cathédrale ; console_orgue.gd et portee_orgue.gd : le petit orgue ; reclames.gd ; brodeuse.gd ; scene_brodeuse.gd
+scripts/ligne_z.gd     la quête 7 et le Tram Z à quai ; pupitre_z.gd : son pupitre ; voyage_z.gd : les siècles aux fenêtres
 scripts/verrieres.gd   les vitraux d'une salle, et leurs couleurs sur le sol
 scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail et ce qui y tient encore, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases

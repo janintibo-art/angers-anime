@@ -38,6 +38,15 @@
     "Q06.touches": "L'étoile, la fiole, la couronne : du plus ancien au plus jeune. Les étoiles étaient là bien avant les rois.",
     "Q06.brodeuse_rencontree": "Une dame en fil te regarde, au-dessus de l'orgue. Va l'écouter, et ne tire sur rien.",
     "Q06.billet": "Sœur Octave a quelque chose pour toi, derrière ses platines. Dis merci, cette fois.",
+    "Q07.mina": "Place du Ralliement, sur le quai du tram. Cherche une rousse avec des lunettes sur le front et une clé à la main. C'est Mina.",
+    "Q07.attendre": "Il ne passe que la nuit. Reste sur le quai, ou trouve un banc pour passer le temps. Moi, je surveille les miettes.",
+    "Q07.composter": "Le vieux composteur, sur le quai, à côté de Mina. Il fait un bruit affreux. C'est bon signe.",
+    "Q07.monter": "Il a ouvert ses portes ! Monte avant qu'il change d'avis. Il change souvent d'avis.",
+    "Q07.negocier": "Le tram parle par le cornet de cuivre, tout devant. Choisis bien tes mots. Et reste poli, il est plus vieux que nous deux. Enfin, que moi.",
+    "Q07.console_validee": "Le pupitre, tout devant. Les morceaux de la ritournelle s'emboîtent, comme des croûtes de pain. Et ton année, tu la connais mieux que moi.",
+    "Q07.voyage": "Assieds-toi, ou colle ton nez à la vitre. Ça défile, et c'est gratuit. Je ferme un œil par siècle.",
+    "Q07.terminus": "On s'est arrêtés. Et rien ne s'ouvre. Demande à Mina, c'est elle qui a la clé. Enfin, une clé.",
+    "Q07.descendre": "Tout le monde descend ! La porte est à l'arrière. Attention à la marche, elle a changé d'époque.",
     "Q06": "L'orgue de la cathédrale s'échauffe encore. En attendant : tes souvenirs traînent dans toute la ville. Ramasse-les, on marche dessus."
   },
   "recueils": {

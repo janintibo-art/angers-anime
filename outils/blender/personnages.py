@@ -757,6 +757,10 @@ PERSONNAGES = {
                          cordeliere=0xF0E8D6, bracelets=[0xF2C94C, 0xE8425A, 0x3CF0C8],
                          sorte_col="sans", jupe=True, ourlet=0.17, evase=0.80, plis=9, ample=1.0, montures=0xB8322E, chaussure=0xF6F4EE, semelle=0xF2742A, iris=0x3A8A7A, buste=0.5, ventre=0.4, carrure=0.2,
                          oeil=[0.27, 0.25, 0.04, 0.42], teint=[0.5, 0.6, 0, 0], cils=0.6, humeur="malice", taille=0.96),
+    # Quête Q07 (fictive) : Mina Moteur, mécanicienne, conductrice et seule employée de la ligne Z.
+    "mina": dict(peau=0xE8B890, haut=0xF2C24A, bas=0x2F5F7E, cheveux=0x7A2E22, coupe="chignon", frange="meche", hublots=0xF2742A, montures=0xF2742A, cle=0xC8CCD8, gants=0x8A5A34,
+                 manches_courtes=True, motif=[10, 1, 0, 1], motif_a=0x2F5F7E, accent=0xF2742A, sorte_col="sans", bottes=0.30, chaussure=0x4A3328, semelle=0x1E1A22, iris=0x3A8A6A, buste=0.7, ventre=0.2, carrure=0.6,
+                 oeil=[0.28, 0.23, 0.10, 0.43], teint=[0.4, 0.3, 1.0, 0], cils=0.7, humeur="malice"),
 }
 # Les habitants qui se souviennent du roi (gens.py) : un modèle chacun.
 PERSONNAGES.update({"gens_" + nom: p for nom, p in GENS.items()})

@@ -52,6 +52,7 @@ f squat Un squat ! Le vrai René possédait l'Anjou, la Lorraine et la Provence.
 f grelot Vous avez interrogé les sculptures de la Maison d'Adam. Je les étudie depuis trente ans, monsieur. À moi, elles n'ont jamais rien dit.
 f conteur Vous racontez René aux passants, avec les dates. J'ai vérifié la première : juste. La deuxième aussi. Je dors très mal, monsieur.
 f orgue Vous avez fait jouer trois siècles ensemble, et dans l'ordre. J'ai failli croire que vous étiez lui. Huit mesures. Ne le répétez pas.
+f tram_z Vous avez vu ma période. Par la vitre. En mouvement. Je ne dors plus. Une seule question : les chaussures, elles étaient VRAIMENT si pointues ?
 g+ C'est… authentique ? C'est authentique. Laissez-moi un instant, je retire mes gants pour me moucher.
 g= Époque récente, facture industrielle, geste aimable. Je garde surtout le geste.
 g- Un anachronisme. Vous m'offrez un anachronisme. Reprenez cela avant que quelqu'un de l'université ne passe.
@@ -134,6 +135,7 @@ f squat Votre maison aux planches, je l'ai mise dans ma visite. « Résidence ro
 f grelot Le Tricouillard a retrouvé ses trois grelots ! Dans ma visite, vous les avez repris à un dragon. Un pigeon, ça ne tient pas dix minutes.
 f conteur Vous racontez votre vie au coin des rues, et tout est vrai ? C'est déloyal. Moi, il me faut un dragon pour tenir un quart d'heure.
 f orgue L'orgue de la cathédrale ! La foudre, un incendie, un autre incendie, puis une cloche dessus. Et ça, monsieur, je n'ai même pas eu à l'inventer.
+f tram_z La dernière voiture de l'ancien tram portait une couronne mortuaire. C'est vrai, monsieur, c'est écrit. Et depuis, il boudait. Ça, on me l'avait caché.
 g+ Oh ! Je dirai que ça vient d'un tombeau. Ne me regardez pas comme ça, je dirai que ça vient d'un tombeau heureux.
 g= C'est charmant. Avec une vitrine et une étiquette, ce sera inestimable.
 g- Hm. Même avec une légende sanglante, je ne vois pas comment le vendre.

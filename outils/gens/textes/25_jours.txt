@@ -44,6 +44,7 @@ f fraude Vous ne payez pas le tram ? Moi, je ne le prends plus. Il s'arrête à 
 f aumone Vous faites la manche ? Mettez-vous près des boulangeries. À huit heures, les parents donnent tout pour qu'on tienne la poussette une minute.
 f deguisement Un déguisement par-dessus l'armure ? Gabin vous a reconnu. Il a pointé le doigt. Il a dit « ga ». C'est votre nom, chez nous.
 f peche Vous pêchez ? Assis ? Sans bouger ? Pendant des heures ? … Excusez-moi. J'ai eu un vertige. Racontez-moi encore.
+f tram_z Vous avez fait cinq siècles en une minute ? Moi, l'école, la crèche et le pain, sept minutes quarante. Vous passez par où ?
 g+ Pour moi ? Pas pour Gabin ? Pour moi ! Personne ne m'a rien offert, à moi, depuis onze mois. Je le garde dans la poche du haut.
 g= Merci ! Je le mets dans le filet de la poussette. Avec les clés, le doudou et une chaussette dont j'ignore tout.
 g- Ça fait du bruit, votre truc. Reprenez-le. Doucement. Doucement !
@@ -178,6 +179,7 @@ f voiture Vous ouvrez les voitures ? Vous savez les conduire, au moins ? Non ? M
 f malaise Un malaise ? Dans mon tram, ça arrive. J'arrête, j'appelle, j'attends. Tout le monde râle. Puis tout le monde aide. Toujours dans cet ordre.
 f deguisement Vous vous déguisez ? Je vous ai reconnu quand même. De ma cabine. On reconnaît les gens à leur façon d'attendre.
 f grimpe Vous grimpez partout. Pas sur les poteaux de ma ligne. Il y a du courant, là-haut. Assez pour faire fondre un roi.
+f tram_z Je l'ai croisé, votre Tram Z, sur la voie d'en face. Il m'a fait un appel de phares. Très galant, pour son âge.
 g+ Pour moi ? Dans ma cabine, on ne me donne jamais rien. Il y a une vitre. Merci, sire. Je le pose devant, à côté de la sonnette.
 g= Merci. Je le mets dans ma sacoche. Elle fait tout le trajet avec moi. Il verra du pays. Toujours le même.
 g- Non. Ça, ça ne monte pas dans mon tram.
@@ -250,6 +252,7 @@ f sommet T'es monté tout en haut ? Y a quoi, là-haut ? Ça roule ? Non, je dem
 f evasion T'as semé le Guet ! À pied ! Ils courent pas vite, hein ? Moi, ils m'ont eu une fois. Ils m'ont rendu ma planche et un prospectus.
 f coup T'as tapé un mec ? C'est pas stylé, ça. Mamie dit : « Les mains, c'est pour se rattraper. » Elle a toujours raison, c'est pénible.
 f theatre T'as joué au théâtre ? Devant des gens assis ? Qui bougent pas ? Pendant deux heures ? Respect. Moi, je tiens pas un cours de techno.
+f tram_z Le Tram Z, il existe ? Je croyais que c'était un filtre. Il a une rampe, au moins ? Genre, pour poser une planche ? Je demande pour l'histoire.
 g+ Pour moi ? Sérieux ? Trop bien. Merci. Je le mets dans mon sac, côté précieux. Y a que mon goûter et ça, côté précieux.
 g= Cool. Merci. Je le range avec mes roulettes de rechange.
 g- Euh. C'est gentil. Mais non. Donne ça à un adulte.
@@ -316,6 +319,7 @@ f cadeau Vous faites des cadeaux aux gens. C'est bien, ça. Moi aussi, je… non
 f malaise Vous êtes tombé dans la rue ! Un vendredi ! Un vendredi treize ? Non ? Dommage. Enfin, tant mieux. Enfin, dommage pour le signe.
 f poubelle Vous fouillez les poubelles ? Regardez bien les tickets. Les gens jettent sans vérifier. J'en ai trouvé un gagnant, une fois. Deux euros.
 f vol On dit que vous avez pris une épée. Sans payer. Ça porte malheur, monsieur. Sept ans. Non, ça, c'est les miroirs. Rendez-la quand même.
+f tram_z Vous êtes allé dans le passé ! Et vous n'avez pas pris les numéros du loto ? … Ah. Dans l'autre sens. C'est bien ma chance, ça.
 g+ Pour moi ? Oh ! Un cadeau ! C'est un signe ! Je ne sais pas de quoi, mais c'en est un gros. Merci, mon grand.
 g= Merci ! Je le mets dans mon sac, avec les tickets. Ça va les encourager.
 g- Oh non. Pas ça. Ça porte la poisse. Reprenez-le, et tournez trois fois sur vous-même. Dans l'autre sens.

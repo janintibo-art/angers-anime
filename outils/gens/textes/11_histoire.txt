@@ -216,6 +216,7 @@ f ecorcheurs Les mecs en noir, tu les as battus tout seul ? Moi, ils me demanden
 f deguisement Tu portes un canard sur une armure ? Moi, pour faire pareil, il me faut une équipe et une dépression.
 f soiree T'as passé une soirée chez des gens, et PERSONNE n'a filmé l'assiette ? Mec. Ça n'a pas eu lieu. T'as mangé pour rien.
 f orgue T'as coupé mon direct avec du VENT ! Onze mille personnes en prière, mec ! Enfin, en train de scroller. C'est pareil, en mieux payé.
+f tram_z Un tram qui remonte le temps, et t'as pas FILMÉ ? Mec. J'étais où, en dix-huit cent quatre-vingt-seize ? J'avais zéro abonné. Comme tout le monde.
 g+ Un cadeau ? Un vrai, pas un partenariat ? Y a pas de code promo ? … Je sais pas trop quoi faire de ma figure, là.
 g= C'est… authentique. Je vais dire « authentique ». C'est le mot qu'on dit.
 g- Attends, faut un filtre, là. Même avec un filtre. Non.
@@ -278,6 +279,7 @@ f soiree On vous reçoit, me dit-on. Chez des particuliers. Avec des serviettes 
 f grelot Vous fréquentez le Tricouillard. Une façade charmante, un sujet… bas. J'y passe tous les jours. Par pur hasard.
 f conteur Vous racontez votre vie dans la rue, à n'importe qui. J'ai écouté, adossé à un mur. Par accident. Trois fois.
 f orgue Trois époques sur un même orgue. J'appelle cela un buffet. … On me dit que c'était sublime ? Soit. Alors j'y étais.
+f tram_z Un voyage immobile, derrière une vitre, avec un siècle au bout. On appelle ça une installation. J'espère que c'était inconfortable.
 g+ Ah. C'est… Vous l'avez choisi ? Vous-même ? En pensant à moi ? Il faut que je m'éloigne un peu.
 g= C'est charmant. J'emploie « charmant » quand je cherche une sortie.
 g- Qu'est-ce que cette chose, et pourquoi me regarde-t-elle ?
@@ -343,6 +345,7 @@ f soiree On t'a invité à dîner ? En vrai ? Avec des gens qui se parlent entre
 f grelot T'as retrouvé le grelot du Tricouillard ? Genre, t'as interrogé des poutres ? … Et elles ont répondu ? J'ai trop besoin de la vidéo.
 f conteur T'as une vie de ouf, en vrai. T'as tout vécu, et t'as zéro photo. Heureusement qu'y a la broderie.
 f orgue T'as viré Clovis en plein direct. Avec un ORGUE. J'ai vu la rediff douze fois. À un moment, on voit ses chaussettes. Des canards.
+f tram_z T'as négocié avec un tram en grève. Et t'as GAGNÉ. Moi, j'arrive même pas à négocier minuit avec ma mère.
 g+ Oh. Attends. C'est pas pour une vidéo ? C'est juste… pour moi ? Bon. J'ai un truc dans l'œil. Les deux.
 g= Merci ! Aucune idée de ce que c'est, mais ça a une énergie.
 g- Euh. Ça vient d'un musée ou d'un évier ?
@@ -402,6 +405,7 @@ f soiree Un roi qui dîne chez l'habitant ! J'ai épousseté de la vaisselle de 
 f squat Vous rouvrez de vieilles maisons ? Alors on époussette de haut en bas. Jamais l'inverse. Je ne plaisante pas avec ça.
 f conteur On me dit que vous racontez le temps d'avant. J'en ai un peu, moi aussi. Du moins vieux. Un jour, on mettra les deux ensemble.
 f orgue Vous avez réveillé les vitraux de la cathédrale. Sans les toucher, j'espère ? … Avec les yeux. Bien. C'est tout ce qu'on demande.
+f tram_z Vous avez vu quatorze cent soixante-douze par la fenêtre, sans pencher la tête dehors, j'espère ? … Bien. Les siècles sont fragiles.
 g+ Oh, Majesté… Je vais le mettre sous verre. Et le mardi, je le sortirai.
 g= C'est délicat. Il y a un numéro d'inventaire ? Je vais lui en donner un.
 g- Ce n'est pas du tout ma salle, ça. Voyez avec le moderne, au fond du couloir.

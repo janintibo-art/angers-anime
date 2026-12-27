@@ -339,8 +339,10 @@ func _relever() -> void:
 		var m: Vie.Mobile = en_ville[id]
 		if not id in postes and not id in liste and not m.parle_au_roi and not _en_duo(id) and m.noeud.global_position.distance_to(joueur.global_position) > 45.0 and not vie.call("_visible", m.noeud.global_position):
 			_partir(id)
+	# Celui qui n'est plus de la liste reste tant qu'on le voit : sa place n'est pas encore libre.
+	var pleine: bool = en_ville.keys().filter(func(id: String) -> bool: return not id in postes).size() >= combien()
 	for id in liste:
-		if en_ville.has(id) or not _modele_pret(id):
+		if en_ville.has(id) or not _modele_pret(id) or pleine and not (id == voulu() or id in _attendus):
 			continue
 		if _arriver(id):
 			return           # un seul à la fois : la foule change sans qu'on le voie, et sans à-coup

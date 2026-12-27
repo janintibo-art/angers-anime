@@ -45,6 +45,7 @@ f squat Vous habitez une maison aux planches. Je passe devant, vers minuit. Je n
 f malaise Vous êtes tombé de faim. Venez à minuit, chez Mehmet. Il sert sans demander pourquoi on est là. C'est le seul endroit où je ne rêve pas.
 f deguisement Vous vous déguisez. Vous aussi. Enfin. Non. Pas « aussi ». Moi, c'est un pyjama. C'est très différent. Parlons d'autre chose.
 f orgue J'ai rêvé d'un orgue qui soufflait des réclames dans la rue. Vous y étiez. … C'était vrai ? Pardon. D'habitude, mes rêves sont mieux rangés.
+f tram_z Un tram qui dormait depuis soixante-dix-sept ans, et vous l'avez RÉVEILLÉ ? Monsieur. C'était une œuvre. On ne réveille pas une œuvre.
 g+ Pour moi ? Dans mon rêve ? … Il a un poids. Les choses rêvées n'ont pas de poids. Sire. Vous allez me réveiller de joie. Doucement.
 g= Merci. Je le mets dans la poche du pyjama. Il y a une poche. Sur le cœur. Elle n'avait jamais servi.
 g- Ça ? Non, sire. Ça, ça réveille. Ou ça fait du bruit. Reprenez-le. Sur la pointe des pieds.
@@ -258,6 +259,7 @@ f voiture On dit que vous empruntez des voitures. J'ai relevé une plaque. Puis 
 f squat Vous habitez une maison aux planches. Je sais laquelle. Je ne dirai rien. Si un journal traîne devant, le soir, ne le ramassez pas. Je monte la garde.
 f soiree On vous invite à dîner. Chez qui, je le sais. Ce qu'on a servi, aussi. Ne me demandez pas comment. Il y a une haie. J'étais dedans.
 f orgue Une sœur casquée, un complice à plumes, des réunions de nuit. Je les file depuis lundi. Ils m'ont offert une brioche. C'est louche.
+f tram_z Un tram sans horaire, une mécanicienne trop calme, un roi sans bagage. J'ai pris la filature à pied. Il a tourné au dix-huitième siècle. Je l'ai perdu.
 g+ Pour moi ? … Attendez. Je vérifie qu'on ne nous regarde pas. Personne. Sire. On ne m'offre rien. On me sème. C'est le contraire d'un cadeau.
 g= Merci. Je le classe. Dossier « bienveillance ». Il était vide. Il a une pièce, maintenant.
 g- Ça ? Sire. Ça se voit à cent mètres. Je suis un homme discret. J'ai un journal troué. On ne peut pas faire plus discret.

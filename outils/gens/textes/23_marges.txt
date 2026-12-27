@@ -184,6 +184,7 @@ f malaise Vous êtes tombé dans la rue. Je sais. J'ai joué plus doucement, pou
 f soiree Vous avez dîné chez des gens. Il y avait de la musique ? Non ? Un dîner sans musique, c'est une soupe sans sel. Invitez-moi, la prochaine fois.
 f jumelles Les deux sœurs se reparlent. Je les ai vues passer, bras dessus, bras dessous. J'ai joué l'air des amoureux. Ça marche aussi pour les sœurs.
 f orgue L'orgue de la cathédrale, c'est le grand cousin de mon accordéon. Celui qui a réussi. Vous l'avez accordé ? Vous lui avez parlé de moi ?
+f tram_z La ritournelle du Tram Z, ma grand-mère la jouait. Trois temps et un cahot. Sans le cahot, monsieur, ce n'est plus la même chanson.
 g+ Oh. Pour moi ? Attendez. Il faut que je joue quelque chose. C'est comme ça que je dis merci. Les mots, je les rate.
 g= Merci, monsieur. Je le mets dans l'étui, sous l'accordéon. C'est la place au chaud.
 g- Non. Ça sonne faux. Je ne sais pas comment un objet peut sonner faux, mais celui-là y arrive.

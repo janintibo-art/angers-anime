@@ -391,6 +391,7 @@ f peche Vous pêchez ! Joop voudrait pêcher. Il regarde l'eau trop longtemps. L
 f sommet Vous êtes monté tout en haut ! Vous avez vu Joop ? Un point, vers l'est, avec une tente sur le dos ?
 f slip Un caleçon dans la rivière ! Chez moi, ce sont des vélos. On en sort quinze mille par an des canaux. Vous, c'est un caleçon. Chaque pays a ses trésors.
 f malaise Vous êtes tombé de faim ! Il faut manger toutes les deux heures. C'est écrit dans mon guide. Tenez, lisez. Non, mangez d'abord.
+f tram_z Un tram qui fait grève en France, c'est normal. Un tram qui s'arrête de faire grève, ça, je l'écris à ma mère.
 g+ Pour moi ? Un cadeau français ! Je le mets dans la sacoche de gauche. C'est la sacoche des choses précieuses. Il y a aussi le fromage.
 g= Merci ! Je le donnerai à Joop. Il aime tout. Il met tout dans la tente. Elle pèse dix-neuf kilos.
 g- Oh. Non merci. C'est lourd, ou c'est pointu. Sur un vélo, on ne garde que ce qui ne fait pas tomber.

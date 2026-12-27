@@ -187,6 +187,7 @@ f soiree On vous invite. S'il y a un piano, ne le touchez pas. Les pianos de sal
 f coup Vous vous êtes battu. Ça a fait quel bruit ? Un gong ? Un bon gong, c'est rare. Si vous recommencez, prévenez-moi. Je viendrai écouter.
 f sommet Vous êtes monté tout en haut. Là-haut, les cloches donnent le la. Un peu bas. Toute la ville est accordée trop bas. Personne ne le sait.
 f orgue Vous avez accordé un orgue. À l'oreille. En armure. … Bon. Ne touchez à rien, ici. Mais asseyez-vous. Et chantez-moi ce la.
+f tram_z On me dit que ce tram grince juste. En la. Vous l'avez entendu de l'intérieur. Alors ? … Un peu bas. Je m'en doutais. L'humidité.
 g+ Pour moi ? … Posez-le là. Doucement. Tout ce qui entre ici a un son. Celui-là sonne bien. Je le garde près de l'établi.
 g= Merci. Je le mets au mur, entre deux violons. Il attendra avec eux.
 g- Ça ? Non. Ça fait un bruit que je n'aime pas. Même posé. Même éteint.
@@ -258,6 +259,7 @@ f evasion Vous vous êtes évadé. Le Guet a votre photo ? Non ? Un dessin ? Mon
 f grimpe Vous grimpez sur les toits. De là-haut, la ville est une photo. Rien ne bouge. On peut enfin poser quatre minutes sans voir cligner personne.
 f vol On dit que vous prenez des choses. Moi aussi. Des portraits. On dit « prendre en photo ». C'est juste. On ne rend jamais tout.
 f orgue J'avais posé la chambre dans la nef, la nuit de votre orage. Quatre minutes de pose. Tout est flou, sauf vous. Je l'ai mise en vitrine.
+f tram_z Dix-huit cent quatre-vingt-seize, derrière une vitre, et moi, je développais. Dites-moi au moins comment était la lumière. Non. Ne me dites rien.
 g+ Pour moi ? Attendez. Je voudrais garder ce moment. Je n'ai pas de plaque prête. Tant pis. Je ferme les yeux. Voilà. C'est pris.
 g= Merci. Je le mets dans la vitrine. Entre deux portraits. Ça leur fera quelque chose à regarder. S'ils ouvrent les yeux.
 g- Ça ? Non. Ça ne rendrait rien. Même en noir et blanc.
@@ -328,6 +330,7 @@ f chute Vous êtes tombé. Montrez le genou. … Le même qu'avant. Vous tombez 
 f malaise Vous êtes tombé de faim. Un cycliste dirait « fringale ». Ça se soigne à la banane. Je n'ai pas de banane. J'ai un sandwich. C'est une banane sérieuse.
 f facteur Vous avez porté une lettre. À pied. Solène fait ça six cents fois par jour. À vélo. Avec des chiens aux mollets. Saluez-la bas.
 f evasion Vous vous êtes évadé. En courant ? Avec ça sur le dos ? Mon grand. La prochaine fois, passez me voir avant. Je vous prête un tandem.
+f tram_z Vous avez remonté le temps en tram. À vélo, ça marche aussi. Il suffit de monter une côte. On retrouve très vite le Moyen Âge.
 g+ Pour moi ? Attendez, j'ai les mains noires. … Tant pis. Je le prends quand même. Il aura des traces. Ce sera ma signature. Merci, mon grand.
 g= Merci. Je le pose sur l'établi. Entre la clé de douze et le café. C'est la place d'honneur.
 g- Ça ? Non. Ça ne roule pas, ça ne se graisse pas, ça ne se mange pas. Je ne vois pas.

@@ -257,6 +257,7 @@ f theatre Vous avez joué au Grand Théâtre. Votre roi y mangeait quoi ? Rien ?
 f vol On dit que vous avez volé. Moi, j'ai pris un surligneur, une fois. À Margaux. Je l'ai rendu. Vide. Elle ne m'a jamais pardonné.
 f poubelle Vous fouillez les poubelles. Les archéologues appellent ça un dépotoir. C'est une source. J'y consacre un chapitre. Le plus vivant.
 f bavard On dit que vous parlez beaucoup. Parlez-moi de mars. N'importe lequel. Je prends des notes. On triera.
+f tram_z Vous y êtes allé en tram. Aux sources. Et moi, on m'a demandé trois formulaires pour voir une photocopie. Avez-vous lu une date ? Une seule ?
 g+ Pour moi ? En huit ans, on m'a offert un marque-page, et des encouragements. Ça, c'est mieux que les deux. Merci.
 g= Merci. Je le pose sur la pile. Celle de gauche. « À traiter. » Il y est en bonne compagnie.
 g- Non. Je ne peux pas le citer, ni le manger. Hors de ces deux usages, je n'ai plus de catégorie.

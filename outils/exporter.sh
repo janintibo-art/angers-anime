@@ -78,6 +78,8 @@ ESSAIS=(
   "maison_adam --adam-seul --qualite=moyenne"
   "orgue --orgue-seul --parties=donnees,marche,places,console,scene --qualite=moyenne"
   "orgue_quete --orgue-seul --parties=quete,bavardages,reprise,visite --qualite=moyenne"
+  "tram_z --tram-z-seul --parties=donnees,quai,cabine,pupitre --qualite=moyenne"
+  "tram_z_quete --tram-z-seul --parties=quete,presser,reprise,apres --qualite=moyenne"
   "souvenirs --souvenirs-seuls --qualite=moyenne"
   "soirees_0 --logis-seuls --parties=soirees --maisons=raymonde,hector,dede --qualite=moyenne"
   "soirees_1 --logis-seuls --parties=soirees --maisons=lucien,violette,achille --qualite=moyenne"

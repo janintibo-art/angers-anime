@@ -34,7 +34,7 @@ func _ready() -> void:
 			or OS.get_cmdline_user_args().has("--peche-seule") or OS.get_cmdline_user_args().has("--chevaux-seuls")
 			or OS.get_cmdline_user_args().has("--monuments-seuls") or OS.get_cmdline_user_args().has("--ouest-seul")
 			or OS.get_cmdline_user_args().has("--souvenirs-seuls") or OS.get_cmdline_user_args().has("--adam-seul")
-			or OS.get_cmdline_user_args().has("--orgue-seul"))
+			or OS.get_cmdline_user_args().has("--orgue-seul") or OS.get_cmdline_user_args().has("--tram-z-seul"))
 	load("res://scripts/commandes_tactiles.gd").force = OS.get_cmdline_user_args().has("--tactile-seul")
 	# Ni police ni bande pendant les autres tests : elles ont le leur (--delits-seuls). Les fraudeurs, si.
 	load("res://scripts/guet.gd").desactive = not (OS.get_cmdline_user_args().has("--delits-seuls") or OS.get_cmdline_user_args().has("--transports-seuls")
@@ -187,6 +187,12 @@ func _ready() -> void:
 		return
 	if args.has("--adam-seul"):
 		await load("res://tests/test_adam.gd").new().lancer(self, await _attendre_histoire())
+		effacer_la_partie()
+		print("TESTS TERMINES, echecs = %d" % echecs)
+		get_tree().quit(1 if echecs > 0 else 0)
+		return
+	if args.has("--tram-z-seul"):
+		await load("res://tests/test_tram_z.gd").new().lancer(self, await _attendre_histoire())
 		effacer_la_partie()
 		print("TESTS TERMINES, echecs = %d" % echecs)
 		get_tree().quit(1 if echecs > 0 else 0)

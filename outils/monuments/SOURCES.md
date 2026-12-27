@@ -305,3 +305,24 @@ qui s'éveillent), `console_orgue.gd` et `portee_orgue.gd` (le petit orgue et se
   `outils/interface/dessiner_objets.py` et dans `SALLES` (`scripts/page_carte.gd`) ; sa ligne dans `ATTENDU`
   (`tests/test_monuments.gd`) ; et le nombre `MONUMENTS` de `scripts/chronique.gd`. Deux portes voisines peuvent avoir des salles qui se recouvrent : une seule salle est
   éveillée à la fois (`ne_garder_que`, dans `scripts/interieurs.gd`).
+
+## Le Tram Z et l'ancien tramway d'Angers (v59)
+
+La quête 7, « Le tram qui refuse de travailler », se joue à la station du Ralliement et dans la cabine du Tram Z. La cabine n'existe pas : c'est
+une voiture rêvée, qui mélange les vieux tramways de bois et celui d'aujourd'hui. Les siècles vus par les fenêtres sont des dessins faits pour le jeu.
+
+Vrai, et d'où cela vient (chroniques historiques des Archives d'Angers, sauf mention) :
+- Une offre de tramway à chevaux en 1871, l'utilité publique adoptée en 1872 à une voix près, et rien pendant vingt ans ; la compagnie est
+  créée en septembre 1895 ; la ligne des Ponts-de-Cé ouvre en mai 1896, la fête à Érigné a lieu le 19 juillet, les lignes de la ville suivent en été.
+- Les voitures ordinaires ont douze places assises et vingt-quatre debout ; les grandes, dites « Buffalo », quarante places en tout.
+- Près de quatre millions et demi de voyageurs en 1930 ; un journal de 1934 trouve le tramway d'un autre âge.
+- Le 30 avril 1949, madame Royer conduit la dernière voiture, vers Trélazé, ornée d'une couronne mortuaire ; le lendemain, 1er mai, c'est l'autobus.
+- La compagnie garde le mot « tramways » dans son nom jusqu'en 1965. Le tramway revient le 25 juin 2011.
+  https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/pages-histoire-co-2019/les-tramways/index.html
+  https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/1996-2000/les-joies-du-tramway-de-genie-a-place-ney/index.html
+  https://archives.angers.fr/chroniques-historiques/les-chroniques-par-annees/2001-juillet-2010/premiers-autobus-pour-remplacer-le-tram/index.html
+  https://fr.wikipedia.org/wiki/Ancien_tramway_d'Angers
+- René quitte l'Anjou pour la Provence en 1471 et n'y revient pas : en 1472, il n'est donc plus là (voir `outils/souvenirs/SOURCES.md`).
+
+Inventé : le Tram Z, sa grève depuis 1949, sa ritournelle, Mina Moteur, le composteur bavard, ce que font les gens dans les rues des siècles passés,
+le banquet de 1456 et le bouffon à la cruche. La rue de chaque époque est un décor, pas une reconstitution de la place du Ralliement.

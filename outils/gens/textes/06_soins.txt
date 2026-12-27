@@ -265,6 +265,7 @@ f detrousse Ils vous ont démonté, dans la ruelle ? Ils ont laissé les jantes 
 f fraude Vous prenez le tram sans payer. Moi, je ne dis rien. J'ai un frère qui le poursuit à pied.
 f soiree On vous a gardé à dîner ? Et la chaise, elle a tenu ? Dites-leur de me l'amener. Je lui pose des renforts, et une petite suspension.
 f squat La vieille bicoque aux planches, c'est vous ? Bien. Une maison, c'est un moteur : si personne ne la fait tourner, elle grippe.
+f tram_z Mina Moteur a remis ce tram en marche ? Avec une clé et trois gros mots ? On a appris ensemble. Elle, elle écoute les moteurs. Moi, je leur réponds.
 g+ Oh ben ça ! Attendez que je m'essuie. Non, c'est pire. Bon, je le prends avec les dents.
 g= Merci. Ça peut toujours caler quelque chose.
 g- C'est gentil. Ça va mourir ici, je vous préviens. Tout ce qui pousse meurt, ici.

@@ -45,6 +45,7 @@ f sommet Vous êtes monté tout en haut. Vous avez regardé vers le sud ? Combie
 f peche Vous pêchez. Sous un pont, j'espère. Lequel ? Le troisième ? Ah. Le troisième, c'est peut-être le quatrième. Ça dépend d'où l'on part.
 f chute Vous êtes tombé. D'un pont ? Non. D'un trottoir. Ça ne compte pas. Rien ne compte, d'ailleurs. C'est tout mon drame.
 f voiture Vous avez pris une voiture. Par les ponts ? Le volant a tremblé combien de fois ? Chaque secousse, c'est un pont. Enfin, je crois.
+f tram_z Votre tram passe les siècles, soit. Mais la Maine, il la passe où ? Sur quel pont ? De quelle année ? Personne ne pense jamais aux ponts.
 g+ Pour moi ? C'est le premier cadeau de l'année. Et le seul. Voilà un compte facile. Merci, sire.
 g= Merci. Je le rangerai avec les carnets. J'en ai quarante. Tous faux. Mais bien tenus.
 g- Non. Ça ne sert ni à compter, ni à traverser. Je ne vois pas.
@@ -255,6 +256,7 @@ f deguisement On dit que vous vous déguisez. Bienvenue. Nous sommes quarante, �
 f grimpe Vous escaladez les murs. Celui du donjon aussi ? Il est classé. Moi, je ne m'y adosse même pas. Je me tiens à dix centimètres. Par respect.
 f papiers Vous cherchez vos papiers. Moi, j'ai ma carte de l'association. Avec photo. En heaume. On ne me reconnaît pas. C'est le but.
 f theatre Vous avez joué sur scène. En armure ? Devant des gens assis ? Moi, ils passent, ils mangent une glace. Vous avez de la chance.
+f tram_z Vous avez vu le banquet. Le vrai. Avec les vrais plats. Messire, une question de métier. Les manches. Longues comment ?
 g+ Pour moi ? Messire. Est-ce d'époque ? Peu importe. Si. Ça importe. Mais merci. Je le mets dans le classeur. Section « dons royaux ».
 g= Grand merci. Ce n'est pas d'époque, mais c'est d'usage. Je le garde pour la semaine.
 g- Ça, messire, c'est du vingtième. Au mieux. Je ne peux pas être vu avec. Reprenez, je vous prie.
