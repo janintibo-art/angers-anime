@@ -50,7 +50,7 @@ func _au_debut(ambiance := 1) -> void:
 		h.objets.erase(o)
 	h.quetes = {"Q01": "finie", "Q02": "finie", "Q03": "finie", "Q04": "finie", "Q05": "active"}
 	h.entendus = {}
-	maison._changer_l_heure(ambiance)
+	maison.changer_l_heure(ambiance)
 
 
 func _attendre_que(vrai: Callable, secondes: float) -> bool:
@@ -136,7 +136,7 @@ func _places() -> void:
 
 ## Le jour, le bois dort : on le regarde, il ne dit rien, et personne ne s'appelle.
 func _jour() -> void:
-	maison._changer_l_heure(0)
+	maison.changer_l_heure(0)
 	await _images(40)
 	for id: String in BOIS:
 		t._verifier(h.donnees["pnj"][id]["verbe"] == "regarder" and not (h.pnj[id].get_meta("etiquette") as Label3D).visible, "%s est réveillé en plein jour" % id)
@@ -185,7 +185,7 @@ func _quete() -> void:
 	t._verifier(_etape() == "memoire", "la maison n'attend pas (%s)" % _etape())
 	t._verifier(r.nouvelles.has("grelot"), "personne ne parle du grelot retrouvé")
 	# Le jour, la porte est froide ; le soir, elle montre.
-	maison._changer_l_heure(0)
+	maison.changer_l_heure(0)
 	await _parler("maison_main")
 	t._verifier(_etape() == "memoire" and not t.principal.has_node("Cinematique"), "en plein jour, la maison montre tout de même")
 	# La seconde fin : on dit la vérité, et l'on rend le bidule au pigeon.

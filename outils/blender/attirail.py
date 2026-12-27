@@ -118,6 +118,14 @@ def coiffe(m, p):
         profil([(0.175, 1.672), (0.172, 1.700)], accent, bouts=(False, False))
         m.volume([Anneau((0, -0.070, z), rx, ry, {"tete": k, "torse": 1.0 - k}, ax=X, ay=Y) for rx, ry, z, k in ((0.262, 0.190, 1.638, 1.0), (0.236, 0.176, 1.560, 1.0), (0.214, 0.160, 1.470, 0.7), (0.206, 0.150, 1.400, 0.4))],
                  accent2, UNI, 20, relief=lambda a, i, t: (1.0 + 0.025 * math.cos(a * 11)) * (1.0 if math.cos(a) < 0.35 else 0.80))
+    elif sorte == "guimpe":
+        # Le voile de Sœur Octave : le bandeau blanc, l'étoffe bleu nuit par-dessus, qui retombe aux épaules. Une mèche dépasse.
+        profil([(0.182, 1.606), (0.195, 1.626), (0.197, 1.668), (0.180, 1.690)], accent2, UNI, segs=28, bouts=(False, False))
+        profil([(0.184, 1.668, -0.004), (0.208, 1.664, -0.006), (0.209, 1.674, -0.008), (0.199, 1.728, -0.012), (0.164, 1.776, -0.016), (0.092, 1.803, -0.018)], accent, segs=28, bombe=0.004)
+        plis = lambda a, i, t: (1.0 + 0.030 * math.cos(a * 9) * min(1.0, i / 2.0)) * (1.0 if math.cos(a) < 0.10 else 1.0 - 0.34 * min(1.0, (math.cos(a) - 0.10) / 0.35))
+        m.volume([Anneau((0, y, z), rx, ry, {"tete": k, "torse": 1.0 - k}, ax=X, ay=Y) for y, z, rx, ry, k in
+                  ((-0.022, 1.700, 0.190, 0.186, 1.0), (-0.036, 1.640, 0.206, 0.186, 1.0), (-0.050, 1.540, 0.212, 0.178, 1.0), (-0.062, 1.440, 0.204, 0.160, 0.75), (-0.072, 1.340, 0.206, 0.146, 0.30),
+                   (-0.080, 1.230, 0.216, 0.142, 0.0), (-0.080, 1.222, 0.206, 0.132, 0.0))], accent, ACCENT, 36, relief=plis)
     elif sorte == "casque_lampe":
         # Le casque de la Régie des Profondeurs : une coque, son arête, une visière, et la lampe au front.
         profil([(0.190, 1.632), (0.205, 1.628), (0.206, 1.640), (0.198, 1.662), (0.190, 1.712), (0.156, 1.764), (0.088, 1.794), (0.030, 1.800)], accent, bombe=0.004)
@@ -178,6 +186,52 @@ def attirail(m, p, devant, bandouliere, cercle):
     foule.compagnon(m, p)
     voisins.attirail(m, p, devant, bandouliere)
     voisins.compagnon(m, p)
+    if p.get("casque_dj"):
+        # Un gros casque de DJ par-dessus le voile : deux coques, leur mousse, l'arceau.
+        teinte, mousse = p["casque_dj"], 0x26262E
+        for sx in (1, -1):
+            m.volume([Anneau((sx * (0.196 + d), -0.010, 1.556), r, r * 1.14, "tete", ax=Y, ay=Z) for d, r in ((0.000, 0.052), (0.004, 0.060), (0.022, 0.060), (0.026, 0.052))], mousse, UNI, 18, (True, True))
+            m.volume([Anneau((sx * (0.196 + d), -0.010, 1.556), r, r * 1.14, "tete", ax=Y, ay=Z) for d, r in ((0.022, 0.048), (0.024, 0.056), (0.044, 0.054), (0.054, 0.040), (0.056, 0.020))], teinte, UNI, 18, (True, True))
+            m.tube((sx * 0.250, -0.010, 1.556), (sx * 0.256, -0.010, 1.556), 0.024, 0.022, 0xF6F4EE, "tete", 14)
+        m.volume([Anneau((0.216 * math.cos(math.pi * k / 16.0), -0.014, 1.600 + 0.220 * math.sin(math.pi * k / 16.0)), 0.011, 0.024, "tete", 3.0,
+                         ax=Vector((math.cos(math.pi * k / 16.0), 0, math.sin(math.pi * k / 16.0))), ay=Y) for k in range(17)], teinte, UNI, 10, (True, True))
+        m.volume([Anneau((0.206 * math.cos(math.pi * k / 16.0), -0.014, 1.600 + 0.209 * math.sin(math.pi * k / 16.0)), 0.007, 0.020, "tete", 3.0,
+                         ax=Vector((math.cos(math.pi * k / 16.0), 0, math.sin(math.pi * k / 16.0))), ay=Y) for k in range(4, 13)], mousse, UNI, 8, (True, True))
+    if p.get("diapason"):
+        # Un diapason d'argent en guise de croix, au bout de sa chaîne, sur la collerette blanche.
+        acier, lin_ = p["diapason"], 0xF6F4EE
+        m.volume([Anneau((0, 0.002, z), rx, ry, "torse", 2.2, ax=X, ay=Y) for z, rx, ry in ((1.262, 0.150, 0.116), (1.268, 0.158, 0.124), (1.320, 0.146, 0.106), (1.362, 0.098, 0.078), (1.396, 0.062, 0.058), (1.402, 0.052, 0.050))],
+                 lin_, UNI, 26, relief=lambda a, i, t: 1.0 + 0.010 * math.cos(a * 13))
+        y = 0.128
+        for sx in (1, -1):
+            _fil_courbe(m, [(sx * 0.060, 0.066, 1.376), (sx * 0.044, 0.108, 1.318), (sx * 0.018, y, 1.252), (0, y + 0.004, 1.236)], 0.0040, acier, "torse")
+            m.tube((sx * 0.0135, y + 0.010, 1.176), (sx * 0.0135, y + 0.012, 1.104), 0.0062, 0.0062, acier, "torse", 7)
+        m.volume([Anneau((0.0135 * math.cos(math.pi * k / 6.0), y + 0.010, 1.176 + 0.0135 * math.sin(math.pi * k / 6.0)), 0.0062, 0.0062, "torse") for k in range(7)], acier, UNI, 7)
+        m.tube((0, y + 0.009, 1.190), (0, y + 0.004, 1.236), 0.0055, 0.0055, acier, "torse", 7)
+    if p.get("cordeliere"):
+        # Une cordelière nouée à la taille, ses deux bouts, et trois nœuds sur le plus long.
+        c = p["cordeliere"]
+        for z in (0.994, 1.008):
+            m.volume([Anneau((0, 0, z - 0.006), 0.153, 0.114, "bassin", 2.2, ax=X, ay=Y), Anneau((0, 0, z), 0.158, 0.119, "bassin", 2.2, ax=X, ay=Y), Anneau((0, 0, z + 0.006), 0.153, 0.114, "bassin", 2.2, ax=X, ay=Y)], c, UNI, 22)
+        m.boule((0.082, 0.112, 1.000), (0.018, 0.016, 0.018), c, "bassin", 9, 7)
+        for x, bas_, noeuds in ((0.094, 0.640, 3), (0.074, 0.760, 1)):
+            points = [(0.082 + (x - 0.082) * k / 5.0, 0.114 + 0.016 * k + 0.004 * math.sin(k), 0.994 + (bas_ - 0.994) * k / 5.0) for k in range(6)]
+            _fil_courbe(m, points, 0.0060, c, "bassin", 6)
+            for k in range(noeuds):
+                m.boule(Vector(points[-1]).lerp(Vector(points[2]), k / 3.0), (0.0125, 0.0115, 0.0145), c, "bassin", 8, 6)
+    if p.get("bracelets"):
+        # Les bracelets de tous ses festivals, au poignet gauche.
+        for k, teinte in enumerate(p["bracelets"]):
+            q = Vector((0.244, 0.013 + 0.002 * k, 0.846 - 0.013 * k))
+            m.volume([Anneau(q + Vector((0, 0, d)), r, r, MAIN_G, ax=X, ay=Y) for d, r in ((-0.0055, 0.046), (-0.0040, 0.0555), (0.0040, 0.0555), (0.0055, 0.046))], teinte, UNI, 12, (True, True))
+    if p.get("lacets"):
+        # Des baskets aux lacets vifs, sous l'habit.
+        for sx, cote in ((1, "G"), (-1, "D")):
+            for k in range(3):
+                q = Vector((sx * 0.092, 0.050 + 0.026 * k, 0.084 - 0.011 * k))
+                m.tube(q + Vector((-0.030, 0, 0)), q + Vector((0.030, 0, 0)), 0.0055, 0.0055, p["lacets"], "pied_" + cote, 6)
+            for s in (1, -1):
+                m.lame([(sx * 0.092, 0.036, 0.094), (sx * 0.092 + s * 0.022, 0.034, 0.106), (sx * 0.092 + s * 0.036, 0.040, 0.090)], (0.006, 0.010, 0.004), 0.005, p["lacets"], "pied_" + cote, vers=(0, 0.3, 1), zone=UNI, etapes=3)
     if p.get("canne_peche"):
         # La canne sur l'épaule, son moulinet, et le fil qui pend sans hameçon.
         bois = p["canne_peche"]

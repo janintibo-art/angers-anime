@@ -18,8 +18,9 @@ const Repliques := preload("res://scripts/repliques.gd")
 const Papeterie := preload("res://scripts/papeterie.gd")
 const Goutte := preload("res://scripts/goutte.gd")
 const Casque := preload("res://scripts/casque.gd")
+const Verrieres := preload("res://scripts/verrieres.gd")
 const ALTITUDE := 500.0
-const ESTRADE := 0.31              # une large marche jusqu'à cette hauteur se monte ; plus haut, c'est un meuble
+const ESTRADE := 0.325             # une large marche jusqu'à cette hauteur se monte ; plus haut, c'est un meuble
 # Ce qui se lit dans le noir quand on ressort : tiré sans remise.
 const DEHORS := ["Retour dans la ville…", "Et revoilà la rue…", "Dehors, rien n'a bougé. Ou presque…", "La porte se referme. La ville, non…", "Un peu d'air, et beaucoup de pavés…",
 	"On vous rend à la foule…", "Angers vous attendait…", "Le ciel est toujours là. C'est vérifié…", "La ville reprend son bruit…", "Une marche, un trottoir, et l'aventure…"]
@@ -576,6 +577,7 @@ func _construire(id: String) -> Node3D:
 		piece.add_child(_flammes(fiche["flammes"]))
 	for v in fiche.get("verres", []):
 		piece.add_child(_verre(v))
+	Verrieres.poser(piece, fiche.get("verrieres", []), COUCHE, fiche.get("soleil", []))
 	for g in fiche.get("gouttes", []):
 		piece.add_child(Goutte.new(Vector3(g[0], g[1], g[2]), float(g[3]), float(g[4])))
 	_ecrits(piece, fiche)
@@ -801,7 +803,7 @@ func _murs_solides(fiche: Dictionary) -> StaticBody3D:
 	_bloc(corps, Vector3(milieu.x, -0.25, milieu.y), Vector3(taille.x + 1.0, 0.5, taille.y + 1.0), 0.0)
 	_bloc(corps, Vector3(milieu.x, h + 0.25, milieu.y), Vector3(taille.x + 1.0, 0.5, taille.y + 1.0), 0.0)
 	for s in fiche.get("solides", []):
-		if float(s[1]) + float(s[4]) * 0.5 <= ESTRADE and minf(s[3], s[5]) >= 2.0:
+		if se_monte(s, fiche["solides"]):
 			_estrade(corps, Vector3(s[0], s[1], s[2]), Vector3(s[3], s[4], s[5]), float(s[6]))
 			continue
 		_bloc(corps, Vector3(s[0], s[1], s[2]), Vector3(s[3], s[4], s[5]), float(s[6]))
@@ -854,14 +856,30 @@ func _vis(corps: StaticBody3D, v: Array) -> void:
 	corps.add_child(forme)
 
 
+## Une large marche basse, posée par terre ou sur une autre : le roi y monte à pied.
+static func se_monte(s: Array, solides: Array) -> bool:
+	if float(s[4]) > ESTRADE or minf(s[3], s[5]) < 2.0:
+		return false
+	var bas := float(s[1]) - float(s[4]) * 0.5
+	if bas + float(s[4]) <= ESTRADE:
+		return true
+	for o: Array in solides:
+		var dessous := absf(float(o[1]) + float(o[4]) * 0.5 - bas) < 0.03 and minf(o[3], o[5]) >= minf(s[3], s[5])
+		if dessous and bas <= ESTRADE and Vector2(o[0], o[2]).distance_to(Vector2(s[0], s[2])) < maxf(o[3], o[5]) * 0.5:
+			return true
+	return false
+
+
 ## L'estrade d'un chœur : ses bords descendent en pente douce, le roi y monte au lieu de buter sur la marche.
 func _estrade(corps: StaticBody3D, centre: Vector3, taille: Vector3, angle: float) -> void:
 	var dessus := centre.y + taille.y * 0.5
+	var bas := maxf(centre.y - taille.y * 0.5, 0.0)
+	var pente := (dessus - bas) * 4.0
 	var coins := PackedVector3Array()
 	for sx in [-0.5, 0.5]:
 		for sz in [-0.5, 0.5]:
 			coins.append(Vector3(sx * taille.x, dessus, sz * taille.z))
-			coins.append(Vector3(sx * (taille.x + dessus * 4.0), -0.02, sz * (taille.z + dessus * 4.0)))
+			coins.append(Vector3(sx * (taille.x + pente), bas - 0.02, sz * (taille.z + pente)))
 	var forme := CollisionShape3D.new()
 	var socle := ConvexPolygonShape3D.new()
 	socle.points = coins
@@ -1024,6 +1042,8 @@ func regler_heure(id: String, jour = null, lampes = null) -> void:
 	for o in get_tree().get_nodes_in_group("cuits"):
 		((o as GeometryInstance3D).material_override as ShaderMaterial).set_shader_parameter("force_jour", j)
 		((o as GeometryInstance3D).material_override as ShaderMaterial).set_shader_parameter("force_lampes", l)
+	if fiche.has("verrieres"):
+		Verrieres.regler(piece, j, bool(principal.pluie))
 	_eclairer_personnages(1.0)
 	eclairee.emit(id)
 

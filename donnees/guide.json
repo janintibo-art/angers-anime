@@ -27,6 +27,17 @@
     "Q05.nid": "Le voleur a ouvert un musée au pied de l'arbre, sur la place. Entrée interdite : tu connais la musique.",
     "Q05.rendre": "Le Tricouillard attend son grelot. Ou la vérité. À toi de voir ce qui fait le moins mal.",
     "Q05.memoire": "Pose la main sur la porte de la vieille maison. De nuit, sinon elle fait semblant de dormir.",
+    "Q06.entrer": "La cathédrale, c'est la grande dame aux deux flèches. Pousse la porte, elle fait semblant d'être lourde.",
+    "Q06.octave": "Remonte toute la nef, puis tourne à gauche. Cherche une sœur avec un casque et trois platines. Il n'y en a qu'une.",
+    "Q06.soleil": "Je suis perché tout près de Sœur Octave. Parle-moi, je fais le jour sur commande.",
+    "Q06.vitraux": "Trois vitraux chantent : un près de l'entrée, un dans la nef, et la rose du côté sud. Mets-toi dans leurs couleurs.",
+    "Q06.nuit": "Reviens me voir près des platines. Je rallumerai la nuit, sans supplément.",
+    "Q06.melodie_associee": "Assieds-toi au petit orgue. Regarde la forme des notes : les carrés sont les plus vieux. Comme chez les gens.",
+    "Q06.reclames": "Des fenêtres qui flottent ! Approche-toi, et ferme-les une par une. Rien de pire ne peut arriver. Enfin, je crois.",
+    "Q06.tempete": "Le bouton rouge, à gauche du clavier. Tire dessus. Moi, je m'accroche.",
+    "Q06.touches": "L'étoile, la fiole, la couronne : du plus ancien au plus jeune. Les étoiles étaient là bien avant les rois.",
+    "Q06.brodeuse_rencontree": "Une dame en fil te regarde, au-dessus de l'orgue. Va l'écouter, et ne tire sur rien.",
+    "Q06.billet": "Sœur Octave a quelque chose pour toi, derrière ses platines. Dis merci, cette fois.",
     "Q06": "L'orgue de la cathédrale s'échauffe encore. En attendant : tes souvenirs traînent dans toute la ville. Ramasse-les, on marche dessus."
   },
   "recueils": {

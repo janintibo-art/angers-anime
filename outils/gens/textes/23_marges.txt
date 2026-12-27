@@ -116,6 +116,7 @@ f squat Vous occupez une maison vide. Une maison vide, c'est une question sans p
 f malaise Vous êtes tombé d'épuisement. Le corps est un argument qu'on ne réfute pas. Mangez. Ensuite, nous penserons.
 f sommet Vous êtes monté au plus haut. Et alors ? D'en haut, voit-on mieux, ou voit-on seulement plus petit ?
 f cadeau Vous donnez à tout le monde. Un don qu'on raconte est-il encore un don ? Ne vous fâchez pas. C'est mon métier, de gâcher les belles choses.
+f orgue Un orgue qui avertit la ville. Les gens n'écoutent que ce qui leur casse les oreilles. Et encore. Ils demandent de baisser.
 g+ Pour moi. Voyons. Un objet, donné sans raison, par un roi sans royaume. Je cherche l'erreur. Il n'y en a pas. Merci.
 g= Merci. Je le range dans la tente, côté précieux. C'est le côté gauche. Le droit prend l'eau.
 g- Hmm. Non. Même un stoïcien a ses limites.
@@ -182,6 +183,7 @@ f cadeau Vous faites des cadeaux aux gens. Moi, je leur donne trois minutes. C'e
 f malaise Vous êtes tombé dans la rue. Je sais. J'ai joué plus doucement, pour ne pas vous réveiller trop vite.
 f soiree Vous avez dîné chez des gens. Il y avait de la musique ? Non ? Un dîner sans musique, c'est une soupe sans sel. Invitez-moi, la prochaine fois.
 f jumelles Les deux sœurs se reparlent. Je les ai vues passer, bras dessus, bras dessous. J'ai joué l'air des amoureux. Ça marche aussi pour les sœurs.
+f orgue L'orgue de la cathédrale, c'est le grand cousin de mon accordéon. Celui qui a réussi. Vous l'avez accordé ? Vous lui avez parlé de moi ?
 g+ Oh. Pour moi ? Attendez. Il faut que je joue quelque chose. C'est comme ça que je dis merci. Les mots, je les rate.
 g= Merci, monsieur. Je le mets dans l'étui, sous l'accordéon. C'est la place au chaud.
 g- Non. Ça sonne faux. Je ne sais pas comment un objet peut sonner faux, mais celui-là y arrive.
@@ -250,6 +252,7 @@ f squat T'as ouvert une vieille baraque. Les murs sont comment, dedans ? Propres
 f sommet T'es monté tout en haut. T'as laissé un truc ? Une signature ? Rien ? T'es monté pour rien, alors. Enfin, pour la vue. C'est déjà ça.
 f vol T'as pris une arme sans payer. Moi, je vole que des murs. Et je les rends plus beaux. T'en fais quoi, toi, de ton épée ?
 f deguisement Tu te déguises par-dessus l'armure. T'es un mec qui met une couche sur une couche. T'es un mur du centre-ville, en fait.
+f orgue T'as fait chanter un vitrail ? Huit cents ans sur le même mur, et personne l'a repassé. C'est ça que j'appelle une signature.
 g+ Pour moi ? Sérieux. On m'offre jamais rien. On m'envoie des amendes. Merci. Je sais pas dire merci. Je te ferai un mur.
 g= Cool. Merci. Je le mets dans le sac, avec les bombes. Il va prendre des couleurs.
 g- Non. Ça, je le recouvre. Deux couches.

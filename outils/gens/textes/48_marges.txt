@@ -185,6 +185,7 @@ f chute Vous êtes tombé de haut. Comme une étoile filante. En moins rapide. E
 f evasion Vous vous êtes évadé. De nuit ? Il y avait la Lune ? Elle a tout vu, alors. Elle ne dira rien. Elle voit tout, et elle se tait.
 f squat Vous habitez une maison aux planches. Il y a un trou dans le toit ? Sire. Ne le bouchez pas. C'est un observatoire. Les gens paient pour ça.
 f bavard On dit que vous parlez beaucoup. La nuit aussi ? Venez parler ici. Le ciel écoute. Il ne coupe jamais la parole. C'est reposant.
+f orgue Une étoile qui chante, dans un vitrail ! Les miennes ne font aucun bruit. J'en suis un peu vexée. Elle est de quelle magnitude, la vôtre ?
 g+ Pour moi ? … Je n'ai pas l'habitude de regarder ce que j'ai dans les mains. Je regarde toujours plus loin. C'est beau, de près. Merci, sire.
 g= Merci. Je le range dans l'étui de la lunette. Avec le chiffon et le thermos. Il sera au chaud.
 g- Ça ? Sire. Ça cache le ciel. Ou ça me dit où je suis. Je sais où je suis. Sous la Grande Ourse, à gauche. Reprenez-le.
@@ -256,6 +257,7 @@ f poubelle Vous fouillez les poubelles. Moi, je passe après elles. Ce qu'elles 
 f peche Vous pêchez dans la Maine. Je connais ce qui y entre, sire. Par mes sorties. Ne me demandez rien. Mangez tranquille.
 f slip Vous avez repêché un slip, au port. Il n'est pas passé par chez moi. Je le saurais. Je tiens un registre. Un slip, je l'aurais noté.
 f grimpe Vous grimpez aux murs. Vous montez. Comme mon frère. Tout le monde monte. Personne ne dit : « Tiens, si je descendais ? » C'est la mode.
+f orgue Votre orgue, je l'ai eu par en dessous. Les basses descendent par les grilles. J'ai trois rats qui m'ont demandé le titre.
 g+ Pour moi ? … Sire. D'habitude, ce qui m'arrive, on l'a jeté. Ça, on me l'a donné. Je sens la différence. Elle est énorme.
 g= Merci. Je le descends avec moi. Il aura une étagère. Au sec. J'ai une étagère au sec. Une.
 g- Ça ? Sire. Ça, je le reverrai. Dans trois jours. Dans le collecteur. Autant gagner du temps : gardez-le.

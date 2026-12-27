@@ -44,6 +44,7 @@ f prison On vous a enfermé. La nuit aussi ? Ils éteignent, là-bas ? Non ? Sir
 f squat Vous habitez une maison aux planches. Je passe devant, vers minuit. Je ne frappe pas. Un somnambule qui frappe, ça inquiète. Je salue la porte.
 f malaise Vous êtes tombé de faim. Venez à minuit, chez Mehmet. Il sert sans demander pourquoi on est là. C'est le seul endroit où je ne rêve pas.
 f deguisement Vous vous déguisez. Vous aussi. Enfin. Non. Pas « aussi ». Moi, c'est un pyjama. C'est très différent. Parlons d'autre chose.
+f orgue J'ai rêvé d'un orgue qui soufflait des réclames dans la rue. Vous y étiez. … C'était vrai ? Pardon. D'habitude, mes rêves sont mieux rangés.
 g+ Pour moi ? Dans mon rêve ? … Il a un poids. Les choses rêvées n'ont pas de poids. Sire. Vous allez me réveiller de joie. Doucement.
 g= Merci. Je le mets dans la poche du pyjama. Il y a une poche. Sur le cœur. Elle n'avait jamais servi.
 g- Ça ? Non, sire. Ça, ça réveille. Ou ça fait du bruit. Reprenez-le. Sur la pointe des pieds.
@@ -115,6 +116,7 @@ f poubelle Vous fouillez les poubelles. Comme eux. Vous voyez ce qu'ils font de 
 f facteur Vous portez des messages. À pied. C'est très bien. Avant, on confiait ça à des pigeons. Des pigeons ! Avec du courrier ! Dans cet état !
 f aumone Vous tendez la main. Pas ici. Pas sous la corniche. Mettez-vous là, sous l'auvent. Au moins, ce qui tombera dedans, ce sera des pièces.
 f theatre Vous avez joué au Grand Théâtre. Il y en a un dans les cintres, là-bas. Depuis mars. Il a vu toutes les pièces. Il ne paie pas. Je l'ai signalé.
+f orgue Un orage dans la cathédrale, et trois pigeons éjectés par la grande porte ! Vingt ans que j'essaie au balai. C'est quel bouton ?
 g+ Pour moi ? … On ne m'offre jamais rien. On m'évite. Les gens changent de trottoir. Comme les pigeons, mais eux, ils reviennent. Merci, sire.
 g= Merci. Je le range dans le seau. Le seau propre. J'ai deux seaux. Je précise.
 g- Du… ça ? Dans la rue ? Sire. Vous voulez les attirer ? Rangez ça. Vite. Ils ont des guetteurs sur la corniche.
@@ -255,6 +257,7 @@ f evasion Vous vous êtes évadé. On m'a demandé de vous retrouver. J'ai dit :
 f voiture On dit que vous empruntez des voitures. J'ai relevé une plaque. Puis une autre. Je relève toutes les plaques. Neuf carnets. Ça ne sert à rien. Ça calme.
 f squat Vous habitez une maison aux planches. Je sais laquelle. Je ne dirai rien. Si un journal traîne devant, le soir, ne le ramassez pas. Je monte la garde.
 f soiree On vous invite à dîner. Chez qui, je le sais. Ce qu'on a servi, aussi. Ne me demandez pas comment. Il y a une haie. J'étais dedans.
+f orgue Une sœur casquée, un complice à plumes, des réunions de nuit. Je les file depuis lundi. Ils m'ont offert une brioche. C'est louche.
 g+ Pour moi ? … Attendez. Je vérifie qu'on ne nous regarde pas. Personne. Sire. On ne m'offre rien. On me sème. C'est le contraire d'un cadeau.
 g= Merci. Je le classe. Dossier « bienveillance ». Il était vide. Il a une pièce, maintenant.
 g- Ça ? Sire. Ça se voit à cent mètres. Je suis un homme discret. J'ai un journal troué. On ne peut pas faire plus discret.

@@ -226,10 +226,10 @@ func effet(quoi: String) -> void:
 ## Il connaît quelqu'un qui tient l'interrupteur.
 func heure(quoi: String) -> void:
 	Sons.jouer("interrupteur", -2.0)
-	_changer_l_heure(1 if quoi == "soir" else 0)
+	changer_l_heure({"jour": 0, "soir": 1, "nuit": 2}.get(quoi, 0))
 
 
-func _changer_l_heure(ambiance: int) -> void:
+func changer_l_heure(ambiance: int) -> void:
 	var principal: Node3D = histoire.principal
 	principal.ambiance = ambiance
 	principal.pluie = false
@@ -258,18 +258,21 @@ func bavarder(id: String) -> bool:
 	if id == "maison_main" and finie():
 		_lancer_le_souvenir()
 		return true
-	var reserve: Array = histoire.donnees.get("bavardages", {}).get(id, [])
-	if reserve.is_empty():
-		return false
+	if not histoire.donnees.get("bavardages", {}).has(id) or histoire.donnees["pnj"][id].has("piece"):
+		return false                   # ceux qui vivent dans une salle ne sont pas de la maison
 	var a_dit: bool = histoire.faits.has("Q05.nid") if id == "narcisse" else eveillees() and (finie() or histoire.faits.has("Q05.temoins." + id))
-	if not a_dit:
-		return false
-	var possibles := reserve.filter(func(b: Dictionary) -> bool: return histoire._condition(b.get("si", "")))
+	if a_dit and not puiser(id):
+		histoire.annoncer(Repliques.tirer("bavardages/plus_rien", histoire.donnees["bavardages"]["plus_rien"]).format({"nom": histoire.donnees["pnj"][id]["nom"]}), 4.0)
+	return a_dit
+
+
+## Une histoire de plus, tirée de la réserve de quelqu'un. Faux quand elle est vide.
+func puiser(id: String) -> bool:
+	var possibles: Array = histoire.donnees["bavardages"][id].filter(func(b: Dictionary) -> bool: return histoire._condition(b.get("si", "")))
 	var debuts := possibles.map(func(b: Dictionary) -> String: return String(b["lignes"][0][1]))
 	var choix := Repliques.tirer("bavardages/" + id, debuts, true)
 	if choix == "":
-		histoire.annoncer(Repliques.tirer("bavardages/plus_rien", histoire.donnees["bavardages"]["plus_rien"]).format({"nom": histoire.donnees["pnj"][id]["nom"]}), 4.0)
-		return true
+		return false
 	var lignes: Array = possibles[debuts.find(choix)]["lignes"]
 	var noeuds := {}
 	for k in lignes.size():
@@ -290,7 +293,7 @@ func apres_dialogue() -> void:
 
 func _lancer_le_souvenir() -> void:
 	_heure_du_roi = int(histoire.principal.ambiance)
-	_changer_l_heure(2)
+	changer_l_heure(2)
 	var s := Souvenir.new()
 	s.name = "Cinematique"             # la ville, les menus et les touches attendent comme pendant le prologue
 	s.finie.connect(_apres_le_souvenir, CONNECT_ONE_SHOT)
@@ -299,7 +302,7 @@ func _lancer_le_souvenir() -> void:
 
 
 func _apres_le_souvenir() -> void:
-	_changer_l_heure(maxi(_heure_du_roi, 1))
+	changer_l_heure(maxi(_heure_du_roi, 1))
 	if _etape() != "memoire":
 		return
 	await get_tree().process_frame

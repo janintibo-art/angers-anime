@@ -251,7 +251,21 @@ def claque(force, graine=0, mains=5):
     return y / np.sqrt(mains) * (0.2 + 0.8 * force) * 0.6
 
 
+def puce_(h, duree, force, graine=0):
+    """Une puce d'ordinateur, qui n'a jamais entendu parler de nuance : l'époque des réclames (airs_orgue.py)."""
+    t = t_(duree + 0.05)
+    y = np.zeros(len(t))
+    for i, ecart in enumerate((-0.045, 0.055)):
+        f = hz(h + ecart)
+        for k in range(1, max(2, int(min(9500.0 / f, 24))) + 1):
+            # Une onde carrée un peu étroite : ses rangs pairs s'entendent, elle nasille.
+            y += np.sin(np.pi * k * 0.30) / k * np.exp(-(f * k / 5600.0) ** 2) * np.sin(2 * np.pi * f * k * t + graine + i)
+    corps = 0.55 + 0.45 * np.exp(-t / 0.09)
+    return bords(y * corps, 0.003, 0.045) * 0.5 * (0.4 + 0.6 * force)
+
+
 SYNTHESE = {
+    "puce": puce_,
     "luth": lambda h, d, f, g: pincee(h, d, f, 2.6, 0.52, 0.17, doigt=0.05, graine=g),
     "cistre": lambda h, d, f, g: pincee(h, d, f, 3.0, 0.74, 0.12, caisse=((190, 3, 5), (420, 3, 4), (1100, 2, 2)), doigt=0.08, graine=g),
     "harpe": lambda h, d, f, g: pincee(h, max(d, 1.6), f, 4.2, 0.40, 0.42, caisse=((160, 2, 4), (330, 3, 3)), graine=g),
@@ -299,6 +313,7 @@ def _ensemble(sons):
 
 # Les tambours : une lettre par coup.
 COUPS = {
+    "boum": {"d": lambda f, g: peau(49, f, 0.34, 0.75, g, 0.55), "t": lambda f, g: peau(62, f * 0.8, 0.22, 0.8, g, 0.7)},
     "tambour": {"d": lambda f, g: peau(74, f, 0.75, 0.0, g, 0.25), "t": lambda f, g: peau(152, f * 0.8, 0.28, 0.4, g, 0.6), "k": lambda f, g: peau(205, f * 0.6, 0.18, 0.6, g, 0.8)},
     "petit_tambour": {"d": lambda f, g: peau(118, f, 0.42, 0.1, g, 0.35), "t": lambda f, g: peau(246, f * 0.8, 0.2, 0.4, g, 0.7), "k": lambda f, g: peau(320, f * 0.6, 0.13, 0.6, g, 0.9)},
     "darbouka": {"d": lambda f, g: peau(98, f, 0.40, 0.0, g, 0.2), "t": lambda f, g: peau(330, f * 0.8, 0.16, 0.3, g, 1.3), "k": lambda f, g: peau(395, f * 0.6, 0.11, 0.5, g, 1.4)},
@@ -687,7 +702,7 @@ MILIEU = {"flute_soprano": 81, "flute_alto": 77, "flute_tenor": 69, "flute_basse
           "clavecin": 64, "pizz": 70, "pizz_grave": 50, "contrebasse_pizz": 41, "vielle": 72, "viole": 62, "violoncelle": 55, "violons": 74, "altos": 62,
           "violoncelles": 50, "contrebasse": 40, "traversiere": 77, "hautbois": 74, "chalemie": 74, "basson": 50, "clarinette": 67, "trompette": 69,
           "saqueboute": 53, "cor": 57, "orgue": 62, "orgue_plein": 62, "voix": 62, "harmonica": 69, "glock": 86, "clochettes": 76, "cloches": 60, "verres": 74,
-          "tremolo": 74, "tremolo_grave": 50, "cistre": 62}
+          "tremolo": 74, "tremolo_grave": 50, "cistre": 62, "puce": 76}
 REMPLACE = {"psalterion_archet": "vielle", "tremolo": "violons", "tremolo_grave": "violoncelles", "cistre": "luth"}
 
 

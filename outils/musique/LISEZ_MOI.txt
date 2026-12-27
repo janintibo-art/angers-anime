@@ -13,6 +13,7 @@ Qui fait quoi
   outils/musique/lutherie.py   les instruments, vrais ou calculés : luth, harpe, psaltérion, flûtes, vielle, orgue, tambours…
   outils/musique/studio.py     joue, mélange, met l'écho du lieu, égalise la force, écrit le .ogg
   outils/musique/airs.py       les vingt-six airs et les petites phrases (réussite, trouvaille, quête, raté)
+  outils/musique/airs_orgue.py les six airs de la cathédrale (v58) : trois siècles sur la même trame, qui se jouent seuls ou ensemble
   outils/sons/vrais_sons.py        les vrais bruits : quel enregistrement, de quelle seconde à quelle seconde, pour quoi
   outils/sons/sons_de_la_ville.py  les bruits calculés, quand aucun enregistrement libre ne convient
   outils/sons/credits.py           écrit dans sons/CREDITS.txt les auteurs des vrais bruits

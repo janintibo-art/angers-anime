@@ -186,6 +186,7 @@ f bavard On dit que vous parlez beaucoup. Écoutez-vous. Vous finissez vos phras
 f soiree On vous invite. S'il y a un piano, ne le touchez pas. Les pianos de salon sont tous faux. Par politesse, personne ne le dit. Moi, je le dis.
 f coup Vous vous êtes battu. Ça a fait quel bruit ? Un gong ? Un bon gong, c'est rare. Si vous recommencez, prévenez-moi. Je viendrai écouter.
 f sommet Vous êtes monté tout en haut. Là-haut, les cloches donnent le la. Un peu bas. Toute la ville est accordée trop bas. Personne ne le sait.
+f orgue Vous avez accordé un orgue. À l'oreille. En armure. … Bon. Ne touchez à rien, ici. Mais asseyez-vous. Et chantez-moi ce la.
 g+ Pour moi ? … Posez-le là. Doucement. Tout ce qui entre ici a un son. Celui-là sonne bien. Je le garde près de l'établi.
 g= Merci. Je le mets au mur, entre deux violons. Il attendra avec eux.
 g- Ça ? Non. Ça fait un bruit que je n'aime pas. Même posé. Même éteint.
@@ -256,6 +257,7 @@ f theatre Vous avez joué au Grand Théâtre. J'ai fait la photo de troupe. Quat
 f evasion Vous vous êtes évadé. Le Guet a votre photo ? Non ? Un dessin ? Montrez. … Ce n'est pas vous. C'est une casserole avec des jambes.
 f grimpe Vous grimpez sur les toits. De là-haut, la ville est une photo. Rien ne bouge. On peut enfin poser quatre minutes sans voir cligner personne.
 f vol On dit que vous prenez des choses. Moi aussi. Des portraits. On dit « prendre en photo ». C'est juste. On ne rend jamais tout.
+f orgue J'avais posé la chambre dans la nef, la nuit de votre orage. Quatre minutes de pose. Tout est flou, sauf vous. Je l'ai mise en vitrine.
 g+ Pour moi ? Attendez. Je voudrais garder ce moment. Je n'ai pas de plaque prête. Tant pis. Je ferme les yeux. Voilà. C'est pris.
 g= Merci. Je le mets dans la vitrine. Entre deux portraits. Ça leur fera quelque chose à regarder. S'ils ouvrent les yeux.
 g- Ça ? Non. Ça ne rendrait rien. Même en noir et blanc.
@@ -396,6 +398,7 @@ f coup Vous vous êtes battu. Doucement, hein. Je ne veux pas de travail en plus
 f prison On vous a enfermé. Entre quatre murs. J'ai des clients qui y sont pour plus longtemps. Ils se plaignent moins. Mais ils sortent moins.
 f slip Vous avez repêché un slip, au port. Il était perdu, on l'a retrouvé. Dans mon métier, c'est une histoire qui finit bien. Je la raconte aux familles.
 f theatre Vous avez joué au Grand Théâtre. Vous mourez, à la fin ? Non ? Dommage. Je veux dire : tant mieux. Je n'arrive pas à choisir.
+f orgue Un dernier avertissement, et on ne m'a pas prévenu ! Je plaisante. C'est très bon signe, quand on ne me prévient pas. Pour vous, surtout.
 g+ Pour moi ? De votre vivant ? Sire. D'habitude, on m'apporte des choses pour quelqu'un d'autre. Celui-là est à moi. Je vais siffler jusqu'à mardi.
 g= Merci. Je le mets dans le salon des familles. Ça fera une chose gaie. Il n'y en avait qu'une. C'était moi.
 g- Ça ? Non. Ça ferait rire. Et ici, c'est moi qui ris. Un seul à la fois, c'est la règle.

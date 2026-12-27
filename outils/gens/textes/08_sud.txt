@@ -121,6 +121,7 @@ f evasion Le Guet, vous l'avez semé par les toits ? Voilà. C'est ce que je dis
 f vol Vous grimpez avec une épée volée ? Dans le dos ? Mettez-la devant, malheureux, ou vous allez vous embrocher en faisant le grand écart.
 f malaise Vous êtes tombé dans les pommes, sur du plat ? Sur du PLAT ? C'est là que c'est le plus dangereux, je le dis toujours.
 f soiree On vous invite à dîner, et vous montez par l'escalier ? Il y avait sûrement une gouttière, sire. Ça ouvre l'appétit, une gouttière.
+f orgue Un cantique est arrivé jusqu'ici, à la Roche. En plein vol. Le numéro cent douze. Je l'ai pris dans la figure. Il est joli.
 g+ Oh, trop bien ! Je l'accroche au baudrier. Si ça tombe, criez « caillou ».
 g= Merci ! Ça pèse combien ? Je pèse tout. Même les compliments.
 g- Ça, à trente mètres, c'est un projectile. Gardez-le au sol. Loin du sol, même.

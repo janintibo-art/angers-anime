@@ -593,6 +593,12 @@
    "tous": 3,
    "amis": 2,
    "gene": false
+  },
+  "orgue": {
+   "dit": "Le roi a accordé l'orgue de la cathédrale, une nuit d'orage. Trois vitraux ont chanté avec lui.",
+   "tous": 3,
+   "amis": 2,
+   "gene": false
   }
  },
  "gouts": {
@@ -718,13 +724,15 @@
    "conteur": 5
   },
   "achille": {
-   "conteur": 7
+   "conteur": 7,
+   "orgue": 6
   },
   "agnes": {
    "conteur": 7
   },
   "felix": {
-   "grelot": 5
+   "grelot": 5,
+   "orgue": 6
   },
   "jeanrene": {
    "conteur": -2
@@ -744,7 +752,8 @@
   },
   "clovis": {
    "theatre": -5,
-   "clovis": -14
+   "clovis": -14,
+   "orgue": -10
   },
   "snob": {
    "poubelle": -6,
@@ -765,7 +774,8 @@
   },
   "directeur": {
    "theatre": 9,
-   "deguisement": 3
+   "deguisement": 3,
+   "orgue": 6
   },
   "souffleur": {
    "theatre": 7,
@@ -804,6 +814,42 @@
   "friturier": {
    "peche": 2,
    "slip": 3
+  },
+  "igor": {
+   "orgue": 6
+  },
+  "zoran": {
+   "orgue": 6
+  },
+  "luthier": {
+   "orgue": 7
+  },
+  "clotilde": {
+   "orgue": 5
+  },
+  "violette": {
+   "orgue": 5
+  },
+  "celeste": {
+   "orgue": 5
+  },
+  "colombe": {
+   "orgue": 5
+  },
+  "horloger": {
+   "orgue": 6
+  },
+  "inaya": {
+   "orgue": 5
+  },
+  "ernestine": {
+   "orgue": 6
+  },
+  "perrine": {
+   "orgue": 5
+  },
+  "octave": {
+   "orgue": 5
   }
  },
  "ravis_d_etre_trahis": [

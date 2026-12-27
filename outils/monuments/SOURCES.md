@@ -249,6 +249,47 @@ manque de tenue ; celui du jeu porte culotte, avec trois crochets à la ceinture
 Dans le jeu : `scripts/maison_adam.gd` (murs, pans de bois, toits, tourelle), `outils/blender/maison_adam.py` (les figures),
 `scripts/maison_bavarde.gd` (la quête 5) ; essai `tests/test_adam.gd` (`--adam-seul`).
 
+## La cathédrale Saint-Maurice (v58)
+
+La cathédrale se visite depuis la v15, bâtie alors à grands traits. Elle est refaite d'après son vrai plan (dossier IA49000779 de l'Inventaire) et
+les vues qu'on en publie ; ils ont servi de référence, rien n'en est copié. La quête 6, « L'orgue du dernier avertissement », s'y joue.
+
+Vrai, et d'où cela vient :
+- Une nef d'un seul vaisseau, large de 16,38 m, sans piliers ; des voûtes bombées dont les clefs montent trois mètres plus haut que
+  les arcs ; deux bras de transept, un chœur, une abside. L'autel de la Vierge (1736, dessin de Servandoni, sculpture de Surugue ;
+  Palissy PM49000018), le maître-autel de Denis Gervais (1758) et ses six colonnes de marbre rouge d'un seul bloc, la chaire de l'abbé
+  Choyer (1855), l'escalier néogothique de la bibliothèque (1846) et la bibliothèque des chanoines (1467), les boiseries des années
+  1780 et les peintures du treizième siècle qu'elles cachaient, la Sainte Cécile de David d'Angers (1837, donnée en 1838 ;
+  Palissy PM49000014).
+- Le grand orgue (https://orguesfrance.com/AngersCathedrale.html ; Palissy PM49000020) : attesté en 1369 ; un neuf en 1417, détruit en 1451 ;
+  celui d'Anne de Bretagne, 1507-1512 ; le feu en 1533 et en 1617 ; le buffet de Pierre-Étienne Surrugue et ses quatre atlantes, 1742 ;
+  l'incendie et la chute d'une cloche en 1831 ; Cavaillé-Coll, 1871-1873 ; les bombes de 1944 ; Beuchet-Debierre, 1957-1959.
+- Les vitraux. L'Enfance du Christ, le plus ancien, offert entre 1163 et 1177 par le chantre Hugues de Semblançay. Les deux roses
+  d'André Robin, commencées juste après l'incendie de juillet 1451 : au nord les quinze signes de la fin du monde et les travaux des
+  mois, au sud le Christ, des rois musiciens avec leur fiole et leur instrument, et le zodiaque
+  (https://www.chateau-angers.fr/agenda/une-apocalypse-de-verre ; https://fr.wikipedia.org/wiki/Andr%C3%A9_Robin ;
+  https://www.patrimoine-histoire.fr/Patrimoine/Angers/Angers-Saint-Maurice.htm). Le roi René et sa mère, Yolande d'Aragon, par
+  Jacques Le Chevallier, vers 1957
+  (https://www.lavieb-aile.com/2024/08/les-six-verrieres-de-jacques-le-chevallier-pour-la-nef-sud-de-la-cathedrale-d-angers.html).
+- Ce que raconte Sœur Octave : les quinze signes, tels que les compte la Légende dorée (https://www.gutenberg.org/files/69917/69917-h/69917-h.htm) ;
+  Josquin des Prez, chantre du roi René à Aix en 1477-1478 (https://ricercardatalab.cesr.univ-tours.fr/en/people/16/) ; l'effet d'orage,
+  que les facteurs d'orgues du dix-neuvième siècle ajoutaient vraiment à leurs instruments
+  (https://www.orguesdeparis.fr/index_htm_files/19e.pdf) ; les indulgences imprimées par Gutenberg en 1454, « la première publicité »
+  (https://dpul.princeton.edu/gutenberg/feature/the-beginning-of-printing-in-mainz).
+
+Simplifié ou supposé : les hauteurs, lues sur les coupes ; la forme exacte des chapiteaux et des clefs ; le mobilier du bras nord ; les
+vitraux qui n'ont pas de rôle dans la quête, dessinés dans l'esprit de leur siècle. Les vitraux du jeu sont des dessins nouveaux
+(`outils/vitraux/`), aucun n'est la copie d'un vrai. La crypte, la bibliothèque, la tribune de l'orgue et les tours ne se visitent pas.
+
+Inventé : Sœur Octave et son casque, le petit orgue du bras nord et son registre rouge, l'air caché dans chaque vitrail et les signes qui
+l'accordent (l'étoile, la fiole, la couronne), le seizième pétale, la Brodeuse, la Sixième Trame, et la musique, écrite pour le jeu
+(`outils/musique/airs_orgue.py`). Aucun de ces airs ne vient d'un manuscrit : l'un imite les voix d'avant 1200, l'autre une danse de
+1450, le dernier un jingle d'aujourd'hui.
+
+Dans le jeu : `outils/blender/cathedrale.py` et `cathedrale_meubles.py` (la salle), `scripts/orgue.gd` (la quête), `verrieres.gd` (les vitraux
+qui s'éveillent), `console_orgue.gd` et `portee_orgue.gd` (le petit orgue et ses partitions), `reclames.gd`, `brodeuse.gd`,
+`scene_brodeuse.gd` ; essai `tests/test_orgue.gd` (`--orgue-seul`).
+
 ## Dans le jeu
 
 - Les salles : `outils/blender/monuments.py`, cuites par `outils/blender/salles.py`, rangées par

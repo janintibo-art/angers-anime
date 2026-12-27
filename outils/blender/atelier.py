@@ -69,6 +69,7 @@ class Atelier:
     def __init__(self, nom, densite=10.0, seuil=0.55):
         self.nom, self.densite, self.seuil = nom, densite, seuil
         self.lots = []
+        self.filtres = []           # les vitraux dessinés : (image, cadre dans l'image, coin et côtés), voir verriere
         self.lumieres = []          # (groupe, genre, réglages)
         self.solides = []           # boîtes [x, y, z, large, haut, profond, angle]
         self.colonnes = []          # cylindres [x, y, z, rayon, hauteur]
@@ -544,6 +545,16 @@ class Atelier:
         b, d = self.repere
         self.fiche.setdefault("dessins", []).append([nom] + [round(float(k), 4) for k in (*(b @ np.asarray(o, float) + d), *(b @ np.asarray(u, float)), *(b @ np.asarray(v, float)))])
 
+    def verriere(self, case, o, u, v, cle=""):
+        """Un vitrail dessiné (outils/vitraux/vitraux.py, CASES) : son coin bas gauche, son bas, sa hauteur ; il regarde vers u × v.
+        Le jeu le pose (scripts/interieurs.gd) ; pendant la cuisson, il teinte le soleil qui le traverse. `cle` : le jeu le retrouvera."""
+        import vitraux
+        image, r = vitraux.CASES[case]
+        b, d = self.repere
+        q = [b @ np.asarray(o, float) + d, b @ np.asarray(u, float), b @ np.asarray(v, float)]
+        self.filtres.append((os.path.join(vitraux.DOSSIER, image + ".webp"), r, q))
+        self.fiche.setdefault("verrieres", []).append([image, cle] + [round(float(k), 4) for k in np.concatenate(q)] + [round(float(k), 5) for k in r])
+
     def modele(self, nom, ou, angle=0.0):
         """Un objet du jeu (scripts/modeles.gd), posé tel quel."""
         self.fiche.setdefault("modeles", []).append([nom] + [round(float(k), 3) for k in (*ou, angle)])
@@ -619,7 +630,7 @@ class Atelier:
                 debut = np.cumsum([0] + [len(l["p"]) for l in voisins])
                 _objet("voisins", *(np.concatenate([l[k] for l in voisins]) for k in ("p", "n")), np.maximum(np.concatenate([l["c"] for l in voisins]), 0.10),
                        np.concatenate([l["t"] + k for l, k in zip(voisins, debut)]), None)
-            _poser_vitraux([l for l in self.lots if "vitrail" in l])
+            _poser_vitraux([l for l in self.lots if "vitrail" in l], self.filtres)
             lampes = {g: _poser_lumieres([l for l in self.lumieres if l[0] == g]) for g in (JOUR, LAMPES)}
             im = bpy.data.images.new("lumiere", large, haut, float_buffer=True, alpha=False)
             if A is not None:
@@ -860,12 +871,27 @@ def _poser_lumieres(liste):
     return objs
 
 
-def _poser_vitraux(lots, maille=0.16):
+def _poser_vitraux(lots, filtres=(), maille=0.16):
     """Les vitraux teintent le soleil qui les traverse : un filtre de petits carreaux de couleur dans chaque baie.
-    Leur dessin suit celui de shaders/salle.gdshaderinc (losanges et médaillons)."""
-    if not lots:
+    Leur dessin suit celui de shaders/salle.gdshaderinc (losanges et médaillons), ou l'image du vitrail quand il en a une."""
+    if not lots and not filtres:
         return
     pts, faces, teintes = [], [], []
+    images = {}
+    for chemin, (u0, v0, u1, v1), (o, u, v) in filtres:
+        from PIL import Image
+        if chemin not in images:
+            images[chemin] = Image.open(chemin).convert("RGB")
+        im = images[chemin]
+        w, h = im.size
+        nx, ny = max(1, int(np.linalg.norm(u) / maille * 1.4)), max(1, int(np.linalg.norm(v) / maille * 1.4))
+        carreaux = np.asarray(im.crop((int(u0 * w), int(v0 * h), int(u1 * w), int(v1 * h))).resize((nx, ny), Image.BOX), float)[::-1] / 255.0
+        for j in range(ny):
+            for i in range(nx):
+                k = len(pts)
+                pts += [o + u * a / nx + v * b / ny for a, b in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1))]
+                faces.append((k, k + 1, k + 2, k + 3))
+                teintes += [np.clip(carreaux[j, i] * 1.25, 0, 1)] * 4          # le plomb a déjà mangé un quart de l'image
     frac = lambda x: x - math.floor(x)
     h2 = lambda a, b: frac(math.sin(a * 127.1 + b * 311.7) * 43758.5453)
     for l in lots:

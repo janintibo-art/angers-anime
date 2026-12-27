@@ -658,6 +658,8 @@ func _lieu(histoire: Node, delta: float) -> String:
 		return "radio"
 	if _dedans.begins_with(CHEZ_UN_AMI) or (_dedans != "" and histoire and histoire.get("logis") and histoire.logis.soiree):
 		return "amis"      # la partie du jeudi, dans la boutique de jeux, en est une aussi
+	if _dedans == "cathedrale" and histoire and histoire.get("orgue") and histoire.orgue.finie():
+		return "orgue"
 	if _dedans != "":
 		return LIEUX.get(_dedans, "comptoir")
 	_perche = clampf(_perche + (delta if paysage.altitude > PERCHE.x else (-delta if paysage.altitude < PERCHE.y else 0.0)), 0.0, PERCHE.z * 1.5)

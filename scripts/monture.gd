@@ -393,7 +393,7 @@ func _regler_les_yeux(j: CharacterBody3D, delta: float) -> void:
 		var etal: bool = h != null and h.pret and h.survie.ouvert and h.survie.boutique != ""
 		if etal:
 			large = Ecran.ETAL
-		elif get_tree().paused or (h != null and h.pret and (h.survie.ouvert or h.epreuve.ouverte)):
+		elif get_tree().paused or (h != null and h.pret and (h.survie.ouvert or h.epreuve.ouverte or h.orgue.occupe())):
 			large = Ecran.LECTURE             # un livre, des réglages, une épreuve : on les approche des yeux
 		ecran.suivre(delta, prise(), _libre, _pencher_l_ecran(), A_DROITE_DU_MARCHAND if etal else 0.0, large)
 

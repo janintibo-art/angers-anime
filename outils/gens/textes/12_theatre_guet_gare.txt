@@ -39,6 +39,7 @@ f chute Une chute, Majesté ! Du haut des cintres ! Sans tapis ! Sans doublure !
 f prison Emprisonné ! Au premier acte ou au dernier ? Ça change tout, Majesté. Au premier, on s'évade. Au dernier, on chante.
 f deguisement On me dit que vous passez d'un costume à l'autre en pleine rue ! Il me faut quatre habilleuses et une prière, pour ça !
 f soiree On vous a invité à dîner, chez… chez quelqu'un. … Pardon. C'est le mot « quelqu'un ». Dit simplement, comme ça, il me fait toujours pleurer.
+f orgue Trois vitraux qui chantent ensemble ! Et juste ! Moi, j'ai deux ténors. Ils ne se parlent plus depuis le réveillon.
 g+ Majesté ! Un cadeau, en coulisses ! C'est comme les fleurs, mais sans la carte du concurrent !
 g= Oh. C'est… un accessoire. Parfait. Il manque toujours un accessoire.
 g- Ah. Je crois que le public n'est pas prêt pour ça. Moi non plus.
@@ -92,6 +93,7 @@ f theatre Votre soir, sur la scène… À un moment, vous vous êtes arrêté. J
 f bavard Vous avez soufflé un secret à voix haute. C'est mon métier, mais à l'envers.
 f evasion Vous vous êtes échappé, m'a-t-on dit. « Il s'enfuit, côté cour. » J'aurais soufflé : « à gauche, il y a une poubelle ».
 f soiree On vous a reçu à dîner. Et vous avez trouvé quoi dire ? Tout seul ? Même au fromage ? … Bien. C'est au fromage que les gens se taisent.
+f orgue Un souffle à décorner les bancs, dans la cathédrale. Trente ans que je souffle, moi. Je n'ai jamais fait bouger une feuille. Bravo.
 g+ Pour le trou ? Il y a si peu de place, dans le trou… Je vais pousser le parapluie. Merci, Majesté.
 g= « Oh, comme c'est aimable. » C'est la réplique. Je la dis souvent. Là, je l'ai dite un peu mieux.
 g- Je ne trouve pas mes mots. C'est la première fois. Bravo.
@@ -148,6 +150,7 @@ f evasion Vous avez échappé au Guet ! Jet de discrétion, en plaques ? C'est s
 f prison Au cachot ! Il y avait un squelette dans le coin ? Il y a toujours un squelette dans le coin. Il avait une clé ?
 f soiree Un dîner en ville, sans fiche de personnage ! Vous avez fait combien, à votre jet de politesse ? Moi, chez ma tante, je fais toujours un.
 f squat Une base à toi, meublée avec le butin ! C'est la règle numéro un, et tout le monde l'oublie pour courir après un dragon.
+f orgue Un marchand d'indulgences, vaincu à l'orgue. J'aurais demandé un jet de volonté. Vous avez tiré une manette. Ce n'est pas dans les règles. C'est mieux.
 g+ Butin ! BUTIN ! Je lance pour savoir si je suis content. … Je m'en fiche, je suis content !
 g= Objet mystérieux. Il faudrait un sage pour l'identifier. En attendant, il cale la table.
 g- C'est maudit. Je le sens. Ça a une aura de tiroir du bas.

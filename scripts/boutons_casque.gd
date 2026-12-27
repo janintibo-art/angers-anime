@@ -126,7 +126,7 @@ func _lire_gachette(k: int, prise: bool) -> void:
 ## À côté de l'écran, la gâchette dit oui : écouter la suite, ou taper en rythme sans viser. Jamais à la place d'un bouton.
 func _oui_permis() -> bool:
 	var h := _histoire()
-	if h == null or not h.pret or get_tree().paused or h.epreuve.ouverte or h.survie.ouvert or h.squats.occupe() or monture.principal.has_node("Cinematique"):
+	if h == null or not h.pret or get_tree().paused or h.epreuve.ouverte or h.orgue.occupe() or h.survie.ouvert or h.squats.occupe() or monture.principal.has_node("Cinematique"):
 		return false
 	return h.dialogue.ouvert or not monture.en_ville
 

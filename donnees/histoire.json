@@ -197,7 +197,89 @@
     },
     "Q06": {
       "titre": "L'orgue du dernier avertissement",
-      "resume": "Il manque un fil à la grande tapisserie. La nuit, il chante dans l'orgue de la cathédrale.",
+      "resume": "Il manque un fil à la grande tapisserie. La nuit, il chante dans l'orgue de la cathédrale, et il chante très faux.",
+      "objectifs": [
+        {
+          "id": "entrer",
+          "texte": "Entrer dans la cathédrale Saint-Maurice",
+          "piece": "cathedrale",
+          "cible": "soeur_octave"
+        },
+        {
+          "id": "octave",
+          "texte": "Trouver la dame au casque, au bout de la nef",
+          "cible": "soeur_octave"
+        },
+        {
+          "id": "soleil",
+          "texte": "Demander du soleil à Pixel : la nuit, un vitrail ne chante pas",
+          "cible": "pixel_orgue"
+        },
+        {
+          "id": "vitraux",
+          "texte": "Se mettre dans la lumière des trois vitraux qui chantent",
+          "compte": 3,
+          "cibles": [
+            "vitrail_enfance",
+            "vitrail_rose",
+            "vitrail_roi"
+          ],
+          "dans": "cathedrale"
+        },
+        {
+          "id": "nuit",
+          "texte": "Rendre la nuit à l'orgue : Pixel connaît toujours quelqu'un",
+          "cible": "pixel_orgue"
+        },
+        {
+          "id": "melodie_associee",
+          "texte": "Accorder le petit orgue : à chaque air son vitrail et son signe",
+          "cible": "petit_orgue"
+        },
+        {
+          "id": "reclames",
+          "texte": "Fermer les réclames de Clovis",
+          "compte": 3,
+          "cibles": [
+            "reclame_1",
+            "reclame_2",
+            "reclame_3"
+          ],
+          "dans": "cathedrale"
+        },
+        {
+          "id": "tempete",
+          "texte": "Tirer le registre rouge, à gauche du clavier",
+          "cible": "registre_tempete"
+        },
+        {
+          "id": "touches",
+          "texte": "Jouer les trois touches, du plus vieux siècle au plus jeune",
+          "compte": 3,
+          "cibles": [
+            "touche_etoile",
+            "touche_fiole",
+            "touche_couronne"
+          ],
+          "dans": "cathedrale"
+        },
+        {
+          "id": "brodeuse_rencontree",
+          "texte": "Écouter celle qui brode",
+          "cible": "brodeuse"
+        },
+        {
+          "id": "billet",
+          "texte": "Retrouver Sœur Octave",
+          "cible": "soeur_octave"
+        }
+      ],
+      "objets": [],
+      "suite": "Q07"
+    },
+    "Q07": {
+      "titre": "Le tram qui refuse de travailler",
+      "resume": "Place du Ralliement, la nuit, on entend passer une ligne qui n'existe pas. Elle joue en mi bémol, et elle fait grève.",
       "objectifs": [],
       "a_suivre": true
     }
@@ -479,8 +561,12 @@
           "dialogue": "pixel_q05"
         },
         {
-          "si": "",
+          "si": "quete_active:Q06",
           "dialogue": "pixel_q06"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_q07"
         }
       ]
     },
@@ -1640,6 +1726,370 @@
         {
           "si": "objectif:Q05.memoire",
           "dialogue": "maison_froide"
+        }
+      ]
+    },
+    "soeur_octave": {
+      "nom": "Sœur Octave",
+      "modele": "soeur_octave",
+      "hauteur": 1.55,
+      "piece": "cathedrale",
+      "place": [
+        51.15,
+        4.65
+      ],
+      "angle": -2.618,
+      "portee": 3.4,
+      "dialogues": [
+        {
+          "si": "objectif:Q06.octave",
+          "dialogue": "octave_rencontre"
+        },
+        {
+          "si": "objectif:Q06.soleil",
+          "dialogue": "octave_soleil"
+        },
+        {
+          "si": [
+            "objectif:Q06.vitraux",
+            "heure:nuit"
+          ],
+          "dialogue": "octave_soleil"
+        },
+        {
+          "si": "objectif:Q06.vitraux",
+          "dialogue": "octave_vitraux"
+        },
+        {
+          "si": "objectif:Q06.nuit",
+          "dialogue": "octave_nuit"
+        },
+        {
+          "si": "objectif:Q06.melodie_associee",
+          "dialogue": "octave_melodie"
+        },
+        {
+          "si": "objectif:Q06.reclames",
+          "dialogue": "octave_reclames"
+        },
+        {
+          "si": "objectif:Q06.tempete",
+          "dialogue": "octave_tempete"
+        },
+        {
+          "si": "objectif:Q06.touches",
+          "dialogue": "octave_touches"
+        },
+        {
+          "si": "objectif:Q06.brodeuse_rencontree",
+          "dialogue": "octave_brodeuse"
+        },
+        {
+          "si": "objectif:Q06.billet",
+          "dialogue": "octave_billet"
+        },
+        {
+          "si": "",
+          "dialogue": "octave_occupee"
+        }
+      ]
+    },
+    "pixel_orgue": {
+      "nom": "Pixel",
+      "modele": "pixel",
+      "echelle": 1.4,
+      "hauteur": 0.35,
+      "piece": "cathedrale",
+      "place": [
+        53.33,
+        1.5,
+        4.89
+      ],
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q06.soleil",
+          "dialogue": "pixel_orgue_soleil"
+        },
+        {
+          "si": [
+            "objectif:Q06.vitraux",
+            "heure:nuit"
+          ],
+          "dialogue": "pixel_orgue_encore"
+        },
+        {
+          "si": "objectif:Q06.vitraux",
+          "dialogue": "pixel_orgue_vitraux"
+        },
+        {
+          "si": "objectif:Q06.nuit",
+          "dialogue": "pixel_orgue_nuit"
+        },
+        {
+          "si": "objectif:Q06.melodie_associee",
+          "dialogue": "pixel_orgue_melodie"
+        },
+        {
+          "si": "objectif:Q06.reclames",
+          "dialogue": "pixel_orgue_reclames"
+        },
+        {
+          "si": "objectif:Q06.tempete",
+          "dialogue": "pixel_orgue_tempete"
+        },
+        {
+          "si": "objectif:Q06.touches",
+          "dialogue": "pixel_orgue_touches"
+        },
+        {
+          "si": "objectif:Q06.brodeuse_rencontree",
+          "dialogue": "pixel_orgue_brodeuse"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_orgue_fin"
+        }
+      ]
+    },
+    "vitrail_enfance": {
+      "nom": "le plus vieux vitrail",
+      "modele": "",
+      "hauteur": 1.6,
+      "verbe": "écouter",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        10.3,
+        20.0
+      ],
+      "angle": 0.0,
+      "portee": 3.6,
+      "dialogues": [
+        {
+          "si": [
+            "quete_active:Q06",
+            "heure:nuit"
+          ],
+          "dialogue": "vitrail_endormi"
+        },
+        {
+          "si": "",
+          "dialogue": "vitrail_enfance"
+        }
+      ]
+    },
+    "vitrail_rose": {
+      "nom": "la rose du sud",
+      "modele": "",
+      "hauteur": 1.6,
+      "verbe": "écouter",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        58.4,
+        30.4
+      ],
+      "angle": 0.0,
+      "portee": 3.6,
+      "dialogues": [
+        {
+          "si": [
+            "quete_active:Q06",
+            "heure:nuit"
+          ],
+          "dialogue": "vitrail_endormi"
+        },
+        {
+          "si": "",
+          "dialogue": "vitrail_rose"
+        }
+      ]
+    },
+    "vitrail_roi": {
+      "nom": "le vitrail du roi René",
+      "modele": "",
+      "hauteur": 1.6,
+      "verbe": "écouter",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        24.0,
+        19.2
+      ],
+      "angle": 0.0,
+      "portee": 3.6,
+      "dialogues": [
+        {
+          "si": [
+            "quete_active:Q06",
+            "heure:nuit"
+          ],
+          "dialogue": "vitrail_endormi"
+        },
+        {
+          "si": "",
+          "dialogue": "vitrail_roi"
+        }
+      ]
+    },
+    "petit_orgue": {
+      "nom": "du petit orgue",
+      "modele": "",
+      "hauteur": 1.5,
+      "verbe": "jouer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        55.8,
+        3.7
+      ],
+      "angle": 0.0,
+      "portee": 2.6,
+      "dialogues": []
+    },
+    "registre_tempete": {
+      "nom": "le registre rouge",
+      "modele": "",
+      "hauteur": 1.3,
+      "verbe": "tirer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        54.1,
+        3.8
+      ],
+      "angle": 0.0,
+      "portee": 2.6,
+      "dialogues": []
+    },
+    "touche_etoile": {
+      "nom": "l'étoile",
+      "modele": "",
+      "hauteur": 1.45,
+      "verbe": "jouer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        54.8,
+        3.9
+      ],
+      "angle": 0.0,
+      "portee": 2.4,
+      "dialogues": []
+    },
+    "touche_fiole": {
+      "nom": "la fiole",
+      "modele": "",
+      "hauteur": 1.45,
+      "verbe": "jouer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        55.8,
+        3.9
+      ],
+      "angle": 0.0,
+      "portee": 2.4,
+      "dialogues": []
+    },
+    "touche_couronne": {
+      "nom": "la couronne",
+      "modele": "",
+      "hauteur": 1.45,
+      "verbe": "jouer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        56.8,
+        3.9
+      ],
+      "angle": 0.0,
+      "portee": 2.4,
+      "dialogues": []
+    },
+    "reclame_1": {
+      "nom": "la réclame",
+      "modele": "",
+      "hauteur": 1.5,
+      "verbe": "fermer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        54.6,
+        7.5
+      ],
+      "angle": 0.0,
+      "portee": 3.0,
+      "dialogues": []
+    },
+    "reclame_2": {
+      "nom": "la réclame",
+      "modele": "",
+      "hauteur": 1.5,
+      "verbe": "fermer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        56.2,
+        7.5
+      ],
+      "angle": 0.0,
+      "portee": 3.0,
+      "dialogues": []
+    },
+    "reclame_3": {
+      "nom": "la réclame",
+      "modele": "",
+      "hauteur": 1.5,
+      "verbe": "fermer",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        57.8,
+        7.5
+      ],
+      "angle": 0.0,
+      "portee": 3.0,
+      "dialogues": []
+    },
+    "clovis_reclame": {
+      "nom": "Clovis Click",
+      "modele": "clovis",
+      "hauteur": 1.55,
+      "piece": "cathedrale",
+      "place": [
+        57.9,
+        0.35,
+        4.9
+      ],
+      "angle": 2.9,
+      "portee": 0.1,
+      "cerveau": "clovis",
+      "dialogues": [
+        {
+          "si": "",
+          "dialogue": "clovis_reclame"
+        }
+      ]
+    },
+    "brodeuse": {
+      "nom": "La Brodeuse",
+      "modele": "",
+      "hauteur": 6.4,
+      "verbe": "écouter",
+      "objet": true,
+      "piece": "cathedrale",
+      "place": [
+        55.8,
+        3.4
+      ],
+      "angle": 0.0,
+      "portee": 7.0,
+      "dialogues": [
+        {
+          "si": "objectif:Q06.brodeuse_rencontree",
+          "dialogue": "brodeuse_parole"
         }
       ]
     }
@@ -5915,18 +6365,18 @@
       "noeuds": {
         "a": {
           "qui": "Pixel",
-          "texte": "Alors, elle t'a montré ? Elle fait ça à tous ceux qui écoutent. Ça fait trois personnes depuis Louis XIV.",
-          "suite": "b",
-          "humeur": "gaie"
+          "texte": "L'orgue de la cathédrale a encore hurlé cette nuit. Les corniches ont tremblé. Il est tombé trois miettes et demie.",
+          "humeur": "inquiet",
+          "suite": "b"
         },
         "b": {
           "qui": "René",
-          "texte": "Elle m'a appris que je n'étais pas chez moi. Et c'est bien la première fois que cela me fait plaisir.",
+          "texte": "Et vous êtes allé voir ce qui se passait ?",
           "suite": "c"
         },
         "c": {
           "qui": "Pixel",
-          "texte": "Tu te bonifies. Comme le fromage. Ta prochaine étape chante dans la cathédrale, mais son concert n'est pas encore prêt.",
+          "texte": "J'ai mangé les miettes. Chacun son métier. Toi, tu entres, et tu suis le bruit.",
           "humeur": "malice"
         }
       }
@@ -7189,6 +7639,929 @@
           "texte": "Le bois est froid. Une maison aussi a ses heures. Il faudra revenir le soir."
         }
       }
+    },
+    "octave_rencontre": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Marchez moins fort. Vous êtes en ré mineur.",
+          "humeur": "malice",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Je vous demande pardon ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Sœur Octave",
+          "texte": "Vos pas. Vos éperons. Tout votre siècle. Ça résonne jusque dans mon casque.",
+          "humeur": "curieux",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Sœur Octave",
+          "texte": "Votre époque est en ré mineur. Celle-ci est surtout en prélèvements automatiques.",
+          "humeur": "las",
+          "geste": "mains",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "Et à qui ai-je l'honneur de faire du bruit ?",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Sœur Octave",
+          "texte": "Sœur Octave. Archiviste le jour, DJ de la chorale le soir. J'ai mis une basse sous les vêpres. L'évêque a dansé. Il nie.",
+          "humeur": "gaie",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Je viens de la part de la dame aux mardis. »",
+              "vers": "g1",
+              "si": "drapeau:piste_octave"
+            },
+            {
+              "texte": "« Un fil d'or m'a montré votre clocher. »",
+              "vers": "g2"
+            },
+            {
+              "texte": "« On m'a parlé d'un orgue qui chante, la nuit. »",
+              "vers": "g3"
+            }
+          ]
+        },
+        "g1": {
+          "qui": "Sœur Octave",
+          "texte": "Ardoise ! Je lui ai prêté un disque en 1987. Elle me le rapporte tous les mardis, et elle repart avec.",
+          "humeur": "joie",
+          "suite": "h"
+        },
+        "g2": {
+          "qui": "Sœur Octave",
+          "texte": "Un fil d'or ? Et moi qui ai fait venir un monsieur pour l'antenne.",
+          "humeur": "surprise",
+          "suite": "h"
+        },
+        "g3": {
+          "qui": "Sœur Octave",
+          "texte": "Qui chante ? Vous êtes gentil. Trois chats dans une machine à laver, ça chante aussi.",
+          "humeur": "las",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Sœur Octave",
+          "texte": "Depuis que vous êtes en ville, le grand orgue joue tout seul, la nuit. Trois airs à la fois, de trois siècles différents.",
+          "humeur": "inquiet",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "Et personne ne l'arrête ?",
+          "suite": "j"
+        },
+        "j": {
+          "qui": "Sœur Octave",
+          "texte": "On ne l'arrête pas, on l'écoute. La foudre en 1451. Le feu en 1533. Le feu en 1617. Une cloche en 1831. Une bombe en 1944.",
+          "humeur": "severe",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "Sœur Octave",
+          "texte": "Il a tout pris dans les tuyaux. Alors, maintenant, il prévient.",
+          "humeur": "inquiet",
+          "suite": "l"
+        },
+        "l": {
+          "qui": "René",
+          "texte": "Il prévient de quoi ?",
+          "suite": "m"
+        },
+        "m": {
+          "qui": "Sœur Octave",
+          "texte": "Voilà le problème. Il parle trois siècles en même temps. Démêlons-les, et on saura.",
+          "humeur": "severe",
+          "geste": "mains",
+          "suite": "n"
+        },
+        "n": {
+          "qui": "Sœur Octave",
+          "texte": "Chaque air dort dans un vitrail. Mettez-vous dans sa lumière, et il chante. Regardez ce qu'il montre, et comment il écrit sa musique.",
+          "humeur": "curieux",
+          "suite": "o"
+        },
+        "o": {
+          "qui": "Sœur Octave",
+          "texte": "Il y en a trois. Le plus vieux, près de la porte. La rose du sud, avec ses rois musiciens. Et le plus jeune : celui où vous êtes.",
+          "humeur": "gaie",
+          "geste": "pointer",
+          "suite": "p"
+        },
+        "p": {
+          "qui": "René",
+          "texte": "Celui où je suis ?",
+          "suite": "q"
+        },
+        "q": {
+          "qui": "Sœur Octave",
+          "texte": "Vous, et votre mère. Elle vous surveille. C'est très bien observé.",
+          "humeur": "malice",
+          "suite": "r"
+        },
+        "r": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Montrer le brouillon de contrat de Clovis",
+              "vers": "s",
+              "si": "objet:brouillon_clovis"
+            },
+            {
+              "texte": "« Je vais écouter ces verres. »",
+              "vers": "z"
+            }
+          ]
+        },
+        "s": {
+          "qui": "Sœur Octave",
+          "texte": "Clause 12 : « L'orgue de la cathédrale, version Premium, sonneries à 2,99 €. »",
+          "humeur": "colere",
+          "suite": "t"
+        },
+        "t": {
+          "qui": "Sœur Octave",
+          "texte": "Il est passé mardi, « mesurer l'acoustique ». Il est entré avec un carton. Il est ressorti sans.",
+          "humeur": "inquiet",
+          "suite": "u"
+        },
+        "u": {
+          "qui": "René",
+          "texte": "Et ce carton, où est-il ?",
+          "suite": "v"
+        },
+        "v": {
+          "qui": "Sœur Octave",
+          "texte": "C'est grand, une cathédrale.",
+          "humeur": "las",
+          "effets": [
+            "drapeau:clause_lue"
+          ],
+          "suite": "z"
+        },
+        "z": {
+          "qui": "Sœur Octave",
+          "texte": "Allez. Et si quelqu'un vous demande, vous êtes la visite guidée.",
+          "humeur": "malice",
+          "effets": [
+            "objectif:Q06.octave"
+          ]
+        }
+      }
+    },
+    "octave_soleil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Un vitrail, la nuit, c'est une fenêtre qui boude. Vous n'auriez pas un soleil dans vos relations ?",
+          "humeur": "malice",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "J'ai un pigeon.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Sœur Octave",
+          "texte": "Ça dépanne.",
+          "humeur": "gaie"
+        }
+      }
+    },
+    "octave_vitraux": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Le plus vieux est au nord, près de la porte. La rose est juste là, au sud. Et vous, vous êtes au milieu de la nef. Votre vitrail, je veux dire.",
+          "humeur": "curieux",
+          "geste": "pointer"
+        }
+      }
+    },
+    "octave_nuit": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Les trois ! J'ai tout noté. Maintenant, il me faut la nuit : c'est là que l'orgue s'emmêle.",
+          "humeur": "joie",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Ne peut-on l'accorder de jour ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Sœur Octave",
+          "texte": "Un voisin bruyant, on va le voir quand il fait du bruit.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "octave_melodie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Prenez le petit orgue. Chaque air veut son vitrail et son signe. Pas d'oreille ? Regardez la bande : elle écrit tout.",
+          "humeur": "curieux",
+          "geste": "pointer"
+        }
+      }
+    },
+    "octave_reclames": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Plus vous en fermez, plus il en pousse ! C'est du Clovis tout craché !",
+          "humeur": "colere",
+          "geste": "mains"
+        }
+      }
+    },
+    "octave_tempete": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Le registre rouge ! À gauche du clavier ! TIREZ !",
+          "humeur": "colere",
+          "geste": "pointer"
+        }
+      }
+    },
+    "octave_touches": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Trois touches, du plus vieux siècle au plus jeune. On salue toujours les anciens d'abord.",
+          "humeur": "gaie"
+        }
+      }
+    },
+    "octave_brodeuse": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Ne me regardez pas, moi. Regardez-LA.",
+          "humeur": "surprise",
+          "geste": "pointer"
+        }
+      }
+    },
+    "octave_occupee": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Une seconde. Je cale un Magnificat sur un trois temps. Il résiste. C'est normal, il est têtu.",
+          "humeur": "curieux"
+        }
+      }
+    },
+    "octave_billet": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Sœur Octave",
+          "texte": "Elle m'a saluée ? MOI ?",
+          "humeur": "joie",
+          "geste": "surpris",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Elle dit que vous êtes la seule à l'avoir entendue.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Sœur Octave",
+          "texte": "Trente ans que je dis qu'il y a une voix dans le seizième pétale. Trente ans qu'on me répond que c'est le chauffage.",
+          "humeur": "tendresse",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "L'orgue vient de tousser.",
+          "effets": [
+            "orgue:billet"
+          ],
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Sœur Octave",
+          "texte": "C'est le tuyau de fa. Il y a toujours quelque chose dans le tuyau de fa. Tenez : c'est à votre nom.",
+          "humeur": "surprise",
+          "effets": [
+            "objet:ticket_vierge"
+          ],
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "« Tram Z. Un trajet. Destination : à remplir. » Et au dos : « Non remboursable, surtout dans le passé. »",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Sœur Octave",
+          "texte": "Il n'y a pas de ligne Z. J'ai tous les plans, j'aime les plans. Mais on l'entend passer, la nuit, place du Ralliement. En mi bémol.",
+          "humeur": "inquiet",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "René",
+          "texte": "Ma sœur, la Couronne vous doit beaucoup.",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "Sœur Octave",
+          "texte": "Elle me doit surtout un silence. Écoutez.",
+          "humeur": "tendresse",
+          "suite": "j"
+        },
+        "j": {
+          "qui": "René",
+          "texte": "Je n'entends rien.",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "Sœur Octave",
+          "texte": "Voilà. C'est de moi.",
+          "humeur": "malice",
+          "effets": [
+            "objectif:Q06.billet"
+          ]
+        }
+      }
+    },
+    "pixel_orgue_soleil": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Quelqu'un a dit « soleil » ?",
+          "humeur": "gaie",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Vous, Pixel ? Dans une église ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Toutes les églises sont à moi, René. Tu verrais le dessus des statues.",
+          "humeur": "malice",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Rallumez le jour, je vous prie. »",
+              "vers": "e"
+            },
+            {
+              "texte": "« Restez là. Je reviens. »",
+              "vers": ""
+            }
+          ]
+        },
+        "e": {
+          "qui": "Pixel",
+          "texte": "C'est parti. Lève la tête et ferme la bouche. Ici, tout tombe d'en haut.",
+          "humeur": "gaie",
+          "effets": [
+            "heure:jour"
+          ],
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_orgue_encore": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Il fait noir, et tu regardes des fenêtres. Tu veux le jour, ou tu fais semblant ?",
+          "humeur": "malice",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Le jour. »",
+              "vers": "c"
+            },
+            {
+              "texte": "« Je fais semblant. »",
+              "vers": ""
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Voilà. Mon ami dit que tu lui dois un interrupteur.",
+          "humeur": "gaie",
+          "effets": [
+            "heure:jour"
+          ],
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_orgue_vitraux": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Tu te mets dans la couleur, et tu ouvres les oreilles. C'est la partie facile. Moi, je garde le buffet.",
+          "humeur": "gaie"
+        }
+      }
+    },
+    "pixel_orgue_nuit": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Jour, nuit, jour, nuit… Mon ami commence à se prendre pour un phare.",
+          "humeur": "las",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Une dernière fois : la nuit. »",
+              "vers": "c"
+            },
+            {
+              "texte": "« Un instant. »",
+              "vers": ""
+            }
+          ]
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Il veut bien. Mais il demande une augmentation.",
+          "humeur": "malice",
+          "effets": [
+            "heure:nuit"
+          ],
+          "case": "CLIC !"
+        }
+      }
+    },
+    "pixel_orgue_melodie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Un vitrail, un signe, une touche. Trois fois. Même moi, je saurais le faire. Je ne le ferai pas, mais je saurais.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "pixel_orgue_reclames": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Elles repoussent quand on les ferme ! On dirait ma famille !",
+          "humeur": "surprise"
+        }
+      }
+    },
+    "pixel_orgue_tempete": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Le rouge ! Personne ne peint un truc en rouge pour rien !",
+          "humeur": "surprise"
+        }
+      }
+    },
+    "pixel_orgue_touches": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Du plus vieux au plus jeune. Comme sur une photo de famille. Toi, tu serais dans le cadre.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "pixel_orgue_brodeuse": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "… Je ne dis rien. Note bien la date.",
+          "humeur": "surprise"
+        }
+      }
+    },
+    "pixel_orgue_fin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Elle m'a brodé aussi, tu sais. Dans un coin de la tapisserie. De dos. Mon meilleur côté.",
+          "humeur": "tendresse"
+        }
+      }
+    },
+    "pixel_q07": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Un billet pour le Tram Z ? Fais voir. … Il est vrai. J'ai mordu dedans.",
+          "humeur": "surprise",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Et où prend-on ce tram ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Place du Ralliement, la nuit. Mais il fait grève. Sa mécanicienne négocie. Ça peut durer un moment.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "vitrail_enfance": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "(Une étoile, une mangeoire, un bœuf qui a tout compris. Ce vitrail avait déjà deux siècles et demi quand je suis né.)",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "(Deux voix sortent du verre, lentes, posées l'une sur l'autre. Les notes sont carrées, comme des pavés.)",
+          "effets": [
+            "orgue:ecouter.enfance"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "C'est un chantre qui l'a offert. Cela s'entend : personne ne se dépêche.",
+          "effets": [
+            "objectif:Q06.vitraux.vitrail_enfance"
+          ]
+        }
+      }
+    },
+    "vitrail_rose": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "(Des rois en rond, l'instrument d'une main, la fiole de l'autre. Comment font-ils pour jouer ? Comme tous les rois : ils font semblant.)",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "(Trois voix se courent après. Les notes sont des losanges blancs, la pointe en l'air.)",
+          "effets": [
+            "orgue:ecouter.rose"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "C'est mon siècle ! Je connais les pas. … Non. Pas en armure. Pas deux fois.",
+          "effets": [
+            "objectif:Q06.vitraux.vitrail_rose"
+          ]
+        }
+      }
+    },
+    "vitrail_roi": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "(Un roi en rouge rend visite à de pauvres gens. Il porte ma couronne. J'espère que j'y suis allé aussi souvent que le vitrail le dit.)",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "(Et là-dessus : poum, tchac, ding. Pas de notes. Des barres qui montent et qui descendent, comme sur la machine de Sœur Octave.)",
+          "effets": [
+            "orgue:ecouter.roi"
+          ],
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "C'est court, c'est joyeux, et cela donne envie d'acheter quelque chose. C'est donc l'époque d'aujourd'hui.",
+          "effets": [
+            "objectif:Q06.vitraux.vitrail_roi"
+          ]
+        }
+      }
+    },
+    "vitrail_endormi": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "René",
+          "texte": "(Du plomb et du noir. La nuit, il n'y a plus personne derrière la vitre.)"
+        }
+      }
+    },
+    "clovis_reclame": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Clovis Click",
+          "texte": "Bonsoir les pécheurs ! Clovis Click, en direct de votre cathédrale préférée !",
+          "humeur": "joie",
+          "geste": "mains",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Sœur Octave",
+          "texte": "Le carton ! Il a caché son carton DANS L'ORGUE !",
+          "humeur": "colere",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Clovis Click",
+          "texte": "Indulgence Premium™ ! Un clic, un péché. Dix clics, un week-end ! Et l'orgue en sonnerie : 2,99 €.",
+          "humeur": "gaie",
+          "geste": "pointer",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "De mon temps, on imprimait déjà des indulgences, du côté de Mayence. Au moins, c'était du beau papier.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Sœur Octave",
+          "texte": "Et un moine a répondu par quatre-vingt-quinze remarques. On n'a pas fini de les lire.",
+          "humeur": "las",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Clovis Click",
+          "texte": "Pour fermer cette offre, ouvrez-en deux ! C'est sans engagement. Enfin… c'est éternel.",
+          "humeur": "malice",
+          "geste": "mains",
+          "effets": [
+            "orgue:reclames"
+          ]
+        }
+      }
+    },
+    "brodeuse_parole": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "La Brodeuse",
+          "texte": "Cinq cent soixante-dix ans de retard. Vous marchez comme vous gouvernez, Sire : en regardant les oiseaux.",
+          "humeur": "malice",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Madame… vous êtes en fil.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "La Brodeuse",
+          "texte": "Et vous, en fer. Chacun son siècle.",
+          "humeur": "gaie",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Mais qui donc êtes-vous ?",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "La Brodeuse",
+          "texte": "On m'appelle la Brodeuse. D'autres ont tissé les bêtes et les trompettes. Moi, je fais les raccords.",
+          "humeur": "neutre",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Quels raccords ? »",
+              "vers": "t1",
+              "si": "pas_drapeau:brodeuse_trame"
+            },
+            {
+              "texte": "« Comment suis-je arrivé ici ? »",
+              "vers": "p1",
+              "si": "pas_drapeau:brodeuse_verre"
+            },
+            {
+              "texte": "« De quoi l'orgue nous prévient-il ? »",
+              "vers": "o1",
+              "si": "pas_drapeau:brodeuse_avertie"
+            },
+            {
+              "texte": "« Comment rentre-t-on chez soi ? »",
+              "vers": "r1",
+              "si": "drapeau:brodeuse_avertie"
+            }
+          ]
+        },
+        "t1": {
+          "qui": "La Brodeuse",
+          "texte": "La Sixième Trame. Une tapisserie que personne n'a commandée. Elle tient les siècles ensemble, comme un ourlet.",
+          "humeur": "neutre",
+          "suite": "t2"
+        },
+        "t2": {
+          "qui": "La Brodeuse",
+          "texte": "On ne la remarque que lorsqu'elle craque.",
+          "humeur": "malice",
+          "suite": "t3"
+        },
+        "t3": {
+          "qui": "René",
+          "texte": "Et elle a craqué.",
+          "suite": "t4"
+        },
+        "t4": {
+          "qui": "La Brodeuse",
+          "texte": "Un soir de 1456. Vers le dessert.",
+          "humeur": "severe",
+          "effets": [
+            "drapeau:brodeuse_trame"
+          ],
+          "suite": "f"
+        },
+        "p1": {
+          "qui": "La Brodeuse",
+          "texte": "On vous a fait boire un trou, Sire. Vous êtes passé dedans. Depuis, la ville fuit par là.",
+          "humeur": "severe",
+          "suite": "p2"
+        },
+        "p2": {
+          "qui": "René",
+          "texte": "Gaspard m'avait parlé d'un guignolet.",
+          "suite": "p3"
+        },
+        "p3": {
+          "qui": "La Brodeuse",
+          "texte": "Les trous ont toujours une jolie étiquette.",
+          "humeur": "malice",
+          "effets": [
+            "drapeau:brodeuse_verre"
+          ],
+          "suite": "f"
+        },
+        "o1": {
+          "qui": "La Brodeuse",
+          "texte": "Il ne reste qu'un fil entre votre siècle et celui-ci. C'est lui qui chante dans l'orgue. Il s'use.",
+          "humeur": "inquiet",
+          "suite": "o2"
+        },
+        "o2": {
+          "qui": "René",
+          "texte": "Et quand il cassera ?",
+          "suite": "o3"
+        },
+        "o3": {
+          "qui": "La Brodeuse",
+          "texte": "Vous ne serez plus un roi en visite. Vous serez une statue de plus.",
+          "humeur": "severe",
+          "suite": "o4"
+        },
+        "o4": {
+          "qui": "René",
+          "texte": "J'en ai déjà une.",
+          "suite": "o5"
+        },
+        "o5": {
+          "qui": "La Brodeuse",
+          "texte": "Justement. Demandez aux pigeons ce qu'ils en font.",
+          "humeur": "malice",
+          "effets": [
+            "drapeau:brodeuse_avertie"
+          ],
+          "suite": "f"
+        },
+        "r1": {
+          "qui": "La Brodeuse",
+          "texte": "Avec cinq sceaux. Cinq fois où cette ville vous aura reconnu pour de bon. Regardez.",
+          "humeur": "neutre",
+          "effets": [
+            "orgue:sceaux"
+          ],
+          "suite": "r2"
+        },
+        "r2": {
+          "qui": "La Brodeuse",
+          "texte": "L'identité, chez une dame qui tamponne. La parole, dans un théâtre. La mémoire, sous la main d'une maison.",
+          "humeur": "tendresse",
+          "effets": [
+            "orgue:sceaux_gagnes"
+          ],
+          "suite": "r3"
+        },
+        "r3": {
+          "qui": "René",
+          "texte": "Il en manque deux.",
+          "suite": "r4"
+        },
+        "r4": {
+          "qui": "La Brodeuse",
+          "texte": "Le rythme est dans un tram qui refuse de travailler. Le libre arbitre danse trop fort, de l'autre côté de l'eau.",
+          "humeur": "neutre",
+          "effets": [
+            "orgue:sceaux_perdus"
+          ],
+          "suite": "r5"
+        },
+        "r5": {
+          "qui": "René",
+          "texte": "J'ai gouverné des barons. Un tram ne me fait pas peur.",
+          "suite": "r6"
+        },
+        "r6": {
+          "qui": "La Brodeuse",
+          "texte": "Prenez ceci. C'est le patron.",
+          "humeur": "gaie",
+          "effets": [
+            "objet:diagramme_portail"
+          ],
+          "suite": "r7"
+        },
+        "r7": {
+          "qui": "René",
+          "texte": "Le patron, madame, jusqu'ici, c'était moi.",
+          "suite": "r8"
+        },
+        "r8": {
+          "qui": "La Brodeuse",
+          "texte": "Un patron de couture, Sire.",
+          "humeur": "malice",
+          "suite": "r9"
+        },
+        "r9": {
+          "qui": "René",
+          "texte": "… Et vous ? Vous ne venez pas ?",
+          "suite": "r10"
+        },
+        "r10": {
+          "qui": "La Brodeuse",
+          "texte": "Je suis la couture. Si je passe de votre côté, tout s'ouvre du mien.",
+          "humeur": "tristesse",
+          "suite": "r11"
+        },
+        "r11": {
+          "qui": "La Brodeuse",
+          "texte": "Dépêchez-vous lentement. Et saluez la sœur au casque. Elle est la seule à m'avoir entendue.",
+          "humeur": "tendresse",
+          "effets": [
+            "orgue:adieu",
+            "objectif:Q06.brodeuse_rencontree"
+          ]
+        }
+      }
     }
   },
   "objets": {
@@ -7208,7 +8581,9 @@
     "grains_mais": "trois grains de maïs, restes d'un pique-nique sur une cornemuse",
     "paillette": "une paillette bleue, trouvée dans l'ourlet d'une dame de chêne",
     "grelot": "un grelot doré, léger, léger… Au dos : « © Réalité Premium »",
-    "sceau_memoire": "le sceau de MÉMOIRE"
+    "sceau_memoire": "le sceau de MÉMOIRE",
+    "diagramme_portail": "le patron du portail (un patron de couture, pas un chef)",
+    "ticket_vierge": "un billet vierge du Tram Z, « non remboursable, surtout dans le passé »"
   },
   "sceaux": [
     "sceau_identite",
@@ -8292,6 +9667,425 @@
       "{nom} n'ajoute rien. Le bois aussi a besoin de se taire.",
       "{nom} vous salue d'un petit craquement.",
       "{nom} regarde passer les gens. Ils le lui rendent bien."
+    ],
+    "soeur_octave": [
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Premier signe de la fin du monde, d'après la rose du nord : la mer monte de quarante coudées.",
+            "severe"
+          ],
+          [
+            "René",
+            "De mon temps, c'était un miracle."
+          ],
+          [
+            "Sœur Octave",
+            "Maintenant, c'est un rapport.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Deuxième signe : la mer redescend si bas qu'on ne la voit plus.",
+            "curieux"
+          ],
+          [
+            "René",
+            "Et les poissons ?"
+          ],
+          [
+            "Sœur Octave",
+            "Troisième signe : ils remontent, et ils crient.",
+            "inquiet"
+          ],
+          [
+            "René",
+            "On crierait à moins."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Quatrième signe : la mer brûle.",
+            "severe"
+          ],
+          [
+            "René",
+            "C'est impossible."
+          ],
+          [
+            "Sœur Octave",
+            "C'est ce qu'ils disaient en 1451. On y est arrivés depuis. Avec du pétrole.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Cinquième signe : les oiseaux se rassemblent, et ne mangent plus rien.",
+            "severe"
+          ],
+          [
+            "Pixel",
+            "C'est de la calomnie.",
+            "colere"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Sixième signe : toutes les maisons s'écroulent.",
+            "severe"
+          ],
+          [
+            "René",
+            "Toutes ?"
+          ],
+          [
+            "Sœur Octave",
+            "L'architecte de la cathédrale demande qu'on ne plaisante pas avec ça.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Septième signe : les pierres se cognent les unes contre les autres.",
+            "curieux"
+          ],
+          [
+            "René",
+            "Un tournoi ?"
+          ],
+          [
+            "Sœur Octave",
+            "Une réunion de copropriété.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Huitième signe : la terre tremble.",
+            "severe"
+          ],
+          [
+            "René",
+            "Et que fait-on ?"
+          ],
+          [
+            "Sœur Octave",
+            "On vérifie d'abord que ce n'est pas mon caisson de basses.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Neuvième signe : la terre devient toute plate.",
+            "curieux"
+          ],
+          [
+            "René",
+            "J'ai rencontré un jeune homme qui dit que c'est déjà fait."
+          ],
+          [
+            "Sœur Octave",
+            "Il a une chaîne. Et beaucoup d'abonnés.",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Dixième signe : les hommes sortent des cavernes, et ne savent plus se parler.",
+            "severe"
+          ],
+          [
+            "René",
+            "J'ai vu cela ce matin, dans le tram. Chacun ses oreillettes."
+          ],
+          [
+            "Sœur Octave",
+            "Ne me regardez pas comme ça. Moi, c'est pour le travail.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Onzième signe : les os des morts sortent des tombeaux.",
+            "severe"
+          ],
+          [
+            "René",
+            "Je me sens visé."
+          ],
+          [
+            "Sœur Octave",
+            "Vous êtes surtout en avance.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Douzième signe : les étoiles tombent.",
+            "inquiet"
+          ],
+          [
+            "René",
+            "Toutes ?"
+          ],
+          [
+            "Sœur Octave",
+            "On se maintient à 4,6 sur 5. Quelqu'un n'en a mis qu'une : « trop de marches ».",
+            "las"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Treizième signe : les vivants meurent, pour ressusciter avec les autres.",
+            "curieux"
+          ],
+          [
+            "René",
+            "C'est un peu administratif."
+          ],
+          [
+            "Sœur Octave",
+            "Ils voulaient que tout le monde parte du même pied.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Quatorzième signe : le ciel et la terre brûlent.",
+            "severe"
+          ],
+          [
+            "Sœur Octave",
+            "La cathédrale a pris feu en 1451. André Robin a commencé la rose juste après. Il avait de la documentation.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Quinzième signe : un ciel nouveau, et une terre nouvelle.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Cela finit donc bien ?"
+          ],
+          [
+            "Sœur Octave",
+            "Très bien. Mais personne ne lit jamais jusqu'au quinzième.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Hugues de Semblançay a payé le plus vieux vitrail. Il était chantre : c'est celui qui donne la note.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Et qui la règle, à ce que je vois."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Anne de Bretagne nous a offert un orgue, vers 1507. Il a brûlé en 1533.",
+            "las"
+          ],
+          [
+            "René",
+            "Et qu'a-t-elle dit ?"
+          ],
+          [
+            "Sœur Octave",
+            "Elle était morte depuis dix-neuf ans. C'est ce qu'on appelle du tact.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Quatre géants portent le grand orgue depuis 1742. Il y en a un qui dort, et un qui siffle.",
+            "curieux"
+          ],
+          [
+            "René",
+            "Et les deux autres ?"
+          ],
+          [
+            "Sœur Octave",
+            "Ils travaillent. C'est comme partout.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "René",
+            "J'ai eu un chanteur, à Aix, sur la fin. Un jeune homme du Nord. Josquin."
+          ],
+          [
+            "Sœur Octave",
+            "Josquin… DES PREZ ? Josquin des Prez chantait chez VOUS ?",
+            "surprise"
+          ],
+          [
+            "René",
+            "Il chantait bien. Personne ne m'a dit que c'était important."
+          ],
+          [
+            "Sœur Octave",
+            "Donnez-moi une chaise.",
+            "sonne"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Le grand orgue, c'est Cavaillé-Coll, vers 1870. Le Stradivarius du tuyau.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Je ne connais ni l'un ni l'autre."
+          ],
+          [
+            "Sœur Octave",
+            "Vous avez tout à écouter, vous. Je vous envie.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Ce soir, je mixe du grégorien et du zouk.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Qu'est-ce que le zouk ?"
+          ],
+          [
+            "Sœur Octave",
+            "C'est comme le grégorien, mais avec les genoux.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Il y a un monsieur Octave, en ville, qui marche à reculons. J'ai essayé de le passer à l'envers.",
+            "curieux"
+          ],
+          [
+            "René",
+            "Et alors ?"
+          ],
+          [
+            "Sœur Octave",
+            "Il arrive à l'heure.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Vous savez ce qu'il y a de plus beau, dans un orgue ? Le moment où on s'arrête.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Je disais la même chose de mon conseil."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "Le seizième pétale de la rose est resté vide pendant près de six cents ans.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Un oubli du verrier ?"
+          ],
+          [
+            "Sœur Octave",
+            "Je dis plutôt qu'il gardait une place.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Sœur Octave",
+            "En 1944, une bombe a soufflé les vitres. On a mis du neuf. Certains râlent encore : c'est trop rouge.",
+            "las"
+          ],
+          [
+            "René",
+            "On me fait souvent ce reproche."
+          ]
+        ]
+      }
     ]
   }
 }

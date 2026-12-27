@@ -252,6 +252,7 @@ f theatre Vous avez joué au Grand Théâtre ! Et vous venez manger chez moi apr
 f soiree On vous invite, en ville. Et chez moi, alors ? Ici, pas d'invitation. On pousse la chaise, et c'est fait.
 f malaise Vous êtes tombé de faim ! Dans mon pays ! J'ai honte pour tout le département. Asseyez-vous, je ne veux rien entendre.
 f coup Vous vous êtes battu. Pas chez moi, hein. Chez moi, on règle ça à la valse. Le perdant paie la tournée. Le gagnant aussi, souvent.
+f orgue Le vent portait, l'autre nuit. On a eu votre orgue jusqu'à la guinguette. Léon a dansé dessus. J'en ai oublié la friture. C'est vous dire.
 g+ Pour moi ? Oh, mon grand. Personne n'offre rien à celle qui sert. On lui laisse la monnaie. Merci. Je le mets au-dessus du bar.
 g= Merci ! Je l'accroche avec les lampions. Tout finit avec les lampions, ici.
 g- Ça, ça se mange pas, ça se boit pas, ça danse pas. Je sais pas quoi en faire, mon pauvre.

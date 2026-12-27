@@ -53,6 +53,7 @@ const Ecurie := preload("res://scripts/ecurie.gd")
 const Visites := preload("res://scripts/visites.gd")
 const MaisonBavarde := preload("res://scripts/maison_bavarde.gd")
 const Souvenirs := preload("res://scripts/souvenirs.gd")
+const Orgue := preload("res://scripts/orgue.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -69,7 +70,7 @@ const CERVEAU_DE := {"clovis_theatre": "clovis"}
 ## Ces scènes se jouent aussitôt, même déjà vues : une arrestation, une dette, une prime n'attendent pas la causette.
 const SANS_DETOUR := ["sifflet_arrestation", "sifflet_recidive", "griotte_prime", "griotte_dette", "josiane_dette"]
 ## Ces étapes de l'histoire font parler toute la ville (donnees/causeries.json, « nouvelles »).
-const NOUVELLES := {"Q02.recevoir_carte": "papiers", "Q04.demasquer": "clovis", "Q04.salut": "theatre", "Q05.rendre": "grelot"}
+const NOUVELLES := {"Q02.recevoir_carte": "papiers", "Q04.demasquer": "clovis", "Q04.salut": "theatre", "Q05.rendre": "grelot", "Q06.billet": "orgue"}
 ## Ce que dit le roi (donnees/causeries.json) à ceux chez qui il revient pour affaires ; aux autres, « quete ».
 const AFFAIRES := {"griotte": "affaires", "josiane": "taxi", "sifflet": "dossier"}
 
@@ -104,6 +105,7 @@ var ecurie: Ecurie
 var visites: Visites
 var maison: MaisonBavarde         # la Maison d'Adam, le soir
 var souvenirs: Souvenirs          # ce que le roi raconte de sa vraie vie
+var orgue: Orgue                  # la nuit de la cathédrale
 var pret := false
 
 # État sauvegardé.
@@ -279,6 +281,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	souvenirs.name = "Souvenirs"
 	add_child(souvenirs)
 	souvenirs.preparer(self, joueur)
+	orgue = Orgue.new()
+	orgue.name = "Orgue"
+	add_child(orgue)
+	orgue.preparer(self, joueur)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -899,15 +905,14 @@ func _poser_pnj(id: String, fiche: Dictionary, parent: Node3D, place: Vector3) -
 func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 	if joueur.get("camera_libre"):
 		return
+	if n.has_meta("regard"):
+		_cadrer_au_loin(n.get_meta("regard"))
+		return
 	if Casque.en_ville():
 		_tourner_vers(joueur.get("corps_visuel"), n.global_position)
 		Casque.porte.faire_face(n.global_position + Vector3(0, hauteur_tete, 0))
 		return
-	if camera_dialogue == null:
-		camera_dialogue = Camera3D.new()
-		camera_dialogue.near = 0.1
-		camera_dialogue.far = 2500.0
-		add_child(camera_dialogue)
+	_preparer_la_camera()
 	var ici := joueur.global_position
 	var dir := n.global_position - ici
 	dir.y = 0
@@ -933,6 +938,40 @@ func _cadrer(n: Node3D, hauteur_tete: float) -> void:
 		camera_dialogue.look_at(tete - Vector3(0, hauteur_tete * 0.5 + 0.38, 0))
 	else:
 		camera_dialogue.look_at(tete.lerp(ici + Vector3(0, 1.0, 0), 0.35) - Vector3(0, 0.75, 0))
+	camera_dialogue.current = true
+
+
+func _preparer_la_camera() -> void:
+	if camera_dialogue == null:
+		camera_dialogue = Camera3D.new()
+		camera_dialogue.near = 0.1
+		camera_dialogue.far = 2500.0
+		add_child(camera_dialogue)
+
+
+## Un vitrail, une dame de six mètres : ce que l'on regarde est loin et haut. Le roi se met à la bonne place (« place ») et lève la tête
+## vers « vers » ; la caméra recule derrière lui, au ras du sol, et les garde tous les deux dans l'image. Il reste tourné de ce côté.
+func _cadrer_au_loin(r: Dictionary) -> void:
+	var but: Vector3 = r["vers"]
+	if Casque.en_ville():
+		_tourner_vers(joueur.get("corps_visuel"), but)
+		Casque.porte.faire_face(but)
+		return
+	_preparer_la_camera()
+	var ici: Vector3 = r["place"]
+	joueur.global_position = ici + Vector3(0, 0.05, 0)
+	var dir := Vector3(but.x - ici.x, 0, but.z - ici.z).normalized()
+	var lacet := atan2(-dir.x, -dir.z)
+	joueur.set("lacet", lacet)
+	(joueur.get("corps_visuel") as Node3D).rotation.y = lacet
+	var champ := deg_to_rad(float(r.get("champ", 66.0)))
+	var oeil := ici - dir * float(r.get("recul", 2.7)) + dir.cross(Vector3.UP) * float(r.get("cote", 0.55)) + Vector3(0, float(r.get("haut", 0.45)), 0)
+	var tete := ici + Vector3(0, 1.75, 0) - oeil
+	var elevation := atan2(tete.y, Vector2(tete.x, tete.z).length()) + atan(float(r.get("bas", 0.30)) * tan(champ * 0.5))
+	var plat := Vector3(but.x - oeil.x, 0, but.z - oeil.z).normalized()
+	camera_dialogue.global_position = oeil
+	camera_dialogue.fov = rad_to_deg(champ)
+	camera_dialogue.look_at(oeil + plat * cos(elevation) + Vector3.UP * sin(elevation))
 	camera_dialogue.current = true
 
 
@@ -1022,7 +1061,7 @@ func _finir_quete(id: String) -> void:
 
 
 ## Effets permis dans les dialogues : objectif:Q01.nom[.cle], drapeau:nom, objet:nom, retirer:nom,
-## epreuve:nom, reputation:+N, heure:soir ou heure:jour, maison:… (maison_bavarde.gd), guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer,
+## epreuve:nom, reputation:+N, heure:jour, heure:soir ou heure:nuit, maison:… (maison_bavarde.gd), orgue:… (orgue.gd), guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer,
 ## transport:… (voir transports.gd).
 ## Rien d'autre : le fichier de textes ne peut pas lancer de code.
 func _effet(e: String) -> void:
@@ -1061,6 +1100,8 @@ func _effet(e: String) -> void:
 			peche.effet(morceaux[1])
 		"maison":
 			maison.effet(morceaux[1])
+		"orgue":
+			orgue.effet(morceaux[1])
 		"heure":
 			maison.heure(morceaux[1])
 		"epreuve":
@@ -1100,6 +1141,7 @@ func _fin_dialogue() -> void:
 	peche.apres_dialogue()
 	sauvegarder()
 	maison.apres_dialogue()
+	orgue.apres_dialogue()
 	if _epreuve_voulue != "":
 		var nom := _epreuve_voulue
 		_epreuve_voulue = ""
@@ -1129,7 +1171,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or orgue.occupe() or principal.ecran_pris()
 
 
 ## L'heure ou le temps ont changé : ce qui attend sur les trottoirs et ce que porte le roi changent de lumière.
@@ -1137,6 +1179,7 @@ func heure_changee() -> void:
 	trouvailles.heure_changee()
 	if pret:
 		maison.regler()
+		orgue.heure_changee()
 	if String(interieurs.get("dedans")) == "":
 		portage.eclairer()
 
@@ -1181,20 +1224,20 @@ func _condition(si: Variant) -> bool:
 		"pas_survie":
 			return not survie.condition(m[1])
 		"heure":
-			return maison.soir() == (m[1] == "soir")
+			return int(principal.ambiance) == 2 if m[1] == "nuit" else maison.soir() == (m[1] == "soir")
 	return false
 
 
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide). Une scène écrite se joue une fois ; la
 ## fois d'après, la personne puise dans sa mémoire (causerie.gd), et le roi peut encore demander où en est sa quête.
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe():
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or orgue.occupe():
 		return false
 	if id == "":
 		id = proche
 	if not pnj.has(id):
 		return false
-	if logis.agir(id) or maison.bavarder(id):
+	if logis.agir(id) or maison.bavarder(id) or orgue.agir(id) or orgue.bavarder(id):
 		return true
 	var fiche: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(id, {})
 	var scenes: Array = (fiche.get("dialogues", []) as Array).filter(func(d: Dictionary) -> bool: return _condition(d.get("si", "")))
@@ -1211,8 +1254,10 @@ func parler(id := "") -> bool:
 	entendus[nom] = true
 	var c: Cerveau = rumeur.cerveaux.get(cerveau_de(id))
 	if c == null:
-		# Une chose déjà examinée : le même écriteau, mais le narrateur ne le relit pas à voix haute.
-		_ouvrir(pnj[id], hauteur, _avec(contenu, "muet") if deja else contenu)
+		# Une chose déjà examinée : le même écriteau, mais le narrateur ne le relit pas à voix haute. Quelqu'un à qui l'on demande où en
+		# est la quête, lui, le redit.
+		var marque := "redite" if not fiche.get("objet", false) and str(scenes[0].get("si", "")).contains("objectif:") else "muet"
+		_ouvrir(pnj[id], hauteur, _avec(contenu, marque) if deja else contenu)
 	elif deja and not nom in SANS_DETOUR:
 		var retour := _de_quoi_revenir(id, contenu, str(scenes[0].get("si", "")))
 		return _causer(c, pnj[id], hauteur, null, retour.get("noeuds", {}), retour.get("debut", ""))
@@ -1709,12 +1754,13 @@ func cibles() -> Array:
 		for cle in o["cibles"]:
 			if lieux.has(cle) and not faits.has("%s.%s.%s" % [id, o["id"], cle]):
 				reste.append(cle)
-		return reste
+		if not reste.is_empty() or not o.has("dans"):
+			return reste
 	var cible := String(o.get("cible", ""))
 	if lieux.has(cible):
 		return [cible]
-	# Le personnage attend dans un bâtiment : dehors, on montre la porte.
-	var piece := String((((donnees.get("pnj", {}) as Dictionary).get(cible, {})) as Dictionary).get("piece", ""))
+	# Le personnage attend dans un bâtiment, ou toute l'étape s'y passe (« dans ») : dehors, on montre la porte.
+	var piece := String(o.get("dans", (((donnees.get("pnj", {}) as Dictionary).get(cible, {})) as Dictionary).get("piece", "")))
 	if piece != "" and lieux.has("porte_" + piece) and String(interieurs.get("dedans")) == "":
 		_via_porte["porte_" + piece] = true
 		return ["porte_" + piece]
@@ -1751,7 +1797,7 @@ func _process(delta: float) -> void:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
-	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and not tresors.occupe() and not peche.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and not tresors.occupe() and not peche.occupe() and not orgue.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
 	bandeau.visible = not occupe() or squats.raconte() or dessous.raconte() or tresors.occupe() or peche.occupe()
 	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
@@ -1767,7 +1813,7 @@ func _process(delta: float) -> void:
 	var mieux := INF
 	var grimpe: bool = joueur.get("grimpe") == true      # les deux mains prises
 	var en_selle := ecurie.en_selle()                    # à cheval, E ne sert qu'à en descendre
-	if libre and a_bord == null and not grimpe and not logis.a_table and not en_selle:
+	if libre and a_bord == null and not grimpe and not logis.a_table and not en_selle and not orgue.orage:
 		for id in pnj:
 			if not (pnj[id] as Node3D).visible:
 				continue   # l'arme n'est plus sur son mur
@@ -1952,6 +1998,8 @@ func fermer_panneau() -> bool:
 		survie.fermer()
 	elif epreuve.ouverte:
 		epreuve.fermer(false)
+	elif orgue.occupe():
+		orgue.fermer()
 	elif squats.amenager.ouvert:
 		squats.amenager.fermer()
 	else:

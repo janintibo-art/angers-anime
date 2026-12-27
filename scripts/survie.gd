@@ -413,7 +413,7 @@ func _process(delta: float) -> void:
 	if histoire == null or not histoire.get("pret"):
 		visible = false
 		return
-	var dialogue_ouvert: bool = histoire.dialogue.ouvert or histoire.epreuve.ouverte or histoire.principal.has_node("Cinematique")
+	var dialogue_ouvert: bool = histoire.dialogue.ouvert or histoire.epreuve.ouverte or histoire.orgue.occupe() or histoire.principal.has_node("Cinematique")
 	visible = not dialogue_ouvert
 	_temps += delta
 	if _temps >= _prochaine_recherche:

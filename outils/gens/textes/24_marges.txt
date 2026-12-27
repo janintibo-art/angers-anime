@@ -113,6 +113,7 @@ f malaise Vous êtes tombé dans la rue. J'y étais. C'est moi qui vous ai mis s
 f aumone Vous tendez la main. Il n'y a pas de honte. J'ai tendu la mienne. Elle faisait peur aux gens. La vôtre fait du bruit. Chacun son handicap.
 f squat Vous avez trouvé un toit. Tant mieux. Si un jour il y a de la place pour un petit qui a froid, pensez-y. Je ne demande rien. J'informe.
 f prison Vous êtes passé par le poste. Moi aussi, autrefois. On y est poli avec les grands. Vous avez dû être très bien reçu.
+f orgue On a entendu l'orgue, depuis la rue. Les gars aussi. Personne n'a rien dit. On s'est poussés sur le banc, pour lui faire de la place.
 g+ Pour moi. Oh. Monsieur. Je ne sais pas quoi faire de mes mains. C'est toujours le problème. Merci.
 g= Merci. Je le range dans ma poche de poitrine. C'est la seule qui ferme.
 g- Je vous remercie. Mais reprenez-le. Je n'aime pas ce qui peut faire mal.

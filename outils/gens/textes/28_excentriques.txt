@@ -44,6 +44,7 @@ f papiers Ils vous ont fait des papiers ! Avec une date de naissance ? Laquelle 
 f theatre Vous avez joué au théâtre. Votre propre rôle. C'est un paradoxe, ça, collègue. Si vous jouez mal, vous cessez d'exister. Faites attention.
 f sommet Vous êtes monté en haut du château. On voit loin ? On voit jeudi ? Non. Pardon. Je demandais comme ça.
 f conteur Vous racontez le quinzième siècle. Moi, le vingt-deuxième. À nous deux, collègue, on couvre tout. Il manque juste mardi dernier.
+f orgue L'orgue a tenu ! Je ne devrais pas être soulagé, je connais la fin. Mais je l'avais lue vite. Et il y avait une tache de café.
 g+ Pour moi ? Un objet d'époque ! Authentique ! Vous vous rendez compte de ce que ça vaudra chez moi ? Rien, d'ailleurs. Mais je le garderai. Merci, collègue.
 g= Merci. Je le mets dans la machine. À côté du grille-pain. S'il saute avec moi, tant mieux.
 g- Non. Je ne peux pas emporter ça. Ça créerait un paradoxe. Ou une odeur.
@@ -315,6 +316,7 @@ f coup Vous avez frappé un citoyen. Je devrais vous siffler. Je vous siffle. �
 f ecorcheurs Vous avez mis en fuite les voyous de la nuit ! Sire ! Sans cape ! Sans sifflet ! Apprenez-moi. Je n'ose pas y aller. J'y vais le jour, quand ils dorment.
 f impot Vous percevez l'impôt à la main ? Avez-vous un reçu ? Un carnet à souches ? Je vous prête le mien. Il faut une trace, sire. Toujours.
 f grimpe Vous escaladez les façades. Il n'y a pas de passage piéton vertical, sire. C'est un vide dans le règlement. Je vais écrire à la mairie.
+f orgue Orage en lieu clos, feuilles volantes, sœur casquée. J'ai relevé onze infractions, et une belle action. J'ai mangé le carnet.
 g+ Pour moi ? Un citoyen qui donne ? Sans y être obligé ? Sire. C'est… c'est pour ça que je fais ce métier. Ce n'est pas un métier. Mais c'est pour ça.
 g= Merci, citoyen. Je le consigne. Objet reçu, tel jour, telle heure. Tamponné.
 g- Je ne peux pas accepter. Cela ressemblerait à de la corruption. Je suis incorruptible. Bénévole, mais incorruptible.
@@ -385,6 +387,7 @@ f ecorcheurs Vous avez chassé les voyous de la nuit. Rillaud en a mordu un, une
 f peche Vous pêchez, à présent ? Ne montrez pas vos poissons à Rillaud. Il mange de tout. C'est son seul défaut, et c'est le mien.
 f slip On a repêché un slip au port ? Rouge, à pois ? Rillaud en a mangé un, autrefois. Sur un fil à linge. On n'a jamais su à qui.
 f squat Vous logez dans une maison aux planches. Rillaud a habité une cabane, petit. Il en parle encore. Enfin, il soupire en passant devant.
+f orgue Rillaud a écouté votre orgue assis, très digne. Jusqu'à l'orage. De l'orage, nous ne parlerons pas. Il a ses pudeurs.
 g+ Pour Rillaud ? Pour moi ? Pour nous deux. Il a reniflé, il a approuvé. Je n'ai rien à ajouter. Merci, sire.
 g= Merci. Rillaud l'a regardé. Il n'a pas d'avis. C'est rare. Je le garde quand même.
 g- Non. Rillaud a tourné le dos. Je ne peux pas prendre ce qu'il refuse, on vit ensemble.

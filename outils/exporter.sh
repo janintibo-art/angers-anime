@@ -76,6 +76,8 @@ ESSAIS=(
   "monuments --monuments-seuls --parties=donnees,etages,estrades,visites,voisines,reprise,carte --qualite=moyenne"
   "monuments_portes --monuments-seuls --parties=portes,salles --qualite=moyenne"
   "maison_adam --adam-seul --qualite=moyenne"
+  "orgue --orgue-seul --parties=donnees,marche,places,console,scene --qualite=moyenne"
+  "orgue_quete --orgue-seul --parties=quete,bavardages,reprise,visite --qualite=moyenne"
   "souvenirs --souvenirs-seuls --qualite=moyenne"
   "soirees_0 --logis-seuls --parties=soirees --maisons=raymonde,hector,dede --qualite=moyenne"
   "soirees_1 --logis-seuls --parties=soirees --maisons=lucien,violette,achille --qualite=moyenne"

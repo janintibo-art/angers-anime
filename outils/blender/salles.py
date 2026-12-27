@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import atelier  # noqa: E402
 import baumette  # noqa: E402
 import boutiques  # noqa: E402
+import cathedrale  # noqa: E402
 import chanze  # noqa: E402
 import demeures  # noqa: E402
 import grandes_salles  # noqa: E402
@@ -58,7 +59,7 @@ SALLES = {
     "coupe": (demeures.coupe_du_roi, 30.0, {}),
     "chapelle": (demeures.chapelle, 7.0, dict(cible=0.38, cible_lampes=0.32)),
     "apocalypse": (demeures.galerie, 7.0, dict(cible_lampes=0.34, fond=0.03)),
-    "cathedrale": (grandes_salles.cathedrale, 4.0, dict(cible=0.34, cible_lampes=0.34, teinte=0.6)),
+    "cathedrale": (cathedrale.cathedrale, 4.0, dict(cible=0.34, cible_lampes=0.34, teinte=0.6)),
     "theatre": (grandes_salles.theatre, 7.0, dict(cible_lampes=0.32)),
     "collegiale": (monuments.collegiale, 4.0, dict(cible=0.36, cible_lampes=0.32)),
     "toussaint": (monuments.toussaint, 4.0, dict(cible=0.44, cible_lampes=0.30)),

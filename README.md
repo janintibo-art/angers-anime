@@ -114,7 +114,7 @@ connexion et sans service extérieur.
 - Au port de la Fontenelle, à Mûrs-Érigné, Franky et Pierre pêchent. Pierre a perdu son slip de rechange : le roi le
   repêche, d'un seul bouton, et gagne une canne. Ensuite, on pêche partout où l'eau est à portée de lancer
   (`scripts/peche.gd`, `donnees/peche.json`). Le livre du roi tient le carnet de pêche, page « Quêtes ».
-- Les 12 027 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
+- Les 12 069 répliques sont dans `outils/gens/textes/` ; `outils/gens/compiler.py` en fait `donnees/gens.json` et
   vérifie qu'aucune n'est écrite deux fois. Le mode d'emploi est dans `outils/gens/LISEZ_MOI.txt`.
 - Passants, agents du guet, loubards, marchands, bus, tram, taxi et décor puisent dans des réserves de phrases : aucune ne
   revient avant que toutes les autres aient servi (`scripts/repliques.gd`), d'une partie à la suivante.
@@ -241,6 +241,25 @@ avec ses trois étages de losanges qui avancent l'un sur l'autre, ses pignons, s
   (`scripts/souvenir_maison.gd`, `shaders/souvenir.gdshader`). On peut passer la scène.
 - Une fois l'affaire finie, les sculptures ont encore à dire, chaque soir, et jamais deux fois la même chose.
 
+## La cathédrale, et la quête 6
+
+La cathédrale Saint-Maurice est bâtie d'après son vrai plan : une nef de seize mètres de large sans un seul pilier, des voûtes qui
+bombent, le transept et ses deux roses, le chœur, l'abside, le grand orgue porté par ses quatre atlantes, l'autel aux six colonnes
+rouges. Quatorze cartels racontent ce qui est vrai ; `outils/monuments/SOURCES.md` dit d'où cela vient, et ce qui est simplifié ou
+inventé. La salle sort d'`outils/blender/cathedrale.py` et `cathedrale_meubles.py`.
+
+- Les vitraux prennent le soleil et posent leurs couleurs sur les dalles (`scripts/verrieres.gd`, `shaders/vitrail.gdshader`). Ce sont
+  des dessins nouveaux, faits par programme (`outils/vitraux/`) : aucun n'est la copie d'un vrai.
+- « L'orgue du dernier avertissement » : trois vitraux, trois siècles, trois airs, et une sœur au casque qui les entend tous les trois à
+  la fois. On les écoute de jour, puis on revient la nuit accorder le petit orgue (`scripts/orgue.gd`, `console_orgue.gd`). La musique
+  s'écrit sur une bande, comme on l'écrivait à chaque époque (`portee_orgue.gd`) : on peut répondre sans rien entendre. Une erreur ne
+  coûte rien, elle donne un indice.
+- Clovis Click s'invite avec ses réclames : on en ferme une, il en pousse deux (`scripts/reclames.gd`). Le registre rouge les chasse :
+  c'est l'effet d'orage, un vrai jeu des orgues du dix-neuvième siècle.
+- Puis tout s'accorde : les vitraux s'allument, la rose du nord aussi, pétale par pétale, et quelqu'un en descend, fil après fil
+  (`scripts/scene_brodeuse.gd`, `brodeuse.gd`). On peut passer la scène ; dans le casque, elle se regarde au petit théâtre.
+- L'affaire finie, la cathédrale garde son air, « Trois siècles d'accord », et Sœur Octave a encore à dire.
+
 ## Chez les amis, et chez soi
 
 - Huit amis finissent par inviter le roi : une soirée jouée de bout en bout, un présent, un petit jeu, puis une maison
@@ -272,7 +291,7 @@ avec ses trois étages de losanges qui avancent l'un sur l'autre, ses pignons, s
 
 ## La musique et les bruits
 
-- Vingt-six airs dans l'esprit de celui du prologue : même gamme, mêmes instruments de cour. Ils changent avec le lieu,
+- Vingt-sept airs dans l'esprit de celui du prologue : même gamme, mêmes instruments de cour. Ils changent avec le lieu,
   l'heure et le temps qu'il fait (`scripts/maestro.gd`). Chacun passe une fois, puis la ville reprend la parole ; il ne
   revient que lorsque tous les autres ont servi. On en change dans les réglages, page « Son », et Barnabé les a en disque.
 - Entre deux airs, on entend où l'on est : merles et moineaux, terrasses, clapot de la Maine, grenouilles la nuit, choucas au
@@ -539,6 +558,8 @@ scripts/jeu_ardoise.gd fendre ; jeu_fil.gd : la soupe sur le fil ; finale.gd : l
 scripts/sentiers.gd    les trajets sous terre ; periscope.gd, silure.gd, train_fantome.gd, jeu_boule.gd : ce qu'on y trouve
 scripts/souvenirs.gd   les vrais souvenirs du roi, et leurs aiguilles d'or ; broderie.gd : la bande qui se brode ; tapisserie.gd : dans le livre
 scripts/maison_adam.gd la Maison d'Adam ; bois_vivant.gd : une sculpture qui parle ; maison_bavarde.gd : la quête 5 ; souvenir_maison.gd : sa fin
+scripts/orgue.gd       la quête 6 à la cathédrale ; console_orgue.gd et portee_orgue.gd : le petit orgue ; reclames.gd ; brodeuse.gd ; scene_brodeuse.gd
+scripts/verrieres.gd   les vitraux d'une salle, et leurs couleurs sur le sol
 scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail et ce qui y tient encore, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases
 scripts/decors_quetes.gd  le guichet des anomalies et le studio de Clovis

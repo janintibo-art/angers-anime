@@ -316,6 +316,7 @@ f grimpe Vous grimpez aux murs. En regardant vers le haut, je suppose. Essayez e
 f deguisement Vous vous déguisez. De dos, je vous ai reconnu quand même. Enfin, de face. Je ne sais plus. Vous étiez reconnaissable d'un côté.
 f sommet Vous êtes monté tout en haut. Et vous avez regardé derrière vous ? C'est de là-haut qu'on voit le mieux d'où l'on vient.
 f conteur Vous racontez votre passé. Vous regardez en arrière, enfin ! Bienvenue, sire. Au début, ça fait un peu mal au cou.
+f orgue Il y a une Sœur Octave, à la cathédrale ? Voilà pourquoi je reçois ses partitions. Je les joue à l'envers. Dites-lui que c'est superbe.
 g+ Pour moi ? Oh. Tendez-le par-dessus mon épaule. Non. Attendez. Je me retourne. … Voilà. Je me suis retourné. Pour vous. Merci.
 g= Merci. Je le mets dans ma poche de derrière. Celle de devant, donc.
 g- C'est gentil. Mais non. Ça ne va pas dans mon sens.
@@ -384,6 +385,7 @@ f sommet Vous êtes monté tout en haut. Il y a du vent, là-haut ? La flèche d
 f deguisement Vous vous déguisez. Vous voulez un bonnet ? Avec un bonnet, personne ne reconnaît personne. C'est le meilleur déguisement, et le plus chaud.
 f grelot Les petits bonshommes de la Maison d'Adam. Dehors, depuis cinq cents ans. Sans écharpe. Vous leur avez parlé. Ils ont froid ? Ils vous l'ont dit ?
 f conteur Une aiguille d'or et du fil rouge, qui flottent dans la rue. C'est à vous ? On dit que vos souvenirs se brodent. Sur du lin. C'est joli. C'est froid.
+f orgue Un orgue, toute la nuit, sans rien sur les tuyaux ? Avec ce vent ? Je lui fais une écharpe. Il me faut le tour de cou du plus grand.
 g+ Pour moi ? Oh, mais c'est moi qui donne, d'habitude. Je ne sais pas recevoir. Je vais… je vais lui tricoter une housse. Pour qu'il n'ait pas froid.
 g= Merci. Je le mets dans mon panier, entre les pelotes. Il sera au chaud.
 g- Oh. Ça pique. Ça coupe. Non. Je ne veux pas de ça près de ma laine.
@@ -451,6 +453,7 @@ f chute Vous êtes tombé d'un toit ! Ça a dû faire un bruit. Un beau bruit. V
 f malaise Vous êtes tombé dans la rue. Je vous ai joué quelque chose, pour vous réveiller. Tout doucement. Enfin, vous avez sursauté. Ça a marché.
 f deguisement Vous vous déguisez. Mais vous cliquetez. On vous reconnaît à l'oreille, sire. Moi, c'est pareil. On n'a pas droit au secret, nous autres.
 f grelot Vous avez rendu son grelot au Tricouillard ! Moi, j'en ai huit au chapeau. On ne m'en a jamais volé un seul. Vous croyez que je dois m'inquiéter ?
+f orgue Un orgue, c'est moi, avec un toit ! Et vous avez mis d'accord trois siècles ? Moi, mes genoux et mes coudes ne se parlent toujours pas.
 g+ Pour moi ? Attendez. Je pose les baguettes. Je coince l'harmonica. … Voilà. J'ai une main. Merci ! Je vais l'accrocher au chapeau. S'il sonne, je le garde là.
 g= Merci ! Est-ce que ça fait du bruit ? Un peu ? Parfait. Ça entre dans l'orchestre.
 g- Ça ne sonne pas. J'ai tapé dessus. Rien. Je n'ai pas de place pour ce qui ne sonne pas.

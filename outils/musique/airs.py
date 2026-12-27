@@ -6,6 +6,7 @@ s'y posent sans jamais grincer. Chaque air se joue une fois, commence et finit p
 """
 import numpy as np
 
+import airs_orgue
 from solfege import (Note, balancer, broder, controler, decaler, degre, duree_de, fauxbourdon, forcer, frapper, garder, gonfler, grille, lire,
                      longueur, plaquer, piquer, repeter, transposer)
 from studio import SR, Morceau, finir
@@ -1120,7 +1121,7 @@ AIRS = {
     "doree": doree, "retour": retour, "nuit": nuit, "guet": guet, "pluie": pluie, "loire": loire, "levee": levee,
     "hauteurs": hauteurs, "cour": cour, "chapelle": chapelle, "tenture": tenture, "comptoir": comptoir, "cabinet": cabinet,
     "piste": piste, "rixe": rixe, "poursuite": poursuite, "branle": branle, "veillee": veillee, "cinematique": cinematique,
-    "souvenir": souvenir, "titre": titre,
+    "souvenir": souvenir, "titre": titre, **airs_orgue.AIRS,
 }
 for _nom in PHRASES:
     for _k in range(len(PHRASES[_nom])):

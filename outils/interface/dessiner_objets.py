@@ -2771,6 +2771,56 @@ def souvenir(p):
     p.c.restore()
 
 
+@dessin
+def diagramme_portail(p):
+    """Le patron du portail : du papier de soie plié en quatre, une ogive en pointillé, cinq ronds à remplir, et les ciseaux de la dame."""
+    tourne(p, -7)
+    p.forme("M34 26 L214 26 L214 214 L196 232 L34 232 Z", 0xEAD9AE, 1.1, ombre=0.07)
+    p.forme("M214 214 L196 214 L196 232 Z", 0xCDB47C, 0.8)
+    p.encre("M34 129 L214 129 M124 26 L124 232", 0.5, c=0xB79A5E, a=190)
+    p.encre("M66 220 L66 128 C66 84 92 56 124 38 C156 56 182 84 182 128 L182 220", 1.7, c=ROUGE, pointille=(12, 7))
+    p.encre("M84 220 L84 132 C84 98 102 74 124 60 C146 74 164 98 164 132 L164 220", 1.2, c=0x33589E, pointille=(4, 5))
+    p.encre("M66 220 L182 220", 1.7, c=ROUGE, pointille=(12, 7))
+    for k, (x, y) in enumerate(((75, 172), (77, 112), (124, 48), (171, 112), (173, 172))):
+        p.forme(cercle(x, y, 13), (0xC23B3B, 0x3A72B8, 0x7A55B0, CREME, CREME)[k], 0.9)
+        if k > 2:
+            p.encre(cercle(x, y, 7), 0.6, c=0x9A8150, pointille=(3, 3))
+        else:
+            p.lavis(cercle(x - 4, y - 4, 3.4), BLANC, 190)
+    p.encre("M124 106 L124 196 M124 104 L117 116 M124 104 L131 116 M124 198 L117 186 M124 198 L131 186", 1.1, c=0x33589E)       # le droit-fil
+    for x in range(44, 206, 16):
+        p.encre(f"M{x} 32 L{x} {40 if (x - 44) % 48 else 45}", 0.7)
+    p.c.restore()
+    tourne(p, 38, 196, 188)
+    p.forme("M188 190 L182 104 C182 96 190 96 193 104 L200 186 Z", ACIER, 0.9)
+    p.forme("M204 190 L212 104 C212 96 204 96 200 104 L192 186 Z", 0xC4CCD6, 0.9)
+    p.forme(cercle(196, 180, 6), OR, 0.8)
+    for x in (178, 214):
+        p.encre(cercle(x, 212, 16, 21), 2.9, c=ENCRE)
+        p.encre(cercle(x, 212, 16, 21), 1.7, c=ROUGE)
+    p.c.restore()
+
+
+@dessin
+def ticket_vierge(p):
+    """Un billet du Tram Z : le Z y est, la destination non."""
+    tourne(p, 10)
+    pts = [(22, 72), (234, 72)] + [(234 - (7 if k % 2 else 0), 72 + 112 * k / 8) for k in range(1, 8)] + [(234, 184), (22, 184)] + [(22 + (7 if k % 2 else 0), 184 - 112 * k / 8) for k in range(1, 8)]
+    p.forme(polygone(pts), 0xFFF1CE, 1.1, ombre=0.05)
+    p.lavis("M32 82 L98 82 L98 174 L32 174 Z", 0x2E3B78)
+    p.encre("M46 96 L84 96 L46 158 L84 158", 3.6, c=OR)
+    for x, y, r in ((40, 88, 5), (92, 126, 6), (42, 128, 4), (90, 90, 4)):
+        eclat(p, x, y, r)
+    p.encre("M104 78 L104 178", 0.8, c=0x9A8150, pointille=(5, 5))
+    ecrit(p, "UN TRAJET", 166, 98, 17, 0x2E3B78)
+    p.encre("M116 128 L218 128", 1.2, c=ENCRE, pointille=(3, 5))
+    ecrit(p, "?", 167, 119, 22, 0xC23B3B)
+    p.encre("M116 146 L196 146 M116 158 L176 158", 0.6, a=150)
+    p.encre(cercle(206, 160, 15), 1.3, c=0xC23B3B, a=190)
+    p.encre("M206 160 L206 150 M206 160 L198 164", 1.1, c=0xC23B3B, a=190)
+    p.c.restore()
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

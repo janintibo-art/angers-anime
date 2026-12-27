@@ -51,6 +51,7 @@ f soiree On vous reçoit à table, paraît-il. Sous le nom de René d'Anjou ! J'
 f squat Un squat ! Le vrai René possédait l'Anjou, la Lorraine et la Provence. Il entrait par la porte, lui. On la lui tenait.
 f grelot Vous avez interrogé les sculptures de la Maison d'Adam. Je les étudie depuis trente ans, monsieur. À moi, elles n'ont jamais rien dit.
 f conteur Vous racontez René aux passants, avec les dates. J'ai vérifié la première : juste. La deuxième aussi. Je dors très mal, monsieur.
+f orgue Vous avez fait jouer trois siècles ensemble, et dans l'ordre. J'ai failli croire que vous étiez lui. Huit mesures. Ne le répétez pas.
 g+ C'est… authentique ? C'est authentique. Laissez-moi un instant, je retire mes gants pour me moucher.
 g= Époque récente, facture industrielle, geste aimable. Je garde surtout le geste.
 g- Un anachronisme. Vous m'offrez un anachronisme. Reprenez cela avant que quelqu'un de l'université ne passe.
@@ -132,6 +133,7 @@ f+ soiree On raconte qu'on vous a servi un cygne entier, avec ses plumes. Le cyg
 f squat Votre maison aux planches, je l'ai mise dans ma visite. « Résidence royale, quinzième siècle. » Ne me contredisez pas devant les gens.
 f grelot Le Tricouillard a retrouvé ses trois grelots ! Dans ma visite, vous les avez repris à un dragon. Un pigeon, ça ne tient pas dix minutes.
 f conteur Vous racontez votre vie au coin des rues, et tout est vrai ? C'est déloyal. Moi, il me faut un dragon pour tenir un quart d'heure.
+f orgue L'orgue de la cathédrale ! La foudre, un incendie, un autre incendie, puis une cloche dessus. Et ça, monsieur, je n'ai même pas eu à l'inventer.
 g+ Oh ! Je dirai que ça vient d'un tombeau. Ne me regardez pas comme ça, je dirai que ça vient d'un tombeau heureux.
 g= C'est charmant. Avec une vitrine et une étiquette, ce sera inestimable.
 g- Hm. Même avec une légende sanglante, je ne vois pas comment le vendre.
@@ -209,6 +211,7 @@ f bavard On vous confie un secret, et le soir, tout le monde l'emprunte. Je vous
 f soiree On vous a invité à dîner. … Vous avez ri fort ? … Combien de fois ? … Tant mieux. Ne dites pas que je l'ai dit.
 f squat Il paraît que vous arrachez des planches… Tout doucement, j'espère. Il y a des façades qui dorment.
 f conteur Vous racontez votre vie, dehors, à voix haute… J'aurais dû fermer la fenêtre. Je l'ai ouverte un peu plus. C'était pour la fin.
+f orgue J'ai entendu l'orgue, l'autre nuit. Trois siècles à la fois, et juste. J'ai dit « chut », par habitude. Puis j'ai ouvert la fenêtre.
 g+ Oh. Je vais pleurer, mais ne vous inquiétez pas, ce sera inaudible.
 g= Merci. Je le couvrirai d'un film plastique, et je lui donnerai un numéro.
 g- Oh… Ça fait du bruit, ça, non ? Je vais le mettre dans la réserve. Loin.
@@ -285,6 +288,7 @@ f clovis Clovis Click n'a plus d'abonnés ! Je lui ai proposé le tuba. C'est un
 f malaise Vous êtes tombé dans les pommes ? Quelles pommes ? Ah, dans LES POMMES ! Il faut manger, mon vieux !
 f soiree On me dit que vous avez dîné en ville ! Dans une ÎLE ? Quelle île ? J'adore les îles, on peut souffler sans gêner personne !
 f grelot Vous avez retrouvé le GRELOT du Tricouillard ? J'avais compris « le grenier » ! J'ai rangé le mien toute la journée !
+f orgue Vous avez soigné l'ORQUE de la cathédrale ? Elle tenait dans la nef ? … L'orgue ! Ah. C'est bien aussi. Ça mange moins.
 g+ POUR MOI ? Oh, attendez, je vous fais un merci en ré mineur ! Non ? Un petit ?
 g= Ah ! Très bien ! Ça rentre dans le pavillon. Tout rentre dans le pavillon !
 g- Ah. Bon. Je vais m'en servir comme sourdine. Rarement.

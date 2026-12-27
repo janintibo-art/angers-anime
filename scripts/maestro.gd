@@ -16,6 +16,7 @@ const REPERTOIRES := {
 	"piste": ["piste", "marche", "estampie", "promenade", "levee", "toits", "retour", "tram"],
 	"cour": ["cour", "ancienne", "veillee"],
 	"chapelle": ["chapelle", "ancienne"],
+	"orgue": ["accord", "chapelle", "ancienne"],      # la cathédrale, une fois l'orgue accordé (orgue.gd)
 	"tenture": ["tenture", "chapelle"],
 	"theatre": ["theatre", "branle", "estampie"],
 	"comptoir": ["comptoir", "marche", "cabinet"],
@@ -29,7 +30,7 @@ const TITRES := {
 	"promenade": "Promenade du roi", "estampie": "Estampie pour semelles plates", "toits": "Par-dessus les toits", "tram": "Le Tram de dix heures dix", "marche": "Jour de marché",
 	"retour": "Rentrer par les quais", "doree": "L'Heure des terrasses", "nuit": "Les Pavés, la nuit", "guet": "La Ronde du guet", "pluie": "Crachin d'Anjou", "loire": "Au fil de la Loire",
 	"levee": "À vélo sur la levée", "hauteurs": "Vu d'en haut", "piste": "Sur la piste", "cour": "Basse danse à la cour", "ancienne": "Le Guignolet de Gaspard", "chapelle": "Sous la voûte",
-	"tenture": "Cent mètres de tenture", "comptoir": "Un café, un roi", "cabinet": "Le Cabinet des curiosités", "veillee": "La Veillée", "branle": "Branle du palier", "amis": "La Valse du palier",
+	"tenture": "Cent mètres de tenture", "comptoir": "Un café, un roi", "cabinet": "Le Cabinet des curiosités", "accord": "Trois siècles d'accord", "veillee": "La Veillée", "branle": "Branle du palier", "amis": "La Valse du palier",
 	"theatre": "Au théâtre, ce soir", "radio": "Sur les ondes", "poursuite": "Le Guet aux trousses", "rixe": "Rixe en ré mineur", "cinematique": "Six siècles plus tard",
 }
 ## Ceux d'avant, qui ont gardé leur nom : l'air du premier prologue se joue maintenant au château.

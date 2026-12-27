@@ -131,6 +131,7 @@ f cadeau Tu offres des cadeaux aux gens ! Attention, à la troisième fois, ici,
 f prison Emprisonné au milieu de l'histoire ! C'est très bien. C'est là que le héros rencontre son meilleur allié. C'était qui ?
 f soiree Un dîner chez des amis ! C'est le chapitre calme, juste avant la grande bataille ! Tu as bien mangé ? Repose-toi. Vraiment. Repose-toi.
 f squat Une maison abandonnée, avec une marque sur la porte… Au chapitre suivant, il y a toujours un fantôme. Ou un chat. Espère le chat.
+f orgue Un orgue hanté, une sœur à lunettes, un ORAGE ! C'est l'arc de la cathédrale ! On est au tome trois, et tu ne me préviens pas ?
 g+ Oh ! Avec les deux mains ! On reçoit avec les deux mains. Et on fait une tête comme ça. Merci !
 g= Merci beaucoup ! Je ne sais pas ce que c'est, mais je sens que ça servira au dernier chapitre.
 g- Hum… Merci. Dans mon pays, je le mettrais dans un joli papier, et je ne l'ouvrirais plus jamais.

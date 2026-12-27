@@ -149,9 +149,9 @@ func _suivre(id: String, points: Array) -> Vector3:
 
 
 ## Y a-t-il un meuble ou une colonne à moins de `marge` de ce point du sol ?
-func _encombre(fiche: Dictionary, ou: Vector3, marge: float) -> bool:
+func _encombre(fiche: Dictionary, ou: Vector3, marge: float, au_dessus := 0.05) -> bool:
 	for s: Array in fiche.get("solides", []):
-		if float(s[1]) - float(s[4]) * 0.5 < 1.7 and float(s[1]) + float(s[4]) * 0.5 > 0.05:
+		if float(s[1]) - float(s[4]) * 0.5 < 1.7 and float(s[1]) + float(s[4]) * 0.5 > au_dessus:
 			var d := Vector3(ou.x - float(s[0]), 0, ou.z - float(s[2])).rotated(Vector3.UP, -float(s[6]))
 			if absf(d.x) < float(s[3]) * 0.5 + marge and absf(d.z) < float(s[5]) * 0.5 + marge:
 				return true
@@ -388,23 +388,24 @@ func _estrades() -> void:
 	var montees := 0
 	for id: String in noms:
 		var fiche: Dictionary = Interieurs.fiches()[id]
-		var basses: Array = (fiche.get("solides", []) as Array).filter(func(s: Array) -> bool:
-			return float(s[1]) + float(s[4]) * 0.5 <= Interieurs.ESTRADE and minf(s[3], s[5]) >= 2.0)
+		var tous: Array = fiche.get("solides", [])
+		var basses: Array = tous.filter(func(s: Array) -> bool: return Interieurs.se_monte(s, tous))
 		if basses.is_empty():
 			continue
 		inter.entrer_direct(id)
 		await _images(6)
 		for s: Array in basses:
 			var haut := float(s[1]) + float(s[4]) * 0.5
+			var sous := maxf(haut - float(s[4]), 0.0) + 0.05          # la marche du dessous ne gêne pas
 			var essais := 0
 			var monte := false
 			for cote in 8:
 				var le_long := cote % 2 == 0
 				var vers := Vector3(1 if le_long else 0, 0, 0 if le_long else 1) * (1.0 if cote % 4 < 2 else -1.0)
 				var travers := Vector3(vers.z, 0, vers.x) * (0.0 if cote < 4 else float(s[5 if le_long else 3]) * 0.3)
-				var depart := Vector3(s[0], 0.1, s[2]) + (vers * (float(s[3 if le_long else 5]) * 0.5 + 1.3) + travers).rotated(Vector3.UP, float(s[6]))
+				var depart := Vector3(s[0], sous + 0.05, s[2]) + (vers * (float(s[3 if le_long else 5]) * 0.5 + 1.3) + travers).rotated(Vector3.UP, float(s[6]))
 				var dir := vers.rotated(Vector3.UP, float(s[6]))
-				if not Geometry2D.is_point_in_polygon(Vector2(depart.x, depart.z), _contour(id)) or _encombre(fiche, depart, 0.45) or _encombre(fiche, depart - dir * 0.8, 0.40):
+				if not Geometry2D.is_point_in_polygon(Vector2(depart.x, depart.z), _contour(id)) or _encombre(fiche, depart, 0.45, sous) or _encombre(fiche, depart - dir * 0.8, 0.40, sous):
 					continue
 				essais += 1
 				var fin := await _marcher(id, depart, atan2(dir.x, dir.z), 75, false)

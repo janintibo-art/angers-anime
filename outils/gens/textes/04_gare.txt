@@ -45,6 +45,7 @@ f facteur Vous transmettez les messages ! Vous iriez jusqu'à Saumur ? Non, non.
 f aumone Vous manquez d'argent, m'a-t-on dit. J'ai un billet, moi. Mais il est pour Saumur.
 f papiers Vous avez vos papiers en règle. Vous pourriez partir demain ! Quelle horreur.
 f soiree On m'a dit que vous aviez dîné chez des gens. C'est bien. Moi, j'ai mangé avec le quai numéro deux. On ne se parle pas, mais on s'entend.
+f orgue Un grand bruit d'orgue, la nuit. J'ai cru qu'on annonçait mon train. J'ai été très ému. J'avais déjà mon chapeau.
 g+ Oh, merci. Je le mettrai dans la valise. Je vais enlever une chaussette, voilà, il y a la place.
 g= C'est gentil. Ça me fera quelque chose à tenir, dans l'autre main.
 g- C'est très aimable, mais je voyage léger. Enfin, j'attends léger.
@@ -117,6 +118,7 @@ f evasion Vous avez semé la Brigadière en correspondance ! Le Guet n'a jamais 
 f facteur Vous portez des nouvelles d'une personne à l'autre. Vous êtes une ligne à vous tout seul.
 f deguisement On vous a vu changer de tenue. Livrée spéciale ? J'aurais voulu une photo de profil.
 f soiree Un dîner en ville ! Et vous êtes rentré par le dernier tram ? Elle vous a dit « terminus » ? Elle ne le dit jamais pareil, après un bon repas.
+f orgue On dit qu'à la cathédrale, l'orgue fait ding, comme le tram. En mi bémol ? … Ne me répondez pas. Je vais rougir.
 g+ Oh ! Je vais le photographier. De face. De profil. Ne l'éloignez pas, le dos me fait pleurer.
 g= Merci ! Je le range dans la boîte des objets trouvés. C'est affectueux, chez moi.
 g- Ah. Objet abandonné. Vous savez que normalement, je dois faire évacuer.

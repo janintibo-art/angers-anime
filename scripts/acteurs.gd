@@ -26,6 +26,7 @@ const MANIES := {
 	"souffleur": ["repos", ["regarder_autour", "hausser"], 7.0],
 	"brigadiere": ["mains_hanches", ["tamponner", "bras_croises", "regarder_autour"], 6.0],
 	"griotte": ["repos", ["regarder_autour", "regarder_autour", "col", "hausser"], 5.0],
+	"soeur_octave": ["repos", ["regarder_autour", "col", "content", "mains_hanches", "regarder_autour"], 5.5],
 	"chauffeuse": ["bras_croises", ["regarder_autour", "mains_hanches"], 7.0],
 	"chef_gare": ["repos", ["regarder_autour", "col", "mains_hanches"], 6.0],
 	"gens_regine": ["mains_hanches", ["regarder_autour", "bras_croises", "tamponner"], 6.0],
