@@ -1,7 +1,7 @@
 extends RefCounted
 ## Tests du casque (v47) : le jeu entier, joué aux deux manettes dans un casque de papier (faux_casque.gd).
 ## Appelé par test_auto.gd avec --casque-seul ; à lancer avec « --headless --fixed-fps 60 ».
-## --parties=mots,pas,paroles,livre,gestes,etal,portes,voyage,dessous,rebatir : seulement celles-là.
+## --parties=mots,pas,paroles,livre,gestes,etal,portes,voyage,dessous,rebatir,ecran : seulement celles-là.
 
 const Casque := preload("res://scripts/casque.gd")
 const Dessous := preload("res://scripts/dessous.gd")
@@ -35,7 +35,7 @@ func lancer(p_test: Node, p_histoire: Node) -> void:
 	_reprendre(p_histoire)
 	Plan.charger()
 	var parties := {"mots": _mots, "pas": _pas, "paroles": _paroles, "livre": _livre, "gestes": _gestes, "etal": _etal,
-		"portes": _portes, "voyage": _voyage, "dessous": _dessous, "rebatir": _rebatir}
+		"portes": _portes, "voyage": _voyage, "dessous": _dessous, "rebatir": _rebatir, "ecran": _ecran}
 	var voulues := PackedStringArray()
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--parties="):
@@ -691,3 +691,22 @@ func _rebatir() -> void:
 	t.joueur = joueur
 	_verifier(await _jusqu_a(func() -> bool: return m.en_ville and not m._change and m._noir == 0.0, 6.0), "rebâtie, la ville reste noire")
 	_verifier(int(s.argent) == 777 and _ecart_au_roi() < 0.05, "rebâtie, la ville a oublié le roi (%d écus, tête à %.2f m)" % [int(s.argent), _ecart_au_roi()])
+
+
+# --- L'écran très net, et le compteur --------------------------------------------------------------
+
+func _ecran() -> void:
+	const Q := preload("res://scripts/qualite.gd")
+	_verifier(not m.ecran.couche_possible() and m.ecran.couche == null and m.ecran._toile_du_decor.visible, "sans vrai casque, l'écran n'est plus dans le décor")
+	m.changer_d_ecran()
+	_verifier(m.ecran._toile_du_decor.visible, "le secours a caché l'écran")
+	Q.casque["compteur"] = true
+	m.regler_l_ecran()
+	await _attendre(1.4)
+	_verifier(m._compteur.visible and "images/s" in m._compteur._mots.text, "le compteur n'écrit rien : « %s »" % m._compteur._mots.text)
+	Q.casque["compteur"] = false
+	m.regler_l_ecran()
+	_verifier(not m._compteur.visible, "le compteur reste affiché")
+	# Au spectacle, la toile remplit le regard sans le déborder.
+	var large := rad_to_deg(2.0 * atan(m.Salle.LARGEUR * 0.5 / (m.Salle.SIEGE.z - m.Salle.TOILE.z)))
+	_verifier(large > 68.0 and large < 80.0, "la toile occupe %.0f degrés" % large)

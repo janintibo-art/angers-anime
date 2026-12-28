@@ -37,6 +37,8 @@ const SHADER_VERRIERE := preload("res://shaders/verriere.gdshader")
 var reglages: Dictionary
 var entrees: Array[Vector2] = []           # les portes par où l'on entre (interieurs.gd)
 var mat_bati: ShaderMaterial
+var _mat_nu: ShaderMaterial       # les murs sans leur trait d'encre, quand il ne va pas jusqu'au bout de la rue
+var _encre: ShaderMaterial
 var mat_sol: ShaderMaterial
 var mat_eau: ShaderMaterial
 var mat_objet: ShaderMaterial
@@ -68,6 +70,8 @@ func _init(p_reglages: Dictionary = {}, modele: RefCounted = null) -> void:
 	reglages = p_reglages
 	if modele:
 		mat_bati = modele.mat_bati
+		_mat_nu = modele._mat_nu
+		_encre = modele._encre
 		mat_sol = modele.mat_sol
 		mat_eau = modele.mat_eau
 		mat_objet = modele.mat_objet
@@ -91,6 +95,10 @@ func _init(p_reglages: Dictionary = {}, modele: RefCounted = null) -> void:
 	mat_bati.set_shader_parameter("etalages", preload("res://textures/etalages.png"))
 	mat_bati.set_shader_parameter("haut_dessins", float(Vitrines.fiche["dessins"][0][1]))
 	Masures.preparer(mat_bati)
+	if reglages.has("portee_traits"):       # le trait d'encre redessine chaque maison : ici, seules les proches y ont droit
+		_mat_nu = mat_bati.duplicate()
+		_mat_nu.next_pass = null
+		_encre = contour
 	mat_sol = ShaderMaterial.new()
 	mat_sol.shader = SHADER_SOL
 	mat_sol.set_shader_parameter("lueur_bord", 0.0)
@@ -727,7 +735,9 @@ func _poser_morceaux(racine: Node3D) -> void:
 		noeud.name = "Morceau_%d_%d" % [cle.x, cle.y]
 		racine.add_child(noeud)
 		if not m.bati.vide():
-			_instance(noeud, "Batiments", m.bati.maillage(true), mat_bati, true)
+			var murs := _instance(noeud, "Batiments", m.bati.maillage(true), _mat_nu if _mat_nu else mat_bati, true)
+			if _encre:
+				_instance(noeud, "Traits", murs.mesh, _encre, false).visibility_range_end = float(reglages["portee_traits"])
 		for nom in m.masures:
 			_instance(noeud, "Masure_" + nom, m.masures[nom].maillage(true), Masures.matieres.get(nom, mat_bati), true)
 		if not m.eau.vide():

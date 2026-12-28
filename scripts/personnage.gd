@@ -24,7 +24,8 @@ static func existe(nom: String) -> bool:
 const REALISTES := ["roi_rene"]
 ## Ceux-là n'ont pas de squelette : leurs morceaux bougent un par un. Les oiseaux avec scripts/pigeon.gd, les sculptures de la
 ## Maison d'Adam avec scripts/bois_vivant.gd.
-const PIGEONS := ["pixel", "narcisse"]
+const PIGEONS := ["pixel", "narcisse", "syndicat_president", "syndicat_affame", "syndicat_plumeau", "syndicat_ancien", "syndicat_diva",
+	"syndicat_eclaireur", "syndicat_juge", "syndicat_avocat"]
 const DE_BOIS := ["adam_tricouillard", "adam_flute", "adam_cornemuse", "adam_belle", "adam_galant"]
 const EMISSION_JOUR := 0.5
 const EMISSION_NUIT := 0.18

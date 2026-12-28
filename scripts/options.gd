@@ -16,7 +16,8 @@ const SONS := {"Musique": "Musique", "Bruits": "Bruits de la ville", "Voix": "Vo
 const EPAULES := {-1: "Gauche", 0: "Au milieu", 1: "Droite"}
 ## Dans le casque, sa page remplace celle de la caméra : option de Qualite.casque -> [nom, valeurs].
 const CASQUE := {"tourner": ["Tourner au stick droit", ["Par crans de 30°", "Par crans de 45°", "En douceur"]], "oeilleres": ["Œillères en marchant", ["Aucune", "Légères", "Serrées"]],
-	"hauteur": ["Ma hauteur", ["Celle du roi", "La mienne"]], "gestes": ["Se battre avec les bras", ["Non", "Oui"]]}
+	"hauteur": ["Ma hauteur", ["Celle du roi", "La mienne"]], "gestes": ["Se battre avec les bras", ["Non", "Oui"]],
+	"net": ["Écran très net", ["Non", "Oui"]], "compteur": ["Compteur d'images", ["Non", "Oui"]]}
 const MAINS := [[["Stick gauche"], "marcher ; enfoncé une fois, courir, ou galoper à cheval"], [["Stick droit"], "tourner, ou faire défiler une page ; enfoncé, se recentrer"], [["A"], "sauter, grimper, valider"], [["B"], "retour, descendre, lâcher prise"],
 	[["X"], "parler, examiner, monter à bord"], [["Y"], "le livre du roi"], [["Bouton Menu"], "le règne : sauvegardes, réglages, quitter"], [["Gâchette droite"], "agir ; poings levés, frapper ; sur l'écran, cliquer"],
 	[["Gâchette gauche"], "parer ; sur l'écran, cliquer"], [["Poignée droite"], "se mettre en garde, ou dégainer"], [["Poignée gauche"], "acheter, tendre la main, lever l'impôt"], [["Les deux poignées"], "les pages du livre"],
@@ -202,8 +203,10 @@ func montrer(p: String) -> void:
 				_texte("Dans le casque, ils ne se voient que sur la toile du petit théâtre, jamais par les yeux du roi.")
 		"camera" when Casque.actif():
 			for cle in CASQUE:
+				if cle == "net" and not Casque.porte.ecran.couche_possible():
+					continue
 				_ligne(CASQUE[cle][0], CASQUE[cle][1][int(Qualite.casque[cle])], func(s: int) -> void: _regler_le_casque(cle, s))
-			_texte("La tête tourne, l'image ne bouge pas toute seule : c'est ce qui évite le mal de mer. Si la rue vous barbouille encore, serrez les œillères. Le stick droit enfoncé remet le roi à votre hauteur et l'écran devant vous.")
+			_texte("La tête tourne, l'image ne bouge pas toute seule : c'est ce qui évite le mal de mer. Si la rue vous barbouille encore, serrez les œillères. Le stick droit enfoncé remet le roi à votre hauteur et l'écran devant vous.%s" % (" Si l'écran disparaît un jour, gardez les deux sticks enfoncés deux secondes." if Casque.porte.ecran.couche_possible() else ""))
 		"camera":
 			_ligne("Distance de la caméra", ("%.1f m" % float(Qualite.camera["distance"])).replace(".", ","), func(s: int) -> void:
 				_camera("distance", clampf(float(Qualite.camera["distance"]) + 0.5 * s, 2.5, 5.5)))
@@ -344,6 +347,8 @@ func _regler_le_casque(cle: String, s: int) -> void:
 	Qualite.enregistrer()
 	if cle == "hauteur":
 		Casque.porte.recentrer()
+	elif cle in ["net", "compteur"]:
+		Casque.porte.regler_l_ecran()
 	montrer(page)
 
 

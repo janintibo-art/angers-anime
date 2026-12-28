@@ -55,6 +55,7 @@ f soiree T'as débloqué l'intérieur des maisons ?! Il faut quoi, du charisme ?
 f+ soiree Paraît que t'as fini dix desserts et que ta barre de vie est remontée d'un coup ! C'est quelle touche, pour reprendre du dessert ?
 f squat T'as débloqué un repaire ? Le mode maison, c'est le meilleur du jeu. Par contre, après, plus personne ne finit l'histoire.
 f tram_z T'as débloqué le voyage rapide ? Genre, vers une autre ÉPOQUE ? Et on peut pas descendre ? C'est une zone verrouillée. Il te manque une clé, mec.
+f syndicat T'as recruté une faction ENTIÈRE. Sans combat. Route pacifiste, mec. Personne fait ça. Il doit y avoir une fin secrète.
 f+ squat Paraît que t'as cent bases, et une avec un figuier qui donne des vies. Attends. Ça, c'est peut-être vrai, en fait.
 g+ TROP BIEN ! « Objet obtenu ! » Attends, je le lève au-dessus de la tête. Voilà. Musique. Merci.
 g= Merci ! Je sais pas à quoi ça sert. Donc c'est important. Donc je le garde quarante heures sans l'utiliser.
@@ -134,6 +135,7 @@ f soiree Un dîner chez des amis ! C'est le chapitre calme, juste avant la grand
 f squat Une maison abandonnée, avec une marque sur la porte… Au chapitre suivant, il y a toujours un fantôme. Ou un chat. Espère le chat.
 f orgue Un orgue hanté, une sœur à lunettes, un ORAGE ! C'est l'arc de la cathédrale ! On est au tome trois, et tu ne me préviens pas ?
 f tram_z Un tram FANTÔME qui voyage dans le TEMPS ! Tu as fait l'arc du train ! Il y a toujours un arc du train ! Quelqu'un a pleuré ? Tu as pleuré ?
+f syndicat Tu as une ARMÉE de pigeons ! C'est l'arc des alliés ! Après, il y a toujours l'arc du grand méchant. Tu as mangé ? Mange. C'est important.
 g+ Oh ! Avec les deux mains ! On reçoit avec les deux mains. Et on fait une tête comme ça. Merci !
 g= Merci beaucoup ! Je ne sais pas ce que c'est, mais je sens que ça servira au dernier chapitre.
 g- Hum… Merci. Dans mon pays, je le mettrais dans un joli papier, et je ne l'ouvrirais plus jamais.

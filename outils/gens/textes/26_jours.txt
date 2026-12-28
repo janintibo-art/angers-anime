@@ -110,6 +110,7 @@ f sommet Vous êtes monté en haut d'une tour. Vous avez reconnu la ville ? Qu'e
 f deguisement Vous vous déguisez. Vous. En homme d'aujourd'hui. C'est le monde à l'envers, et le meilleur sujet de dissertation que j'aie jamais eu.
 f prison On vous a enfermé. Encore. Des années à Dijon, autrefois, et une nuit au poste d'Angers. Vous avez une constance, sire, il faut le reconnaître.
 f conteur Vous racontez vos souvenirs, avec les dates, et vous dites quand c'est une légende. Voulez-vous ma classe de cinquième ? Je vous la prête.
+f syndicat Le droit de colombier, aboli en août, à la Révolution ! Les pigeons s'en souviennent, et mes élèves, non. Je peux vous emprunter Jabot ?
 g+ Pour moi ? De votre main ? Je le range avec mes documents. Dans une pochette. Sans étiquette. Personne ne comprendrait l'étiquette.
 g= Merci. Je le mets dans mon cartable. Entre les copies. Ça les relèvera.
 g- Non, merci. C'est un anachronisme. J'en corrige assez toute la journée.
@@ -312,6 +313,7 @@ f impot Vous levez l'impôt. Vous. Avec ce que vous devez. J'ai la lettre, sire.
 f squat Vous avez une adresse, maintenant ? Une vraie ? Avec une boîte ? Mettez votre nom dessus. Sinon, je ne peux rien. Je suis très stricte, sur les boîtes.
 f evasion Le Guet vous cherchait. Ils m'ont demandé votre adresse. J'ai dit : « Secret postal. » Ça n'existe pas pour ça. Ils ne le savent pas.
 f chute Vous êtes tombé d'un toit. Moi, de vélo, hier. Un teckel. Toujours le même. On s'est regardés, par terre. Il n'avait aucun remords.
+f syndicat Une factrice à plumes, au bout du pont ? Rafale ? Elle livre sans vélo, sans bonjour et sans chien. J'ai demandé une mutation.
 g+ Pour moi ? Un colis ? Sans timbre ? Remis en main propre ? Oh, sire. C'est le premier que je reçois. D'habitude, je donne.
 g= Merci ! Je le mets dans la sacoche de gauche. Celle des bonnes nouvelles.
 g- Refusé par le destinataire. Désolée. Je vous le renvoie. C'est gratuit.

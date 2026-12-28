@@ -2839,6 +2839,31 @@ def ticket_composte(p):
     p.c.restore()
 
 
+@dessin
+def alliance_pigeons(p):
+    """Une plume de pigeon en travers d'un accord plein de traces de pattes, avec la cocarde du syndicat."""
+    tourne(p, -6)
+    p.forme("M52 44 L196 44 L204 60 L196 212 L60 212 L52 196 Z", 0xFFF1CE, 1.1, ombre=0.06)
+    p.encre("M72 68 L176 68 M72 84 L160 84 M72 100 L170 100", 0.8, a=120)
+    for x, y, g in ((84, 134, 0.2), (118, 150, -0.3), (88, 178, 0.1), (152, 128, 0.4)):
+        for d in (-0.55, 0.0, 0.55):
+            p.encre("M%d %d L%d %d" % (x, y, x + 15 * math.sin(g + d), y - 15 * math.cos(g + d)), 1.5, c=0x7A3FA0, a=190)
+        p.encre("M%d %d L%d %d" % (x, y, x - 8 * math.sin(g), y + 8 * math.cos(g)), 1.5, c=0x7A3FA0, a=190)
+    p.c.restore()
+    tourne(p, 24)
+    p.forme("M128 18 C160 50 168 104 154 160 L134 186 L122 186 L104 160 C92 108 100 52 128 18 Z", 0x8FA3C4, 1.2)
+    p.forme("M128 18 C146 36 156 62 160 92 L128 104 L99 92 C101 62 112 36 128 18 Z", 0x4A5A86, 0.7)
+    p.encre("M128 30 L128 234", 2.2, c=CREME)
+    for k in range(6):
+        y = 74 + 18 * k
+        p.encre("M128 %d L%d %d M128 %d L%d %d" % (y + 14, 150 - k, y, y + 14, 106 + k, y), 0.7, a=120)
+    p.c.restore()
+    p.forme("M170 186 L160 236 L176 226 L186 240 L190 188 Z", ROUGE, 0.9)
+    p.forme(cercle(178, 172, 27), ROUGE, 1.1)
+    p.forme(cercle(178, 172, 18), CREME, 0.7)
+    p.forme(cercle(178, 172, 9), AZUR, 0.6)
+
+
 CASE, COLONNES, FINE = 256, 9, 192
 
 

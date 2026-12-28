@@ -17,6 +17,8 @@ const CHUTES := [1.0, 1.7, 1.0, 1.8, 2.2]
 ## sur ordinateur, puis sur téléphone et dans le Quest.
 const RELAIS := [175.0, 350.0, 620.0]
 const RELAIS_LEGERS := [150.0, 280.0, 460.0]
+## Et au niveau le plus bas (le Quest) : deux yeux à dessiner, soixante-douze fois par seconde.
+const RELAIS_DU_CASQUE := [95.0, 190.0, 380.0]
 ## Au-delà, plus aucun arbre d'un carré n'est à portée des ombres du téléphone.
 const FIN_DES_OMBRES := 265.0
 ## Les verts, par quartier : francs, dorés, profonds. Puis les conifères, et les cerisiers en fleurs.
@@ -105,7 +107,8 @@ static func teinte(espece: int, x: float, z: float, sorte: int) -> Color:
 static func planter(racine: Node3D, nom: String, arbres: Array, lot: Callable) -> void:
 	var boite := AABB(arbres[0][0], Vector3.ZERO)
 	var niveaux := etages()
-	var relais := RELAIS if finesse() == 2 else RELAIS_LEGERS
+	var peu: bool = Qualite.reglages().get("peu_d_arbres", false)
+	var relais: Array = RELAIS if finesse() == 2 else RELAIS_DU_CASQUE if peu else RELAIS_LEGERS
 	var lots: Array[Dictionary] = []
 	for n in niveaux:
 		lots.append({})
@@ -126,7 +129,7 @@ static func planter(racine: Node3D, nom: String, arbres: Array, lot: Callable) -
 		cases[case_].append([p, e, a[2], couleur])
 		for n in niveaux.size():
 			# Seuls les modèles fins ont plusieurs formes ; le cèdre garde la sienne jusqu'au bout.
-			var cle := Vector2i(a[2], v if niveaux[n] in ["1", "2", "ombre"] else (2 if a[2] == 2 and v == 2 else 0))
+			var cle := Vector2i(a[2], v if niveaux[n] in ["1", "2", "ombre"] and not peu else (2 if a[2] == 2 and v == 2 else 0))
 			if not lots[n].has(cle):
 				lots[n][cle] = [[] as Array[Transform3D], [] as Array[Color], PackedColorArray()]
 			var place: Array = lots[n][cle]

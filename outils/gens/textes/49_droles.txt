@@ -118,6 +118,7 @@ f facteur Vous portez des messages. À pied. C'est très bien. Avant, on confiai
 f aumone Vous tendez la main. Pas ici. Pas sous la corniche. Mettez-vous là, sous l'auvent. Au moins, ce qui tombera dedans, ce sera des pièces.
 f theatre Vous avez joué au Grand Théâtre. Il y en a un dans les cintres, là-bas. Depuis mars. Il a vu toutes les pièces. Il ne paie pas. Je l'ai signalé.
 f orgue Un orage dans la cathédrale, et trois pigeons éjectés par la grande porte ! Vingt ans que j'essaie au balai. C'est quel bouton ?
+f syndicat Un ACCORD ? Avec les PIGEONS ? Trente ans de balai, et c'est vous qui signez ! … Dame Plumeau a promis de ramasser ? Bon. J'attends de voir.
 g+ Pour moi ? … On ne m'offre jamais rien. On m'évite. Les gens changent de trottoir. Comme les pigeons, mais eux, ils reviennent. Merci, sire.
 g= Merci. Je le range dans le seau. Le seau propre. J'ai deux seaux. Je précise.
 g- Du… ça ? Dans la rue ? Sire. Vous voulez les attirer ? Rangez ça. Vite. Ils ont des guetteurs sur la corniche.
@@ -188,6 +189,7 @@ f prison On vous a enfermé. Il y avait un banc ? En béton. Scellé au mur. San
 f squat Vous habitez une maison aux planches. Vous vous asseyez sur quoi ? Un cageot ? Sire. J'ai un banc réformé. Il lui manque une latte. Il est à vous.
 f chute Vous êtes tombé de haut. Et vous restez debout pour me le dire ! Asseyez-vous. Là. On raconte mieux ses chutes assis. On les revit moins.
 f soiree On vous invite à dîner. Regardez les chaises. On sait tout d'une maison à ses chaises. Si elles sont toutes pareilles, méfiez-vous.
+f syndicat On a partagé un banc du pont entre un vieux pigeon et tout le monde. Je l'ai inspecté. Conforme. J'y suis resté une heure. Par rigueur.
 g+ Pour moi ? … Asseyons-nous. Un cadeau, ça se reçoit assis. Debout, on dit merci trop vite. Voilà. Merci. Lentement.
 g= Merci. Je le pose sur le banc, entre nous. Il fait une bonne troisième personne. Il ne bavarde pas.
 g- Ça ? Sire. Ça ne se pose pas sur un banc. Et ce qui ne se pose pas sur un banc, je ne sais pas où le mettre.

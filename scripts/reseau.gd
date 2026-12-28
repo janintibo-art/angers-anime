@@ -121,6 +121,29 @@ static func graphe() -> Graphe:
 	return _graphe
 
 
+static var _fermees := []        # les rues barrées (piquet.gd), numérotées à partir de 1
+
+
+## Barre ces rues : plus aucun trajet nouveau n'y passe. Une liste vide rouvre tout. Personne ne doit être en train de chercher son chemin.
+static func fermer(liste: Array) -> void:
+	var g := graphe()
+	for sens in 2:
+		for k: int in (_fermees if sens == 0 else liste):
+			var r: Array = donnees()["rues"][k - 1]
+			for de_vers: Vector2i in [Vector2i(r[0], r[1]), Vector2i(r[1], r[0])]:
+				if absi(int(g.rues.get(de_vers, 0))) != k:
+					continue
+				if sens == 0:
+					g.connect_points(de_vers.x, de_vers.y, false)
+				elif g.are_points_connected(de_vers.x, de_vers.y, false):
+					g.disconnect_points(de_vers.x, de_vers.y, false)
+	_fermees = liste.duplicate()
+
+
+static func est_fermee(rue: int) -> bool:
+	return absi(rue) in _fermees
+
+
 static func _case(x: float, z: float) -> Vector2i:
 	return Vector2i(floori(x / CASE), floori(z / CASE))
 

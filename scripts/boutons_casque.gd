@@ -28,6 +28,7 @@ var _court := false
 var _pret := 0.0             # avant le prochain coup donné du bras
 var _pare := false
 var _roule := 0.0
+var _deux_sticks := 0.0
 var _relache := []           # ce qui se relâche à l'image suivante
 
 
@@ -52,6 +53,11 @@ func lire(delta: float) -> void:
 	_choisir(sg.y)
 	if _enfonce(d, &"primary_click"):
 		monture.recentrer()
+	# Les deux sticks enfoncés deux secondes : l'écran change de façon de s'afficher. C'est le secours si l'on ne voit plus rien.
+	_deux_sticks = _deux_sticks + delta if g.is_button_pressed(&"primary_click") and d.is_button_pressed(&"primary_click") else 0.0
+	if _deux_sticks >= 2.0:
+		_deux_sticks = -INF
+		monture.changer_d_ecran()
 	# Le stick droit tourne le roi ; dès qu'un écran est pris, il fait défiler, ou regarde.
 	var neuf := absf(sd.x) > 0.65 and not _pousse
 	_pousse = absf(sd.x) > (0.3 if _pousse else 0.65)
@@ -126,7 +132,7 @@ func _lire_gachette(k: int, prise: bool) -> void:
 ## À côté de l'écran, la gâchette dit oui : écouter la suite, ou taper en rythme sans viser. Jamais à la place d'un bouton.
 func _oui_permis() -> bool:
 	var h := _histoire()
-	if h == null or not h.pret or get_tree().paused or h.epreuve.ouverte or h.orgue.occupe() or h.ligne_z.occupe() or h.survie.ouvert or h.squats.occupe() or monture.principal.has_node("Cinematique"):
+	if h == null or not h.pret or get_tree().paused or h.epreuve.ouverte or h.orgue.occupe() or h.ligne_z.occupe() or h.piquet.occupe() or h.survie.ouvert or h.squats.occupe() or monture.principal.has_node("Cinematique"):
 		return false
 	return h.dialogue.ouvert or not monture.en_ville
 

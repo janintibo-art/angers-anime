@@ -46,6 +46,7 @@ f chute Vous êtes tombé. Dans mon bus, j'aurais freiné en douceur. On me le d
 f evasion Vous vous êtes évadé. Moi aussi, d'une certaine façon. Ne le répétez pas. Officiellement, je cherche.
 f malaise Vous êtes tombé de faim. À un arrêt ? J'espère qu'on vous a cédé une place. Enfin. Un bout de banc.
 f tram_z Vous êtes allé au terminus du temps. Et vous avez retrouvé le chemin du retour ? Alors c'est vous qui guidez, jeudi. Moi, je ferme la marche.
+f syndicat Le pont fermé ! Tous les bus faisaient le tour, et moi, sans bus, je faisais le tour aussi. Par solidarité. J'ai trouvé un raccourci. Il est long.
 g+ Pour moi ? Les voyageurs ne donnent rien au chauffeur. C'est écrit. Mais je n'ai plus de bus, donc plus de règlement. Merci !
 g= Merci. Je le mets dans la sacoche. Avec les tickets et la monnaie. C'est ma boîte à gants.
 g- Non, sire. Ça ne passe pas les portes. Je n'ai pas de portes, mais c'est le principe.
@@ -333,6 +334,7 @@ f prison T'es allé en prison ? Pour de vrai ? Y a des barreaux ? Y a une récr�
 f deguisement Tu te déguises ! En quoi ? Moi, à mardi gras, j'étais en fée-pompier. Ça existe pas. C'est pour ça.
 f slip T'as pêché un slip ! Un slip ! Dans l'eau ! … Pardon. J'arrête de rire. … Non. J'arrête pas.
 f vol T'as pris un truc qui était pas à toi ? Faut le rendre, et dire pardon, et regarder dans les yeux. C'est la règle. Même pour les grands. J'ai demandé.
+f syndicat Pourquoi les pigeons ont un président ? Pourquoi il a un béret ? Pourquoi la chouette elle dort ? Pourquoi vous riez ? C'est vrai, l'écuelle ?
 g+ C'est pour moi ? Pour de vrai ? Je peux le garder ? Pour toujours ? Ça dure jusqu'à quand, toujours ?
 g= Merci. Je le mets dans ma poche. Avec la dent. Ils se tiendront compagnie.
 g- J'en veux pas. Ça fait peur, ou c'est pour les grands. Pourquoi tu me donnes ça ?
@@ -406,6 +408,7 @@ f vol On dit que vous avez pris quelque chose. On le rend, on s'excuse, on regar
 f theatre Vous avez joué au Grand Théâtre ! Vous viendriez pour la kermesse ? On a une estrade. Et Noa, qui fait l'arbre. Il est très bon. Il ne bouge pas.
 f chute Vous êtes tombé. Devant témoins ? Vous vous êtes relevé sans pleurer ? Je vous mets un bon point. Tenez. C'est une image de hérisson.
 f bavard On dit que vous êtes bavard. Vous n'avez pas connu Louna. Vous êtes un amateur, Majesté. Un amateur plein de promesses.
+f syndicat Une part chacun, on ramasse, et on se fait une place sur le banc. C'est mon règlement de classe. Ils l'ont appris en un jour. Moi, j'attends juin.
 g+ Pour moi ? En fin d'année, on me donne des tasses. « Meilleure maîtresse. » J'en ai soixante. Là, c'est autre chose. Merci. Vraiment.
 g= Merci. Je le mets dans mon cartable. Entre les cahiers. Il sera corrigé avec le reste. Je plaisante. À moitié.
 g- Pas dans une école, Majesté. Si un seul le voit, il m'en faut vingt-quatre. Ou c'est la guerre.

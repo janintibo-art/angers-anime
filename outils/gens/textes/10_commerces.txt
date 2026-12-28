@@ -42,6 +42,7 @@ f theatre Au Grand Théâtre, sans micro, sans rien ! J'ai vendu quarante brioch
 f soiree Alors la grosse miche, c'était pour votre dîner ! On m'a dit « c'est pour recevoir », avec un clin d'œil. J'en ai mis une deuxième.
 f squat La maison du coin a rallumé sa fenêtre. Dix ans que je passe devant avec ma fournée. Ça m'a fait quelque chose.
 f conteur On s'arrête pour vous écouter, devant chez moi. Ça fait une file. Je n'ose pas leur dire que ce n'est pas la bonne.
+f syndicat Alors c'est à midi pile, les écuelles ? Je mets le pain d'hier de côté. Depuis le temps qu'ils me fixent par la vitrine, on se connaît.
 g+ Oh, sire… Avec toute cette farine, je ne peux même pas pleurer, je vais faire de la pâte.
 g= Ah, c'est gentil. Je le mets à côté de la caisse. Les gens demanderont ce que c'est, ça fera la conversation.
 g- Du vieux. Chez moi. Dans une boulangerie. Vous avez de l'humour, vous.

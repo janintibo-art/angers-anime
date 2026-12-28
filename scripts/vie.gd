@@ -63,6 +63,7 @@ var _tache := -1
 var _sentiers := {}
 var _des_quartiers := {}     # carré du sud -> cases où il a ajouté des chemins
 var _pleut := false
+var _barre := []             # le pont barré : [centre, rayon] (piquet.gd)
 var _mat_parapluie: ShaderMaterial
 var _trait_parapluie: ShaderMaterial
 
@@ -152,6 +153,7 @@ class Mobile:
 	var freine := 0.0
 	var coup_d_oeil := 0.0
 	var rue := 0                 # voiture : la rue où finit son trajet
+	var patience := 0.0          # bus : depuis combien de temps il attend devant un pont barré
 	var suite: Route = null      # voiture : le trajet d'après, préparé d'avance
 
 
@@ -788,6 +790,8 @@ func _mener_bus(m: Mobile, delta: float) -> void:
 		m.pause -= delta
 		if m.pause <= 0.0:
 			_annoncer(m)
+	elif not _barre.is_empty() and absf(m.d - m.arrets[m.arret]) < 0.5 and _contourner(m, delta):
+		m.allure = 0.0
 	else:
 		_avancer(m, delta)
 
@@ -934,6 +938,8 @@ func _rue_au_hasard(m: Mobile) -> int:
 			rue = k * sens
 			var pts := Reseau.points_de(rue)
 			p = pts[pts.size() / 2]
+		if Reseau.est_fermee(rue):
+			continue
 		var ou := Vector3(p.x, Relief.hauteur(p.x, p.y) + 1.0, p.y)
 		if camera and camera.is_position_in_frustum(ou) and camera.global_position.distance_to(ou) < portee * 0.9:
 			continue
@@ -942,6 +948,42 @@ func _rue_au_hasard(m: Mobile) -> int:
 		m.avance = avance
 		return rue
 	return 0
+
+
+## Un pont barré : les voitures qui comptaient y passer changent d'avis, et le bus saute d'une rive à l'autre pendant qu'on ne le voit pas.
+func fermer_un_pont(rues: Array, centre: Vector3, rayon: float) -> void:
+	if _route != null:
+		_finir_la_route()
+	Reseau.fermer(rues)
+	_barre = [] if rues.is_empty() else [centre, rayon]
+	if rues.is_empty():
+		return
+	for m in mobiles:
+		if m.sorte != "voiture" or not m.chemin is Reseau.Trajet:
+			continue
+		m.suite = null
+		if Array(m.chemin.points).any(func(p: Vector3) -> bool: return Vector2(p.x - centre.x, p.z - centre.z).length_squared() < 900.0):
+			_nouvelle_route(m, _rue_au_hasard(m))
+
+
+## Le bus va-t-il s'engager sur le pont barré ? Alors il est déjà à l'arrêt d'après. Vrai s'il doit encore attendre qu'on regarde ailleurs.
+func _contourner(m: Mobile, delta: float) -> bool:
+	if _barre.is_empty() or m.arrets.is_empty():
+		return false
+	var suivant := (m.arret + 1) % m.arrets.size()
+	var ici: Vector3 = m.chemin.a(m.arrets[m.arret])[0]
+	var la: Vector3 = m.chemin.a(m.arrets[suivant])[0]
+	var milieu: Vector3 = m.chemin.a(m.arrets[m.arret] + fposmod(m.arrets[suivant] - m.arrets[m.arret], m.chemin.longueur) * 0.5)[0]
+	if Vector2(milieu.x - _barre[0].x, milieu.z - _barre[0].z).length() > _barre[1] * 0.5:
+		return false
+	m.patience += delta
+	if not _presse and a_bord != m and m.patience < 60.0 and (_visible(ici) or _visible(la)):
+		return true
+	m.patience = 0.0
+	m.arret = suivant
+	m.d = m.arrets[suivant]
+	m.pause = DUREE_ARRET
+	return true
 
 
 func _route_depuis(m: Mobile, rue: int) -> Route:

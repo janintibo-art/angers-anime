@@ -333,6 +333,58 @@
     "Q08": {
       "titre": "La traversée des pigeons syndiqués",
       "resume": "Le dernier sceau danse de l'autre côté de la Maine. Entre lui et le roi : un pont, et beaucoup de pigeons très organisés.",
+      "objectifs": [
+        {
+          "id": "pont",
+          "texte": "Rejoindre Pixel à l'entrée du pont de Verdun",
+          "cible": "pixel_pont"
+        },
+        {
+          "id": "president",
+          "texte": "Parler au président du syndicat, derrière la barricade",
+          "cible": "jabot"
+        },
+        {
+          "id": "besoins",
+          "texte": "Écouter les trois délégués : que veulent-ils vraiment ?",
+          "compte": 3,
+          "cibles": [
+            "ventre_creux",
+            "plumeau",
+            "goutte_d_or"
+          ]
+        },
+        {
+          "id": "accord_syndicat",
+          "texte": "S'entendre avec les pigeons : la table, l'estrade ou le tribunal",
+          "cibles": [
+            "table_greve",
+            "roucoulante",
+            "hulotte"
+          ]
+        },
+        {
+          "id": "signer",
+          "texte": "Signer l'accord avec le président",
+          "cible": "jabot"
+        },
+        {
+          "id": "traverser",
+          "texte": "Passer le pont, sous la haie d'honneur",
+          "cible": "bout_du_pont"
+        },
+        {
+          "id": "adresse",
+          "texte": "Demander à l'éclaireuse où se cache le dernier sceau",
+          "cible": "rafale"
+        }
+      ],
+      "objets": [],
+      "suite": "Q09"
+    },
+    "Q09": {
+      "titre": "La boîte à néons de la Doutre",
+      "resume": "Quelque part dans la Doutre, une porte vibre et sent la cerise. À l'entrée, il faut avoir trois cents ans.",
       "objectifs": [],
       "a_suivre": true
     }
@@ -622,8 +674,12 @@
           "dialogue": "pixel_q07"
         },
         {
-          "si": "",
+          "si": "quete_active:Q08",
           "dialogue": "pixel_q08"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_q09"
         }
       ]
     },
@@ -2282,6 +2338,224 @@
       ],
       "angle": 0.0,
       "portee": 2.0,
+      "dialogues": []
+    },
+    "pixel_pont": {
+      "nom": "Pixel",
+      "modele": "pixel",
+      "hauteur": 0.75,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.pont",
+          "dialogue": "pixel_pont_dette"
+        },
+        {
+          "si": "objectif:Q08.president",
+          "dialogue": "pixel_pont_courage"
+        },
+        {
+          "si": "objectif:Q08.besoins",
+          "dialogue": "pixel_pont_besoins"
+        },
+        {
+          "si": "objectif:Q08.accord_syndicat",
+          "dialogue": "pixel_pont_accord"
+        },
+        {
+          "si": "",
+          "dialogue": "pixel_pont_fin"
+        }
+      ]
+    },
+    "jabot": {
+      "nom": "Président Jabot",
+      "modele": "syndicat_president",
+      "hauteur": 1.45,
+      "echelle": 2.0,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.pont",
+          "dialogue": "jabot_ferme"
+        },
+        {
+          "si": "objectif:Q08.president",
+          "dialogue": "jabot_barrage"
+        },
+        {
+          "si": "objectif:Q08.besoins",
+          "dialogue": "jabot_besoins"
+        },
+        {
+          "si": "objectif:Q08.accord_syndicat",
+          "dialogue": "jabot_trois_facons"
+        },
+        {
+          "si": "objectif:Q08.signer",
+          "dialogue": "jabot_signe"
+        },
+        {
+          "si": "quete_active:Q08",
+          "dialogue": "jabot_haie"
+        },
+        {
+          "si": "",
+          "dialogue": "jabot_apres"
+        }
+      ]
+    },
+    "ventre_creux": {
+      "nom": "Ventre-Creux",
+      "modele": "syndicat_affame",
+      "hauteur": 0.75,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.besoins",
+          "dialogue": "ventre_creux_besoin"
+        },
+        {
+          "si": "quete_finie:Q08",
+          "dialogue": "ventre_creux_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "ventre_creux_crie"
+        }
+      ]
+    },
+    "plumeau": {
+      "nom": "Dame Plumeau",
+      "modele": "syndicat_plumeau",
+      "hauteur": 0.75,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.besoins",
+          "dialogue": "plumeau_besoin"
+        },
+        {
+          "si": "quete_finie:Q08",
+          "dialogue": "plumeau_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "plumeau_crie"
+        }
+      ]
+    },
+    "goutte_d_or": {
+      "nom": "Père Goutte-d'Or",
+      "modele": "syndicat_ancien",
+      "hauteur": 0.95,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.besoins",
+          "dialogue": "goutte_besoin"
+        },
+        {
+          "si": "quete_finie:Q08",
+          "dialogue": "goutte_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "goutte_crie"
+        }
+      ]
+    },
+    "roucoulante": {
+      "nom": "La Roucoulante",
+      "modele": "syndicat_diva",
+      "hauteur": 1.0,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.accord_syndicat",
+          "dialogue": "roucoulante_defi"
+        },
+        {
+          "si": "quete_finie:Q08",
+          "dialogue": "roucoulante_bis"
+        },
+        {
+          "si": "",
+          "dialogue": "roucoulante_attend"
+        }
+      ]
+    },
+    "hulotte": {
+      "nom": "Juge Hulotte",
+      "modele": "syndicat_juge",
+      "hauteur": 1.35,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.accord_syndicat",
+          "dialogue": "proces"
+        },
+        {
+          "si": "",
+          "dialogue": "hulotte_dort"
+        }
+      ]
+    },
+    "ricane": {
+      "nom": "Maître Ricane",
+      "modele": "syndicat_avocat",
+      "hauteur": 0.75,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.accord_syndicat",
+          "dialogue": "ricane_propose"
+        },
+        {
+          "si": "quete_finie:Q08",
+          "dialogue": "ricane_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "ricane_attend"
+        }
+      ]
+    },
+    "rafale": {
+      "nom": "Rafale",
+      "modele": "syndicat_eclaireur",
+      "hauteur": 0.75,
+      "echelle": 1.7,
+      "portee": 3.2,
+      "dialogues": [
+        {
+          "si": "objectif:Q08.adresse",
+          "dialogue": "rafale_adresse"
+        },
+        {
+          "si": "quete_finie:Q08",
+          "dialogue": "rafale_apres"
+        },
+        {
+          "si": "",
+          "dialogue": "rafale_attend"
+        }
+      ]
+    },
+    "table_greve": {
+      "nom": "la table des négociations",
+      "modele": "",
+      "hauteur": 1.0,
+      "verbe": "s'asseoir à",
+      "objet": true,
+      "portee": 2.6,
       "dialogues": []
     }
   },
@@ -9287,6 +9561,1197 @@
           "humeur": "inquiet"
         }
       }
+    },
+    "pixel_q09": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Un club, dans la Doutre. Des néons, du bruit, des gens qui renversent des choses à grignoter. J'ai hâte.",
+          "humeur": "joie",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Et le dernier sceau ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Ah oui. Aussi. Laisse-leur le temps d'ouvrir : un club, ça commence tard.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "pixel_pont_dette": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Te voilà. Bon. Avant de passer, il faut que je te dise un petit quelque chose.",
+          "humeur": "inquiet",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Combien ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Comment ça, combien ?",
+          "humeur": "surprise",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "J'ai perdu Naples et bien d'autres choses, Pixel. Je reconnais un débiteur à sa façon de regarder ses pattes.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Pixel",
+          "texte": "Trois croûtons. Empruntés au syndicat. Il y a longtemps.",
+          "humeur": "tristesse",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "Trois croûtons ne ferment pas un pont.",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Pixel",
+          "texte": "Avec les intérêts, ça en fait trois mille deux cent dix-sept.",
+          "humeur": "inquiet",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Et tu comptais me le dire quand ? »",
+              "vers": "i1"
+            },
+            {
+              "texte": "« Un roi ne paie pas les dettes de son pigeon. »",
+              "vers": "i2"
+            },
+            {
+              "texte": "« Quel taux d'intérêt est-ce là ? »",
+              "vers": "i3"
+            }
+          ]
+        },
+        "i1": {
+          "qui": "Pixel",
+          "texte": "De l'autre côté. En courant.",
+          "humeur": "malice",
+          "suite": "j"
+        },
+        "i2": {
+          "qui": "Pixel",
+          "texte": "Son pigeon ? Va répéter ça devant eux. Lentement. Je te regarde de loin.",
+          "humeur": "severe",
+          "suite": "j"
+        },
+        "i3": {
+          "qui": "Pixel",
+          "texte": "Un croûton par roucoulement. Et ils roucoulent beaucoup.",
+          "humeur": "las",
+          "suite": "j"
+        },
+        "j": {
+          "qui": "Pixel",
+          "texte": "Le Syndicat des Pigeons Affamés tient le pont. Barricade, pancartes, tribune. Les carrosses font le tour par les autres ponts.",
+          "humeur": "inquiet",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "René",
+          "texte": "De mon temps, ce pont portait des maisons et des moulins. C'était une rue qui avait les pieds dans l'eau.",
+          "suite": "l"
+        },
+        "l": {
+          "qui": "Pixel",
+          "texte": "Aujourd'hui, il porte des mécontents. Le président, c'est Jabot, le gros, avec le béret. Vas-y, je couvre tes arrières.",
+          "humeur": "malice",
+          "suite": "m"
+        },
+        "m": {
+          "qui": "René",
+          "texte": "En restant derrière ?",
+          "suite": "n"
+        },
+        "n": {
+          "qui": "Pixel",
+          "texte": "C'est là qu'ils sont, tes arrières.",
+          "humeur": "gaie",
+          "effets": [
+            "objectif:Q08.pont"
+          ]
+        }
+      }
+    },
+    "pixel_pont_courage": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "La tribune en cagettes, juste après la barricade. Il y a un passage au milieu. S'il parle de moi, tu ne me connais pas.",
+          "humeur": "inquiet"
+        }
+      }
+    },
+    "pixel_pont_besoins": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Trois délégués. Ils crient tous très fort. Laisse-les finir, et demande-leur pourquoi. Personne ne leur demande jamais pourquoi.",
+          "humeur": "neutre"
+        }
+      }
+    },
+    "pixel_pont_accord": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "La table, l'estrade ou le tribunal, c'est toi qui choisis. Si c'est le tribunal, dis-leur que j'étais un enfant.",
+          "humeur": "inquiet",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Tu l'étais ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Pixel",
+          "texte": "Dans ma tête, oui.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "pixel_pont_fin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Pixel",
+          "texte": "Avance, je ferme la marche. Un pigeon sans dette vole plus droit, tu as remarqué ?",
+          "humeur": "joie"
+        }
+      }
+    },
+    "jabot_ferme": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Président Jabot",
+          "texte": "On ne discute pas avec les inconnus ! Réglez d'abord vos affaires avec le borgne, là-bas, qui fait semblant d'être un lampadaire !",
+          "humeur": "severe"
+        }
+      }
+    },
+    "jabot_barrage": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Président Jabot",
+          "texte": "HALTE ! Pont occupé ! On ne passe pas sans le tampon du syndicat !",
+          "humeur": "colere",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Je suis René, duc d'Anjou, comte de Provence, roi de Sicile et de Jérusalem.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Président Jabot",
+          "texte": "Un roi ! Camarades, un ROI ! … Vous avez aboli nos privilèges !",
+          "humeur": "colere",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "J'espère bien qu'on ne parle pas de ceux sur mes épaules.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Président Jabot",
+          "texte": "On parle du mois d'août 1789 ! Avant, le pigeon du château mangeait dans tous les champs, et personne n'avait rien à dire !",
+          "humeur": "severe",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "En 1789, monsieur, j'étais mort depuis trois cent neuf ans.",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Président Jabot",
+          "texte": "Toujours une bonne excuse !",
+          "humeur": "severe",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Président Jabot",
+          "texte": "Le Syndicat des Pigeons Affamés exige ! Un : du pain pour tous. Deux : zéro miette. Trois : un banc réservé aux pigeons !",
+          "humeur": "colere",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "Du pain pour tous, et zéro miette ?",
+          "suite": "j"
+        },
+        "j": {
+          "qui": "Président Jabot",
+          "texte": "C'est voté. Personne n'a relu.",
+          "humeur": "malice",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« On ne mange pas de pain sans faire de miettes. »",
+              "vers": "l1"
+            },
+            {
+              "texte": "« Et si vous n'obtenez rien ? »",
+              "vers": "l2"
+            },
+            {
+              "texte": "« Et la dette de Pixel ? »",
+              "vers": "l3"
+            }
+          ]
+        },
+        "l1": {
+          "qui": "Président Jabot",
+          "texte": "Dites-le aux délégués. Moi, je porte le béret, c'est déjà beaucoup.",
+          "humeur": "las",
+          "suite": "m"
+        },
+        "l2": {
+          "qui": "Président Jabot",
+          "texte": "On reste. On est bien, ici. Il y a de l'air, et on voit passer les bateaux.",
+          "humeur": "gaie",
+          "suite": "m"
+        },
+        "l3": {
+          "qui": "Président Jabot",
+          "texte": "Trois mille deux cent dix-sept croûtons. Il peut se cacher : on voit sa queue.",
+          "humeur": "malice",
+          "suite": "m"
+        },
+        "m": {
+          "qui": "Président Jabot",
+          "texte": "Allez entendre les trois délégués. Et écoutez jusqu'au bout : ce qu'on crie, ce n'est pas toujours ce qu'on veut.",
+          "humeur": "neutre",
+          "effets": [
+            "objectif:Q08.president"
+          ]
+        }
+      }
+    },
+    "jabot_besoins": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Président Jabot",
+          "texte": "Ventre-Creux pour le pain, Dame Plumeau pour les miettes, le père Goutte-d'Or pour le banc. Trois délégués, trois caractères, et pas un qui écoute les deux autres.",
+          "humeur": "las"
+        }
+      }
+    },
+    "jabot_trois_facons": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Président Jabot",
+          "texte": "Alors, roi ? Vous les avez entendus ?",
+          "humeur": "curieux",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Ils ne crient pas ce qu'ils veulent.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Président Jabot",
+          "texte": "Une pancarte, c'est petit. On coupe.",
+          "humeur": "malice",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Président Jabot",
+          "texte": "Le règlement prévoit trois façons d'en finir. La table, pour discuter. L'estrade, pour roucouler. Le tribunal, pour ceux qui aiment les procès.",
+          "humeur": "neutre",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "René",
+          "texte": "Laquelle me conseillez-vous ?",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Président Jabot",
+          "texte": "Au tribunal, la juge dort. Sur l'estrade, on n'entend plus rien. Et sur la table, il y a du pain.",
+          "humeur": "gaie",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Alors, à table ! »",
+              "vers": "h1"
+            },
+            {
+              "texte": "« Je roucoule fort bien. »",
+              "vers": "h2"
+            },
+            {
+              "texte": "« Que la justice passe. »",
+              "vers": "h3"
+            },
+            {
+              "texte": "« Laissez-moi y réfléchir. »",
+              "vers": ""
+            }
+          ]
+        },
+        "h1": {
+          "qui": "Président Jabot",
+          "texte": "La grosse bobine, dans le renfoncement, face à la statue. Ne touchez pas à la miche, elle préside.",
+          "humeur": "malice",
+          "effets": [
+            "piquet:voie.table_greve"
+          ]
+        },
+        "h2": {
+          "qui": "Président Jabot",
+          "texte": "Contre la Roucoulante ? Camarades, faites de la place ! Il va y avoir du spectacle.",
+          "humeur": "joie",
+          "effets": [
+            "piquet:voie.roucoulante"
+          ]
+        },
+        "h3": {
+          "qui": "Président Jabot",
+          "texte": "Au pied de la statue. Parlez bas : la cour a le sommeil léger, et la peine lourde.",
+          "humeur": "severe",
+          "effets": [
+            "piquet:voie.hulotte"
+          ]
+        }
+      }
+    },
+    "jabot_signe": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Président Jabot",
+          "texte": "Camarades ! On a voté ! C'est oui ! Douze contre, mais ils regardaient ailleurs !",
+          "humeur": "joie",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Président Jabot",
+          "texte": "Signez là, roi. Moi, je mets la patte.",
+          "humeur": "neutre",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Signer « René », avec tous ses titres",
+              "vers": "d1"
+            },
+            {
+              "texte": "Faire une croix, comme tout le monde",
+              "vers": "d2"
+            },
+            {
+              "texte": "Dessiner un petit pigeon",
+              "vers": "d3"
+            }
+          ]
+        },
+        "d1": {
+          "qui": "Président Jabot",
+          "texte": "Sicile, Jérusalem… Il ne reste plus de place pour l'accord ! On l'écrira au dos.",
+          "humeur": "surprise",
+          "suite": "e"
+        },
+        "d2": {
+          "qui": "Président Jabot",
+          "texte": "Comme nous. Ça, camarades, c'est un geste. Personne ne pleure, c'est la poussière.",
+          "humeur": "tendresse",
+          "suite": "e"
+        },
+        "d3": {
+          "qui": "Président Jabot",
+          "texte": "Il m'a fait plus mince ! Adopté à l'unanimité !",
+          "humeur": "joie",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Pixel",
+          "texte": "Et moi, je rends mes trois croûtons. … Deux. J'en avais entamé un.",
+          "humeur": "tristesse",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Président Jabot",
+          "texte": "Dette effacée. Et à partir d'aujourd'hui, roi, nos ailes sont à vous. On voit tout, on répète tout, on passe partout.",
+          "humeur": "gaie",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "René",
+          "texte": "Une armée de messagers. Bien des princes m'auraient envié.",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Président Jabot",
+          "texte": "Le jour où il faudra prévenir toute la ville, roucoulez. En attendant, passez le premier. HAIE D'HONNEUR !",
+          "humeur": "joie",
+          "effets": [
+            "objet:alliance_pigeons",
+            "objectif:Q08.signer"
+          ]
+        }
+      }
+    },
+    "jabot_haie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Président Jabot",
+          "texte": "Tout droit, tête haute, et ne regardez pas en l'air la bouche ouverte. C'est un conseil d'ami.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "jabot_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Président Jabot",
+          "texte": "Le pont est libre, le pain est partagé, et j'ai gardé le béret. Trois victoires.",
+          "humeur": "gaie",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Et que fait un syndicat, quand il a gagné ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Président Jabot",
+          "texte": "Il prépare la prochaine liste. Pour l'instant, il n'y a que « moins de vent ».",
+          "humeur": "malice"
+        }
+      }
+    },
+    "ventre_creux_crie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Ventre-Creux",
+          "texte": "DU PAIN ! POUR TOUS ! TOUT DE SUITE ! … Pardon. C'est nerveux.",
+          "humeur": "colere"
+        }
+      }
+    },
+    "ventre_creux_besoin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Ventre-Creux",
+          "texte": "DU PAIN ! POUR TOUS ! TOUT DE SUITE !",
+          "humeur": "colere",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Vous n'en avez pas eu, hier ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Ventre-Creux",
+          "texte": "Une baguette entière, jetée d'un coup. Les gros l'ont prise au vol. Moi, j'ai eu le sachet.",
+          "humeur": "tristesse",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Il ne vous faut pas plus de pain. Il vous faut votre part. »",
+              "vers": "e1"
+            },
+            {
+              "texte": "« Volez plus vite ! »",
+              "vers": "e2"
+            },
+            {
+              "texte": "« J'ai connu des banquets comme ça. »",
+              "vers": "e3"
+            }
+          ]
+        },
+        "e1": {
+          "qui": "Ventre-Creux",
+          "texte": "Ma part. … Personne n'avait dit ce mot-là. C'est un tout petit mot, hein ?",
+          "humeur": "tendresse",
+          "suite": "f"
+        },
+        "e2": {
+          "qui": "Ventre-Creux",
+          "texte": "J'ai faim parce que je vole de travers. Et je vole de travers parce que j'ai faim. Je tourne en rond, au propre comme au figuré.",
+          "humeur": "las",
+          "suite": "f"
+        },
+        "e3": {
+          "qui": "Ventre-Creux",
+          "texte": "Alors vous savez : au bout de la table, on ne voit passer que les plats vides.",
+          "humeur": "las",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "Ventre-Creux",
+          "texte": "Notez, s'il vous plaît : une part chacun, même pour ceux du bout du parapet. Tout le reste, c'est du slogan.",
+          "humeur": "neutre",
+          "effets": [
+            "objectif:Q08.besoins.ventre_creux"
+          ]
+        }
+      }
+    },
+    "ventre_creux_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Ventre-Creux",
+          "texte": "J'ai mangé hier. Et aujourd'hui. Deux jours de suite, je ne savais même pas que ça se faisait.",
+          "humeur": "joie"
+        }
+      }
+    },
+    "plumeau_crie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dame Plumeau",
+          "texte": "ZÉRO MIETTE ! Et vos bottes, là, elles sortent d'où ?",
+          "humeur": "severe"
+        }
+      }
+    },
+    "plumeau_besoin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dame Plumeau",
+          "texte": "ZÉRO MIETTE ! Et essuyez vos bottes !",
+          "humeur": "severe",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Madame, vous êtes au syndicat des affamés, et vous ne voulez pas de miettes ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Dame Plumeau",
+          "texte": "Savez-vous comment on nous appelle, quand le pont est sale ? Des rats avec des ailes.",
+          "humeur": "tristesse",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "C'est injuste. Surtout pour les rats.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Dame Plumeau",
+          "texte": "N'est-ce pas ? Ma voisine est une rate. Un intérieur impeccable.",
+          "humeur": "gaie",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Ce n'est pas la miette qui vous blesse, c'est le mot. »",
+              "vers": "g1"
+            },
+            {
+              "texte": "« Qui balaie, aujourd'hui ? »",
+              "vers": "g2"
+            },
+            {
+              "texte": "« On n'a qu'à interdire de manger ! »",
+              "vers": "g3"
+            }
+          ]
+        },
+        "g1": {
+          "qui": "Dame Plumeau",
+          "texte": "On peut balayer une miette. Un mot, ça colle au parquet.",
+          "humeur": "tristesse",
+          "suite": "h"
+        },
+        "g2": {
+          "qui": "Dame Plumeau",
+          "texte": "Moi. Toute seule. Avec mes propres plumes. Comptez-les, il m'en manque onze.",
+          "humeur": "las",
+          "suite": "h"
+        },
+        "g3": {
+          "qui": "Dame Plumeau",
+          "texte": "Et Ventre-Creux ? Vous l'avez vu ? On peut jouer du xylophone sur ses côtes.",
+          "humeur": "severe",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Dame Plumeau",
+          "texte": "Qu'on mange, je veux bien. Mais que quelqu'un ramasse, et que ce pont brille. Voilà ce que je demande.",
+          "humeur": "neutre",
+          "effets": [
+            "objectif:Q08.besoins.plumeau"
+          ]
+        }
+      }
+    },
+    "plumeau_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Dame Plumeau",
+          "texte": "Une dame a dit ce matin : « Oh, qu'il est propre, ce pont. » J'ai dû m'asseoir.",
+          "humeur": "tendresse"
+        }
+      }
+    },
+    "goutte_crie": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Un banc réservé aux pigeons ! Interdit aux humains ! C'est moi qui l'ai écrit, avec ma plume.",
+          "humeur": "severe"
+        }
+      }
+    },
+    "goutte_besoin": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Un banc réservé aux pigeons. Interdit aux humains. C'est moi qui l'ai écrit, avec ma plume.",
+          "humeur": "severe",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Vous n'aimez donc pas les hommes ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Il y avait un monsieur. Tous les jours, il s'asseyait là, et il me racontait sa journée. Il ne vient plus.",
+          "humeur": "tristesse",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Je suis navré.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Depuis, dès que je me pose, on me chasse. À mon âge, décoller, c'est tout un projet.",
+          "humeur": "las",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Ce n'est pas un banc vide que vous voulez. »",
+              "vers": "g1"
+            },
+            {
+              "texte": "« D'où vient cette médaille ? »",
+              "vers": "g2"
+            },
+            {
+              "texte": "« Je peux vous raconter ma journée. »",
+              "vers": "g3"
+            }
+          ]
+        },
+        "g1": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Non. Des bancs vides, il y en a plein la ville. Ce sont les plus froids.",
+          "humeur": "tendresse",
+          "suite": "i"
+        },
+        "g2": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "D'un grand-oncle. Le Vaillant, le dernier pigeon du fort de Vaux, à Verdun. Le quatre juin 1916, il a porté le message, à travers les gaz.",
+          "humeur": "tendresse",
+          "suite": "h"
+        },
+        "g3": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Vous avez bu du guignolet et parlé à un tram. Tout le pont est au courant. … Mais racontez quand même.",
+          "humeur": "malice",
+          "suite": "i"
+        },
+        "h": {
+          "qui": "René",
+          "texte": "Et ce pont porte le nom de Verdun depuis la même année. Il vous va bien, ce pont.",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Écrivez ceci : une place d'où l'on ne me chasse pas. Et quelqu'un au bout du banc, de temps en temps.",
+          "humeur": "neutre",
+          "effets": [
+            "objectif:Q08.besoins.goutte_d_or"
+          ]
+        }
+      }
+    },
+    "goutte_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Père Goutte-d'Or",
+          "texte": "Une jeune fille s'est assise hier. Elle m'a raconté son examen. Je n'ai rien compris, c'était merveilleux.",
+          "humeur": "tendresse"
+        }
+      }
+    },
+    "roucoulante_attend": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "La Roucoulante",
+          "texte": "Pas maintenant, trésor. Je ne chante pas par-dessus une manifestation.",
+          "humeur": "las"
+        }
+      }
+    },
+    "roucoulante_defi": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "La Roucoulante",
+          "texte": "On m'appelle la Roucoulante. J'ai chanté sous tous les ponts d'Angers. Celui-ci a la plus belle voûte.",
+          "humeur": "tendresse",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "J'ai écrit des vers et un traité sur les tournois, madame. Mais je n'ai jamais roucoulé en public.",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "La Roucoulante",
+          "texte": "Cela se voit au maintien. La règle est simple : je roucoule, vous répétez, le peuple juge. Quatre sons, trois manches, zéro pitié.",
+          "humeur": "malice",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« En piste ! »",
+              "vers": "e"
+            },
+            {
+              "texte": "« Laissez-moi m'éclaircir la voix. »",
+              "vers": "f"
+            }
+          ]
+        },
+        "e": {
+          "qui": "La Roucoulante",
+          "texte": "Montez sur l'estrade. Et gonflez le jabot. Non, plus haut. … Tant pis.",
+          "humeur": "gaie",
+          "effets": [
+            "piquet:concours"
+          ]
+        },
+        "f": {
+          "qui": "La Roucoulante",
+          "texte": "Prenez votre temps. Le talent attend toujours les autres.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "roucoulante_bis": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "La Roucoulante",
+          "texte": "Vous revoilà. L'estrade est encore chaude, trésor.",
+          "humeur": "malice",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Une revanche ! »",
+              "vers": "c"
+            },
+            {
+              "texte": "« Je passais seulement vous entendre. »",
+              "vers": "d"
+            }
+          ]
+        },
+        "c": {
+          "qui": "La Roucoulante",
+          "texte": "Ah ! J'aime les hommes qui ne connaissent pas leurs limites.",
+          "humeur": "joie",
+          "effets": [
+            "piquet:concours"
+          ]
+        },
+        "d": {
+          "qui": "La Roucoulante",
+          "texte": "Alors asseyez-vous et souffrez en silence.",
+          "humeur": "tendresse"
+        }
+      }
+    },
+    "hulotte_dort": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Juge Hulotte",
+          "texte": "Zzz… Accusé, levez-vous… Zzz… Non, pas vous… Zzz…",
+          "humeur": "las"
+        }
+      }
+    },
+    "ricane_attend": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maître Ricane",
+          "texte": "Maître Ricane, avocate au barreau de la Maine. Je défends tout le monde, contre tout le monde. Vous avez été arrêté ? Dommage.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "ricane_propose": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maître Ricane",
+          "texte": "Un procès, Majesté ? C'est gratuit, et vous êtes déjà coupable. Adressez-vous à la cour. Toussez, elle finit par ouvrir un œil.",
+          "humeur": "malice"
+        }
+      }
+    },
+    "ricane_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Maître Ricane",
+          "texte": "Plus personne ne se plaint de personne. C'est une catastrophe pour la profession.",
+          "humeur": "tristesse"
+        }
+      }
+    },
+    "proces": {
+      "debut": "a0",
+      "noeuds": {
+        "a0": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "Tousser, et demander l'audience",
+              "vers": "a"
+            },
+            {
+              "texte": "Laisser dormir la justice",
+              "vers": ""
+            }
+          ]
+        },
+        "a": {
+          "qui": "Maître Ricane",
+          "texte": "L'audience est ouverte ! Silence dans le caniveau !",
+          "humeur": "severe",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "Juge Hulotte",
+          "texte": "Rrrr… Zzz… Hou ?",
+          "humeur": "las",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Maître Ricane",
+          "texte": "La cour dort : elle a jugé toute la nuit. Rassurez-vous, ses rêves font jurisprudence.",
+          "humeur": "malice",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "Maître Ricane",
+          "texte": "Premier chef d'accusation ! Le nommé Pixel doit trois mille deux cent dix-sept croûtons !",
+          "humeur": "colere",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Pixel",
+          "texte": "Objection ! J'avais faim !",
+          "humeur": "surprise",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Trois croûtons empruntés. Tout le reste, ce sont des intérêts. »",
+              "vers": "g"
+            },
+            {
+              "texte": "« Il est borgne, il aura mal compté. »",
+              "vers": "f2"
+            },
+            {
+              "texte": "« Un roi paiera. »",
+              "vers": "f3"
+            }
+          ]
+        },
+        "f2": {
+          "qui": "Maître Ricane",
+          "texte": "Il compte très bien, quand c'est lui qui mange. Rejeté !",
+          "humeur": "severe",
+          "suite": "f"
+        },
+        "f3": {
+          "qui": "Pixel",
+          "texte": "Avec quoi ? Tu paies en écus de 1456 !",
+          "humeur": "surprise",
+          "suite": "f"
+        },
+        "g": {
+          "qui": "Juge Hulotte",
+          "texte": "Hou. … Les intérêts sont annulés. Trois croûtons. Zzz.",
+          "humeur": "surprise",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Maître Ricane",
+          "texte": "Deuxième chef ! Cet homme a aboli nos privilèges, au mois d'août 1789 !",
+          "humeur": "colere",
+          "suite": "i"
+        },
+        "i": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« J'étais mort depuis trois cent neuf ans. »",
+              "vers": "j"
+            },
+            {
+              "texte": "« C'était une nuit, on n'y voyait rien. »",
+              "vers": "i2"
+            },
+            {
+              "texte": "« Je ne me suis jamais mêlé des affaires de France. »",
+              "vers": "i3"
+            }
+          ]
+        },
+        "i2": {
+          "qui": "Maître Ricane",
+          "texte": "La cour voit très bien la nuit. C'est même tout ce qu'elle voit. Rejeté !",
+          "humeur": "malice",
+          "suite": "i"
+        },
+        "i3": {
+          "qui": "Maître Ricane",
+          "texte": "Votre sœur avait épousé le roi Charles VII ! Vous étiez de la famille ! Rejeté !",
+          "humeur": "severe",
+          "suite": "i"
+        },
+        "j": {
+          "qui": "Juge Hulotte",
+          "texte": "Un mort n'abolit rien. Hou. Affaire classée.",
+          "humeur": "severe",
+          "suite": "k"
+        },
+        "k": {
+          "qui": "Maître Ricane",
+          "texte": "Troisième chef ! … Euh. Je n'avais préparé que deux chefs.",
+          "humeur": "inquiet",
+          "suite": "l"
+        },
+        "l": {
+          "qui": "René",
+          "texte": "…",
+          "choix": [
+            {
+              "texte": "« Alors j'accuse ! Ce pont avait un péage. Qui de vous l'a payé ? »",
+              "vers": "m"
+            },
+            {
+              "texte": "« J'accuse le pain ! »",
+              "vers": "l2"
+            },
+            {
+              "texte": "« J'accuse la mouette ! »",
+              "vers": "l3"
+            }
+          ]
+        },
+        "l2": {
+          "qui": "Maître Ricane",
+          "texte": "Le pain est partie civile. Il a beaucoup souffert. Rejeté !",
+          "humeur": "severe",
+          "suite": "l"
+        },
+        "l3": {
+          "qui": "Maître Ricane",
+          "texte": "Moi ? Je n'ai jamais volé que des frites ! Enfin… Rejeté !",
+          "humeur": "peur",
+          "suite": "l"
+        },
+        "m": {
+          "qui": "Maître Ricane",
+          "texte": "Le péage ? Le tarif affiché en 1784, à l'entrée du pont ? Personne n'a… Avec les intérêts ?",
+          "humeur": "peur",
+          "suite": "n"
+        },
+        "n": {
+          "qui": "Pixel",
+          "texte": "Je connais cette tête. C'était la mienne, ce matin.",
+          "humeur": "malice",
+          "suite": "o"
+        },
+        "o": {
+          "qui": "Juge Hulotte",
+          "texte": "HOU ! Jugement ! Tout le monde doit quelque chose à tout le monde. La cour efface tout, et condamne les parties à s'entendre.",
+          "humeur": "colere",
+          "suite": "p"
+        },
+        "p": {
+          "qui": "Maître Ricane",
+          "texte": "C'est-à-dire, votre Honneur ?",
+          "humeur": "inquiet",
+          "suite": "q"
+        },
+        "q": {
+          "qui": "Juge Hulotte",
+          "texte": "Une écuelle chacun. Les moineaux balaieront. Et le banc se partage. … Zzz.",
+          "humeur": "las",
+          "effets": [
+            "piquet:juge"
+          ]
+        }
+      }
+    },
+    "rafale_attend": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Rafale",
+          "texte": "Service du courrier ! Je garde ce côté-ci du pont. Tant que ce n'est pas signé là-bas, je n'ai rien vu.",
+          "humeur": "severe"
+        }
+      }
+    },
+    "rafale_adresse": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Rafale",
+          "texte": "Rafale, service du courrier ! Alliance signée, alors je parle. Le dernier sceau, je sais où il danse.",
+          "humeur": "gaie",
+          "suite": "b"
+        },
+        "b": {
+          "qui": "René",
+          "texte": "Il… danse ?",
+          "suite": "c"
+        },
+        "c": {
+          "qui": "Rafale",
+          "texte": "Il pend au cou d'un certain DJ Guigno. Il tient une boîte dans la Doutre. Des néons, de la fumée, et une odeur de cerise.",
+          "humeur": "malice",
+          "suite": "d"
+        },
+        "d": {
+          "qui": "René",
+          "texte": "Cette odeur-là, je la reconnaîtrais entre mille.",
+          "suite": "e"
+        },
+        "e": {
+          "qui": "Rafale",
+          "texte": "La nuit, ça tremble jusque dans les gouttières. Impossible de couver. Et à la porte, il faut avoir trois cents ans.",
+          "humeur": "las",
+          "suite": "f"
+        },
+        "f": {
+          "qui": "René",
+          "texte": "J'en ai six cent dix-sept.",
+          "suite": "g"
+        },
+        "g": {
+          "qui": "Rafale",
+          "texte": "Alors ils vont vous demander une pièce d'identité.",
+          "humeur": "malice",
+          "suite": "h"
+        },
+        "h": {
+          "qui": "Rafale",
+          "texte": "Et repassez me voir, de temps en temps : les camarades me rapportent ce que la ville a laissé tomber. C'est pour vous.",
+          "humeur": "gaie",
+          "effets": [
+            "objectif:Q08.adresse"
+          ]
+        }
+      }
+    },
+    "rafale_apres": {
+      "debut": "a",
+      "noeuds": {
+        "a": {
+          "qui": "Rafale",
+          "texte": "Rien de neuf dans le ciel, Majesté. À part le ciel.",
+          "humeur": "neutre"
+        }
+      }
     }
   },
   "objets": {
@@ -9310,7 +10775,8 @@
     "diagramme_portail": "le patron du portail (un patron de couture, pas un chef)",
     "ticket_vierge": "un billet vierge du Tram Z, « non remboursable, surtout dans le passé »",
     "sceau_rythme": "le sceau de RYTHME",
-    "ticket_composte": "un billet du Tram Z, composté en 1456 et des poussières"
+    "ticket_composte": "un billet du Tram Z, composté en 1456 et des poussières",
+    "alliance_pigeons": "l'alliance des pigeons : une plume signée par quarante becs"
   },
   "sceaux": [
     "sceau_identite",
@@ -11103,6 +12569,426 @@
           ]
         ],
         "si": "drapeau:tram_ferie"
+      }
+    ],
+    "jabot": [
+      {
+        "lignes": [
+          [
+            "Président Jabot",
+            "Vous savez que ce pont a été donné, brûlé, noyé et bombardé ? Et il est toujours là. C'est le meilleur syndiqué d'Angers.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Il n'a pourtant rien réclamé."
+          ],
+          [
+            "Président Jabot",
+            "Justement. On réclame pour lui.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Président Jabot",
+            "Le béret, c'est un cadeau de ma mère. Elle voulait un artiste.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "La mienne voulait un roi de Naples."
+          ],
+          [
+            "Président Jabot",
+            "Eh ben. On les a gâtées.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Président Jabot",
+            "J'ai fait voter la sieste. Unanimité. Personne n'était réveillé pour voter contre.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Président Jabot",
+            "On nous propose une fusion avec les canards. Je me méfie : ils ont les pattes palmées et le discours glissant.",
+            "severe"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Président Jabot",
+            "Un roi qui écoute jusqu'au bout. Ne le répétez pas, mais j'ai raconté ça à ma cousine de Trélazé.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Et qu'a-t-elle dit ?"
+          ],
+          [
+            "Président Jabot",
+            "« Il devait être fatigué. »",
+            "malice"
+          ]
+        ]
+      }
+    ],
+    "ventre_creux": [
+      {
+        "lignes": [
+          [
+            "Ventre-Creux",
+            "J'ai rendu la casserole au restaurant. Ils m'ont dit de la garder. Je crois que j'ai pondu un ami.",
+            "joie"
+          ],
+          [
+            "René",
+            "On ne pond pas un ami."
+          ],
+          [
+            "Ventre-Creux",
+            "Parlez pour vous.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Ventre-Creux",
+            "Le pain de la veille a meilleur goût que celui du jour. C'est parce qu'on a eu le temps de l'espérer.",
+            "tendresse"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Ventre-Creux",
+            "J'ai pris deux grammes. DEUX ! On m'a demandé si j'attendais un œuf.",
+            "joie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Ventre-Creux",
+            "Quand on a faim, on ne pense qu'à une chose. Quand on a mangé, on en a mille. J'ai la tête pleine, ces jours-ci.",
+            "curieux"
+          ],
+          [
+            "René",
+            "Et à quoi pensez-vous ?"
+          ],
+          [
+            "Ventre-Creux",
+            "Surtout au goûter.",
+            "gaie"
+          ]
+        ]
+      }
+    ],
+    "plumeau": [
+      {
+        "lignes": [
+          [
+            "Dame Plumeau",
+            "En 1651, la Maine a emporté trois arches et trente-deux maisons de ce pont. Vous imaginez la poussière ?",
+            "surprise"
+          ],
+          [
+            "René",
+            "Il devait surtout y avoir de l'eau, madame."
+          ],
+          [
+            "Dame Plumeau",
+            "De l'eau sale. C'est pire.",
+            "severe"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Dame Plumeau",
+            "Vos moustaches. Il y a une miette dedans depuis mardi. Je n'ai rien dit, par respect pour la couronne.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Dame Plumeau",
+            "Les moineaux de la brigade sont ponctuels, polis, et ils mangent leur salaire sur place. Si seulement les hommes…",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Dame Plumeau",
+            "J'ai brossé la statue. Sous la poussière, il a l'air moins fâché.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Et sur sa tête ?"
+          ],
+          [
+            "Dame Plumeau",
+            "Ça, c'était à nous. On s'est excusés.",
+            "inquiet"
+          ]
+        ]
+      }
+    ],
+    "goutte_d_or": [
+      {
+        "lignes": [
+          [
+            "Père Goutte-d'Or",
+            "Un évêque parlait déjà d'un pont, ici, en l'an 590. Mon arrière-arrière-arrière-grand-père devait déjà lui salir la mitre.",
+            "malice"
+          ],
+          [
+            "René",
+            "Grégoire de Tours. Un grand bavard."
+          ],
+          [
+            "Père Goutte-d'Or",
+            "Et moi, je suis assis sur ses piles.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Père Goutte-d'Or",
+            "Foulque Nerra, le comte, a fait mettre les piles en pierre, il y a mille ans. Avant, c'était du bois. Ça grinçait, il paraît.",
+            "neutre"
+          ],
+          [
+            "René",
+            "C'est mon lointain prédécesseur. Lui aussi grinçait beaucoup."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Père Goutte-d'Or",
+            "La dernière maison du pont a tenu jusqu'en 1837. Toute seule au milieu de l'eau. J'aurais bien aimé la connaître.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Vous auriez parlé, tous les deux."
+          ],
+          [
+            "Père Goutte-d'Or",
+            "Elle surtout. Les vieilles maisons sont bavardes.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Père Goutte-d'Or",
+            "Le Vaillant a reçu la Légion d'honneur. Il pesait moins lourd que sa lettre de félicitations.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "On devrait peser les gens autrement."
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Père Goutte-d'Or",
+            "En août 1944, on a fait sauter les arches de ce côté-là. Deux ans après, elles étaient refaites. Les hommes cassent vite. Mais ils réparent.",
+            "las"
+          ]
+        ]
+      }
+    ],
+    "roucoulante": [
+      {
+        "lignes": [
+          [
+            "La Roucoulante",
+            "Mon boa ? Un admirateur. Mon collier ? Un autre admirateur. Mes dettes ? Les deux.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "La Roucoulante",
+            "Un roucoulement, trésor, ça se pose. Comme un œuf, ou comme une question.",
+            "tendresse"
+          ],
+          [
+            "René",
+            "Je le retiens pour mes prochains vers."
+          ],
+          [
+            "La Roucoulante",
+            "Vos vers aussi, posez-les. Doucement. Dans un tiroir.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "La Roucoulante",
+            "On m'a proposé Paris. J'ai demandé s'il y avait un pont avec cet écho-là. On n'a pas su me répondre.",
+            "las"
+          ]
+        ]
+      }
+    ],
+    "ricane": [
+      {
+        "lignes": [
+          [
+            "Maître Ricane",
+            "Je plaide pour un silure, en ce moment. Il a avalé un vélo. Il dit qu'il ne savait pas que c'était à quelqu'un.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Maître Ricane",
+            "Je remonte jusqu'ici depuis l'océan. On dit que c'est pour le climat. C'est pour les frites.",
+            "gaie"
+          ],
+          [
+            "René",
+            "Vous l'aviez pourtant nié, à l'audience."
+          ],
+          [
+            "Maître Ricane",
+            "Sous serment, oui. Nuance.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Maître Ricane",
+            "La statue, là-haut, c'est Beaurepaire. Il commandait à Verdun, en 1792. Il fait un excellent témoin : il ne change jamais de version.",
+            "neutre"
+          ]
+        ]
+      }
+    ],
+    "hulotte": [
+      {
+        "lignes": [
+          [
+            "Juge Hulotte",
+            "Hou. … Vous êtes encore là ? Acquitté.",
+            "las"
+          ],
+          [
+            "René",
+            "Mais je ne suis accusé de rien."
+          ],
+          [
+            "Juge Hulotte",
+            "Alors condamné. Zzz.",
+            "severe"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Juge Hulotte",
+            "La nuit porte conseil. Le jour, je le rends. C'est tout le métier.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Juge Hulotte",
+            "Je rêvais que tout le monde s'entendait. J'étais au chômage. Un beau rêve. Zzz.",
+            "tendresse"
+          ]
+        ]
+      }
+    ],
+    "rafale": [
+      {
+        "lignes": [
+          [
+            "Rafale",
+            "Pendant le siège de Paris, en 1870, on sortait les pigeons en ballon. En ballon ! Des oiseaux !",
+            "surprise"
+          ],
+          [
+            "René",
+            "Et pour le retour ?"
+          ],
+          [
+            "Rafale",
+            "Là, on nous faisait confiance.",
+            "gaie"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Rafale",
+            "Mes lunettes ? Je n'en ai pas besoin. C'est pour qu'on me réponde « oui, commandante ».",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Rafale",
+            "Vu d'en haut, Mûrs-Érigné, c'est à quatre minutes. À pied, vous en avez pour la journée. Je ne juge pas.",
+            "malice"
+          ]
+        ]
+      },
+      {
+        "lignes": [
+          [
+            "Rafale",
+            "J'ai livré une lettre d'amour à la mauvaise fenêtre, une fois. Ils se marient en juin.",
+            "tendresse"
+          ]
+        ]
       }
     ]
   }

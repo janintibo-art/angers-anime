@@ -326,3 +326,24 @@ Vrai, et d'où cela vient (chroniques historiques des Archives d'Angers, sauf me
 
 Inventé : le Tram Z, sa grève depuis 1949, sa ritournelle, Mina Moteur, le composteur bavard, ce que font les gens dans les rues des siècles passés,
 le banquet de 1456 et le bouffon à la cruche. La rue de chaque époque est un décor, pas une reconstitution de la place du Ralliement.
+
+## Le pont de Verdun et les pigeons syndiqués (v60)
+
+La quête 8, « La traversée des pigeons syndiqués », se joue sur le pont de Verdun, entre le centre et la Doutre. Le tablier, les parapets, les
+renfoncements et la statue de Beaurepaire sont ceux de la carte ; ce qui est posé dessus (cageots, tribune, banderoles) est inventé.
+
+Vrai, et d'où cela vient (dossier de l'Inventaire des Pays de la Loire, sauf mention) :
+- Un pont est cité à Angers par Grégoire de Tours en 590 ; les piles de pierre datent de Foulque Nerra, dans les années 1030.
+- Des maisons et des moulins le bordaient, comme une rue. En 1651, une crue emporte trois arches et trente-deux maisons ; il est interdit d'y
+  bâtir à partir de 1691 ; la dernière maison tombe en 1837. Le tarif du péage y est affiché en 1784.
+- Il est reconstruit de 1846 à 1848 par l'ingénieur Dupuit, et prend le nom de Verdun en 1916. Deux arches, côté Doutre, sautent le 10 août 1944.
+  https://gertrude.paysdelaloire.fr/dossier/pdf/01cf49da-935b-4ceb-ae24-85dc9ffb7282/grand-pont-puis-pont-du-centre-puis-pont-de-verdun.pdf
+  https://archives.angers.fr/fileadmin/user_upload/page_histoire_2025_02_09.pdf
+- Le droit de colombier, réservé aux seigneurs, est aboli par les décrets d'août 1789, article 2. Voilà les « privilèges » du président Jabot.
+  https://www.worldhistory.org/trans/fr/1-20818/decrets-des-4-6-7-8-et-11-aout-1789/
+- Le Vaillant, dernier pigeon du fort de Vaux, porte son message à travers les gaz le 4 juin 1916. Le Père Goutte-d'Or descend de lui, dit-il.
+  https://www.cheminsdememoire.gouv.fr/en/le-vaillant-and-his-peers
+- Marie d'Anjou, sœur de René, a épousé Charles VII. René est né en 1409 et mort en 1480 (voir `outils/souvenirs/SOURCES.md`).
+
+Inventé : le Syndicat des Pigeons Affamés, tous ses oiseaux, la grève, la dette de Pixel, le tribunal, et l'accord. On ne nourrit pas les
+pigeons dans la vraie ville : c'est souvent interdit. Ici, c'est eux qui ont signé.

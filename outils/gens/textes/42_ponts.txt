@@ -46,6 +46,7 @@ f peche Vous pêchez. Sous un pont, j'espère. Lequel ? Le troisième ? Ah. Le t
 f chute Vous êtes tombé. D'un pont ? Non. D'un trottoir. Ça ne compte pas. Rien ne compte, d'ailleurs. C'est tout mon drame.
 f voiture Vous avez pris une voiture. Par les ponts ? Le volant a tremblé combien de fois ? Chaque secousse, c'est un pont. Enfin, je crois.
 f tram_z Votre tram passe les siècles, soit. Mais la Maine, il la passe où ? Sur quel pont ? De quelle année ? Personne ne pense jamais aux ponts.
+f syndicat Sept ponts, et il a fallu que ce soit celui-là. Le plus vieux passage de la ville. Ils savent choisir, ces oiseaux. J'ai compté les pattes.
 g+ Pour moi ? C'est le premier cadeau de l'année. Et le seul. Voilà un compte facile. Merci, sire.
 g= Merci. Je le rangerai avec les carnets. J'en ai quarante. Tous faux. Mais bien tenus.
 g- Non. Ça ne sert ni à compter, ni à traverser. Je ne vois pas.
@@ -117,6 +118,7 @@ f grimpe Vous grimpez partout. Pas aux arbres de la rive, s'il vous plaît. Il y
 f poubelle Vous fouillez les poubelles. Les corneilles aussi. Je ne vous compare pas. Elles, je les ai à l'œil.
 f sommet Vous êtes monté tout en haut. Vous avez vu la Loire comme elles la voient. Envie de plonger ? Non ? Vous n'êtes pas une sterne. Je raye.
 f slip Un slip sorti du Louet. Bien. Un déchet de moins. Il en reste. Je tiens la liste. Elle est plus longue que celle des œufs.
+f syndicat Un biset, un moineau, une hulotte et une pie à la même table. En ornithologie, on appelle ça un miracle. Ou un déjeuner.
 g+ Pour moi ? Vous avez parlé bas en le donnant. C'est ça, le vrai cadeau. Mais je garde l'autre aussi.
 g= Merci. Je le mettrai dans l'affût. Avec le thermos. Sans bruit.
 g- Non. Ça fait du bruit, ou ça fait peur. Rangez. Doucement. Doucement, j'ai dit.

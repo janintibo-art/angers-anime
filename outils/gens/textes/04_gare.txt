@@ -194,6 +194,7 @@ f chute Vous êtes tombé de là-haut ? Au moins, vous, quand ça descend, il se
 f cadeau Vous donnez des choses aux gens. Le fleuve aussi, mais lui, c'est surtout des pneus.
 f evasion Le Guet vous tenait, et vous avez glissé. Comme une anguille. Enfin, j'imagine. Je n'en ai jamais vu.
 f soiree Vous avez dîné chez quelqu'un. Il y avait du poisson ? Non, parce que s'il y avait du poisson, je voudrais bien savoir qui l'a trouvé.
+f syndicat La nappe, ils la secouent au-dessus de l'eau. À midi. Depuis, sous la deuxième arche, ça mord comme jamais. Gardez-le pour vous.
 g+ Oh ! C'est la plus belle prise de l'année. C'est la seule, remarquez.
 g= Merci. Je le mets dans le seau. Il commençait à se sentir seul.
 g- Ça, vous pouvez le remettre à l'eau.

@@ -38,6 +38,11 @@ EOF
 export GODOT_ANDROID_KEYSTORE_DEBUG_PATH="$CLE"
 export GODOT_ANDROID_KEYSTORE_DEBUG_USER="androiddebugkey"
 export GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD="android"
+# Les APK partent en version finale (« release ») : la version de mise au point vérifie chaque ligne de script, et le Quest rame.
+# Même clé d'un jour pour les signer.
+export GODOT_ANDROID_KEYSTORE_RELEASE_PATH="$CLE"
+export GODOT_ANDROID_KEYSTORE_RELEASE_USER="androiddebugkey"
+export GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD="android"
 
 echo "== Import du projet =="
 "$GODOT" --headless --import > /tmp/import.log 2>&1 || true
@@ -80,6 +85,8 @@ ESSAIS=(
   "orgue_quete --orgue-seul --parties=quete,bavardages,reprise,visite --qualite=moyenne"
   "tram_z --tram-z-seul --parties=donnees,quai,cabine,pupitre --qualite=moyenne"
   "tram_z_quete --tram-z-seul --parties=quete,presser,reprise,apres --qualite=moyenne"
+  "pont --pont-seul --parties=donnees,pont,route,table,concours --qualite=moyenne"
+  "pont_quete --pont-seul --parties=quete,tribunal,estrade,reprise,apres --qualite=moyenne"
   "souvenirs --souvenirs-seuls --qualite=moyenne"
   "soirees_0 --logis-seuls --parties=soirees --maisons=raymonde,hector,dede --qualite=moyenne"
   "soirees_1 --logis-seuls --parties=soirees --maisons=lucien,violette,achille --qualite=moyenne"
@@ -102,7 +109,7 @@ ESSAIS=(
   "fonds_histoire --fonds-seuls --parties=trajet,corvees --qualite=moyenne"
   "fonds_lac --fonds-seuls --parties=lac --qualite=moyenne"
   "casque_0 --casque-seul --parties=mots,pas,paroles,livre,gestes --qualite=moyenne"
-  "casque_1 --casque-seul --parties=etal,portes,voyage,dessous,rebatir --qualite=moyenne"
+  "casque_1 --casque-seul --parties=etal,portes,voyage,dessous,rebatir,ecran --qualite=moyenne"
   "promenade --promenade-seule --parties=textes,soleil,compter,imprevus,chez_soi,petits,livre --qualite=moyenne"
   "promenade_chasse --promenade-seule --parties=chasse,sud --qualite=moyenne"
   "promenade_rues --promenade-seule --parties=suivre --qualite=moyenne"
@@ -174,7 +181,7 @@ echo "== Export PC =="
 echo "== Export PCVR =="
 "$GODOT" --headless --export-release "PCVR" build/pcvr/AngersAnimeVR.exe
 echo "== Export Android =="
-"$GODOT" --headless --export-debug "Android" build/android/AngersAnime.apk
+"$GODOT" --headless --export-release "Android" build/android/AngersAnime.apk
 echo "== Plugin OpenXR Vendors (Quest) =="
 mkdir -p /tmp/vendors addons
 curl -sSL -o /tmp/vendors/vendors.zip "https://github.com/GodotVR/godot_openxr_vendors/releases/download/${VENDORS_VERSION}/godotopenxrvendorsaddon.zip"
@@ -182,7 +189,7 @@ unzip -q -o /tmp/vendors/vendors.zip -d /tmp/vendors
 cp -r /tmp/vendors/asset/addons/godotopenxrvendors addons/
 "$GODOT" --headless --import > /tmp/import2.log 2>&1 || true
 echo "== Export Quest 3 =="
-"$GODOT" --headless --export-debug "Quest 3" build/quest/AngersAnimeQuest.apk
+"$GODOT" --headless --export-release "Quest 3" build/quest/AngersAnimeQuest.apk
 
 ls -la build/*/
 for f in build/pc/AngersAnime.exe build/pcvr/AngersAnimeVR.exe build/android/AngersAnime.apk build/quest/AngersAnimeQuest.apk; do

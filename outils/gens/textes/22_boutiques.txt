@@ -377,6 +377,7 @@ f slip Un slip repêché dans le Louet, par un roi. J'attends le titre. S'ils os
 f+ evasion On raconte que vous avez sauté par-dessus un tramway, avec le Guet accroché à votre cape. J'ai vendu trois journaux là-dessus. Ne démentez pas.
 f grelot « Le Tricouillard au complet. » Page deux, avec photo. Ils ont flouté le pigeon. Il paraît qu'il a demandé.
 f conteur Vos souvenirs, c'est mieux que le feuilleton. Et il paraît que c'est vrai ! Ne me dites pas la suite. Si. Non. Si.
+f syndicat « Le roi roucoule, le pont se dégage. » Édition épuisée en une heure ! Trente exemplaires lus. Deux cents picorés.
 g+ Oh ! Pour moi ? Attendez. Je vais m'asseoir. Dans mon kiosque, on ne peut pas, mais c'est l'intention.
 g= Merci. Je le mets avec les magazines de jardinage. C'est le rayon tranquille.
 g- Ça ? Je l'emballe dans le journal d'hier. C'est tout ce que ça mérite.

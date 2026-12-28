@@ -49,6 +49,7 @@ f ecorcheurs Vous vous êtes battu à un contre plusieurs ? Avec le ventre vide 
 f poubelle Dans les poubelles. Mon cousin, dans les poubelles. Attendez, je m'assois. … Non. Vous venez dîner. C'est pas une question.
 f soiree Vous dînez chez les autres, mon cousin ? C'est bien. C'est très bien. Et ils vous ont resservi combien de fois ? … DEUX ? Mais ils vous en veulent ?
 f tram_z Mon père la racontait, la dernière voiture. Une femme la conduisait, bien droite, avec la couronne devant. Les gens ne savaient plus s'il fallait rire.
+f syndicat Ils voulaient du pain, et personne n'a pensé au vin ? Pauvres bêtes. La prochaine négociation, vous m'appelez. J'apporte les verres.
 g+ Oh, mon cousin ! Fallait pas ! Bon, on l'ouvre, on le partage, on le mange, ou on l'accroche ?
 g= C'est bien gentil ! Je vais le mettre sur le buffet. Le buffet, il accepte tout le monde.
 g- Ah. Bon. Le chien va s'en occuper. Il est pas difficile, il a connu la guerre des poubelles.

@@ -151,6 +151,7 @@ f fraude Sans ticket, dans le tram. Un ticket, sire, c'est un formulaire qui a r
 f soiree Vous avez dîné chez un particulier. Vous avez l'attestation de dessert ? Non ? Alors pour l'administration, monsieur, vous avez encore faim.
 f squat Occupation d'un immeuble vacant : formulaire quarante-neuf B. Il faut une adresse pour l'obtenir. Et le formulaire, pour avoir l'adresse.
 f grelot Un bouton de la mairie, retrouvé dans un nid. Nous n'avions rien remarqué. Le pigeon a-t-il signé le reçu ? Non. Évidemment.
+f syndicat Un accord signé sur un pont, sans formulaire. Avec une patte. J'ai voulu protester. Puis j'ai vu la patte. Elle était très lisible.
 g+ C'est… Je n'ai pas de case pour ça. Attendez. Je vais en dessiner une.
 g= J'accuse réception. Poc.
 g- Refusé. Motif : ça.
@@ -217,6 +218,7 @@ f deguisement Tu portes un canard sur une armure ? Moi, pour faire pareil, il me
 f soiree T'as passé une soirée chez des gens, et PERSONNE n'a filmé l'assiette ? Mec. Ça n'a pas eu lieu. T'as mangé pour rien.
 f orgue T'as coupé mon direct avec du VENT ! Onze mille personnes en prière, mec ! Enfin, en train de scroller. C'est pareil, en mieux payé.
 f tram_z Un tram qui remonte le temps, et t'as pas FILMÉ ? Mec. J'étais où, en dix-huit cent quatre-vingt-seize ? J'avais zéro abonné. Comme tout le monde.
+f syndicat Une haie d'honneur avec des CENTAINES de pigeons, et tu me préviens APRÈS ? J'aurais pleuré en direct. J'avais même les gouttes.
 g+ Un cadeau ? Un vrai, pas un partenariat ? Y a pas de code promo ? … Je sais pas trop quoi faire de ma figure, là.
 g= C'est… authentique. Je vais dire « authentique ». C'est le mot qu'on dit.
 g- Attends, faut un filtre, là. Même avec un filtre. Non.
@@ -346,6 +348,7 @@ f grelot T'as retrouvé le grelot du Tricouillard ? Genre, t'as interrogé des p
 f conteur T'as une vie de ouf, en vrai. T'as tout vécu, et t'as zéro photo. Heureusement qu'y a la broderie.
 f orgue T'as viré Clovis en plein direct. Avec un ORGUE. J'ai vu la rediff douze fois. À un moment, on voit ses chaussettes. Des canards.
 f tram_z T'as négocié avec un tram en grève. Et t'as GAGNÉ. Moi, j'arrive même pas à négocier minuit avec ma mère.
+f syndicat Ils ont crié « ni chat ni maître », et ils ont eu une nappe à carreaux. C'est la meilleure révolution que j'aie vue. Et j'en ai étudié deux.
 g+ Oh. Attends. C'est pas pour une vidéo ? C'est juste… pour moi ? Bon. J'ai un truc dans l'œil. Les deux.
 g= Merci ! Aucune idée de ce que c'est, mais ça a une énergie.
 g- Euh. Ça vient d'un musée ou d'un évier ?

@@ -402,6 +402,7 @@ f sommet Vous êtes monté tout en haut. Plus haut que votre statue. Elle l'a su
 f prison On vous a enfermé. Votre bronze, lui, est dehors depuis plus de cent ans. Sans toit. Chacun sa peine.
 f vol On dit que vous prenez des choses. Pas l'épée de votre bronze, j'espère. Elle a déjà disparu deux fois. Des étudiants. Ils la rendent toujours. Avec un mot.
 f orgue La Sainte Cécile de la cathédrale m'a tout raconté. Elle est du métier. Elle trouve que vous attaquez la fiole un peu sec. Mais du cœur.
+f syndicat Ils ont tenu tribunal au pied de Beaurepaire. Il n'a pas bougé un sourcil. Mais je le connais. Il était content d'avoir de la visite.
 g+ Pour moi ? Les statues ne m'ont jamais rien offert. Elles n'ont pas les mains libres. Vous avez un gros avantage sur elles. Merci.
 g= Merci. Je le poserai au pied de votre bronze. Il verra que vous pensez à lui. Enfin. À moi. Ça revient au même.
 g- Non. Ça, je ne peux le montrer à aucune d'elles. Elles en parleraient pendant un siècle.

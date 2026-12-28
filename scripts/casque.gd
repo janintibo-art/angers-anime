@@ -78,6 +78,11 @@ static func poser(oui: bool) -> void:
 		porte.poser_pour_la_photo(oui)
 
 
+## La finesse du décor sur la toile, comparée à celle de l'écrit : le Quest dessine la ville un peu moins finement que les mots.
+static func part_du_decor() -> float:
+	return 0.7 if actif() and porte.leger else 1.0
+
+
 ## Les vues à régler ensemble : celle du jeu, et les yeux du casque s'il y en a un.
 static func vues(principal: Node) -> Array[Viewport]:
 	var r: Array[Viewport] = [principal.get_viewport()]

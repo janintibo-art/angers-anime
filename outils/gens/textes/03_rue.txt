@@ -52,6 +52,7 @@ f soiree Vous avez dîné chez quelqu'un. Ils étaient sur le rebord de la fenê
 f+ soiree On dit qu'à ce dîner, quarante pigeons ont servi à table, en gilet. C'est faux. Ils n'ont pas de gilet.
 f squat La boîte aux lettres de la maison aux planches débordait depuis des années. Vous l'avez vidée. Un facteur n'oublie pas ces choses-là.
 f grelot Narcisse a rendu le grelot. De lui-même ? Un pigeon ne rend jamais. Il dépose. C'est de la diplomatie, et vous l'avez compris.
+f syndicat Vous avez signé avec eux. AVEC EUX. Jabot vous a laissé son bras ? Moi, ils ne m'ont donné qu'une carte de sympathisant. Mangée au coin.
 g+ Oh. Maurice regarde ailleurs, il est ému. C'est très rare, chez un officier.
 g= Je l'inspecte d'abord. Pas de micro… pas de graine… C'est peut-être un vrai cadeau.
 g- Vous voulez les vexer ? Rangez ça. Doucement. Souriez à la gouttière.
@@ -125,6 +126,7 @@ f soiree Vous êtes resté assis tout un dîner, m'a-t-on dit. À la même place
 f grelot Vous avez fait parler les sculptures de la Maison d'Adam. En une nuit. Moi, on m'interroge depuis dix ans, et je n'ai jamais craqué.
 f conteur Vous vous arrêtez au coin d'une rue, et les gens s'arrêtent aussi. C'est mon métier. Vous, vous avez ajouté du texte.
 f tram_z Il paraît que vous avez vu passer cinq siècles sans bouger de votre place. Bienvenue dans le métier.
+f syndicat Ils sont en grève de se poser sur les statues ? … Non ? Juste une pause ? Merci quand même. J'ai eu une journée entière d'épaules propres.
 g+ Posez-le là, dans la main. Fermez les doigts. Voilà. Maintenant, tout le monde croira qu'il a été sculpté.
 g= Merci. Je le regarderai quand on m'aura rentré.
 g- Vous venez de déposer ça sur un monument historique. Reprenez-le discrètement.
@@ -201,6 +203,7 @@ f prison On vous a enfermé. J'ai dormi comme un nouveau-né. Puis j'ai entendu 
 f coup Vous frappez les gens sans prévenir le voisinage. Le minimum, c'est un mot dans l'ascenseur.
 f soiree On vous reçoit à dîner, le soir, avec de la lumière et des rires ! J'ai mesuré les rires depuis le trottoir, monsieur. Il y en avait de trop.
 f squat Les maisons vides, je suis contre. Qu'on les occupe, je suis contre aussi. Vous ne me facilitez pas la tâche.
+f syndicat Un pont bloqué, des pancartes, un mégaphone, et ils ont GAGNÉ ? En un jour ? Présentez-moi ce Jabot. J'ai trois rassemblements de retard.
 g+ Pour moi ? Sans contrepartie ? Je vais devoir créer une association pour ça.
 g= Merci. Je vérifie seulement que ce n'est ni sonore ni volant.
 g- Ceci est exactement l'objet de ma pétition numéro neuf.
@@ -276,6 +279,7 @@ f aumone Vous demandez de l'argent aux gens, dans la rue, avec le sourire. Il n'
 f bavard Vous avez laissé fuiter un secret. En politique, on appelle ça une stratégie.
 f soiree On vous invite à table ! Sans tract, sans discours, sans ballon ! Dites-moi comment. Moi, on m'offre un verre d'eau, et sur le paillasson.
 f squat Un roi dans un squat ? Inadmissible. Sauf si c'est bien meublé. Dans ce cas, c'était mon idée, et je viens couper le ruban.
+f syndicat Je me félicite de l'accord du pont ! J'étais sur le point d'y penser. Vous confirmez que les pigeons ne votent pas ? … Dommage.
 g+ Un cadeau ! Officiellement, je le refuse. Officieusement, tenez-le bien droit, qu'on voie l'étiquette.
 g= Je le reçois avec une émotion que je définirai plus tard.
 g- Ah. Je le transmettrai à mes adversaires, avec vos amitiés.

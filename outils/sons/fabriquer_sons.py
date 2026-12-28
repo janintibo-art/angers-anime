@@ -1453,6 +1453,8 @@ def main():
     a_faire += sons_de_l_orgue.liste()
     import sons_du_tram_z         # le Tram Z vu du dedans, et son composteur (v59)
     a_faire += sons_du_tram_z.liste()
+    import sons_du_syndicat       # les pigeons en grève, le concours, le tribunal (v60)
+    a_faire += sons_du_syndicat.liste()
     for nom, fabrique, stereo, filtres in a_faire:
         if voulus and nom not in voulus:
             continue

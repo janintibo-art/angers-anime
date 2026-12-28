@@ -55,6 +55,7 @@ const MaisonBavarde := preload("res://scripts/maison_bavarde.gd")
 const Souvenirs := preload("res://scripts/souvenirs.gd")
 const Orgue := preload("res://scripts/orgue.gd")
 const LigneZ := preload("res://scripts/ligne_z.gd")
+const Piquet := preload("res://scripts/piquet.gd")
 const PORTEE := 3.2
 const RAYON_REPERE := 6.0
 const CASE_LIGNES := 40.0
@@ -71,7 +72,7 @@ const CERVEAU_DE := {"clovis_theatre": "clovis"}
 ## Ces scènes se jouent aussitôt, même déjà vues : une arrestation, une dette, une prime n'attendent pas la causette.
 const SANS_DETOUR := ["sifflet_arrestation", "sifflet_recidive", "griotte_prime", "griotte_dette", "josiane_dette"]
 ## Ces étapes de l'histoire font parler toute la ville (donnees/causeries.json, « nouvelles »).
-const NOUVELLES := {"Q02.recevoir_carte": "papiers", "Q04.demasquer": "clovis", "Q04.salut": "theatre", "Q05.rendre": "grelot", "Q06.billet": "orgue", "Q07.descendre": "tram_z"}
+const NOUVELLES := {"Q02.recevoir_carte": "papiers", "Q04.demasquer": "clovis", "Q04.salut": "theatre", "Q05.rendre": "grelot", "Q06.billet": "orgue", "Q07.descendre": "tram_z", "Q08.traverser": "syndicat"}
 ## Ce que dit le roi (donnees/causeries.json) à ceux chez qui il revient pour affaires ; aux autres, « quete ».
 const AFFAIRES := {"griotte": "affaires", "josiane": "taxi", "sifflet": "dossier"}
 
@@ -108,6 +109,7 @@ var maison: MaisonBavarde         # la Maison d'Adam, le soir
 var souvenirs: Souvenirs          # ce que le roi raconte de sa vraie vie
 var orgue: Orgue                  # la nuit de la cathédrale
 var ligne_z: LigneZ               # le Tram Z, son quai et sa cabine
+var piquet: Piquet                # le pont de Verdun occupé par les pigeons
 var pret := false
 
 # État sauvegardé.
@@ -291,6 +293,10 @@ func preparer(p_principal: Node3D, p_joueur: CharacterBody3D, p_interieurs: Node
 	ligne_z.name = "LigneZ"
 	add_child(ligne_z)
 	ligne_z.preparer(self, joueur)
+	piquet = Piquet.new()
+	piquet.name = "Piquet"
+	add_child(piquet)
+	piquet.preparer(self, joueur)
 	dialogue.montants = survie.transports.montants
 	_interface()
 	couche.visible = false
@@ -346,6 +352,7 @@ func _demarrer() -> void:
 	if quetes.is_empty():
 		quetes["Q01"] = "active"
 	ligne_z.placer()
+	piquet.placer()
 	_creer_pnj()
 	maison.installer()
 	pret = true
@@ -1070,7 +1077,7 @@ func _finir_quete(id: String) -> void:
 
 
 ## Effets permis dans les dialogues : objectif:Q01.nom[.cle], drapeau:nom, objet:nom, retirer:nom,
-## epreuve:nom, reputation:+N, heure:jour, heure:soir ou heure:nuit, maison:… (maison_bavarde.gd), orgue:… (orgue.gd), tram:… (ligne_z.gd), guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer,
+## epreuve:nom, reputation:+N, heure:jour, heure:soir ou heure:nuit, maison:… (maison_bavarde.gd), orgue:… (orgue.gd), tram:… (ligne_z.gd), piquet:… (piquet.gd), guet:amende ou guet:corvee (au poste), trafic:prendre, prime ou payer,
 ## transport:… (voir transports.gd).
 ## Rien d'autre : le fichier de textes ne peut pas lancer de code.
 func _effet(e: String) -> void:
@@ -1113,6 +1120,8 @@ func _effet(e: String) -> void:
 			orgue.effet(morceaux[1])
 		"tram":
 			ligne_z.effet(morceaux[1])
+		"piquet":
+			piquet.effet(morceaux[1])
 		"heure":
 			maison.heure(morceaux[1])
 		"epreuve":
@@ -1154,6 +1163,7 @@ func _fin_dialogue() -> void:
 	maison.apres_dialogue()
 	orgue.apres_dialogue()
 	ligne_z.apres_dialogue()
+	piquet.apres_dialogue()
 	if _epreuve_voulue != "":
 		var nom := _epreuve_voulue
 		_epreuve_voulue = ""
@@ -1183,7 +1193,7 @@ func _fin_epreuve(nom: String, reussie: bool) -> void:
 
 ## Vrai quand un dialogue, une épreuve, une boutique ou un menu occupe l'écran.
 func occupe() -> bool:
-	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or orgue.occupe() or ligne_z.occupe() or principal.ecran_pris()
+	return dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or orgue.occupe() or ligne_z.occupe() or piquet.occupe() or principal.ecran_pris()
 
 
 ## L'heure ou le temps ont changé : ce qui attend sur les trottoirs et ce que porte le roi changent de lumière.
@@ -1244,13 +1254,14 @@ func _condition(si: Variant) -> bool:
 ## Engage la conversation avec un personnage (le plus proche si `id` est vide). Une scène écrite se joue une fois ; la
 ## fois d'après, la personne puise dans sa mémoire (causerie.gd), et le roi peut encore demander où en est sa quête.
 func parler(id := "") -> bool:
-	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or orgue.occupe() or ligne_z.occupe():
+	if not pret or dialogue.ouvert or epreuve.ouverte or survie.ouvert or survie.transports.occupe or logis.occupe() or squats.occupe() or dessous.occupe() or tresors.occupe() or peche.occupe() or orgue.occupe() or ligne_z.occupe() or piquet.occupe():
 		return false
 	if id == "":
 		id = proche
 	if not pnj.has(id):
 		return false
-	if logis.agir(id) or maison.bavarder(id) or orgue.agir(id) or orgue.bavarder(id) or ligne_z.agir(id) or ligne_z.bavarder(id):
+	if logis.agir(id) or maison.bavarder(id) or orgue.agir(id) or orgue.bavarder(id) or ligne_z.agir(id) or ligne_z.bavarder(id) \
+			or piquet.agir(id) or piquet.bavarder(id):
 		return true
 	var fiche: Dictionary = (donnees.get("pnj", {}) as Dictionary).get(id, {})
 	var scenes: Array = (fiche.get("dialogues", []) as Array).filter(func(d: Dictionary) -> bool: return _condition(d.get("si", "")))
@@ -1810,7 +1821,7 @@ func _process(delta: float) -> void:
 		_prochain_faux = _temps + 3.5
 		_bulle(Vector3(10.6, 1.4, 8.4), "CLAP CLAP CLAP\n(enregistré)", Color(0.95, 0.42, 0.82))
 		Sons.jouer_ici("applaudissements_faux", _theatre().global_position + Vector3(10.4, 0.62, 8.4), 2.0)
-	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and not tresors.occupe() and not peche.occupe() and not orgue.occupe() and not ligne_z.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
+	var libre: bool = not dialogue.ouvert and not epreuve.ouverte and not logis.occupe() and not squats.occupe() and not dessous.occupe() and not tresors.occupe() and not peche.occupe() and not orgue.occupe() and not ligne_z.occupe() and not piquet.occupe() and principal.get_node_or_null("Cinematique") == null and not interieurs.get("occupe")
 	visible = dehors
 	bandeau.visible = not occupe() or squats.raconte() or dessous.raconte() or tresors.occupe() or peche.occupe()
 	var agite: bool = survie.guet.visible or survie.bagarre.touches_affichees()
@@ -2015,6 +2026,8 @@ func fermer_panneau() -> bool:
 		orgue.fermer()
 	elif ligne_z.occupe():
 		ligne_z.fermer()
+	elif piquet.occupe():
+		piquet.fermer()
 	elif squats.amenager.ouvert:
 		squats.amenager.fermer()
 	else:

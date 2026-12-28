@@ -271,6 +271,7 @@ f deguisement On dit que vous changez de costume entre deux rues. Igor aussi, ma
 f ecorcheurs Vous avez affronté une bande entière, dans la nuit ! Igor voit ça. Acte deux. Il fait le chœur à lui seul.
 f soiree On raconte que vous dînez en ville. Et que l'on vous y invite. Igor est libre le soir. Igor est terriblement libre, le soir.
 f orgue Igor a entendu l'orgue. Igor a tenu la note avec lui, de sa fenêtre. Quatre étages ont tapé au plafond. Igor a pris ça pour des bravos.
+f syndicat Vous avez roucoulé en public ? Debout ? Avec le jabot ? … Et les gens sont restés ? Apprenez-moi. Je n'ai que la respiration.
 g+ Un présent ! Pour Igor ! Il a les larmes aux yeux. L'un après l'autre, comme à la Scala.
 g= Igor remercie le public. Il est peu nombreux, mais il est généreux.
 g- Qu'on retire cet objet de la loge d'Igor. Qu'on trouve aussi une loge.

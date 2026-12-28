@@ -260,6 +260,7 @@ f chute Vous êtes tombé. « Chute. » « Lutte. » « Minute. » « Il se rel�
 f prison On vous a enfermé. … Racontez pas. Si. Racontez. Les murs, le bruit des portes. J'en ferai rien. Si. J'en ferai un texte.
 f orgue Vous avez calé trois siècles sur le même temps. Mon pote Yanis, il arrive pas à en caler un. Et il a une boîte à rythmes. Respect.
 f tram_z T'as calé le tempo d'un tram qui boude. C'est lourd. Moi, je veux sa cloche en échantillon. Une seule note. Je la rends après.
+f syndicat Rou, crou, rrrou, cou. C'est un beat, ça. Un vrai. La diva du pont, elle a un flow, je te jure. Tu lui donnes mon carnet ?
 g+ Pour moi ? Personne m'offre rien sans raison. C'est quoi, la raison ? Y en a pas ? … OK. C'est la meilleure.
 g= Merci. Je le mets dans mon sac. Avec le carnet. C'est là qu'est tout ce qui compte.
 g- Non. Ça, c'est pas pour moi. Et je dis pas ça pour être polie. Je suis jamais polie.

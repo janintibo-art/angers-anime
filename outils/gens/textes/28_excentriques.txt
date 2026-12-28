@@ -320,6 +320,7 @@ f impot Vous percevez l'impôt à la main ? Avez-vous un reçu ? Un carnet à so
 f grimpe Vous escaladez les façades. Il n'y a pas de passage piéton vertical, sire. C'est un vide dans le règlement. Je vais écrire à la mairie.
 f orgue Orage en lieu clos, feuilles volantes, sœur casquée. J'ai relevé onze infractions, et une belle action. J'ai mangé le carnet.
 f tram_z Un usager valide son billet au composteur, de nuit, sans témoin. Vingt ans que j'attends ça. Et je n'étais pas là. Recommencez.
+f syndicat Occupation d'ouvrage sans autorisation ! Mais les pancartes étaient droites, et ils avaient des cônes. Je ne sais plus quoi penser.
 g+ Pour moi ? Un citoyen qui donne ? Sans y être obligé ? Sire. C'est… c'est pour ça que je fais ce métier. Ce n'est pas un métier. Mais c'est pour ça.
 g= Merci, citoyen. Je le consigne. Objet reçu, tel jour, telle heure. Tamponné.
 g- Je ne peux pas accepter. Cela ressemblerait à de la corruption. Je suis incorruptible. Bénévole, mais incorruptible.

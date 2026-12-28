@@ -181,6 +181,7 @@ f chute Vous êtes tombé d'un toit. Vous n'êtes pas retombé sur vos pattes. L
 f cadeau Vous faites des cadeaux. Les chats aussi. Ce matin, j'avais une souris sur le paillasson. Avec un ruban. Le ruban, c'était Brigitte.
 f squat Vous avez rouvert une maison. Caramel y est passé. Il dit qu'il y a un bon rebord, côté sud. Il reviendra. Vous n'avez pas votre mot à dire.
 f grelot Le voleur de grelot, c'était un pigeon. Caramel l'avait à l'œil depuis lundi. Il voulait ouvrir une enquête. Enfin, ouvrir la bouche.
+f syndicat « Ni chat ni maître. » Je l'ai lu, le panneau. Mes quarante ont été très dignes. Ils ont juste demandé l'adresse du pont.
 g+ Pour moi ? Oh. Les chats sont tous venus voir. Regardez. Quarante. Ils approuvent. Monsieur le Préfet a levé la queue. C'est une signature.
 g= Merci. Je le pose sur le rebord. Brigitte va s'asseoir dessus. C'est sa façon de l'accepter.
 g- Trottoir l'a reniflé, et il est parti. Trottoir ne part jamais. C'est vous dire.
@@ -250,6 +251,7 @@ f prison Ils vous ont mis au poste ! Moi, onze fois. Il y a une plaque avec mon 
 f evasion Vous avez semé la police. À votre âge. En armure. Camarade, vous venez de faire plus pour la cause que mon journal en soixante ans.
 f squat Vous occupez une maison vide ! Bravo ! La propriété, c'est le vol. Enfin, sauf mon appartement. Lui, je l'ai payé, il y a une nuance.
 f fraude Vous ne payez pas le tram. Les transports doivent être gratuits, je l'écris depuis toujours. Vous êtes le seul à me lire, apparemment. Et vous l'appliquez.
+f syndicat « Croûtons au bout ! » J'en ai pleuré dans mon journal. Cinquante ans que je cherche un slogan pareil. Et il vient d'un pigeon.
 g+ Pour moi ? Un cadeau. D'un roi. Je suis contre le principe. Je suis contre, vous entendez. Donnez. Merci. Je suis toujours contre.
 g= Merci. C'est de la redistribution. J'accepte, au nom du peuple. Le peuple, aujourd'hui, c'est moi.
 g- Qu'est-ce que c'est que cette horreur bourgeoise ? Reprenez ça. Donnez-le à un notaire.
@@ -319,6 +321,7 @@ f chute Vous êtes tombé d'un toit. Sur du dur. Moi, je ne tombe que sur de l'e
 f sommet Vous êtes monté tout en haut de quelque chose. Vous avez vu le fleuve ? De là-haut, il a l'air de savoir où il va. D'en bas, on a des doutes.
 f evasion Le Guet vous cherchait. Il fallait venir sur l'eau. Ils n'ont pas de bateau. Ils ont une barque, mais elle fuit. Je le sais : je ne l'ai pas réparée.
 f guignolet Vous passez du guignolet. Par la route. Amateur. Par le fleuve, personne ne vous demande rien. Je dis ça, je ne propose rien.
+f syndicat Je suis passée sous le pont pendant la grève. Ils ont tous salué. Il a plu des miettes dans mon ciré. J'ai trouvé ça très délicat.
 g+ Pour moi ? Oh. Bon. Je ne suis pas habituée. Sur l'eau, on ne reçoit que ce qui flotte. Merci.
 g= Merci. Je le cale dans la cabane, entre le poêle et les cartes. Il ne bougera pas, même par gros temps.
 g- Ça, je le rends au fleuve. Non. Même lui, je le respecte trop.

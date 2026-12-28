@@ -4,9 +4,9 @@ extends Node3D
 
 const NORMALES := Vector2(1280, 720)      # les mesures du jeu, quelle que soit la finesse de l'image
 ## La vitre : sa largeur en angle, dans la rue, devant un étal et quand on y lit ; et sa distance quand rien ne gêne.
-const OUVERTURE := deg_to_rad(58.0)
-const ETAL := deg_to_rad(62.0)
-const LECTURE := deg_to_rad(72.0)
+const OUVERTURE := deg_to_rad(64.0)
+const ETAL := deg_to_rad(66.0)
+const LECTURE := deg_to_rad(76.0)
 const DISTANCE := 2.6
 const PRES := 0.75
 
@@ -18,6 +18,14 @@ var opacite := 1.0
 var cache := false                # le temps d'une photo
 var _mat: ShaderMaterial
 var _mesh: QuadMesh
+var _toile_du_decor: MeshInstance3D
+## L'écran confié au casque (Quest) : il le pose lui-même sur l'image finie, à la finesse de ses verres. Dessiné dans le décor,
+## l'écrit serait relu deux fois, et flou. `_copie` : l'image du jeu, dans les couleurs que le casque attend.
+var couche: OpenXRCompositionLayerQuad
+var _copie: SubViewport
+var _mat_copie: ShaderMaterial
+var _curseur: Control
+var _dernier := []
 var _point: MeshInstance3D
 var _rayon: MeshInstance3D
 var _cap := 0.0                   # vers où elle se tient, dans le repère du casque
@@ -45,6 +53,7 @@ func preparer(p_vue: SubViewport, p_tete: XRCamera3D) -> void:
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mi.extra_cull_margin = 8.0
 	add_child(mi)
+	_toile_du_decor = mi
 	_point = MeshInstance3D.new()
 	var rond := SphereMesh.new()
 	rond.radius = 0.5
@@ -196,8 +205,13 @@ func viser(main: Node3D) -> bool:
 
 
 func _montrer(main: Node3D) -> void:
-	_point.visible = main != null and opacite > 0.5
-	_rayon.visible = _point.visible
+	var montre := main != null and opacite > 0.5
+	_point.visible = montre and couche == null
+	_rayon.visible = montre
+	if couche:
+		_curseur.visible = montre
+		_curseur.position = _souris
+		_curseur.scale = Vector2.ONE * (0.7 if _appuye else 1.0)
 	if main == null:
 		return
 	var bout := dans_le_monde(_souris)
@@ -249,3 +263,71 @@ func _cliquer(bouton: MouseButton, tenu: bool) -> void:
 func _process(_delta: float) -> void:
 	_mat.set_shader_parameter("opacite", opacite)
 	visible = opacite > 0.01 and not cache
+	if couche:
+		_tenir_la_couche()
+
+
+# --- L'écran confié au casque -----------------------------------------------------------------------------
+
+## Seulement dans un vrai casque sans ordinateur : ailleurs, l'image est assez fine pour s'en passer.
+func couche_possible() -> bool:
+	return XRServer.primary_interface is OpenXRInterface and RenderingServer.get_current_rendering_method() == "gl_compatibility"
+
+
+func confier_au_casque(oui: bool) -> void:
+	oui = oui and couche_possible()
+	if oui == (couche != null):
+		return
+	_toile_du_decor.visible = not oui
+	if not oui:
+		couche.queue_free()
+		_copie.queue_free()
+		couche = null
+		_copie = null
+		return
+	_copie = SubViewport.new()
+	_copie.name = "Copie"
+	_copie.size = vue.size
+	_copie.size_2d_override = Vector2i(NORMALES)
+	_copie.size_2d_override_stretch = true
+	_copie.disable_3d = true
+	_copie.transparent_bg = true
+	_copie.gui_disable_input = true
+	_copie.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	_mat_copie = ShaderMaterial.new()
+	_mat_copie.shader = preload("res://shaders/copie_casque.gdshader")
+	_mat_copie.set_shader_parameter("image", vue.get_texture())
+	var feuille := ColorRect.new()
+	feuille.size = NORMALES
+	feuille.material = _mat_copie
+	_copie.add_child(feuille)
+	_curseur = Control.new()
+	_curseur.visible = false
+	_curseur.draw.connect(func() -> void:
+		_curseur.draw_circle(Vector2.ZERO, 8.5, Color(0.16, 0.10, 0.20, 0.85), true, -1.0, true)
+		_curseur.draw_circle(Vector2.ZERO, 6.0, Color(1.0, 0.90, 0.55), true, -1.0, true))
+	_copie.add_child(_curseur)
+	add_child(_copie)
+	couche = OpenXRCompositionLayerQuad.new()
+	couche.name = "Couche"
+	couche.alpha_blend = true
+	couche.sort_order = 1
+	couche.layer_viewport = _copie
+	tete.get_parent().add_child(couche)       # à côté de la tête : le casque ne connaît que ce repère-là
+	_dernier.clear()
+
+
+func _tenir_la_couche() -> void:
+	couche.transform = (tete.get_parent() as Node3D).global_transform.affine_inverse() * global_transform
+	if not couche.quad_size.is_equal_approx(_mesh.size):
+		couche.quad_size = _mesh.size
+	# Jamais cachée, seulement transparente : la cacher ferait jeter puis refaire ses images par le casque.
+	var force := opacite if visible else 0.0
+	# Rien de neuf à montrer (les jauges, une image sur deux) : le casque garde la dernière.
+	var etat := [force, toile, _curseur.visible, _curseur.position, _curseur.scale]
+	var neuf := vue.render_target_update_mode != SubViewport.UPDATE_DISABLED or etat != _dernier
+	_dernier = etat
+	_mat_copie.set_shader_parameter("opacite", force)
+	_mat_copie.set_shader_parameter("toile", 1.0 if toile else 0.0)
+	# « UPDATE_ONCE » ferait refaire toute la chaîne d'images du casque à chaque fois.
+	_copie.render_target_update_mode = SubViewport.UPDATE_ALWAYS if neuf else SubViewport.UPDATE_DISABLED

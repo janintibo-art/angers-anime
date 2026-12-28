@@ -386,6 +386,7 @@ f deguisement Vous vous déguisez. Vous voulez un bonnet ? Avec un bonnet, perso
 f grelot Les petits bonshommes de la Maison d'Adam. Dehors, depuis cinq cents ans. Sans écharpe. Vous leur avez parlé. Ils ont froid ? Ils vous l'ont dit ?
 f conteur Une aiguille d'or et du fil rouge, qui flottent dans la rue. C'est à vous ? On dit que vos souvenirs se brodent. Sur du lin. C'est joli. C'est froid.
 f orgue Un orgue, toute la nuit, sans rien sur les tuyaux ? Avec ce vent ? Je lui fais une écharpe. Il me faut le tour de cou du plus grand.
+f syndicat Trois cents petits colliers bleus, avez-vous remarqué ? Tous pareils. Qui les a tricotés ? … Je n'ai rien dit. Je tricote pour qui je veux.
 g+ Pour moi ? Oh, mais c'est moi qui donne, d'habitude. Je ne sais pas recevoir. Je vais… je vais lui tricoter une housse. Pour qu'il n'ait pas froid.
 g= Merci. Je le mets dans mon panier, entre les pelotes. Il sera au chaud.
 g- Oh. Ça pique. Ça coupe. Non. Je ne veux pas de ça près de ma laine.
@@ -454,6 +455,7 @@ f malaise Vous êtes tombé dans la rue. Je vous ai joué quelque chose, pour vo
 f deguisement Vous vous déguisez. Mais vous cliquetez. On vous reconnaît à l'oreille, sire. Moi, c'est pareil. On n'a pas droit au secret, nous autres.
 f grelot Vous avez rendu son grelot au Tricouillard ! Moi, j'en ai huit au chapeau. On ne m'en a jamais volé un seul. Vous croyez que je dois m'inquiéter ?
 f orgue Un orgue, c'est moi, avec un toit ! Et vous avez mis d'accord trois siècles ? Moi, mes genoux et mes coudes ne se parlent toujours pas.
+f syndicat Des centaines de musiciens, et pas un seul instrument. Que des gorges. Moi, j'ai onze instruments et une seule gorge. On est complémentaires.
 g+ Pour moi ? Attendez. Je pose les baguettes. Je coince l'harmonica. … Voilà. J'ai une main. Merci ! Je vais l'accrocher au chapeau. S'il sonne, je le garde là.
 g= Merci ! Est-ce que ça fait du bruit ? Un peu ? Parfait. Ça entre dans l'orchestre.
 g- Ça ne sonne pas. J'ai tapé dessus. Rien. Je n'ai pas de place pour ce qui ne sonne pas.

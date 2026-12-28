@@ -46,6 +46,7 @@ f coup Vous avez frappé quelqu'un. Ici, le pire qu'on ait fait, c'est tousser p
 f malaise Vous êtes tombé de fatigue. À votre âge. Vous avez quel âge, d'ailleurs ? … Ah. Oui. Alors asseyez-vous.
 f squat Vous logez dans une maison aux planches. On en a une, à la société : le vestiaire. Il y fait bon. Il y a des chaussons.
 f orgue On l'a eue jusqu'à la société, votre musique. Ma boule a fait un détour pour écouter. Elle s'est arrêtée contre le maître. Revenez jeudi.
+f syndicat Un jeune roi qui va s'asseoir au bout d'un banc, à côté d'un vieux. Ça, vous l'avez fait pour un pigeon. Ici aussi, il y a de la place.
 g+ Pour moi ? À mon âge, on ne reçoit plus que des factures. Merci, sire. Je le montrerai à la société.
 g= C'est gentil. Je le poserai sur le banc, à côté du tableau des scores. Il verra du pays, lentement.
 g- Ça. Sur le jeu, jamais. Ça roulerait. Ou pire, ça rayerait.

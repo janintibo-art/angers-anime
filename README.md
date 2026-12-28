@@ -274,6 +274,19 @@ pris sa place.
 - L'affaire finie, il repasse chaque nuit, et l'on choisit son siècle. Ce qui est vrai du vieux tramway d'Angers, et d'où cela vient :
   `outils/monuments/SOURCES.md`.
 
+## Le pont occupé, et la quête 8
+
+Pour passer dans la Doutre, il faut traverser le pont de Verdun. Le Syndicat des Pigeons Affamés le bloque : du pain pour tous, zéro miette, et
+un banc réservé.
+
+- « La traversée des pigeons syndiqués » (`scripts/piquet.gd`, foule dans `nuee.gd`) : une barricade, une tribune, trois délégués à écouter
+  jusqu'au bout. Pendant la grève, voitures, bus et passants font le tour (`Reseau.fermer`, `Vie.fermer_un_pont`).
+- Trois façons de s'entendre, au choix : la table des négociations (`table_syndicat.gd`, six arrangements conviennent sur vingt-sept), le concours
+  de roucoulements (`roucoulade.gd`, qui se joue aussi sans le son), ou un procès devant une chouette endormie.
+- Puis une haie d'honneur, d'un bout à l'autre du pont. L'accord signé reste sous les yeux : écuelles ou pain semé, nappe ou moineaux, banc partagé.
+- L'affaire finie, chacun a encore à raconter, la Roucoulante offre une revanche, et Rafale rapporte ce que la ville a perdu.
+  Ce qui est vrai du pont, et d'où cela vient : `outils/monuments/SOURCES.md`.
+
 ## Chez les amis, et chez soi
 
 - Huit amis finissent par inviter le roi : une soirée jouée de bout en bout, un présent, un petit jeu, puis une maison
@@ -574,6 +587,7 @@ scripts/souvenirs.gd   les vrais souvenirs du roi, et leurs aiguilles d'or ; bro
 scripts/maison_adam.gd la Maison d'Adam ; bois_vivant.gd : une sculpture qui parle ; maison_bavarde.gd : la quête 5 ; souvenir_maison.gd : sa fin
 scripts/orgue.gd       la quête 6 à la cathédrale ; console_orgue.gd et portee_orgue.gd : le petit orgue ; reclames.gd ; brodeuse.gd ; scene_brodeuse.gd
 scripts/ligne_z.gd     la quête 7 et le Tram Z à quai ; pupitre_z.gd : son pupitre ; voyage_z.gd : les siècles aux fenêtres
+scripts/piquet.gd      la quête 8 et le pont occupé ; nuee.gd : la foule des pigeons ; table_syndicat.gd, roucoulade.gd : ses deux jeux
 scripts/verrieres.gd   les vitraux d'une salle, et leurs couleurs sur le sol
 scripts/cinematique.gd le prologue ; scripts/fils.gd : fils d'or, cocon, portail et ce qui y tient encore, colonnes de repère
 scripts/effets.gd      signes au-dessus des têtes, contrat, sceau de cire ; scripts/case_manga.gd : les cases

@@ -8,7 +8,7 @@ const Perso := preload("res://scripts/personnage.gd")
 ## Le milieu de la toile et sa largeur ; l'œil du spectateur assis est à SIEGE.
 const TOILE := Vector3(0.0, 1.72, -3.1)
 const LARGEUR := 3.7
-const SIEGE := Vector3(0.0, 1.55, 0.0)
+const SIEGE := Vector3(0.0, 1.55, -0.55)       # assez près pour que l'écrit remplisse le regard
 const SCENE := 0.46               # la hauteur du plancher de scène
 const NOIR := Color(0.028, 0.022, 0.050)
 const ROUGE := Color(0.50, 0.085, 0.13)

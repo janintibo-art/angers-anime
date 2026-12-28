@@ -605,6 +605,12 @@
    "tous": 3,
    "amis": 2,
    "gene": false
+  },
+  "syndicat": {
+   "dit": "Le roi s'est entendu avec les pigeons en grève. Le pont de Verdun est rouvert, et ils lui ont fait une haie d'honneur.",
+   "tous": 3,
+   "amis": 2,
+   "gene": false
   }
  },
  "gouts": {
@@ -641,7 +647,8 @@
    "poubelle": 4,
    "aumone": 4,
    "prison": 2,
-   "squat": 5
+   "squat": 5,
+   "syndicat": 10
   },
   "pixel": {
    "poubelle": 4,
@@ -667,7 +674,8 @@
    "theatre": 5,
    "sommet": 4,
    "squat": 5,
-   "tram_z": 6
+   "tram_z": 6,
+   "syndicat": 6
   },
   "sifflet": {
    "evasion": -6,
@@ -701,7 +709,8 @@
    "poubelle": -3,
    "aumone": -2,
    "soiree": -1,
-   "squat": -4
+   "squat": -4,
+   "syndicat": 7
   },
   "agent": {
    "grimpe": -4,
@@ -741,7 +750,8 @@
    "tram_z": 6
   },
   "agnes": {
-   "conteur": 7
+   "conteur": 7,
+   "syndicat": 5
   },
   "felix": {
    "grelot": 5,
@@ -803,7 +813,8 @@
    "tram_z": 6
   },
   "boulangere": {
-   "squat": 5
+   "squat": 5,
+   "syndicat": 5
   },
   "franky": {
    "slip": 6,
@@ -821,10 +832,12 @@
    "peche": 4
   },
   "emile": {
-   "peche": 5
+   "peche": 5,
+   "syndicat": 5
   },
   "leandre": {
-   "peche": 3
+   "peche": 3,
+   "syndicat": 8
   },
   "friturier": {
    "peche": 2,
@@ -835,7 +848,8 @@
   },
   "zoran": {
    "orgue": 6,
-   "tram_z": 5
+   "tram_z": 5,
+   "syndicat": 5
   },
   "luthier": {
    "orgue": 7
@@ -850,7 +864,8 @@
    "orgue": 5
   },
   "colombe": {
-   "orgue": 5
+   "orgue": 5,
+   "syndicat": 6
   },
   "horloger": {
    "orgue": 6,
@@ -860,7 +875,8 @@
    "orgue": 5
   },
   "ernestine": {
-   "orgue": 6
+   "orgue": 6,
+   "syndicat": -3
   },
   "perrine": {
    "orgue": 5,
@@ -892,6 +908,36 @@
   },
   "morphee": {
    "tram_z": -6
+  },
+  "casimir": {
+   "syndicat": 5
+  },
+  "constant": {
+   "syndicat": 6
+  },
+  "louise": {
+   "syndicat": 8
+  },
+  "auguste": {
+   "syndicat": 7
+  },
+  "philomene": {
+   "syndicat": 5
+  },
+  "huguette": {
+   "syndicat": 7
+  },
+  "abel": {
+   "syndicat": 6
+  },
+  "solene": {
+   "syndicat": 4
+  },
+  "hortense": {
+   "syndicat": -3
+  },
+  "gerard": {
+   "syndicat": 4
   }
  },
  "ravis_d_etre_trahis": [

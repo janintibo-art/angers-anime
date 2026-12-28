@@ -53,7 +53,7 @@ const OPTIONS := {
 
 ## Ce que le niveau décide seul.
 const RESTE := [
-	{"arbres_detailles": false},
+	{"arbres_detailles": false, "peu_d_arbres": true, "portee_traits": 170.0},
 	{"arbres_detailles": false},
 	{"roi_hd": true, "lampes": 5},
 	{"roi_hd": true, "lampes": 10},
@@ -72,8 +72,9 @@ static var choix := {}           # option -> rang choisi à la main
 static var confort := {}         # confort -> vrai ou faux
 static var camera := {"distance": 4.5, "epaule": 0}
 ## Dans le casque. « tourner » : par crans de 30 ou 45 degrés, ou en douceur ; « oeilleres » : aucune, légères, serrées, pendant qu'on
-## avance ; « hauteur » : celle des yeux du roi, ou la sienne ; « gestes » : on se bat aussi avec les bras.
-static var casque := {"tourner": 0, "oeilleres": 1, "hauteur": 0, "gestes": true}
+## avance ; « hauteur » : celle des yeux du roi, ou la sienne ; « gestes » : on se bat aussi avec les bras ; « net » : dans le Quest,
+## l'écran est confié au casque, qui l'affiche à sa pleine finesse ; « compteur » : les images par seconde, dans un coin.
+static var casque := {"tourner": 0, "oeilleres": 1, "hauteur": 0, "gestes": true, "net": true, "compteur": false}
 ## La force de chaque sorte de son, de 0 à 10 (sons.gd).
 static var sons := {"Musique": 10, "Bruits": 10, "Voix": 10}
 static var _lu := false
@@ -125,7 +126,8 @@ static func _lire() -> void:
 	casque["tourner"] = clampi(int(cfg.get_value("casque", "tourner", 0)), 0, 2)
 	casque["oeilleres"] = clampi(int(cfg.get_value("casque", "oeilleres", 1)), 0, 2)
 	casque["hauteur"] = clampi(int(cfg.get_value("casque", "hauteur", 0)), 0, 1)
-	casque["gestes"] = bool(cfg.get_value("casque", "gestes", true))
+	for cle in ["gestes", "net", "compteur"]:
+		casque[cle] = bool(cfg.get_value("casque", cle, casque[cle]))
 	for cle in sons:
 		sons[cle] = clampi(int(cfg.get_value("sons", cle, 10)), 0, 10)
 

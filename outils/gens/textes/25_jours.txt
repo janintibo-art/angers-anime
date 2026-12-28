@@ -113,6 +113,7 @@ f evasion Vous avez fui devant le Guet. Ce n'est pas un délit, vous savez, tant
 f papiers Vous avez enfin vos papiers ? Montrez ! Ils sont magnifiques. Il y a une faute à « Anjou ». Ne dites rien. Un vice de forme, ça peut servir.
 f grelot Recel de grelot, par un pigeon. Majeur ? Mineur ? Il fallait demander son âge ! Et vous l'avez fait avouer sans avocat. Sire. Sire.
 f conteur Vous racontez vos dettes, en public, avec les dates ? Sire ! Bon. Après cinq siècles, il y a prescription. Je crois. Je vérifie. Ne payez rien.
+f syndicat Un arrêt rendu par une chouette endormie, qui efface toutes les dettes ! C'est tombé trop tard pour mon examen. Vous avez le numéro ?
 g+ Pour moi ? C'est une libéralité. Entre vifs. Sans contrepartie. J'accepte. C'est le plus bel acte que j'aie jamais reçu.
 g= Merci. Je le range avec mes codes. Entre le civil et le pénal. Il fera tampon.
 g- Je refuse la donation. J'en ai le droit. Je ne sais plus quel article. Mais j'en ai le droit.
@@ -180,6 +181,7 @@ f malaise Un malaise ? Dans mon tram, ça arrive. J'arrête, j'appelle, j'attend
 f deguisement Vous vous déguisez ? Je vous ai reconnu quand même. De ma cabine. On reconnaît les gens à leur façon d'attendre.
 f grimpe Vous grimpez partout. Pas sur les poteaux de ma ligne. Il y a du courant, là-haut. Assez pour faire fondre un roi.
 f tram_z Je l'ai croisé, votre Tram Z, sur la voie d'en face. Il m'a fait un appel de phares. Très galant, pour son âge.
+f syndicat Un pont bloqué par des pigeons. J'ai tout eu sur mes rails : une valise, un piano, un mariage. Une grève à plumes, jamais. Respect.
 g+ Pour moi ? Dans ma cabine, on ne me donne jamais rien. Il y a une vitre. Merci, sire. Je le pose devant, à côté de la sonnette.
 g= Merci. Je le mets dans ma sacoche. Elle fait tout le trajet avec moi. Il verra du pays. Toujours le même.
 g- Non. Ça, ça ne monte pas dans mon tram.

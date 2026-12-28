@@ -117,6 +117,7 @@ f malaise Vous êtes tombé d'épuisement. Le corps est un argument qu'on ne ré
 f sommet Vous êtes monté au plus haut. Et alors ? D'en haut, voit-on mieux, ou voit-on seulement plus petit ?
 f cadeau Vous donnez à tout le monde. Un don qu'on raconte est-il encore un don ? Ne vous fâchez pas. C'est mon métier, de gâcher les belles choses.
 f orgue Un orgue qui avertit la ville. Les gens n'écoutent que ce qui leur casse les oreilles. Et encore. Ils demandent de baisser.
+f syndicat Ils criaient pour du pain, et ils voulaient qu'on les compte. J'en connais, des comme ça, sans plumes. Merci de vous être assis à la table.
 g+ Pour moi. Voyons. Un objet, donné sans raison, par un roi sans royaume. Je cherche l'erreur. Il n'y en a pas. Merci.
 g= Merci. Je le range dans la tente, côté précieux. C'est le côté gauche. Le droit prend l'eau.
 g- Hmm. Non. Même un stoïcien a ses limites.
@@ -185,6 +186,7 @@ f soiree Vous avez dîné chez des gens. Il y avait de la musique ? Non ? Un dî
 f jumelles Les deux sœurs se reparlent. Je les ai vues passer, bras dessus, bras dessous. J'ai joué l'air des amoureux. Ça marche aussi pour les sœurs.
 f orgue L'orgue de la cathédrale, c'est le grand cousin de mon accordéon. Celui qui a réussi. Vous l'avez accordé ? Vous lui avez parlé de moi ?
 f tram_z La ritournelle du Tram Z, ma grand-mère la jouait. Trois temps et un cahot. Sans le cahot, monsieur, ce n'est plus la même chanson.
+f syndicat La Roucoulante, je l'ai entendue sous le pont. Quatre notes, et elle te casse le cœur en cinq. Vous avez chanté AVEC elle ?
 g+ Oh. Pour moi ? Attendez. Il faut que je joue quelque chose. C'est comme ça que je dis merci. Les mots, je les rate.
 g= Merci, monsieur. Je le mets dans l'étui, sous l'accordéon. C'est la place au chaud.
 g- Non. Ça sonne faux. Je ne sais pas comment un objet peut sonner faux, mais celui-là y arrive.
@@ -320,6 +322,7 @@ f malaise Vous êtes tombé de faim. Dans une ville qui jette trente kilos de pa
 f cadeau Vous donnez aux gens. C'est une dépense sans contrepartie. En comptabilité, c'est une faute. C'est la seule que j'approuve.
 f squat Vous avez rouvert une maison. Une maison vide, c'est comme un fruit qu'on laisse pourrir. Vous l'avez glanée. Bravo, collègue.
 f soiree Vous avez dîné chez quelqu'un. S'il y avait des restes, pensez à moi. Non, je plaisante. Si, pensez à moi.
+f syndicat Du pain partagé au lieu d'être jeté. Voilà. Ce n'est pas un truc de pigeon, ça, sire. C'est juste la moindre des choses.
 g+ Pour moi ? Monsieur. Je… J'ai une colonne « reçu ». Elle est presque vide. Vous venez de doubler mon année.
 g= Merci. Je l'inscris. « Reçu d'un roi, un mardi. » C'est une belle ligne.
 g- Je vous remercie. Mais celui-là, même moi, je ne le sauve pas.

@@ -805,7 +805,7 @@ func regler_image() -> void:
 		# Anticrénelage de l'image (SMAA) en plus du MSAA : il lisse aussi les détails dessinés par
 		# le shader (joints, cadres de fenêtres, contours), que le MSAA ne touche pas.
 		vue.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA if reglages["smaa"] and rendu != "gl_compatibility" else Viewport.SCREEN_SPACE_AA_DISABLED
-	get_viewport().scaling_3d_scale = reglages["echelle"]      # pas les yeux du casque : leur finesse se règle avant de démarrer
+	get_viewport().scaling_3d_scale = reglages["echelle"] * Casque.part_du_decor()      # pas les yeux du casque : leur finesse se règle avant de démarrer
 	soleil.shadow_enabled = reglages["ombres"]
 	RenderingServer.directional_shadow_atlas_set_size(int(reglages["taille_ombres"]), true)
 	var portee: float = reglages["portee_ombres"]

@@ -10,12 +10,15 @@ const Casque := preload("res://scripts/casque.gd")
 const Ecran := preload("res://scripts/ecran_flottant.gd")
 const Boutons := preload("res://scripts/boutons_casque.gd")
 const Salle := preload("res://scripts/petite_salle.gd")
+const Compteur := preload("res://scripts/compteur_casque.gd")
 const Gantelet := preload("res://scripts/gantelet.gd")
 const Garde := preload("res://scripts/garde_robe.gd")
 const Qualite := preload("res://scripts/qualite.gd")
 const JEU := "res://scenes/principal.tscn"
 ## La hauteur des yeux du roi. On la lui donne, qu'on joue debout ou assis (réglable : page « Casque » des réglages).
 const YEUX := 1.62
+## Les images par seconde qu'on demande au Quest.
+const CADENCE := 72.0
 ## Assis, accroché ou en conversation, on peut se pencher d'autant, pas s'en aller.
 const PENCHE := 0.45
 const CRANS := [deg_to_rad(30.0), deg_to_rad(45.0)]
@@ -37,6 +40,7 @@ var visees: Array[XRController3D] = []        # et là où elles pointent
 var gantelets: Array[Gantelet] = []
 var ecran: Ecran
 var salle: Salle
+var _compteur: Compteur
 var boutons: Boutons
 var en_ville := false
 ## Un casque sans ordinateur : on ménage sa carte graphique.
@@ -119,7 +123,7 @@ func _batir() -> void:
 	vue = SubViewport.new()
 	vue.name = "Vue"
 	# L'image du jeu : ses mesures habituelles, dessinées plus finement pour rester nettes de près.
-	vue.size = Vector2i(1600, 900) if leger else Vector2i(1920, 1080)
+	vue.size = Vector2i(1920, 1080)       # le décor, lui, y est plus léger dans le Quest (Casque.part_du_decor)
 	vue.size_2d_override = Vector2i(Ecran.NORMALES)
 	vue.size_2d_override_stretch = true
 	vue.gui_embed_subwindows = true
@@ -131,6 +135,10 @@ func _batir() -> void:
 	ecran.name = "Ecran"
 	add_child(ecran)
 	ecran.preparer(vue, tete)
+	_compteur = Compteur.new()
+	_compteur.name = "Compteur"
+	vue.add_child(_compteur)
+	regler_l_ecran()
 	boutons = Boutons.new()
 	boutons.name = "Boutons"
 	boutons.monture = self
@@ -178,7 +186,38 @@ func _reveiller_le_casque() -> void:
 func _au_rythme() -> void:
 	var xr := XRServer.primary_interface as OpenXRInterface
 	var hz := roundi(xr.display_refresh_rate)
+	if leger:
+		# Le Quest à 72 images par seconde, et ses deux processeurs éveillés : mieux vaut 72 images tenues que 90 manquées.
+		if CADENCE in xr.get_available_display_refresh_rates():
+			xr.display_refresh_rate = CADENCE
+			hz = roundi(CADENCE)
+		xr.set_cpu_level(OpenXRInterface.PERF_SETTINGS_LEVEL_SUSTAINED_HIGH)
+		xr.set_gpu_level(OpenXRInterface.PERF_SETTINGS_LEVEL_SUSTAINED_HIGH)
 	Engine.physics_ticks_per_second = hz if hz >= 60 else 90
+
+
+## Dans la petite salle, tout se dessine finement, bords compris. En ville, le Quest peut alléger le coin de l'œil.
+func _regler_les_bords() -> void:
+	var xr := XRServer.primary_interface as OpenXRInterface
+	if xr and leger:
+		xr.foveation_dynamic = en_ville
+		xr.foveation_level = 3 if en_ville else 0
+
+
+## Les choix « Écran très net » et « Compteur d'images » de la page des réglages.
+func regler_l_ecran() -> void:
+	ecran.confier_au_casque(bool(Qualite.casque["net"]))
+	_compteur.visible = bool(Qualite.casque["compteur"])
+
+
+## Le secours : si l'écran confié au casque ne se voit pas, il revient dans le décor (ou l'inverse).
+func changer_d_ecran() -> void:
+	if ecran.couche_possible():
+		Qualite.casque["net"] = not Qualite.casque["net"]
+		Qualite.enregistrer()
+		regler_l_ecran()
+		for k in 2:
+			vibrer(k, 0.6, 0.15)
 
 
 ## Le menu du casque passe devant le jeu, ou on enlève le casque : tout s'arrête, et la partie est enregistrée.
@@ -279,6 +318,7 @@ func _basculer(ville: bool) -> void:
 	en_ville = ville
 	var yeux := get_viewport()
 	salle.visible = not ville
+	_regler_les_bords()
 	yeux.world_3d = _monde_ville if ville else _monde_salle
 	yeux.audio_listener_enable_3d = ville
 	vue.audio_listener_enable_3d = not ville      # au spectacle, on entend ce qu'entend la caméra
@@ -393,7 +433,7 @@ func _regler_les_yeux(j: CharacterBody3D, delta: float) -> void:
 		var etal: bool = h != null and h.pret and h.survie.ouvert and h.survie.boutique != ""
 		if etal:
 			large = Ecran.ETAL
-		elif get_tree().paused or (h != null and h.pret and (h.survie.ouvert or h.epreuve.ouverte or h.orgue.occupe() or h.ligne_z.occupe())):
+		elif get_tree().paused or (h != null and h.pret and (h.survie.ouvert or h.epreuve.ouverte or h.orgue.occupe() or h.ligne_z.occupe() or h.piquet.occupe())):
 			large = Ecran.LECTURE             # un livre, des réglages, une épreuve : on les approche des yeux
 		ecran.suivre(delta, prise(), _libre, _pencher_l_ecran(), A_DROITE_DU_MARCHAND if etal else 0.0, large)
 
